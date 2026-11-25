@@ -52,6 +52,9 @@
     .group:hover::before, .group.hov::before { background: color-mix(in srgb, var(--k) 45%, transparent); }
     .gh { height: var(--ListTreeRowHeight); display: flex; align-items: center; padding-left: var(--ListTreeRowContentMargin); background: var(--ListTreeRowRestBand); color: var(--ListTreeTextRest); font-size: var(--FontSizeMD); font-weight: 600; cursor: pointer; border-radius: var(--CornerRadiusAll); }
     .gh > .AppIcon { margin: var(--ListTreeIconMargin); color: var(--k); fill: var(--k); }
+    /* The chevron of ExpanderIndented stays, before the kind icon: it shows that the header opens and closes. */
+    .gh > .Chevron { margin-left: calc((var(--ListTreeRowHeight) - var(--IconSizeXS)) / 2); }
+    .group.open > .gh > .Chevron { transform: rotate(0deg); }
     .gh .nm { padding: var(--ListTreeNamePadding); }
     .gh .sum { margin-left: auto; padding-right: 12px; font-size: 11px; font-weight: 400; color: var(--ListTreeTextRest); }
     .group:hover > .gh, .group.hov > .gh { color: var(--TreeTextRest); }
@@ -100,6 +103,7 @@
     .lbar .ButtonIcon { width: var(--ControlHeightMD); height: var(--ControlHeightMD); background: var(--Grey300); border-radius: var(--CornerRadiusAll); }
     .lbar .ButtonIcon .AppIcon { color: var(--TreeTextRest); fill: var(--TreeTextRest); }
     .lbar .push { margin-left: auto; }
+    .lbar .swap { width: var(--ControlHeightMD); height: var(--ControlHeightMD); margin-right: 4px; }
     /* The editor of the selected row: under the list, on the surface of a card, with the kind border of the selected row. */
     .editor { margin-top: 4px; background: var(--Grey300); border-radius: var(--CornerRadiusAll); box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 var(--k); padding: 8px 8px 8px 11px; display: flex; flex-direction: column; gap: 4px; }
 </style>
@@ -149,7 +153,7 @@
       </div>
 
       <div class="group open" style="--k:var(--CategoryFilter)">
-        <div class="gh"><i class="AppIcon" data-icon-key="Filter"></i><span class="nm">Texture Filters</span><span class="sum"></span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Filter"></i><span class="nm">Texture Filters</span><span class="sum"></span></div>
         <div class="body">
           <div class="card selected menu" style="--k:var(--CategoryFilter)">
             <div class="ch">Blur<button class="ButtonIcon more" data-icon-key="Menu"></button><button class="ToggleButtonVisibility"></button></div>
@@ -163,7 +167,7 @@
       </div>
 
       <div class="group" style="--k:var(--CategoryModifier)">
-        <div class="gh"><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">Modifiers</span><span class="sum"></span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">Modifiers</span><span class="sum"></span></div>
         <div class="body">
           <div class="card" style="--k:var(--CategoryModifier)"><div class="ch">Scale<button class="ButtonIcon more" data-icon-key="Menu"></button><button class="ToggleButtonVisibility"></button></div></div>
           <div class="card" style="--k:var(--CategoryModifier)"><div class="ch">Rotation<button class="ButtonIcon more" data-icon-key="Menu"></button><button class="ToggleButtonVisibility"></button></div></div>
@@ -172,7 +176,7 @@
       </div>
 
       <div class="group" style="--k:var(--ListTreeTextRest)">
-        <div class="gh"><i class="AppIcon" data-icon-key="PostFX"></i><span class="nm">Ambient Occlusion</span><span class="sum">Off</span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="PostFX"></i><span class="nm">Ambient Occlusion</span><span class="sum">Off</span></div>
         <div class="body">
           <div class="ToggleButtonCaptioned" data-caption="Enabled"></div>
           <div class="DragValueInteger" data-caption="Samples" data-value="16"></div>
@@ -217,7 +221,7 @@
       </div>
 
       <div class="group" style="--k:var(--ListTreeTextRest)">
-        <div class="gh"><i class="AppIcon" data-icon-key="TexTransform"></i><span class="nm">Transform</span><span class="sum">Scale 1</span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="TexTransform"></i><span class="nm">Transform</span><span class="sum">Scale 1</span></div>
         <div class="body">
           <div class="DragValue" data-caption="Uniform" data-value="1"></div>
           <div class="Vector3" data-caption="Scale" data-x="1" data-y="1" data-z="1"></div>
@@ -227,7 +231,7 @@
       </div>
 
       <div class="group" style="--k:var(--CategoryModifier)">
-        <div class="gh"><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">Modifiers</span><span class="sum"></span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">Modifiers</span><span class="sum"></span></div>
         <div class="body">
           <div class="card" style="--k:var(--CategoryModifier)"><div class="ch">Rotation<button class="ButtonIcon more" data-icon-key="Menu"></button><button class="ToggleButtonVisibility"></button></div></div>
           <div class="ListPanelItem ModifierManager" data-add-caption="Add Modifier"></div>
@@ -235,7 +239,7 @@
       </div>
 
       <div class="group open" style="--k:var(--CategoryTexture)">
-        <div class="gh"><i class="AppIcon" data-icon-key="Texture"></i><span class="nm">Texture</span><span class="sum"></span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Texture"></i><span class="nm">Texture</span><span class="sum"></span></div>
         <div class="body">
           <div class="list">
             <div class="li sel" style="--k:var(--CategoryTexture)"><i class="AppIcon" data-icon-key="Texture"></i><span class="nm">Image 1</span><span class="eye"><b class="AppIcon" data-icon-key="Visible"></b></span></div>
@@ -243,6 +247,7 @@
             <div class="li hidden" style="--k:var(--CategoryTexture)"><i class="AppIcon" data-icon-key="Texture"></i><span class="nm">Video 1</span><span class="eye"><b class="AppIcon" data-icon-key="NotVisible"></b></span></div>
           </div>
           <div class="lbar">
+            <button class="ToggleButton swap">⇄</button>
             <button class="ButtonIcon" data-icon-key="Add"></button><button class="ButtonIcon" data-icon-key="Duplicate"></button><button class="ButtonIcon" data-icon-key="ArrowUp"></button><button class="ButtonIcon" data-icon-key="ArrowDown"></button><button class="ButtonIcon push" data-icon-key="Remove"></button>
           </div>
           <div class="editor" style="--k:var(--CategoryTexture)">
@@ -253,12 +258,12 @@
       </div>
 
       <div class="group" style="--k:var(--ListTreeTextRest)">
-        <div class="gh"><i class="AppIcon" data-icon-key="Coloration"></i><span class="nm">Material</span><span class="sum">Standard</span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Coloration"></i><span class="nm">Material</span><span class="sum">Standard</span></div>
         <div class="body"><div class="ComboBoxCaptioned" data-caption="Type"><div class="ComboBoxItem">Standard</div></div></div>
       </div>
 
       <div class="group" style="--k:var(--ListTreeTextRest)">
-        <div class="gh"><i class="AppIcon" data-icon-key="Cube"></i><span class="nm">Geometry</span><span class="sum">Box</span></div>
+        <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Cube"></i><span class="nm">Geometry</span><span class="sum">Box</span></div>
         <div class="body">
           <div class="ComboBoxCaptioned" data-caption="Type"><div class="ComboBoxItem">Box</div></div>
           <div class="Vector3" data-caption="Scale" data-x="1" data-y="1" data-z="1"></div>
