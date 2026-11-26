@@ -233,6 +233,26 @@ badges, as the badges are from each other. Today it is `SpacingXS`.
 card row of the tree. An item row keeps an empty column, so the names line up. A click on the triangle opens and
 closes the card. The click on the kind icon keeps working as today.
 
+### Phase 9. One click and drag rule for a tree row and a card header
+
+Decided by the owner on 2026-11-26. A closed card looks like a tree row, so it behaves like one. Blender: the Outliner
+row has no handle; a click selects, the triangle opens and closes, a drag from the row moves it. The CMiX card header
+has only the name, the eye and the close button, so its empty space carries the click and the drag.
+
+| Press on | Click | Double click | Drag past the threshold |
+|---|---|---|---|
+| Triangle or kind icon | opens and closes | nothing more | nothing |
+| Name | selects | renames | moves the item |
+| Empty area after the name or the badges | selects, and opens and closes | nothing more | moves the item |
+| Eye, mask, close | their action | | nothing |
+
+**Step 9.1 The shared rule and the tree. Complexity 3.** One class in CMiX.UI holds the rule. The tree row
+(`RowListTree`, `ListTreeRowPressRule`) reads it. A single click on the empty area opens and closes a card; the double
+click on the empty area no longer does.
+
+**Step 9.2 The card header. Complexity 4.** `PanelItem` reads the same rule. The drag handle goes; the name and the
+empty area start the drag with the threshold of the tree. The eye and the close button stay.
+
 ### Phase 7. Documents and the UI kit
 
 **Step 7.1 Complexity 1.** README.md and docs/DEVELOPMENT.md describe the new controls. Run `Update-Tokens.ps1`.
