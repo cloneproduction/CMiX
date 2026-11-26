@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -37,9 +36,6 @@ namespace CMiX.UI.Controls.Parts
             });
         }
 
-        private static bool IsStep(PointerWheelEventArgs e) =>
-            e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Delta.Y != 0;
-
         private static void OnTunnel(object? sender, PointerWheelEventArgs e)
         {
             var comboBox = (ComboBox)sender!;
@@ -48,7 +44,7 @@ namespace CMiX.UI.Controls.Parts
 
             // The mark stops the ComboBox of Avalonia, which selects on a plain wheel when it has the focus.
             e.Handled = true;
-            if (!IsStep(e))
+            if (!WheelStepRules.IsStep(e))
             {
                 comboBox.SetValue(HeldWheelProperty, e);
                 return;
@@ -57,11 +53,7 @@ namespace CMiX.UI.Controls.Parts
             if (comboBox.ItemCount == 0)
                 return;
 
-            var step = 1;
-            if (e.Delta.Y > 0)
-                step = -1;
-
-            comboBox.SelectedIndex = Math.Clamp(comboBox.SelectedIndex + step, 0, comboBox.ItemCount - 1);
+            comboBox.SelectedIndex = WheelStepRules.Next(comboBox.SelectedIndex, comboBox.ItemCount, e.Delta.Y);
         }
 
         // The mark is cleared after the ComboBox, so the panel around scrolls.

@@ -1,0 +1,78 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Views;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests
+{
+    // PanelSide: Ctrl and the wheel over the picker button move the choice of the panel by one item. A plain wheel keeps the choice.
+    public class PanelSideTests : IDisposable
+    {
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left);
+
+        private Screen Show(PanelChoice choice)
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            viewModel.LeftPanel = choice;
+            TestServiceProviderFactory.Pump();
+            var left = window.GetVisualDescendants().OfType<PanelSide>()
+                .OrderBy(host => host.TranslatePoint(default, window)!.Value.X).First();
+            return new Screen(window, viewModel, left);
+        }
+
+        private static void WheelOverPicker(Screen screen, RawInputModifiers modifiers, double delta)
+        {
+            var picker = screen.Left.FindControl<ToggleButton>("pickerToggle")!;
+            var point = picker.TranslatePoint(new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2), screen.Window)!.Value;
+            screen.Window.MouseMove(point);
+            screen.Window.MouseWheel(point, new Vector(0, delta), modifiers);
+            TestServiceProviderFactory.Pump();
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlDownOverThePicker_ShowsTheNextChoice()
+        {
+            var screen = Show(PanelChoice.Tabs);
+
+            WheelOverPicker(screen, RawInputModifiers.Control, -1);
+
+            Assert.Same(PanelChoice.Assets, screen.ViewModel.LeftPanel);
+            Assert.Single(screen.Left.GetVisualDescendants().OfType<AssetManager>());
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlUpOverThePicker_ShowsTheChoiceBefore()
+        {
+            var screen = Show(PanelChoice.Tabs);
+
+            WheelOverPicker(screen, RawInputModifiers.Control, 1);
+
+            Assert.Same(PanelChoice.Tree, screen.ViewModel.LeftPanel);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_PlainOverThePicker_KeepsTheChoice()
+        {
+            var screen = Show(PanelChoice.Tabs);
+
+            WheelOverPicker(screen, RawInputModifiers.None, -1);
+
+            Assert.Same(PanelChoice.Tabs, screen.ViewModel.LeftPanel);
+        }
+    }
+}

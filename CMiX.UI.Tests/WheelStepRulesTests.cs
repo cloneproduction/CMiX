@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using CMiX.UI.Controls.Parts;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // WheelStepRules: Ctrl and the wheel move a selection by one item per wheel event, and stop at the ends.
+    public class WheelStepRulesTests
+    {
+        private static PointerWheelEventArgs WheelArgs(KeyModifiers modifiers, double deltaY)
+        {
+            var source = new Border();
+            return new PointerWheelEventArgs(
+                source, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), source,
+                new Point(0, 0), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+                modifiers, new Vector(0, deltaY));
+        }
+
+        [AvaloniaFact]
+        public void IsStep_CtrlAndAVerticalDelta_IsTrue() => Assert.True(WheelStepRules.IsStep(WheelArgs(KeyModifiers.Control, -1)));
+
+        [AvaloniaFact]
+        public void IsStep_PlainWheel_IsFalse() => Assert.False(WheelStepRules.IsStep(WheelArgs(KeyModifiers.None, -1)));
+
+        [AvaloniaFact]
+        public void IsStep_CtrlWithNoVerticalDelta_IsFalse() => Assert.False(WheelStepRules.IsStep(WheelArgs(KeyModifiers.Control, 0)));
+
+        [Theory]
+        [InlineData(1, 5, -1, 2)]
+        [InlineData(1, 5, 1, 0)]
+        [InlineData(3, 5, 3, 2)]
+        [InlineData(3, 5, -3, 4)]
+        public void Next_OneWheelEvent_MovesOneItemBySign(int index, int count, double deltaY, int expected) =>
+            Assert.Equal(expected, WheelStepRules.Next(index, count, deltaY));
+
+        [Theory]
+        [InlineData(0, 5, 1, 0)]
+        [InlineData(4, 5, -1, 4)]
+        public void Next_AtTheEnds_StopsAtTheFirstAndTheLastItem(int index, int count, double deltaY, int expected) =>
+            Assert.Equal(expected, WheelStepRules.Next(index, count, deltaY));
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(1)]
+        public void Next_FromNoSelection_GoesToTheFirstItem(double deltaY) => Assert.Equal(0, WheelStepRules.Next(-1, 5, deltaY));
+
+        [Fact]
+        public void Next_NoItems_IsMinusOne() => Assert.Equal(-1, WheelStepRules.Next(0, 0, -1));
+    }
+}
