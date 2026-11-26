@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The row of ListBoxCMiX and of a plain ListBox has the surfaces of a tree row, and a bar in the ItemBorderBrush of the list.
+    // The row of ListBoxCMiX and of a plain ListBox has the surfaces of a tree row.
     public class ListBoxItemCMiXTests
     {
         private sealed class Row
@@ -68,17 +68,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ARowAtRest_HasTheRestBandTheRestTextAndNoBar()
+        public void Show_ARowAtRest_HasTheRestBandAndTheRestText()
         {
             var row = ContainerAt(ShowList(Kind, Rows()), 0);
 
             Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("TreeTextRestBrush"), TextOf(row));
-            Assert.False(Part(row, "bar").IsVisible);
         }
 
         [AvaloniaFact]
-        public void Hover_ARow_HasTheHoverSurfaceAndNoBar()
+        public void Hover_ARow_HasTheHoverSurface()
         {
             var row = ContainerAt(ShowList(Kind, Rows()), 0);
 
@@ -86,30 +85,23 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(Tokens.Color("RowHoverBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("ForegroundBrush"), TextOf(row));
-            Assert.False(Part(row, "bar").IsVisible);
         }
 
         [AvaloniaFact]
-        public void Select_ARow_HasTheSelectedSurfaceAndAFullKindBarAtTheLeft()
+        public void Select_ARow_HasTheSelectedSurfaceAndNoKindBar()
         {
             var list = ShowList(Kind, Rows());
             var row = ContainerAt(list, 0);
 
             Select(list, 0);
 
-            var bar = Part(row, "bar");
             Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextOf(row));
-            Assert.True(bar.IsVisible);
-            Assert.Same(Kind, bar.Background);
-            Assert.Equal(1, bar.Opacity);
-            Assert.Equal(Tokens.Get<double>("RowLeftBorderWidth"), bar.Bounds.Width);
-            Assert.Equal(0, bar.Bounds.X);
-            Assert.Equal(row.Bounds.Height, bar.Bounds.Height);
+            Assert.DoesNotContain(row.GetVisualDescendants().OfType<Border>(), border => border.Name == "bar");
         }
 
         [AvaloniaFact]
-        public void Hover_ASelectedRow_HasTheSelectedHoverSurfaceAndTheFullBar()
+        public void Hover_ASelectedRow_HasTheSelectedHoverSurface()
         {
             var list = ShowList(Kind, Rows());
             var row = ContainerAt(list, 0);
@@ -118,11 +110,10 @@ namespace CMiX.UI.Tests
             Hover(row);
 
             Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), ColorOf(Part(row, "root").Background));
-            Assert.Equal(1, Part(row, "bar").Opacity);
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAListWithNoBrush_ShowsTheSurfaceAndNoBar()
+        public void Select_ARowOfAListWithNoBrush_ShowsTheSelectedSurface()
         {
             var list = ShowList(null, Rows());
             var row = ContainerAt(list, 0);
@@ -130,11 +121,10 @@ namespace CMiX.UI.Tests
             Select(list, 0);
 
             Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "root").Background));
-            Assert.Null(Part(row, "bar").Background);
         }
 
         [AvaloniaFact]
-        public void Select_ARowOfAPlainListBox_ShowsTheBandAndNoBar()
+        public void Select_ARowOfAPlainListBox_ShowsTheBand()
         {
             var list = new ListBox
             {
@@ -148,7 +138,6 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(rest, "root").Background));
             Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(ContainerAt(list, 0), "root").Background));
-            Assert.Null(Part(ContainerAt(list, 0), "bar").Background);
         }
 
         private static ListBox ShowAssetList()

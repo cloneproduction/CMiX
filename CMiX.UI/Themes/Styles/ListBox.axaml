@@ -173,8 +173,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- A row of one control height, with the surfaces of a tree row. The space between the rows is the token SpacingItem.
-         The bar at the left has the ItemBorderBrush of the ListBoxCMiX. A list with no brush shows no bar. -->
+    <!-- A row of one control height, with the surfaces of a tree row. The space between the rows is the token SpacingItem. -->
     <ControlTheme x:Key="ListBoxItemCMiX" BasedOn="{StaticResource RowItem}" TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -207,13 +206,6 @@
                                 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Border>
-                        <Border
-                            Name="bar"
-                            HorizontalAlignment="Left"
-                            Width="{DynamicResource RowLeftBorderWidth}"
-                            Background="{Binding $parent[ui:ListBoxCMiX].ItemBorderBrush, FallbackValue={x:Null}}"
-                            IsHitTestVisible="False"
-                            IsVisible="False" />
                     </Panel>
                 </Border>
             </ControlTemplate>
@@ -229,10 +221,6 @@
         <Style Selector="^:selected /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
-        </Style>
-        <Style Selector="^:selected /template/ Border#bar">
-            <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="^:selected:pointerover /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
