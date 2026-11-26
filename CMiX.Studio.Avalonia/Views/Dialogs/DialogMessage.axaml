@@ -22,7 +22,7 @@
                     VerticalAlignment="Top"
                     DockPanel.Dock="Left"
                     Opacity="{DynamicResource OpacityIconAction}"
-                    Size="{DynamicResource IconSizeXS}" />
+                    Size="{DynamicResource IconSize}" />
                 <StackPanel VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}">
                     <TextBlock
                         x:Name="titleText"

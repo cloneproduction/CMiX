@@ -31,7 +31,7 @@
     .before .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 
     /* After. The title is the selected row of the tree: ListTreeRowHeight, RowSelected, the 3 px border and the icon in the kind colour. */
-    .after .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); }
+    .after .AppIcon { width: var(--IconSize); height: var(--IconSize); }
     .title { height: var(--ListTreeRowHeight); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowSelected); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); color: var(--ActiveText); font-size: var(--FontSizeMD); font-weight: normal; margin-bottom: var(--RowGap); }
     .title > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
     .title .nm { padding: var(--RowNamePadding); }
@@ -53,7 +53,7 @@
     .gh { height: var(--ListTreeRowHeight); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); font-weight: normal; cursor: pointer; border-radius: var(--CornerRadiusAll); }
     .gh > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
     /* The chevron of ExpanderIndented stays, before the kind icon: it shows that the header opens and closes. */
-    .gh > .Chevron { margin-left: calc((var(--ListTreeRowHeight) - var(--IconSizeXS)) / 2); }
+    .gh > .Chevron { margin-left: calc((var(--ListTreeRowHeight) - var(--IconSize)) / 2); }
     .group.open > .gh > .Chevron { transform: rotate(0deg); }
     .gh .nm { padding: var(--RowNamePadding); }
     .gh .sum { margin-left: auto; padding-right: 12px; font-size: 11px; font-weight: 400; color: var(--TreeTextRest); }

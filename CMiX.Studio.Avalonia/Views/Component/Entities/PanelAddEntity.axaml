@@ -16,7 +16,7 @@
                     <ui:AppIcon
                         Opacity="{DynamicResource OpacityIconIdle}"
                         IconKey="Geometry"
-                        Size="{DynamicResource IconSizeXS}" />
+                        Size="{DynamicResource IconSize}" />
                     <TextBlock Text="Entity" />
                 </StackPanel>
             </Button.Content>
@@ -31,7 +31,7 @@
             <ui:AppIcon
                 Opacity="{DynamicResource OpacityIconIdle}"
                 IconKey="FullscreenQuad"
-                Size="{DynamicResource IconSizeXS}" />
+                Size="{DynamicResource IconSize}" />
             <TextBlock Text="FullscreenQuad" />
           </StackPanel>
         </Button.Content>
@@ -46,7 +46,7 @@
                   <ui:AppIcon
                       Opacity="{DynamicResource OpacityIconIdle}"
                       IconKey="TextIcon"
-                      Size="{DynamicResource IconSizeXS}" />
+                      Size="{DynamicResource IconSize}" />
                   <TextBlock Text="Text" />
               </StackPanel>
           </Button.Content>

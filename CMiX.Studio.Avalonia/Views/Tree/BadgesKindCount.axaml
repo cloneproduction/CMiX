@@ -39,14 +39,14 @@
                 <DataTemplate DataType="{x:Type Tree:KindCount}">
                     <Panel
                         Classes="kindcount"
-                        Width="{DynamicResource IconSizeXS}"
-                        Height="{DynamicResource IconSizeXS}"
+                        Width="{DynamicResource IconSize}"
+                        Height="{DynamicResource IconSize}"
                         VerticalAlignment="Center"
                         Background="Transparent"
                         ToolTip.Tip="{Binding Description}">
                         <ui:AppIcon
                             IconKey="{Binding IconKey}"
-                            Size="{DynamicResource IconSizeXS}"
+                            Size="{DynamicResource IconSize}"
                             Foreground="{Binding Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
                         <ui:TextOutlined Classes="count" Text="{Binding Count}" />
                     </Panel>
@@ -88,7 +88,7 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 IconKey="Warning"
-                Size="{DynamicResource IconSizeXS}">
+                Size="{DynamicResource IconSize}">
                 <!-- A local value: AppIcon has a style of its own for its Foreground. -->
                 <ui:AppIcon.Foreground>
                     <DynamicResourceExtension ResourceKey="PopupCardWarningBrush" />

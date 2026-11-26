@@ -849,29 +849,29 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ControlHeightXS",
                                           "type":  "Double",
-                                          "raw":  "16",
-                                          "css":  "16px",
+                                          "raw":  "14",
+                                          "css":  "14px",
                                           "note":  "Control heights"
                                       },
                                       {
                                           "name":  "ControlHeightMD",
                                           "type":  "Double",
-                                          "raw":  "26",
-                                          "css":  "26px",
+                                          "raw":  "24",
+                                          "css":  "24px",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "ControlHeightXL",
                                           "type":  "Double",
-                                          "raw":  "30",
-                                          "css":  "30px",
+                                          "raw":  "28",
+                                          "css":  "28px",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "ControlHeightXXL",
                                           "type":  "Double",
-                                          "raw":  "34",
-                                          "css":  "34px",
+                                          "raw":  "32",
+                                          "css":  "32px",
                                           "note":  ""
                                       },
                                       {
@@ -961,44 +961,23 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "TextAreaHeight2",
                                           "type":  "Double",
-                                          "raw":  "44",
-                                          "css":  "44px",
+                                          "raw":  "40",
+                                          "css":  "40px",
                                           "note":  "Multi line text boxes: two lines and four lines."
                                       },
                                       {
                                           "name":  "TextAreaHeight4",
                                           "type":  "Double",
-                                          "raw":  "88",
-                                          "css":  "88px",
+                                          "raw":  "80",
+                                          "css":  "80px",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "IconSizeXS",
+                                          "name":  "IconSize",
                                           "type":  "Double",
-                                          "raw":  "16",
-                                          "css":  "16px",
-                                          "note":  "Icon glyph sizes - deliberately separate from ControlHeight*, which sizes control bounding boxes, not glyph size. See Views/Controls/AppIcon."
-                                      },
-                                      {
-                                          "name":  "IconSizeSM",
-                                          "type":  "Double",
-                                          "raw":  "12",
-                                          "css":  "12px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "IconSizeMD",
-                                          "type":  "Double",
-                                          "raw":  "16",
-                                          "css":  "16px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "IconSizeLG",
-                                          "type":  "Double",
-                                          "raw":  "24",
-                                          "css":  "24px",
-                                          "note":  ""
+                                          "raw":  "14",
+                                          "css":  "14px",
+                                          "note":  "The one size of every icon of CMiX. ControlHeight sizes the box of a control, not the icon."
                                       },
                                       {
                                           "name":  "ListVisibleItems",
@@ -1092,6 +1071,13 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "SpacingIcon",
+                                          "type":  "Double",
+                                          "raw":  "8",
+                                          "css":  "8px",
+                                          "note":  "The gap between an icon and the text after it."
+                                      },
+                                      {
                                           "name":  "PaddingPanel",
                                           "type":  "Thickness",
                                           "raw":  "8",
@@ -1178,9 +1164,9 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "TreeKindSquareSize",
                                           "type":  "Double",
-                                          "raw":  "16",
-                                          "css":  "16px",
-                                          "note":  "The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSizeXS) sits in it with the same margin on every side, so every kind shows the same way."
+                                          "raw":  "14",
+                                          "css":  "14px",
+                                          "note":  "The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSize) sits in it with the same margin on every side, so every kind shows the same way."
                                       },
                                       {
                                           "name":  "BadgeCountFontSize",
@@ -1304,9 +1290,16 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "RowNamePadding",
                                           "type":  "Thickness",
-                                          "raw":  "6,0",
-                                          "css":  "0 6px",
-                                          "note":  ""
+                                          "raw":  "4,0,6,0",
+                                          "css":  "0 6px 0 4px",
+                                          "note":  "A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon."
+                                      },
+                                      {
+                                          "name":  "RowNameBoxPadding",
+                                          "type":  "Thickness",
+                                          "raw":  "0,0,6,0",
+                                          "css":  "0 6px 0 0",
+                                          "note":  "A name box after the icon cell: the box has its own SpacingSM before the text."
                                       },
                                       {
                                           "name":  "RowLeftBorderWidth",
@@ -1325,8 +1318,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeRowHeight",
                                           "type":  "Double",
-                                          "raw":  "26",
-                                          "css":  "26px",
+                                          "raw":  "24",
+                                          "css":  "24px",
                                           "note":  "The new list tree. The corners are CornerRadiusAll."
                                       },
                                       {
@@ -1360,8 +1353,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeToggleSize",
                                           "type":  "Double",
-                                          "raw":  "26",
-                                          "css":  "26px",
+                                          "raw":  "24",
+                                          "css":  "24px",
                                           "note":  "The toggles at the right of a row: two slots and the gap between them make the column."
                                       },
                                       {
@@ -1374,8 +1367,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeToggleColumnWidth",
                                           "type":  "Double",
-                                          "raw":  "52",
-                                          "css":  "52px",
+                                          "raw":  "48",
+                                          "css":  "48px",
                                           "note":  ""
                                       },
                                       {

@@ -182,8 +182,8 @@
                 <!-- The clip is off: the count sticks out of the icon. -->
                 <Panel
                     Name="iconCell"
-                    Width="{DynamicResource IconSizeXS}"
-                    Height="{DynamicResource IconSizeXS}"
+                    Width="{DynamicResource IconSize}"
+                    Height="{DynamicResource IconSize}"
                     Margin="{DynamicResource RowIconMargin}"
                     VerticalAlignment="Center"
                     ClipToBounds="False"
@@ -191,7 +191,7 @@
                   <ui:AppIcon
                       Name="icon"
                       IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
-                      Size="{DynamicResource IconSizeXS}"
+                      Size="{DynamicResource IconSize}"
                       Foreground="{Binding $parent[ui:ExpanderIndented].IconBrush, TargetNullValue={StaticResource ForegroundBrush}}" />
                   <ui:TextOutlined
                       Name="count"

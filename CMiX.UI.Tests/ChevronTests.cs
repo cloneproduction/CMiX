@@ -85,7 +85,7 @@ namespace CMiX.UI.Tests
             var icon = chevron.GetVisualDescendants().OfType<AppIcon>().Single();
 
             Assert.Equal("Disclosure", icon.IconKey);
-            Assert.Equal(Tokens.Get<double>("IconSizeXS"), icon.Size);
+            Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);
             Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), chevron.Opacity);
         }
 

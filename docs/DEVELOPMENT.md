@@ -201,9 +201,7 @@ them in step with it:
 | Token | Value |
 |---|---|
 | `ControlHeightXS`, `SM`, `XL`, `XXL` | `ControlHeightMD` minus 8, minus 4, plus 6, plus 10 |
-| `IconSizeXS` and `IconSizeMD` | `ControlHeightMD` minus 8 |
-| `IconSizeSM` | `IconSizeXS` minus 4 |
-| `IconSizeLG` | `ControlHeightMD` |
+| `IconSize` | `ControlHeightMD` minus 10 |
 | `TextAreaHeight2` and `TextAreaHeight4` | 2 and 4 times (`ControlHeightMD` minus 2) |
 | `FontSizeMD` | about half of `ControlHeightMD` |
 

@@ -42,7 +42,7 @@
                     Name="border"
                     Background="Transparent">
                     <!-- The icon takes the Foreground of the toggle: a template value beats the style of AppIcon, a style of a parent would not. -->
-                    <ui:AppIcon Name="icon" Foreground="{TemplateBinding Foreground}" Size="{DynamicResource IconSizeXS}" />
+                    <ui:AppIcon Name="icon" Foreground="{TemplateBinding Foreground}" Size="{DynamicResource IconSize}" />
                 </Border>
             </ControlTemplate>
         </Setter>
@@ -92,7 +92,7 @@
                     Background="{DynamicResource StateIdleBrush}"
                     CornerRadius="{DynamicResource CornerRadiusLeft}">
                     <Grid>
-                        <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" Size="{DynamicResource IconSizeXS}" />
+                        <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" Size="{DynamicResource IconSize}" />
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Padding="{DynamicResource PaddingControl}" Text="{TemplateBinding Content}" />
                     </Grid>
                 </Border>
@@ -122,7 +122,7 @@
                     <ui:AppIcon
                         Name="icon"
                         IconKey="IsChecked"
-                        Size="{DynamicResource IconSizeXS}" />
+                        Size="{DynamicResource IconSize}" />
                 </Border>
             </ControlTemplate>
         </Setter>

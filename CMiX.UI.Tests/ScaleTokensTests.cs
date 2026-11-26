@@ -21,15 +21,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void IconSizes_EachToken_FollowsTheControlHeights()
+        public void IconSize_TheToken_FollowsTheControlHeight()
         {
             var md = Size("ControlHeightMD");
 
             // An icon sits in a row of ControlHeightMD with 5 on each side.
-            Assert.Equal(md - 10, Size("IconSizeXS"));
-            Assert.Equal(Size("IconSizeXS"), Size("IconSizeMD"));
-            Assert.Equal(Size("IconSizeXS") - 4, Size("IconSizeSM"));
-            Assert.Equal(md - 2, Size("IconSizeLG"));
+            Assert.Equal(md - 10, Size("IconSize"));
         }
 
         [AvaloniaFact]

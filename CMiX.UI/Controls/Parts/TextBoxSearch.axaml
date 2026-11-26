@@ -27,7 +27,7 @@
             IconKey="Search"
             IsHitTestVisible="False"
             Opacity="{DynamicResource OpacityIconIdle}"
-            Size="{DynamicResource IconSizeXS}" />
+            Size="{DynamicResource IconSize}" />
 
     </Panel>
 

@@ -210,7 +210,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var expected = CategoryPalette.FromApplication().For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(ToneRole.KindSelected);
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
-            Assert.Equal((double)icon.FindResource("IconSizeXS")!, icon.Size);
+            Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
             Assert.Equal(TokenThickness("RowIconMargin").Left, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconHit"))!.Value.X);
         }
 

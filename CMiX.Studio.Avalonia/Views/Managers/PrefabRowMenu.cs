@@ -309,7 +309,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             if (_inert)
                 _inertRows.Add(row);
 
-            row.Icon = new AppIcon { IconKey = icon, Size = _row.TryFindResource("IconSizeXS", out var size) && size is double number ? number : 14 };
+            row.Icon = new AppIcon { IconKey = icon, Size = _row.TryFindResource("IconSize", out var size) && size is double number ? number : 14 };
             return row;
         }
 

@@ -206,7 +206,7 @@ and the rule of CLAUDE.md is to follow the family. Add one step:
 | `SpacingMD` | 8 | exists |
 | `SpacingLG` | 12 | new |
 
-Semantic Thickness tokens, kind first as `SpacingXS`, `ControlHeightMD`, `IconSizeXS`:
+Semantic Thickness tokens, kind first as `SpacingXS`, `ControlHeightMD`, `IconSize`:
 
 | Token | Value | Use | Replaces |
 |---|---|---|---|
@@ -232,7 +232,7 @@ Mapping of the other literal values:
 | 8 and its sides | `SpacingMD` or a semantic token | no |
 | 12 (`ToolTip`, Gallery) | `SpacingLG` | no |
 | 16 (`ContextMenu.axaml:39`, `SettingsSync.axaml:88`) | `SpacingLG` | yes, 4 px |
-| 24, 28 (icon column of a menu, `ListGroupedSearch`, `TextBoxSearch`) | derived token: `IconSizeMD` plus `SpacingMD` | no |
+| 24, 28 (icon column of a menu, `ListGroupedSearch`, `TextBoxSearch`) | derived token: `IconSize` plus `SpacingMD` | no |
 | 64 (`MenuMain.axaml:34`) | `MenuShortcutGap`, a part token | no |
 | 20 (Gallery) | `SpacingLG` | yes, Gallery only |
 

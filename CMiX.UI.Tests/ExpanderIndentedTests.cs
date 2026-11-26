@@ -157,7 +157,7 @@ namespace CMiX.UI.Tests
             var left = chevron.TranslatePoint(new Point(), header)!.Value.X;
 
             Assert.Equal(Tokens.Get<Thickness>("RowIconMargin").Left, left);
-            Assert.Equal(Tokens.Get<double>("IconSizeXS"), chevron.Bounds.Width);
+            Assert.Equal(Tokens.Get<double>("IconSize"), chevron.Bounds.Width);
         }
 
         [AvaloniaFact]
@@ -232,7 +232,7 @@ namespace CMiX.UI.Tests
             var expander = ShowGroup("Folder", Orange, null, 0);
             var icon = Part<AppIcon>(expander, "icon");
             var iconMargin = Tokens.Get<Thickness>("RowIconMargin");
-            var iconSize = Tokens.Get<double>("IconSizeXS");
+            var iconSize = Tokens.Get<double>("IconSize");
 
             var left = icon.TranslatePoint(new Point(), HeaderBorder(expander))!.Value.X;
 

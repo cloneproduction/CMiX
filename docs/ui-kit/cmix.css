@@ -59,8 +59,8 @@
     .AppIcon {
         display: block;
         flex: none;
-        width: var(--IconSizeXS);
-        height: var(--IconSizeXS);
+        width: var(--IconSize);
+        height: var(--IconSize);
         color: var(--ForegroundBrush);
         svg { display: block; width: 100%; height: 100%; fill: currentColor; }
     }
@@ -419,8 +419,8 @@
     .Chevron {
         display: block;
         flex: none;
-        width: var(--IconSizeXS);
-        height: var(--IconSizeXS);
+        width: var(--IconSize);
+        height: var(--IconSize);
         opacity: 0.5;
         pointer-events: none;
         transform: rotate(var(--ClosedAngle, -90deg));
@@ -445,7 +445,7 @@
         position: relative;
         display: flex;
         align-items: stretch;
-        min-height: var(--IconSizeXS);
+        min-height: var(--IconSize);
 
         > .Popup { display: none; position: absolute; left: 0; top: calc(100% + 2px); z-index: 10; min-width: 100%; }
         &.open > .Popup { display: block; }
@@ -544,7 +544,7 @@
         height: var(--ControlHeightMD);
         > .TextBox { height: 100%; padding: 0 6px 0 28px; }
         &.showsclear > .TextBox { padding-right: var(--ControlHeightMD); }
-        > .AppIcon { position: absolute; left: 8px; top: calc(50% - var(--IconSizeXS) / 2); opacity: 0.5; pointer-events: none; }
+        > .AppIcon { position: absolute; left: 8px; top: calc(50% - var(--IconSize) / 2); opacity: 0.5; pointer-events: none; }
         > .ButtonIconClose { position: absolute; right: 0; top: 0; height: 100%; padding: 4px; display: none; }
         &.showsclear.hastext > .ButtonIconClose { display: flex; }
     }

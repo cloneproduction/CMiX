@@ -16,7 +16,7 @@
             VerticalAlignment="Center"
             Foreground="{DynamicResource ActiveForegroundBrush}"
             IconKey="{Binding IconKey}"
-            Size="{DynamicResource IconSizeXS}" />
+            Size="{DynamicResource IconSize}" />
     </Border>
 
 </UserControl>

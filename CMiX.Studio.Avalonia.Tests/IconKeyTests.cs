@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private static readonly Regex IconKey = new(@"IconKey=""([A-Za-z0-9_]+)""", RegexOptions.Compiled);
 
-        // Every icon has the one size IconSizeXS, and a slot that holds an icon (the icon of a menu row) is not smaller than the icon.
+        // Every icon has the one size IconSize, and a slot that holds an icon (the icon of a menu row) is not smaller than the icon.
         [Fact]
         public void Check_EveryIconSizeAndSlotInTheAxaml_IsIconSizeXS()
         {
@@ -25,11 +25,11 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 var text = File.ReadAllText(file);
                 foreach (Match match in size.Matches(text))
-                    if (match.Groups[1].Value != "{DynamicResource IconSizeXS}")
+                    if (match.Groups[1].Value != "{DynamicResource IconSize}")
                         other.Add($"{SourceTree.Relative(file)}: {match.Groups[1].Value}");
 
                 foreach (Match match in Regex.Matches(text, @"Name=""PART_IconPresenter""[^>]*?(?:Width|Height)=""([^""]+)""", RegexOptions.Singleline))
-                    if (match.Groups[1].Value != "{DynamicResource IconSizeXS}")
+                    if (match.Groups[1].Value != "{DynamicResource IconSize}")
                         other.Add($"{SourceTree.Relative(file)}: slot {match.Groups[1].Value}");
             }
 

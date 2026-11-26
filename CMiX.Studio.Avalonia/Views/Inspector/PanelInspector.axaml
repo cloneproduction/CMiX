@@ -65,7 +65,7 @@
                         VerticalAlignment="Center"
                         IconKey="{Binding InspectedNode, Converter={StaticResource ListTreeIconKey}}"
                         Foreground="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
-                        Size="{DynamicResource IconSizeXS}" />
+                        Size="{DynamicResource IconSize}" />
 
                     <Panel Grid.Column="1" VerticalAlignment="Center">
                         <ui:TextBoxEditable

@@ -200,7 +200,7 @@
                         x:Name="kindIcon"
                         IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
                         Foreground="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
-                        Size="{DynamicResource IconSizeXS}" />
+                        Size="{DynamicResource IconSize}" />
                 </Border>
 
                 <!-- The name: a box for an item, a text for a group, each with the badges of a closed card.

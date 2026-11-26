@@ -47,14 +47,8 @@
     <x:Double x:Key="TextAreaHeight2">40</x:Double>
     <x:Double x:Key="TextAreaHeight4">80</x:Double>
 
-    <!--
-        Icon glyph sizes - deliberately separate from ControlHeight*, which sizes
-        control bounding boxes, not glyph size. See Views/Controls/AppIcon.
-    -->
-    <x:Double x:Key="IconSizeXS">14</x:Double>
-    <x:Double x:Key="IconSizeSM">10</x:Double>
-    <x:Double x:Key="IconSizeMD">14</x:Double>
-    <x:Double x:Key="IconSizeLG">22</x:Double>
+    <!-- The one size of every icon of CMiX. ControlHeight sizes the box of a control, not the icon. -->
+    <x:Double x:Key="IconSize">14</x:Double>
 
     <!-- Lists and drop downs. The height of each is a number of rows of ControlHeightMD, plus the
          margins and the spaces around the rows. No other file holds one of these numbers.
@@ -111,7 +105,7 @@
     <!-- The project tree. Tests pin the numbers that the code also holds. -->
     <!-- The space between two rows at a screen of 100%. The view sets it again in whole pixels. -->
     <x:Double x:Key="TreeRowGap">3</x:Double>
-    <!-- The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSizeXS) sits in it with
+    <!-- The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSize) sits in it with
          the same margin on every side, so every kind shows the same way. -->
     <x:Double x:Key="TreeKindSquareSize">14</x:Double>
     <!-- The count on the icon of a badge or a group: its size, its outline in the background under it, and the margin that puts it at the bottom right. -->

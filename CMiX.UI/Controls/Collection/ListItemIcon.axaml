@@ -33,7 +33,7 @@
             Foreground="{Binding IconForeground, ElementName=listItemIcon}"
             Opacity="{Binding IconOpacity, ElementName=listItemIcon}"
             IconKey="{Binding Icon, ElementName=listItemIcon}"
-            Size="{DynamicResource IconSizeXS}" />
+            Size="{DynamicResource IconSize}" />
 
         <StackPanel
             DockPanel.Dock="Right"

@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.Equal(3, mark.Bounds.Width);
                 Assert.Equal(screen.Header.Bounds.Height, mark.Bounds.Height);
                 Assert.Equal(5, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
-                Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSizeXS")), icon.Bounds.Width);
+                Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSize")), icon.Bounds.Width);
 
                 var kind = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(CMiX.Studio.Avalonia.Themes.ToneRole.KindSelected);
                 Assert.Equal(kind, ((global::Avalonia.Media.ISolidColorBrush)icon.Foreground!).Color);

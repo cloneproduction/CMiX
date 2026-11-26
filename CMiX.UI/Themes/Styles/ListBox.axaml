@@ -35,7 +35,7 @@
                                 IsHitTestVisible="False"
                                 Opacity="0.25"
                                 IconKey="DragHandle"
-                                Size="{DynamicResource IconSizeXS}" />
+                                Size="{DynamicResource IconSize}" />
                         </Border>
 
                         <Border
