@@ -9,7 +9,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <ui:PopupSurface
-                    Padding="{DynamicResource PaddingTight}"
+                    Padding="{DynamicResource PaddingPopup}"
                     CornerRadius="{DynamicResource CornerRadiusBottom}"
                     ShadowMargin="{TemplateBinding Padding}">
                     <ContentPresenter
