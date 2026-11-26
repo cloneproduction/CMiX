@@ -1,0 +1,68 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Core.Animations;
+using CMiX.Core.Prefabs;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Controls.Number;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests
+{
+    // Two editors edit a value and bind a second value through the DataContext of the view root.
+    public class EditorViewRootBindingTests : IDisposable
+    {
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        private void Show(Control view)
+        {
+            windows.Add(new Window { Content = view, Width = 400, Height = 200 }).Show();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void PanelMasterBeat_WithAMasterBeat_ShowsTheBpmInItsEditor()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var masterBeat = provider.GetRequiredService<MasterBeat>();
+            var view = new PanelMasterBeat { DataContext = masterBeat };
+            Show(view);
+            var editor = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "BPM");
+
+            Assert.Equal(masterBeat.BPM, editor.Value, 0.01);
+
+            var bpm = masterBeat.BPM + 20;
+            editor.Value = bpm;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(bpm, masterBeat.BPM, 0.01);
+        }
+
+        [AvaloniaFact]
+        public void Quantize_WhenDisabled_MakesItsStepsReadOnly()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var quantize = (CMiX.Core.Animations.Quantize)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Animations.Quantize));
+            var view = new Views.Quantize { DataContext = quantize };
+            Show(view);
+            var editor = view.GetVisualDescendants().OfType<DragValueInteger>().Single();
+            var toggle = Assert.IsType<ToggleButton>(editor.LeadingContent);
+
+            quantize.IsEnabled.Value = false;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(editor.IsReadOnly);
+            Assert.False(toggle.IsChecked);
+
+            quantize.IsEnabled.Value = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(editor.IsReadOnly);
+            Assert.True(toggle.IsChecked);
+        }
+    }
+}
