@@ -72,6 +72,7 @@ on screen. Check: the tree looks the same.
 ```
 
 The toggles take the `row` class of `TogglesComposable`, as in the tree. The name is SemiBold, white.
+The icon comes from `ListTreeIcons.KeyOf(node)`, as on the tree row: a group title shows `Folder` (owner, 2026-11-26). Built in `dbb99e969`.
 Check in the Studio: 1. the title has the same tint as the inspected row; 2. the icon has 5 px on each side;
 3. the eye lines up with the eye of the tree rows; 4. a group row (no item) shows its header and no toggle.
 
