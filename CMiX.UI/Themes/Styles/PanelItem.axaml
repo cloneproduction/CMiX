@@ -3,8 +3,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The default look: the body collapses. The header has the name, the Menu button and the toggle (an eye),
-         from left to right. A press on the name and a move past the drag threshold start a drag. -->
+    <!-- The default look: the body collapses. The header has the toggle (an eye), the close button
+         and the drag handle, from left to right. A selected item has an outline in OutlineBrush. -->
     <ControlTheme x:Key="{x:Type ui:PanelItem}" TargetType="ui:PanelItem">
 
         <Setter Property="ClipToBounds" Value="False" />
@@ -28,89 +28,30 @@
                         <DockPanel>
 
                             <StackPanel
-                                Classes.selected="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}"
                                 DockPanel.Dock="Right"
                                 Orientation="Horizontal">
 
-                                <!-- The style of AppIcon beats a theme style, so a style of this panel colours the menu icon.
-                                     The child selectors keep it off the cards in the body. -->
-                                <StackPanel.Styles>
-                                    <Style Selector="StackPanel.selected > ui|ButtonIcon#menuButton > ui|AppIcon">
-                                        <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
-                                    </Style>
-                                </StackPanel.Styles>
-
-                                <ui:ButtonIcon
-                                    Name="menuButton"
-                                    Classes="quiet"
-                                    IconKey="Menu">
-                                    <!-- The menu is in a popup: its rows find the panel through the logical tree, while the menu is open. -->
-                                    <ui:ButtonIcon.Flyout>
-                                        <MenuFlyout
-                                            FlyoutPresenterTheme="{StaticResource MenuFlyoutPresenterDefault}"
-                                            Placement="BottomEdgeAlignedRight">
-                                            <MenuItem
-                                                Name="duplicateRow"
-                                                Command="{Binding DuplicateCommand, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                CommandParameter="{Binding CommandParameter, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                Header="Duplicate">
-                                                <MenuItem.Icon>
-                                                    <ui:AppIcon IconKey="Duplicate" Size="{DynamicResource IconSizeXS}" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Name="moveUpRow"
-                                                Command="{Binding MoveUpCommand, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                CommandParameter="{Binding CommandParameter, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                Header="Move up">
-                                                <MenuItem.Icon>
-                                                    <ui:AppIcon IconKey="ArrowUp" Size="{DynamicResource IconSizeXS}" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Name="moveDownRow"
-                                                Command="{Binding MoveDownCommand, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                CommandParameter="{Binding CommandParameter, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                Header="Move down">
-                                                <MenuItem.Icon>
-                                                    <ui:AppIcon IconKey="ArrowDown" Size="{DynamicResource IconSizeXS}" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Name="removeRow"
-                                                Classes="danger"
-                                                Command="{Binding RemoveCommand, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                CommandParameter="{Binding CommandParameter, RelativeSource={RelativeSource AncestorType=ui:PanelItem, Tree=Logical}}"
-                                                Header="Remove">
-                                                <MenuItem.Icon>
-                                                    <ui:AppIcon IconKey="Remove" Size="{DynamicResource IconSizeXS}" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                        </MenuFlyout>
-                                    </ui:ButtonIcon.Flyout>
-                                </ui:ButtonIcon>
-
                                 <ToggleButton
-                                    Name="eye"
                                     Width="{DynamicResource ControlHeightMD}"
-                                    Height="{DynamicResource ControlHeightMD}"
                                     IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                     Theme="{DynamicResource ToggleButtonVisibility}" />
 
+                                <ui:ButtonIcon
+                                    Classes="quiet"
+                                    Command="{TemplateBinding CloseCommand}"
+                                    CommandParameter="{TemplateBinding CloseCommandParameter}"
+                                    IconKey="Close" />
+
+                                <ui:ButtonIcon
+                                    Classes="handle"
+                                    Margin="8,0,2,0"
+                                    ui:DragHandle.IsEnabled="True"
+                                    ui:DragHandle.IsPressed="{Binding DragHandleIsPressed, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                    IconKey="DragHandle" />
+
                             </StackPanel>
 
-                            <!-- Only the name starts a drag. A press on a button starts no drag. -->
-                            <Border
-                                Name="dragCell"
-                                Background="Transparent"
-                                ui:DragHandle.IsEnabled="True"
-                                ui:DragHandle.IsPressed="{Binding DragHandleIsPressed, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-                                <TextBlock
-                                    Padding="{DynamicResource RowNamePadding}"
-                                    VerticalAlignment="Center"
-                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
-                                    Text="{TemplateBinding Title}" />
-                            </Border>
+                            <TextBlock Text="{TemplateBinding Title}" />
 
                         </DockPanel>
                     </Expander.Header>
@@ -137,9 +78,6 @@
 
         <Style Selector="^:selected /template/ Border#PART_SelectedOutline">
             <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="^:selected /template/ ToggleButton#eye">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
     </ControlTheme>
 

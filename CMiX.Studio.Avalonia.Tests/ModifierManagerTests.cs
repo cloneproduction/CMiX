@@ -75,22 +75,18 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(!before, modulator.PrefabService.Visibility.Value);
         }
 
-        // Opens the menu of a card, as a click on its Menu button does. A menu that is still open closes first.
-        private static MenuItem MenuRow(Window window, PanelItem item, string header)
+        // A point on the header of a card, right of the chevron. The header of the card comes before the body in the tree.
+        private static Point HeaderOf(Window window, PanelItem item)
         {
-            foreach (var other in window.GetVisualDescendants().OfType<PanelItem>())
-                ButtonWithIcon(other, "Menu").Flyout!.Hide();
-            Dispatcher.UIThread.RunJobs();
-            var menuButton = ButtonWithIcon(item, "Menu");
-            PointerInput.Click(window, menuButton, MouseButton.Left);
-            return ((MenuFlyout)menuButton.Flyout!).Items.OfType<MenuItem>().Single(row => Equals(row.Header, header));
+            var header = item.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Name == "PART_toggle");
+            return header.TranslatePoint(new Point(40, header.Bounds.Height / 2), window)!.Value;
         }
 
-        private static Point NameOf(Window window, PanelItem item) =>
-            item.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "dragCell").TranslatePoint(new Point(20, 13), window)!.Value;
+        private static Point CenterOf(Window window, Control control) =>
+            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
 
         [AvaloniaFact]
-        public void Click_RemoveInTheMenu_RemovesTheItemAsOneUndoStep()
+        public void Click_TheCloseButton_RemovesTheItemAsOneUndoStep()
         {
             var provider = TestServiceProviderFactory.Create();
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
@@ -104,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
 
-            MenuRow(window, Items(view).First(), "Remove").Command!.Execute(Items(view).First().CommandParameter);
+            PointerInput.Click(window, ButtonWithIcon(Items(view).First(), "Close"), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Single(manager.ManagerData.Items);
@@ -117,30 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_DuplicateAndMoveInTheMenu_DuplicateAndMoveTheItem()
-        {
-            var (manager, window, view) = Show(1);
-            var first = manager.ManagerData.Items.Single();
-
-            var duplicate = MenuRow(window, Items(view).Single(), "Duplicate");
-            duplicate.Command!.Execute(duplicate.CommandParameter);
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(2, manager.ManagerData.Items.Count);
-            Assert.Same(first, manager.ManagerData.Items[0]);
-
-            var down = MenuRow(window, Items(view).First(), "Move down");
-            down.Command!.Execute(down.CommandParameter);
-            Dispatcher.UIThread.RunJobs();
-            Assert.Same(first, manager.ManagerData.Items[1]);
-
-            var up = MenuRow(window, Items(view).Last(), "Move up");
-            up.Command!.Execute(up.CommandParameter);
-            Dispatcher.UIThread.RunJobs();
-            Assert.Same(first, manager.ManagerData.Items[0]);
-        }
-
-        [AvaloniaFact]
-        public void Drag_TheNamePastTheThreshold_MovesTheItemAndLeavesTheCardAsItWas()
+        public void Drag_TheHandlePastTheThreshold_MovesTheItemAndLeavesTheCardAsItWas()
         {
             var (manager, window, view) = Show(2);
             var first = manager.ManagerData.Items[0];
@@ -148,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests
             panels.ForEach(panel => panel.IsExpanded = false);
             Dispatcher.UIThread.RunJobs();
             var wasExpanded = panels[0].IsExpanded;
-            var start = NameOf(window, panels[0]);
+            var start = CenterOf(window, ButtonWithIcon(panels[0], "DragHandle"));
             var end = panels[1].TranslatePoint(new Point(20, panels[1].Bounds.Height - 2), window)!.Value;
 
             window.MouseMove(start);
@@ -166,14 +139,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_TheName_OpensAndClosesTheCardAndMovesNothing()
+        public void Click_TheHeader_OpensAndClosesTheCardAndMovesNothing()
         {
             var (manager, window, view) = Show(2);
             var order = manager.ManagerData.Items.ToList();
             var panel = Items(view)[0];
             var wasExpanded = panel.IsExpanded;
 
-            PointerInput.Click(window, NameOf(window, panel));
+            PointerInput.Click(window, HeaderOf(window, panel));
 
             Assert.Equal(!wasExpanded, panel.IsExpanded);
             Assert.Equal(order, manager.ManagerData.Items);
@@ -182,7 +155,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static List<PanelItem> SelectedCards(Control view) => Items(view).Where(panel => panel.IsSelected).ToList();
 
         [AvaloniaFact]
-        public void Click_TheNameOfACard_SelectsThatItemInTheManagerAndOpensTheCard()
+        public void Click_TheHeaderOfACard_SelectsThatItemInTheManagerAndOpensTheCard()
         {
             var (manager, window, view) = Show(2);
             var first = manager.ManagerData.Items[0];
@@ -190,7 +163,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var wasExpanded = panel.IsExpanded;
             Assert.NotSame(first, manager.SelectedItem);
 
-            PointerInput.Click(window, NameOf(window, panel));
+            PointerInput.Click(window, HeaderOf(window, panel));
 
             Assert.Same(first, manager.SelectedItem);
             Assert.Same(first, view.GetVisualDescendants().OfType<ListPanelItem>().Single().SelectedItem);
@@ -216,7 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests
             PanelItem CardOf(int index) => Items(view).Single(p => ReferenceEquals(p.DataContext, manager.ManagerData.Items[index]));
             Assert.Equal(new[] { CardOf(1) }, SelectedCards(view));
 
-            PointerInput.Click(window, NameOf(window, CardOf(0)));
+            PointerInput.Click(window, HeaderOf(window, CardOf(0)));
             Assert.Equal(new[] { CardOf(0) }, SelectedCards(view));
 
             undo.Undo();
@@ -245,7 +218,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_TheMenuOrTheEyeOfACard_SelectsNothing()
+        public void Click_TheEyeOrTheHandleOfACard_SelectsNothing()
         {
             var (manager, window, view) = Show(2);
             var first = manager.ManagerData.Items[0];
@@ -253,7 +226,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var panel = Items(view).Single(p => ReferenceEquals(p.DataContext, first));
 
             PointerInput.Click(window, EyeOf(panel), MouseButton.Left);
-            PointerInput.Click(window, ButtonWithIcon(panel, "Menu"), MouseButton.Left);
+            PointerInput.Click(window, ButtonWithIcon(panel, "DragHandle"), MouseButton.Left);
 
             Assert.Same(selected, manager.SelectedItem);
             Assert.NotSame(first, manager.SelectedItem);

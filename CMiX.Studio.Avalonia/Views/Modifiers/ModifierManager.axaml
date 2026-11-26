@@ -30,11 +30,8 @@
                     IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                     OutlineBrush="{Binding $parent[Views:ModifierManager].OutlineBrush}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed}"
-                    DuplicateCommand="{Binding $parent[ItemsControl].DataContext.DuplicateItemCommand}"
-                    MoveUpCommand="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.MoveItemUpCommand}"
-                    MoveDownCommand="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.MoveItemDownCommand}"
-                    RemoveCommand="{Binding $parent[ItemsControl].DataContext.RemoveItemCommand}"
-                    CommandParameter="{Binding}"
+                    CloseCommand="{Binding $parent[ItemsControl].DataContext.RemoveItemCommand}"
+                    CloseCommandParameter="{Binding}"
                     PanelBackground="{Binding $parent[Views:ModifierManager].PanelBackground}">
 
                     <i:Interaction.Behaviors>

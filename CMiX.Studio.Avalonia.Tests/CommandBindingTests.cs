@@ -90,24 +90,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Scan_EachRowOfTheModifierManager_HoldsTheDuplicateMoveAndRemoveCommandsOfTheManager()
+        public void Scan_EachRowOfTheModifierManager_ClosesWithTheRemoveCommandOfTheManager()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             var view = new Views.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             Show(view);
-            var manager = blur.ModulatorManager;
-            var service = (ManagerReorderService)manager.ManagerReorderService;
 
             var rows = view.GetVisualDescendants().OfType<PanelItem>().ToList();
 
             Assert.Equal(2, rows.Count);
-            Assert.All(rows, row => Assert.Same(manager.DuplicateItemCommand, row.DuplicateCommand));
-            Assert.All(rows, row => Assert.Same(service.MoveItemUpCommand, row.MoveUpCommand));
-            Assert.All(rows, row => Assert.Same(service.MoveItemDownCommand, row.MoveDownCommand));
-            Assert.All(rows, row => Assert.Same(manager.RemoveItemCommand, row.RemoveCommand));
-            Assert.Equal(manager.ManagerData.Items.Cast<object?>(), rows.Select(row => row.CommandParameter));
+            Assert.All(rows, row => Assert.Same(blur.ModulatorManager.RemoveItemCommand, row.CloseCommand));
         }
 
         [AvaloniaFact]
