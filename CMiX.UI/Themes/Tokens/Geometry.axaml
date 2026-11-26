@@ -143,8 +143,6 @@
     <Thickness x:Key="RowNamePadding">4,0,6,0</Thickness>
     <!-- A name box after the icon cell: the box has its own SpacingSM before the text. -->
     <Thickness x:Key="RowNameBoxPadding">0,0,6,0</Thickness>
-    <!-- The kind colour line at the left of a hovered or selected row. -->
-    <x:Double x:Key="RowLeftBorderWidth">3</x:Double>
 
     <!-- The new list tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
     <x:Double x:Key="ListTreeIndent">16</x:Double>
