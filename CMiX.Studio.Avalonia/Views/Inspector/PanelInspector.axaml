@@ -31,6 +31,11 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
         </Style>
 
+        <!-- The icon of a card of a structure group has the tone of the inspected row. -->
+        <Style Selector="Views|ListCardComposable">
+            <Setter Property="IconBrush" Value="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
+        </Style>
+
         <!-- A tab view in the inspector does not scroll. The inspector scrolls it. The view has no gutter: the inspector has one. -->
         <Style Selector=".hosted > ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
@@ -51,40 +56,38 @@
             IsVisible="{Binding InspectedNode, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
             <!-- The name of an item can be edited here, as in the tree. A group has a name that can not be changed, and no toggle.
                  The toggles have the cells of the tree row (see ListTreeToggleSizes). -->
-            <Panel>
-                <Grid Margin="{DynamicResource RowContentMargin}" ColumnDefinitions="Auto,*,Auto">
-                    <ui:AppIcon
-                        Name="headerIcon"
-                        Grid.Column="0"
-                        Margin="{DynamicResource IconCellMargin}"
-                        VerticalAlignment="Center"
-                        IconKey="{Binding InspectedNode.RowIconKey}"
-                        Foreground="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
-                        Size="{DynamicResource IconSize}" />
+            <Grid Margin="{DynamicResource RowContentMargin}" ColumnDefinitions="Auto,*,Auto">
+                <ui:AppIcon
+                    Name="headerIcon"
+                    Grid.Column="0"
+                    Margin="{DynamicResource IconCellMargin}"
+                    VerticalAlignment="Center"
+                    IconKey="{Binding InspectedNode.RowIconKey}"
+                    Foreground="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
+                    Size="{DynamicResource IconSize}" />
 
-                    <Panel Grid.Column="1" VerticalAlignment="Center">
-                        <ui:TextBoxEditable
-                            Name="nameEditor"
-                            Padding="{DynamicResource RowNameBoxPadding}"
-                            Text="{Binding InspectedNode.Item.PrefabService.Name.Value, Mode=TwoWay}"
-                            IsVisible="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <TextBlock
-                            Name="title"
-                            Padding="{DynamicResource RowNamePadding}"
-                            VerticalAlignment="Center"
-                            Text="{Binding InspectedNode.Header}"
-                            IsVisible="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}" />
-                    </Panel>
-
-                    <Views:TogglesComposable
-                        Name="headerToggles"
-                        Grid.Column="2"
+                <Panel Grid.Column="1" VerticalAlignment="Center">
+                    <ui:TextBoxEditable
+                        Name="nameEditor"
+                        Padding="{DynamicResource RowNameBoxPadding}"
+                        Text="{Binding InspectedNode.Item.PrefabService.Name.Value, Mode=TwoWay}"
+                        IsVisible="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock
+                        Name="title"
+                        Padding="{DynamicResource RowNamePadding}"
                         VerticalAlignment="Center"
-                        Classes="row"
-                        DataContext="{Binding InspectedNode.Item}"
-                        IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </Grid>
-            </Panel>
+                        Text="{Binding InspectedNode.Header}"
+                        IsVisible="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}" />
+                </Panel>
+
+                <Views:TogglesComposable
+                    Name="headerToggles"
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Classes="row"
+                    DataContext="{Binding InspectedNode.Item}"
+                    IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Grid>
         </Border>
 
         <TextBlock
@@ -170,7 +173,6 @@
                                 AddCaption="Add Layer"
                                 ItemType="{x:Type Compositing:Layer}"
                                 IconKey="{Binding $parent.DataContext.IconKey}"
-                                IconBrush="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
                                 DataContext="{Binding Manager}" />
                         </Border>
                     </DataTemplate>
@@ -181,7 +183,6 @@
                                 AddCaption="Add Composition"
                                 ItemType="{x:Type Compositing:Composition}"
                                 IconKey="{Binding $parent.DataContext.IconKey}"
-                                IconBrush="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
                                 DataContext="{Binding Manager}" />
                         </Border>
                     </DataTemplate>
