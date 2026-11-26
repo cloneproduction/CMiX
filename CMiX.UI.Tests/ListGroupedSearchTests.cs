@@ -118,7 +118,7 @@ namespace CMiX.UI.Tests
             var (_, list, _) = Show();
 
             var entity = list.RowVisuals[1];
-            var children = ((StackPanel)entity.Child!).Children;
+            var children = ((StackPanel)entity.Content!).Children;
             var square = children.OfType<Border>().Single();
 
             Assert.Empty(children.OfType<AppIcon>());
@@ -135,7 +135,7 @@ namespace CMiX.UI.Tests
             };
             TestWindow.Show(list, 400, 600);
 
-            Assert.All(list.RowVisuals.Skip(1), row => Assert.Single(((StackPanel)row.Child!).Children));
+            Assert.All(list.RowVisuals.Skip(1), row => Assert.Single(((StackPanel)row.Content!).Children));
             Assert.Equal(new[] { "Group", "No color" }, list.VisibleTexts);
         }
 

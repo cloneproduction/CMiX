@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.UI.Search;
 using CMiX.UI.Themes;
@@ -18,7 +19,7 @@ namespace CMiX.UI.Controls.Collection
     // Right and Left open and close a header, Escape raises Cancelled. PickerKeys holds Down, Up, Enter and Escape.
     public partial class ListGroupedSearch : UserControl, IPickerRows
     {
-        private sealed record RowRef(PickerGroup Group, PickerItem? Item, Border Visual);
+        private sealed record RowRef(PickerGroup Group, PickerItem? Item, ContentControl Visual);
 
         private readonly List<RowRef> rows = new();
         private readonly HashSet<PickerGroup> flipped = new();
@@ -102,7 +103,7 @@ namespace CMiX.UI.Controls.Collection
         // The index of the highlighted row in the visible rows, or -1.
         public int HighlightedIndex => highlighted;
 
-        public IReadOnlyList<Border> RowVisuals => rows.Select(row => row.Visual).ToList();
+        public IReadOnlyList<ContentControl> RowVisuals => rows.Select(row => row.Visual).ToList();
 
         // The state of a group: open or closed, as the user sees it.
         public bool IsOpen(PickerGroup group) => !Collapsible || Searching || StartsOpen(group) != flipped.Contains(group);
@@ -195,20 +196,18 @@ namespace CMiX.UI.Controls.Collection
             };
         }
 
-        private Border HeaderRow(PickerGroup group)
+        private ContentControl HeaderRow(PickerGroup group)
         {
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = IconSpacing };
 
             // A list that is not collapsible shows the name of the category only.
             if (Collapsible)
-                grid.Children.Add(new AppIcon { IconKey = IsOpen(group) ? "ChevronDown" : "ChevronRight", Size = IconSize, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+                panel.Children.Add(new AppIcon { IconKey = IsOpen(group) ? "ChevronDown" : "ChevronRight", Size = IconSize, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
-            var text = new TextBlock { Text = group.Header, Margin = new Thickness(Collapsible ? 6 : 0, 0, 0, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-            Grid.SetColumn(text, 1);
-            grid.Children.Add(text);
+            panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
-            var row = new Border { Padding = new Thickness(Spacing, 0), Child = grid };
-            row.Classes.Add("row");
+            var row = Row(panel);
+            row.Classes.Add("header");
             row.Classes.Add("header");
             if (!group.HasEnabledItems)
                 row.Classes.Add("dimmed");
@@ -217,9 +216,9 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // A row shows a small square in the color of its kind, when the list has a color for the kind.
-        private Border ItemRow(PickerItem item)
+        private ContentControl ItemRow(PickerItem item)
         {
-            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = Spacing };
+            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = Spacing, Margin = new Thickness(ItemIndent, 0, 0, 0) };
             if (KindBrush?.Invoke(item.Kind) is { } brush)
             {
                 var size = IconSize * 0.8;
@@ -232,8 +231,7 @@ namespace CMiX.UI.Controls.Collection
 
             panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
-            var row = new Border { Padding = new Thickness(Collapsible ? 24 : 12, 0, Spacing, 0), Child = panel };
-            row.Classes.Add("row");
+            var row = Row(panel);
             if (!item.IsEnabled)
                 row.Classes.Add("disabled");
 
@@ -244,7 +242,30 @@ namespace CMiX.UI.Controls.Collection
         private bool IsUsable(int index) =>
             index >= 0 && index < rows.Count && (rows[index].Item == null ? Collapsible : rows[index].Item!.IsEnabled);
 
+        // A row has the look of RowItem. The classes row, header, highlighted, disabled and dimmed are for the styles of this list.
+        private ContentControl Row(Control content)
+        {
+            var row = new ContentControl { Content = content };
+            if (ThemeResource.Find<ControlTheme>(this, "ContentControlRow") is { } theme)
+                row.Theme = theme;
+            row.Classes.Add("row");
+            return row;
+        }
+
+        // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
+        private double ItemIndent
+        {
+            get
+            {
+                if (Collapsible)
+                    return IconSize + IconSpacing;
+                return ThemeResource.Get(this, "SpacingSM", 4.0);
+            }
+        }
+
         private double Spacing => ThemeResource.Get(this, "SpacingMD", 8.0);
+
+        private double IconSpacing => ThemeResource.Get(this, "SpacingIcon", 8.0);
 
         private double IconSize => ThemeResource.Get(this, "IconSizeXS", 14.0);
 

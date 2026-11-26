@@ -7,21 +7,14 @@
 
     <!-- The row under the highlight is lit. The mouse moves the highlight, as in ListItemPicker. A header is quieter than a row. -->
     <UserControl.Styles>
-        <Style Selector="Border.row">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
-            <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        </Style>
-        <Style Selector="Border.row.highlighted">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-        </Style>
-        <Style Selector="Border.row.disabled">
+        <!-- The look of a row is ContentControlRow. -->
+        <Style Selector="ContentControl.row.disabled">
             <Setter Property="Opacity" Value="0.4" />
         </Style>
-        <Style Selector="Border.row.header.dimmed">
+        <Style Selector="ContentControl.row.header.dimmed">
             <Setter Property="Opacity" Value="0.5" />
         </Style>
-        <Style Selector="Border.row.header TextBlock">
+        <Style Selector="ContentControl.row.header TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource Grey900Brush}" />
         </Style>
     </UserControl.Styles>

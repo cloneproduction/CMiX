@@ -342,7 +342,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static Color BackgroundOf(Button row)
         {
-            var border = row.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
+            var border = row.GetVisualDescendants().OfType<Border>().First(b => b.Name == "root");
             return (border.Background as ISolidColorBrush)?.Color ?? Colors.Transparent;
         }
 

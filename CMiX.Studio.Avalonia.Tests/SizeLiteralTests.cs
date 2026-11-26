@@ -43,7 +43,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
             ("CMiX.Studio.Avalonia/Views/SettingsShortcut.axaml", "Margin=\"4,0,0,0\"", "the gap before the conflict mark hides with the mark, a column spacing stays"),
             ("CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml", "Property=\"Padding\" Value=\"1,0,0,0\"", "the item padding that puts the name of a row at the place of the name in the tree"),
-            ("CMiX.UI/Themes/Styles/Button.axaml", "Padding=\"8,0,0,0\"", "the text of a row button starts at SpacingMD, a padding at the right makes the buttons of the Add panel wider"),
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Margin=\"0,0,0,1\"", "the gap under a row is inside the row height, so ScrollStep counts rows of ControlHeightMD"),
             ("CMiX.UI/Themes/Styles/ContentCaptioned.axaml", "Margin=\"0,0,8,0\"", "the gap is inside the caption column, so the two columns keep 40 and 60 percent of the width"),
             ("CMiX.UI/Themes/Styles/DragValue.axaml", "Padding=\"24, 0, 0, 0\"", "room for the button that lies over the left end of the value"),
