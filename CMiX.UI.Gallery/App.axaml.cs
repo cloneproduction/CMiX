@@ -10,6 +10,7 @@ namespace CMiX.UI.Gallery
         {
             AvaloniaXamlLoader.Load(this);
             CMiX.UI.Popups.OutsideClick.Install();
+            CMiX.UI.Popups.PopupPressDrag.Install();
         }
 
         public override void OnFrameworkInitializationCompleted()

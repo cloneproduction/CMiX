@@ -47,6 +47,8 @@ namespace CMiX.Studio.Avalonia
             InteractionHost.BeginDragHandler = value => (value as IDraggable)?.BeginDrag();
             // A press outside the open popups only closes them (see OutsideClick).
             CMiX.UI.Popups.OutsideClick.Install();
+            // A press, a drag to a row of the popup and the release pick the row (see PopupPressDrag).
+            CMiX.UI.Popups.PopupPressDrag.Install();
             // Registered last so explicit templates declared in views win over the reflection locator.
             DataTemplates.Add(new Views.ViewModelToViewTemplate());
         }

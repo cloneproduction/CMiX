@@ -227,7 +227,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RightClick_AnUnselectedRow_SelectsItOnThePressAndOpensTheMenuOnTheRelease()
+        public void RightClick_AnUnselectedRow_SelectsItAndOpensTheMenuOnThePress()
         {
             var screen = ShowForRightClick();
             Assert.Equal(2, screen.Layers.ManagerData.SelectedIndex);
@@ -236,7 +236,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(0, screen.Layers.ManagerData.SelectedIndex);
             Assert.Equal(0, screen.List.SelectedIndex);
-            Assert.False(screen.AMenuIsOpen);
+            Assert.True(screen.Rows[0].ContextMenu!.IsOpen);
 
             screen.RightUp(0);
 

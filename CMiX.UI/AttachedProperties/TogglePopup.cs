@@ -94,6 +94,9 @@ namespace CMiX.UI.AttachedProperties
                 popup.IsLightDismissEnabled = false;
                 popup.PlacementTarget = toggle;
 
+                // The popup opens on the press, so a drag to a row and the release pick it (see PopupPressDrag).
+                toggle.SetCurrentValue(Button.ClickModeProperty, ClickMode.Press);
+
                 var behaviors = AvaloniaInteraction.GetBehaviors(popup);
                 if (!behaviors.OfType<ClosePopupBehavior>().Any())
                 {

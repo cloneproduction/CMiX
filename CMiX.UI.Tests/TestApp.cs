@@ -17,6 +17,7 @@ namespace CMiX.UI.Tests
             Styles.Add(new MaterialIconStyles(null));
             Styles.Add(new CMiXTheme());
             CMiX.UI.Popups.OutsideClick.Install();
+            CMiX.UI.Popups.PopupPressDrag.Install();
         }
     }
 }

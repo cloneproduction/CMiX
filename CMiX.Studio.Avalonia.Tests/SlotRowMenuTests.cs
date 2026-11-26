@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void RightClickOnAnUnselectedRow_SelectsItWhenThePressStarts_AndOpensTheMenuWhenItEnds(Type kind)
+        public void RightClick_AnUnselectedRow_SelectsItAndOpensTheMenuOnThePress(Type kind)
         {
             var screen = Show(kind);
             var rows = screen.Rows;
@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(0, screen.Manager.ManagerData.SelectedIndex);
-            Assert.False(MenuOf(rows[0])?.IsOpen ?? false);
+            Assert.True(MenuOf(rows[0])!.IsOpen);
 
             screen.Window.MouseUp(point, MouseButton.Right);
             Dispatcher.UIThread.RunJobs();

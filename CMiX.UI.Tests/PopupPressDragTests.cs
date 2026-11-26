@@ -1,0 +1,147 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // A press opens a popup, a drag to a row and the release pick the row. A click without a drag keeps the popup open.
+    public class PopupPressDragTests
+    {
+        private static Point Center(Window window, Control control)
+        {
+            var screen = control.PointToScreen(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2));
+            return window.PointToClient(screen);
+        }
+
+        private static void Drag(Window window, Point to)
+        {
+            window.MouseMove(to, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            window.MouseMove(to, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static (Window, ComboBox) ShowCombo()
+        {
+            var combo = new ComboBox { Width = 200, Height = 24, ItemsSource = new[] { "A", "B", "C" }, SelectedIndex = 0 };
+            var window = TestWindow.Show(combo, 400, 300);
+            return (window, combo);
+        }
+
+        private static ComboBoxItem Row(ComboBox combo, int index) => (ComboBoxItem)combo.ContainerFromIndex(index)!;
+
+        [AvaloniaFact]
+        public void ComboBox_PressDragRelease_SelectsTheRowAndCloses()
+        {
+            var (window, combo) = ShowCombo();
+            var start = Center(window, combo);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(combo.IsDropDownOpen);
+
+            var target = Center(window, Row(combo, 2));
+            Drag(window, target);
+            Assert.Contains("highlighted", Row(combo, 2).Classes);
+
+            window.MouseUp(target, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(2, combo.SelectedIndex);
+            Assert.False(combo.IsDropDownOpen);
+        }
+
+        [AvaloniaFact]
+        public void ComboBox_ClickWithoutDrag_KeepsThePopupOpen()
+        {
+            var (window, combo) = ShowCombo();
+
+            PointerInput.Click(window, Center(window, combo));
+
+            Assert.True(combo.IsDropDownOpen);
+            Assert.Equal(0, combo.SelectedIndex);
+        }
+
+        [AvaloniaFact]
+        public void ButtonFlyout_PressDragRelease_RunsTheMenuRow()
+        {
+            var runs = 0;
+            var row = new MenuItem { Header = "Run", Command = new RelayCommand(() => runs++) };
+            var flyout = new MenuFlyout { Items = { new MenuItem { Header = "Other" }, row } };
+            var button = new Button { Width = 100, Height = 24, Content = "Open", Flyout = flyout };
+            var window = TestWindow.Show(button, 400, 300);
+            var start = Center(window, button);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(flyout.IsOpen);
+
+            var target = Center(window, row);
+            Drag(window, target);
+            window.MouseUp(target, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, runs);
+            Assert.False(flyout.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void ContextMenu_RightPressDragRelease_RunsTheRowOnce()
+        {
+            var runs = 0;
+            var row = new MenuItem { Header = "Run", Command = new RelayCommand(() => runs++) };
+            var menu = new ContextMenu { Items = { new MenuItem { Header = "Other" }, row } };
+            var target = new Border { Width = 200, Height = 100, Background = Avalonia.Media.Brushes.Gray, ContextMenu = menu };
+            var window = TestWindow.Show(target, 400, 300);
+            var start = Center(window, target);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(menu.IsOpen);
+
+            var to = Center(window, row);
+            window.MouseMove(to, RawInputModifiers.RightMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            window.MouseMove(to, RawInputModifiers.RightMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseUp(to, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, runs);
+            Assert.False(menu.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void ContextMenu_RightClickWithoutDrag_OpensTheMenuOnceAndKeepsItOpen()
+        {
+            var menu = new ContextMenu { Items = { new MenuItem { Header = "Run" } } };
+            var target = new Border { Width = 200, Height = 100, Background = Avalonia.Media.Brushes.Gray, ContextMenu = menu };
+            var window = TestWindow.Show(target, 400, 300);
+            var opens = 0;
+            menu.Opened += (_, _) => opens++;
+
+            PointerInput.Click(window, Center(window, target), MouseButton.Right);
+
+            Assert.True(menu.IsOpen);
+            Assert.Equal(1, opens);
+        }
+    }
+}

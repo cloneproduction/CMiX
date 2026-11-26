@@ -54,6 +54,9 @@ namespace CMiX.UI.Popups
             taken = e.Pointer;
         }
 
+        // True when a press of the pointer was taken and its release has not come yet.
+        internal static bool Took(IPointer pointer) => taken != null && ReferenceEquals(taken, pointer);
+
         private static void OnPressed(TopLevel root, PointerPressedEventArgs e)
         {
             if (e.Handled)
