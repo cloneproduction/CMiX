@@ -100,6 +100,27 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new KeyGesture(Key.O, KeyModifiers.Control), row.InputGesture);
         }
 
+        [AvaloniaFact]
+        public void KeyBindings_OfTheWindow_HoldTheNewSaveAndSaveAsCommandsOfTheMenu()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            TestServiceProviderFactory.Pump();
+            var rows = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().First().Items.OfType<MenuItem>().ToList();
+
+            KeyBinding For(string name) => window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts[name]));
+            MenuItem Row(string header) => rows.Single(item => Equals(item.Header, header));
+
+            Assert.Equal(new KeyGesture(Key.N, KeyModifiers.Control), viewModel.Shortcuts["File.New"]);
+            Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Control), viewModel.Shortcuts["File.Save"]);
+            Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Shift), viewModel.Shortcuts["File.SaveAs"]);
+            Assert.Same(viewModel.ProjectFile.NewProjectCommand, For("File.New").Command);
+            Assert.Same(viewModel.ProjectFile.SaveProjectCommand, For("File.Save").Command);
+            Assert.Same(viewModel.ProjectFile.SaveAsProjectCommand, For("File.SaveAs").Command);
+            Assert.Equal(viewModel.Shortcuts["File.New"], Row("New").InputGesture);
+            Assert.Equal(viewModel.Shortcuts["File.Save"], Row("Save").InputGesture);
+            Assert.Equal(viewModel.Shortcuts["File.SaveAs"], Row("Save As").InputGesture);
+        }
+
         // Alt is a part of the tree keys. Alone, it must not give the keyboard to the main menu.
         [AvaloniaFact]
         public void Press_AltAlone_LeavesTheMainMenuAsItWas()

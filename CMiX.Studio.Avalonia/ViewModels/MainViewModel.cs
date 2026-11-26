@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
@@ -49,6 +50,12 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 UndoCommand.NotifyCanExecuteChanged();
                 RedoCommand.NotifyCanExecuteChanged();
             };
+            PickLeftPanelCommand = new RelayCommand<PanelChoice>(PickLeftPanel);
+            PickRightPanelCommand = new RelayCommand<PanelChoice>(PickRightPanel);
+            LeftPanelRows = RowsOf(PickLeftPanelCommand, _leftPanel);
+            RightPanelRows = RowsOf(PickRightPanelCommand, _rightPanel);
+            ShowSettingsCommand = new RelayCommand(ShowSettings);
+            ShowShortcutsCommand = new RelayCommand(ShowShortcuts);
             BeginUndoCaptureCommand = new RelayCommand(undoManager.BeginCapture);
             EndUndoCaptureCommand = new RelayCommand(undoManager.EndCapture);
             PathDropRules = pathDropRules;
@@ -116,14 +123,87 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public PanelChoice LeftPanel
         {
             get => _leftPanel;
-            set => SetProperty(ref _leftPanel, value);
+            set
+            {
+                if (SetProperty(ref _leftPanel, value))
+                    Check(LeftPanelRows, value);
+            }
         }
 
         private PanelChoice _rightPanel = PanelChoice.Tabs;
         public PanelChoice RightPanel
         {
             get => _rightPanel;
-            set => SetProperty(ref _rightPanel, value);
+            set
+            {
+                if (SetProperty(ref _rightPanel, value))
+                    Check(RightPanelRows, value);
+            }
+        }
+
+        // The rows of the View menu: one per choice, the row of the current choice is checked.
+        public System.Collections.Generic.IReadOnlyList<PanelChoiceRow> LeftPanelRows { get; }
+        public System.Collections.Generic.IReadOnlyList<PanelChoiceRow> RightPanelRows { get; }
+
+        public IRelayCommand<PanelChoice> PickLeftPanelCommand { get; }
+        public IRelayCommand<PanelChoice> PickRightPanelCommand { get; }
+
+        private void PickLeftPanel(PanelChoice? choice)
+        {
+            if (choice != null)
+                LeftPanel = choice;
+        }
+
+        private void PickRightPanel(PanelChoice? choice)
+        {
+            if (choice != null)
+                RightPanel = choice;
+        }
+
+        // The Settings tab of the tabs on the side that ShowTabs picks becomes the selected tab.
+        public IRelayCommand ShowSettingsCommand { get; }
+
+        // The same as ShowSettingsCommand, and the Shortcuts section opens and comes into view.
+        public IRelayCommand ShowShortcutsCommand { get; }
+
+        // The tabs of the side in the arguments answer (see PanelMainTabs).
+        public event EventHandler<PanelSidePosition>? SettingsShowRequested;
+
+        public event EventHandler<PanelSidePosition>? ShortcutsShowRequested;
+
+        private void ShowSettings()
+        {
+            var position = ShowTabs();
+            SettingsShowRequested?.Invoke(this, position);
+        }
+
+        private void ShowShortcuts()
+        {
+            var position = ShowTabs();
+            ShortcutsShowRequested?.Invoke(this, position);
+        }
+
+        // The left side when it shows the tabs. Else the right side, which shows the tabs from now on.
+        private PanelSidePosition ShowTabs()
+        {
+            if (LeftPanel == PanelChoice.Tabs)
+                return PanelSidePosition.Left;
+
+            RightPanel = PanelChoice.Tabs;
+            return PanelSidePosition.Right;
+        }
+
+        private static System.Collections.Generic.IReadOnlyList<PanelChoiceRow> RowsOf(IRelayCommand<PanelChoice> pickCommand, PanelChoice current)
+        {
+            var rows = PanelChoice.All.Select(choice => new PanelChoiceRow(choice, pickCommand)).ToList();
+            Check(rows, current);
+            return rows;
+        }
+
+        private static void Check(System.Collections.Generic.IReadOnlyList<PanelChoiceRow> rows, PanelChoice current)
+        {
+            foreach (var row in rows)
+                row.IsChecked = row.Choice == current;
         }
         public AssetManager AssetManager { get; set; }
         public MainMenuViewModel MainMenu { get; }

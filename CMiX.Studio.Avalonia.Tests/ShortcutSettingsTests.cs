@@ -33,7 +33,10 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new[] { "Edit", "File", "Window", "Tree" }, settings.Scopes.Select(scope => scope.Name));
             Assert.Equal(map.Names, settings.Scopes.SelectMany(scope => scope.Rows).Select(row => row.Name));
             Assert.Equal("Redo (alternative)", Row(settings, "Edit.RedoAlt").Label);
+            Assert.Equal("New project", Row(settings, "File.New").Label);
             Assert.Equal("Open project", Row(settings, "File.Open").Label);
+            Assert.Equal("Save project", Row(settings, "File.Save").Label);
+            Assert.Equal("Save project as", Row(settings, "File.SaveAs").Label);
             Assert.Equal("Move down", Row(settings, "Tree.MoveDown").Label);
             Assert.Equal("Next panel", Row(settings, "Window.NextPanel").Label);
             Assert.Equal("Focus the tree", Row(settings, "Tree.Focus").Label);

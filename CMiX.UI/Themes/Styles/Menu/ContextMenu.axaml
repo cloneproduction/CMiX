@@ -38,8 +38,7 @@
                             Margin="0,0,8,0"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            Content="{TemplateBinding Icon}"
-                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            Content="{TemplateBinding Icon}" />
                         <ContentPresenter
                             Name="PART_HeaderPresenter"
                             Grid.Column="1"

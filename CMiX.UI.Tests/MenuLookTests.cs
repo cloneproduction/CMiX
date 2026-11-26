@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -10,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Mathematics;
 using CMiX.UI.Tests.Support;
@@ -102,6 +104,30 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(Tokens.Get<Thickness>("PaddingControl"), root.Padding);
             Assert.Equal(open.Bounds.Height, root.Bounds.Height - root.Padding.Top - root.Padding.Bottom);
+        }
+
+        // A row without an icon keeps the empty icon cell, so the labels of all rows line up.
+        [AvaloniaFact]
+        public void MenuItemContext_RowWithoutIcon_KeepsTheIconCell()
+        {
+            var withIcon = new MenuItem { Header = "Open", Icon = new AppIcon { IconKey = "Disclosure", Size = Tokens.Get<double>("IconSize") } };
+            var withoutIcon = new MenuItem { Header = "Save" };
+
+            var file = OpenTop("File", withIcon, withoutIcon);
+            var panel = Parts.Find<Popup>(file, "PART_Popup").Child!;
+            double LeftOf(MenuItem row) => Parts.Find<ContentPresenter>(row, "PART_HeaderPresenter").TranslatePoint(default, panel)!.Value.X;
+
+            Assert.Equal(LeftOf(withIcon), LeftOf(withoutIcon));
+        }
+
+        [AvaloniaFact]
+        public void MenuItemTop_Measured_HasControlHeightMD()
+        {
+            var file = OpenTop("File", new MenuItem { Header = "Open" });
+            var root = Parts.Find<Border>(file, "root");
+
+            Assert.Equal(Tokens.Get<double>("ControlHeightMD"), file.Bounds.Height);
+            Assert.Equal(file.Bounds.Height, root.Bounds.Height);
         }
 
         [AvaloniaFact]

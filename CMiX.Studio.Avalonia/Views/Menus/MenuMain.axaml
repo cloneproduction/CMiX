@@ -17,7 +17,6 @@
         BorderBrush="{DynamicResource Grey100Brush}"
         DockPanel.Dock="Top">
         <Menu
-            Height="{DynamicResource ControlHeightMD}"
             HorizontalAlignment="Left"
             Theme="{StaticResource MenuDefault}">
 
@@ -25,11 +24,12 @@
                 Header="File"
                 Theme="{DynamicResource MenuItemTop}">
 
+                <!-- The gestures come from the shortcut map of the window, as the key bindings of the window. -->
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.NewProjectCommand}"
-                    Header="New" />
+                    Header="New"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.New]}" />
 
-                <!-- The gesture comes from the shortcut map of the window (File.Open), as the key binding of the window. -->
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.OpenProjectCommand}"
                     Header="Open"
@@ -37,11 +37,13 @@
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.SaveProjectCommand}"
-                    Header="Save" />
+                    Header="Save"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Save]}" />
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.SaveAsProjectCommand}"
-                    Header="Save As" />
+                    Header="Save As"
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}" />
 
                 <MenuItem
                     Command="{Binding QuitCommand}"

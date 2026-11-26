@@ -654,7 +654,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             TestServiceProviderFactory.Pump();
             viewModel.ProjectTree.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
-            viewModel.Shortcuts.Set("Tree.Add", new KeyGesture(Key.N, KeyModifiers.Control));
+            viewModel.Shortcuts.Set("Tree.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
             TestServiceProviderFactory.Pump();
             window.Focus();
             PointOnTree(window);
@@ -664,7 +664,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             Assert.False(view.MenuAddPanel.IsOpen);
 
-            window.Press(PhysicalKey.N, RawInputModifiers.Control);
+            window.Press(PhysicalKey.N, RawInputModifiers.Control | RawInputModifiers.Shift);
             TestServiceProviderFactory.Pump();
             Assert.True(view.MenuAddPanel.IsOpen);
             view.MenuAddPanel.Close();

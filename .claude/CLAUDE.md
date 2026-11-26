@@ -110,8 +110,9 @@ A control never sets the space around itself. Its parent sets it.
 - A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`Row.axaml`): use
   `MenuItemContext`, `ButtonItem` or `ContentControlRow`. A new row theme is `BasedOn` `RowItem`.
 - One gap between two items of every stack (rows of a list, a tree, a menu, a drop down, joined controls, cards): `SpacingItem`.
-- Icon buttons at the end of a row are a `StackPanelIcons`: boxes of `ControlHeightXS`, `SpacingIcons` apart. The row ends
-  `SpacingIcons` after the last one. Every popup of rows has the inset `PaddingPopup`.
+- Icons next to each other in a row are a `StackPanelIcons`, `SpacingIcons` apart: the icons at the start of a row (the
+  triangle and the kind icon) and the icon buttons at the end (boxes of `ControlHeightXS`). The row ends `SpacingIcons` after
+  the last button. Every popup of rows has the inset `PaddingPopup`.
 - The text is `SpacingIcon` after an icon. In a row the icon has a square cell, and the name has `RowNamePadding`
   (a text) or `RowNameBoxPadding` (a name box).
 - A part that hides takes its gap with it: a margin on that part is an exception.
