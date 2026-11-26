@@ -3,7 +3,7 @@
 Source: `docs/ui-kit/mockups/inspector.html`, the After column (examples Layer 1 and Cube), and
 `docs/ui-kit/mockups/inspector-with-tree.html`. The owner accepted the design on 2026-11-26.
 
-Status: proposal. No edit before the owner says go. The code was read at `39532efac`.
+Status: done. Phases 1 to 9 are built, except step 5.3, which the owner skipped. Step 7.1 (the UI kit) is not done: the owner said no UI kit change. The code was read at `39532efac`.
 
 ## 1. Findings
 

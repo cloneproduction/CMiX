@@ -219,14 +219,34 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
 `CollectionPanelContractTests` fails when a binding in these files reads the DataContext.
 
 - `PanelItem` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
-  button. A press on its header follows `RowPressRules`, as a row of the tree: a drag from the title
-  or the empty area moves the item. `ListPanelItem` is a list of them with an add button.
+  button. The header has no drag handle. A press on it follows `RowPressRules`
+  (`CMiX.UI/Rows`), the same table as a row of the tree (`RowListTree`, through `ListTreeRowPressRule`):
+  a press has a `RowHeaderPart` and the table says what it does.
+
+  | Part | Click | Double click | Drag past the threshold |
+  |---|---|---|---|
+  | `Disclosure`, `KindIcon` | opens and closes | nothing more | nothing |
+  | `Name` | selects | renames | moves the item |
+  | `Empty` (after the name or the badges) | selects, opens and closes | nothing more | moves the item |
+  | `Toggle` (eye, mask, close) | its action | | nothing |
+
+  `ListPanelItem` is a list of them with an add button. It has a `SelectedItem`, as a `ListBox`.
+  The application binds it to the manager (`SelectedItem="{Binding SelectedItem, Mode=TwoWay}"`).
+  A click on a header raises `PanelItem.HeaderClicked`, the list sets `SelectedItem`, and the
+  list sets `PanelItem.IsSelected` of each card (the pseudo class `:selected`). This works when the
+  `PanelItem` is the root of the `ItemTemplate`.
+- `ExpanderIndented` is a group with a header. The header is a row of `ControlHeightMD`, with a `Chevron`,
+  an optional icon (`IconKey`, `IconBrush`), a `Count` at the bottom right of the icon, and a `Summary` that
+  shows at the right when the group is closed. A header with none of them is the name alone. The control
+  knows no kind: the Studio sets the properties from the kind of the node.
+- `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
+  icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.
   `ListItemIcon` is a row with an icon, a name and a toggle. `ListBoxRepository` is a list
   with a delete button, an add area and the detail of the selected item.
 - A variant of a panel is a theme, not a switch. The default theme of `PanelItem` has a
   body that collapses, an eye and a close button. An application writes
   its own theme from the library parts (`ToggleButtonPower`, `ToggleButtonVisibility`,
-  `ButtonIconClose`, `ButtonDragHandle`) and sets it with `Theme=`. A theme that does not
+  `ButtonIcon`) and sets it with `Theme=`. A theme that does not
   use a property just leaves it out.
 - The list is reordered only when the application sets `ReorderService` on it.
 - `ListBoxEditable` is a list of items of one type, with a column of buttons on its right: add and
@@ -339,7 +359,9 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | – | opacity 1 |
 | Row of the tree | row of `ListTreeProject` | `RowRestBandBrush`, a band from the indent | `RowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `RowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
-The row of the tree has its own kind. Its surfaces come from the `Row...` tokens, the white bands with alpha that every row of CMiX uses. Its text is `TreeTextRestBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
+Every row of CMiX shares one look, from the `Row...` tokens: `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (`ListBoxItemCMiX`, based on `RowItem`), the menu rows, the headers of `ExpanderIndented` and the headers of `PanelItem` use them.
+
+The row of the tree has three more states. Selected: the selected surface and a 3 px left border in the kind color (`RowLeftBorderWidth`). Cursor: a white frame of 1 px. Inspected: the kind color at 18 % as the surface, 25 % under the pointer (`CategoryPalette.ListTreeRowInspectedStrength`). Its text is `TreeTextRestBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
 
 A new control takes its colors from these tokens, in the same three steps. The project `CMiX.UI.Gallery` shows every
 control in every state, and its four lists of greys change the tokens while it runs.
@@ -621,7 +643,7 @@ ends the `SyncRun` of the last `Start`. The `Dispose` of the patch must call it.
 ### The Studio settings file
 
 The Studio reads `studio-settings.json` from the directory of its executable.
-The file holds one `Redis` object with nine fields:
+The file holds a `Redis` object with nine fields:
 
 ```json
 {
@@ -668,6 +690,24 @@ Control Panel and `cmdkey` write. A credential that another tool stored as UTF-8
 reads wrong. Example:
 
     cmdkey /generic:cmix_redis /user:alice /pass:secret
+
+The same file holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
+
+```json
+{ "Interface": { "ShowKeyHints": true, "LeftPanel": "Tree", "RightPanel": "Inspector", "LeftColumnShare": 0.5 } }
+```
+
+`LeftPanel` and `RightPanel` are the `Name` of a `PanelChoice`. A name that no choice has gives the Tree on the left
+and the Inspector on the right. `LeftColumnShare` is the part of the width that the left panel takes. A save of one
+key keeps the other keys of the file, also the `Redis` object.
+
+### The side panels
+
+Each side panel of the main window shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector` or `Settings`
+(`PanelChoice.All`). Each choice is its own type, and `PanelSide` picks the view with a data template. To add a
+choice, add a type, add it to `All` and add a data template. `MainViewModel.LeftPanel` and `RightPanel` hold the
+choices. `ShowSettingsCommand` and `ShowShortcutsCommand` (the Edit menu) keep the side that shows the settings,
+else the right side shows them. `ShowShortcutsCommand` also opens the Shortcuts section of `TabSettings`.
 
 ### Load
 
