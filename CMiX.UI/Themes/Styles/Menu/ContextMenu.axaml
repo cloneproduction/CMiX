@@ -14,7 +14,7 @@
             <ControlTemplate>
                 <Border
                     Name="root"
-                    Padding="{DynamicResource PaddingPanel}"
+                    Padding="{DynamicResource PaddingControl}"
                     CornerRadius="{DynamicResource CornerRadiusAll}"
                     HorizontalAlignment="Stretch"
                     Background="{TemplateBinding Background}">
