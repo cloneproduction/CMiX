@@ -240,7 +240,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Drag_AStroke_RaisesStartedFirstAndEndedLast()
+        public void Drag_AStroke_OpensTheScopeFirstAndDisposesItLast()
         {
             var rows = Show();
             var log = new List<string>();
@@ -258,7 +258,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Drag_AnyStrokeOrClick_RaisesOneStartAndOneEnd()
+        public void Drag_AnyStrokeOrClick_OpensAndDisposesOneScope()
         {
             var rows = Show();
             var started = 0;
