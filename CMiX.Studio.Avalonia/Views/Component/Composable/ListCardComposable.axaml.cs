@@ -4,6 +4,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -26,6 +27,24 @@ namespace CMiX.Studio.Avalonia.Views
         {
             get => GetValue(AddCaptionProperty);
             set => SetValue(AddCaptionProperty, value);
+        }
+
+        public static readonly StyledProperty<string?> IconKeyProperty =
+            AvaloniaProperty.Register<ListCardComposable, string?>(nameof(IconKey));
+
+        public string? IconKey
+        {
+            get => GetValue(IconKeyProperty);
+            set => SetValue(IconKeyProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> IconBrushProperty =
+            AvaloniaProperty.Register<ListCardComposable, IBrush?>(nameof(IconBrush));
+
+        public IBrush? IconBrush
+        {
+            get => GetValue(IconBrushProperty);
+            set => SetValue(IconBrushProperty, value);
         }
 
         public ListCardComposable()

@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Managers;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -23,6 +24,22 @@ namespace CMiX.Studio.Avalonia.Views
         {
             get => GetValue(DragHandleIsPressedProperty);
             set => SetValue(DragHandleIsPressedProperty, value);
+        }
+
+        public static readonly StyledProperty<string?> IconKeyProperty =
+            AvaloniaProperty.Register<RowComposable, string?>(nameof(IconKey));
+        public string? IconKey
+        {
+            get => GetValue(IconKeyProperty);
+            set => SetValue(IconKeyProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> IconBrushProperty =
+            AvaloniaProperty.Register<RowComposable, IBrush?>(nameof(IconBrush));
+        public IBrush? IconBrush
+        {
+            get => GetValue(IconBrushProperty);
+            set => SetValue(IconBrushProperty, value);
         }
 
         private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)

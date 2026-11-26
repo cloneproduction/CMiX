@@ -177,13 +177,23 @@
                     <!-- The structure groups show a card per item. -->
                     <DataTemplate DataType="{x:Type Tree:LayersGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
-                            <Views:ListCardComposable AddCaption="Add Layer" ItemType="{x:Type Compositing:Layer}" DataContext="{Binding Manager}" />
+                            <Views:ListCardComposable
+                                AddCaption="Add Layer"
+                                ItemType="{x:Type Compositing:Layer}"
+                                IconKey="{Binding $parent.DataContext.IconKey}"
+                                IconBrush="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
+                                DataContext="{Binding Manager}" />
                         </Border>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Tree:CompositionsGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
-                            <Views:ListCardComposable AddCaption="Add Composition" ItemType="{x:Type Compositing:Composition}" DataContext="{Binding Manager}" />
+                            <Views:ListCardComposable
+                                AddCaption="Add Composition"
+                                ItemType="{x:Type Compositing:Composition}"
+                                IconKey="{Binding $parent.DataContext.IconKey}"
+                                IconBrush="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
+                                DataContext="{Binding Manager}" />
                         </Border>
                     </DataTemplate>
 

@@ -22,7 +22,10 @@
                 <DataTemplate>
                     <HeaderedContentControl Theme="{StaticResource HeaderedContentControlCard}">
                         <HeaderedContentControl.Header>
-                            <Views:RowComposable DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}" />
+                            <Views:RowComposable
+                                DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}"
+                                IconKey="{Binding $parent[Views:ListCardComposable].IconKey}"
+                                IconBrush="{Binding $parent[Views:ListCardComposable].IconBrush}" />
                         </HeaderedContentControl.Header>
                         <Views:SettingsComposable />
                     </HeaderedContentControl>

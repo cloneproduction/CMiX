@@ -4,7 +4,9 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
@@ -50,6 +52,43 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, composition.LayerManager.ManagerData.Items.Count);
             Assert.IsType<Layer>(composition.LayerManager.ManagerData.Items[1]);
             Assert.Equal(2, CardCount(list));
+        }
+
+        private static Color? ColorOf(AppIcon icon) => (icon.Foreground as ISolidColorBrush)?.Color;
+
+        private static AppIcon CardIcon(ListCardComposable list) =>
+            list.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon");
+
+        [AvaloniaFact]
+        public void Select_TheLayersGroup_ShowsTheLayerIconInTheColorOfALayer()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Select(screen.LayerNode);
+            var layerColor = ColorOf(screen.HeaderIcon);
+
+            screen.Select(screen.CompositionNode.Children.Single(group => group.Group is LayersGroup));
+            var icon = CardIcon(screen.Find<ListCardComposable>()!);
+
+            Assert.True(icon.IsVisible);
+            Assert.Equal("LayerScene", icon.IconKey);
+            Assert.NotNull(layerColor);
+            Assert.Equal(layerColor, ColorOf(icon));
+        }
+
+        [AvaloniaFact]
+        public void Select_TheCompositionsGroup_ShowsTheCompositionIconInTheColorOfAComposition()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Select(screen.CompositionNode);
+            var compositionColor = ColorOf(screen.HeaderIcon);
+
+            screen.Select(screen.Tree.Roots.Single(group => group.Group is CompositionsGroup));
+            var icon = CardIcon(screen.Find<ListCardComposable>()!);
+
+            Assert.True(icon.IsVisible);
+            Assert.Equal("Composition", icon.IconKey);
+            Assert.NotNull(compositionColor);
+            Assert.Equal(compositionColor, ColorOf(icon));
         }
 
         [AvaloniaFact]

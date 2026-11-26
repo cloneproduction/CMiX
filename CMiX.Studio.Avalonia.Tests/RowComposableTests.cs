@@ -18,6 +18,7 @@ using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls;
 using CMiX.UI.Controls.String;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -100,6 +101,40 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             return (window, row.GetVisualDescendants().OfType<TextBoxEditable>().First());
+        }
+
+        private (RowComposable Row, AppIcon Icon, TextBoxEditable Name) ShowIcon(Action<RowComposable> set)
+        {
+            var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
+            var row = new Views.RowComposable { DataContext = layer };
+            set(row);
+            windows.Add(new Window { Content = row, Width = 400, Height = 60 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var icon = row.GetVisualDescendants().OfType<AppIcon>().Single(found => found.Name == "kindIcon");
+            return (row, icon, row.GetVisualDescendants().OfType<TextBoxEditable>().First());
+        }
+
+        [AvaloniaFact]
+        public void Show_ARowWithoutIconKey_HidesTheIconAndTakesNoGap()
+        {
+            var (_, icon, name) = ShowIcon(_ => { });
+
+            Assert.False(icon.IsVisible);
+            Assert.Equal(((Control)name.GetVisualParent()!).Bounds.Width, name.Bounds.Width);
+            Assert.Equal(0, name.Bounds.X);
+        }
+
+        [AvaloniaFact]
+        public void Show_ARowWithIconKey_ShowsTheKeyAndTheBrushBeforeTheName()
+        {
+            var brush = new SolidColorBrush(Colors.Orange);
+            var (_, icon, name) = ShowIcon(set => { set.IconKey = "LayerScene"; set.IconBrush = brush; });
+
+            Assert.True(icon.IsVisible);
+            Assert.Equal("LayerScene", icon.IconKey);
+            Assert.Same(brush, icon.Foreground);
+            var gap = (double)Application.Current!.FindResource("SpacingIcon")!;
+            Assert.Equal(icon.Bounds.Right + gap, name.Bounds.X, 3);
         }
 
         private static bool IsRenaming(TextBoxEditable name) => name.GetVisualDescendants().OfType<TextBox>().Any(input => input.IsVisible);

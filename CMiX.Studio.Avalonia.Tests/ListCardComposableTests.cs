@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -74,6 +75,21 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.All(rows, row => Assert.IsType<RowComposable>(row));
             Assert.Equal(layers.ManagerData.Items.Cast<object>(), rows.Select(row => ((RowComposable)row!).DataContext));
+        }
+
+        [AvaloniaFact]
+        public void Show_AListWithAnIcon_GivesEachCardHeaderTheKeyAndTheBrush()
+        {
+            var (_, view) = Show(2);
+            var brush = new SolidColorBrush(Colors.Orange);
+
+            view.IconKey = "LayerScene";
+            view.IconBrush = brush;
+            Dispatcher.UIThread.RunJobs();
+
+            var rows = Cards(view).Select(card => (RowComposable)card.Header!).ToList();
+            Assert.All(rows, row => Assert.Equal("LayerScene", row.IconKey));
+            Assert.All(rows, row => Assert.Same(brush, row.IconBrush));
         }
 
         [AvaloniaFact]

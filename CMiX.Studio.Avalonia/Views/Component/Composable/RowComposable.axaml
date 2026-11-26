@@ -16,11 +16,23 @@
             <!-- The mask toggle, then the visibility toggle on the far right. -->
             <Views:TogglesComposable Classes="small" DockPanel.Dock="Right" />
 
-            <!-- The name starts after the item padding, the row padding and the text padding. -->
-            <ui:TextBoxEditable
-                x:Name="textBoxEditable"
-                Foreground="{DynamicResource ForegroundBrush}"
-                Text="{Binding PrefabService.Name.Value, Mode=TwoWay}" />
+            <!-- The kind icon shows only when IconKey is set. -->
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+                <ui:AppIcon
+                    x:Name="kindIcon"
+                    DockPanel.Dock="Left"
+                    VerticalAlignment="Center"
+                    IconKey="{Binding $parent[Views:RowComposable].IconKey}"
+                    Foreground="{Binding $parent[Views:RowComposable].IconBrush}"
+                    Size="{DynamicResource IconSize}"
+                    IsVisible="{Binding $parent[Views:RowComposable].IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <!-- The name starts after the item padding, the row padding and the text padding. -->
+                <ui:TextBoxEditable
+                    x:Name="textBoxEditable"
+                    Foreground="{DynamicResource ForegroundBrush}"
+                    Text="{Binding PrefabService.Name.Value, Mode=TwoWay}" />
+            </DockPanel>
 
         </DockPanel>
 
