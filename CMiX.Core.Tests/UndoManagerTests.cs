@@ -193,11 +193,7 @@ namespace CMiX.Core.Tests
             Assert.True(undoManager.CanUndo);
         }
 
-        // A throwing command inside a capture group is the gap the nesting and IsApplying tests
-        // above do not pin: the group's Undo() walks the captured commands in reverse, so a command
-        // that throws stops the walk before any earlier command in the group gets its own Undo, and
-        // IsApplying still has to come back false since UndoManager.Undo wraps the whole composite
-        // in the same try/finally as a single command.
+        // The group undoes newest first, so a throwing command stops the walk before the older commands.
         [Fact]
         public void Capture_ThrowingCommandInsideTheGroup_LeavesIsApplyingFalseAndStopsTheWalk()
         {
