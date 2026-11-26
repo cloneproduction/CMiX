@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 {
                     found++;
                     var key = match.Groups[1].Value;
-                    if (!Icons.Kinds.ContainsKey(key))
+                    if (!Icons.Contains(key))
                         unknown.Add($"{SourceTree.Relative(file)}: {key}");
                 }
             }

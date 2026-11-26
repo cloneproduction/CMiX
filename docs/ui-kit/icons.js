@@ -225,12 +225,6 @@ window.CMIX_ICONS = {
                       "path":  "M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"
                   },
                   {
-                      "key":  "Disclosure",
-                      "kind":  "TriangleDown",
-                      "source":  "CMiX.UI/Themes/Icons.cs",
-                      "path":  "M1 3H23L12 22"
-                  },
-                  {
                       "key":  "Unlinked",
                       "kind":  "CircleMedium",
                       "source":  "CMiX.UI/Themes/Icons.cs",
@@ -451,6 +445,12 @@ window.CMIX_ICONS = {
                       "kind":  "Information",
                       "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
                       "path":  "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"
+                  },
+                  {
+                      "key":  "Disclosure",
+                      "kind":  "Geometry",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M6.5,8 H17.5 L12,17.5 Z"
                   }
               ]
 };

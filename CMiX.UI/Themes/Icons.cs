@@ -7,7 +7,7 @@ using Material.Icons;
 
 namespace CMiX.UI.Themes
 {
-    // Semantic key to MaterialIconKind, read by AppIcon. This class holds the generic keys.
+    // Semantic key to MaterialIconKind or to a path, read by AppIcon. This class holds the generic keys.
     // An application adds its own keys with Register.
     public static class Icons
     {
@@ -50,16 +50,30 @@ namespace CMiX.UI.Themes
             { "ChevronDown", MaterialIconKind.ChevronDown },
             { "ChevronRight", MaterialIconKind.ChevronRight },
             { "ChevronLeft", MaterialIconKind.ChevronLeft },
-            { "Disclosure", MaterialIconKind.TriangleDown },
             { "Unlinked", MaterialIconKind.CircleMedium },
             { "Search", MaterialIconKind.Magnify },
         };
 
         public static IReadOnlyDictionary<string, MaterialIconKind> Kinds => _kinds;
 
+        // Semantic key to the path data of a shape that no MaterialIconKind has, in a box of GeometryBox.
+        private static readonly Dictionary<string, string> _geometries = new Dictionary<string, string>
+        {
+            { "Disclosure", "M6.5,8 H17.5 L12,17.5 Z" },
+        };
+
+        public const double GeometryBox = 24;
+
+        public static IReadOnlyDictionary<string, string> Geometries => _geometries;
+
+        public static bool Contains(string key) => _kinds.ContainsKey(key) || _geometries.ContainsKey(key);
+
         // Registering the same key with the same kind again does nothing. A different kind throws.
         public static void Register(string key, MaterialIconKind kind)
         {
+            if (_geometries.ContainsKey(key))
+                throw new InvalidOperationException($"The icon key '{key}' is already registered as a path.");
+
             if (_kinds.TryGetValue(key, out var existing))
             {
                 if (existing != kind)

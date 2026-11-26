@@ -102,17 +102,16 @@ namespace CMiX.UI.Tests
             return new Rect(bounds.X * scale, bounds.Y * scale, bounds.Width * scale, bounds.Height * scale);
         }
 
-        // Disclosure 0.6, 1.8, 12.8 x 11.1. Visible 0.6, 2.6, 12.8 x 8.8. Settings 1.2, 1.2, 11.4 x 11.7.
+        // Disclosure 3.8, 4.7, 6.4 x 5.5: half of the 12.8 x 11.1 of TriangleDown. Visible 0.6, 2.6, 12.8 x 8.8.
         [AvaloniaFact]
-        public void Show_TheDisclosureIcon_FillsItsSquareAsTheOtherIcons()
+        public void Show_TheDisclosureIcon_IsHalfAsBigAsTheOtherIconsAndCentred()
         {
             var size = Tokens.Get<double>("IconSize");
             var disclosure = DrawnBoundsOf("Disclosure");
             var visible = DrawnBoundsOf("Visible");
-            var settings = DrawnBoundsOf("Settings");
 
-            Assert.True(disclosure.Width >= visible.Width, $"Disclosure {disclosure}, Visible {visible}");
-            Assert.True(disclosure.Height >= settings.Height * 0.9, $"Disclosure {disclosure}, Settings {settings}");
+            Assert.InRange(disclosure.Width, visible.Width / 2 - 0.2, visible.Width / 2 + 0.2);
+            Assert.InRange(disclosure.Height, 5.3, 5.8);
             Assert.InRange(disclosure.Center.X, size / 2 - 0.5, size / 2 + 0.5);
             Assert.InRange(disclosure.Center.Y, size / 2 - 0.5, size / 2 + 0.5);
         }
