@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Output mapping radios</title>
+<!-- Mockup: the Output Mapping choice of SettingsComposition. Before: a ComboBoxCaptioned. After: a row of joined RadioButton, one per output mapping, with its number. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--Grey100); display: flex; gap: 24px; align-items: flex-start; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    .panel { width: 320px; padding: 8px; background: var(--Grey300Brush); display: flex; flex-direction: column; gap: 8px; }
+    .body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .radios { display: flex; gap: var(--SpacingXXS); }
+    .radios > .RadioButton { flex: 1; min-width: 0; --Position: var(--CornerRadiusNone); }
+    .radios > .RadioButton:first-child { --Position: var(--CornerRadiusLeft); }
+    .radios > .RadioButton:last-child { --Position: var(--CornerRadiusRight); }
+</style>
+</head>
+<body class="cmix">
+<section>
+  <h2>Before</h2>
+  <div class="panel">
+    <div class="ExpanderIndented" data-header="Settings">
+      <div class="body">
+        <div class="ComboBoxCaptioned" data-caption="Output Mapping" data-selected-index="1">
+          <div class="ComboBoxItem">Output 1</div><div class="ComboBoxItem">Output 2</div><div class="ComboBoxItem">Output 3</div><div class="ComboBoxItem">Output 4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>After</h2>
+  <div class="panel">
+    <div class="ExpanderIndented" data-header="Settings">
+      <div class="body">
+        <div class="ContentCaptioned" data-caption="Output Mapping"><div class="radios" data-count="4" data-checked="2"></div></div>
+      </div>
+    </div>
+    <div class="ExpanderIndented" data-header="Settings">
+      <div class="body">
+        <div class="ContentCaptioned" data-caption="Output Mapping"><div class="radios" data-count="8" data-checked="5"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+    document.querySelectorAll('.radios').forEach(function (row, rowIndex) {
+        var count = Number(row.getAttribute('data-count'));
+        var checked = Number(row.getAttribute('data-checked'));
+        var html = '';
+        for (var i = 1; i <= count; i++) {
+            html += '<button class="RadioButton' + (i === checked ? ' checked' : '') + '" data-group-name="g' + rowIndex + '">' + i + '</button>';
+        }
+        row.innerHTML = html;
+    });
+</script>
+</body>
+</html>
