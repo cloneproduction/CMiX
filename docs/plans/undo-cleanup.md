@@ -1,5 +1,6 @@
 # Plan: undo cleanup
 
+Status 2026-11-26: a review and a simplify pass followed (commits `ded1aee9f` to `444fd739f`). `SuppressUndo`, `ResumeUndo`, `RevertCapture`, `BeginCapture` and `EndCapture` are private now; the scopes `Capture()`, `Suspend()` and `RecordAsOneStep` are the public surface, and the toggle drag holds a scope through `ToggleDragBehavior.BeginStroke`.
 Status: phases 1 to 4 built on 2026-11-25, 20 commits from `5546ae63a` to `e2a0aa784`. Phase 5, the review, is open. Two steps changed on the way: 2.5 got a fix of its own first (`e3b48d67c`, the session start clears 17 steps that `OutputMappingManager` writes), and 4.2 added no clear test because `RemoveItemTests.Clear_OfTheUndoEntryOfARemove_TearsTheLayerDown` pins it.
 
 The plan executes the proposals of `docs/undo-audit-2026-11-25.md`. The undo keeps its design: one stack, one gate, every step undoes itself through the code of a normal edit. The plan removes the second way of doing each thing, makes the manager required, and gives the stack a public count.
