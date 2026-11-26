@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using System.Windows.Input;
@@ -12,7 +11,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Enum
@@ -26,7 +24,6 @@ namespace CMiX.UI.Controls.Enum
             InitializeComponent();
             _innerComboBox = this.FindControl<ComboBox>("innerComboBox");
 
-            _innerComboBox?.AddHandler(PointerWheelChangedEvent, OnInnerPointerWheelChanged, RoutingStrategies.Tunnel);
             _innerComboBox?.AddHandler(PointerPressedEvent, OnInnerPointerPressed, RoutingStrategies.Tunnel);
             ContextMenuGuard.Install(this, sideContent: () => new[] { TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty);
@@ -191,44 +188,6 @@ namespace CMiX.UI.Controls.Enum
         {
             get => GetValue(TrailingContentProperty);
             set => SetValue(TrailingContentProperty, value);
-        }
-
-        private bool IsComboBoxFocused()
-        {
-            var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
-            if (focused == null || _innerComboBox == null)
-                return false;
-
-            return focused == _innerComboBox || focused.GetVisualAncestors().Contains(_innerComboBox);
-        }
-
-        private void OnInnerPointerWheelChanged(object? sender, PointerWheelEventArgs e)
-        {
-            bool shouldCycleSelection =
-                IsComboBoxFocused() &&
-                _innerComboBox != null &&
-                !_innerComboBox.IsDropDownOpen &&
-                ItemsSource != null;
-
-            if (!shouldCycleSelection)
-                return; // leave e.Handled false: bubbles up normally (dropdown scroll, or an ancestor ScrollViewer)
-
-            List<object> items = ItemsSource!.Cast<object>().ToList();
-            if (items.Count == 0)
-                return;
-
-            int currentIndex = SelectedItem != null ? items.IndexOf(SelectedItem) : -1;
-            int newIndex = currentIndex - (int)e.Delta.Y;
-
-            if (newIndex < 0)
-                newIndex = 0;
-            else if (newIndex >= items.Count)
-                newIndex = items.Count - 1;
-
-            if (newIndex != currentIndex)
-                SelectedItem = items[newIndex];
-
-            e.Handled = true;
         }
 
         // The ComboBox sets its pressed state for every button and clears it on the release. The Reset menu
