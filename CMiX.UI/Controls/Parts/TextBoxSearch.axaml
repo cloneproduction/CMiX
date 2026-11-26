@@ -36,8 +36,17 @@
             Padding="28,0,6,0"
             VerticalContentAlignment="Center"
             IsReadOnly="{Binding IsReadOnly, ElementName=textBoxSearch}"
-            Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}"
-            Watermark="{Binding Watermark, ElementName=textBoxSearch}" />
+            Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}">
+            <!-- The watermark goes when the field gets the focus. -->
+            <TextBox.Styles>
+                <Style Selector="TextBox">
+                    <Setter Property="Watermark" Value="{Binding Watermark, ElementName=textBoxSearch}" />
+                </Style>
+                <Style Selector="TextBox:focus">
+                    <Setter Property="Watermark" Value="{x:Null}" />
+                </Style>
+            </TextBox.Styles>
+        </TextBox>
 
         <ui:AppIcon
             x:Name="PART_SearchIcon"
@@ -46,7 +55,6 @@
             VerticalAlignment="Center"
             IconKey="Search"
             IsHitTestVisible="False"
-            Opacity="{DynamicResource OpacityIconIdle}"
             Size="{DynamicResource IconSize}" />
 
     </Panel>

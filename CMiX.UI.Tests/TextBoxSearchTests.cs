@@ -31,6 +31,31 @@ namespace CMiX.UI.Tests
             new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
 
         [AvaloniaFact]
+        public void Show_WithoutTheFocus_ShowsTheWatermark()
+        {
+            var box = new TextBoxSearch { Width = 200, Watermark = "Search" };
+            TestWindow.Show(box, 400, 200);
+
+            Assert.Equal("Search", InputOf(box).Watermark);
+        }
+
+        [AvaloniaFact]
+        public void Focus_TheField_HidesTheWatermarkAndLeavingShowsItAgain()
+        {
+            var box = new TextBoxSearch { Width = 200, Watermark = "Search" };
+            var other = new Button();
+            TestWindow.Show(new StackPanel { Children = { box, other } }, 400, 200);
+
+            InputOf(box).Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Null(InputOf(box).Watermark);
+
+            other.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Search", InputOf(box).Watermark);
+        }
+
+        [AvaloniaFact]
         public void Show_WithShowsClearAndAText_PutsTheButtonInsideTheFieldAtItsRight()
         {
             var (window, box) = Show(true, "Echo");

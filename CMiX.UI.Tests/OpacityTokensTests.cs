@@ -79,11 +79,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheIconOfATextBoxSearch_HasTheIdleOpacity()
+        public void Show_TheIconOfATextBoxSearch_IsBright()
         {
             var box = ShowAtTheLeft(new TextBoxSearch { Width = 160 });
 
-            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOf(box).Opacity);
+            Assert.Equal(1, IconOf(box).Opacity);
         }
 
         // The styles take their opacities from the tokens: a disabled control has OpacityDisabled, a dim icon has OpacityIconIdle.
