@@ -8,7 +8,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline);
         private static readonly Regex Editor = new(@"<ui:(?:DragValue|DragValueInteger|SliderCMiX)\b[^>]*>", RegexOptions.Singleline);
-        private static readonly Regex ValueBinding = new(@"\sValue=""\{Binding ([^,}\s]+)");
+        private static readonly Regex ValueBinding = new(@"\sValue=""\{(?:Compiled|Reflection)?Binding ([^,}\s]+)");
 
         [Fact]
         public void ValueEditors_InEveryView_BindValueWithoutADot()
