@@ -11,7 +11,7 @@
                     Background="{DynamicResource PanelBackground}"
                     Height="{DynamicResource ControlHeightMD}"
                     HorizontalAlignment="Stretch"
-                    Margin="8,0"
+                    Margin="{DynamicResource PaddingControl}"
                     VerticalAlignment="Center">
                     <DockPanel>
                         <ui:Chevron Name="image" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
@@ -20,7 +20,7 @@
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             HorizontalAlignment="Stretch"
-                            Margin="8,0"
+                            Margin="{DynamicResource PaddingControl}"
                             RecognizesAccessKey="True"
                             VerticalAlignment="Center" />
                     </DockPanel>
@@ -86,10 +86,11 @@
                     Background="{TemplateBinding Background}"
                     BorderBrush="{DynamicResource Grey100Brush}"
                     BorderThickness="0,0,0,0"
-                    Height="{DynamicResource ControlHeightXL}">
+                    Height="{DynamicResource ControlHeightXL}"
+                    Padding="{DynamicResource PaddingControlTight}">
                     <Grid
                         ColumnDefinitions="19,*"
-                        Margin="4,0,0,0">
+                        ColumnSpacing="{DynamicResource SpacingSM}">
                         <ui:Chevron
                             Name="arrow"
                             HorizontalAlignment="Center"
@@ -101,7 +102,6 @@
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             Grid.Column="1"
                             HorizontalAlignment="Stretch"
-                            Margin="4,0,0,0"
                             RecognizesAccessKey="True"
                             VerticalAlignment="Center" />
                     </Grid>

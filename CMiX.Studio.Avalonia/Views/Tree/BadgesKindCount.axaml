@@ -61,10 +61,10 @@
             VerticalAlignment="Center"
             Background="{DynamicResource Grey600Brush}"
             CornerRadius="{DynamicResource CornerRadiusAll}"
+            Padding="{DynamicResource PaddingControlTight}"
             IsVisible="{Binding HasMoreKinds}"
             ToolTip.Tip="{Binding MoreKindsDescription}">
             <TextBlock
-                Margin="4,0"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Foreground="{DynamicResource ActiveForegroundBrush}"

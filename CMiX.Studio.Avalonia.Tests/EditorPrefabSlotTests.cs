@@ -66,7 +66,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var list = tab.GetVisualDescendants().OfType<ListPrefabSlot>().Single();
             var cameraEditor = tab.GetVisualDescendants().OfType<Views.Camera>().Single();
             var margin = ((Border)list.GetVisualParent()!).Padding;
-            var listHeight = ((StackPanel)list.Content!).Children.Sum(part => part.Margin.Top + part.Bounds.Height + part.Margin.Bottom);
+            var parts = (StackPanel)list.Content!;
+            var listHeight = parts.Children.Sum(part => part.Margin.Top + part.Bounds.Height + part.Margin.Bottom) + parts.Spacing * (parts.Children.Count - 1);
             var editorTop = margin.Top + listHeight + margin.Bottom;
 
             Assert.Equal(new Thickness(8), margin);

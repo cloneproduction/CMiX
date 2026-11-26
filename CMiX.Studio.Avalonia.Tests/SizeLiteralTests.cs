@@ -9,8 +9,8 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
     // A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth or a MaxWidth in the AXAML fails this test,
-    // unless it is in the list below with its reason. A number written as a Margin, a Padding or a Spacing fails too,
-    // except in the files of FilesToMigrate. A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
+    // unless it is in the list below with its reason. A number written as a Margin, a Padding or a Spacing fails too.
+    // A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
     public class SizeLiteralTests
     {
         private const string Number = @"-?\d+(?:\.\d+)?";
@@ -21,22 +21,6 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex SizeSetter = new(@"Property\s*=\s*""(Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth)""\s+Value\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
         private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
         private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
-
-        // The files whose spaces are not tokens yet (docs/layout-audit.md). Take a file out when it is clean.
-        // The test fails for a file that is clean and still in the list.
-        private static readonly string[] FilesToMigrate =
-        {
-            "CMiX.Studio.Avalonia/Views/Beat/Quantize.axaml",
-            "CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml",
-            "CMiX.Studio.Avalonia/Views/Managers/ListPrefabSlot.axaml",
-            "CMiX.Studio.Avalonia/Views/Panels/PanelMainTabs.axaml",
-            "CMiX.Studio.Avalonia/Views/Panels/PanelSide.axaml",
-            "CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml",
-            "CMiX.UI/Controls/String/EditableValue.axaml",
-            "CMiX.UI/Themes/Styles/Expander.axaml",
-            "CMiX.UI/Themes/Styles/ListBox.axaml",
-            "CMiX.UI/Themes/Styles/PanelItem.axaml",
-        };
 
         // A file (the end of its path), the text, and why it stays a number. Take an entry out when the number
         // becomes a token. The test fails for an entry that no longer matches anything.
@@ -71,6 +55,10 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
             ("CMiX.UI/Themes/Styles/ToolTip.axaml", "Margin=\"12,0,0,0\"", "the gap before the shortcut of a tooltip hides with the shortcut"),
+            ("CMiX.Studio.Avalonia/Views/Managers/ListPrefabSlot.axaml", "Margin=\"0,0,1,0\"", "the popup of the swap toggle is a child of the row, a panel gap would add a gap next to it"),
+            ("CMiX.Studio.Avalonia/Views/Managers/ListPrefabSlot.axaml", "Margin=\"1,0\"", "the popup of the swap toggle is a child of the row, a panel gap would add a gap next to it"),
+            ("CMiX.UI/Themes/Styles/ListBox.axaml", "Padding=\"8,0,0,0\"", "the text of a row starts at SpacingMD, the right end of the row stays free for its buttons"),
+            ("CMiX.UI/Themes/Styles/PanelItem.axaml", "Margin=\"8,0,2,0\"", "the drag handle stands apart from the buttons, at the right end of the header"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
         };
 
@@ -85,9 +73,6 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 foreach (var literal in Find(file, SizeAttribute, SizeSetter))
                     yield return literal;
-
-                if (FilesToMigrate.Contains(Relative(file)))
-                    continue;
 
                 foreach (var literal in Find(file, SpaceAttribute, SpaceSetter))
                     yield return literal;
@@ -137,23 +122,6 @@ namespace CMiX.Studio.Avalonia.Tests
                 .ToList();
 
             Assert.True(stale.Count == 0, "Take these out of the list, they are gone from the files:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
-        }
-
-        [Fact]
-        public void FilesToMigrate_EveryFile_Exists()
-        {
-            var root = SourceTree.Root();
-
-            Assert.All(FilesToMigrate, file => Assert.True(File.Exists(Path.Combine(root, file)), file));
-        }
-
-        [Fact]
-        public void FilesToMigrate_EveryFile_StillHasANumber()
-        {
-            var root = SourceTree.Root();
-            var clean = FilesToMigrate.Where(file => !Find(Path.Combine(root, file), SpaceAttribute, SpaceSetter).Any()).ToList();
-
-            Assert.True(clean.Count == 0, "Take these out of FilesToMigrate, they are clean:" + Environment.NewLine + string.Join(Environment.NewLine, clean));
         }
     }
 }

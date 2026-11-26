@@ -185,7 +185,7 @@
 
         <Border
             Grid.Row="1"
-            Padding="8"
+            Padding="{DynamicResource PaddingPanel}"
             Background="{DynamicResource Grey300Brush}"
             BorderBrush="{DynamicResource Grey100Brush}"
             BorderThickness="2,0">

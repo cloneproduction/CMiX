@@ -33,7 +33,6 @@
                             Theme="{StaticResource ListBoxResizeBorder}">
                             <ui:AppIcon
                                 IsHitTestVisible="False"
-                                Margin="1"
                                 Opacity="0.25"
                                 IconKey="DragHandle"
                                 Size="{DynamicResource IconSizeXS}" />

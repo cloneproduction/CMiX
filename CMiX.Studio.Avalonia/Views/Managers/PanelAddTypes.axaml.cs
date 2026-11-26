@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
             var columns = AddableTypes.Columns(entries);
 
-            var grid = new AvaloniaGrid { Margin = new Thickness(4) };
+            var grid = new AvaloniaGrid();
 
             for (int i = 0; i < columns.Count; i++)
                 grid.ColumnDefinitions.Add(new ColumnDefinition());
@@ -75,7 +75,6 @@ namespace CMiX.Studio.Avalonia.Views.Managers
                     var button = new Button
                     {
                         Content = entry.Label,
-                        Margin = new Thickness(0),
                         CommandParameter = entry.Type
                     };
                     button[!TemplatedControl.ThemeProperty] = new DynamicResourceExtension("ButtonItem");

@@ -9,15 +9,18 @@
             <ControlTemplate>
                 <ui:ContentCaptioned Caption="{TemplateBinding Caption}">
 
-                    <DockPanel>
+                    <!-- A slot shows only with a content, so an empty slot leaves no gap. -->
+                    <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
                         <ContentPresenter
                             Content="{TemplateBinding LeadingContent}"
-                            DockPanel.Dock="Left" />
+                            DockPanel.Dock="Left"
+                            IsVisible="{TemplateBinding LeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                         <ContentPresenter
                             Content="{TemplateBinding TrailingContent}"
-                            DockPanel.Dock="Right" />
+                            DockPanel.Dock="Right"
+                            IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                         <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                             <Border
@@ -132,15 +135,17 @@
     <ControlTheme x:Key="DragValueInlineCaption" TargetType="ui:DragValue" BasedOn="{StaticResource {x:Type ui:DragValue}}">
         <Setter Property="Template">
             <ControlTemplate>
-                <DockPanel>
+                <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
                     <ContentPresenter
                         Content="{TemplateBinding LeadingContent}"
-                        DockPanel.Dock="Left" />
+                        DockPanel.Dock="Left"
+                        IsVisible="{TemplateBinding LeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                     <ContentPresenter
                         Content="{TemplateBinding TrailingContent}"
-                        DockPanel.Dock="Right" />
+                        DockPanel.Dock="Right"
+                        IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                     <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                         <Border

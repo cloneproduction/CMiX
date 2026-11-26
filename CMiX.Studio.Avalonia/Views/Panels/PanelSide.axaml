@@ -19,7 +19,7 @@
 
             <Border
                 Name="bar"
-                Padding="4"
+                Padding="{DynamicResource PaddingTight}"
                 Background="{DynamicResource Grey100Brush}">
                 <DockPanel>
 
@@ -28,7 +28,7 @@
                         Name="pickerToggle"
                         MinWidth="{DynamicResource ControlHeightMD}"
                         Height="{DynamicResource ControlHeightMD}"
-                        Padding="6,0"
+                        Padding="{DynamicResource PaddingControlTight}"
                         HorizontalAlignment="Left"
                         DockPanel.Dock="Left"
                         ToolTip.Tip="{Binding Choice.Name, ElementName=panelSide}">

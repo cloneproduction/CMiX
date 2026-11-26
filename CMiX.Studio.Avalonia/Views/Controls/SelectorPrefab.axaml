@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="selectorPrefab">
 
-    <DockPanel Height="{DynamicResource ControlHeightMD}">
+    <DockPanel Height="{DynamicResource ControlHeightMD}" HorizontalSpacing="{DynamicResource SpacingXXS}">
 
         <ComboBox
             x:Name="comboBox"
@@ -25,7 +25,6 @@
         <Panel>
 
             <ContentControl
-                Margin="1,0,0,0"
                 Content="{Binding AddContent, ElementName=selectorPrefab}" />
 
             <Border>

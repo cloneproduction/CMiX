@@ -58,7 +58,7 @@
 
                     <!-- Tab and Shift+Tab in an edit box go from value to value inside the body. -->
                     <ContentPresenter
-                        Padding="8"
+                        Padding="{DynamicResource PaddingSection}"
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}"
                         ui:EditCycle.IsLoop="True" />

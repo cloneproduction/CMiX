@@ -8,7 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <ui:ListBoxCMiX
             x:Name="prefabListBox"
@@ -21,7 +21,7 @@
             </ui:ListBoxCMiX.DataTemplates>
         </ui:ListBoxCMiX>
 
-        <ui:DockPanelPositioned Margin="0,4,0,0">
+        <ui:DockPanelPositioned>
 
             <ui:ButtonIcon
                 x:Name="removeButton"
