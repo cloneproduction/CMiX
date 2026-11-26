@@ -434,6 +434,27 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "CategoryTextureBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource CategoryTexture}",
+                                          "css":  "var(--CategoryTexture)",
+                                          "note":  "The kind colours of the list groups of the inspector."
+                                      },
+                                      {
+                                          "name":  "CategoryFilterBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource CategoryFilter}",
+                                          "css":  "var(--CategoryFilter)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "CategoryModifierBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource CategoryModifier}",
+                                          "css":  "var(--CategoryModifier)",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "PanelBackground",
                                           "type":  "SolidColorBrush",
                                           "raw":  "Black, Opacity 0.3",

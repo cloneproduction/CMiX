@@ -11,6 +11,9 @@
 
                     <ui:ExpanderIndented
                         Header="Texture"
+                        IconKey="Texture"
+                        IconBrush="{DynamicResource CategoryTextureBrush}"
+                        Count="{Binding Texture.DiffuseTexture.TextureManager.ManagerData.Items.Count}"
                         IsExpanded="{Binding TextureIsExpanded}">
 
                       <StackPanel>
@@ -20,6 +23,7 @@
                         <!-- The mask has the color of the texture panel around it, not the darker color of a deeper level. -->
                         <ui:ExpanderIndented
                             Background="{DynamicResource PanelBackgroundLevel1Brush}"
+                            IconKey="Mask"
                             Indentation="4"
                             IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">
 
@@ -31,7 +35,7 @@
                                   IsChecked="{Binding Texture.MaskTexture.IsEnabled.Value, Mode=TwoWay}"
                                   ResetCommand="{Binding Texture.MaskTexture.IsEnabled.ResetCommand}"
                                   Theme="{StaticResource ToggleButtonBox}" />
-                              <TextBlock Margin="8,0" Text="Mask" />
+                              <TextBlock Text="Mask" />
                             </DockPanel>
                           </ui:ExpanderIndented.Header>
 
@@ -45,6 +49,7 @@
 
                     <ui:ExpanderIndented
                       Header="Transform Texture"
+                      IconKey="TexTransform"
                       IsExpanded="{Binding TransformTextureIsExpanded}">
 
                       <StackPanel Margin="8" Spacing="{DynamicResource SpacingMD}">

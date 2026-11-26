@@ -37,10 +37,7 @@
                     ResetCommand="{Binding Blend.IsEnabled.ResetCommand}"
                     Theme="{DynamicResource ToggleButtonBox}" />
 
-                <TextBlock
-                    Margin="8,0"
-                    Foreground="{DynamicResource ForegroundBrush}"
-                    Text="Blend" />
+                <TextBlock Text="Blend" />
 
               </DockPanel>
 

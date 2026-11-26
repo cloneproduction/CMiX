@@ -16,6 +16,9 @@
 
             <ui:ExpanderIndented
                 Header="Filters"
+                IconKey="Filter"
+                IconBrush="{DynamicResource CategoryFilterBrush}"
+                Count="{Binding TextureModifierManager.ManagerData.Items.Count}"
                 IsExpanded="{Binding TextureModifierIsExpanded}">
                 <Views:ModifierManager Caption="Add Filter" Margin="8, 0, 8, 8" DataContext="{Binding TextureModifierManager}">
                     <Views:ModifierManager.AddContent>
@@ -26,6 +29,9 @@
 
             <ui:ExpanderIndented
                 Header="Modifiers"
+                IconKey="Modifier"
+                IconBrush="{DynamicResource CategoryModifierBrush}"
+                Count="{Binding ModifierManager.ManagerData.Items.Count}"
                 IsExpanded="{Binding ModifierIsExpanded}">
                 <Views:ModifierManager Caption="Add Modifier" Margin="8, 0, 8, 8" DataContext="{Binding ModifierManager}">
                     <Views:ModifierManager.AddContent>
@@ -36,6 +42,7 @@
 
             <ui:ExpanderIndented
                 Header="Settings"
+                IconKey="Settings"
                 IsExpanded="{Binding OutputSettingsIsExpanded}">
                 <Views:SettingsComposition Margin="8" DataContext="{Binding}" />
             </ui:ExpanderIndented>

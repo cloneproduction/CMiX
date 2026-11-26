@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -265,15 +266,26 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)Part<AppIcon>(expander, "icon").Foreground!).Color);
         }
 
+        // The headless mouse does not reach the header, so the test sets IsPointerOver on the control and its ancestors, as the input manager does.
+        private static void PointerOver(Control target)
+        {
+            var setter = typeof(InputElement).GetProperty(nameof(InputElement.IsPointerOver))!.GetSetMethod(nonPublic: true)!;
+            foreach (var element in target.GetSelfAndVisualAncestors().OfType<InputElement>())
+                setter.Invoke(element, new object[] { true });
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static Border OwnHoverBar(ExpanderIndented expander) =>
+            expander.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "hoverBar" && border.TemplatedParent == expander);
+
         [AvaloniaFact]
-        public void IconBrush_UnderThePointer_ShowsTheHoverBarAtTheLeftOfTheOpenGroup()
+        public void IconBrush_PointerOverTheHeader_ShowsTheHoverBarAtTheLeftOfTheOpenGroup()
         {
             var expander = ShowGroup("Folder", Orange, null, 0);
             var bar = Part<Border>(expander, "hoverBar");
             Assert.Equal(0, bar.Opacity);
 
-            PseudoClassInput.Set(expander, ":pointerover");
-            Dispatcher.UIThread.RunJobs();
+            PointerOver(HeaderBorder(expander));
 
             var left = bar.TranslatePoint(new Point(), expander)!.Value.X;
             Assert.True(bar.IsEffectivelyVisible);
@@ -286,12 +298,36 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void IconBrush_PointerOverTheBody_ShowsNoHoverBar()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 0);
+
+            PointerOver(Part<Border>(expander, "contentBackground"));
+
+            Assert.True(expander.IsPointerOver);
+            Assert.Equal(0, Part<Border>(expander, "hoverBar").Opacity);
+        }
+
+        [AvaloniaFact]
+        public void IconBrush_PointerOverTheHeaderOfANestedGroup_ShowsOnlyTheBarOfTheNestedGroup()
+        {
+            var inner = new ExpanderIndented { Header = "Inner", IconBrush = Orange, Content = new Border { Height = 40 } };
+            var outer = new ExpanderIndented { Header = "Outer", IconBrush = Orange, Content = inner };
+            TestWindow.Show(new StackPanel { Children = { outer } }, 400, 400);
+
+            PointerOver(HeaderBorder(inner));
+
+            Assert.True(outer.IsPointerOver);
+            Assert.Equal(Tokens.Get<double>("RowHoverBorderOpacity"), OwnHoverBar(inner).Opacity);
+            Assert.Equal(0, OwnHoverBar(outer).Opacity);
+        }
+
+        [AvaloniaFact]
         public void IconBrush_NotSet_ShowsNoHoverBarUnderThePointer()
         {
             var expander = ShowGroup("Folder", null, null, 0);
 
-            PseudoClassInput.Set(expander, ":pointerover");
-            Dispatcher.UIThread.RunJobs();
+            PointerOver(HeaderBorder(expander));
 
             Assert.False(Part<Border>(expander, "hoverBar").IsVisible);
         }

@@ -62,6 +62,9 @@
     --ModulatorInternalHighlightBrush: var(--ModulatorInternalHighlight);
     --ModulatorExternalBrush: var(--ModulatorExternal);
     --ModulatorExternalHighlightBrush: var(--ModulatorExternalHighlight);
+    --CategoryTextureBrush: var(--CategoryTexture);
+    --CategoryFilterBrush: var(--CategoryFilter);
+    --CategoryModifierBrush: var(--CategoryModifier);
     --PanelBackground: color-mix(in srgb, #000000 30%, transparent);
     --PanelBorderBackground: color-mix(in srgb, #000000 40%, transparent);
     --ListBoxBackground: color-mix(in srgb, #000000 40%, transparent);

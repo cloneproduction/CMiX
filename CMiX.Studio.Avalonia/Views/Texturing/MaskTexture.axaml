@@ -31,6 +31,7 @@
       <ui:ExpanderIndented 
         Indentation="4"
         Header="Transform"
+        IconKey="TexTransform"
         IsExpanded="{Binding TransformIsExpanded}"
         IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
         

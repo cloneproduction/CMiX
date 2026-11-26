@@ -21,7 +21,7 @@
     <StackPanel>
       
       <ui:ExpanderIndented
-          Header="Transform" IsExpanded="{Binding TransformSRTIsExpanded}">
+          Header="Transform" IconKey="TexTransform" IsExpanded="{Binding TransformSRTIsExpanded}">
         <Views:TransformSRT Margin="8" DataContext="{Binding TransformSRT}" />
       </ui:ExpanderIndented>
 
@@ -32,6 +32,8 @@
 
       <ui:ExpanderIndented
         Header="Material"
+        IconKey="Coloration"
+        Summary="{Binding Material.MaterialSettings.Pipeline.Value}"
         IsExpanded="{Binding MaterialIsExpanded}">
 
         <Border IsVisible="{Binding Material, Converter={StaticResource NullToVisibility}}">
@@ -40,7 +42,7 @@
 
       </ui:ExpanderIndented>
 
-      <ui:ExpanderIndented Header="Geometry" IsExpanded="{Binding MeshIsExpanded}">
+      <ui:ExpanderIndented Header="Geometry" IconKey="Cube" Summary="{Binding Mesh.MeshTypeSelector.Value}" IsExpanded="{Binding MeshIsExpanded}">
         <Views:Mesh Margin="8" DataContext="{Binding Mesh}" />
       </ui:ExpanderIndented>
 

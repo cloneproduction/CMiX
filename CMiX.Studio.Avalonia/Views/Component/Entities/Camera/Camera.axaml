@@ -13,6 +13,7 @@
 
         <ui:ExpanderIndented
             Header="Settings"
+            IconKey="Camera"
             Indentation="0"
             IsExpanded="{Binding SettingsIsExpanded}">
             <Views:CameraSettings DataContext="{Binding Settings}" />

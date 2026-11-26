@@ -8,7 +8,12 @@
     <ControlTheme x:Key="{x:Type Views:SectionEntityModifiers}" TargetType="Views:SectionEntityModifiers">
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:ExpanderIndented Header="Modifiers" IsExpanded="{Binding ModifierManagerIsExpanded}">
+                <ui:ExpanderIndented
+                    Header="Modifiers"
+                    IconKey="Modifier"
+                    IconBrush="{DynamicResource CategoryModifierBrush}"
+                    Count="{Binding ModifierManager.ManagerData.Items.Count}"
+                    IsExpanded="{Binding ModifierManagerIsExpanded}">
                     <Views:ModifierManager Caption="Add Modifier" Margin="8, 0, 8, 8" DataContext="{Binding ModifierManager}">
                         <Views:ModifierManager.AddContent>
                             <StackPanel>

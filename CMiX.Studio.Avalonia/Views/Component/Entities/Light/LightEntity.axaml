@@ -13,6 +13,7 @@
       
         <ui:ExpanderIndented 
           Header="Transform" 
+          IconKey="TexTransform"
           IsExpanded="{Binding TransformSRTIsExpanded}">
           
             <Views:TransformSRT Margin="8" DataContext="{Binding TransformSRT}" />
@@ -23,6 +24,7 @@
 
         <ui:ExpanderIndented
           Header="Settings"
+          IconKey="MeshLight"
           IsExpanded="{Binding SettingsIsExpanded}">
           
           <Views:LightSettings DataContext="{Binding Settings}" />

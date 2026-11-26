@@ -22,11 +22,15 @@
 
         <ui:ExpanderIndented
             Header="Filter"
+            IconKey="Filter"
+            IconBrush="{DynamicResource CategoryFilterBrush}"
+            Count="{Binding #filterManager.DataContext.ManagerData.Items.Count, FallbackValue=0}"
             Background="Transparent"
             Indentation="4"
             IsExpanded="{Binding TextureModifierManager.IsExpanded, FallbackValue=False}">
 
             <Views:ModifierManager
+                x:Name="filterManager"
                 Margin="8, 0, 8, 8"
                 Caption="Add Filter"
                 DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}">

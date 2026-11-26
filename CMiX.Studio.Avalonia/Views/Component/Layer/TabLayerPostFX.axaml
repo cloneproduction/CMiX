@@ -11,7 +11,11 @@
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
 
         <StackPanel>
-            <ui:ExpanderIndented Header="Texture Filters">
+            <ui:ExpanderIndented
+                Header="Texture Filters"
+                IconKey="Filter"
+                IconBrush="{DynamicResource CategoryFilterBrush}"
+                Count="{Binding TextureModifierManager.ManagerData.Items.Count}">
                 <Views:ModifierManager
                     Caption="Add Filter"
                     Margin="8"
@@ -24,7 +28,11 @@
                 </Views:ModifierManager>
             </ui:ExpanderIndented>
 
-            <ui:ExpanderIndented Header="Modifiers">
+            <ui:ExpanderIndented
+                Header="Modifiers"
+                IconKey="Modifier"
+                IconBrush="{DynamicResource CategoryModifierBrush}"
+                Count="{Binding ModifierManager.ManagerData.Items.Count}">
                 <Views:ModifierManager
                     Caption="Add Modifier"
                     Margin="8"
