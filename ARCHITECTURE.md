@@ -200,7 +200,7 @@ Names that collide:
 | **Visible, Visibility, Hidden** | `PrefabService.Visibility`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
 | **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `MainViewModel` owns. |
 | **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Controls/SelectorPrefab` is another control, used in the `Mesh` view. |
-| **Delete** | The rule says no `Delete` in code. Fixed on 2026-11-19: the menu has `RemoveCompositionCommand` and `RemoveLayerCommand`, and only the menu headers say Delete. |
+| **Delete** | The rule says no `Delete` in code. The tree has `RemoveItemCommand`. Only a menu header or a button says Delete. |
 
 ## 5. Rule violations
 
@@ -208,7 +208,7 @@ Names that collide:
 
 | Class | What it uses |
 |---|---|
-| `MainMenuViewModel` | Clean since 2026-11-19: no Avalonia type. The six composition and layer commands run after the menu popup closes through the attached property `RunCommandAfterClose` in CMiX.UI. |
+| `MainMenuViewModel` | Clean since 2026-11-19: no Avalonia type. It holds only `QuitCommand`. |
 | `MainWindowController` | Takes an Avalonia `Window` as the command parameter and changes its state. |
 | `ShortcutSettings`, `ShortcutMap` | Avalonia input types. |
 | `PanelFocusCycle` | Uses `CMiX.Studio.Avalonia.Views` and Avalonia. |
@@ -326,7 +326,7 @@ These add to the rules in `.claude/CLAUDE.md`. They do not replace them.
 - **Service** only for the Service shape. **Manager** for no new class.
 - A Studio ViewModel ends with `ViewModel`. A view of a Studio feature ends with `View`. A domain view has the name of its control.
 - An undo step ends with `UndoCommand`: `ValueChangedUndoCommand`, `CompositeUndoCommand`.
-- No `Delete` in code: `RemoveCompositionCommand`.
+- No `Delete` in code: `RemoveItemCommand`.
 - A flag says what true means: `IsHidden` or `IsVisible`, never `Visible` that means hidden.
 - **Sync** for the feature in every layer: folder, views, classes.
 - **Notice** for a text to the user. **Message** only for the wire.

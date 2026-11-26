@@ -23,8 +23,8 @@ namespace CMiX.Studio.Avalonia.Tests
         private (MainWindow Window, MainViewModel ViewModel) Show(PanelChoice left, PanelChoice right)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            viewModel.PickLeftPanelCommand.Execute(left);
-            viewModel.PickRightPanelCommand.Execute(right);
+            viewModel.LeftPanel = left;
+            viewModel.RightPanel = right;
             TestServiceProviderFactory.Pump();
             return (window, viewModel);
         }

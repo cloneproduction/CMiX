@@ -4,13 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The rows of these menus change a list the window shows behind the popup, so they run after the popup has closed. -->
-    <UserControl.Styles>
-        <Style Selector="MenuItem.afterClose MenuItem">
-            <Setter Property="(ui:RunCommandAfterClose.IsEnabled)" Value="True" />
-        </Style>
-    </UserControl.Styles>
-
     <Border
         Padding="{DynamicResource MenuBarPadding}"
         Background="Transparent"
@@ -33,7 +26,13 @@
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.OpenProjectCommand}"
                     Header="Open"
-                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Open]}" />
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Open]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Folder_Opened" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="-" />
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.SaveProjectCommand}"
@@ -45,9 +44,15 @@
                     Header="Save As"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}" />
 
+                <MenuItem Header="-" />
+
                 <MenuItem
                     Command="{Binding QuitCommand}"
-                    Header="Quit" />
+                    Header="Quit">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Power" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
             </MenuItem>
 
@@ -66,42 +71,20 @@
                     Header="Redo"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Redo]}" />
 
-            </MenuItem>
-
-            <MenuItem
-                Classes="afterClose"
-                Header="Compo"
-                Theme="{DynamicResource MenuItemTop}">
-
-                <MenuItem
-                    Command="{Binding AddCompositionCommand}"
-                    Header="New Composition" />
-
-                <MenuItem
-                    Command="{Binding RemoveCompositionCommand}"
-                    Header="Delete" />
-                <MenuItem
-                    Command="{Binding DuplicateCompositionCommand}"
-                    Header="Duplicate" />
                 <MenuItem Header="-" />
-                <MenuItem Header="Import" />
-                <MenuItem Header="Export" />
 
-            </MenuItem>
+                <MenuItem
+                    Command="{Binding $parent[Window].DataContext.ShowSettingsCommand}"
+                    Header="Settings">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Settings" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
-            <MenuItem
-                Classes="afterClose"
-                Header="Layer"
-                Theme="{DynamicResource MenuItemTop}">
                 <MenuItem
-                    Command="{Binding AddLayerCommand}"
-                    Header="New Layer" />
-                <MenuItem
-                    Command="{Binding RemoveLayerCommand}"
-                    Header="Delete" />
-                <MenuItem
-                    Command="{Binding DuplicateLayerCommand}"
-                    Header="Duplicate" />
+                    Command="{Binding $parent[Window].DataContext.ShowShortcutsCommand}"
+                    Header="Shortcuts" />
+
             </MenuItem>
 
         </Menu>

@@ -10,7 +10,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
-using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls;
 using CMiX.UI.Controls.String;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
@@ -36,12 +36,8 @@ namespace CMiX.Studio.Avalonia.Tests
             ("File", "Quit") => viewModel.MainMenu.QuitCommand,
             ("Edit", "Undo") => viewModel.UndoCommand,
             ("Edit", "Redo") => viewModel.RedoCommand,
-            ("Compo", "New Composition") => viewModel.MainMenu.AddCompositionCommand,
-            ("Compo", "Delete") => viewModel.MainMenu.RemoveCompositionCommand,
-            ("Compo", "Duplicate") => viewModel.MainMenu.DuplicateCompositionCommand,
-            ("Layer", "New Layer") => viewModel.MainMenu.AddLayerCommand,
-            ("Layer", "Delete") => viewModel.MainMenu.RemoveLayerCommand,
-            ("Layer", "Duplicate") => viewModel.MainMenu.DuplicateLayerCommand,
+            ("Edit", "Settings") => viewModel.ShowSettingsCommand,
+            ("Edit", "Shortcuts") => viewModel.ShowShortcutsCommand,
             _ => throw new ArgumentOutOfRangeException(nameof(row), $"{top} > {row}")
         };
 
@@ -56,12 +52,8 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData("File", "Quit")]
         [InlineData("Edit", "Undo")]
         [InlineData("Edit", "Redo")]
-        [InlineData("Compo", "New Composition")]
-        [InlineData("Compo", "Delete")]
-        [InlineData("Compo", "Duplicate")]
-        [InlineData("Layer", "New Layer")]
-        [InlineData("Layer", "Delete")]
-        [InlineData("Layer", "Duplicate")]
+        [InlineData("Edit", "Settings")]
+        [InlineData("Edit", "Shortcuts")]
         public void Open_AMenuMainRow_HoldsTheCommandOfItsSource(string top, string row)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
@@ -71,20 +63,45 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(ExpectedCommand(viewModel, top, row), rowItem.Command);
         }
 
+        [AvaloniaFact]
+        public void Show_TheMainWindow_HasTheTopItemsFileAndEdit()
+        {
+            var (_, window, _) = windows.ShowMainWindow();
+
+            var headers = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().Select(item => (string?)item.Header);
+
+            Assert.Equal(new[] { "File", "Edit" }, headers);
+        }
+
         [AvaloniaTheory]
-        [InlineData("Compo", "New Composition")]
-        [InlineData("Compo", "Delete")]
-        [InlineData("Compo", "Duplicate")]
-        [InlineData("Layer", "New Layer")]
-        [InlineData("Layer", "Delete")]
-        [InlineData("Layer", "Duplicate")]
-        public void Open_ACompositionOrLayerRow_RunsItsCommandAfterTheMenuCloses(string top, string row)
+        [InlineData("File", "New,Open,-,Save,Save As,-,Quit")]
+        [InlineData("Edit", "Undo,Redo,-,Settings,Shortcuts")]
+        public void Open_ATopItem_ShowsItsRowsInOrder(string top, string rows)
+        {
+            var (_, window, _) = windows.ShowMainWindow();
+
+            var headers = MenuMainRows.RowsOf(window, top).Select(item => (string?)item.Header);
+
+            Assert.Equal(rows.Split(','), headers);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("File", "New", null)]
+        [InlineData("File", "Open", "Folder_Opened")]
+        [InlineData("File", "Save", null)]
+        [InlineData("File", "Save As", null)]
+        [InlineData("File", "Quit", "Power")]
+        [InlineData("Edit", "Undo", null)]
+        [InlineData("Edit", "Redo", null)]
+        [InlineData("Edit", "Settings", "Settings")]
+        [InlineData("Edit", "Shortcuts", null)]
+        public void Open_AMenuMainRow_ShowsItsIconOrNone(string top, string row, string? iconKey)
         {
             var (_, window, _) = windows.ShowMainWindow();
 
             var rowItem = MenuMainRows.OpenRow(window, top, row);
 
-            Assert.True(RunCommandAfterClose.GetIsEnabled(rowItem));
+            Assert.Equal(iconKey, (rowItem.Icon as AppIcon)?.IconKey);
         }
 
         [AvaloniaFact]

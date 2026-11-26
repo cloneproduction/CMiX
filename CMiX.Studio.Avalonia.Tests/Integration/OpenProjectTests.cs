@@ -434,7 +434,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         // The same clone runs for Duplicate Composition, entirely inside one live session, no save
         // or load involved.
         [AvaloniaFact]
-        public void DuplicateComposition_WithANonDefaultOutputMapping_KeepsItOnTheDuplicate()
+        public void DuplicateItem_ACompositionWithANonDefaultOutputMapping_KeepsItOnTheDuplicate()
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
             var compositionManager = viewModel.Project.CompositionManager;
@@ -445,7 +445,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             original.SelectedOutputMapping = slots[1];
             TestServiceProviderFactory.Pump();
 
-            viewModel.MainMenu.DuplicateCompositionCommand.Execute(null);
+            compositionManager.DuplicateItem(original);
             TestServiceProviderFactory.Pump();
 
             var duplicate = (Composition)compositionManager.SelectedItem;

@@ -12,13 +12,17 @@ namespace CMiX.Studio.Avalonia.Tests
         public static MenuItem TopItem(Window window, string header) =>
             window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().Single(item => (string?)item.Header == header);
 
-        // Opens the top item and returns one of its rows.
-        public static MenuItem OpenRow(Window window, string top, string row)
+        // Opens the top item and returns its rows, the separators too.
+        public static List<MenuItem> RowsOf(Window window, string top)
         {
             var item = TopItem(window, top);
             item.Open();
             TestServiceProviderFactory.Pump();
-            return item.Items.OfType<MenuItem>().Single(menuItem => (string?)menuItem.Header == row);
+            return item.Items.OfType<MenuItem>().ToList();
         }
+
+        // Opens the top item and returns one of its rows.
+        public static MenuItem OpenRow(Window window, string top, string row) =>
+            RowsOf(window, top).Single(menuItem => (string?)menuItem.Header == row);
     }
 }

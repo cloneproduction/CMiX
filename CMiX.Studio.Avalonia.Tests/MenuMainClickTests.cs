@@ -6,8 +6,8 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -90,43 +90,38 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_NewCompositionInTheCompoMenu_AddsTheCompositionAfterThePopupHasClosed()
+        public void Click_SettingsInTheEditMenu_ShowsTheSettingsAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();
-            var compositions = viewModel.Project.CompositionManager.ManagerData.Items;
-            var before = compositions.Count;
-            var compo = MenuMainRows.TopItem(window, "Compo");
-            Click(window, compo);
-            var row = compo.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "New Composition");
-            bool? popupOpenOnAdd = null;
-            compositions.CollectionChanged += (_, _) => popupOpenOnAdd ??= PopupOf(compo).IsOpen;
+            var requested = new List<PanelSidePosition>();
+            viewModel.SettingsShowRequested += (_, position) => requested.Add(position);
+            var edit = MenuMainRows.TopItem(window, "Edit");
+            Click(window, edit);
+            var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
 
             ClickRow(row);
 
-            Assert.Equal(before + 1, compositions.Count);
-            Assert.False(popupOpenOnAdd, "the popup was open when the composition was added");
-            Assert.IsType<Composition>(viewModel.Project.CompositionManager.SelectedItem);
+            Assert.Equal(new[] { PanelSidePosition.Right }, requested);
+            Assert.False(PopupOf(edit).IsOpen);
         }
 
         [AvaloniaFact]
-        public void Enter_OnNewCompositionInTheCompoMenu_AddsTheCompositionAfterThePopupHasClosed()
+        public void Enter_OnShortcutsInTheEditMenu_ShowsTheShortcutsAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();
-            var compositions = viewModel.Project.CompositionManager.ManagerData.Items;
-            var before = compositions.Count;
-            var compo = MenuMainRows.TopItem(window, "Compo");
-            Click(window, compo);
-            var row = compo.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "New Composition");
+            var requested = new List<PanelSidePosition>();
+            viewModel.ShortcutsShowRequested += (_, position) => requested.Add(position);
+            var edit = MenuMainRows.TopItem(window, "Edit");
+            Click(window, edit);
+            var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Shortcuts");
             row.Focus();
             TestServiceProviderFactory.Pump();
-            bool? popupOpenOnAdd = null;
-            compositions.CollectionChanged += (_, _) => popupOpenOnAdd ??= PopupOf(compo).IsOpen;
 
             TopLevel.GetTopLevel(row)!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(before + 1, compositions.Count);
-            Assert.False(popupOpenOnAdd, "the popup was open when the composition was added");
+            Assert.Equal(new[] { PanelSidePosition.Right }, requested);
+            Assert.False(PopupOf(edit).IsOpen);
         }
     }
 }
