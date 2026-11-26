@@ -239,7 +239,7 @@ namespace CMiX.UI.Tests
             Assert.True(icon.IsEffectivelyVisible);
             Assert.Equal(iconSize, icon.Bounds.Width);
             Assert.Equal(iconSize, icon.Bounds.Height);
-            Assert.Equal(iconMargin.Left + iconSize + iconMargin.Right + iconMargin.Left, left);
+            Assert.Equal(iconMargin.Left + iconSize + Tokens.Get<double>("SpacingIcons"), left);
         }
 
         [AvaloniaFact]

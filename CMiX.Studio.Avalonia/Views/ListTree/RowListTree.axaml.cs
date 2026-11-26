@@ -87,9 +87,9 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(IconForegroundProperty, value);
         }
 
-        internal Control IconHit => iconHit;
+        internal Control IconHit => kindIcon;
 
-        internal Control ChevronHit => chevronHit;
+        internal Control ChevronHit => chevronCell;
 
         internal TogglesRow Toggles => toggles;
 
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void StopFlash() => PseudoClasses.Set(FlashClass, false);
 
         internal ListTreeRowPressRule.Part PressPartOf(object? source) =>
-            Place is { CanToggle: true } && source is Visual visual && (IsIn(visual, iconHit) || IsIn(visual, chevronHit))
+            Place is { CanToggle: true } && source is Visual visual && IsIn(visual, iconsHit)
                 ? ListTreeRowPressRule.Part.CardIcon
                 : ListTreeRowPressRule.Part.Row;
 

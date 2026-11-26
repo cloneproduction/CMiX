@@ -213,21 +213,21 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
             Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
-            Assert.Equal(TokenThickness("RowIconMargin").Left, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconHit"))!.Value.X);
+            Assert.Equal(TokenThickness("RowIconMargin").Left + icon.Size + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconsHit"))!.Value.X);
         }
 
         [AvaloniaFact]
-        public void Row_TheKindIcon_HasTheSameSpaceOnEachSide()
+        public void Row_TheKindIcon_IsSpacingIconsAfterTheChevronCellAndRowIconMarginBeforeTheEndOfItsCell()
         {
             var row = RowOf(scene.LayerNodeOfA(0));
             var icon = Named<AppIcon>(row, "kindIcon");
-            var cell = Named<Border>(row, "iconHit");
-            var band = Named<Border>(row, "band");
+            var cell = Named<Border>(row, "iconsHit");
             var origin = icon.TranslatePoint(new Point(0, 0), row)!.Value;
+            var chevronRight = row.ChevronHit.TranslatePoint(new Point(row.ChevronHit.Bounds.Width, 0), row)!.Value.X;
 
             Assert.Equal((double)row.FindResource("ControlHeightMD")!, row.Bounds.Height);
-            Assert.Equal(5, origin.X - cell.TranslatePoint(new Point(0, 0), row)!.Value.X, 0.5);
-            Assert.Equal(5, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
+            Assert.Equal((double)row.FindResource("SpacingIcons")!, origin.X - chevronRight, 0.5);
+            Assert.Equal(TokenThickness("RowIconMargin").Right, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
             Assert.Equal(5, origin.Y, 0.5);
             Assert.Equal(5, row.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
         }
@@ -249,7 +249,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(size, chevron.Bounds.Width, 0.5);
             Assert.Equal(size, chevron.Bounds.Height, 0.5);
             Assert.Equal(margin.Left, LeftIn(chevron, row) - LeftIn(band, row), 0.5);
-            Assert.Equal(LeftIn(chevron, row) + size + margin.Right, LeftIn(row.IconHit, row), 0.5);
+            Assert.Equal(LeftIn(chevron, row) + size + (double)row.FindResource("SpacingIcons")!, LeftIn(row.IconHit, row), 0.5);
             Assert.Equal(row.Bounds.Height / 2, chevron.TranslatePoint(new Point(0, size / 2), row)!.Value.Y, 0.5);
         }
 
@@ -339,7 +339,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Row_TheName_StartsSpacingSMAfterTheIconCell()
         {
             var row = RowOf(scene.LayerNodeOfA(0));
-            var cell = Named<Border>(row, "iconHit");
+            var cell = Named<Border>(row, "iconsHit");
             var text = Named<TextBlockHighlighted>(row, "textDisplay");
             var cellRight = cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X;
             var textStart = text.TranslatePoint(new Point(0, 0), row)!.Value.X + text.Padding.Left;

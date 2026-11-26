@@ -193,35 +193,27 @@
                     VerticalAlignment="Center"
                     DockPanel.Dock="Right" />
 
-                <!-- The chevron of a card shows its open state. An item has the empty cell, so the icons line up. -->
-                <Border
-                    x:Name="chevronHit"
-                    Padding="{DynamicResource RowIconMargin}"
-                    VerticalAlignment="Center"
-                    Background="Transparent"
-                    DockPanel.Dock="Left"
-                    DoubleTapped="OnIconTapped"
-                    Tapped="OnIconTapped">
-                    <Panel Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}">
-                        <ui:Chevron x:Name="chevron" IsOpen="{Binding IsExpanded}" />
-                    </Panel>
-                </Border>
-
-                <!-- Each click on the icon of a card opens or closes the card, also the second click of a double click.
+                <!-- Each click on the chevron or the icon of a card opens or closes the card, also the second click of a double click.
                      A double click on the rest of the row, outside the name text and the toggles, opens or closes it too. -->
                 <Border
-                    x:Name="iconHit"
+                    x:Name="iconsHit"
                     Padding="{DynamicResource RowIconMargin}"
                     VerticalAlignment="Center"
                     Background="Transparent"
                     DockPanel.Dock="Left"
                     DoubleTapped="OnIconTapped"
                     Tapped="OnIconTapped">
-                    <ui:AppIcon
-                        x:Name="kindIcon"
-                        IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
-                        Foreground="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
-                        Size="{DynamicResource IconSize}" />
+                    <ui:StackPanelIcons>
+                        <!-- The chevron of a card shows its open state. An item has the empty cell, so the icons line up. -->
+                        <Panel x:Name="chevronCell" Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}">
+                            <ui:Chevron x:Name="chevron" IsOpen="{Binding IsExpanded}" />
+                        </Panel>
+                        <ui:AppIcon
+                            x:Name="kindIcon"
+                            IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
+                            Foreground="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
+                            Size="{DynamicResource IconSize}" />
+                    </ui:StackPanelIcons>
                 </Border>
 
                 <!-- The name: a box for an item, a text for a group, each with the badges of a closed card.
