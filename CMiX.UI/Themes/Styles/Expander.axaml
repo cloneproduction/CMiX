@@ -77,43 +77,43 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>    </ControlTheme>
 
+    <!-- The header of a card: a row with the chevron in its icon cell. The content sets the room around the name. -->
     <ControlTheme x:Key="ExpanderItemHeader" TargetType="ToggleButton">
         <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
                     Name="mainBorder"
                     Background="{TemplateBinding Background}"
-                    BorderBrush="{DynamicResource Grey100Brush}"
-                    BorderThickness="0,0,0,0"
-                    Height="{DynamicResource ControlHeightXL}">
-                    <Grid
-                        ColumnDefinitions="19,*"
-                        Margin="4,0,0,0">
+                    CornerRadius="{DynamicResource CornerRadiusAll}"
+                    Height="{DynamicResource ControlHeightMD}">
+                    <DockPanel>
                         <ui:Chevron
                             Name="arrow"
-                            HorizontalAlignment="Center"
+                            Margin="{DynamicResource RowIconMargin}"
                             VerticalAlignment="Center"
                             IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
                         <ContentPresenter
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
-                            Grid.Column="1"
                             HorizontalAlignment="Stretch"
-                            Margin="4,0,0,0"
                             RecognizesAccessKey="True"
-                            VerticalAlignment="Center" />
-                    </Grid>
+                            VerticalAlignment="Stretch"
+                            VerticalContentAlignment="Center" />
+                    </DockPanel>
                 </Border>
             </ControlTemplate>
         </Setter>
 
         <Style Selector="^:checked /template/ Border#mainBorder">
-            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusNone}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
         </Style>
-        <Style Selector="^:unchecked /template/ Border#mainBorder">
-            <Setter Property="BorderBrush" Value="Transparent" />
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
     </ControlTheme>
 
@@ -137,7 +137,6 @@
                             Background="{TemplateBinding Background}"
                             Content="{TemplateBinding Header}"
                             DockPanel.Dock="Top"
-                            Foreground="{DynamicResource ForegroundBrush}"
                             HorizontalContentAlignment="Left"
                             IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
                             Theme="{StaticResource ExpanderItemHeader}"

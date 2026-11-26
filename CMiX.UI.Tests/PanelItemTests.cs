@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -10,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -17,7 +19,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // PanelItem is an item of a list. It reads only its own properties, and its default theme
-    // is the collapsible look with an eye, a close button and a drag handle.
+    // is the collapsible look with a Menu button, an eye and a drag from the name.
     public class PanelItemTests
     {
         private static (Window window, PanelItem item) Show(PanelItem? item = null)
@@ -87,48 +89,132 @@ namespace CMiX.UI.Tests
             Assert.False(item.IsChecked);
         }
 
-        [AvaloniaFact]
-        public void CloseButton_Click_RunsTheCommandWithItsParameter()
+        private static ToggleButton HeaderOf(PanelItem item) =>
+            item.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "PART_toggle");
+
+        private static Border DragCellOf(PanelItem item) =>
+            item.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "dragCell");
+
+        private static TextBlock NameOf(PanelItem item) =>
+            item.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == item.Title);
+
+        private static List<MenuItem> MenuRowsOf(PanelItem item)
         {
-            object? received = null;
-            var item = new PanelItem
-            {
-                Title = "Grid",
-                CloseCommand = new RelayCommand<object?>(p => received = p),
-                CloseCommandParameter = "the item"
-            };
-            var (window, _) = Show(item);
-
-            PointerInput.Click(window, ButtonWithIcon(item, "Close"), MouseButton.Left);
-
-            Assert.Equal("the item", received);
+            var menu = (MenuFlyout)ButtonWithIcon(item, "Menu").Flyout!;
+            return menu.Items.OfType<MenuItem>().ToList();
         }
 
         [AvaloniaFact]
-        public void DragHandle_Press_SharesThePressedStateWithThePanel()
+        public void Show_TheHeader_IsARowOfControlHeightMD()
         {
             var (_, item) = Show();
-            var handle = ButtonWithIcon(item, "DragHandle");
+
+            Assert.Equal(Tokens.Get<double>("ControlHeightMD"), HeaderOf(item).Bounds.Height);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheChevron_SitsInTheIconCellOfARow()
+        {
+            var (_, item) = Show();
+            var header = HeaderOf(item);
+            var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
+
+            Assert.Equal(Tokens.Get<Thickness>("RowIconMargin").Left, LeftOf(chevron, header));
+        }
+
+        [AvaloniaFact]
+        public void TheName_AtRestAndUnderThePointer_HasTheColourOfATreeRow()
+        {
+            var (window, item) = Show();
+            var header = HeaderOf(item);
+            window.MouseMove(new Point(390, 290));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(header.IsPointerOver);
+            Assert.Equal(Tokens.Color("TreeTextRestBrush"), ((ISolidColorBrush)NameOf(item).Foreground!).Color);
+            Assert.Equal(FontWeight.Normal, NameOf(item).FontWeight);
+            Assert.Equal(Tokens.Get<double>("FontSizeMD"), NameOf(item).FontSize);
+
+            window.MouseMove(NameOf(item).TranslatePoint(new Point(2, 2), window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(header.IsPointerOver);
+            Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)NameOf(item).Foreground!).Color);
+        }
+
+        [AvaloniaFact]
+        public void TheHeaderButtons_MenuThenEye_AreTouchingCellsAtTheRight()
+        {
+            var (_, item) = Show();
+            var header = HeaderOf(item);
+            var menu = ButtonWithIcon(item, "Menu");
+            var eye = EyeOf(item);
+            var cell = Tokens.Get<double>("ControlHeightMD");
+
+            Assert.Equal(cell, menu.Bounds.Width);
+            Assert.Equal(cell, eye.Bounds.Width);
+            Assert.Equal(cell, eye.Bounds.Height);
+            Assert.Equal(LeftOf(menu, header) + cell, LeftOf(eye, header));
+            Assert.Equal(header.Bounds.Width, LeftOf(eye, header) + cell);
+            Assert.Empty(item.GetVisualDescendants().OfType<AppIcon>().Where(i => i.IconKey is "Close" or "DragHandle"));
+        }
+
+        [AvaloniaFact]
+        public void TheMenu_HasFourRows_BoundToTheFourCommandsAndTheParameter()
+        {
+            var duplicate = new RelayCommand<object?>(_ => { });
+            var moveUp = new RelayCommand<object?>(_ => { });
+            var moveDown = new RelayCommand<object?>(_ => { });
+            var remove = new RelayCommand<object?>(_ => { });
+            var item = new PanelItem
+            {
+                Title = "Grid",
+                DuplicateCommand = duplicate,
+                MoveUpCommand = moveUp,
+                MoveDownCommand = moveDown,
+                RemoveCommand = remove,
+                CommandParameter = "the item"
+            };
+            var (window, _) = Show(item);
+
+            PointerInput.Click(window, ButtonWithIcon(item, "Menu"), MouseButton.Left);
+            var rows = MenuRowsOf(item);
+
+            Assert.Equal(new[] { "Duplicate", "Move up", "Move down", "Remove" }, rows.Select(r => (string)r.Header!));
+            Assert.Equal(new ICommand[] { duplicate, moveUp, moveDown, remove }, rows.Select(r => r.Command!));
+            Assert.All(rows, row => Assert.Equal("the item", row.CommandParameter));
+            Assert.True(rows[3].Classes.Contains("danger"));
+            Assert.True(((MenuFlyout)ButtonWithIcon(item, "Menu").Flyout!).IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void TheNameCell_ADragHandle_SharesThePressedStateWithThePanel()
+        {
+            var (_, item) = Show();
+            var cell = DragCellOf(item);
+
+            Assert.True(DragHandle.GetIsEnabled(cell));
 
             item.DragHandleIsPressed = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.True(DragHandle.GetIsPressed(handle));
+            Assert.True(DragHandle.GetIsPressed(cell));
 
-            DragHandle.SetIsPressed(handle, false);
+            DragHandle.SetIsPressed(cell, false);
             Dispatcher.UIThread.RunJobs();
             Assert.False(item.DragHandleIsPressed);
         }
 
         [AvaloniaFact]
-        public void TheHeaderButtons_AreInTheOldOrder_EyeThenCloseThenHandle()
+        public void Click_TheName_OpensAndClosesTheCard()
         {
-            var (_, item) = Show();
+            var (window, item) = Show();
 
-            var eye = LeftOf(EyeOf(item), item);
-            var close = LeftOf(ButtonWithIcon(item, "Close"), item);
-            var handle = LeftOf(ButtonWithIcon(item, "DragHandle"), item);
+            PointerInput.Click(window, item.TranslatePoint(new Point(60, HeaderOf(item).Bounds.Height / 2), window)!.Value);
+            Assert.True(item.IsExpanded);
+            Assert.False(item.DragHandleIsPressed);
 
-            Assert.True(eye < close && close < handle, $"eye {eye}, close {close}, handle {handle}");
+            PointerInput.Click(window, item.TranslatePoint(new Point(60, HeaderOf(item).Bounds.Height / 2), window)!.Value);
+            Assert.False(item.IsExpanded);
         }
 
         [AvaloniaFact]

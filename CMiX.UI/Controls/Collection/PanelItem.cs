@@ -14,7 +14,7 @@ namespace CMiX.UI.Controls.Collection
     // A panel that is an item of a list. It has a Title, a body (its Content) and the buttons of its header.
     // It knows nothing about the model: the application sets the properties. A theme chooses which
     // parts of the header exist, so a variant is a theme and not a switch. The default theme has
-    // a body that collapses, the IsChecked toggle as an eye, a close button and a drag handle.
+    // a body that collapses, a Menu button with the item actions, the IsChecked toggle as an eye, and a drag from the name.
     public class PanelItem : ContentControl
     {
         private Expander? _expander;
@@ -52,22 +52,50 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(IsExpandedProperty, value);
         }
 
-        public static readonly StyledProperty<ICommand?> CloseCommandProperty =
-            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(CloseCommand));
+        // The commands of the menu in the header. Each one gets CommandParameter.
+        public static readonly StyledProperty<ICommand?> DuplicateCommandProperty =
+            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(DuplicateCommand));
 
-        public ICommand? CloseCommand
+        public ICommand? DuplicateCommand
         {
-            get => GetValue(CloseCommandProperty);
-            set => SetValue(CloseCommandProperty, value);
+            get => GetValue(DuplicateCommandProperty);
+            set => SetValue(DuplicateCommandProperty, value);
         }
 
-        public static readonly StyledProperty<object?> CloseCommandParameterProperty =
-            AvaloniaProperty.Register<PanelItem, object?>(nameof(CloseCommandParameter));
+        public static readonly StyledProperty<ICommand?> MoveUpCommandProperty =
+            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(MoveUpCommand));
 
-        public object? CloseCommandParameter
+        public ICommand? MoveUpCommand
         {
-            get => GetValue(CloseCommandParameterProperty);
-            set => SetValue(CloseCommandParameterProperty, value);
+            get => GetValue(MoveUpCommandProperty);
+            set => SetValue(MoveUpCommandProperty, value);
+        }
+
+        public static readonly StyledProperty<ICommand?> MoveDownCommandProperty =
+            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(MoveDownCommand));
+
+        public ICommand? MoveDownCommand
+        {
+            get => GetValue(MoveDownCommandProperty);
+            set => SetValue(MoveDownCommandProperty, value);
+        }
+
+        public static readonly StyledProperty<ICommand?> RemoveCommandProperty =
+            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(RemoveCommand));
+
+        public ICommand? RemoveCommand
+        {
+            get => GetValue(RemoveCommandProperty);
+            set => SetValue(RemoveCommandProperty, value);
+        }
+
+        public static readonly StyledProperty<object?> CommandParameterProperty =
+            AvaloniaProperty.Register<PanelItem, object?>(nameof(CommandParameter));
+
+        public object? CommandParameter
+        {
+            get => GetValue(CommandParameterProperty);
+            set => SetValue(CommandParameterProperty, value);
         }
 
         public static readonly StyledProperty<bool> DragHandleIsPressedProperty =

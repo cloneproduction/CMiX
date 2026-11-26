@@ -28,8 +28,11 @@
                     IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}"
                     IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed}"
-                    CloseCommand="{Binding $parent[ItemsControl].DataContext.RemoveItemCommand}"
-                    CloseCommandParameter="{Binding}"
+                    DuplicateCommand="{Binding $parent[ItemsControl].DataContext.DuplicateItemCommand}"
+                    MoveUpCommand="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.MoveItemUpCommand}"
+                    MoveDownCommand="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.MoveItemDownCommand}"
+                    RemoveCommand="{Binding $parent[ItemsControl].DataContext.RemoveItemCommand}"
+                    CommandParameter="{Binding}"
                     PanelBackground="{Binding $parent[Views:ModifierManager].PanelBackground}">
 
                     <i:Interaction.Behaviors>

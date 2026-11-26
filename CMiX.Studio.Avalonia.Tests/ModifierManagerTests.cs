@@ -12,6 +12,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
@@ -73,16 +74,108 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(!before, modulator.PrefabService.Visibility.Value);
         }
 
-        [AvaloniaFact]
-        public void Click_TheCloseButton_RemovesTheItem()
+        // Opens the menu of a card, as a click on its Menu button does. A menu that is still open closes first.
+        private static MenuItem MenuRow(Window window, PanelItem item, string header)
         {
-            var (manager, window, view) = Show(2);
+            foreach (var other in window.GetVisualDescendants().OfType<PanelItem>())
+                ButtonWithIcon(other, "Menu").Flyout!.Hide();
+            Dispatcher.UIThread.RunJobs();
+            var menuButton = ButtonWithIcon(item, "Menu");
+            PointerInput.Click(window, menuButton, MouseButton.Left);
+            return ((MenuFlyout)menuButton.Flyout!).Items.OfType<MenuItem>().Single(row => Equals(row.Header, header));
+        }
 
-            PointerInput.Click(window, ButtonWithIcon(Items(view).First(), "Close"), MouseButton.Left);
+        private static Point NameOf(Window window, PanelItem item) =>
+            item.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "dragCell").TranslatePoint(new Point(20, 13), window)!.Value;
+
+        [AvaloniaFact]
+        public void Click_RemoveInTheMenu_RemovesTheItemAsOneUndoStep()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.ModulatorManager.AddItem(typeof(FFTModulator));
+            blur.ModulatorManager.AddItem(typeof(FFTModulator));
+            var manager = blur.ModulatorManager;
+            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add Modulator" };
+            var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var undo = provider.GetRequiredService<UndoManager>();
+            undo.Clear();
+
+            MenuRow(window, Items(view).First(), "Remove").Command!.Execute(Items(view).First().CommandParameter);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Single(manager.ManagerData.Items);
             Assert.Single(Items(view));
+
+            undo.Undo();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(2, manager.ManagerData.Items.Count);
+            Assert.False(undo.CanUndo);
+        }
+
+        [AvaloniaFact]
+        public void Click_DuplicateAndMoveInTheMenu_DuplicateAndMoveTheItem()
+        {
+            var (manager, window, view) = Show(1);
+            var first = manager.ManagerData.Items.Single();
+
+            var duplicate = MenuRow(window, Items(view).Single(), "Duplicate");
+            duplicate.Command!.Execute(duplicate.CommandParameter);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(2, manager.ManagerData.Items.Count);
+            Assert.Same(first, manager.ManagerData.Items[0]);
+
+            var down = MenuRow(window, Items(view).First(), "Move down");
+            down.Command!.Execute(down.CommandParameter);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(first, manager.ManagerData.Items[1]);
+
+            var up = MenuRow(window, Items(view).Last(), "Move up");
+            up.Command!.Execute(up.CommandParameter);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(first, manager.ManagerData.Items[0]);
+        }
+
+        [AvaloniaFact]
+        public void Drag_TheNamePastTheThreshold_MovesTheItemAndLeavesTheCardAsItWas()
+        {
+            var (manager, window, view) = Show(2);
+            var first = manager.ManagerData.Items[0];
+            var panels = Items(view);
+            panels.ForEach(panel => panel.IsExpanded = false);
+            Dispatcher.UIThread.RunJobs();
+            var wasExpanded = panels[0].IsExpanded;
+            var start = NameOf(window, panels[0]);
+            var end = panels[1].TranslatePoint(new Point(20, panels[1].Bounds.Height - 2), window)!.Value;
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseMove(new Point(start.X, start.Y + 6), RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseUp(end, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(first, manager.ManagerData.Items[1]);
+            Assert.Equal(wasExpanded, Items(view).Single(p => ReferenceEquals(p.DataContext, first)).IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheName_OpensAndClosesTheCardAndMovesNothing()
+        {
+            var (manager, window, view) = Show(2);
+            var order = manager.ManagerData.Items.ToList();
+            var panel = Items(view)[0];
+            var wasExpanded = panel.IsExpanded;
+
+            PointerInput.Click(window, NameOf(window, panel));
+
+            Assert.Equal(!wasExpanded, panel.IsExpanded);
+            Assert.Equal(order, manager.ManagerData.Items);
         }
 
         [AvaloniaFact]
