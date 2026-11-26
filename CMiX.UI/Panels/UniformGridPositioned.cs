@@ -17,7 +17,7 @@ namespace CMiX.UI.Panels
 
         private void UpdateChildPositions()
         {
-            bool vertical = Rows > Columns;
+            bool vertical = Columns == 1 || (Rows != 1 && Rows > Columns);
             ChildPositions.Assign(
                 Children.OfType<Control>().ToList(),
                 vertical ? ControlPosition.Top : ControlPosition.Left,

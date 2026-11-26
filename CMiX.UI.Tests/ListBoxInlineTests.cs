@@ -76,6 +76,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Items_AnItemAddedAfterShow_TakesTheRightCorners()
+        {
+            var source = new ObservableCollection<string> { "A", "B" };
+            var list = Show(source);
+
+            source.Add("C");
+            Dispatcher.UIThread.RunJobs();
+            var items = Items(list);
+
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusLeft"), BorderOf(items[0]).CornerRadius);
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusNone"), BorderOf(items[1]).CornerRadius);
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusRight"), BorderOf(items[2]).CornerRadius);
+        }
+
+        [AvaloniaFact]
         public void Items_AnItemRemoved_RenumbersTheOthers()
         {
             var source = new ObservableCollection<string> { "A", "B", "C" };
