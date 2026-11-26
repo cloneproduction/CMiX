@@ -7,7 +7,7 @@
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers">
 
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
-        <Managers:EditorPrefabSlot DataContext="{Binding LightManager}" ItemsSource="{Binding ControlRepository.Lights}">
+        <Managers:EditorPrefabSlot DataContext="{Binding LightManager}" ItemBorderBrush="{DynamicResource CategoryLightBrush}" ItemsSource="{Binding ControlRepository.Lights}">
 
             <Managers:EditorPrefabSlot.AddContent>
                 <Button

@@ -6,10 +6,31 @@
     x:Name="listItemIcon"
     Padding="{DynamicResource PaddingControlTight}">
 
+    <!-- With an IconBrush the icon has the kind colour. A hidden item has a muted name, and a muted icon when it has a kind colour. -->
+    <UserControl.Styles>
+        <Style Selector="ui|ListItemIcon">
+            <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemBorderBrush, FallbackValue={x:Null}}" />
+            <Setter Property="IconForeground" Value="{DynamicResource ForegroundBrush}" />
+            <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconIdle}" />
+        </Style>
+        <Style Selector="ui|ListItemIcon:kind">
+            <Setter Property="IconForeground" Value="{Binding IconBrush, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="IconOpacity" Value="1" />
+        </Style>
+        <Style Selector="ui|ListItemIcon:kind:hidden">
+            <Setter Property="IconForeground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="ui|ListItemIcon:hidden ui|TextBoxEditable#nameBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+    </UserControl.Styles>
+
     <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
         <ui:AppIcon
-            Opacity="{DynamicResource OpacityIconIdle}"
+            x:Name="icon"
+            Foreground="{Binding IconForeground, ElementName=listItemIcon}"
+            Opacity="{Binding IconOpacity, ElementName=listItemIcon}"
             IconKey="{Binding Icon, ElementName=listItemIcon}"
             Size="{DynamicResource IconSizeXS}" />
 
@@ -24,7 +45,7 @@
 
         </StackPanel>
 
-        <ui:TextBoxEditable Text="{Binding Title, ElementName=listItemIcon, Mode=TwoWay}" />
+        <ui:TextBoxEditable x:Name="nameBox" Text="{Binding Title, ElementName=listItemIcon, Mode=TwoWay}" />
 
     </DockPanel>
 

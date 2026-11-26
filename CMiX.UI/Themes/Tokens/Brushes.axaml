@@ -16,6 +16,9 @@
     <SolidColorBrush x:Key="ModulatorExternalHighlightBrush" Color="{DynamicResource ModulatorExternalHighlight}" />
 
     <!-- The kind colours of the list groups and the selected cards of the inspector. -->
+    <SolidColorBrush x:Key="CategoryEntityBrush" Color="{DynamicResource CategoryEntity}" />
+    <SolidColorBrush x:Key="CategoryCameraBrush" Color="{DynamicResource CategoryCamera}" />
+    <SolidColorBrush x:Key="CategoryLightBrush" Color="{DynamicResource CategoryLight}" />
     <SolidColorBrush x:Key="CategoryTextureBrush" Color="{DynamicResource CategoryTexture}" />
     <SolidColorBrush x:Key="CategoryFilterBrush" Color="{DynamicResource CategoryFilter}" />
     <SolidColorBrush x:Key="CategoryModifierBrush" Color="{DynamicResource CategoryModifier}" />

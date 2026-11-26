@@ -267,7 +267,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("ForegroundBrush"), TextColorOf(rows[1]));
 
             PseudoClassInput.Force(rows[0], ":pointerover");
-            Assert.Equal(Tokens.Color("StateOnHoverBrush"), FillOf(rows[0], "Bd"));
+            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), FillOf(rows[0], "band"));
         }
 
         [AvaloniaFact]

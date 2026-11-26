@@ -434,11 +434,32 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "CategoryEntityBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource CategoryEntity}",
+                                          "css":  "var(--CategoryEntity)",
+                                          "note":  "The kind colours of the list groups and the selected cards of the inspector."
+                                      },
+                                      {
+                                          "name":  "CategoryCameraBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource CategoryCamera}",
+                                          "css":  "var(--CategoryCamera)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "CategoryLightBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource CategoryLight}",
+                                          "css":  "var(--CategoryLight)",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "CategoryTextureBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource CategoryTexture}",
                                           "css":  "var(--CategoryTexture)",
-                                          "note":  "The kind colours of the list groups and the selected cards of the inspector."
+                                          "note":  ""
                                       },
                                       {
                                           "name":  "CategoryFilterBrush",
@@ -1062,6 +1083,62 @@ window.CMIX_TOKENS = {
                                           "raw":  "8",
                                           "css":  "8px",
                                           "note":  ""
+                                      },
+                                      {
+                                          "name":  "SpacingLG",
+                                          "type":  "Double",
+                                          "raw":  "12",
+                                          "css":  "12px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "PaddingPanel",
+                                          "type":  "Thickness",
+                                          "raw":  "8",
+                                          "css":  "8px",
+                                          "note":  "The root of a panel, a tab or a settings page."
+                                      },
+                                      {
+                                          "name":  "PaddingSection",
+                                          "type":  "Thickness",
+                                          "raw":  "8",
+                                          "css":  "8px",
+                                          "note":  "The content of a section card: ExpanderIndented, PanelFilter, PanelModulatable."
+                                      },
+                                      {
+                                          "name":  "PaddingControl",
+                                          "type":  "Thickness",
+                                          "raw":  "8,0",
+                                          "css":  "0 8px",
+                                          "note":  "The text inside a control: a header, a menu item, a combo box item."
+                                      },
+                                      {
+                                          "name":  "PaddingControlTight",
+                                          "type":  "Thickness",
+                                          "raw":  "4,0",
+                                          "css":  "0 4px",
+                                          "note":  "The text inside a small control: a key cap, a badge, a name field."
+                                      },
+                                      {
+                                          "name":  "PaddingTight",
+                                          "type":  "Thickness",
+                                          "raw":  "4",
+                                          "css":  "4px",
+                                          "note":  "The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab."
+                                      },
+                                      {
+                                          "name":  "PaddingRule",
+                                          "type":  "Thickness",
+                                          "raw":  "0,4",
+                                          "css":  "4px 0",
+                                          "note":  "The space above and below a line that parts a menu or a tooltip."
+                                      },
+                                      {
+                                          "name":  "MenuBarPadding",
+                                          "type":  "Thickness",
+                                          "raw":  "2,2,2,4",
+                                          "css":  "2px 2px 4px 2px",
+                                          "note":  "The space around the main menu bar: SpacingXS, and SpacingSM below it."
                                       },
                                       {
                                           "name":  "IconCellMargin",

@@ -13,11 +13,10 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // The look of a row in every list: the fill states, the height, the inset of the content and the corners.
-    // The rows of the standard list and of the editable list share one base theme, ListBoxItemBasic.
+    // The row of the editable list is ListBoxItemBasic. The row of the standard list has the surfaces of a tree row.
     public class RowLookTests
     {
-        // Every row of a list has the same states: transparent, grey with the pointer over, blue when selected.
-        // The rows of the standard list and of the editable list share one base theme, ListBoxItemBasic.
+        // A row of the editable list is transparent, grey with the pointer over, and blue when selected.
 
         private static ListBoxItem FirstRow(ListBox list)
         {
@@ -29,6 +28,8 @@ namespace CMiX.UI.Tests
 
         private static Color? Background(ListBoxItem row) => (Parts.Find<Border>(row, "Bd").Background as ISolidColorBrush)?.Color;
 
+        private static Color? Band(ListBoxItem row) => (Parts.Find<Border>(row, "band").Background as ISolidColorBrush)?.Color;
+
         private static void Pointer(ListBoxItem row, bool over)
         {
             PseudoClassInput.Set(row, ":pointerover", over);
@@ -37,35 +38,28 @@ namespace CMiX.UI.Tests
 
         private static ListBox EditableList() => new() { Theme = Tokens.Theme("ListBoxEditableList") };
 
-        public static TheoryData<string> Lists => new() { "standard", "editable" };
-
-        private static ListBox ListOf(string kind) => kind == "editable" ? EditableList() : new ListBox();
-
-        [AvaloniaTheory]
-        [MemberData(nameof(Lists))]
-        public void ARow_IsTransparent_UntilThePointerOrTheSelectionTouchesIt(string kind)
+        [AvaloniaFact]
+        public void ARow_IsTransparent_UntilThePointerOrTheSelectionTouchesIt()
         {
-            var row = FirstRow(ListOf(kind));
+            var row = FirstRow(EditableList());
 
             Assert.Equal(Colors.Transparent, Background(row));
         }
 
-        [AvaloniaTheory]
-        [MemberData(nameof(Lists))]
-        public void Hover_ARow_MakesItGrey(string kind)
+        [AvaloniaFact]
+        public void Hover_ARow_MakesItGrey()
         {
-            var row = FirstRow(ListOf(kind));
+            var row = FirstRow(EditableList());
 
             Pointer(row, true);
 
             Assert.Equal(Tokens.Color("RowHoverBrush"), Background(row));
         }
 
-        [AvaloniaTheory]
-        [MemberData(nameof(Lists))]
-        public void Select_ARow_MakesItInactiveBlue(string kind)
+        [AvaloniaFact]
+        public void Select_ARow_MakesItInactiveBlue()
         {
-            var row = FirstRow(ListOf(kind));
+            var row = FirstRow(EditableList());
 
             row.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
@@ -73,16 +67,33 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("AccentInactiveBrush"), Background(row));
         }
 
-        [AvaloniaTheory]
-        [MemberData(nameof(Lists))]
-        public void Hover_ASelectedRow_MakesItBlue(string kind)
+        [AvaloniaFact]
+        public void Hover_ASelectedRow_MakesItBlue()
         {
-            var row = FirstRow(ListOf(kind));
+            var row = FirstRow(EditableList());
 
             row.IsSelected = true;
             Pointer(row, true);
 
             Assert.Equal(Tokens.Color("StateOnHoverBrush"), Background(row));
+        }
+
+        // A row of the standard list has the rest band, the hover surface, the selected surface and the selected hover surface.
+        [AvaloniaFact]
+        public void Show_ARowOfTheStandardList_HasTheSurfacesOfATreeRow()
+        {
+            var row = FirstRow(new ListBox());
+            Assert.Equal(Tokens.Color("RowRestBandBrush"), Band(row));
+
+            Pointer(row, true);
+            Assert.Equal(Tokens.Color("RowHoverBrush"), Band(row));
+
+            row.IsSelected = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), Band(row));
+
+            Pointer(row, false);
+            Assert.Equal(Tokens.Color("RowSelectedBrush"), Band(row));
         }
 
         [AvaloniaFact]
@@ -112,10 +123,10 @@ namespace CMiX.UI.Tests
             var list = Show(new ListBox { ItemsSource = new[] { "Row" }, Width = 140, Height = 40 });
 
             var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
-            var border = Parts.Find<Border>(row, "Bd");
+            var presenter = Parts.Find<ContentPresenter>(row, "PART_ContentPresenter");
 
-            Assert.Equal(8, border.Padding.Left);
-            Assert.Equal(Round, border.CornerRadius);
+            Assert.Equal(8, presenter.TranslatePoint(new Point(0, 0), row)!.Value.X);
+            Assert.Equal(Round, Parts.Find<Border>(row, "band").CornerRadius);
         }
 
         [AvaloniaFact]

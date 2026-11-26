@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Media;
 
 namespace CMiX.UI.Controls.Collection
 {
@@ -11,9 +12,21 @@ namespace CMiX.UI.Controls.Collection
     // The application sets the properties. The row knows nothing about the model.
     public partial class ListItemIcon : UserControl
     {
+        static ListItemIcon()
+        {
+            IconBrushProperty.Changed.AddClassHandler<ListItemIcon>((item, _) => item.UpdatePseudoClasses());
+            IsCheckedProperty.Changed.AddClassHandler<ListItemIcon>((item, _) => item.UpdatePseudoClasses());
+        }
+
         public ListItemIcon()
         {
             InitializeComponent();
+        }
+
+        private void UpdatePseudoClasses()
+        {
+            PseudoClasses.Set(":kind", IconBrush != null);
+            PseudoClasses.Set(":hidden", IsChecked);
         }
 
         public static readonly StyledProperty<string> IconProperty =
@@ -43,6 +56,36 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(IsCheckedProperty);
             set => SetValue(IsCheckedProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> IconBrushProperty =
+            AvaloniaProperty.Register<ListItemIcon, IBrush?>(nameof(IconBrush));
+
+        // The kind colour of the icon. By default the ItemBorderBrush of the ListBoxCMiX. Null keeps the grey icon.
+        public IBrush? IconBrush
+        {
+            get => GetValue(IconBrushProperty);
+            set => SetValue(IconBrushProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> IconForegroundProperty =
+            AvaloniaProperty.Register<ListItemIcon, IBrush?>(nameof(IconForeground));
+
+        // The colour that the icon shows. The styles of ListItemIcon set it from the state of the item.
+        public IBrush? IconForeground
+        {
+            get => GetValue(IconForegroundProperty);
+            set => SetValue(IconForegroundProperty, value);
+        }
+
+        public static readonly StyledProperty<double> IconOpacityProperty =
+            AvaloniaProperty.Register<ListItemIcon, double>(nameof(IconOpacity), 1);
+
+        // The opacity of the icon. The styles of ListItemIcon set it from the state of the item.
+        public double IconOpacity
+        {
+            get => GetValue(IconOpacityProperty);
+            set => SetValue(IconOpacityProperty, value);
         }
     }
 }

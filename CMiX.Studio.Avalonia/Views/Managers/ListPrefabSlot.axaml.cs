@@ -4,6 +4,7 @@
 using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
@@ -48,6 +49,16 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         {
             get => GetValue(MinItemCountProperty);
             set => SetValue(MinItemCountProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> ItemBorderBrushProperty =
+            AvaloniaProperty.Register<ListPrefabSlot, IBrush?>(nameof(ItemBorderBrush));
+
+        // The kind colour of the rows, for the ListBoxCMiX. Null shows no bar.
+        public IBrush? ItemBorderBrush
+        {
+            get => GetValue(ItemBorderBrushProperty);
+            set => SetValue(ItemBorderBrushProperty, value);
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

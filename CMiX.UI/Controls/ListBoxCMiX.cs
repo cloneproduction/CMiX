@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace CMiX.UI.Controls
@@ -27,6 +28,16 @@ namespace CMiX.UI.Controls
         {
             get => GetValue(MinItemCountProperty);
             set => SetValue(MinItemCountProperty, value);
+        }
+
+        // The colour of the bar at the left of a selected row and of the icons of the rows. Null shows no bar.
+        public static readonly StyledProperty<IBrush?> ItemBorderBrushProperty =
+            AvaloniaProperty.Register<ListBoxCMiX, IBrush?>(nameof(ItemBorderBrush));
+
+        public IBrush? ItemBorderBrush
+        {
+            get => GetValue(ItemBorderBrushProperty);
+            set => SetValue(ItemBorderBrushProperty, value);
         }
 
         // The height of a row, the space between two rows and the space above and below the rows, from the

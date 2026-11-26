@@ -4,6 +4,7 @@
 using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Views.Managers
@@ -22,6 +23,16 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         {
             get => GetValue(ItemsSourceProperty);
             set => SetValue(ItemsSourceProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> ItemBorderBrushProperty =
+            AvaloniaProperty.Register<EditorPrefabSlot, IBrush?>(nameof(ItemBorderBrush));
+
+        // The kind colour of the rows, for the ListBoxCMiX. Null shows no bar.
+        public IBrush? ItemBorderBrush
+        {
+            get => GetValue(ItemBorderBrushProperty);
+            set => SetValue(ItemBorderBrushProperty, value);
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =
