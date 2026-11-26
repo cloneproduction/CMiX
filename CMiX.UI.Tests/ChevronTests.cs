@@ -89,6 +89,34 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), chevron.Opacity);
         }
 
+        // The drawn box of an icon of IconSize, in pixels of its square.
+        private static Rect DrawnBoundsOf(string key)
+        {
+            var icon = new AppIcon { IconKey = key, Size = Tokens.Get<double>("IconSize") };
+            Show(new StackPanel { Children = { icon } });
+            var square = icon.GetVisualDescendants().OfType<Viewbox>().Single();
+            var shape = square.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Shape>().Single();
+            Assert.Equal(Tokens.Get<double>("IconSize"), square.Bounds.Width);
+            var scale = square.Bounds.Width / shape.Bounds.Width;
+            var bounds = shape.RenderedGeometry!.Bounds;
+            return new Rect(bounds.X * scale, bounds.Y * scale, bounds.Width * scale, bounds.Height * scale);
+        }
+
+        // Disclosure 0.6, 1.8, 12.8 x 11.1. Visible 0.6, 2.6, 12.8 x 8.8. Settings 1.2, 1.2, 11.4 x 11.7.
+        [AvaloniaFact]
+        public void Show_TheDisclosureIcon_FillsItsSquareAsTheOtherIcons()
+        {
+            var size = Tokens.Get<double>("IconSize");
+            var disclosure = DrawnBoundsOf("Disclosure");
+            var visible = DrawnBoundsOf("Visible");
+            var settings = DrawnBoundsOf("Settings");
+
+            Assert.True(disclosure.Width >= visible.Width, $"Disclosure {disclosure}, Visible {visible}");
+            Assert.True(disclosure.Height >= settings.Height * 0.9, $"Disclosure {disclosure}, Settings {settings}");
+            Assert.InRange(disclosure.Center.X, size / 2 - 0.5, size / 2 + 0.5);
+            Assert.InRange(disclosure.Center.Y, size / 2 - 0.5, size / 2 + 0.5);
+        }
+
         public static TheoryData<string> Expanders => new() { "default", "ExpanderItem", "indented" };
 
         private static Control Expander(string kind) => kind switch

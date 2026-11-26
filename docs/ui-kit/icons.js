@@ -226,9 +226,9 @@ window.CMIX_ICONS = {
                   },
                   {
                       "key":  "Disclosure",
-                      "kind":  "MenuDown",
+                      "kind":  "TriangleDown",
                       "source":  "CMiX.UI/Themes/Icons.cs",
-                      "path":  "M7,10L12,15L17,10H7Z"
+                      "path":  "M1 3H23L12 22"
                   },
                   {
                       "key":  "Unlinked",

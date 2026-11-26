@@ -50,7 +50,7 @@ namespace CMiX.UI.Themes
             { "ChevronDown", MaterialIconKind.ChevronDown },
             { "ChevronRight", MaterialIconKind.ChevronRight },
             { "ChevronLeft", MaterialIconKind.ChevronLeft },
-            { "Disclosure", MaterialIconKind.MenuDown },
+            { "Disclosure", MaterialIconKind.TriangleDown },
             { "Unlinked", MaterialIconKind.CircleMedium },
             { "Search", MaterialIconKind.Magnify },
         };
