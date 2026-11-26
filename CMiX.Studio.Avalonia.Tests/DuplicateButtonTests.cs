@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The Duplicate button sits next to the Add button of the layer and composition list, and before the Remove button of a slot.
+    // The Duplicate button sits next to the Add button of the layer and composition list, and before the move buttons of a slot.
     public class DuplicateButtonTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -100,18 +100,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheDuplicateButtonOfASlot_SitsBeforeTheRemoveButton()
+        public void Show_TheButtonsOfASlot_ReadSwapAddDuplicateMoveUpMoveDownRemove()
         {
-            var manager = CreateManager();
-            var view = new ListPrefabSlot { DataContext = manager };
+            var add = new Button { Content = "Add" };
+            var view = new ListPrefabSlot { DataContext = CreateManager(), AddContent = add };
             Show(view);
 
-            var duplicate = ButtonIn(view, "duplicateButton");
-            var remove = ButtonIn(view, "removeButton");
-            var moveUp = ButtonIn(view, "moveUpButton");
+            var row = new Control[] { ButtonIn(view, "swapToggle"), add }
+                .Concat(new[] { "duplicateButton", "moveUpButton", "moveDownButton", "removeButton" }.Select(name => ButtonIn(view, name)))
+                .ToList();
 
-            Assert.True(LeftOf(moveUp, view) < LeftOf(duplicate, view));
-            Assert.True(LeftOf(duplicate, view) < LeftOf(remove, view));
+            for (int i = 1; i < row.Count; i++)
+                Assert.Equal(1, LeftOf(row[i], view) - (LeftOf(row[i - 1], view) + row[i - 1].Bounds.Width));
         }
 
         [AvaloniaFact]
