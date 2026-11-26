@@ -8,27 +8,19 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <!--
-            UniformGridPositioned and StackPanelPositioned are ported (Views\Controls\Panels) but
-            are not needed here: plain panels are used instead and the PositionedControl.Position
-            attached property is set explicitly on each child to drive the position pseudo classes.
-        -->
         <Border Height="{DynamicResource ControlHeightMD}">
-            <UniformGrid Columns="3" ColumnSpacing="{DynamicResource SpacingItem}">
+            <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingItem}">
                 <RadioButton
                     x:Name="hsvRadio"
-                    ui:PositionedControl.Position="Left"
                     Content="HSV"
                     IsChecked="True" />
                 <RadioButton
                     x:Name="rgbRadio"
-                    ui:PositionedControl.Position="Middle"
                     Content="RGB" />
                 <RadioButton
                     x:Name="hexRadio"
-                    ui:PositionedControl.Position="Right"
                     Content="HEX" />
-            </UniformGrid>
+            </ui:UniformGridPositioned>
         </Border>
 
         <Panel VerticalAlignment="Top">
