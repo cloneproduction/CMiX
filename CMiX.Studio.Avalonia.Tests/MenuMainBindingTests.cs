@@ -105,6 +105,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Open_AMenuMainRow_DrawsItsIconAtIconSize()
+        {
+            var (_, window, _) = windows.ShowMainWindow();
+
+            var icon = Assert.IsType<AppIcon>(MenuMainRows.OpenRow(window, "File", "Open").Icon);
+            TestServiceProviderFactory.Pump();
+
+            Assert.True(icon.IsEffectivelyVisible);
+            Assert.Equal((double)window.FindResource("IconSize")!, icon.Size);
+            Assert.Equal(icon.Size, icon.Bounds.Width);
+        }
+
+        [AvaloniaFact]
         public void UndoItem_WithAnEmptyStack_IsDisabledUntilAStepIsPushed()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
