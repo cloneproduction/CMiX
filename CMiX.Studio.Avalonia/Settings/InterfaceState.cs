@@ -44,13 +44,17 @@ namespace CMiX.Studio.Avalonia.Settings
             }
         }
 
-        partial void OnShowKeyHintsChanged(bool value)
+        partial void OnShowKeyHintsChanged(bool value) => Save(settings => settings.ShowKeyHints = value);
+
+        // Changes one key of the saved interface settings. The other keys keep their saved values.
+        private void Save(Action<InterfaceSettings> change)
         {
             if (loading || file == null)
                 return;
 
             var settings = file.Load();
-            settings.Interface = new InterfaceSettings { ShowKeyHints = value };
+            settings.Interface ??= new InterfaceSettings();
+            change(settings.Interface);
             try
             {
                 file.Save(settings);
