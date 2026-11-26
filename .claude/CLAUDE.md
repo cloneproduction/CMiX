@@ -102,7 +102,7 @@ A control never sets the space around itself. Its parent sets it.
   Good: `<Border Padding="{DynamicResource PaddingSection}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
 - Gaps: `SpacingXXS` 1, `SpacingXS` 2, `SpacingSM` 4, `SpacingMD` 8, `SpacingLG` 12.
   Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingControl` (text in a control),
-  `PaddingControlTight` (text in a small control), `PaddingIcon` (icon in a tab header). All in `Geometry.axaml`.
+  `PaddingControlTight` (text in a small control). All in `Geometry.axaml`.
 - Use the panel that already holds the gap: `StackPanelPositioned` for joined fields, `DockPanelPositioned` for a row
   of icon buttons, `ExpanderIndented` for a section card, `ContentCaptioned` for a label and its value.
 - A real exception (an overlap, an offset, room for a scroll bar) is a token with its reason in a comment.

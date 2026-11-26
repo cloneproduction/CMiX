@@ -200,7 +200,6 @@ Semantic Thickness tokens, kind first as `SpacingXS`, `ControlHeightMD`, `IconSi
 | `PaddingSection` | `8` | content of `ExpanderIndented`, `PanelFilter`, `PanelModulatable` | `Margin="8"`, `"8,0,8,8"` on the content (24) |
 | `PaddingControl` | `8,0` | text inside a control: header, menu item, combo item | `8,0` (18), `Padding="8,0"` on `MenuItem` (4) |
 | `PaddingControlTight` | `4,0` | text in a small control: key cap, badge, name field | `4,0`, `6,0` (9) |
-| `PaddingIcon` | `8` | an icon in a tab header | `AppIcon Margin="8"` (11) |
 
 The word Padding is the Avalonia word. The task proposes `Inset...`. Inset is a new word for CMiX:
 a question for the owner, see section 7.
@@ -223,7 +222,7 @@ Mapping of the other literal values:
 | 64 (`MenuMain.axaml:34`) | `MenuShortcutGap`, a part token | no |
 | 20 (Gallery) | `SpacingLG` | yes, Gallery only |
 
-Result: 5 spacing steps and 5 semantic Thickness tokens cover the 271 literal values. 9 places change by 1 to 4 px.
+Result: 5 spacing steps and 4 semantic Thickness tokens cover the 271 literal values. 9 places change by 1 to 4 px.
 
 ## 5. Proposed layout controls
 
@@ -236,7 +235,7 @@ Prefer a default in an existing theme over a new control. A new control only whe
 | L3 | Joined fields: `StackPanelPositioned Spacing="{SpacingXXS}"` | 50 | Default `Spacing` = `SpacingXXS` in the theme of `StackPanelPositioned`. All 50 use this value. No new type. |
 | L4 | Row of icon buttons with `1,0` on each | 12 | `DockPanelPositioned` gets `HorizontalSpacing` = `SpacingXS` in its theme. |
 | L5 | Label and value rows | 25 cells | `Grid ColumnSpacing` and `RowSpacing` in `PanelSync.axaml` and `SettingsSync.axaml`, or the existing `ContentCaptioned` for one row. `UniformGrid ColumnSpacing` for the button pairs. |
-| L6 | Tab header icon | 11 | `TabItemCMiX` theme: `Padding` = `PaddingIcon`. The header holds the bare `AppIcon`. |
+| L6 | Tab header icon | 11 | Done: `TabItemHorizontal` is a fixed square that centers its icon. The margin squeezed the icon to 14 px and is removed. |
 | L7 | Section header text `TextBlock Margin="8,0"` in a `DockPanel` | 5 | Header template of `ExpanderIndentedHeader` sets `PaddingControl`. Files: `AmbientOcclusion.axaml:22`, `LocalReflection.axaml:19`, `PanelFilter.axaml:43`, `SectionEntityTexture.axaml:34`, `MainWindow.axaml:85`. |
 
 L2 names, kind first: `StackPanelParameters` (recommended), `StackPanelSettings`, `StackPanelSection`.

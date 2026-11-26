@@ -26,7 +26,6 @@
 
                 <TabItem.Header>
                     <ui:AppIcon
-                        Margin="8"
                         IconKey="Inspector"
                         Size="{DynamicResource IconSizeXS}"
                         ToolTip.Tip="Inspector" />
@@ -40,7 +39,6 @@
 
                 <TabItem.Header>
                     <ui:AppIcon
-                        Margin="8"
                         IconKey="Settings"
                         Size="{DynamicResource IconSizeXS}"
                         ToolTip.Tip="Settings" />
@@ -54,7 +52,6 @@
 
                 <TabItem.Header>
                     <ui:AppIcon
-                        Margin="8"
                         IconKey="Composition"
                         Size="{DynamicResource IconSizeXS}"
                         ToolTip.Tip="Composition" />
@@ -68,7 +65,6 @@
 
                 <TabItem.Header>
                     <ui:AppIcon
-                        Margin="8"
                         IconKey="LayerScene"
                         Size="{DynamicResource IconSizeXS}"
                         ToolTip.Tip="Layers" />
@@ -81,7 +77,6 @@
             <TabItem Theme="{StaticResource TabItemHorizontal}">
                 <TabItem.Header>
                     <ui:AppIcon
-                        Margin="8"
                         IconKey="Geometry"
                         Size="{DynamicResource IconSizeXS}"
                         ToolTip.Tip="Entities" />
@@ -175,7 +170,6 @@
 
                 <TabItem.Header>
                     <ui:AppIcon
-                        Margin="8"
                         IconKey="Network"
                         Size="{DynamicResource IconSizeXS}"
                         ToolTip.Tip="Network" />

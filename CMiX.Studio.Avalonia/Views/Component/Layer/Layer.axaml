@@ -15,28 +15,28 @@
 
             <TabItem IsSelected="True">
                 <TabItem.Header>
-                    <ui:AppIcon Margin="8" IconKey="Entity" Size="{DynamicResource IconSizeXS}" />
+                    <ui:AppIcon IconKey="Entity" Size="{DynamicResource IconSizeXS}" />
                 </TabItem.Header>
                 <Views:TabLayerEntity />
             </TabItem>
 
             <TabItem>
                 <TabItem.Header>
-                    <ui:AppIcon Margin="8" IconKey="Camera" Size="{DynamicResource IconSizeXS}" />
+                    <ui:AppIcon IconKey="Camera" Size="{DynamicResource IconSizeXS}" />
                 </TabItem.Header>
                 <Views:TabLayerCamera />
             </TabItem>
 
             <TabItem>
                 <TabItem.Header>
-                    <ui:AppIcon Margin="8" IconKey="MeshLight" Size="{DynamicResource IconSizeXS}" />
+                    <ui:AppIcon IconKey="MeshLight" Size="{DynamicResource IconSizeXS}" />
                 </TabItem.Header>
                 <Views:TabLayerLight />
             </TabItem>
 
             <TabItem>
                 <TabItem.Header>
-                    <ui:AppIcon Margin="8" IconKey="PostFX" Size="{DynamicResource IconSizeXS}" />
+                    <ui:AppIcon IconKey="PostFX" Size="{DynamicResource IconSizeXS}" />
                 </TabItem.Header>
                 <Views:TabLayerPostFX />
             </TabItem>
