@@ -27,6 +27,15 @@ namespace CMiX.Core.Tests.Undo
         }
 
         [Fact]
+        public void Undo_BeforeExecute_Throws()
+        {
+            var list = new FakeItemList { Items = { new FakeControl() } };
+            var step = new InsertStep(list, new FakeControl(), 0);
+
+            Assert.Throws<InvalidOperationException>(() => step.Undo());
+        }
+
+        [Fact]
         public void Undo_WithAnotherItemSelectedBefore_SelectsItAgain()
         {
             var a = new FakeControl();

@@ -31,6 +31,7 @@ namespace CMiX.Core.Undo
 
         public void Undo()
         {
+            if (!_executedOnce) throw new InvalidOperationException("Execute the step before an undo.");
             ChangeBack();
             RestoreSelection(_selectedBefore);
         }
