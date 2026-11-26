@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
@@ -52,6 +54,28 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, composition.LayerManager.ManagerData.Items.Count);
             Assert.IsType<Layer>(composition.LayerManager.ManagerData.Items[1]);
             Assert.Equal(2, CardCount(list));
+        }
+
+        [AvaloniaFact]
+        public void HitTest_TheGapBetweenTwoCards_IsInsideTheScroller()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Select(screen.CompositionNode.Children.Single(group => group.Group is LayersGroup));
+            var list = screen.Find<ListCardComposable>()!;
+            var button = AddButton(list);
+            button.Command!.Execute(button.CommandParameter);
+            TestServiceProviderFactory.Pump();
+            var cards = list.GetVisualDescendants().OfType<HeaderedContentControl>().ToList();
+            Assert.Equal(2, cards.Count);
+            var first = cards[0].TranslatePoint(new Point(0, cards[0].Bounds.Height), screen.Inspector)!.Value;
+            var second = cards[1].TranslatePoint(new Point(0, 0), screen.Inspector)!.Value;
+            Assert.True(second.Y > first.Y);
+
+            var gap = new Point(first.X + cards[0].Bounds.Width / 2, (first.Y + second.Y) / 2);
+            var hit = screen.Inspector.InputHitTest(gap) as Visual;
+
+            Assert.NotNull(hit);
+            Assert.True(hit == screen.Scroller || hit.GetVisualAncestors().Contains(screen.Scroller));
         }
 
         private static Color? ColorOf(AppIcon icon) => (icon.Foreground as ISolidColorBrush)?.Color;

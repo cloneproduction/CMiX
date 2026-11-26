@@ -110,6 +110,7 @@
 
         <ScrollViewer
             Name="scroller"
+            Background="Transparent"
             Theme="{StaticResource ScrollViewerOverlayKeepOffset}"
             IsVisible="{Binding InspectedNode.InspectorContent, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 
