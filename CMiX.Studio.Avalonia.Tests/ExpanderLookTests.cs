@@ -73,6 +73,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Show_TheHeaderOfAnEntityPanel_IsARowOfTheMediumHeight()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var entity = (Entity)provider.GetRequiredService<ControlFactory>().Create(typeof(Entity));
+            var view = new ModelEntity { DataContext = entity };
+            windows.Add(new Window { Content = view, Width = 500, Height = 1600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var header = ExpanderWith(view, "Transform").GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
+
+            Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, header.Bounds.Height);
+        }
+
+        [AvaloniaFact]
         public void Show_APanelInsideAPanel_IsOneStepBrighterThanItsParent()
         {
             var provider = TestServiceProviderFactory.Create();

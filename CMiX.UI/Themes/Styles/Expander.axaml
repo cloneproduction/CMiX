@@ -166,28 +166,49 @@
       <ControlTheme x:Key="ExpanderIndentedHeader" TargetType="ToggleButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Background" Value="{DynamicResource PanelBackgroundLevel1Brush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Template">
           <ControlTemplate>
             <Border
                 Name="mainBorder"
                 Background="{TemplateBinding Background}"
-                Height="{DynamicResource ControlHeightXL}"
+                CornerRadius="{DynamicResource CornerRadiusAll}"
+                Height="{DynamicResource ControlHeightMD}"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Center">
-              <DockPanel >
-                <ui:Chevron Name="image" Margin="4,0" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+              <DockPanel>
+                <ui:Chevron Name="image" Margin="{DynamicResource RowIconMargin}" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
                 <ContentPresenter
                     Name="PART_ContentPresenter"
                     Content="{TemplateBinding Content}"
                     ContentTemplate="{TemplateBinding ContentTemplate}"
                     HorizontalAlignment="Stretch"
-                    Margin="0,0"
+                    Padding="{DynamicResource RowNamePadding}"
                     RecognizesAccessKey="True"
                     VerticalAlignment="Center" />
               </DockPanel>
             </Border>
           </ControlTemplate>
         </Setter>
+
+        <!-- Open: the header has the background of the expander, so the header and the body are one card. -->
+        <Style Selector="^:checked /template/ Border#mainBorder">
+          <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
+        </Style>
+        <Style Selector="^:unchecked /template/ Border#mainBorder">
+          <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
+        </Style>
+        <Style Selector="^:unchecked:pointerover /template/ Border#mainBorder">
+          <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+        </Style>
+        <Style Selector="^:checked">
+          <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
+        <Style Selector="^:pointerover">
+          <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
 
       </ControlTheme>
 
@@ -199,8 +220,8 @@
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
-    <!-- The expander is a card: rounded corners and a little space around it. -->
-    <Setter Property="Margin" Value="{DynamicResource MarginCard}" />
+    <!-- The expander is a card: rounded corners and RowGap under it, as between two tree rows. -->
+    <Setter Property="Margin" Value="{DynamicResource RowGapMargin}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border
@@ -214,7 +235,6 @@
                   Background="{TemplateBinding Background}"                       
                   Content="{TemplateBinding Header}"
                   DockPanel.Dock="Top"
-                  Foreground="{DynamicResource ForegroundBrush}"
                   HorizontalContentAlignment="Stretch"
                   IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
                   Theme="{StaticResource ExpanderIndentedHeader}"

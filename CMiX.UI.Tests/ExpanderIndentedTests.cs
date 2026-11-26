@@ -6,13 +6,14 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The expander card: open by default, a rounded card with the margin token, the colors of the levels,
+    // The expander card: open by default, a rounded card with RowGap under it, the header row, the colors of the levels,
     // a background set by the caller wins, the indentation, and one PanelCollapse per theme.
     public class ExpanderIndentedTests
     {
@@ -33,7 +34,7 @@ namespace CMiX.UI.Tests
             Assert.True(expander.IsExpanded);
         }
 
-        // An ExpanderIndented is a card: rounded corners, a little space around it, and the same outline
+        // An ExpanderIndented is a card: rounded corners, RowGap under it, and the same outline
         // when it is folded and when it is open.
 
         private static (StackPanel stack, ExpanderIndented first, ExpanderIndented second) ShowTwoCards()
@@ -59,22 +60,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ACard_HasTheSpaceAroundItOfTheToken()
+        public void Show_ACard_HasTheRowGapMarginOfTheToken()
         {
             var (_, first, _) = ShowTwoCards();
 
-            Assert.Equal(Tokens.Get<Thickness>("MarginCard"), first.Margin);
+            Assert.Equal(Tokens.Get<Thickness>("RowGapMargin"), first.Margin);
         }
 
         [AvaloniaFact]
-        public void Show_TwoCardsInAStack_DoNotTouch()
+        public void Show_TwoCardsInAStack_AreRowGapApart()
         {
             var (_, first, second) = ShowTwoCards();
-            var margin = Tokens.Get<Thickness>("MarginCard");
 
             var gap = second.Bounds.Top - first.Bounds.Bottom;
 
-            Assert.Equal(margin.Top + margin.Bottom, gap);
+            Assert.Equal(Tokens.Get<double>("RowGap"), gap);
         }
 
         [AvaloniaFact]
@@ -126,14 +126,79 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void CardMargin_TheToken_IsMadeOfTheSpacingScale()
+        public void RowGapMargin_TheToken_IsRowGapUnderTheCard()
         {
-            var margin = Tokens.Get<Thickness>("MarginCard");
+            Assert.Equal(new Thickness(0, 0, 0, Tokens.Get<double>("RowGap")), Tokens.Get<Thickness>("RowGapMargin"));
+        }
 
-            Assert.Equal(Tokens.Get<double>("SpacingXS"), margin.Left);
-            Assert.Equal(Tokens.Get<double>("SpacingXS"), margin.Right);
-            Assert.Equal(Tokens.Get<double>("SpacingXXS"), margin.Top);
-            Assert.Equal(Tokens.Get<double>("SpacingXXS"), margin.Bottom);
+        // The header is a row of the tree: the chevron in the icon cell, the name in SemiBold, the rest band when closed.
+
+        private static Border HeaderBorder(ExpanderIndented expander) =>
+            expander.GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
+
+        [AvaloniaFact]
+        public void Show_AHeader_IsARowOfTheMediumHeight()
+        {
+            var (_, first, _) = ShowTwoCards();
+
+            Assert.Equal(Tokens.RowHeight, HeaderBorder(first).Bounds.Height);
+        }
+
+        [AvaloniaFact]
+        public void Show_AHeader_PutsTheChevronInTheIconCell()
+        {
+            var (_, first, _) = ShowTwoCards();
+            var header = HeaderBorder(first);
+            var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
+
+            var left = chevron.TranslatePoint(new Point(), header)!.Value.X;
+
+            Assert.Equal(Tokens.Get<Thickness>("RowIconMargin").Left, left);
+            Assert.Equal(Tokens.Get<double>("IconSizeXS"), chevron.Bounds.Width);
+        }
+
+        [AvaloniaFact]
+        public void Show_AHeader_WritesTheNameInSemiBold()
+        {
+            var (_, first, _) = ShowTwoCards();
+
+            var name = HeaderBorder(first).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Transform");
+
+            Assert.Equal(FontWeight.SemiBold, name.FontWeight);
+            Assert.Equal(Tokens.Get<double>("FontSizeMD"), name.FontSize);
+        }
+
+        [AvaloniaFact]
+        public void IsExpanded_Closed_GivesTheHeaderTheRestBand()
+        {
+            var (_, first, _) = ShowTwoCards();
+
+            first.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Color("RowRestBandBrush"), Header(first));
+            Assert.Equal(Tokens.Color("TreeTextRestBrush"), ((ISolidColorBrush)HeaderToggle(first).Foreground!).Color);
+        }
+
+        [AvaloniaFact]
+        public void IsExpanded_Open_GivesTheHeaderTheForegroundBrush()
+        {
+            var (_, first, _) = ShowTwoCards();
+
+            Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)HeaderToggle(first).Foreground!).Color);
+        }
+
+        private static ToggleButton HeaderToggle(ExpanderIndented expander) =>
+            expander.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "PART_toggle");
+
+        [AvaloniaFact]
+        public void IsExpanded_Open_GivesTheHeaderTheColorOfTheBodyAtDepthOneAndTwo()
+        {
+            var (outer, inner2, _) = ShowNested();
+
+            Assert.Equal(Content(outer), Header(outer));
+            Assert.Equal(Content(inner2), Header(inner2));
+            Assert.NotEqual(Header(outer), Header(inner2));
         }
 
         // Expanders on top of each other take the colors of their level: the outer one level 1, the next one level 2, and the innermost level 3.

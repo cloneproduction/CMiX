@@ -115,6 +115,8 @@
 
     <!-- The rows of the tree, the lists, the menus and the cards. -->
     <x:Double x:Key="RowGap">3</x:Double>
+    <!-- RowGap under a row in a stack, such as ExpanderIndented. -->
+    <Thickness x:Key="RowGapMargin">0,0,0,3</Thickness>
     <Thickness x:Key="RowContentMargin">0</Thickness>
     <Thickness x:Key="RowIconMargin">5,0</Thickness>
     <Thickness x:Key="RowNamePadding">6,0</Thickness>
