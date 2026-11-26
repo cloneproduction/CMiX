@@ -264,7 +264,7 @@ namespace CMiX.UI.Tests
             var rows = list.GetVisualDescendants().OfType<ListBoxItem>().ToList();
 
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(rows[0]));
-            Assert.Equal(Tokens.Color("ForegroundBrush"), TextColorOf(rows[1]));
+            Assert.Equal(Tokens.Color("TreeTextRestBrush"), TextColorOf(rows[1]));
 
             PseudoClassInput.Force(rows[0], ":pointerover");
             Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), FillOf(rows[0], "band"));
