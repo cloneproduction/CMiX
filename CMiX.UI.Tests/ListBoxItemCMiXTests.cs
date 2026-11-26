@@ -154,6 +154,61 @@ namespace CMiX.UI.Tests
             Assert.Null(Part(ContainerAt(list, 0), "bar").Background);
         }
 
+        private static ListBox ShowAssetList()
+        {
+            var list = new ListBox
+            {
+                ItemsSource = Rows(),
+                ItemTemplate = new FuncDataTemplate<Row>((row, _) => new Border { Child = new TextBlockTrimmed { Text = row.Name } }),
+            };
+            TestWindow.Show(list, 300, 300);
+            return list;
+        }
+
+        private static Color TextBlockOf(ListBoxItem row) => ColorOf(row.GetVisualDescendants().OfType<TextBlock>().Single().Foreground);
+
+        [AvaloniaFact]
+        public void Show_ATextBlockRowAtRest_HasTheRestText()
+        {
+            var row = ContainerAt(ShowAssetList(), 0);
+
+            Assert.Equal(Tokens.Color("TreeTextRestBrush"), TextBlockOf(row));
+        }
+
+        [AvaloniaFact]
+        public void Hover_ATextBlockRow_HasTheHoverText()
+        {
+            var row = ContainerAt(ShowAssetList(), 0);
+
+            Hover(row);
+
+            Assert.Equal(Tokens.Color("ForegroundBrush"), TextBlockOf(row));
+        }
+
+        [AvaloniaFact]
+        public void Select_ATextBlockRow_HasTheSelectedTextAlsoUnderThePointer()
+        {
+            var list = ShowAssetList();
+            var row = ContainerAt(list, 0);
+
+            Select(list, 0);
+            var selected = TextBlockOf(row);
+            Hover(row);
+
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), selected);
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextBlockOf(row));
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextBlockOutsideTheList_KeepsTheForeground()
+        {
+            var text = new TextBlock { Text = "outside" };
+            var list = new ListBox { ItemsSource = Rows(), ItemTemplate = new FuncDataTemplate<Row>((row, _) => new TextBlock { Text = row.Name }) };
+            TestWindow.Show(new StackPanel { Children = { list, text } }, 300, 300);
+
+            Assert.Equal(Tokens.Color("ForegroundBrush"), ColorOf(text.Foreground));
+        }
+
         [AvaloniaFact]
         public void Show_ARow_KeepsTheHeightAndTheOrderIconNameEye()
         {

@@ -181,6 +181,18 @@
                     ClipToBounds="True"
                     CornerRadius="{DynamicResource CornerRadiusAll}"
                     TextElement.Foreground="{DynamicResource TreeTextRestBrush}">
+                    <!-- A TextBlock in the row has the text colours of the row. These styles are nearer than the TextBlock style, so they win. -->
+                    <Border.Styles>
+                        <Style Selector="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
+                        </Style>
+                        <Style Selector="ListBoxItem:pointerover TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                        </Style>
+                        <Style Selector="ListBoxItem:selected TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+                        </Style>
+                    </Border.Styles>
                     <Panel>
                         <Border Padding="8,0,0,0">
                             <ContentPresenter
