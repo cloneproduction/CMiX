@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/ContentCaptioned.axaml", "Margin=\"0,0,8,0\"", "the gap is inside the caption column, so the two columns keep 40 and 60 percent of the width"),
             ("CMiX.UI/Themes/Styles/DragValue.axaml", "Padding=\"24, 0, 0, 0\"", "room for the button that lies over the left end of the value"),
             ("CMiX.UI/Themes/Styles/DragValue.axaml", "Padding=\"0, 0, 24, 0\"", "room for the button that lies over the right end of the value"),
-            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Margin=\"0,0,16,0\"", "the gap after the icon of a row hides with the icon"),
+            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Margin=\"0,0,8,0\"", "the gap after the icon of a row hides with the icon, it is SpacingIcon"),
             ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Margin=\"24,0,0,0\"", "the gap before the shortcut of a row hides with the shortcut"),
             ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Margin=\"8,0,0,0\"", "the gap before the arrow of a row hides with the arrow"),
             ("CMiX.UI/Themes/Styles/Menu/DropdownFrame.axaml", "Property=\"Padding\" Value=\"8\"", "the room of the shadow around the frame"),

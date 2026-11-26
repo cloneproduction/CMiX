@@ -231,6 +231,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Row_TheName_StartsSpacingSMAfterTheIconCell()
+        {
+            var row = RowOf(scene.LayerNodeOfA(0));
+            var cell = Named<Border>(row, "iconHit");
+            var text = Named<TextBlockHighlighted>(row, "textDisplay");
+            var cellRight = cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X;
+            var textStart = text.TranslatePoint(new Point(0, 0), row)!.Value.X + text.Padding.Left;
+
+            Assert.Equal((double)row.FindResource("SpacingSM")!, textStart - cellRight, 0.5);
+        }
+
+        [AvaloniaFact]
         public void Row_TheTwoToggles_Touch()
         {
             var row = RowOf(scene.LayerNodeOfA(0));

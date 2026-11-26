@@ -70,7 +70,7 @@
                     <Panel Grid.Column="1" VerticalAlignment="Center">
                         <ui:TextBoxEditable
                             Name="nameEditor"
-                            Padding="{DynamicResource RowNamePadding}"
+                            Padding="{DynamicResource RowNameBoxPadding}"
                             Text="{Binding InspectedNode.Item.PrefabService.Name.Value, Mode=TwoWay}"
                             IsVisible="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <TextBlock

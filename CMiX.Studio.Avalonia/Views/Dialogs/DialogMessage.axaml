@@ -16,7 +16,7 @@
 
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-            <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
                 <ui:AppIcon
                     x:Name="messageIcon"
                     VerticalAlignment="Top"
