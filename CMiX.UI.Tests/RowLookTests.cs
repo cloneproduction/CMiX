@@ -135,10 +135,10 @@ namespace CMiX.UI.Tests
             var item = Show(new ComboBoxItem { Content = "Item", Width = 140 });
 
             var presenter = Parts.Find<ContentPresenter>(item, "PART_ContentPresenter");
-            var border = Parts.Find<Border>(item, "border");
+            var root = Parts.Find<Border>(item, "root");
 
-            Assert.Equal(8, presenter.Margin.Left);
-            Assert.Equal(Round, border.CornerRadius);
+            Assert.Equal(8, presenter.TranslatePoint(new Point(0, 0), item)!.Value.X);
+            Assert.Equal(Round, root.CornerRadius);
         }
     }
 }

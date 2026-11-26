@@ -112,17 +112,16 @@
         </Style>
     </ControlTheme>
 
-    <ControlTheme x:Key="ComboBoxItemCMiX" TargetType="ComboBoxItem">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+    <ControlTheme x:Key="ComboBoxItemCMiX" BasedOn="{StaticResource RowItem}" TargetType="ComboBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="{Binding $parent[ComboBox].HorizontalContentAlignment}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
-                    Name="border"
+                    Name="root"
+                    Padding="{TemplateBinding Padding}"
                     Background="{TemplateBinding Background}"
-                    CornerRadius="{DynamicResource CornerRadiusAll}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
                     VerticalAlignment="Stretch">
                     <ContentPresenter
@@ -130,25 +129,21 @@
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                        Margin="{DynamicResource PaddingControl}"
                         VerticalAlignment="Center" />
                 </Border>
             </ControlTemplate>
         </Setter>
-        <Style Selector="^:selected:not(:pointerover) /template/ Border#border">
+        <Style Selector="^:selected:not(:pointerover) /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
         </Style>
-        <Style Selector="^:selected:pointerover /template/ Border#border">
+        <Style Selector="^:selected:pointerover /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource StateOnHoverBrush}" />
         </Style>
-        <Style Selector="^:pointerover:not(:selected) /template/ Border#border">
+        <Style Selector="^:pointerover:not(:selected) /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
         </Style>
-        <!-- The row that the arrow keys moved to while the search field has the focus (see ComboBoxSearch). It looks like a row under the pointer. -->
-        <Style Selector="^.highlighted:not(:selected) /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-        </Style>
-        <Style Selector="^.highlighted:selected /template/ Border#border">
+        <!-- The row that the arrow keys moved to while the search field has the focus (see ComboBoxSearch). A selected row looks like a selected row under the pointer. -->
+        <Style Selector="^.highlighted:selected /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource StateOnHoverBrush}" />
         </Style>
     </ControlTheme>
