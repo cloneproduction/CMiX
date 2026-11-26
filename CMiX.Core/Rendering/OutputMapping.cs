@@ -36,10 +36,8 @@ namespace CMiX.Core.Rendering
 
         public void FromModel(IControlModel model)
         {
-            // ID intentionally left untouched: OutputMappingManager assigns it a fixed
-            // ManagerIDs.OutputMappingSlots entry at construction, regardless of what an (older)
-            // saved file contains.
             var m = (OutputMappingModel)model;
+            ID = m.ID;
             Name.FromModel(m.Name);
             Resolution.FromModel(m.Resolution);
             TexcoordSemantic.FromModel(m.TexcoordSemantic);

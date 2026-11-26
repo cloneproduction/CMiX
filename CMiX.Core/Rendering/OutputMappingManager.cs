@@ -23,11 +23,7 @@ namespace CMiX.Core.Rendering
 
             var items = new List<OutputMapping>(SlotCount);
             for (int i = 0; i < SlotCount; i++)
-            {
-                var mapping = (OutputMapping)controlFactory.Create(SlotModel(i));
-                mapping.ID = ManagerIDs.OutputMappingSlots[i];
-                items.Add(mapping);
-            }
+                items.Add((OutputMapping)controlFactory.Create(SlotModel(i)));
             Items = items;
 
             SelectedItem = Items[0];
@@ -41,22 +37,28 @@ namespace CMiX.Core.Rendering
             SelectedItem = Items[0];
         }
 
-        // The model of a new slot: the fixed ids of the slot and the values of a new project.
-        private static OutputMappingModel SlotModel(int i)
+        // The model of a new slot.
+        private static OutputMappingModel SlotModel(int i) => WithFixedIds(new OutputMappingModel
+        {
+            Name = new($"Output {i + 1}"),
+            TexcoordSemantic = new((TexcoordSemantic)i)
+        }, i);
+
+        // Returns the model with the fixed ids of slot i.
+        private static OutputMappingModel WithFixedIds(OutputMappingModel model, int i)
         {
             var ids = ManagerIDs.OutputMappingSlotFields[i];
-            var defaults = new OutputMappingModel();
-            return new OutputMappingModel
+            return model with
             {
                 ID = ManagerIDs.OutputMappingSlots[i],
-                Name = new GenericValueModel<string>($"Output {i + 1}") { ID = ids.Name },
+                Name = model.Name with { ID = ids.Name },
                 Resolution = new Integer2Model
                 {
                     ID = ids.Resolution,
-                    X = new GenericValueModel<int>(defaults.Resolution.X.Value) { ID = ids.ResolutionX },
-                    Y = new GenericValueModel<int>(defaults.Resolution.Y.Value) { ID = ids.ResolutionY }
+                    X = model.Resolution.X with { ID = ids.ResolutionX },
+                    Y = model.Resolution.Y with { ID = ids.ResolutionY }
                 },
-                TexcoordSemantic = new GenericValueModel<TexcoordSemantic>((TexcoordSemantic)i) { ID = ids.TexcoordSemantic }
+                TexcoordSemantic = model.TexcoordSemantic with { ID = ids.TexcoordSemantic }
             };
         }
 
@@ -74,21 +76,6 @@ namespace CMiX.Core.Rendering
         [ObservableProperty]
         private OutputMapping selectedItem;
 
-        // Re-stamps a slot and every one of its nested GenericValue<T> fields with the fixed
-        // ManagerIDs for that slot index. Needed both right after ControlFactory.Create (which runs
-        // FromModel against a fresh default model, handing out random Guids) and after loading a
-        // saved project (whose OutputMapping.FromModel/GenericValue.FromModel calls do the same).
-        private static void AssignFixedIds(OutputMapping mapping, int slotIndex)
-        {
-            mapping.ID = ManagerIDs.OutputMappingSlots[slotIndex];
-            var fieldIds = ManagerIDs.OutputMappingSlotFields[slotIndex];
-            mapping.Name.ID = fieldIds.Name;
-            mapping.Resolution.ID = fieldIds.Resolution;
-            mapping.Resolution.X.ID = fieldIds.ResolutionX;
-            mapping.Resolution.Y.ID = fieldIds.ResolutionY;
-            mapping.TexcoordSemantic.ID = fieldIds.TexcoordSemantic;
-        }
-
         public IControlModel ToModel() => new OutputMappingManagerModel
         {
             ID = ID,
@@ -97,14 +84,10 @@ namespace CMiX.Core.Rendering
 
         public void FromModel(IControlModel model)
         {
-            // ID intentionally left untouched: fixed to ManagerIDs.OutputMappingManager regardless
-            // of what an (older) saved file contains.
+            // The ID of the manager stays fixed. A saved file does not change it.
             var m = (OutputMappingManagerModel)model;
             for (int i = 0; i < Items.Count && i < m.Items.Count; i++)
-            {
-                Items[i].FromModel(m.Items[i]);
-                AssignFixedIds(Items[i], i);
-            }
+                Items[i].FromModel(WithFixedIds(m.Items[i], i));
         }
     }
 }

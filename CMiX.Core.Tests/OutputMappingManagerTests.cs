@@ -1,4 +1,5 @@
-﻿using CMiX.Core.Compositing;
+﻿using CMiX.Core.BaseControls;
+using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Core.Rendering;
@@ -75,6 +76,31 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(640, project2.OutputMappingManager.Items[3].Resolution.X.Value);
             Assert.Equal("Renamed", project2.OutputMappingManager.Items[3].Name.Value);
+        }
+
+        [Fact]
+        public void FromModel_AModelWithOtherIds_KeepsTheFixedIds()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var manager = provider.GetRequiredService<Project>().OutputMappingManager;
+            var model = (OutputMappingManagerModel)manager.ToModel();
+            var slot = model.Items[0];
+            model.Items[0] = slot with
+            {
+                ID = Guid.NewGuid(),
+                Name = slot.Name with { ID = Guid.NewGuid() },
+                Resolution = new Integer2Model
+                {
+                    ID = Guid.NewGuid(),
+                    X = slot.Resolution.X with { ID = Guid.NewGuid() },
+                    Y = slot.Resolution.Y with { ID = Guid.NewGuid() }
+                },
+                TexcoordSemantic = slot.TexcoordSemantic with { ID = Guid.NewGuid() }
+            };
+
+            manager.FromModel(model);
+
+            AssertFixedIds(manager.Items[0], 0);
         }
 
         [Fact]
