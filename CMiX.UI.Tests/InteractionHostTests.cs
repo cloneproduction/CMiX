@@ -140,6 +140,69 @@ namespace CMiX.UI.Tests
             }
         }
 
+        // Presses the editor with the headless mouse and keeps the button down.
+        private static void Hold(Window window, Control target)
+        {
+            var at = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Drag_WhenTheDragValueLeavesTheTree_EndsTheDrag()
+        {
+            var saved = InteractionHost.BeginDragHandler;
+            try
+            {
+                var counter = Install();
+                var drag = new DragValue { Minimum = 0, Maximum = 10 };
+                var panel = new StackPanel { Children = { drag } };
+                var window = TestWindow.ShowWithoutClips(panel, 300, 100);
+                var border = drag.GetVisualDescendants().OfType<Border>()
+                    .Single(b => b.Name == "borderValueDisplay" && b.TemplatedParent == drag);
+
+                Hold(window, border);
+                Assert.Equal(1, counter.Begun);
+                Assert.Equal(0, counter.Ended);
+
+                panel.Children.Remove(drag);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Equal(1, counter.Ended);
+            }
+            finally
+            {
+                InteractionHost.BeginDragHandler = saved;
+            }
+        }
+
+        [AvaloniaFact]
+        public void Drag_WhenTheSliderLeavesTheTree_EndsTheDrag()
+        {
+            var saved = InteractionHost.BeginDragHandler;
+            try
+            {
+                var counter = Install();
+                var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Width = 200, Height = 20 };
+                var panel = new StackPanel { Children = { slider } };
+                var window = TestWindow.ShowWithoutClips(panel, 300, 100);
+
+                Hold(window, slider);
+                Assert.Equal(1, counter.Begun);
+                Assert.Equal(0, counter.Ended);
+
+                panel.Children.Remove(slider);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Equal(1, counter.Ended);
+            }
+            finally
+            {
+                InteractionHost.BeginDragHandler = saved;
+            }
+        }
+
         [AvaloniaFact]
         public void Drag_OfAnEditor_HandsItsDataContextToTheHost()
         {
