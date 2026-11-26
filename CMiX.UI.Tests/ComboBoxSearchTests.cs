@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -119,6 +120,55 @@ namespace CMiX.UI.Tests
 
             Assert.Equal("Screen", combo.SelectedItem);
         }
+
+        private static ScrollViewer ScrollOf(ComboBox combo) =>
+            ((Visual)combo.GetVisualDescendants().OfType<Popup>().Single().Child!).GetVisualDescendants().OfType<ScrollViewer>().Single(scroll => scroll.Name == "DropDownScrollViewer");
+
+        private static void Wheel(ScrollViewer scroll, double delta)
+        {
+            var presenter = scroll.GetVisualDescendants().OfType<ScrollContentPresenter>().First();
+            var args = new PointerWheelEventArgs(
+                presenter, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(scroll)!,
+                new Point(20, 20), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+                KeyModifiers.None, new Vector(0, delta))
+            { RoutedEvent = InputElement.PointerWheelChangedEvent };
+
+            presenter.RaiseEvent(args);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Wheel_InASearchableCombo_KeepsTheRowsOnAWholePitch()
+        {
+            var (_, combo) = Show(searchable: true);
+            var first = (Control)combo.ContainerFromIndex(0)!;
+            var second = (Control)combo.ContainerFromIndex(1)!;
+
+            Assert.Equal(Tokens.RowPitch, second.Bounds.Y - first.Bounds.Y);
+
+            var scroll = ScrollOf(combo);
+            foreach (var delta in new double[] { -1, -1, 1, -1 })
+            {
+                Wheel(scroll, delta);
+                Assert.Equal(0, scroll.Offset.Y % Tokens.RowPitch);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Filter_HiddenRows_LeaveNoGap()
+        {
+            var (_, combo) = Show(searchable: true);
+
+            BoxOf(combo).Text = "o";
+            Dispatcher.UIThread.RunJobs();
+            combo.UpdateLayout();
+
+            var first = (Control)combo.ContainerFromIndex(3)!;
+            var second = (Control)combo.ContainerFromIndex(4)!;
+            Assert.Equal(0, first.Bounds.Y);
+            Assert.Equal(Tokens.RowPitch, second.Bounds.Y);
+        }
+
         [AvaloniaFact]
         public void Matches_NoText_KeepsEveryItem()
         {

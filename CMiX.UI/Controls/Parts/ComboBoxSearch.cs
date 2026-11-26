@@ -7,7 +7,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.UI.Search;
@@ -55,15 +54,12 @@ namespace CMiX.UI.Controls.Parts
         private sealed class Search
         {
             private readonly ComboBox comboBox;
-            private readonly ITemplate<Panel?>? panelBefore;
             private TextBoxSearch? box;
             private int highlighted = -1;
 
             public Search(ComboBox comboBox)
             {
                 this.comboBox = comboBox;
-                panelBefore = comboBox.ItemsPanel;
-                comboBox.ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel());
                 comboBox.TemplateApplied += OnTemplateApplied;
                 comboBox.DropDownOpened += OnOpened;
             }
@@ -73,7 +69,6 @@ namespace CMiX.UI.Controls.Parts
                 comboBox.TemplateApplied -= OnTemplateApplied;
                 comboBox.DropDownOpened -= OnOpened;
                 Detach();
-                comboBox.ItemsPanel = panelBefore!;
             }
 
             private void OnTemplateApplied(object? sender, Avalonia.Controls.Primitives.TemplateAppliedEventArgs e)
