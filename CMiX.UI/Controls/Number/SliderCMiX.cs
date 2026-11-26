@@ -224,11 +224,7 @@ namespace CMiX.UI.Controls.Number
             if (e.Handled || !WheelStepRules.IsStep(e) || IsEditing || IsReadOnly)
                 return;
 
-            var step = (Maximum - Minimum) / WheelStepsPerRange;
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-                step *= WheelStepRules.FineFactor;
-
-            Value = Math.Clamp(Value + WheelStepRules.Direction(e.Delta.Y) * step, Minimum, Maximum);
+            Value = Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepsPerRange), Minimum, Maximum);
             e.Handled = true;
         }
 

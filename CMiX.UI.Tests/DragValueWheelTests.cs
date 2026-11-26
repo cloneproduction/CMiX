@@ -37,10 +37,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void WheelChange_Default_IsAHundredthAndOneForAnInteger()
+        public void WheelChange_Default_IsAHundredth()
         {
             Assert.Equal(0.01, new DragValue().WheelChange);
-            Assert.Equal(1.0, new DragValueInteger().WheelChange);
         }
 
         [AvaloniaFact]

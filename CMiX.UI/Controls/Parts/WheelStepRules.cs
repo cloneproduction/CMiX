@@ -15,8 +15,17 @@ namespace CMiX.UI.Controls.Parts
         public static bool IsStep(PointerWheelEventArgs e) =>
             e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Delta.Y != 0;
 
-        // The wheel up gives +1 and the wheel down -1, whatever the size of the delta.
-        public static int Direction(double deltaY) => Math.Sign(deltaY);
+        // The wheel up adds the step and the wheel down subtracts it, whatever the size of the delta. Shift gives a tenth of it.
+        public static double SignedStep(PointerWheelEventArgs e, double step)
+        {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                step *= FineFactor;
+
+            return Math.Sign(e.Delta.Y) * step;
+        }
+
+        // The wheel up gives +1 and the wheel down -1, also with Shift.
+        public static double SignedWholeStep(PointerWheelEventArgs e) => Math.Sign(e.Delta.Y);
 
         // The wheel up selects the item before, the wheel down the item after. The index stops at the first and the last item.
         public static int Next(int index, int count, double deltaY)

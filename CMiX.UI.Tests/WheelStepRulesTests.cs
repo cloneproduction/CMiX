@@ -53,13 +53,26 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Next_NoItems_IsMinusOne() => Assert.Equal(-1, WheelStepRules.Next(0, 0, -1));
 
-        [Theory]
-        [InlineData(1, 1)]
-        [InlineData(3, 1)]
-        [InlineData(0.25, 1)]
-        [InlineData(-1, -1)]
-        [InlineData(-3, -1)]
-        public void Direction_OneWheelEvent_IsOneStepBySign(double deltaY, int expected) =>
-            Assert.Equal(expected, WheelStepRules.Direction(deltaY));
+        [AvaloniaTheory]
+        [InlineData(1, 0.5)]
+        [InlineData(3, 0.5)]
+        [InlineData(0.25, 0.5)]
+        [InlineData(-1, -0.5)]
+        [InlineData(-3, -0.5)]
+        public void SignedStep_OneWheelEvent_IsOneStepBySign(double deltaY, double expected) =>
+            Assert.Equal(expected, WheelStepRules.SignedStep(WheelArgs(KeyModifiers.Control, deltaY), 0.5), 9);
+
+        [AvaloniaTheory]
+        [InlineData(1, 0.05)]
+        [InlineData(-1, -0.05)]
+        public void SignedStep_Shift_IsATenthOfTheStep(double deltaY, double expected) =>
+            Assert.Equal(expected, WheelStepRules.SignedStep(WheelArgs(KeyModifiers.Control | KeyModifiers.Shift, deltaY), 0.5), 9);
+
+        [AvaloniaTheory]
+        [InlineData(KeyModifiers.Control, 3, 1)]
+        [InlineData(KeyModifiers.Control | KeyModifiers.Shift, 1, 1)]
+        [InlineData(KeyModifiers.Control | KeyModifiers.Shift, -1, -1)]
+        public void SignedWholeStep_AlsoWithShift_IsOneBySign(KeyModifiers modifiers, double deltaY, double expected) =>
+            Assert.Equal(expected, WheelStepRules.SignedWholeStep(WheelArgs(modifiers, deltaY)));
     }
 }

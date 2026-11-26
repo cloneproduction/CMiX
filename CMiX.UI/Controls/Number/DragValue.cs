@@ -183,20 +183,13 @@ namespace CMiX.UI.Controls.Number
             if (e.Handled || !WheelStepRules.IsStep(e) || IsEditing || IsReadOnly)
                 return;
 
-            AdjustValue(WheelStepRules.Direction(e.Delta.Y) * WheelChangeOf(e));
-            e.Handled = true;
-        }
-
-        // An integer steps by 1, also with Shift. A decimal steps by WheelChange, and Shift gives a tenth of it.
-        private double WheelChangeOf(PointerWheelEventArgs e)
-        {
+            // An integer steps by 1, also with Shift. A decimal steps by WheelChange.
             if (IsInteger)
-                return 1;
+                AdjustValue(WheelStepRules.SignedWholeStep(e));
+            else
+                AdjustValue(WheelStepRules.SignedStep(e, WheelChange));
 
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-                return WheelChange * WheelStepRules.FineFactor;
-
-            return WheelChange;
+            e.Handled = true;
         }
 
         private void AddButton_Click(object? sender, RoutedEventArgs e)
