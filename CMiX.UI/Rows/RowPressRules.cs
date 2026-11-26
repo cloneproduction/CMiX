@@ -12,9 +12,7 @@ namespace CMiX.UI.Rows
         public static bool ClickOpensAndCloses(RowHeaderPart part) =>
             part == RowHeaderPart.Disclosure || part == RowHeaderPart.KindIcon || part == RowHeaderPart.Empty;
 
-        public static bool DoubleClickRenames(RowHeaderPart part) => part == RowHeaderPart.Name;
-
         // The drag moves the item after the threshold.
-        public static bool DragMoves(RowHeaderPart part) => part == RowHeaderPart.Name || part == RowHeaderPart.Empty;
+        public static bool DragMoves(RowHeaderPart part) => ClickSelects(part);
     }
 }

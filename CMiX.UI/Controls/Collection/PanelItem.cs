@@ -188,7 +188,7 @@ namespace CMiX.UI.Controls.Collection
                 return;
 
             SetCurrentValue(DragHandleIsPressedProperty, false);
-            var selectsOnly = RowPressRules.ClickSelects(part) && !RowPressRules.ClickOpensAndCloses(part);
+            var selectsOnly = part == RowHeaderPart.Name;
             if (!selectsOnly || e.Handled)
                 return;
 

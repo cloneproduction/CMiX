@@ -34,17 +34,6 @@ namespace CMiX.UI.Tests
         [InlineData(RowHeaderPart.Disclosure, false)]
         [InlineData(RowHeaderPart.KindIcon, false)]
         [InlineData(RowHeaderPart.Name, true)]
-        [InlineData(RowHeaderPart.Empty, false)]
-        [InlineData(RowHeaderPart.Toggle, false)]
-        public void DoubleClickRenames_EachPart_RenamesOnTheNameOnly(RowHeaderPart part, bool renames)
-        {
-            Assert.Equal(renames, RowPressRules.DoubleClickRenames(part));
-        }
-
-        [Theory]
-        [InlineData(RowHeaderPart.Disclosure, false)]
-        [InlineData(RowHeaderPart.KindIcon, false)]
-        [InlineData(RowHeaderPart.Name, true)]
         [InlineData(RowHeaderPart.Empty, true)]
         [InlineData(RowHeaderPart.Toggle, false)]
         public void DragMoves_EachPart_MovesFromTheNameAndTheEmptyArea(RowHeaderPart part, bool moves)
