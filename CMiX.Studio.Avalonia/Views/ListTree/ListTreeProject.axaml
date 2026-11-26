@@ -91,7 +91,7 @@
                 KeyboardNavigation.TabNavigation="Once"
                 Roots="{Binding Roots}"
                 RowGap="{DynamicResource RowGap}"
-                RowHeight="{DynamicResource ListTreeRowHeight}"
+                RowHeight="{DynamicResource ControlHeightMD}"
                 SelectedNode="{Binding SelectedNode}"
                 SelectedNodes="{Binding SelectedNodes}" />
 

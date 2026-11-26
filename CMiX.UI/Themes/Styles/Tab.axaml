@@ -105,8 +105,8 @@
                 <Border
                     Name="mainBorder"
                     Background="{DynamicResource Grey200Brush}"
-                    Height="{DynamicResource ControlHeightXL}"
-                    Width="{DynamicResource ControlHeightXL}">
+                    Height="{DynamicResource ControlHeightMD}"
+                    Width="{DynamicResource ControlHeightMD}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Header}"

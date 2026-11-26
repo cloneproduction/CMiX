@@ -7,7 +7,6 @@ using Avalonia.Controls;
 namespace CMiX.Studio.Avalonia.Views
 {
     public sealed record TreeRowResources(
-        double RowHeight,
         double RowSpacing,
         double ToggleWidth,
         double RowGap,
@@ -16,7 +15,6 @@ namespace CMiX.Studio.Avalonia.Views
         Thickness DropLineTopMargin,
         Thickness SelectionThickness)
     {
-        public const string RowHeightKey = "TreeRowHeight";
         public const string RowSpacingKey = "TreeRowSpacing";
         public const string ToggleWidthKey = "TreeToggleWidth";
         public const string RowGapKey = "TreeRowGap";
@@ -27,7 +25,6 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void Write(IResourceDictionary resources)
         {
-            resources[RowHeightKey] = RowHeight;
             resources[RowSpacingKey] = RowSpacing;
             resources[ToggleWidthKey] = ToggleWidth;
             resources[RowGapKey] = RowGap;

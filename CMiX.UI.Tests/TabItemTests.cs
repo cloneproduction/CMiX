@@ -65,7 +65,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AnIconTab_CentersTheIcon()
         {
-            var tab = Tokens.Get<double>("ControlHeightXL");
+            var tab = Tokens.Get<double>("ControlHeightMD");
             var size = Tokens.Get<double>("IconSize");
             var offset = (tab - size) / 2;
 

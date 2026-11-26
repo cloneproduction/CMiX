@@ -42,7 +42,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - `ListTreeLayers` gives the ZIndex of each layer, from the bottom: card areas, rows, the drop outline, the dragged row.
 - The row uses the shared parts of `Views/Tree`: `TogglesRow`, `BadgesKindCount` (the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeRowBrush`.
 
-The states of a row, from the tokens `Row...` and `ListTree...` in `CMiX.UI/Themes/Tokens`. The `Row...` tokens are shared with the lists and the menus. A row is ListTreeRowHeight (24) high. Each icon is in a square cell of the row height. A row with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the rows are reused.
+The states of a row, from the tokens `Row...` and `ListTree...` in `CMiX.UI/Themes/Tokens`. The `Row...` tokens are shared with the lists and the menus. A row is ControlHeightMD (24) high. Each icon is in a square cell of the row height. A row with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the rows are reused.
 
 - Rest: a faint band from the indent. Only the icon has the kind colour.
 - Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.

@@ -1197,18 +1197,11 @@ window.CMIX_TOKENS = {
                                           "note":  "The width of the search field of the tree, in the bar of the panel, at the right."
                                       },
                                       {
-                                          "name":  "TreeRowHeight",
-                                          "type":  "Double",
-                                          "raw":  "24",
-                                          "css":  "24px",
-                                          "note":  "The row of the tree at a screen of 100%. ListTreeToggleSizes sets these again per view, in whole pixels of the screen."
-                                      },
-                                      {
                                           "name":  "TreeRowSpacing",
                                           "type":  "Double",
                                           "raw":  "1",
                                           "css":  "1px",
-                                          "note":  ""
+                                          "note":  "The row of the tree at a screen of 100%. The row is ControlHeightMD high. ListTreeToggleSizes sets these again per view, in whole pixels of the screen."
                                       },
                                       {
                                           "name":  "TreeDropLineThickness",
@@ -1316,18 +1309,11 @@ window.CMIX_TOKENS = {
                                           "note":  "The alpha of the kind colour line of a hovered row. CategoryPalette.ListTreeHoverBorderStrength holds the same number."
                                       },
                                       {
-                                          "name":  "ListTreeRowHeight",
-                                          "type":  "Double",
-                                          "raw":  "24",
-                                          "css":  "24px",
-                                          "note":  "The new list tree. The corners are CornerRadiusAll."
-                                      },
-                                      {
                                           "name":  "ListTreeIndent",
                                           "type":  "Double",
                                           "raw":  "16",
                                           "css":  "16px",
-                                          "note":  ""
+                                          "note":  "The new list tree. A row is ControlHeightMD high. The corners are CornerRadiusAll."
                                       },
                                       {
                                           "name":  "ListTreeMargin",
@@ -1351,18 +1337,11 @@ window.CMIX_TOKENS = {
                                           "note":  "The outline of the current drop target, inside the card at its edge."
                                       },
                                       {
-                                          "name":  "ListTreeToggleSize",
-                                          "type":  "Double",
-                                          "raw":  "24",
-                                          "css":  "24px",
-                                          "note":  "The toggles at the right of a row: two slots and the gap between them make the column."
-                                      },
-                                      {
                                           "name":  "ListTreeToggleGap",
                                           "type":  "Double",
                                           "raw":  "0",
                                           "css":  "0",
-                                          "note":  ""
+                                          "note":  "The toggles at the right of a row: two slots of ControlHeightMD and the gap between them make the column."
                                       },
                                       {
                                           "name":  "ListTreeToggleColumnWidth",

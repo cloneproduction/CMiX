@@ -9,7 +9,7 @@
          A slot with no button is empty and darker (Grey100): the visibility slot of a group (no item), the mask slot of an item
          that is not an IComposable. The mask template is for IComposable only: a template for any object also catches the text of
          the tooltip, and the tooltip is an empty box.
-         Sizes: no class is the inspector header (ControlHeightMD), "row" is the tree (TreeRowHeight, TreeRowSpacing, no fill: the icons sit
+         Sizes: no class is the inspector header (ControlHeightMD), "row" is the tree (ControlHeightMD, TreeRowSpacing, no fill: the icons sit
          inside the colored row), "small" is the
          composable lists (ControlHeightXS, no fill). In every size the mask is first and the visibility is on the far right. -->
     <UserControl.Styles>
@@ -32,10 +32,6 @@
             <Setter Property="Grid.Column" Value="0" />
         </Style>
 
-        <Style Selector="Views|TogglesComposable.row Border.slot">
-            <Setter Property="Width" Value="{DynamicResource TreeRowHeight}" />
-            <Setter Property="Height" Value="{DynamicResource TreeRowHeight}" />
-        </Style>
         <Style Selector="Views|TogglesComposable.row Border.slot, Views|TogglesComposable.row Border.slot.empty">
             <Setter Property="Background" Value="Transparent" />
         </Style>
