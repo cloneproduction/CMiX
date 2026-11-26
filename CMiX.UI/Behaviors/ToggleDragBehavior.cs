@@ -18,8 +18,7 @@ namespace CMiX.UI.Behaviors
     // toggles the button (the group puts the button in ClickMode.Press). The state of the button after the press is
     // the state that the stroke paints on every button of the same group that the pointer passes over.
     // The stroke ends when the mouse button is released or the first button loses the pointer.
-    // StrokeStarted comes before the first button toggles, and StrokeEnded after the last button changed,
-    // so a listener can make the whole stroke one undo step.
+    // BeginStroke opens a scope before the first button toggles; the scope is disposed after the last button changed.
     public class ToggleDragBehavior : Behavior<Control>
     {
         // The pointer is checked at least every few pixels, so a fast move does not skip a row.
@@ -29,9 +28,9 @@ namespace CMiX.UI.Behaviors
         private string? group;
         private bool paintValue;
         private Point last;
+        private IDisposable? strokeScope;
 
-        public event EventHandler? StrokeStarted;
-        public event EventHandler? StrokeEnded;
+        public Func<IDisposable?>? BeginStroke { get; set; }
 
         public bool IsStroking => first != null;
 
@@ -75,7 +74,7 @@ namespace CMiX.UI.Behaviors
             paintValue = !(button.IsChecked ?? false);
             last = e.GetPosition(AssociatedObject);
             button.PointerCaptureLost += OnFirstCaptureLost;
-            StrokeStarted?.Invoke(this, EventArgs.Empty);
+            strokeScope = BeginStroke?.Invoke();
         }
 
         private void OnMoved(object? sender, PointerEventArgs e)
@@ -144,7 +143,9 @@ namespace CMiX.UI.Behaviors
             first.PointerCaptureLost -= OnFirstCaptureLost;
             first = null;
             group = null;
-            StrokeEnded?.Invoke(this, EventArgs.Empty);
+            var scope = strokeScope;
+            strokeScope = null;
+            scope?.Dispose();
         }
     }
 }

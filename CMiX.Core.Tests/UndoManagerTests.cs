@@ -193,50 +193,23 @@ namespace CMiX.Core.Tests
             Assert.True(undoManager.CanUndo);
         }
 
-        [Fact]
-        public void EndCapture_Nested_OnlyFlushesAtTheOutermostCall()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var undoManager = provider.GetRequiredService<UndoManager>();
-            var executed = new List<int>();
-
-            undoManager.BeginCapture();
-            undoManager.Push(new RecordingUndoCommand(1, executed));
-
-            undoManager.BeginCapture();
-            undoManager.Push(new RecordingUndoCommand(2, executed));
-            undoManager.EndCapture();
-
-            // The inner EndCapture must not have flushed anything yet, since the outer
-            // capture opened by the first BeginCapture is still open.
-            Assert.False(undoManager.CanUndo);
-
-            undoManager.Push(new RecordingUndoCommand(3, executed));
-            undoManager.EndCapture();
-
-            Assert.True(undoManager.CanUndo);
-
-            undoManager.Undo();
-
-            Assert.Equal(new[] { 3, 2, 1 }, executed);
-        }
-
         // A throwing command inside a capture group is the gap the nesting and IsApplying tests
         // above do not pin: the group's Undo() walks the captured commands in reverse, so a command
         // that throws stops the walk before any earlier command in the group gets its own Undo, and
         // IsApplying still has to come back false since UndoManager.Undo wraps the whole composite
         // in the same try/finally as a single command.
         [Fact]
-        public void EndCapture_ThrowingCommandInsideTheGroup_LeavesIsApplyingFalseAndStopsTheWalk()
+        public void Capture_ThrowingCommandInsideTheGroup_LeavesIsApplyingFalseAndStopsTheWalk()
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
             var executed = new List<int>();
 
-            undoManager.BeginCapture();
-            undoManager.Push(new RecordingUndoCommand(1, executed));
-            undoManager.Push(new ThrowingUndoCommand());
-            undoManager.EndCapture();
+            using (undoManager.Capture())
+            {
+                undoManager.Push(new RecordingUndoCommand(1, executed));
+                undoManager.Push(new ThrowingUndoCommand());
+            }
 
             Assert.True(undoManager.CanUndo);
 
@@ -249,24 +222,24 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void EndCapture_WhileTheRecordingIsSuspended_PushesNothing()
+        public void Capture_DisposedWhileTheRecordingIsSuspended_PushesNothing()
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
             var executed = new List<int>();
 
-            undoManager.BeginCapture();
+            var capture = undoManager.Capture();
             undoManager.Push(new RecordingUndoCommand(1, executed));
             undoManager.Push(new RecordingUndoCommand(2, executed));
             using (undoManager.Suspend())
-                undoManager.EndCapture();
+                capture.Dispose();
 
             Assert.Equal(0, undoManager.StepCount);
             Assert.False(undoManager.CanUndo);
         }
 
         [Fact]
-        public void EndCapture_WhileTheRecordingIsSuspended_ReleasesTheCapturedItems()
+        public void Capture_DisposedWhileTheRecordingIsSuspended_ReleasesTheCapturedItems()
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
@@ -275,7 +248,7 @@ namespace CMiX.Core.Tests
             var list = new FakeItemList();
             list.Items.AddRange(new IControl[] { a, b });
 
-            undoManager.BeginCapture();
+            var capture = undoManager.Capture();
             foreach (var item in new IControl[] { a, b })
             {
                 var command = new RemoveItemUndoCommand(list, item);
@@ -283,7 +256,7 @@ namespace CMiX.Core.Tests
                 undoManager.Push(command);
             }
             using (undoManager.Suspend())
-                undoManager.EndCapture();
+                capture.Dispose();
 
             Assert.Equal(new IControl[] { a, b }, list.Released);
             Assert.Equal(0, undoManager.StepCount);

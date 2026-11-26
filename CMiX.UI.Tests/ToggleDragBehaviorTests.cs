@@ -244,8 +244,11 @@ namespace CMiX.UI.Tests
         {
             var rows = Show();
             var log = new List<string>();
-            rows.Behavior.StrokeStarted += (_, _) => log.Add("started:" + rows.Visibility[0].IsChecked);
-            rows.Behavior.StrokeEnded += (_, _) => log.Add("ended:" + rows.Visibility[2].IsChecked);
+            rows.Behavior.BeginStroke = () =>
+            {
+                log.Add("started:" + rows.Visibility[0].IsChecked);
+                return new LoggedScope(() => log.Add("ended:" + rows.Visibility[2].IsChecked));
+            };
 
             rows.Down(rows.Visibility[0]);
             rows.MoveTo(rows.Visibility[2]);
@@ -260,8 +263,11 @@ namespace CMiX.UI.Tests
             var rows = Show();
             var started = 0;
             var ended = 0;
-            rows.Behavior.StrokeStarted += (_, _) => started++;
-            rows.Behavior.StrokeEnded += (_, _) => ended++;
+            rows.Behavior.BeginStroke = () =>
+            {
+                started++;
+                return new LoggedScope(() => ended++);
+            };
 
             rows.Down(rows.Visibility[0]);
             rows.Up(rows.Visibility[0]);
@@ -291,7 +297,7 @@ namespace CMiX.UI.Tests
         {
             var rows = Show();
             var ended = 0;
-            rows.Behavior.StrokeEnded += (_, _) => ended++;
+            rows.Behavior.BeginStroke = () => new LoggedScope(() => ended++);
 
             rows.Down(rows.Visibility[0]);
             Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(rows.Window).Remove(rows.Behavior);
@@ -299,6 +305,15 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(1, ended);
             Assert.False(rows.Visibility[3].IsChecked);
+        }
+
+        private sealed class LoggedScope : IDisposable
+        {
+            private readonly Action onDispose;
+
+            public LoggedScope(Action onDispose) => this.onDispose = onDispose;
+
+            public void Dispose() => onDispose();
         }
     }
 }

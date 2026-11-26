@@ -89,10 +89,8 @@ namespace CMiX.Core.Undo
             RaiseChanged();
         }
 
-        // Nestable: only the outermost EndCapture pushes the captured commands as one step.
-        public void BeginCapture() => _captureStarts.Push(_captured.Count);
-
-        public void EndCapture() => EndCaptureAt(_captureStarts.Count);
+        // Nestable: only the outermost capture scope pushes the captured commands as one step.
+        private void BeginCapture() => _captureStarts.Push(_captured.Count);
 
         private void EndCaptureAt(int depth)
         {

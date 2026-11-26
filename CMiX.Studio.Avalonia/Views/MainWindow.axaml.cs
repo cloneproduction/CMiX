@@ -73,8 +73,7 @@ namespace CMiX.Studio.Avalonia.Views
         private void InstallToggleDrag()
         {
             var toggleDrag = new ToggleDragBehavior();
-            toggleDrag.StrokeStarted += (_, _) => (DataContext as MainViewModel)?.BeginUndoCaptureCommand.Execute(null);
-            toggleDrag.StrokeEnded += (_, _) => (DataContext as MainViewModel)?.EndUndoCaptureCommand.Execute(null);
+            toggleDrag.BeginStroke = () => (DataContext as MainViewModel)?.BeginUndoCapture();
             Interaction.GetBehaviors(this).Add(toggleDrag);
         }
 

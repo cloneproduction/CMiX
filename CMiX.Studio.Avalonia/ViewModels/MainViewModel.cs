@@ -38,6 +38,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         {
             PanelFocus = panelFocus;
             _session = session;
+            _undoManager = undoManager;
             Project = project;
             Shortcuts = shortcuts;
             Interface = interfaceState;
@@ -53,8 +54,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
             };
             ShowSettingsCommand = new RelayCommand(ShowSettings);
             ShowShortcutsCommand = new RelayCommand(ShowShortcuts);
-            BeginUndoCaptureCommand = new RelayCommand(undoManager.BeginCapture);
-            EndUndoCaptureCommand = new RelayCommand(undoManager.EndCapture);
             PathDropRules = pathDropRules;
             ProjectTree = projectTree;
             Sync = sync;
@@ -69,6 +68,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         }
 
         private readonly ProjectSession _session;
+        private readonly UndoManager _undoManager;
 
         public IControlModel ToModel()
         {
@@ -110,8 +110,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public IRelayCommand UndoCommand { get; }
         public IRelayCommand RedoCommand { get; }
 
-        public IRelayCommand BeginUndoCaptureCommand { get; }
-        public IRelayCommand EndUndoCaptureCommand { get; }
+        public IDisposable BeginUndoCapture() => _undoManager.Capture();
 
         // What the left and the right panel of the window show. The tree can be on both sides.
         public System.Collections.Generic.IReadOnlyList<PanelChoice> PanelChoices => PanelChoice.All;
