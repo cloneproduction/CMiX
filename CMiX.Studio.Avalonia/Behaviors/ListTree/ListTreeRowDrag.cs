@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Rows;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {
@@ -64,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
                 Session.Cancel();
         }
 
-        // A press that ListTreeRowClick stopped, or a Ctrl or Shift press that changes the selection, starts no drag.
+        // A press that ListTreeRowClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that RowPressRules does not move from, starts no drag.
         private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
         {
             pressed = null;
@@ -72,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
                 || ChangesTheSelection(e.KeyModifiers) || ListTreeRowClick.IsEditor(e.Source))
                 return;
 
-            if (RowListTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } && pressedTree.CanDrag(node))
+            if (RowListTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && RowPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
                 pressed = new PressedRow(node, ListTreePress.At(PointOf(e), place));
         }
 

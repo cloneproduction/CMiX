@@ -315,6 +315,53 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Press_OnTheTriangleOfACardThenMovePastTheThreshold_StartsNoDrag()
+        {
+            TreeDrag.Render(window);
+            var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
+
+            AssertNoDragFrom(window.CenterOf(row.ChevronHit));
+        }
+
+        [AvaloniaFact]
+        public void Press_OnTheKindIconOfACardThenMovePastTheThreshold_StartsNoDrag()
+        {
+            TreeDrag.Render(window);
+            var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
+
+            AssertNoDragFrom(window.CenterOf(row.IconHit));
+        }
+
+        [AvaloniaFact]
+        public void Press_OnTheNameOfACardThenMovePastTheThreshold_StartsADrag()
+        {
+            TreeDrag.Render(window);
+            var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
+            var name = row.NameText.TranslatePoint(new Point(10, row.NameText.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(name, MouseButton.Left);
+
+            TreeDrag.MoveTo(window, new Point(name.X, name.Y + 8));
+
+            Assert.True(view.RowDrag.IsDragging);
+            window.Press(PhysicalKey.Escape);
+            window.MouseUp(new Point(name.X, name.Y + 8), MouseButton.Left);
+        }
+
+        private void AssertNoDragFrom(Point press)
+        {
+            scene.ClearUndo();
+            window.MouseDown(press, MouseButton.Left);
+
+            TreeDrag.MoveTo(window, new Point(press.X, press.Y + 40));
+            window.MouseUp(new Point(press.X, press.Y + 40), MouseButton.Left);
+            window.Settle();
+
+            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(scene.Tree.IsDragging);
+            Assert.False(scene.Undo.CanUndo);
+        }
+
+        [AvaloniaFact]
         public void Press_WithCtrlOnTheIconOfACardThenMove_StartsNoDrag()
         {
             TreeDrag.Render(window);
