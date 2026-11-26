@@ -121,8 +121,8 @@ tree does, with `ListBoxReorder` and `DragHandle` on the header. A click on the 
 so the drag starts only after the pointer moves past the drag threshold. Check first that `DragHandle` can sit on a
 control that also takes a click; if not, stop and ask.
 
-**Step 4.2 The selected card. Complexity 3.** The selected card has the 1.5 px outline in the kind colour, 2 px
-outside (`ListTreeDropOutlineThickness`, `ListTreeDropOutlineOffset`). It needs a selected item in
+**Step 4.2 The selected card. Complexity 3.** The selected card has the 1.5 px outline in the kind colour, inside
+the card at its edge (`ListTreeDropOutlineThickness`). It needs a selected item in
 `ModifierManager`: check first that the manager has one.
 Check in the Studio: 1. a filter card and a modifier card; 2. a modulator card in a `PanelModulatable`;
 3. the menu of a card opens next to the button; 4. Remove in the menu is one undo step, as the close button was.

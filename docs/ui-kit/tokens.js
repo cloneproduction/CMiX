@@ -438,7 +438,7 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource CategoryTexture}",
                                           "css":  "var(--CategoryTexture)",
-                                          "note":  "The kind colours of the list groups of the inspector."
+                                          "note":  "The kind colours of the list groups and the selected cards of the inspector."
                                       },
                                       {
                                           "name":  "CategoryFilterBrush",
@@ -452,6 +452,13 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource CategoryModifier}",
                                           "css":  "var(--CategoryModifier)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "CategoryModulatorBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource CategoryModulator}",
+                                          "css":  "var(--CategoryModulator)",
                                           "note":  ""
                                       },
                                       {
@@ -1271,14 +1278,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Double",
                                           "raw":  "1.5",
                                           "css":  "1.5px",
-                                          "note":  "The outline of the current drop target, outside the card by the offset."
-                                      },
-                                      {
-                                          "name":  "ListTreeDropOutlineOffset",
-                                          "type":  "Double",
-                                          "raw":  "2",
-                                          "css":  "2px",
-                                          "note":  ""
+                                          "note":  "The outline of the current drop target, inside the card at its edge."
                                       },
                                       {
                                           "name":  "ListTreeToggleSize",

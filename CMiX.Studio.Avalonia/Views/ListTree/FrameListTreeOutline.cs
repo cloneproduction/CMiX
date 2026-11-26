@@ -11,16 +11,13 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The outline of the drop target of the tree, in the kind colour, a little outside the card or the row of the target.
+    // The outline of the drop target of the tree, in the kind colour, inside the card or the row of the target at its edge.
     public sealed class FrameListTreeOutline : Border
     {
         public const string ThicknessKey = "ListTreeDropOutlineThickness";
-        public const string OffsetKey = "ListTreeDropOutlineOffset";
         public const string CornerKey = "CornerRadiusAll";
 
         private readonly ListTreeKindBrushConverter kindBrush = new();
-
-        private double offset;
 
         public ListTreePlace? Place { get; private set; }
 
@@ -28,7 +25,6 @@ namespace CMiX.Studio.Avalonia.Views
         {
             base.OnAttachedToVisualTree(e);
             BorderThickness = new Thickness(Read(ThicknessKey));
-            offset = Read(OffsetKey);
             CornerRadius = this.TryFindResource(CornerKey, out var corner) && corner is CornerRadius radius ? radius : default;
         }
 
@@ -39,14 +35,14 @@ namespace CMiX.Studio.Avalonia.Views
             BorderBrush = target != null ? kindBrush.Convert(target, typeof(IBrush), ListTreeKindBrushConverter.DropOutline, CultureInfo.InvariantCulture) as IBrush : null;
         }
 
-        // A card is framed with its rows. The frame is full width, as in the mockup.
+        // A card is framed with its rows. The frame is full width and inside the area, so no parent clips it.
         public Rect RectIn(double width)
         {
             if (Place is not { } place)
                 return default;
 
             var height = place.CanToggle ? place.AreaHeight : place.RowHeight;
-            return new Rect(-offset, place.Y - offset, width + 2 * offset, height + 2 * offset);
+            return new Rect(0, place.Y, width, height);
         }
 
         private double Read(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;

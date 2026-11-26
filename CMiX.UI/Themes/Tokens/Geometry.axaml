@@ -132,9 +132,8 @@
     <Thickness x:Key="ListTreeMargin">8,8,0,8</Thickness>
     <!-- The space inside the toolbar: SpacingSM. -->
     <Thickness x:Key="ListTreeToolbarPadding">4</Thickness>
-    <!-- The outline of the current drop target, outside the card by the offset. -->
+    <!-- The outline of the current drop target, inside the card at its edge. -->
     <x:Double x:Key="ListTreeDropOutlineThickness">1.5</x:Double>
-    <x:Double x:Key="ListTreeDropOutlineOffset">2</x:Double>
     <!-- The toggles at the right of a row: two slots and the gap between them make the column. -->
     <x:Double x:Key="ListTreeToggleSize">26</x:Double>
     <x:Double x:Key="ListTreeToggleGap">0</x:Double>

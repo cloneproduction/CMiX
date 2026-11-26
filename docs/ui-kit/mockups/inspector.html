@@ -78,8 +78,8 @@
     .card .cb { padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 4px; }
     .card.hidden .ch { color: var(--TextMutedBrush); }
     .card.hidden .ch > .AppIcon { color: var(--TextMutedBrush); fill: var(--TextMutedBrush); }
-    /* The selected card has the outline of the drop target of the tree: 1.5 px in the kind colour, 2 px outside. */
-    .card.selected { outline: var(--ListTreeDropOutlineThickness) solid var(--k); outline-offset: var(--ListTreeDropOutlineOffset); }
+    /* The selected card has the outline of the drop target of the tree: 1.5 px in the kind colour, inside the card at its edge. */
+    .card.selected { outline: var(--ListTreeDropOutlineThickness) solid var(--k); outline-offset: calc(-1 * var(--ListTreeDropOutlineThickness)); }
     .menu { position: relative; }
     .menu .PopupFrame { position: absolute; right: 24px; top: 22px; z-index: 3; min-width: 150px; }
     .MenuItem.danger { color: var(--PopupCardDanger); }

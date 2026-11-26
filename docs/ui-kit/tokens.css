@@ -65,6 +65,7 @@
     --CategoryTextureBrush: var(--CategoryTexture);
     --CategoryFilterBrush: var(--CategoryFilter);
     --CategoryModifierBrush: var(--CategoryModifier);
+    --CategoryModulatorBrush: var(--CategoryModulator);
     --PanelBackground: color-mix(in srgb, #000000 30%, transparent);
     --PanelBorderBackground: color-mix(in srgb, #000000 40%, transparent);
     --ListBoxBackground: color-mix(in srgb, #000000 40%, transparent);
@@ -182,7 +183,6 @@
     --ListTreeMargin: 8px 0 8px 8px;
     --ListTreeToolbarPadding: 4px;
     --ListTreeDropOutlineThickness: 1.5px;
-    --ListTreeDropOutlineOffset: 2px;
     --ListTreeToggleSize: 26px;
     --ListTreeToggleGap: 0;
     --ListTreeToggleColumnWidth: 52px;

@@ -181,6 +181,22 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void ShowDrag_AFullWidthCard_DrawsTheOutlineInsideTheClipOfItsParent()
+        {
+            Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
+            var outline = Panel.Surfaces.Outline;
+            var clip = outline.GetVisualAncestors().OfType<Visual>().First(visual => visual.ClipToBounds);
+
+            var topLeft = outline.TranslatePoint(default, clip)!.Value;
+            var bottomRight = outline.TranslatePoint(new Point(outline.Bounds.Width, outline.Bounds.Height), clip)!.Value;
+
+            Assert.True(topLeft.X >= 0, $"left {topLeft.X}");
+            Assert.True(topLeft.Y >= 0, $"top {topLeft.Y}");
+            Assert.True(bottomRight.X <= clip.Bounds.Width, $"right {bottomRight.X} for a clip of {clip.Bounds.Width}");
+            Assert.True(bottomRight.Y <= clip.Bounds.Height, $"bottom {bottomRight.Y} for a clip of {clip.Bounds.Height}");
+        }
+
+        [AvaloniaFact]
         public void ShowDrag_ANewCandidate_KeepsTheAreaOfACardThatStays()
         {
             var composition = ListTreeKeys.Of(scene.NodeA);

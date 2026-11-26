@@ -142,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void DragOver_ACard_FramesTheCardTwoPixelsOutsideInTheKindColour()
+        public void DragOver_ACard_FramesTheCardInsideItsAreaInTheKindColour()
         {
             Show([1]);
             var layer = Shown.LayerNode;
@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var place = Rows.Layout.PlaceOf(ListTreeKeys.Of(layer))!;
             var outline = Rows.Surfaces.Outline;
             Assert.True(outline.IsVisible);
-            Assert.Equal(new Rect(-2, place.Y - 2, Rows.Bounds.Width + 4, place.AreaHeight + 4), outline.Bounds);
+            Assert.Equal(new Rect(0, place.Y, Rows.Bounds.Width, place.AreaHeight), outline.Bounds);
             Assert.Equal(new Thickness(1.5), outline.BorderThickness);
             var expected = CategoryPalette.FromApplication().ForListTree(layer.Category!.Value, layer.ComposableDepth).DropOutline;
             Assert.Equal(expected, ((ISolidColorBrush)outline.BorderBrush!).Color);

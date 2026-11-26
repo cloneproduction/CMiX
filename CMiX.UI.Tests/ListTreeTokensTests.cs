@@ -23,7 +23,6 @@ namespace CMiX.UI.Tests
         [InlineData("ListTreeIndent", 16)]
         [InlineData("RowLeftBorderWidth", 3)]
         [InlineData("ListTreeDropOutlineThickness", 1.5)]
-        [InlineData("ListTreeDropOutlineOffset", 2)]
         [InlineData("ListTreeToggleSize", 26)]
         [InlineData("ListTreeToggleGap", 0)]
         [InlineData("ListTreeToggleColumnWidth", 52)]

@@ -87,6 +87,8 @@ The selection wins over the hover.
 | Alt held | copies instead of moving; Alt can be pressed or released during the drag |
 | After the drop | the moved row flashes once (0.7 s, accent colour fading out) |
 
+On 2026-11-26 the owner moved the drop outline inside the card, at the edge of the card area, because a full width card clips an outline outside it.
+
 ### Animation
 
 Row moves: 160 ms, ease out (MotionDuration). Surface colours: 120 ms to 350 ms ease. The dragged row has no transition.
