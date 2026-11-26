@@ -136,6 +136,18 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(0.5, state.LeftColumnShare);
         }
 
+        [Fact]
+        public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
+        {
+            var state = new InterfaceState();
+            var settings = new InterfaceSettings();
+
+            Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
+            Assert.Equal(settings.LeftPanel, state.LeftPanel);
+            Assert.Equal(settings.RightPanel, state.RightPanel);
+            Assert.Equal(settings.LeftColumnShare, state.LeftColumnShare);
+        }
+
         [Theory]
         [InlineData(0)]
         [InlineData(1)]

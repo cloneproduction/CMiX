@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CMiX.Studio.Avalonia.ViewModels;
 
 namespace CMiX.Studio.Avalonia.Settings
 {
@@ -15,10 +16,10 @@ namespace CMiX.Studio.Avalonia.Settings
         public bool ShowKeyHints { get; set; } = true;
 
         // The Name of the PanelChoice of the left side panel.
-        public string LeftPanel { get; set; } = "Tree";
+        public string LeftPanel { get; set; } = PanelChoice.Tree.Name;
 
         // The Name of the PanelChoice of the right side panel.
-        public string RightPanel { get; set; } = "Inspector";
+        public string RightPanel { get; set; } = PanelChoice.Inspector.Name;
 
         // The part of the width of the two side panels that the left panel takes, from 0 to 1.
         public double LeftColumnShare { get; set; } = 0.5;

@@ -22,23 +22,24 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public InterfaceState(StudioSettingsFile file) => this.file = file;
 
+        // The default values come from InterfaceSettings.
+        private static readonly InterfaceSettings Defaults = new();
+
         // The hint strip of the keys under the tree. On by default.
         [ObservableProperty]
-        private bool showKeyHints = true;
+        private bool showKeyHints = Defaults.ShowKeyHints;
 
         // The Name of the PanelChoice of the left side panel. MainViewModel gives the tree for a name that it does not know.
         [ObservableProperty]
-        private string leftPanel = "Tree";
+        private string leftPanel = Defaults.LeftPanel;
 
         // The Name of the PanelChoice of the right side panel. MainViewModel gives the inspector for a name that it does not know.
         [ObservableProperty]
-        private string rightPanel = "Inspector";
+        private string rightPanel = Defaults.RightPanel;
 
         // The part of the width of the two side panels that the left panel takes, from 0 to 1. MainWindow applies it.
         [ObservableProperty]
-        private double leftColumnShare = DefaultLeftColumnShare;
-
-        private const double DefaultLeftColumnShare = 0.5;
+        private double leftColumnShare = Defaults.LeftColumnShare;
 
         // A missing or broken file gives the defaults. A share that is not between 0 and 1 gives the default share.
         public void Load()
@@ -53,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Settings
                 ShowKeyHints = settings.ShowKeyHints;
                 LeftPanel = settings.LeftPanel;
                 RightPanel = settings.RightPanel;
-                LeftColumnShare = DefaultLeftColumnShare;
+                LeftColumnShare = Defaults.LeftColumnShare;
                 if (IsShare(settings.LeftColumnShare))
                     LeftColumnShare = settings.LeftColumnShare;
             }
