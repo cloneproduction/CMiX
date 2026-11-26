@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.IsType<ScaleOffset>(frame.Children.First());
                 var tessellation = Assert.IsType<DragValueInteger>(frame.Children.Last());
                 Assert.Equal("Tessellation", tessellation.Caption);
-                Assert.Equal(8, tessellation.Margin.Top);
+                Assert.Equal((double)frame.FindResource("SpacingMD")!, frame.Spacing);
             });
         }
     }

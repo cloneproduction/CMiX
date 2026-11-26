@@ -26,13 +26,9 @@ namespace CMiX.Studio.Avalonia.Tests
         // The test fails for a file that is clean and still in the list.
         private static readonly string[] FilesToMigrate =
         {
-            "CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml",
-            "CMiX.Studio.Avalonia/Themes/Styles/FrameMeshShape.axaml",
             "CMiX.Studio.Avalonia/Themes/Styles/SectionEntityModifiers.axaml",
             "CMiX.Studio.Avalonia/Themes/Styles/SectionEntityTexture.axaml",
-            "CMiX.Studio.Avalonia/Themes/Styles/TypeWriter.axaml",
             "CMiX.Studio.Avalonia/Views/Beat/Quantize.axaml",
-            "CMiX.Studio.Avalonia/Views/Component/Composable/ListComposable.axaml",
             "CMiX.Studio.Avalonia/Views/Component/Composition/Composition.axaml",
             "CMiX.Studio.Avalonia/Views/Component/Entities/FullscreenQuad.axaml",
             "CMiX.Studio.Avalonia/Views/Component/Entities/Light/LightEntity.axaml",
@@ -64,12 +60,8 @@ namespace CMiX.Studio.Avalonia.Tests
             "CMiX.UI/Themes/Styles/ListBox.axaml",
             "CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml",
             "CMiX.UI/Themes/Styles/Menu/DropdownFrame.axaml",
-            "CMiX.UI/Themes/Styles/Menu/PopupFrame.axaml",
-            "CMiX.UI/Themes/Styles/NumericInput.axaml",
             "CMiX.UI/Themes/Styles/PanelItem.axaml",
             "CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml",
-            "CMiX.UI/Themes/Styles/Sliders/Slider.axaml",
-            "CMiX.UI/Themes/Styles/Tab.axaml",
             "CMiX.UI/Themes/Styles/TextBox.axaml",
             "CMiX.UI/Themes/Styles/ToggleButton.axaml",
             "CMiX.UI/Themes/Styles/ToolTip.axaml",
@@ -95,6 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
             ("CMiX.Studio.Avalonia/Views/SettingsShortcut.axaml", "Margin=\"4,0,0,0\"", "the gap before the conflict mark hides with the mark, a column spacing stays"),
+            ("CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml", "Property=\"Padding\" Value=\"1,0,0,0\"", "the item padding that puts the name of a row at the place of the name in the tree"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
         };
 

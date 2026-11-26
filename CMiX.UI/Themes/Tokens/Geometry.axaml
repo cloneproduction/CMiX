@@ -88,6 +88,8 @@
     <Thickness x:Key="PaddingControl">8,0</Thickness>
     <!-- The text inside a small control: a key cap, a badge, a name field. -->
     <Thickness x:Key="PaddingControlTight">4,0</Thickness>
+    <!-- The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab. -->
+    <Thickness x:Key="PaddingTight">4</Thickness>
     <!-- The space around the main menu bar: SpacingXS, and SpacingSM below it. -->
     <Thickness x:Key="MenuBarPadding">2,2,2,4</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->

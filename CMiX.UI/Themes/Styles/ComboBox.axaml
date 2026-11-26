@@ -16,7 +16,7 @@
                     VerticalAlignment="{TemplateBinding VerticalAlignment}">
                     <ui:Chevron
                         HorizontalAlignment="Right"
-                        Margin="8,0"
+                        Margin="{DynamicResource PaddingControl}"
                         ClosedAngle="0"
                         OpenAngle="180"
                         IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
@@ -60,7 +60,7 @@
                         Foreground="{DynamicResource ForegroundBrush}"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                         IsHitTestVisible="False"
-                        Margin="8,0,0,0"
+                        Padding="{DynamicResource PaddingControl}"
                         VerticalAlignment="Center" />
 
                     <Popup
@@ -125,7 +125,7 @@
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                        Margin="8,0"
+                        Margin="{DynamicResource PaddingControl}"
                         VerticalAlignment="Center" />
                 </Border>
             </ControlTemplate>

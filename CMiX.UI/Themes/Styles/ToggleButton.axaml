@@ -118,7 +118,7 @@
                     Name="box"
                     Width="{DynamicResource ControlHeightXS}"
                     Height="{DynamicResource ControlHeightXS}"
-                    Padding="4"
+                    Padding="{DynamicResource PaddingTight}"
                     Background="{DynamicResource StateIdleBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ui:AppIcon
@@ -173,7 +173,7 @@
                             VerticalAlignment="Center"
                             IsChecked="{TemplateBinding IsChecked}" />
                         <TextBlock
-                            Padding="4,0"
+                            Padding="{DynamicResource PaddingControlTight}"
                             HorizontalAlignment="Left"
                             Foreground="{TemplateBinding Foreground}"
                             Text="{TemplateBinding Caption}" />

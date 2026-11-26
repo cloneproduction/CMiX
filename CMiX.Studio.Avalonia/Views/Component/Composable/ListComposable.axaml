@@ -14,7 +14,7 @@
             <Views:ToolbarComposable 
                 Background="{DynamicResource Grey300Brush}"
                 DockPanel.Dock="Bottom" 
-                Padding="4"/>
+                Padding="{DynamicResource PaddingTight}"/>
 
             <Border DockPanel.Dock="Bottom"
                     Background="{DynamicResource Grey200Brush}"

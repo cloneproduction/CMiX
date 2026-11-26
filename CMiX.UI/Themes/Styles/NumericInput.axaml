@@ -18,7 +18,7 @@
                         Foreground="{DynamicResource ForegroundBrush}"
                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                         HorizontalContentAlignment="Left"
-                        Padding="8,0"
+                        Padding="{DynamicResource PaddingControl}"
                         SelectionBrush="{DynamicResource AccentBrush}"
                         VerticalAlignment="Center"
                         VerticalContentAlignment="Center" />
