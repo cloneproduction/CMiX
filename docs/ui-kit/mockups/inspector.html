@@ -46,10 +46,8 @@
     /* The section: the values of the item itself, always open, as SettingsComposable on Grey200 today. */
     .section { background: var(--Grey200); padding: 8px; display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--SpacingItem); }
 
-    /* A group is a card of the tree: a header row of 32, and its body. Hover marks the full card with the 3 px border at 45 %. */
+    /* A group is a card of the tree: a header row of 32, and its body. */
     .group { position: relative; margin-bottom: var(--SpacingItem); border-radius: var(--CornerRadiusAll); }
-    .group::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--RowLeftBorderWidth); border-radius: 2px 0 0 2px; z-index: 1; pointer-events: none; }
-    .group:hover::before, .group.hov::before { background: color-mix(in srgb, var(--k) 45%, transparent); }
     .gh { height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); font-weight: normal; cursor: pointer; border-radius: var(--CornerRadiusAll); }
     .gh > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
     /* The chevron of ExpanderIndented stays, before the kind icon: it shows that the header opens and closes. */
@@ -78,8 +76,6 @@
     .card .cb { padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 4px; }
     .card.hidden .ch { color: var(--TextMutedBrush); }
     .card.hidden .ch > .AppIcon { color: var(--TextMutedBrush); fill: var(--TextMutedBrush); }
-    /* The selected card has the outline of the drop target of the tree: 1.5 px in the kind colour, inside the card at its edge. */
-    .card.selected { outline: var(--ListTreeDropOutlineThickness) solid var(--k); outline-offset: calc(-1 * var(--ListTreeDropOutlineThickness)); }
     .menu { position: relative; }
     .menu .PopupFrame { position: absolute; right: 24px; top: 22px; z-index: 3; min-width: 150px; }
     .MenuItem.danger { color: var(--PopupCardDanger); }
@@ -92,12 +88,11 @@
     .li .nm { flex: 1; min-width: 0; padding: var(--RowNamePadding); padding-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .li .eye { width: var(--ControlHeightMD); display: flex; justify-content: center; }
     .li .eye .AppIcon { color: var(--TreeTextRest); fill: var(--TreeTextRest); opacity: var(--OpacityIconAction); }
-    .li:hover { background: rgba(255, 255, 255, .05); color: var(--TreeTextRest); box-shadow: inset var(--RowLeftBorderWidth) 0 0 color-mix(in srgb, var(--k) 45%, transparent); }
+    .li:hover { background: rgba(255, 255, 255, .05); color: var(--TreeTextRest); }
     .li.sel { background: rgba(255, 255, 255, .12); color: var(--ActiveText); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); }
     .li.sel .eye .AppIcon { color: var(--ActiveText); fill: var(--ActiveText); opacity: 1; }
     .li.hidden { color: var(--TextMutedBrush); } .li.hidden > .AppIcon { color: var(--TextMutedBrush); fill: var(--TextMutedBrush); }
     .li.empty { background: rgba(255, 255, 255, .02); cursor: default; }
-    .li.empty:hover { box-shadow: none; }
     /* The buttons of the list: the order of ToolbarProjectTree. Add, duplicate, move up, move down, and remove at the right. */
     .lbar { display: flex; gap: 1px; margin-top: 4px; }
     .lbar .ButtonIcon { width: var(--ControlHeightMD); height: var(--ControlHeightMD); background: var(--Grey300); border-radius: var(--CornerRadiusAll); }

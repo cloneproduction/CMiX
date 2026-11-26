@@ -204,7 +204,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void SelectedItem_SetOnTheManager_OutlinesOnlyTheCardOfThatItem()
+        public void SelectedItem_SetOnTheManager_SelectsOnlyTheCardOfThatItem()
         {
             var (manager, _, view) = Show(3);
             var first = manager.ManagerData.Items[0];
@@ -214,7 +214,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var card = Assert.Single(SelectedCards(view));
             Assert.Same(first, card.DataContext);
-            Assert.True(card.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_SelectedOutline").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -231,17 +230,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(selected, manager.SelectedItem);
             Assert.NotSame(first, manager.SelectedItem);
             Assert.DoesNotContain(panel, SelectedCards(view));
-        }
-
-        [AvaloniaFact]
-        public void OutlineBrush_OfTheList_IsTheOutlineOfEachCard()
-        {
-            var (_, _, view) = Show(2);
-
-            view.OutlineBrush = Brushes.Crimson;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.All(Items(view), panel => Assert.Same(Brushes.Crimson, panel.OutlineBrush));
         }
 
         [AvaloniaFact]

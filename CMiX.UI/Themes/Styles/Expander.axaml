@@ -271,7 +271,6 @@
             CornerRadius="{DynamicResource CornerRadiusAll}"
             ui:RoundedClip.CornerRadius="{DynamicResource CornerRadiusAll}">
           <Border Background="Transparent">
-            <Panel>
             <DockPanel>
               <ToggleButton
                   Name="PART_toggle"
@@ -300,27 +299,10 @@
                 </ui:PanelCollapse>
               </Border>
             </DockPanel>
-            <!-- The hover line of a tree row, at the left of the header and the body. It shows only while the pointer is over the header of this group. -->
-            <Border
-                Name="hoverBar"
-                Width="{DynamicResource RowLeftBorderWidth}"
-                HorizontalAlignment="Left"
-                Background="{TemplateBinding IconBrush}"
-                Classes.headerHover="{Binding #PART_toggle.IsPointerOver}"
-                IsHitTestVisible="False"
-                IsVisible="{Binding IconBrush, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            </Panel>
           </Border>
         </Border>
       </ControlTemplate>
     </Setter>
-
-    <Style Selector="^ /template/ Border#hoverBar">
-      <Setter Property="Opacity" Value="0" />
-    </Style>
-    <Style Selector="^ /template/ Border#hoverBar.headerHover">
-      <Setter Property="Opacity" Value="{DynamicResource RowHoverBorderOpacity}" />
-    </Style>
   </ControlTheme>
 
 </ResourceDictionary>

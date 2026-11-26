@@ -78,18 +78,15 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Hover_ARow_HasTheHoverSurfaceAndTheKindBarAtTheHoverOpacity()
+        public void Hover_ARow_HasTheHoverSurfaceAndNoBar()
         {
             var row = ContainerAt(ShowList(Kind, Rows()), 0);
 
             Hover(row);
 
-            var bar = Part(row, "bar");
             Assert.Equal(Tokens.Color("RowHoverBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("ForegroundBrush"), TextOf(row));
-            Assert.True(bar.IsVisible);
-            Assert.Same(Kind, bar.Background);
-            Assert.Equal(Tokens.Get<double>("RowHoverBorderOpacity"), bar.Opacity);
+            Assert.False(Part(row, "bar").IsVisible);
         }
 
         [AvaloniaFact]

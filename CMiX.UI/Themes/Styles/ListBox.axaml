@@ -222,10 +222,6 @@
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#bar">
-            <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Opacity" Value="{DynamicResource RowHoverBorderOpacity}" />
-        </Style>
         <Style Selector="^:selected /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />

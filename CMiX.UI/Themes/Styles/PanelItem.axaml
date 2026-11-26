@@ -4,14 +4,13 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The default look: the body collapses. The header has the toggle (an eye), the close button
-         and the drag handle, from left to right. A selected item has an outline in OutlineBrush. -->
+         and the drag handle, from left to right. -->
     <ControlTheme x:Key="{x:Type ui:PanelItem}" TargetType="ui:PanelItem">
 
         <Setter Property="ClipToBounds" Value="False" />
 
         <Setter Property="Template">
             <ControlTemplate>
-              <Panel>
                 <Expander
                     Name="PART_Expander"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
@@ -60,21 +59,8 @@
                         ui:EditCycle.IsLoop="True" />
 
                 </Expander>
-
-                <!-- The outline of a selected item, inside the item at its edge. PanelItem sets its thickness. -->
-                <Border
-                    Name="PART_SelectedOutline"
-                    BorderBrush="{TemplateBinding OutlineBrush}"
-                    CornerRadius="{DynamicResource CornerRadiusAll}"
-                    IsHitTestVisible="False"
-                    IsVisible="False" />
-              </Panel>
             </ControlTemplate>
         </Setter>
-
-        <Style Selector="^:selected /template/ Border#PART_SelectedOutline">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
     </ControlTheme>
 
 </ResourceDictionary>

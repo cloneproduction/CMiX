@@ -14,7 +14,7 @@
                     IconBrush="{DynamicResource CategoryModifierBrush}"
                     Count="{Binding ModifierManager.ManagerData.Items.Count}"
                     IsExpanded="{Binding ModifierManagerIsExpanded}">
-                    <Views:ModifierManager Caption="Add Modifier" OutlineBrush="{DynamicResource CategoryModifierBrush}" DataContext="{Binding ModifierManager}">
+                    <Views:ModifierManager Caption="Add Modifier" DataContext="{Binding ModifierManager}">
                         <Views:ModifierManager.AddContent>
                             <StackPanel>
                                 <Managers:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" />

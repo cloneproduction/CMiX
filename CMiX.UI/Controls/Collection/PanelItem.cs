@@ -17,13 +17,9 @@ namespace CMiX.UI.Controls.Collection
     // It knows nothing about the model: the application sets the properties. A theme chooses which
     // parts of the header exist, so a variant is a theme and not a switch. The default theme has
     // a body that collapses, the IsChecked toggle as an eye, a close button and a drag handle.
-    // A selected item has an outline in OutlineBrush.
     public class PanelItem : ContentControl
     {
-        private const string OutlineThicknessKey = "ListTreeDropOutlineThickness";
-
         private Expander? _expander;
-        private Border? _selectedOutline;
 
         static PanelItem()
         {
@@ -32,7 +28,7 @@ namespace CMiX.UI.Controls.Collection
             Button.ClickEvent.AddClassHandler<PanelItem>((item, e) => item.OnClick(e));
         }
 
-        // ListPanelItem sets it from its SelectedItem. The theme draws the outline of a selected item.
+        // ListPanelItem sets it from its SelectedItem. A selected item has the pseudo class :selected.
         public static readonly StyledProperty<bool> IsSelectedProperty =
             AvaloniaProperty.Register<PanelItem, bool>(nameof(IsSelected), false);
 
@@ -40,16 +36,6 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(IsSelectedProperty);
             set => SetValue(IsSelectedProperty, value);
-        }
-
-        // The colour of the outline of a selected item.
-        public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
-            AvaloniaProperty.Register<PanelItem, IBrush?>(nameof(OutlineBrush));
-
-        public IBrush? OutlineBrush
-        {
-            get => GetValue(OutlineBrushProperty);
-            set => SetValue(OutlineBrushProperty, value);
         }
 
         // A click on the header raises it. The click also opens or closes the body. A list selects the item on it.
@@ -153,19 +139,8 @@ namespace CMiX.UI.Controls.Collection
         {
             base.OnApplyTemplate(e);
             _expander = e.NameScope.Find<Expander>("PART_Expander");
-            _selectedOutline = e.NameScope.Find<Border>("PART_SelectedOutline");
             UpdatePanelBackground();
-            UpdateSelectedOutline();
         }
-
-        // The outline lies inside the item at its edge, so no parent clips it.
-        private void UpdateSelectedOutline()
-        {
-            if (_selectedOutline != null)
-                _selectedOutline.BorderThickness = new Thickness(ReadSize(OutlineThicknessKey));
-        }
-
-        private double ReadSize(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;
 
         // Only the header toggle of this item raises HeaderClicked. The buttons of the header and the items of the body do not.
         private void OnClick(RoutedEventArgs e)

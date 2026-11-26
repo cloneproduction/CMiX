@@ -1316,13 +1316,6 @@ window.CMIX_TOKENS = {
                                           "note":  "The kind colour line at the left of a hovered or selected row."
                                       },
                                       {
-                                          "name":  "RowHoverBorderOpacity",
-                                          "type":  "Double",
-                                          "raw":  "0.45",
-                                          "css":  "0.45",
-                                          "note":  "The alpha of the kind colour line of a hovered row. CategoryPalette.ListTreeHoverBorderStrength holds the same number."
-                                      },
-                                      {
                                           "name":  "ListTreeIndent",
                                           "type":  "Double",
                                           "raw":  "16",

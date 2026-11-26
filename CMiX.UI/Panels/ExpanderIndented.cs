@@ -32,7 +32,7 @@ namespace CMiX.UI.Panels
             set => SetValue(IconKeyProperty, value);
         }
 
-        // The colour of the icon and of the bar at the left of the group under the pointer.
+        // The colour of the icon of the group.
         public static readonly StyledProperty<IBrush?> IconBrushProperty =
             AvaloniaProperty.Register<ExpanderIndented, IBrush?>(nameof(IconBrush));
         public IBrush? IconBrush

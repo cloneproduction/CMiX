@@ -152,7 +152,7 @@
                          what can be added to the owner, so it takes the type of the owner from the group. -->
                     <DataTemplate DataType="{x:Type Tree:ModifiersGroup}">
                         <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
-                            <Views:ModifierManager Caption="Add Modifier" OutlineBrush="{DynamicResource CategoryModifierBrush}" DataContext="{Binding Manager}">
+                            <Views:ModifierManager Caption="Add Modifier" DataContext="{Binding Manager}">
                                 <Views:ModifierManager.AddContent>
                                     <Managers:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
                                 </Views:ModifierManager.AddContent>
@@ -162,7 +162,7 @@
 
                     <DataTemplate DataType="{x:Type Tree:FiltersGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
-                            <Views:ModifierManager Caption="Add Filter" OutlineBrush="{DynamicResource CategoryFilterBrush}" DataContext="{Binding Manager}">
+                            <Views:ModifierManager Caption="Add Filter" DataContext="{Binding Manager}">
                                 <Views:ModifierManager.AddContent>
                                     <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
                                 </Views:ModifierManager.AddContent>

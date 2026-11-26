@@ -158,49 +158,28 @@ namespace CMiX.UI.Tests
             Assert.Equal(lefts.Count, lefts.Distinct().Count());
         }
 
-        private static Border OutlineOf(PanelItem item) =>
-            item.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_SelectedOutline");
-
         private static (Window window, PanelItem selected, PanelItem other) ShowTwo()
         {
-            var selected = new PanelItem { Title = "Blur", OutlineBrush = Brushes.Crimson, IsSelected = true };
-            var other = new PanelItem { Title = "Grid", OutlineBrush = Brushes.Crimson };
+            var selected = new PanelItem { Title = "Blur", IsSelected = true };
+            var other = new PanelItem { Title = "Grid" };
             var window = TestWindow.Show(new StackPanel { Margin = new Thickness(10), Children = { selected, other } }, 400, 300);
             return (window, selected, other);
         }
 
         [AvaloniaFact]
-        public void IsSelected_OnOneItem_ShowsTheOutlineOnlyOnThatItem()
+        public void IsSelected_OnOneItem_SetsTheSelectedPseudoClassOnlyOnThatItem()
         {
             var (_, selected, other) = ShowTwo();
 
-            Assert.True(OutlineOf(selected).IsEffectivelyVisible);
-            Assert.False(OutlineOf(other).IsVisible);
+            Assert.True(selected.Classes.Contains(":selected"));
+            Assert.False(other.Classes.Contains(":selected"));
 
             other.IsSelected = true;
             selected.IsSelected = false;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.False(OutlineOf(selected).IsVisible);
-            Assert.True(OutlineOf(other).IsEffectivelyVisible);
-        }
-
-        [AvaloniaFact]
-        public void IsSelected_TheOutline_IsInsideTheItemAtItsEdgeInTheBrushOfTheItem()
-        {
-            var (_, selected, other) = ShowTwo();
-            var outline = OutlineOf(selected);
-            var thickness = Tokens.Get<double>("ListTreeDropOutlineThickness");
-
-            Assert.Equal(1.5, thickness);
-            Assert.Equal(new Thickness(thickness), outline.BorderThickness);
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), outline.CornerRadius);
-            Assert.Same(Brushes.Crimson, outline.BorderBrush);
-            Assert.Equal(new Thickness(0), outline.Margin);
-            Assert.Equal(new Point(0, 0), outline.TranslatePoint(new Point(0, 0), selected));
-            Assert.Equal(new Point(selected.Bounds.Width, selected.Bounds.Height), outline.TranslatePoint(new Point(outline.Bounds.Width, outline.Bounds.Height), selected));
-            Assert.Equal(other.Bounds.Size, selected.Bounds.Size);
-            Assert.False(outline.IsHitTestVisible);
+            Assert.False(selected.Classes.Contains(":selected"));
+            Assert.True(other.Classes.Contains(":selected"));
         }
 
         [AvaloniaFact]

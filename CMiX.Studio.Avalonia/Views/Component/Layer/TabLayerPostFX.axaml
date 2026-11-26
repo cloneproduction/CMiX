@@ -18,7 +18,6 @@
                 Count="{Binding TextureModifierManager.ManagerData.Items.Count}">
                 <Views:ModifierManager
                     Caption="Add Filter"
-                    OutlineBrush="{DynamicResource CategoryFilterBrush}"
                     DataContext="{Binding TextureModifierManager}">
 
                     <Views:ModifierManager.AddContent>
@@ -35,7 +34,6 @@
                 Count="{Binding ModifierManager.ManagerData.Items.Count}">
                 <Views:ModifierManager
                     Caption="Add Modifier"
-                    OutlineBrush="{DynamicResource CategoryModifierBrush}"
                     DataContext="{Binding ModifierManager}">
 
                     <Views:ModifierManager.AddContent>
