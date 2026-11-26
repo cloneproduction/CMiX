@@ -18,8 +18,6 @@ namespace CMiX.UI.Panels
             Children.CollectionChanged += (s, e) => UpdateChildPositions();
         }
 
-        private List<Control> VisibleChildren() => Children.Where(child => child.IsVisible).ToList();
-
         private bool IsOneRow(int count) => Rows == 1 || (Rows == 0 && Columns >= count);
 
         private void UpdateChildPositions()
@@ -35,17 +33,28 @@ namespace CMiX.UI.Panels
         // One row puts each child between rounded edges, so the row fills its width to the pixel.
         protected override Size ArrangeOverride(Size finalSize)
         {
-            var children = VisibleChildren();
-            if (children.Count == 0 || !IsOneRow(children.Count))
+            var count = 0;
+            foreach (var child in Children)
+            {
+                if (child.IsVisible)
+                    count++;
+            }
+
+            if (count == 0 || !IsOneRow(count))
                 return base.ArrangeOverride(finalSize);
 
-            var cells = Math.Max(children.Count, Columns);
+            var cells = Math.Max(count, Columns);
             var cell = (finalSize.Width - ColumnSpacing * (cells - 1)) / cells;
-            for (int i = 0; i < children.Count; i++)
+            var index = 0;
+            foreach (var child in Children)
             {
-                var left = Math.Round(i * (cell + ColumnSpacing));
-                var right = Math.Round(i * (cell + ColumnSpacing) + cell);
-                children[i].Arrange(new Rect(left, 0, right - left, finalSize.Height));
+                if (!child.IsVisible)
+                    continue;
+
+                var left = Math.Round(index * (cell + ColumnSpacing));
+                var right = Math.Round(index * (cell + ColumnSpacing) + cell);
+                child.Arrange(new Rect(left, 0, right - left, finalSize.Height));
+                index++;
             }
             return finalSize;
         }
