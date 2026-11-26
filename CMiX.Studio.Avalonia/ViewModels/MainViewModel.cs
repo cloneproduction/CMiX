@@ -54,6 +54,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
             PickRightPanelCommand = new RelayCommand<PanelChoice>(PickRightPanel);
             LeftPanelRows = RowsOf(PickLeftPanelCommand, _leftPanel);
             RightPanelRows = RowsOf(PickRightPanelCommand, _rightPanel);
+            ShowSettingsCommand = new RelayCommand(ShowSettings);
+            ShowShortcutsCommand = new RelayCommand(ShowShortcuts);
             BeginUndoCaptureCommand = new RelayCommand(undoManager.BeginCapture);
             EndUndoCaptureCommand = new RelayCommand(undoManager.EndCapture);
             PathDropRules = pathDropRules;
@@ -156,6 +158,39 @@ namespace CMiX.Studio.Avalonia.ViewModels
         {
             if (choice != null)
                 RightPanel = choice;
+        }
+
+        // The Settings tab of the tabs on the side that ShowTabs picks becomes the selected tab.
+        public IRelayCommand ShowSettingsCommand { get; }
+
+        // The same as ShowSettingsCommand, and the Shortcuts section opens and comes into view.
+        public IRelayCommand ShowShortcutsCommand { get; }
+
+        // The tabs of the side in the arguments answer (see PanelMainTabs).
+        public event EventHandler<PanelSidePosition>? SettingsShowRequested;
+
+        public event EventHandler<PanelSidePosition>? ShortcutsShowRequested;
+
+        private void ShowSettings()
+        {
+            var position = ShowTabs();
+            SettingsShowRequested?.Invoke(this, position);
+        }
+
+        private void ShowShortcuts()
+        {
+            var position = ShowTabs();
+            ShortcutsShowRequested?.Invoke(this, position);
+        }
+
+        // The left side when it shows the tabs. Else the right side, which shows the tabs from now on.
+        private PanelSidePosition ShowTabs()
+        {
+            if (LeftPanel == PanelChoice.Tabs)
+                return PanelSidePosition.Left;
+
+            RightPanel = PanelChoice.Tabs;
+            return PanelSidePosition.Right;
         }
 
         private static System.Collections.Generic.IReadOnlyList<PanelChoiceRow> RowsOf(IRelayCommand<PanelChoice> pickCommand, PanelChoice current)

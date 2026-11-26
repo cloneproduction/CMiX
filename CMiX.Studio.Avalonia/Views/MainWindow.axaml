@@ -120,13 +120,15 @@
             Grid.Column="0"
             Choice="{Binding LeftPanel, Mode=TwoWay}"
             Choices="{Binding PanelChoices}"
-            Context="{Binding}" />
+            Context="{Binding}"
+            Position="Left" />
 
         <Views:PanelSide
             Grid.Column="1"
             Choice="{Binding RightPanel, Mode=TwoWay}"
             Choices="{Binding PanelChoices}"
-            Context="{Binding}" />
+            Context="{Binding}"
+            Position="Right" />
 
         <!-- The splitter lies over the edge between the two columns, on top of them, so it takes no room: there is no gap between
              the panels. It is in the left column, at its right edge, and moves that edge. The part as wide as the scroll bar margin is over the tree,

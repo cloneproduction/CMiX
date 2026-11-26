@@ -35,7 +35,7 @@
 
             </TabItem>
 
-            <TabItem Theme="{StaticResource TabItemHorizontal}">
+            <TabItem x:Name="settingsTab" Theme="{StaticResource TabItemHorizontal}">
 
                 <TabItem.Header>
                     <ui:AppIcon
@@ -44,7 +44,7 @@
                         ToolTip.Tip="Settings" />
                 </TabItem.Header>
 
-                <Views:TabSettings />
+                <Views:TabSettings x:Name="settingsPanel" />
 
             </TabItem>
 
