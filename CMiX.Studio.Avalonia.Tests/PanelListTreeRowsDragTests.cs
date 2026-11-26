@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(ListTreeLayers.DraggedRow, dragged.ZIndex);
             Assert.Null(dragged.Transitions);
             Assert.Equal(Token("ListTreeRowDraggedBrush"), ColorOf(dragged.Background));
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), TextOf(dragged));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(dragged));
         }
 
         [AvaloniaFact]
@@ -115,10 +115,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(ListTreeRowLight.Dimmed, look.LightOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
-            Assert.Equal(Token("ListTreeTextDimmedBrush"), TextOf(modifier));
+            Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
             Assert.Equal(Token("ListTreeIconDimmedBrush"), IconOf(modifier));
             Assert.All(modifier.Toggles.GetVisualDescendants().OfType<ToggleButton>(),
-                toggle => Assert.Equal(Token("ListTreeTextDimmedBrush"), ColorOf(toggle.GetValue(TextElement.ForegroundProperty))));
+                toggle => Assert.Equal(Token("TextMutedBrush"), ColorOf(toggle.GetValue(TextElement.ForegroundProperty))));
             Assert.Equal(1, modifier.Opacity);
         }
 
@@ -165,8 +165,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var sibling = RowOf(ListTreeKeys.Of(Entity(1)));
 
             Assert.Equal(ListTreeRowLight.Rest, look.LightOf(ListTreeKeys.Of(Entity(1))));
-            Assert.Equal(Token("ListTreeRowRestBandBrush"), ColorOf(sibling.Band.Background));
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(sibling));
+            Assert.Equal(Token("RowRestBandBrush"), ColorOf(sibling.Band.Background));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(sibling));
         }
 
         [AvaloniaFact]

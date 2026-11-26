@@ -198,8 +198,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var row = RowOf(scene.LayerNodeOfA(0));
 
-            Assert.Equal(Token("ListTreeRowRestBandBrush"), ColorOf(Named<Border>(row, "band").Background));
-            Assert.Equal(Token("ListTreeTextRestBrush"), ColorOf(Named<TextBoxEditable>(row, "nameBox").Foreground));
+            Assert.Equal(Token("RowRestBandBrush"), ColorOf(Named<Border>(row, "band").Background));
+            Assert.Equal(Token("TreeTextRestBrush"), ColorOf(Named<TextBoxEditable>(row, "nameBox").Foreground));
         }
 
         [AvaloniaFact]
@@ -211,7 +211,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
             Assert.Equal(16, icon.Size);
-            Assert.Equal(TokenThickness("ListTreeIconMargin").Left, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconHit"))!.Value.X);
+            Assert.Equal(TokenThickness("RowIconMargin").Left, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconHit"))!.Value.X);
         }
 
         [AvaloniaFact]
@@ -302,7 +302,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(indent > 0);
             Assert.Equal(Colors.Transparent, ListTreeLook.FillOf(row.Background));
-            Assert.Equal(Token("ListTreeRowRestBandBrush"), ColorOf(band.Background));
+            Assert.Equal(Token("RowRestBandBrush"), ColorOf(band.Background));
             Assert.Equal(indent, band.Bounds.X);
             Assert.Equal(row.Bounds.Width - indent, band.Bounds.Width);
         }
@@ -317,7 +317,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(layer);
 
             Assert.True(row.Place!.Indent > 0);
-            Assert.Equal(Token("ListTreeRowRestBandBrush"), ColorOf(row.Background));
+            Assert.Equal(Token("RowRestBandBrush"), ColorOf(row.Background));
             Assert.Equal(Colors.Transparent, ListTreeLook.FillOf(Named<Border>(row, "band").Background));
             Assert.Equal(0, row.Bounds.X);
             Assert.Equal(Panel.Bounds.Width, row.Bounds.Width);

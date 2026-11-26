@@ -72,7 +72,11 @@ namespace CMiX.UI.Tests
             return ((ISolidColorBrush)panel.Background!).Color;
         }
 
-        private static Color HoverFill => Tokens.Get<Color>("Grey500");
+        // The hover band of a row is white with alpha: the eye sees it over the card of the popup.
+        private static Color OverTheCard(Color band) =>
+            ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("PopupCardBackground"), band.A / 255.0);
+
+        private static Color HoverFill => Tokens.Color("RowHoverBrush");
 
         [AvaloniaFact]
         public void Open_ARowOfTheMenuBar_ShowsContextMenuRowsInAPopupFrame()
@@ -136,7 +140,7 @@ namespace CMiX.UI.Tests
             Hover(open);
 
             Assert.Equal(Tokens.Get<Color>("Grey900"), ShortcutOf(open));
-            Assert.True(ColorMix.Contrast(ShortcutOf(open), FillOf(open)!.Value) >= 4.5);
+            Assert.True(ColorMix.Contrast(ShortcutOf(open), OverTheCard(FillOf(open)!.Value)) >= 4.5);
             Assert.Equal(Tokens.Get<Color>("ShortcutText"), ShortcutOf(save));
             Assert.True(ColorMix.Contrast(ShortcutOf(save), Tokens.Get<Color>("PopupCardBackground")) >= 4.5);
         }

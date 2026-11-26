@@ -137,10 +137,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Contains("searchparent", row.Classes);
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
-            Assert.Equal(Token("ListTreeTextDimmedBrush"), TextOf(row));
+            Assert.Equal(Token("TextMutedBrush"), TextOf(row));
             Assert.Equal(Token("ListTreeIconDimmedBrush"), IconOf(row));
             Assert.NotEmpty(TogglesOf(row));
-            Assert.All(TogglesOf(row), toggle => Assert.Equal(Token("ListTreeTextDimmedBrush"), FillOf(toggle.Foreground)));
+            Assert.All(TogglesOf(row), toggle => Assert.Equal(Token("TextMutedBrush"), FillOf(toggle.Foreground)));
         }
 
         [AvaloniaFact]
@@ -152,8 +152,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(Match);
 
             Assert.DoesNotContain("searchparent", row.Classes);
-            Assert.Equal(Token("ListTreeRowRestBandBrush"), ColorOf(Named(row, "band").Background));
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(row));
+            Assert.Equal(Token("RowRestBandBrush"), ColorOf(Named(row, "band").Background));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(row));
             Assert.NotEqual(Token("ListTreeIconDimmedBrush"), IconOf(row));
         }
 
@@ -166,9 +166,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(Layer);
 
             Assert.Contains("searchparent", row.Classes);
-            Assert.Equal(Token("ListTreeRowSelectedBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), TextOf(row));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
             Assert.NotEqual(Token("ListTreeIconDimmedBrush"), IconOf(row));
         }
 
@@ -200,7 +200,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.False(Named(row, "mark").IsEffectivelyVisible);
-            Assert.Equal(Token("ListTreeTextDimmedBrush"), TextOf(row));
+            Assert.Equal(Token("TextMutedBrush"), TextOf(row));
         }
 
         [AvaloniaFact]
@@ -211,7 +211,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(Layer);
 
             Assert.DoesNotContain("searchparent", row.Classes);
-            Assert.NotEqual(Token("ListTreeTextDimmedBrush"), TextOf(row));
+            Assert.NotEqual(Token("TextMutedBrush"), TextOf(row));
         }
     }
 }

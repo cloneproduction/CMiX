@@ -21,16 +21,16 @@
     .toolbar { display: flex; gap: 1px; padding: var(--ListTreeToolbarPadding); background: var(--ListTreeToolbarBackgroundBrush); }
     .toolbar .ButtonIcon .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); }
     .toolbar .push { margin-left: auto; }
-    .tree { flex: 1; overflow-y: auto; padding: var(--ListTreeMargin); display: flex; flex-direction: column; gap: var(--ListTreeRowGap); }
+    .tree { flex: 1; overflow-y: auto; padding: var(--ListTreeMargin); display: flex; flex-direction: column; gap: var(--RowGap); }
     .split { width: 4px; flex: none; background: var(--Grey200); }
     .inspector { width: 340px; flex: none; border: 0; background: var(--Grey100); }
     .rest { flex: 1; }
 
-    /* A row: ListTreeRowHeight, full width; the indent moves only the band. The rest band is ListTreeRowRestBand. */
+    /* A row: ListTreeRowHeight, full width; the indent moves only the band. The rest band is RowRestBand. */
     .r { --d: 0; position: relative; height: var(--ListTreeRowHeight); flex: none; cursor: default; }
-    .b { position: absolute; top: 0; bottom: 0; left: calc(var(--d) * var(--ListTreeIndent)); right: 0; display: flex; align-items: center; padding-left: var(--ListTreeRowContentMargin); border-radius: var(--CornerRadiusAll); background: var(--ListTreeRowRestBand); color: var(--ListTreeTextRest); font-size: var(--FontSizeMD); }
-    .b .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); margin: var(--ListTreeIconMargin); color: var(--k); fill: var(--k); flex: none; }
-    .b .nm { padding: var(--ListTreeNamePadding); white-space: nowrap; }
+    .b { position: absolute; top: 0; bottom: 0; left: calc(var(--d) * var(--ListTreeIndent)); right: 0; display: flex; align-items: center; padding-left: var(--RowContentMargin); border-radius: var(--CornerRadiusAll); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); }
+    .b .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); margin: var(--RowIconMargin); color: var(--k); fill: var(--k); flex: none; }
+    .b .nm { padding: var(--RowNamePadding); white-space: nowrap; }
     .r.card .nm { font-weight: 600; }
     /* BadgesKindCount: the kind icon, and the count small at its bottom right, white with a thin outline in the tree colour. */
     .cs { display: flex; align-items: center; gap: 8px; margin-left: 2px; }
@@ -40,42 +40,42 @@
     /* TogglesRow: slots of ListTreeToggleSize, ListTreeToggleGap apart, mask first, the eye at the far right. */
     .tg { position: absolute; right: 0; top: 0; height: var(--ListTreeRowHeight); display: flex; gap: var(--ListTreeToggleGap); z-index: 2; }
     .tg i { width: var(--ListTreeToggleSize); height: var(--ListTreeToggleSize); display: flex; align-items: center; justify-content: center; }
-    .tg .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); color: var(--ListTreeTextRest); fill: var(--ListTreeTextRest); opacity: var(--OpacityIconAction); }
+    .tg .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); color: var(--TreeTextRest); fill: var(--TreeTextRest); opacity: var(--OpacityIconAction); }
     .tg i.off { visibility: hidden; }
 
     /* The states are classes of a row: sel (SelectedNode), cur (CursorNode), insp (InspectedNode). */
-    .cd { display: flex; flex-direction: column; gap: var(--ListTreeRowGap); position: relative; }
+    .cd { display: flex; flex-direction: column; gap: var(--RowGap); position: relative; }
     .cd > .r { z-index: 1; }
     .r::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--d) * var(--ListTreeIndent)); right: 0; border-radius: var(--CornerRadiusAll); pointer-events: none; z-index: 3; }
 
     /* Hover and selection mark the row only, header or item, full width. No area and no border down the children. */
-    .r:not(.sel):hover { background: var(--ListTreeRowHover); border-radius: var(--CornerRadiusAll); box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 color-mix(in srgb, var(--k) 45%, transparent); }
+    .r:not(.sel):hover { background: var(--RowHover); border-radius: var(--CornerRadiusAll); box-shadow: inset var(--RowLeftBorderWidth) 0 0 color-mix(in srgb, var(--k) 45%, transparent); }
     .r:hover .b { background: none; color: var(--TreeTextRest); }
-    .r.sel { background: var(--ListTreeRowSelected); border-radius: var(--CornerRadiusAll); box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 var(--k); }
-    .r.sel:hover { background: var(--ListTreeRowSelectedHover); }
+    .r.sel { background: var(--RowSelected); border-radius: var(--CornerRadiusAll); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); }
+    .r.sel:hover { background: var(--RowSelectedHover); }
     .r.sel .b { background: none; color: var(--ActiveText); }
     .r.sel .tg .AppIcon { color: var(--ActiveText); fill: var(--ActiveText); opacity: 1; }
     /* The cursor: 1 px of ListTreeRowCursorFrame, inside the row, full width. The band of the row becomes full width too. */
     .r.cur::after { left: 0; border: 1px solid var(--ListTreeRowCursorFrame); }
-    .r.cur:not(.sel):not(.insp):not(:hover) { background: var(--ListTreeRowRestBand); border-radius: var(--CornerRadiusAll); }
+    .r.cur:not(.sel):not(.insp):not(:hover) { background: var(--RowRestBand); border-radius: var(--CornerRadiusAll); }
     .r.cur .b { background: none; }
     /* The inspected row has the tint of its kind: ListTreeRowInspectedStrength 18 % of the kind colour over TreeBackground, full width.
        Hover: 25 % and the 3 px left border at 45 %. Selected too: the tint stays with the 3 px left border in the full kind colour. */
     .r.insp { background: color-mix(in srgb, var(--k) 18%, var(--TreeBackground)); border-radius: var(--CornerRadiusAll); box-shadow: none; }
     .r.insp:hover { background: color-mix(in srgb, var(--k) 25%, var(--TreeBackground)); }
-    .r.insp:not(.sel):hover { box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 color-mix(in srgb, var(--k) 45%, transparent); }
-    .r.insp.sel { box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 var(--k); }
+    .r.insp:not(.sel):hover { box-shadow: inset var(--RowLeftBorderWidth) 0 0 color-mix(in srgb, var(--k) 45%, transparent); }
+    .r.insp.sel { box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); }
     .r.insp .b { background: none; color: var(--ActiveText); }
     .r.insp .tg .AppIcon { color: var(--ActiveText); fill: var(--ActiveText); opacity: 1; }
     /* The search. A row that does not match and holds no match is not shown. A parent shown for a match is dimmed, as in a drag. */
     .r.gone { display: none; }
-    body.searching .r.context:not(.sel):not(.insp) .b { background: var(--ListTreeRowDimmedBand); color: var(--ListTreeTextDimmed); }
+    body.searching .r.context:not(.sel):not(.insp) .b { background: var(--ListTreeRowDimmedBand); color: var(--TextMutedBrush); }
     body.searching .r.context .b > .AppIcon { color: var(--ListTreeIconDimmedBrush); fill: var(--ListTreeIconDimmedBrush); }
     .nm mark { background: none; color: var(--AccentHighlight); }
-    .nomatch { padding: var(--ListTreeToolbarPadding); font-size: var(--FontSizeMD); color: var(--ListTreeTextRest); }
+    .nomatch { padding: var(--ListTreeToolbarPadding); font-size: var(--FontSizeMD); color: var(--TreeTextRest); }
     /* A hidden row and every row under it: a fixed grey. */
-    .r.hidden .b { color: var(--ListTreeTextHidden); }
-    .r.hidden .b .AppIcon { color: var(--ListTreeIconHidden); fill: var(--ListTreeIconHidden); }
+    .r.hidden .b { color: var(--TextMutedBrush); }
+    .r.hidden .b .AppIcon { color: var(--TextMutedBrush); fill: var(--TextMutedBrush); }
 </style>
 </head>
 <body class="cmix">

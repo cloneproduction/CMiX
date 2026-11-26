@@ -69,7 +69,7 @@
             x:Name="dragNote"
             DockPanel.Dock="Bottom"
             FontSize="{DynamicResource FontSizeMD}"
-            Foreground="{DynamicResource ListTreeTextRestBrush}"
+            Foreground="{DynamicResource TreeTextRestBrush}"
             IsVisible="False"
             Padding="{DynamicResource ListTreeToolbarPadding}"
             TextTrimming="CharacterEllipsis" />
@@ -90,7 +90,7 @@
                 IsSearchActive="{Binding IsSearchActive}"
                 KeyboardNavigation.TabNavigation="Once"
                 Roots="{Binding Roots}"
-                RowGap="{DynamicResource ListTreeRowGap}"
+                RowGap="{DynamicResource RowGap}"
                 RowHeight="{DynamicResource ListTreeRowHeight}"
                 SelectedNode="{Binding SelectedNode}"
                 SelectedNodes="{Binding SelectedNodes}" />
@@ -99,7 +99,7 @@
             <TextBlock
                 x:Name="noMatchLine"
                 FontSize="{DynamicResource FontSizeMD}"
-                Foreground="{DynamicResource ListTreeTextRestBrush}"
+                Foreground="{DynamicResource TreeTextRestBrush}"
                 IsVisible="{Binding HasNoSearchMatch}"
                 Padding="{DynamicResource ListTreeToolbarPadding}"
                 Text="No match" />

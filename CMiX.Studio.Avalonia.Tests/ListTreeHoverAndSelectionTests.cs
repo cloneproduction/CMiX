@@ -72,9 +72,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(Entity);
 
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
-            Assert.Equal(Token("ListTreeRowRestBandBrush"), FillOf(Named(row, "band").Background));
+            Assert.Equal(Token("RowRestBandBrush"), FillOf(Named(row, "band").Background));
             Assert.False(Named(row, "mark").IsEffectivelyVisible);
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(row));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(row));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         }
 
@@ -85,10 +85,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Hover(BlankOf(row));
 
-            Assert.Equal(Token("ListTreeRowHoverBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
             AssertMark(Named(row, "mark"), KindOf(Entity).HoverBorder, 0, row);
-            Assert.Equal(Token("ListTreeTextActiveBrush"), TextOf(row));
+            Assert.Equal(Token("ForegroundBrush"), TextOf(row));
             Assert.Equal(1, row.Opacity);
         }
 
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Hover(row.Toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.IsEffectivelyVisible));
 
-            Assert.Equal(Token("ListTreeRowHoverBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
         }
 
         [AvaloniaFact]
@@ -123,13 +123,13 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Hover(BlankOf(row));
 
-            Assert.Equal(Token("ListTreeRowHoverBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
             AssertMark(Named(row, "mark"), KindOf(Layer).HoverBorder, 0, row);
             Assert.Equal(row.Bounds.Height, Named(row, "mark").Bounds.Height);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
-            Assert.Equal(Token("ListTreeTextActiveBrush"), TextOf(row));
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(RowOf(Entity)));
+            Assert.Equal(Token("ForegroundBrush"), TextOf(row));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entity)));
         }
 
         [AvaloniaFact]
@@ -138,10 +138,10 @@ namespace CMiX.Studio.Avalonia.Tests
             Select(Entity);
             var row = RowOf(Entity);
 
-            Assert.Equal(Token("ListTreeRowSelectedBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
             AssertMark(Named(row, "mark"), KindOf(Entity).SelectionBorder, 0, row);
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), TextOf(row));
-            Assert.NotEqual(Token("ListTreeTextSelectedBrush"), FillOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon").Foreground));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
+            Assert.NotEqual(Token("ActiveForegroundBrush"), FillOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon").Foreground));
         }
 
         [AvaloniaFact]
@@ -150,13 +150,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Select(Layer);
             var row = RowOf(Layer);
 
-            Assert.Equal(Token("ListTreeRowSelectedBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
             AssertMark(Named(row, "mark"), KindOf(Layer).SelectionBorder, 0, row);
             Assert.Equal(row.Bounds.Height, Named(row, "mark").Bounds.Height);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), TextOf(row));
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(RowOf(Entities)));
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(RowOf(Entity)));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entities)));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entity)));
             Assert.Equal(Colors.Transparent, FillOf(RowOf(Entity).Background));
         }
 
@@ -170,8 +170,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(KindOf(Entity).Inspected, FillOf(row.Background));
             Assert.False(Named(row, "mark").IsEffectivelyVisible);
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), TextOf(row));
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), FillOf(toggle.Foreground));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
+            Assert.Equal(Token("ActiveForegroundBrush"), FillOf(toggle.Foreground));
 
             window.Hover(BlankOf(row));
 
@@ -189,7 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(KindOf(Entity).Inspected, FillOf(row.Background));
             AssertMark(Named(row, "mark"), KindOf(Entity).SelectionBorder, 0, row);
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), TextOf(row));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
         }
 
         [AvaloniaFact]
@@ -200,9 +200,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Hover(BlankOf(row));
 
-            Assert.Equal(Token("ListTreeRowSelectedHoverBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowSelectedHoverBrush"), FillOf(row.Background));
             AssertMark(Named(row, "mark"), KindOf(Entity).SelectionBorder, 0, row);
-            Assert.Equal(Token("ListTreeTextSelectedBrush"), TextOf(row));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
         }
 
         [AvaloniaFact]
@@ -213,7 +213,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Hover(BlankOf(row));
 
-            Assert.Equal(Token("ListTreeRowSelectedHoverBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowSelectedHoverBrush"), FillOf(row.Background));
             AssertMark(Named(row, "mark"), KindOf(Layer).SelectionBorder, 0, row);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         }
@@ -226,12 +226,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Hover(BlankOf(row));
 
-            Assert.Equal(Token("ListTreeRowSelectedBrush"), FillOf(RowOf(Layer).Background));
+            Assert.Equal(Token("RowSelectedBrush"), FillOf(RowOf(Layer).Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
-            Assert.Equal(Token("ListTreeRowHoverBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
             AssertMark(Named(row, "mark"), KindOf(Entity).HoverBorder, 0, row);
-            Assert.Equal(Token("ListTreeTextActiveBrush"), TextOf(row));
+            Assert.Equal(Token("ForegroundBrush"), TextOf(row));
         }
 
         [AvaloniaFact]
@@ -242,8 +242,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Hover(BlankOf(row));
 
-            Assert.Equal(Token("ListTreeRowSelectedBrush"), FillOf(RowOf(Layer).Background));
-            Assert.Equal(Token("ListTreeRowHoverBrush"), FillOf(row.Background));
+            Assert.Equal(Token("RowSelectedBrush"), FillOf(RowOf(Layer).Background));
+            Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
             AssertMark(Named(row, "mark"), KindOf(Entities).HoverBorder, 0, row);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Entities).Surface.Background));

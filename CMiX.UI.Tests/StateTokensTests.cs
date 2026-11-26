@@ -28,7 +28,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Grey(600), Tokens.Color("StateIdleBrush"));
             Assert.Equal(Grey(700), Tokens.Color("StateHoverBrush"));
             Assert.Equal(Grey(500), Tokens.Color("StatePressedBrush"));
-            Assert.Equal(Grey(500), Tokens.Color("RowHoverBrush"));
+            Assert.Equal(Tokens.Get<Color>("RowHover"), Tokens.Color("RowHoverBrush"));
         }
 
         private static (Control control, Border border) Show(Control control, string part)

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Row surfaces</title>
+<!-- Mockup: the rows of the tree (TreeBackground), of a list in an inspector group (Grey200) and of a menu (PopupCardBackground).
+     Before: the tokens of today, each family with its own values. After: one set of row tokens for every row, as white bands.
+     The last panel is a combo box list: an item with no kind. The rows from the top: rest, hover, selected, selected and hover, hidden.
+     A menu has no selection. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--Grey100); display: flex; flex-direction: column; gap: 24px; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    .set { display: flex; gap: 24px; align-items: flex-start; }
+    .panel { width: 220px; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+    .tree { background: var(--TreeBackground); }
+    .group { background: var(--Grey200); }
+    .menu { background: var(--PopupCardBackground); border-radius: 2px; gap: 1px; }
+    .r { height: 26px; display: flex; align-items: center; border-radius: 2px; font-size: 12px; --k: var(--CategoryEntity); }
+    .r .AppIcon { width: 16px; height: 16px; margin: 0 5px; color: var(--k); fill: var(--k); }
+    .r .nm { padding: 0 6px 0 0; }
+    .r.hid .AppIcon { color: var(--hiddenIcon); fill: var(--hiddenIcon); }
+
+    /* Every row reads its look from these variables. */
+    .r { background: var(--rest); color: var(--textRest); }
+    .r.hov { background: var(--hover); color: var(--textHover); box-shadow: var(--hoverBar); }
+    .r.sel { background: var(--selected); color: var(--textSelected); box-shadow: var(--selectedBar); }
+    .r.selhov { background: var(--selectedHover); color: var(--textSelected); box-shadow: var(--selectedBar); }
+    .r.hid { color: var(--textHidden); }
+
+    /* ---------- Before: the tokens of today. */
+    /* The tree: the old opaque values of the tree, the tokens are gone. */
+    .before .tree { --rest: rgba(255, 255, 255, .05); --hover: #1B1B1E; --selected: #202023; --selectedHover: #27272A;
+        --textRest: #B6B6BB; --textHover: var(--TreeTextRest); --textSelected: var(--ActiveText); --textHidden: #8A8A8F; --hiddenIcon: #6C6C6F;
+        --hoverBar: inset 3px 0 0 color-mix(in srgb, var(--k) 45%, transparent); --selectedBar: inset 3px 0 0 var(--k); }
+    /* A list: ListBoxItemCMiX, RowHoverBrush and the accent selection. */
+    .before .group { --rest: transparent; --hover: var(--Grey500); --selected: var(--AccentSecondary); --selectedHover: var(--AccentHover);
+        --textRest: var(--Text); --textHover: var(--Text); --textSelected: var(--ActiveText); --textHidden: var(--Text); --hiddenIcon: var(--k);
+        --hoverBar: none; --selectedBar: none; }
+    /* A menu: RowHoverBrush on the popup. */
+    .before .menu { --rest: transparent; --hover: var(--Grey500); --textRest: var(--Text); --textHover: var(--Text); --hoverBar: none; }
+
+    /* A combo box list: ComboBoxItem, the accent fill when selected. */
+    .before .combo { --selected: var(--AccentSecondary); --selectedHover: var(--AccentHover); --textSelected: var(--ActiveText); --selectedBar: none; }
+    .r .gap { width: 8px; flex: none; }
+
+    /* ---------- After: one set for every row. Proposal values: rest band 5 %, hover 9 %, selected 12 %, selected and hover 16 %.
+       Text: TreeTextRest at rest, ForegroundBrush under the pointer, ActiveForegroundBrush when selected, TextMutedBrush when hidden. */
+    .after .panel { --rest: rgba(255, 255, 255, .05); --hover: rgba(255, 255, 255, .09); --selected: rgba(255, 255, 255, .12); --selectedHover: rgba(255, 255, 255, .16);
+        --textRest: var(--TreeTextRest); --textHover: var(--Text); --textSelected: var(--ActiveText); --textHidden: var(--ShortcutText); --hiddenIcon: var(--ShortcutText);
+        --hoverBar: inset 3px 0 0 color-mix(in srgb, var(--k) 45%, transparent); --selectedBar: inset 3px 0 0 var(--k); }
+    /* A menu row has no rest band and no bar, as today. */
+    .after .menu { --rest: transparent; --hoverBar: none; }
+    /* A combo box list keeps the accent fill of today for the chosen value: AccentInactiveBrush, StateOnHoverBrush on hover. */
+    .after .combo { --selected: var(--AccentSecondary); --selectedHover: var(--AccentHover); --selectedBar: none; }
+</style>
+</head>
+<body class="cmix">
+<section class="before">
+  <h2>Before</h2>
+  <div class="set"><div class="panel tree" data-rows="tree"></div><div class="panel group" data-rows="list"></div><div class="panel menu" data-rows="menu"></div><div class="panel menu combo" data-rows="combo"></div></div>
+</section>
+<section class="after">
+  <h2>After</h2>
+  <div class="set"><div class="panel tree" data-rows="tree"></div><div class="panel group" data-rows="list"></div><div class="panel menu" data-rows="menu"></div><div class="panel menu combo" data-rows="combo"></div></div>
+</section>
+<script>
+    var sets = {
+        tree: [['', 'Geometry', 'Cube'], ['hov', 'Geometry', 'Sphere'], ['sel', 'Geometry', 'Torus'], ['selhov', 'Geometry', 'Plane'], ['hid', 'Geometry', 'Cone']],
+        list: [['', 'Texture', 'Image 1'], ['hov', 'Texture', 'Noise'], ['sel', 'Texture', 'Video 1'], ['selhov', 'Texture', 'Gradient'], ['hid', 'Texture', 'Camera feed']],
+        menu: [['', 'Duplicate', 'Duplicate'], ['hov', 'ArrowUp', 'Move up'], ['', 'ArrowDown', 'Move down'], ['', 'Remove', 'Remove']],
+        combo: [['', '', 'Normal'], ['hov', '', 'Add'], ['sel', '', 'Multiply'], ['selhov', '', 'Screen']]
+    };
+    document.querySelectorAll('[data-rows]').forEach(function (p) {
+        var kind = p.getAttribute('data-rows');
+        p.innerHTML = sets[kind].map(function (s) {
+            var k = kind === 'list' ? ' style="--k:var(--CategoryTexture)"' : (kind === 'menu' ? ' style="--k:var(--TreeTextRest)"' : (kind === 'combo' ? ' style="--k:var(--AccentPrimary)"' : ''));
+            var icon = s[1] ? '<i class="AppIcon" data-icon-key="' + s[1] + '"></i>' : '<i class="gap"></i>';
+            return '<div class="r ' + s[0] + '"' + k + '>' + icon + '<span class="nm">' + s[2] + '</span></div>';
+        }).join('');
+    });
+</script>
+</body>
+</html>

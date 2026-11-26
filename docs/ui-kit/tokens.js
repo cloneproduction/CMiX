@@ -301,31 +301,31 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeRowRestBand",
+                                          "name":  "RowRestBand",
                                           "type":  "Color",
                                           "raw":  "#0DFFFFFF",
                                           "css":  "#FFFFFF0D",
-                                          "note":  "The new list tree. An opaque surface is white at a strength over TreeBackground. A band is white with alpha over what is under it."
+                                          "note":  "The rows of the tree, the lists, the menus and the cards. A row is a white band with alpha over its surface."
                                       },
                                       {
-                                          "name":  "ListTreeRowHover",
+                                          "name":  "RowHover",
                                           "type":  "Color",
-                                          "raw":  "#FF1B1B1E",
-                                          "css":  "#1B1B1E",
+                                          "raw":  "#17FFFFFF",
+                                          "css":  "#FFFFFF17",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeRowSelected",
+                                          "name":  "RowSelected",
                                           "type":  "Color",
-                                          "raw":  "#FF202023",
-                                          "css":  "#202023",
+                                          "raw":  "#1FFFFFFF",
+                                          "css":  "#FFFFFF1F",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeRowSelectedHover",
+                                          "name":  "RowSelectedHover",
                                           "type":  "Color",
-                                          "raw":  "#FF27272A",
-                                          "css":  "#27272A",
+                                          "raw":  "#29FFFFFF",
+                                          "css":  "#FFFFFF29",
                                           "note":  ""
                                       },
                                       {
@@ -333,7 +333,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Color",
                                           "raw":  "#FF353538",
                                           "css":  "#353538",
-                                          "note":  ""
+                                          "note":  "The new list tree. An opaque surface is white at a strength over TreeBackground. A band is white with alpha over what is under it."
                                       },
                                       {
                                           "name":  "ListTreeRowDimmedBand",
@@ -354,34 +354,6 @@ window.CMIX_TOKENS = {
                                           "type":  "Color",
                                           "raw":  "#FF1B1B1E",
                                           "css":  "#1B1B1E",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeTextRest",
-                                          "type":  "Color",
-                                          "raw":  "#FFB6B6BB",
-                                          "css":  "#B6B6BB",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeTextDimmed",
-                                          "type":  "Color",
-                                          "raw":  "#FF9A9A9F",
-                                          "css":  "#9A9A9F",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeTextHidden",
-                                          "type":  "Color",
-                                          "raw":  "#FF8A8A8F",
-                                          "css":  "#8A8A8F",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeIconHidden",
-                                          "type":  "Color",
-                                          "raw":  "#FF6C6C6F",
-                                          "css":  "#6C6C6F",
                                           "note":  ""
                                       },
                                       {
@@ -602,45 +574,38 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "RowRestBandBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource RowRestBand}",
+                                          "css":  "var(--RowRestBand)",
+                                          "note":  "The rows of the tree, the lists, the menus and the cards. RowHoverBrush is with the state brushes."
+                                      },
+                                      {
+                                          "name":  "RowSelectedBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource RowSelected}",
+                                          "css":  "var(--RowSelected)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "RowSelectedHoverBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource RowSelectedHover}",
+                                          "css":  "var(--RowSelectedHover)",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "ListTreeBackgroundBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource TreeBackground}",
                                           "css":  "var(--TreeBackground)",
-                                          "note":  "The new list tree. The active text is TreeTextRest, the selected text is ActiveText, the dimmed icon is Grey800."
+                                          "note":  "The new list tree. The dimmed icon is Grey800."
                                       },
                                       {
                                           "name":  "ListTreeToolbarBackgroundBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey300}",
                                           "css":  "var(--Grey300)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeRowRestBandBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeRowRestBand}",
-                                          "css":  "var(--ListTreeRowRestBand)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeRowHoverBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeRowHover}",
-                                          "css":  "var(--ListTreeRowHover)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeRowSelectedBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeRowSelected}",
-                                          "css":  "var(--ListTreeRowSelected)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeRowSelectedHoverBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeRowSelectedHover}",
-                                          "css":  "var(--ListTreeRowSelectedHover)",
                                           "note":  ""
                                       },
                                       {
@@ -672,48 +637,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeTextRestBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeTextRest}",
-                                          "css":  "var(--ListTreeTextRest)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeTextActiveBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource TreeTextRest}",
-                                          "css":  "var(--TreeTextRest)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeTextSelectedBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ActiveText}",
-                                          "css":  "var(--ActiveText)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeTextDimmedBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeTextDimmed}",
-                                          "css":  "var(--ListTreeTextDimmed)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeTextHiddenBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeTextHidden}",
-                                          "css":  "var(--ListTreeTextHidden)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeIconHiddenBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeIconHidden}",
-                                          "css":  "var(--ListTreeIconHidden)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "ListTreeIconDimmedBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey800}",
@@ -725,7 +648,7 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey600}",
                                           "css":  "var(--Grey600)",
-                                          "note":  "The states of the controls. Every theme reads these brushes, so a grey changes in one place. Surface controls (buttons, toggles, combo boxes, values, sliders): idle, then one step up under the pointer, then one step under idle while pressed (a press makes the control darker). The pressed grey is not the grey of a surface (Grey100 to Grey400), so a pressed control shows on the window and on every panel. The on state is accent-inactive, and accent under the pointer. Rows (list items, menu items, tabs): transparent, then RowHover under the pointer."
+                                          "note":  "The states of the controls. Every theme reads these brushes, so a grey changes in one place. Surface controls (buttons, toggles, combo boxes, values, sliders): idle, then one step up under the pointer, then one step under idle while pressed (a press makes the control darker). The pressed grey is not the grey of a surface (Grey100 to Grey400), so a pressed control shows on the window and on every panel. The on state is accent-inactive, and accent under the pointer. Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha."
                                       },
                                       {
                                           "name":  "StateHoverBrush",
@@ -744,8 +667,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "RowHoverBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey500}",
-                                          "css":  "var(--Grey500)",
+                                          "raw":  "{DynamicResource RowHover}",
+                                          "css":  "var(--RowHover)",
                                           "note":  ""
                                       },
                                       {
@@ -1246,6 +1169,41 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "RowGap",
+                                          "type":  "Double",
+                                          "raw":  "3",
+                                          "css":  "3px",
+                                          "note":  "The rows of the tree, the lists, the menus and the cards."
+                                      },
+                                      {
+                                          "name":  "RowContentMargin",
+                                          "type":  "Thickness",
+                                          "raw":  "0",
+                                          "css":  "0",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "RowIconMargin",
+                                          "type":  "Thickness",
+                                          "raw":  "5,0",
+                                          "css":  "0 5px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "RowNamePadding",
+                                          "type":  "Thickness",
+                                          "raw":  "6,0",
+                                          "css":  "0 6px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "RowLeftBorderWidth",
+                                          "type":  "Double",
+                                          "raw":  "3",
+                                          "css":  "3px",
+                                          "note":  "The kind colour line at the left of a hovered or selected row."
+                                      },
+                                      {
                                           "name":  "ListTreeRowHeight",
                                           "type":  "Double",
                                           "raw":  "26",
@@ -1253,24 +1211,10 @@ window.CMIX_TOKENS = {
                                           "note":  "The new list tree. The corners are CornerRadiusAll."
                                       },
                                       {
-                                          "name":  "ListTreeRowGap",
-                                          "type":  "Double",
-                                          "raw":  "3",
-                                          "css":  "3px",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "ListTreeIndent",
                                           "type":  "Double",
                                           "raw":  "16",
                                           "css":  "16px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeRowContentMargin",
-                                          "type":  "Thickness",
-                                          "raw":  "0",
-                                          "css":  "0",
                                           "note":  ""
                                       },
                                       {
@@ -1286,27 +1230,6 @@ window.CMIX_TOKENS = {
                                           "raw":  "4",
                                           "css":  "4px",
                                           "note":  "The space inside the toolbar: SpacingSM."
-                                      },
-                                      {
-                                          "name":  "ListTreeIconMargin",
-                                          "type":  "Thickness",
-                                          "raw":  "5,0",
-                                          "css":  "0 5px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeNamePadding",
-                                          "type":  "Thickness",
-                                          "raw":  "6,0",
-                                          "css":  "0 6px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeLeftBorderWidth",
-                                          "type":  "Double",
-                                          "raw":  "3",
-                                          "css":  "3px",
-                                          "note":  "The kind colour line at the left of a hovered or selected row."
                                       },
                                       {
                                           "name":  "ListTreeDropOutlineThickness",

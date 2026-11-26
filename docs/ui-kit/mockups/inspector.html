@@ -16,7 +16,7 @@
 <style>
     body { margin: 0; background: var(--Grey100Brush); }
     .switch { display: flex; gap: 1px; padding: 24px 24px 0; }
-    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--ListTreeTextRest); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TreeTextRest); font: inherit; font-size: 12px; cursor: pointer; }
     .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
     main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
     .example { display: none; } .example.on { display: contents; }
@@ -30,11 +30,11 @@
     .before .band { background: var(--Grey200Brush); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
     .before .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 
-    /* After. The title is the selected row of the tree: ListTreeRowHeight, ListTreeRowSelected, the 3 px border and the icon in the kind colour. */
+    /* After. The title is the selected row of the tree: ListTreeRowHeight, RowSelected, the 3 px border and the icon in the kind colour. */
     .after .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); }
-    .title { height: var(--ListTreeRowHeight); display: flex; align-items: center; padding-left: var(--ListTreeRowContentMargin); background: var(--ListTreeRowSelected); box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 var(--k); color: var(--ActiveText); font-size: var(--FontSizeMD); font-weight: 600; margin-bottom: var(--ListTreeRowGap); }
-    .title > .AppIcon { margin: var(--ListTreeIconMargin); color: var(--k); fill: var(--k); }
-    .title .nm { padding: var(--ListTreeNamePadding); }
+    .title { height: var(--ListTreeRowHeight); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowSelected); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); color: var(--ActiveText); font-size: var(--FontSizeMD); font-weight: 600; margin-bottom: var(--RowGap); }
+    .title > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
+    .title .nm { padding: var(--RowNamePadding); }
     /* The toggles as in the tree: slots of the row height, ListTreeToggleGap apart, white on a selected row. */
     .tg { margin-left: auto; display: flex; gap: var(--ListTreeToggleGap); }
     .tg i { width: var(--ListTreeToggleSize); height: var(--ListTreeToggleSize); display: flex; align-items: center; justify-content: center; }
@@ -44,26 +44,26 @@
     .after .title { background: color-mix(in srgb, var(--k) 18%, var(--TreeBackground)); }
 
     /* The section: the values of the item itself, always open, as SettingsComposable on Grey200 today. */
-    .section { background: var(--Grey200); padding: 8px; display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--ListTreeRowGap); }
+    .section { background: var(--Grey200); padding: 8px; display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--RowGap); }
 
     /* A group is a card of the tree: a header row of 32, and its body. Hover marks the full card with the 3 px border at 45 %. */
-    .group { position: relative; margin-bottom: var(--ListTreeRowGap); border-radius: var(--CornerRadiusAll); }
-    .group::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--ListTreeLeftBorderWidth); border-radius: 2px 0 0 2px; z-index: 1; pointer-events: none; }
+    .group { position: relative; margin-bottom: var(--RowGap); border-radius: var(--CornerRadiusAll); }
+    .group::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--RowLeftBorderWidth); border-radius: 2px 0 0 2px; z-index: 1; pointer-events: none; }
     .group:hover::before, .group.hov::before { background: color-mix(in srgb, var(--k) 45%, transparent); }
-    .gh { height: var(--ListTreeRowHeight); display: flex; align-items: center; padding-left: var(--ListTreeRowContentMargin); background: var(--ListTreeRowRestBand); color: var(--ListTreeTextRest); font-size: var(--FontSizeMD); font-weight: 600; cursor: pointer; border-radius: var(--CornerRadiusAll); }
-    .gh > .AppIcon { margin: var(--ListTreeIconMargin); color: var(--k); fill: var(--k); }
+    .gh { height: var(--ListTreeRowHeight); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); font-weight: 600; cursor: pointer; border-radius: var(--CornerRadiusAll); }
+    .gh > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
     /* The chevron of ExpanderIndented stays, before the kind icon: it shows that the header opens and closes. */
     .gh > .Chevron { margin-left: calc((var(--ListTreeRowHeight) - var(--IconSizeXS)) / 2); }
     .group.open > .gh > .Chevron { transform: rotate(0deg); }
-    .gh .nm { padding: var(--ListTreeNamePadding); }
-    .gh .sum { margin-left: auto; padding-right: 12px; font-size: 11px; font-weight: 400; color: var(--ListTreeTextRest); }
+    .gh .nm { padding: var(--RowNamePadding); }
+    .gh .sum { margin-left: auto; padding-right: 12px; font-size: 11px; font-weight: 400; color: var(--TreeTextRest); }
     .group:hover > .gh, .group.hov > .gh { color: var(--TreeTextRest); }
     .group.open > .gh { background: var(--Grey200); color: var(--TreeTextRest); border-radius: 2px 2px 0 0; }
     .group .body { display: none; background: var(--Grey200); padding: 0 8px 8px; flex-direction: column; gap: 4px; }
     .group.open .body { display: flex; }
     /* Count badges of a closed group: BadgesKindCount, the kind colour at 60 % and the number in white. */
     /* The count of a list group is on its icon: small, at the bottom right, white with a thin outline in the colour of the header. */
-    .kc { position: relative; display: inline-flex; margin: var(--ListTreeIconMargin); }
+    .kc { position: relative; display: inline-flex; margin: var(--RowIconMargin); }
     .gh > .kc > .AppIcon { margin: 0; color: var(--k); fill: var(--k); }
     .kc em { position: absolute; right: -5px; bottom: -4px; font-style: normal; font-size: 9px; font-weight: 700; line-height: 1; color: var(--ActiveText); -webkit-text-stroke: 2.5px var(--Grey100); paint-order: stroke fill; }
 
@@ -76,8 +76,8 @@
     .card.selected .ch button .AppIcon { color: var(--ActiveText); fill: var(--ActiveText); }
     .ch .more { margin-left: auto; }
     .card .cb { padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 4px; }
-    .card.hidden .ch { color: var(--ListTreeTextHidden); }
-    .card.hidden .ch > .AppIcon { color: var(--ListTreeIconHidden); fill: var(--ListTreeIconHidden); }
+    .card.hidden .ch { color: var(--TextMutedBrush); }
+    .card.hidden .ch > .AppIcon { color: var(--TextMutedBrush); fill: var(--TextMutedBrush); }
     /* The selected card has the outline of the drop target of the tree: 1.5 px in the kind colour, 2 px outside. */
     .card.selected { outline: var(--ListTreeDropOutlineThickness) solid var(--k); outline-offset: var(--ListTreeDropOutlineOffset); }
     .menu { position: relative; }
@@ -86,16 +86,16 @@
 
     /* The list of a ListPrefabSlot in the language of the tree: rows of ControlHeightMD, 3 px apart, the rest band of the tree,
        the kind icon, the name and the eye. Selected: white 12 % and the 3 px border in the kind colour, white text. */
-    .list { display: flex; flex-direction: column; gap: var(--ListTreeRowGap); }
-    .li { position: relative; height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--ListTreeRowContentMargin); border-radius: var(--CornerRadiusAll); background: var(--ListTreeRowRestBand); color: var(--ListTreeTextRest); font-size: var(--FontSizeMD); cursor: pointer; }
-    .li > .AppIcon { margin: var(--ListTreeIconMargin); color: var(--k); fill: var(--k); }
-    .li .nm { flex: 1; min-width: 0; padding: var(--ListTreeNamePadding); padding-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list { display: flex; flex-direction: column; gap: var(--RowGap); }
+    .li { position: relative; height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); border-radius: var(--CornerRadiusAll); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); cursor: pointer; }
+    .li > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
+    .li .nm { flex: 1; min-width: 0; padding: var(--RowNamePadding); padding-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .li .eye { width: var(--ControlHeightMD); display: flex; justify-content: center; }
-    .li .eye .AppIcon { color: var(--ListTreeTextRest); fill: var(--ListTreeTextRest); opacity: var(--OpacityIconAction); }
-    .li:hover { background: rgba(255, 255, 255, .05); color: var(--TreeTextRest); box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 color-mix(in srgb, var(--k) 45%, transparent); }
-    .li.sel { background: rgba(255, 255, 255, .12); color: var(--ActiveText); box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 var(--k); }
+    .li .eye .AppIcon { color: var(--TreeTextRest); fill: var(--TreeTextRest); opacity: var(--OpacityIconAction); }
+    .li:hover { background: rgba(255, 255, 255, .05); color: var(--TreeTextRest); box-shadow: inset var(--RowLeftBorderWidth) 0 0 color-mix(in srgb, var(--k) 45%, transparent); }
+    .li.sel { background: rgba(255, 255, 255, .12); color: var(--ActiveText); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); }
     .li.sel .eye .AppIcon { color: var(--ActiveText); fill: var(--ActiveText); opacity: 1; }
-    .li.hidden { color: var(--ListTreeTextHidden); } .li.hidden > .AppIcon { color: var(--ListTreeIconHidden); fill: var(--ListTreeIconHidden); }
+    .li.hidden { color: var(--TextMutedBrush); } .li.hidden > .AppIcon { color: var(--TextMutedBrush); fill: var(--TextMutedBrush); }
     .li.empty { background: rgba(255, 255, 255, .02); cursor: default; }
     .li.empty:hover { box-shadow: none; }
     /* The buttons of the list: the order of ToolbarProjectTree. Add, duplicate, move up, move down, and remove at the right. */
@@ -105,7 +105,7 @@
     .lbar .push { margin-left: auto; }
     .lbar .swap { width: var(--ControlHeightMD); height: var(--ControlHeightMD); margin-right: 4px; }
     /* The editor of the selected row: under the list, on the surface of a card, with the kind border of the selected row. */
-    .editor { margin-top: 4px; background: var(--Grey300); border-radius: var(--CornerRadiusAll); box-shadow: inset var(--ListTreeLeftBorderWidth) 0 0 var(--k); padding: 8px 8px 8px 11px; display: flex; flex-direction: column; gap: 4px; }
+    .editor { margin-top: 4px; background: var(--Grey300); border-radius: var(--CornerRadiusAll); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); padding: 8px 8px 8px 11px; display: flex; flex-direction: column; gap: 4px; }
 </style>
 </head>
 <body class="cmix">
@@ -175,7 +175,7 @@
         </div>
       </div>
 
-      <div class="group" style="--k:var(--ListTreeTextRest)">
+      <div class="group" style="--k:var(--TreeTextRest)">
         <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="PostFX"></i><span class="nm">Ambient Occlusion</span><span class="sum">Off</span></div>
         <div class="body">
           <div class="ToggleButtonCaptioned" data-caption="Enabled"></div>
@@ -220,7 +220,7 @@
         <div class="SelectorColor" data-caption="Color" data-color="#FFFFFFFF"></div>
       </div>
 
-      <div class="group" style="--k:var(--ListTreeTextRest)">
+      <div class="group" style="--k:var(--TreeTextRest)">
         <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="TexTransform"></i><span class="nm">Transform</span><span class="sum">Scale 1</span></div>
         <div class="body">
           <div class="DragValue" data-caption="Uniform" data-value="1"></div>
@@ -257,12 +257,12 @@
         </div>
       </div>
 
-      <div class="group" style="--k:var(--ListTreeTextRest)">
+      <div class="group" style="--k:var(--TreeTextRest)">
         <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Coloration"></i><span class="nm">Material</span><span class="sum">Standard</span></div>
         <div class="body"><div class="ComboBoxCaptioned" data-caption="Type"><div class="ComboBoxItem">Standard</div></div></div>
       </div>
 
-      <div class="group" style="--k:var(--ListTreeTextRest)">
+      <div class="group" style="--k:var(--TreeTextRest)">
         <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Cube"></i><span class="nm">Geometry</span><span class="sum">Box</span></div>
         <div class="body">
           <div class="ComboBoxCaptioned" data-caption="Type"><div class="ComboBoxItem">Box</div></div>

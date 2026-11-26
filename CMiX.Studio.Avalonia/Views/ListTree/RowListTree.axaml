@@ -21,34 +21,34 @@
         <Style Selector="ui|TextBoxEditable#nameBox, TextBlock#groupName">
             <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeMD}" />
             <Setter Property="TextElement.FontWeight" Value="Normal" />
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextRestBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TreeTextRestBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:card ui|TextBoxEditable#nameBox, Views|RowListTree:card TextBlock#groupName">
             <Setter Property="TextElement.FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Views|RowListTree:pointerover ui|TextBoxEditable#nameBox, Views|RowListTree:pointerover TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextActiveBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:selected ui|TextBoxEditable#nameBox, Views|RowListTree:selected TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextSelectedBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <Style Selector="Views|RowListTree.inspected ui|TextBoxEditable#nameBox, Views|RowListTree.inspected TextBlock#groupName,
                          Views|RowListTree.inspected Views|TogglesRow ToggleButton">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextSelectedBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
         <Style Selector="Views|RowListTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
-            <Setter Property="Background" Value="{DynamicResource ListTreeRowHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:selected">
-            <Setter Property="Background" Value="{DynamicResource ListTreeRowSelectedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:selected:pointerover:not(:dimmed)">
-            <Setter Property="Background" Value="{DynamicResource ListTreeRowSelectedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
         </Style>
         <!-- The cursor row with no other state has the rest band at full width. -->
         <Style Selector="Views|RowListTree.cursor:not(:pointerover):not(:selected):not(.inspected):not(:dimmed):not(.searchparent)">
-            <Setter Property="Background" Value="{DynamicResource ListTreeRowRestBandBrush}" />
+            <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         </Style>
         <!-- The inspected row has the tint of its kind, also when it is selected. -->
         <Style Selector="Views|RowListTree.inspected">
@@ -64,7 +64,7 @@
         </Style>
 
         <Style Selector="Border#band">
-            <Setter Property="Background" Value="{DynamicResource ListTreeRowRestBandBrush}" />
+            <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:pointerover Border#band, Views|RowListTree:selected Border#band,
                          Views|RowListTree.cursor Border#band, Views|RowListTree.inspected Border#band">
@@ -111,13 +111,13 @@
             <Setter Property="Background" Value="{DynamicResource ListTreeRowDimmedBandBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:dimmed ui|TextBoxEditable#nameBox, Views|RowListTree:dimmed TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextDimmedBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:dimmed">
             <Setter Property="IconForeground" Value="{DynamicResource ListTreeIconDimmedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:dimmed Views|TogglesRow ToggleButton">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextDimmedBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree.searchparent:not(:selected):not(.inspected)">
             <Setter Property="IconForeground" Value="{DynamicResource ListTreeIconDimmedBrush}" />
@@ -125,7 +125,7 @@
                 <Setter Property="Background" Value="{DynamicResource ListTreeRowDimmedBandBrush}" />
             </Style>
             <Style Selector="^ ui|TextBoxEditable#nameBox, ^ TextBlock#groupName, ^ Views|TogglesRow ToggleButton">
-                <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextDimmedBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
             </Style>
             <Style Selector="^:pointerover Border#mark">
                 <Setter Property="IsVisible" Value="False" />
@@ -134,10 +134,10 @@
 
         <!-- A hidden row and every row under a hidden row have a fixed grey, never an opacity. -->
         <Style Selector="Views|RowListTree:hiddenrow ui|TextBoxEditable#nameBox, Views|RowListTree:hiddenrow TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextHiddenBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:hiddenrow">
-            <Setter Property="IconForeground" Value="{DynamicResource ListTreeIconHiddenBrush}" />
+            <Setter Property="IconForeground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
 
         <!-- The dragged row sits at its landing place: a full width surface, white text, the icon in its kind colour. -->
@@ -148,7 +148,7 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="Views|RowListTree:dragged ui|TextBoxEditable#nameBox, Views|RowListTree:dragged TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ListTreeTextSelectedBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:dragged Border#mark">
             <Setter Property="IsVisible" Value="False" />
@@ -182,7 +182,7 @@
             Margin="{Binding IndentMargin, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             CornerRadius="{DynamicResource CornerRadiusAll}"
             ToolTip.Tip="{Binding DropBlockReason}">
-            <DockPanel Margin="{DynamicResource ListTreeRowContentMargin}">
+            <DockPanel Margin="{DynamicResource RowContentMargin}">
 
                 <Views:TogglesRow
                     x:Name="toggles"
@@ -193,7 +193,7 @@
                      A double click on the rest of the row, outside the name text and the toggles, opens or closes it too. -->
                 <Border
                     x:Name="iconHit"
-                    Padding="{DynamicResource ListTreeIconMargin}"
+                    Padding="{DynamicResource RowIconMargin}"
                     VerticalAlignment="Center"
                     Background="Transparent"
                     DockPanel.Dock="Left"
@@ -211,7 +211,7 @@
                 <Panel VerticalAlignment="Center">
                     <ui:TextBoxEditable
                         x:Name="nameBox"
-                        Padding="{DynamicResource ListTreeNamePadding}"
+                        Padding="{DynamicResource RowNamePadding}"
                         HighlightText="{Binding SearchHighlight}"
                         IsVisible="{Binding Item, Converter={x:Static ObjectConverters.IsNotNull}}"
                         Text="{Binding Item.PrefabService.Name.Value, Mode=TwoWay}">
@@ -229,7 +229,7 @@
                         Orientation="Horizontal">
                         <ui:TextBlockHighlighted
                             x:Name="groupName"
-                            Padding="{DynamicResource ListTreeNamePadding}"
+                            Padding="{DynamicResource RowNamePadding}"
                             VerticalAlignment="Center"
                             HighlightText="{Binding SearchHighlight}"
                             Text="{Binding Header}" />
@@ -251,7 +251,7 @@
 
         <Border
             x:Name="mark"
-            Width="{DynamicResource ListTreeLeftBorderWidth}"
+            Width="{DynamicResource RowLeftBorderWidth}"
             HorizontalAlignment="Left"
             IsHitTestVisible="False" />
     </Panel>

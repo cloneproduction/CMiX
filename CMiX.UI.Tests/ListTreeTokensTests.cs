@@ -19,9 +19,9 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData("ListTreeRowHeight", 26)]
-        [InlineData("ListTreeRowGap", 3)]
+        [InlineData("RowGap", 3)]
         [InlineData("ListTreeIndent", 16)]
-        [InlineData("ListTreeLeftBorderWidth", 3)]
+        [InlineData("RowLeftBorderWidth", 3)]
         [InlineData("ListTreeDropOutlineThickness", 1.5)]
         [InlineData("ListTreeDropOutlineOffset", 2)]
         [InlineData("ListTreeToggleSize", 26)]
@@ -35,10 +35,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Space_EachKey_HasTheValueOfTheSpec()
         {
-            Assert.Equal(new Thickness(0), Tokens.Get<Thickness>("ListTreeRowContentMargin"));
-            Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("ListTreeIconMargin"));
+            Assert.Equal(new Thickness(0), Tokens.Get<Thickness>("RowContentMargin"));
+            Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("RowIconMargin"));
             Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("IconCellMargin"));
-            Assert.Equal(new Thickness(6, 0), Tokens.Get<Thickness>("ListTreeNamePadding"));
+            Assert.Equal(new Thickness(6, 0), Tokens.Get<Thickness>("RowNamePadding"));
             Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("ListTreeMargin"));
             Assert.Equal(new Thickness(4), Tokens.Get<Thickness>("ListTreeToolbarPadding"));
         }
@@ -52,9 +52,6 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("ListTreeRowHoverBrush", 0.05)]
-        [InlineData("ListTreeRowSelectedBrush", 0.07)]
-        [InlineData("ListTreeRowSelectedHoverBrush", 0.10)]
         [InlineData("ListTreeRowDraggedBrush", 0.16)]
         [InlineData("ListTreeCardDropTargetBrush", 0.05)]
         public void Surface_EachOpaqueKey_IsWhiteOverTheTreeBackground(string key, double strength)
@@ -63,25 +60,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("ListTreeRowHoverBrush", "#FF1B1B1E")]
-        [InlineData("ListTreeRowSelectedBrush", "#FF202023")]
-        [InlineData("ListTreeRowSelectedHoverBrush", "#FF27272A")]
+        [InlineData("RowRestBandBrush", "#0DFFFFFF")]
+        [InlineData("RowHoverBrush", "#17FFFFFF")]
+        [InlineData("RowSelectedBrush", "#1FFFFFFF")]
+        [InlineData("RowSelectedHoverBrush", "#29FFFFFF")]
         [InlineData("ListTreeRowDraggedBrush", "#FF353538")]
-        [InlineData("ListTreeRowRestBandBrush", "#0DFFFFFF")]
         [InlineData("ListTreeRowDimmedBandBrush", "#05FFFFFF")]
         [InlineData("ListTreeRowCursorFrameBrush", "#73FFFFFF")]
-        [InlineData("ListTreeTextRestBrush", "#FFB6B6BB")]
-        [InlineData("ListTreeTextDimmedBrush", "#FF9A9A9F")]
-        [InlineData("ListTreeTextHiddenBrush", "#FF8A8A8F")]
-        [InlineData("ListTreeIconHiddenBrush", "#FF6C6C6F")]
         public void Brush_EachKey_HasTheColourOfTheSpec(string key, string expected)
         {
             Assert.Equal(Color.Parse(expected), BrushColor(key));
         }
 
         [AvaloniaTheory]
-        [InlineData("ListTreeTextActiveBrush", "TreeTextRest")]
-        [InlineData("ListTreeTextSelectedBrush", "ActiveText")]
         [InlineData("ListTreeIconDimmedBrush", "Grey800")]
         [InlineData("ListTreeBackgroundBrush", "TreeBackground")]
         [InlineData("ListTreeToolbarBackgroundBrush", "Grey300")]

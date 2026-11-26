@@ -61,8 +61,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private void AssertHiddenLook(RowListTree row)
         {
-            Assert.Equal(Token("ListTreeTextHiddenBrush"), TextOf(row));
-            Assert.Equal(Token("ListTreeIconHiddenBrush"), ColorOf(IconOf(row).Foreground));
+            Assert.Equal(Token("TextMutedBrush"), TextOf(row));
+            Assert.Equal(Token("TextMutedBrush"), ColorOf(IconOf(row).Foreground));
             Assert.Equal(1, OpacityOf(NameOf(row)));
             Assert.Equal(1, OpacityOf(IconOf(row)));
         }
@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
 
             var kind = (ISolidColorBrush)new TreeToneConverter().Convert(Entity, typeof(IBrush), "KindSelected", System.Globalization.CultureInfo.InvariantCulture)!;
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(RowOf(Entity)));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entity)));
             Assert.Equal(kind.Color, ColorOf(IconOf(RowOf(Entity)).Foreground));
         }
 
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             HideTheLayer();
 
-            Assert.Equal(Token("ListTreeTextRestBrush"), TextOf(RowOf(scene.LayerNodeOfA(1))));
+            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(scene.LayerNodeOfA(1))));
         }
     }
 }

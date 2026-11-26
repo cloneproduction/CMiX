@@ -338,9 +338,9 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Surface | button, toggle, combo box, drag value, slider, scroll bar, radio button | `StateIdleBrush` | `StateHoverBrush` | `StatePressedBrush` | accent-inactive, accent under the pointer |
 | Row | list item, combo item, menu item, composable item | transparent | `RowHoverBrush` | – | selected: accent-inactive, accent under the pointer |
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | – | opacity 1 |
-| Row of the tree | row of `ListTreeProject` | `ListTreeRowRestBandBrush`, a band from the indent | `ListTreeRowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `ListTreeRowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
+| Row of the tree | row of `ListTreeProject` | `RowRestBandBrush`, a band from the indent | `RowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `RowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
-The row of the tree has its own kind. Its colors come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
+The row of the tree has its own kind. Its surfaces come from the `Row...` tokens, the white bands with alpha that every row of CMiX uses. Its text is `TreeTextRestBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
 
 A new control takes its colors from these tokens, in the same three steps. The project `CMiX.UI.Gallery` shows every
 control in every state, and its four lists of greys change the tokens while it runs.

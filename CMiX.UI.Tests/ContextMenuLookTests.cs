@@ -87,6 +87,10 @@ namespace CMiX.UI.Tests
 
         private static IBrush? FillOf(MenuItem row) => Parts.Find<Border>(row, "root").Background;
 
+        // The hover band of a row is white with alpha: the eye sees it over the card of the popup.
+        private static Color OverTheCard(Color band) =>
+            ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("PopupCardBackground"), band.A / 255.0);
+
         private static bool HasHoverFill(MenuItem row) =>
             FillOf(row) is ISolidColorBrush brush && brush.Color == Tokens.Color("RowHoverBrush");
 
@@ -327,7 +331,7 @@ namespace CMiX.UI.Tests
 
             Assert.True(first.IsSelected);
             Assert.Equal(Tokens.Get<Color>("Grey900"), ShortcutOf(first));
-            Assert.True(ColorMix.Contrast(ShortcutOf(first), ((ISolidColorBrush)FillOf(first)!).Color) >= 4.5);
+            Assert.True(ColorMix.Contrast(ShortcutOf(first), OverTheCard(((ISolidColorBrush)FillOf(first)!).Color)) >= 4.5);
             Assert.Equal(Tokens.Get<Color>("ShortcutText"), ShortcutOf(second));
             Assert.True(ColorMix.Contrast(ShortcutOf(second), Tokens.Get<Color>("PopupCardBackground")) >= 4.5);
         }
