@@ -7,7 +7,7 @@
     x:Name="playerTransport">
 
     <!-- One panel: the rows share the corners and the spacing. The code behind adds or removes the Loop row. -->
-    <ui:StackPanelPositioned x:Name="transportPanel" Spacing="{DynamicResource SpacingXXS}">
+    <ui:StackPanelPositioned x:Name="transportPanel">
 
         <Modulation:ToggleButtonModulatable
             Caption="Play"

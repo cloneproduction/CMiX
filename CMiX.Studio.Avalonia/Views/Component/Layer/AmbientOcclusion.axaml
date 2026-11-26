@@ -37,7 +37,7 @@
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
-                <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+                <ui:StackPanelPositioned>
                     <ui:DragValue
                         Caption="SampleBias"
                         DataContext="{Binding SampleBias}"
@@ -50,7 +50,7 @@
                         ResetCommand="{Binding ResetCommand}" />
                 </ui:StackPanelPositioned>
 
-                <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+                <ui:StackPanelPositioned>
                     <ui:DragValueInteger
                         Caption="Blur Count"
                         DataContext="{Binding BlurCount}"

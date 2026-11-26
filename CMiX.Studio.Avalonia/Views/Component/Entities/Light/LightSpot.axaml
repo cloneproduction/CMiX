@@ -13,7 +13,7 @@
             Caption="Target"
             DataContext="{Binding Target}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:DragValue
                 Caption="Angle"

@@ -8,7 +8,7 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:DragValue
                 Caption="Center"

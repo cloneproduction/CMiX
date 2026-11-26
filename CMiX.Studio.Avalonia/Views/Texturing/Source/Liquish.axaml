@@ -19,7 +19,7 @@
             DataContext="{Binding Scale}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=liquish}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="Color A"

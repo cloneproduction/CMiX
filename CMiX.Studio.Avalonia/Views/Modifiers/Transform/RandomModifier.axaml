@@ -15,7 +15,7 @@
             DataContext="{Binding ModifierModeSelector}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=randomModifier}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
             <Modulation:DragValueModulatable
                 Caption="Center"
                 DataContext="{Binding Center}"

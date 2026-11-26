@@ -19,7 +19,7 @@
             Caption="Width"
             ModulatorManager="{Binding ModulatorManager}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="Phase"

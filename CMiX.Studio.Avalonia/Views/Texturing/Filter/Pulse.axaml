@@ -10,7 +10,7 @@
 
     <StackPanel>
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="Center"

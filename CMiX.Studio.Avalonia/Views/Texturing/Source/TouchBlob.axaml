@@ -13,7 +13,7 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:StackPanelPositioned Margin="0,8" Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned Margin="0,8">
 
             <ui:SelectorColor
                 Caption="Color"

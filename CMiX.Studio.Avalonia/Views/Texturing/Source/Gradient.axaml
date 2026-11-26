@@ -15,7 +15,7 @@
             DataContext="{Binding Gamma}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradient}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="From"

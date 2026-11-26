@@ -11,7 +11,7 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="Color A"
@@ -37,8 +37,7 @@
             IsChecked="{Binding ClampColor.Value}"
             ResetCommand="{Binding ClampColor.ResetCommand}" />
 
-        <ui:StackPanelPositioned
-            Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <Modulation:SliderModulatable
                 Caption="Smooth"

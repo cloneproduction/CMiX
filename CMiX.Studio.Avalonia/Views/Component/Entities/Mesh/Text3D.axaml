@@ -12,7 +12,7 @@
             Text="{Binding Text.Value}"
             Theme="{StaticResource TextBoxTypeWriter}" />
 
-        <ui:StackPanelPositioned Margin="0,8,0,0" Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned Margin="0,8,0,0">
             
             <ui:ComboBoxCaptioned
                 Caption="Font Family"
@@ -34,7 +34,7 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
             <ui:ComboBoxCaptioned
                 Caption="Text Alignment"
                 ItemsSource="{x:Static Resources:EnumProviders.HorizontalAlignment}"

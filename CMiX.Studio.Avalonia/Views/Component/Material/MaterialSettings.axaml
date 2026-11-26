@@ -16,7 +16,7 @@
             Minimum="0"
             Value="{Binding Alpha.Value}" />-->
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:ComboBoxCaptioned
                 Caption="Cull Mode"
@@ -44,7 +44,6 @@
             SelectedItem="{Binding Pipeline.Value}" />
 
         <ui:StackPanelPositioned
-            Spacing="{DynamicResource SpacingXXS}"
             IsVisible="{Binding Pipeline.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Materials:PipelineType.Metallic}}">
 
                 <ui:DragValue
@@ -62,7 +61,6 @@
         </ui:StackPanelPositioned>
 
         <ui:StackPanelPositioned 
-          Spacing="{DynamicResource SpacingXXS}" 
           IsVisible="{Binding Pipeline.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Materials:PipelineType.Specular}}">
 
             <ui:SliderCMiX

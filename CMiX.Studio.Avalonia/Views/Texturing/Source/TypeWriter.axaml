@@ -19,7 +19,7 @@
                 Theme="{StaticResource TextBoxTypeWriter}" />
         </Border>
 
-        <ui:StackPanelPositioned Margin="0,8,0,0" Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned Margin="0,8,0,0">
 
             <ui:ComboBoxCaptioned
                 Caption="Font Family"
@@ -42,7 +42,7 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="Font Color"

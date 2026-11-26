@@ -30,7 +30,7 @@
                     Caption="Color"
                     DataContext="{Binding Color}" />
 
-                <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+                <ui:StackPanelPositioned>
                     <ui:DragValue
                         Caption="Size"
                         DataContext="{Binding Size}"
@@ -43,7 +43,7 @@
                         ResetCommand="{Binding ResetCommand}" />
                 </ui:StackPanelPositioned>
 
-                <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+                <ui:StackPanelPositioned>
                     <ui:ComboBoxCaptioned
                         Caption="Font Family"
                         ItemsSource="{x:Static Resources:EnumProviders.SortedFontsCollection}"
@@ -56,7 +56,7 @@
                         SelectedItem="{Binding Style.Value}" />
                 </ui:StackPanelPositioned>
 
-                <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+                <ui:StackPanelPositioned>
                     <ui:ComboBoxCaptioned
                         Caption="Horizontal Alignment"
                         ItemsSource="{x:Static Resources:EnumProviders.TextHorizontalAlignment}"

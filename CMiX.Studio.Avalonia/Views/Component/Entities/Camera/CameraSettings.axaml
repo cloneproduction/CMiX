@@ -13,7 +13,7 @@
             Caption="Target" 
             DataContext="{Binding Target}" />
 
-        <ui:StackPanelPositioned Margin="0,8" Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned Margin="0,8">
 
             <ui:DragValue
                 Caption="Near"
@@ -29,7 +29,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:DragValue
                 Caption="Yaw"
@@ -61,7 +61,7 @@
 
         <Border IsVisible="{Binding !IsOrthographic.Value}">
 
-            <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+            <ui:StackPanelPositioned>
 
                 <ui:DragValue
                     Caption="Distance"

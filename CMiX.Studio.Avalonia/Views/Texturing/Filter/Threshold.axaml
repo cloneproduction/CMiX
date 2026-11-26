@@ -11,7 +11,7 @@
 
   <StackPanel>
 
-    <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+    <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
           Caption="Threshold"
@@ -27,7 +27,7 @@
 
     </ui:StackPanelPositioned>
 
-    <ui:StackPanelPositioned Margin="0,8" Spacing="{DynamicResource SpacingXXS}">
+    <ui:StackPanelPositioned Margin="0,8">
 
       <ui:SelectorColor
           Caption="Foreground"

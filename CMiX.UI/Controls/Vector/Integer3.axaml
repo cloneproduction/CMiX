@@ -6,7 +6,7 @@
     x:Name="integer3Value"
     Background="Transparent">
 
-    <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+    <ui:StackPanelPositioned>
 
         <ui:DragValueInteger
             Caption="{Binding Caption, StringFormat=' {0} X', ElementName=integer3Value, Mode=OneWay}"

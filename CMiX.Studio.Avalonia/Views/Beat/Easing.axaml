@@ -16,7 +16,6 @@
             Caption="Easing"/>
 
         <ui:StackPanelPositioned
-            Spacing="{DynamicResource SpacingXXS}"
             IsEnabled="{Binding IsEnabled.Value}">
 
             <ui:ComboBoxCaptioned

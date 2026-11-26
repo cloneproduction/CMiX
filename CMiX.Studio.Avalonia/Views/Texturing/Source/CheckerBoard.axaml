@@ -14,7 +14,7 @@
             DataContext="{Binding CellCount}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=checkerBoard}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="Color A"
