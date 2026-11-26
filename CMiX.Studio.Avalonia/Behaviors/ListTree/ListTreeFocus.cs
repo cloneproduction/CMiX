@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {
@@ -44,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
         public bool IsInPanel(IInputElement focused)
         {
             Visual panel = owner.FindAncestorOfType<PanelSide>() is { } host ? host : owner;
-            return focused is Visual visual && (ReferenceEquals(visual, panel) || panel.IsVisualAncestorOf(visual));
+            return focused is Visual visual && VisualContainment.Contains(panel, visual);
         }
     }
 }

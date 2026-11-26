@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.String
 {
@@ -107,7 +108,7 @@ namespace CMiX.UI.Controls.String
                 OnSwitchToEditingMode();
                 e.Handled = true;
             }
-            else if (e.Source is Visual source && (ReferenceEquals(source, inputValue) || inputValue.IsVisualAncestorOf(source)))
+            else if (e.Source is Visual source && VisualContainment.Contains(inputValue, source))
             {
                 e.Handled = true;
             }
@@ -115,7 +116,7 @@ namespace CMiX.UI.Controls.String
 
         // True on the shown text and in the input of an edit, false on the rest of the box and on the suffix.
         public bool IsOnText(Visual source) =>
-            ReferenceEquals(source, textDisplay) || ReferenceEquals(source, inputValue) || inputValue.IsVisualAncestorOf(source);
+            ReferenceEquals(source, textDisplay) || VisualContainment.Contains(inputValue, source);
 
         protected override void OnKeyDown(KeyEventArgs e)
         {

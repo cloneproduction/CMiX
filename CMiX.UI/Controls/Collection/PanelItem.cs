@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Rows;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection
 {
@@ -203,7 +204,7 @@ namespace CMiX.UI.Controls.Collection
         // The title has no background, so its bounds and not the hit test find it. The triangle is the part of the header before the title.
         private RowHeaderPart HeaderPartOf(Visual source, PointerEventArgs e)
         {
-            if (_toggles != null && IsIn(source, _toggles))
+            if (_toggles != null && VisualContainment.Contains(_toggles, source))
                 return RowHeaderPart.Toggle;
 
             if (_title != null && new Rect(_title.Bounds.Size).Contains(e.GetPosition(_title)))
@@ -214,8 +215,6 @@ namespace CMiX.UI.Controls.Collection
 
             return RowHeaderPart.Empty;
         }
-
-        private static bool IsIn(Visual visual, Visual part) => ReferenceEquals(visual, part) || part.IsVisualAncestorOf(visual);
 
         private bool IsHeaderToggle(object? source) =>
             _expander != null && source is ToggleButton toggle && ReferenceEquals(toggle.TemplatedParent, _expander);

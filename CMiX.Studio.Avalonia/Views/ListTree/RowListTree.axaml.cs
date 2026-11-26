@@ -12,6 +12,7 @@ using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Rows;
 using CMiX.UI.Themes;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -160,10 +161,10 @@ namespace CMiX.Studio.Avalonia.Views
             if (source is not Visual visual)
                 return RowHeaderPart.Empty;
 
-            if (IsIn(visual, toggles))
+            if (VisualContainment.Contains(toggles, visual))
                 return RowHeaderPart.Toggle;
 
-            if (IsIn(visual, iconsHit))
+            if (VisualContainment.Contains(iconsHit, visual))
                 return IconPartOf(visual);
 
             if (ReferenceEquals(visual, groupName) || nameBox.IsOnText(visual))
@@ -178,13 +179,11 @@ namespace CMiX.Studio.Avalonia.Views
             if (Place is not { CanToggle: true })
                 return RowHeaderPart.Empty;
 
-            if (IsIn(visual, chevronCell))
+            if (VisualContainment.Contains(chevronCell, visual))
                 return RowHeaderPart.Disclosure;
 
             return RowHeaderPart.KindIcon;
         }
-
-        private static bool IsIn(Visual visual, Visual part) => ReferenceEquals(visual, part) || part.IsVisualAncestorOf(visual);
 
         // Avalonia sends the second click of a double click as a double tap, so the row takes both. A Ctrl or Shift click on the empty area only changes the selection.
         private void OnRowTapped(object? sender, TappedEventArgs e)

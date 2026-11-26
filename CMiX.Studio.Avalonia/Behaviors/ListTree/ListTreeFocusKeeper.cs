@@ -7,9 +7,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {
@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             var owner = Context.Owner;
             if (FocusedElement() is { } focused)
             {
-                focusIsInTree = focused is Visual visual && (ReferenceEquals(visual, owner) || owner.IsVisualAncestorOf(visual));
+                focusIsInTree = focused is Visual visual && VisualContainment.Contains(owner, visual);
                 return;
             }
 
