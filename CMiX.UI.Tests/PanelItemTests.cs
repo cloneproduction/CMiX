@@ -245,21 +245,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void IsSelected_TheOutline_IsOutsideTheItemInTheBrushOfTheItem()
+        public void IsSelected_TheOutline_IsInsideTheItemAtItsEdgeInTheBrushOfTheItem()
         {
             var (_, selected, other) = ShowTwo();
             var outline = OutlineOf(selected);
             var thickness = Tokens.Get<double>("ListTreeDropOutlineThickness");
-            var offset = Tokens.Get<double>("ListTreeDropOutlineOffset");
 
             Assert.Equal(1.5, thickness);
-            Assert.Equal(2, offset);
             Assert.Equal(new Thickness(thickness), outline.BorderThickness);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), outline.CornerRadius);
             Assert.Same(Brushes.Crimson, outline.BorderBrush);
-            Assert.Equal(new Point(-offset, -offset), outline.TranslatePoint(new Point(0, 0), selected));
-            Assert.Equal(selected.Bounds.Width + 2 * offset, outline.Bounds.Width);
-            Assert.Equal(selected.Bounds.Height + 2 * offset, outline.Bounds.Height);
+            Assert.Equal(new Thickness(0), outline.Margin);
+            Assert.Equal(new Point(0, 0), outline.TranslatePoint(new Point(0, 0), selected));
+            Assert.Equal(new Point(selected.Bounds.Width, selected.Bounds.Height), outline.TranslatePoint(new Point(outline.Bounds.Width, outline.Bounds.Height), selected));
             Assert.Equal(other.Bounds.Size, selected.Bounds.Size);
             Assert.False(outline.IsHitTestVisible);
         }

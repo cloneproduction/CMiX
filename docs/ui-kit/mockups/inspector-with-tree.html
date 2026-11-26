@@ -31,12 +31,12 @@
     .b { position: absolute; top: 0; bottom: 0; left: calc(var(--d) * var(--ListTreeIndent)); right: 0; display: flex; align-items: center; padding-left: var(--RowContentMargin); border-radius: var(--CornerRadiusAll); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); }
     .b .AppIcon { width: var(--IconSizeXS); height: var(--IconSizeXS); margin: var(--RowIconMargin); color: var(--k); fill: var(--k); flex: none; }
     .b .nm { padding: var(--RowNamePadding); white-space: nowrap; }
-    .r.card .nm { font-weight: 600; }
+    .r.card .nm { font-weight: normal; }
     /* BadgesKindCount: the kind icon, and the count small at its bottom right, white with a thin outline in the tree colour. */
     .cs { display: flex; align-items: center; gap: 8px; margin-left: 2px; }
     .cs span { position: relative; display: flex; width: var(--IconSizeXS); height: var(--IconSizeXS); }
     .b .cs .AppIcon { margin: 0; }
-    .cs em { position: absolute; right: -5px; bottom: -4px; font-style: normal; font-size: var(--BadgeCountFontSize); font-weight: 700; line-height: 1; color: var(--ActiveText); -webkit-text-stroke: var(--BadgeCountOutline) var(--TreeBackground); paint-order: stroke fill; }
+    .cs em { position: absolute; right: -5px; bottom: -4px; font-style: normal; font-size: var(--BadgeCountFontSize); font-weight: normal; line-height: 1; color: var(--ActiveText); -webkit-text-stroke: var(--BadgeCountOutline) var(--TreeBackground); paint-order: stroke fill; }
     /* TogglesRow: slots of ListTreeToggleSize, ListTreeToggleGap apart, mask first, the eye at the far right. */
     .tg { position: absolute; right: 0; top: 0; height: var(--ListTreeRowHeight); display: flex; gap: var(--ListTreeToggleGap); z-index: 2; }
     .tg i { width: var(--ListTreeToggleSize); height: var(--ListTreeToggleSize); display: flex; align-items: center; justify-content: center; }

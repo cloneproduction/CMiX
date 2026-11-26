@@ -167,7 +167,6 @@
         <Setter Property="Background" Value="{DynamicResource PanelBackgroundLevel1Brush}" />
         <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
         <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Template">
           <ControlTemplate>
             <Border
@@ -199,7 +198,6 @@
                       VerticalAlignment="Bottom"
                       Margin="{DynamicResource BadgeCountOffset}"
                       FontSize="{DynamicResource BadgeCountFontSize}"
-                      FontWeight="Bold"
                       Foreground="{DynamicResource ActiveForegroundBrush}"
                       OutlineBrush="{Binding #mainBorder.Background}"
                       OutlineThickness="{DynamicResource BadgeCountOutline}"
@@ -212,7 +210,6 @@
                     Padding="{DynamicResource RowNamePadding}"
                     VerticalAlignment="Center"
                     FontSize="{DynamicResource FontSizeMD}"
-                    FontWeight="Normal"
                     Foreground="{DynamicResource TreeTextRestBrush}"
                     Text="{Binding $parent[ui:ExpanderIndented].Summary}">
                   <TextBlock.IsVisible>

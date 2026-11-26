@@ -332,14 +332,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheNameOfACardAndOfAnItem_IsTwelvePixelsSemiBoldAndNormal()
+        public void Show_TheNameOfACardAndOfAnItem_IsTwelvePixelsNormal()
         {
             var cardName = Named<TextBoxEditable>(RowOf(scene.NodeA), "nameBox");
             var itemPlace = Panel.Layout.Places.First(place => !place.CanToggle);
             var itemName = Named<TextBoxEditable>(RowOf(itemPlace), "nameBox");
 
             Assert.Equal(12, cardName.FontSize);
-            Assert.Equal(FontWeight.SemiBold, cardName.FontWeight);
+            Assert.Equal(FontWeight.Normal, cardName.FontWeight);
             Assert.Equal(FontWeight.Normal, itemName.FontWeight);
         }
 

@@ -161,13 +161,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AHeader_WritesTheNameInSemiBold()
+        public void Show_AHeader_WritesTheNameInTheNormalWeight()
         {
             var (_, first, _) = ShowTwoCards();
 
             var name = HeaderBorder(first).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Transform");
 
-            Assert.Equal(FontWeight.SemiBold, name.FontWeight);
+            Assert.Equal(FontWeight.Normal, name.FontWeight);
             Assert.Equal(Tokens.Get<double>("FontSizeMD"), name.FontSize);
         }
 
@@ -387,6 +387,17 @@ namespace CMiX.UI.Tests
             Assert.Equal(iconCorner.Y - offset.Bottom, countCorner.Y, 3);
             Assert.Equal(Tokens.Get<double>("BadgeCountFontSize"), count.FontSize);
             Assert.Equal(Tokens.Get<double>("BadgeCountOutline"), count.OutlineThickness);
+        }
+
+        [AvaloniaFact]
+        public void Count_Set_HasTheWeightAndTheFontFamilyOfTheHeaderText()
+        {
+            var expander = ShowGroup("Folder", Orange, "4 filters", 3);
+            var count = Part<TextOutlined>(expander, "count");
+            var summary = Part<TextBlock>(expander, "summary");
+
+            Assert.Equal(FontWeight.Normal, count.FontWeight);
+            Assert.Equal(summary.FontFamily, count.FontFamily);
         }
 
         [AvaloniaFact]

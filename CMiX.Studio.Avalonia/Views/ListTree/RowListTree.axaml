@@ -23,9 +23,6 @@
             <Setter Property="TextElement.FontWeight" Value="Normal" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource TreeTextRestBrush}" />
         </Style>
-        <Style Selector="Views|RowListTree:card ui|TextBoxEditable#nameBox, Views|RowListTree:card TextBlock#groupName">
-            <Setter Property="TextElement.FontWeight" Value="SemiBold" />
-        </Style>
         <Style Selector="Views|RowListTree:pointerover ui|TextBoxEditable#nameBox, Views|RowListTree:pointerover TextBlock#groupName">
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>

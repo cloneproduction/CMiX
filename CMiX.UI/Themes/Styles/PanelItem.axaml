@@ -124,7 +124,7 @@
 
                 </Expander>
 
-                <!-- The outline of a selected item. PanelItem sets its thickness and puts it outside the item by the offset. -->
+                <!-- The outline of a selected item, inside the item at its edge. PanelItem sets its thickness. -->
                 <Border
                     Name="PART_SelectedOutline"
                     BorderBrush="{TemplateBinding OutlineBrush}"

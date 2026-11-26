@@ -21,7 +21,6 @@ namespace CMiX.UI.Controls.Collection
     public class PanelItem : ContentControl
     {
         private const string OutlineThicknessKey = "ListTreeDropOutlineThickness";
-        private const string OutlineOffsetKey = "ListTreeDropOutlineOffset";
 
         private Expander? _expander;
         private Border? _selectedOutline;
@@ -187,15 +186,11 @@ namespace CMiX.UI.Controls.Collection
             UpdateSelectedOutline();
         }
 
-        // The outline lies outside the item by the offset, so the layout of the item does not move.
+        // The outline lies inside the item at its edge, so no parent clips it.
         private void UpdateSelectedOutline()
         {
-            if (_selectedOutline == null)
-                return;
-
-            var offset = ReadSize(OutlineOffsetKey);
-            _selectedOutline.BorderThickness = new Thickness(ReadSize(OutlineThicknessKey));
-            _selectedOutline.Margin = new Thickness(-offset);
+            if (_selectedOutline != null)
+                _selectedOutline.BorderThickness = new Thickness(ReadSize(OutlineThicknessKey));
         }
 
         private double ReadSize(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;

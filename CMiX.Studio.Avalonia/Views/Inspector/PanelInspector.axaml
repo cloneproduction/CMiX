@@ -26,7 +26,6 @@
         <!-- The name of the title bar is the name of a selected card of the tree. -->
         <Style Selector="ui|TextBoxEditable#nameEditor, TextBlock#title">
             <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeMD}" />
-            <Setter Property="TextElement.FontWeight" Value="SemiBold" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <!-- The toggles of the title bar are the toggles of the inspected row of the tree: white on the tint. -->

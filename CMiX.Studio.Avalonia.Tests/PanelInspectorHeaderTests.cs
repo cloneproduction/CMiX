@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
                 var white = ((global::Avalonia.Media.ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;
                 var name = screen.Title;
-                Assert.Equal(global::Avalonia.Media.FontWeight.SemiBold, name.FontWeight);
+                Assert.Equal(global::Avalonia.Media.FontWeight.Normal, name.FontWeight);
                 Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("FontSizeMD")), name.FontSize);
                 Assert.Equal(white, ((global::Avalonia.Media.ISolidColorBrush)name.Foreground!).Color);
             }

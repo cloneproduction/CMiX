@@ -266,7 +266,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(16 - offset.Right, countCorner.X, 1);
             Assert.Equal(16 - offset.Bottom, countCorner.Y, 1);
             Assert.Equal(9, count.FontSize);
-            Assert.Equal(FontWeight.Bold, count.FontWeight);
+            Assert.Equal(FontWeight.Normal, count.FontWeight);
             Assert.Equal(2.5, count.OutlineThickness);
             Assert.Equal(Token("TreeBackgroundBrush"), ColorOf(count.OutlineBrush));
         }
