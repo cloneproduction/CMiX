@@ -86,16 +86,16 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("File", "New", null)]
+        [InlineData("File", "New", "New")]
         [InlineData("File", "Open", "Folder_Opened")]
-        [InlineData("File", "Save", null)]
-        [InlineData("File", "Save As", null)]
+        [InlineData("File", "Save", "Save")]
+        [InlineData("File", "Save As", "SaveAs")]
         [InlineData("File", "Quit", "Power")]
-        [InlineData("Edit", "Undo", null)]
-        [InlineData("Edit", "Redo", null)]
+        [InlineData("Edit", "Undo", "Undo")]
+        [InlineData("Edit", "Redo", "Redo")]
         [InlineData("Edit", "Settings", "Settings")]
-        [InlineData("Edit", "Shortcuts", null)]
-        public void Open_AMenuMainRow_ShowsItsIconOrNone(string top, string row, string? iconKey)
+        [InlineData("Edit", "Shortcuts", "Shortcuts")]
+        public void Open_AMenuMainRow_ShowsItsIcon(string top, string row, string iconKey)
         {
             var (_, window, _) = windows.ShowMainWindow();
 

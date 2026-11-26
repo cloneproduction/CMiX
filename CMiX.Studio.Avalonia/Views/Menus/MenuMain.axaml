@@ -21,7 +21,11 @@
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.NewProjectCommand}"
                     Header="New"
-                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.New]}" />
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.New]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="New" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.OpenProjectCommand}"
@@ -37,12 +41,20 @@
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.SaveProjectCommand}"
                     Header="Save"
-                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Save]}" />
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Save]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Save" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.SaveAsProjectCommand}"
                     Header="Save As"
-                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}" />
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="SaveAs" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
                 <MenuItem Header="-" />
 
@@ -64,12 +76,20 @@
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.UndoCommand}"
                     Header="Undo"
-                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Undo]}" />
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Undo]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Undo" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.RedoCommand}"
                     Header="Redo"
-                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Redo]}" />
+                    InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Redo]}">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Redo" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
                 <MenuItem Header="-" />
 
@@ -83,7 +103,11 @@
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ShowShortcutsCommand}"
-                    Header="Shortcuts" />
+                    Header="Shortcuts">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Shortcuts" Size="{DynamicResource IconSize}" />
+                    </MenuItem.Icon>
+                </MenuItem>
 
             </MenuItem>
 
