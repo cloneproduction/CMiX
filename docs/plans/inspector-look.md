@@ -213,7 +213,8 @@ and `IconSizeLG` go away. A place that reads one of them takes `IconSize`, and t
 
 **Step 8.3 One row height. Complexity 3.** The tree row and its toggles read `ControlHeightMD`. `ListTreeRowHeight`,
 `ListTreeToggleSize` and the old `TreeRowHeight` go away. `ListTreeSizes` reads the token, not a number.
-The tabs (`TabItemHorizontal`) take `ControlHeightMD`.
+The tabs (`TabItemHorizontal`) and the card header (`ExpanderItemHeader` of `PanelItem`) take `ControlHeightMD`
+(owner, 2026-11-26). Nothing else of the card header changes.
 
 ```xml
 <!-- Before -->
