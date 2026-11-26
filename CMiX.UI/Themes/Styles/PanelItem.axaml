@@ -3,8 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The default look: the body collapses. The header has the toggle (an eye), the close button
-         and the drag handle, from left to right. -->
+    <!-- The default look: the body collapses. The header has the toggle (an eye) and the close button, from left to right. -->
     <ControlTheme x:Key="{x:Type ui:PanelItem}" TargetType="ui:PanelItem">
 
         <Setter Property="ClipToBounds" Value="False" />
@@ -24,9 +23,9 @@
                     </Expander.Styles>
 
                     <Expander.Header>
-                        <DockPanel>
+                        <DockPanel Name="PART_Header">
 
-                            <ui:StackPanelIcons DockPanel.Dock="Right">
+                            <ui:StackPanelIcons Name="PART_Toggles" DockPanel.Dock="Right">
 
                                 <ToggleButton
                                     IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
@@ -38,15 +37,9 @@
                                     CommandParameter="{TemplateBinding CloseCommandParameter}"
                                     IconKey="Close" />
 
-                                <ui:ButtonIcon
-                                    Classes="handle"
-                                    ui:DragHandle.IsEnabled="True"
-                                    ui:DragHandle.IsPressed="{Binding DragHandleIsPressed, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                    IconKey="DragHandle" />
-
                             </ui:StackPanelIcons>
 
-                            <TextBlock Text="{TemplateBinding Title}" />
+                            <TextBlock Name="PART_Title" HorizontalAlignment="Left" Text="{TemplateBinding Title}" />
 
                         </DockPanel>
                     </Expander.Header>

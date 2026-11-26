@@ -218,12 +218,13 @@ read the DataContext, so they know no model. The application sets the properties
 own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
 `CollectionPanelContractTests` fails when a binding in these files reads the DataContext.
 
-- `PanelItem` is an item of a list: a `Title`, a body, a toggle (`IsChecked`), a close
-  button and a drag handle. `ListPanelItem` is a list of them with an add button.
+- `PanelItem` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
+  button. A press on its header follows `RowPressRules`, as a row of the tree: a drag from the title
+  or the empty area moves the item. `ListPanelItem` is a list of them with an add button.
   `ListItemIcon` is a row with an icon, a name and a toggle. `ListBoxRepository` is a list
   with a delete button, an add area and the detail of the selected item.
 - A variant of a panel is a theme, not a switch. The default theme of `PanelItem` has a
-  body that collapses, an eye, a close button and a drag handle. An application writes
+  body that collapses, an eye and a close button. An application writes
   its own theme from the library parts (`ToggleButtonPower`, `ToggleButtonVisibility`,
   `ButtonIconClose`, `ButtonDragHandle`) and sets it with `Theme=`. A theme that does not
   use a property just leaves it out.

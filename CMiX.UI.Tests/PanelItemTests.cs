@@ -7,7 +7,6 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
@@ -19,7 +18,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // PanelItem is an item of a list. It reads only its own properties, and its default theme
-    // is the collapsible look with an eye, a close button and a drag handle.
+    // is the collapsible look with an eye and a close button. A press on the header follows RowPressRules.
     public class PanelItemTests
     {
         private static (Window window, PanelItem item) Show(PanelItem? item = null)
@@ -107,30 +106,22 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void DragHandle_Press_SharesThePressedStateWithThePanel()
+        public void Show_TheDefaultTheme_HasNoDragHandle()
         {
             var (_, item) = Show();
-            var handle = ButtonWithIcon(item, "DragHandle");
 
-            item.DragHandleIsPressed = true;
-            Dispatcher.UIThread.RunJobs();
-            Assert.True(DragHandle.GetIsPressed(handle));
-
-            DragHandle.SetIsPressed(handle, false);
-            Dispatcher.UIThread.RunJobs();
-            Assert.False(item.DragHandleIsPressed);
+            Assert.DoesNotContain(item.GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "DragHandle");
         }
 
         [AvaloniaFact]
-        public void TheHeaderButtons_AreInTheOldOrder_EyeThenCloseThenHandle()
+        public void TheHeaderButtons_AreInTheOldOrder_EyeThenClose()
         {
             var (_, item) = Show();
 
             var eye = LeftOf(EyeOf(item), item);
             var close = LeftOf(ButtonWithIcon(item, "Close"), item);
-            var handle = LeftOf(ButtonWithIcon(item, "DragHandle"), item);
 
-            Assert.True(eye < close && close < handle, $"eye {eye}, close {close}, handle {handle}");
+            Assert.True(eye < close, $"eye {eye}, close {close}");
         }
 
         private static ToggleButton HeaderOf(PanelItem item) =>
@@ -140,7 +131,7 @@ namespace CMiX.UI.Tests
             item.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == item.Title);
 
         [AvaloniaFact]
-        public void TheHeader_HasTheChildrenOfBefore_ChevronTitleEyeCloseHandle()
+        public void TheHeader_HasTheChildrenOfBefore_ChevronTitleEyeClose()
         {
             var (_, item) = Show();
             var header = HeaderOf(item);
@@ -150,9 +141,9 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(2, row.Children.Count);
             Assert.Same(NameOf(item), row.Children[1]);
-            Assert.Equal(new Control[] { EyeOf(item), ButtonWithIcon(item, "Close"), ButtonWithIcon(item, "DragHandle") }, buttons.Children);
-            Assert.Equal(3, header.GetVisualDescendants().OfType<Button>().Count());
-            var lefts = new Control[] { chevron, NameOf(item), EyeOf(item), ButtonWithIcon(item, "Close"), ButtonWithIcon(item, "DragHandle") }
+            Assert.Equal(new Control[] { EyeOf(item), ButtonWithIcon(item, "Close") }, buttons.Children);
+            Assert.Equal(2, header.GetVisualDescendants().OfType<Button>().Count());
+            var lefts = new Control[] { chevron, NameOf(item), EyeOf(item), ButtonWithIcon(item, "Close") }
                 .Select(control => LeftOf(control, header)).ToList();
             Assert.Equal(lefts.OrderBy(left => left), lefts);
             Assert.Equal(lefts.Count, lefts.Distinct().Count());
@@ -205,21 +196,128 @@ namespace CMiX.UI.Tests
             return sources;
         }
 
+        private static Point CenterIn(Window window, Control control) =>
+            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+        private static Point OnTheName(Window window, PanelItem item) => NameOf(item).TranslatePoint(new Point(2, NameOf(item).Bounds.Height / 2), window)!.Value;
+
+        // A point of the header between the end of the title and the eye.
+        private static Point OnTheEmptyArea(Window window, PanelItem item)
+        {
+            var header = HeaderOf(item);
+            var eye = EyeOf(item).TranslatePoint(new Point(0, 0), header)!.Value.X;
+            return header.TranslatePoint(new Point(eye - 10, header.Bounds.Height / 2), window)!.Value;
+        }
+
+        private static Point OnTheTriangle(Window window, PanelItem item) => CenterIn(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single());
+
         [AvaloniaFact]
-        public void Click_TheName_RaisesHeaderClickedAndOpensTheCard()
+        public void Click_TheName_RaisesHeaderClickedAndKeepsTheCardClosed()
         {
             var item = new PanelItem { Title = "Grid" };
             var clicks = HeaderClicks(item);
             var (window, _) = Show(item);
 
-            PointerInput.Click(window, NameOf(item).TranslatePoint(new Point(2, 2), window)!.Value);
+            PointerInput.Click(window, OnTheName(window, item));
 
             Assert.Equal(new object?[] { "Grid" }, clicks);
+            Assert.False(item.IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheNameOfAnOpenCard_KeepsItOpen()
+        {
+            var item = new PanelItem { Title = "Grid", IsExpanded = true };
+            var (window, _) = Show(item);
+
+            PointerInput.Click(window, OnTheName(window, item));
+
             Assert.True(item.IsExpanded);
         }
 
         [AvaloniaFact]
-        public void Click_TheEyeTheCloseTheHandleOrTheBody_RaisesNoHeaderClicked()
+        public void Click_TheEmptyArea_RaisesHeaderClickedAndOpensAndClosesTheCard()
+        {
+            var item = new PanelItem { Title = "Grid" };
+            var clicks = HeaderClicks(item);
+            var (window, _) = Show(item);
+
+            PointerInput.Click(window, OnTheEmptyArea(window, item));
+            Assert.True(item.IsExpanded);
+
+            PointerInput.Click(window, OnTheEmptyArea(window, item));
+
+            Assert.False(item.IsExpanded);
+            Assert.Equal(new object?[] { "Grid", "Grid" }, clicks);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheTriangle_OpensAndClosesTheCardAndRaisesNoHeaderClicked()
+        {
+            var item = new PanelItem { Title = "Grid" };
+            var clicks = HeaderClicks(item);
+            var (window, _) = Show(item);
+
+            PointerInput.Click(window, OnTheTriangle(window, item));
+            Assert.True(item.IsExpanded);
+
+            PointerInput.Click(window, OnTheTriangle(window, item));
+
+            Assert.False(item.IsExpanded);
+            Assert.Empty(clicks);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheNameThenTheEye_TheEyeStillWorks()
+        {
+            var item = new PanelItem { Title = "Grid", IsChecked = true };
+            var (window, _) = Show(item);
+
+            PointerInput.Click(window, OnTheName(window, item));
+            PointerInput.Click(window, CenterIn(window, EyeOf(item)));
+
+            Assert.False(item.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Press_TheNameOrTheEmptyArea_SetsDragHandleIsPressedUntilTheRelease()
+        {
+            var item = new PanelItem { Title = "Grid" };
+            var (window, _) = Show(item);
+
+            foreach (var point in new[] { OnTheName(window, item), OnTheEmptyArea(window, item) })
+            {
+                window.MouseMove(point);
+                window.MouseDown(point, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+                Assert.True(item.DragHandleIsPressed);
+
+                window.MouseUp(point, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+                Assert.False(item.DragHandleIsPressed);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Press_TheTriangleTheEyeOrTheClose_LeavesDragHandleIsPressedOff()
+        {
+            var item = new PanelItem { Title = "Grid" };
+            var (window, _) = Show(item);
+
+            foreach (var point in new[] { OnTheTriangle(window, item), CenterIn(window, EyeOf(item)), CenterIn(window, ButtonWithIcon(item, "Close")) })
+            {
+                window.MouseMove(point);
+                window.MouseDown(point, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+                Assert.False(item.DragHandleIsPressed);
+
+                window.MouseUp(point, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+            }
+        }
+
+        [AvaloniaFact]
+        public void Click_TheEyeTheCloseOrTheBody_RaisesNoHeaderClicked()
         {
             var body = new Button { Content = "body" };
             var item = new PanelItem { Title = "Grid", IsExpanded = true, Content = body };
@@ -228,7 +326,6 @@ namespace CMiX.UI.Tests
 
             PointerInput.Click(window, EyeOf(item), MouseButton.Left);
             PointerInput.Click(window, ButtonWithIcon(item, "Close"), MouseButton.Left);
-            PointerInput.Click(window, ButtonWithIcon(item, "DragHandle"), MouseButton.Left);
             PointerInput.Click(window, body, MouseButton.Left);
 
             Assert.Empty(clicks);

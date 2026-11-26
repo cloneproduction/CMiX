@@ -10,22 +10,32 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
+using CMiX.UI.Rows;
 
 namespace CMiX.UI.Controls.Collection
 {
     // A panel that is an item of a list. It has a Title, a body (its Content) and the buttons of its header.
     // It knows nothing about the model: the application sets the properties. A theme chooses which
     // parts of the header exist, so a variant is a theme and not a switch. The default theme has
-    // a body that collapses, the IsChecked toggle as an eye, a close button and a drag handle.
+    // a body that collapses, the IsChecked toggle as an eye and a close button.
+    // A press on the header follows RowPressRules, as a row of the tree.
     public class PanelItem : ContentControl
     {
         private Expander? _expander;
+        private Control? _header;
+        private Control? _title;
+        private Control? _toggles;
+        private RowHeaderPart? _pressedPart;
 
         static PanelItem()
         {
             PanelBackgroundProperty.Changed.AddClassHandler<PanelItem>((item, e) => item.UpdatePanelBackground());
             IsSelectedProperty.Changed.AddClassHandler<PanelItem>((item, e) => item.PseudoClasses.Set(":selected", item.IsSelected));
             Button.ClickEvent.AddClassHandler<PanelItem>((item, e) => item.OnClick(e));
+            PointerPressedEvent.AddClassHandler<PanelItem>((item, e) => item.OnPointerPressedTunnel(e), RoutingStrategies.Tunnel, handledEventsToo: true);
+            PointerReleasedEvent.AddClassHandler<PanelItem>((item, e) => item.OnPointerReleasedTunnel(e), RoutingStrategies.Tunnel, handledEventsToo: true);
+            PointerReleasedEvent.AddClassHandler<PanelItem>((item, e) => item._pressedPart = null, RoutingStrategies.Bubble, handledEventsToo: true);
         }
 
         // ListPanelItem sets it from its SelectedItem. A selected item has the pseudo class :selected.
@@ -38,7 +48,7 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(IsSelectedProperty, value);
         }
 
-        // A click on the header raises it. The click also opens or closes the body. A list selects the item on it.
+        // A click on the title or on the empty area of the header raises it. A list selects the item on it.
         public static readonly RoutedEvent<RoutedEventArgs> HeaderClickedEvent =
             RoutedEvent.Register<PanelItem, RoutedEventArgs>(nameof(HeaderClicked), RoutingStrategies.Bubble);
 
@@ -94,6 +104,7 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(CloseCommandParameterProperty, value);
         }
 
+        // True from a press on the title or the empty area of the header to the release. ListBoxReorder moves the item only then.
         public static readonly StyledProperty<bool> DragHandleIsPressedProperty =
             AvaloniaProperty.Register<PanelItem, bool>(nameof(DragHandleIsPressed), false, defaultBindingMode: BindingMode.TwoWay);
 
@@ -139,16 +150,86 @@ namespace CMiX.UI.Controls.Collection
         {
             base.OnApplyTemplate(e);
             _expander = e.NameScope.Find<Expander>("PART_Expander");
+            _header = e.NameScope.Find<Control>("PART_Header");
+            _title = e.NameScope.Find<Control>("PART_Title");
+            _toggles = e.NameScope.Find<Control>("PART_Toggles");
             UpdatePanelBackground();
         }
 
         // Only the header toggle of this item raises HeaderClicked. The buttons of the header and the items of the body do not.
+        // A click on the triangle only opens and closes. A key on the header has no press, so it selects.
         private void OnClick(RoutedEventArgs e)
         {
-            if (_expander == null || e.Source is not ToggleButton toggle || !ReferenceEquals(toggle.TemplatedParent, _expander))
+            if (!IsHeaderToggle(e.Source))
+                return;
+
+            if (_pressedPart is { } part && !RowPressRules.ClickSelects(part))
                 return;
 
             RaiseEvent(new RoutedEventArgs(HeaderClickedEvent, this));
+        }
+
+        // The ListBoxReorder of the list sees the press before the card.
+        private void OnPointerPressedTunnel(PointerPressedEventArgs e)
+        {
+            _pressedPart = null;
+            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || HeaderToggleOf(e.Source) == null)
+                return;
+
+            var part = HeaderPartOf((Visual)e.Source!, e);
+            _pressedPart = part;
+            SetCurrentValue(DragHandleIsPressedProperty, RowPressRules.DragMoves(part));
+        }
+
+        // A click on the title selects and does not open or close, so the header toggle does not see the release.
+        private void OnPointerReleasedTunnel(PointerReleasedEventArgs e)
+        {
+            if (e.InitialPressMouseButton != MouseButton.Left || _pressedPart is not { } part || HeaderToggleOf(e.Source) is not { } toggle)
+                return;
+
+            SetCurrentValue(DragHandleIsPressedProperty, false);
+            var selectsOnly = RowPressRules.ClickSelects(part) && !RowPressRules.ClickOpensAndCloses(part);
+            if (!selectsOnly || e.Handled)
+                return;
+
+            _pressedPart = null;
+            e.Handled = true;
+            var isClick = toggle.IsPressed && new Rect(toggle.Bounds.Size).Contains(e.GetPosition(toggle));
+            e.Pointer.Capture(null);
+            if (isClick)
+                RaiseEvent(new RoutedEventArgs(HeaderClickedEvent, this));
+        }
+
+        // The title has no background, so its bounds and not the hit test find it. The triangle is the part of the header before the title.
+        private RowHeaderPart HeaderPartOf(Visual source, PointerEventArgs e)
+        {
+            if (_toggles != null && IsIn(source, _toggles))
+                return RowHeaderPart.Toggle;
+
+            if (_title != null && new Rect(_title.Bounds.Size).Contains(e.GetPosition(_title)))
+                return RowHeaderPart.Name;
+
+            if (_header != null && e.GetPosition(_header).X < 0)
+                return RowHeaderPart.Disclosure;
+
+            return RowHeaderPart.Empty;
+        }
+
+        private static bool IsIn(Visual visual, Visual part) => ReferenceEquals(visual, part) || part.IsVisualAncestorOf(visual);
+
+        private bool IsHeaderToggle(object? source) =>
+            _expander != null && source is ToggleButton toggle && ReferenceEquals(toggle.TemplatedParent, _expander);
+
+        // The header toggle of this item, and not of an item in the body.
+        private ToggleButton? HeaderToggleOf(object? source)
+        {
+            for (var visual = source as Visual; visual != null && !ReferenceEquals(visual, this); visual = visual.GetVisualParent())
+            {
+                if (IsHeaderToggle(visual))
+                    return (ToggleButton)visual;
+            }
+
+            return null;
         }
 
         // A TemplateBinding would reset the theme background to null when no PanelBackground is set.
