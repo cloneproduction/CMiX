@@ -177,13 +177,16 @@
     <ControlTheme x:Key="ListBoxItemCMiX" BasedOn="{StaticResource RowItem}" TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
                     Name="root"
-                    Background="{DynamicResource RowRestBandBrush}"
+                    Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}"
                     ClipToBounds="True"
-                    CornerRadius="{DynamicResource CornerRadiusAll}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
                     TextElement.Foreground="{DynamicResource TreeTextRestBrush}">
                     <!-- A TextBlock in the row has the text colours of the row. These styles are nearer than the TextBlock style, so they win. -->
                     <Border.Styles>
@@ -197,16 +200,12 @@
                             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
                         </Style>
                     </Border.Styles>
-                    <Panel>
-                        <Border Padding="8,0,0,0">
-                            <ContentPresenter
-                                Name="PART_ContentPresenter"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-                        </Border>
-                    </Panel>
+                    <ContentPresenter
+                        Name="PART_ContentPresenter"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                 </Border>
             </ControlTemplate>
         </Setter>
