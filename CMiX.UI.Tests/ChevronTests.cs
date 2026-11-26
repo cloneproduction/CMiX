@@ -174,5 +174,22 @@ namespace CMiX.UI.Tests
 
             Assert.True(chevron.IsOpen);
         }
+
+        [AvaloniaFact]
+        public void ADropDown_ALongItemInANarrowBox_EndsTheTextBeforeTheChevron()
+        {
+            var combo = Show(new ComboBox { ItemsSource = new[] { "A very long item text that does not fit" }, SelectedIndex = 0, Width = 80 });
+            Dispatcher.UIThread.RunJobs();
+
+            var chevron = combo.GetVisualDescendants().OfType<Chevron>().Single();
+            var presenter = combo.GetVisualDescendants().OfType<ContentControl>().Single(control => control.Name == "contentPresenter");
+            var text = presenter.GetVisualDescendants().OfType<TextBlock>().Single();
+            var textRight = text.TranslatePoint(new Point(text.Bounds.Width, 0), combo)!.Value.X;
+            var chevronLeft = chevron.TranslatePoint(default, combo)!.Value.X;
+            var chevronRight = chevronLeft + chevron.Bounds.Width;
+
+            Assert.Equal(chevronLeft - Tokens.Get<double>("SpacingIcon"), textRight, 3);
+            Assert.Equal(combo.Bounds.Width - Tokens.Get<Thickness>("PaddingControl").Right, chevronRight, 3);
+        }
     }
 }

@@ -13,14 +13,7 @@
                     Name="border"
                     Background="{TemplateBinding Background}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                    VerticalAlignment="{TemplateBinding VerticalAlignment}">
-                    <ui:Chevron
-                        HorizontalAlignment="Right"
-                        Margin="{DynamicResource PaddingControl}"
-                        ClosedAngle="0"
-                        OpenAngle="180"
-                        IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
-                </Border>
+                    VerticalAlignment="{TemplateBinding VerticalAlignment}" />
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#border">
@@ -59,15 +52,22 @@
                         VerticalAlignment="Stretch" />
 
                     <!-- SelectionBoxItemStringFormat has no Avalonia equivalent and was dropped -->
-                    <ContentControl
-                        Name="contentPresenter"
-                        Content="{TemplateBinding SelectionBoxItem}"
-                        ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                        Foreground="{DynamicResource ForegroundBrush}"
-                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                        IsHitTestVisible="False"
-                        Padding="{DynamicResource PaddingControl}"
-                        VerticalAlignment="Center" />
+                    <Border IsHitTestVisible="False" Padding="{DynamicResource PaddingControl}">
+                        <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+                            <ui:Chevron
+                                ClosedAngle="0"
+                                DockPanel.Dock="Right"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                OpenAngle="180" />
+                            <ContentControl
+                                Name="contentPresenter"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                Foreground="{DynamicResource ForegroundBrush}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
 
                     <Popup
                         Name="PART_Popup"
