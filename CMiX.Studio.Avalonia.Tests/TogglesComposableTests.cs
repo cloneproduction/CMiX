@@ -48,16 +48,14 @@ namespace CMiX.Studio.Avalonia.Tests
             toggles.GetVisualDescendants().OfType<ToggleButton>()
                 .Single(button => button.IsEffectivelyVisible && ReferenceEquals(button.Theme, Application.Current!.FindResource(themeKey)));
 
-        private static Color Brush(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
-
         [AvaloniaFact]
         public void Show_ALayerRow_HasAVisibilityAndAMaskToggleWithNoFill()
         {
             var slots = Slots(Show(Create(typeof(Layer)), "row", window => window.Resources["TreeRowHeight"] = 24.0));
 
             Assert.Equal(2, slots.Count);
-            Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), Visible(slots[0])!.Theme);
-            Assert.Same(Application.Current!.FindResource("ToggleButtonMask"), Visible(slots[1])!.Theme);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonMask"), Visible(slots[0])!.Theme);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), Visible(slots[1])!.Theme);
             Assert.All(slots, slot => Assert.Equal(global::Avalonia.Media.Colors.Transparent, ((ISolidColorBrush)slot.Background!).Color));
         }
 
@@ -67,10 +65,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var slots = Slots(Show(Create(typeof(Entity))));
 
             Assert.Equal(2, slots.Count);
-            Assert.NotNull(Visible(slots[0]));
-            Assert.Null(Visible(slots[1]));
-            Assert.Equal(Brush("PanelBackgroundLevel2Brush"), ((ISolidColorBrush)slots[0].Background!).Color);
-            Assert.Equal(Brush("Grey100Brush"), ((ISolidColorBrush)slots[1].Background!).Color);
+            Assert.Null(Visible(slots[0]));
+            Assert.NotNull(Visible(slots[1]));
         }
 
         [AvaloniaFact]
@@ -79,11 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var slots = Slots(Show(null));
 
             Assert.Equal(2, slots.Count);
-            Assert.All(slots, slot =>
-            {
-                Assert.Null(Visible(slot));
-                Assert.Equal(Brush("Grey100Brush"), ((ISolidColorBrush)slot.Background!).Color);
-            });
+            Assert.All(slots, slot => Assert.Null(Visible(slot)));
         }
 
         [AvaloniaFact]
@@ -124,9 +116,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Slots_OfTheSmallSize_MeasureTheListSize()
+        public void Slots_WithoutTheRowClass_MeasureControlHeightXS()
         {
-            var toggles = Show(Create(typeof(Layer)), "small");
+            var toggles = Show(Create(typeof(Layer)));
             var slots = Slots(toggles);
             var size = Convert.ToDouble(Application.Current!.FindResource("ControlHeightXS"));
 

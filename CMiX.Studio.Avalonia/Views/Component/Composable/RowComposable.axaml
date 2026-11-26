@@ -14,7 +14,7 @@
         <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}" MinHeight="{DynamicResource ControlHeightMD}">
 
             <!-- The mask toggle, then the visibility toggle on the far right. -->
-            <Views:TogglesComposable Classes="small" DockPanel.Dock="Right" />
+            <Views:TogglesComposable DockPanel.Dock="Right" />
 
             <!-- The kind icon shows only when IconKey is set. -->
             <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">

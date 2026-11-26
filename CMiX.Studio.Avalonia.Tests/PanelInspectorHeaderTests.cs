@@ -161,8 +161,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, slots.Count);
             Assert.Equal(treeSlots.Select(slot => slot.Bounds.Size), slots.Select(slot => slot.Bounds.Size));
             Assert.All(slots, slot => Assert.Equal(14, slot.Bounds.Width));
-            var firstRight = slots[1].TranslatePoint(new Point(slots[1].Bounds.Width, 0), screen.Header)!.Value.X;
-            var secondLeft = slots[0].TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
+            var firstRight = slots[0].TranslatePoint(new Point(slots[0].Bounds.Width, 0), screen.Header)!.Value.X;
+            var secondLeft = slots[1].TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
             Assert.Equal((double)Application.Current!.FindResource("SpacingIcons")!, secondLeft - firstRight, 1);
         }
 
