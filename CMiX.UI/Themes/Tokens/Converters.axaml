@@ -18,6 +18,7 @@
     <ui:FontFamilyToStringConverter x:Key="FontFamilyToString" />
 
     <ui:CurrentStepConverter x:Key="CurrentStep" />
+    <ui:ItemToNumberConverter x:Key="ItemToNumber" />
 
     <ui:ControlPositionToCornerRadiusConverter x:Key="PositionToCornerRadius" />
 

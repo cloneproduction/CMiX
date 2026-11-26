@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
         <ui:ComboBoxCaptioned
             Caption="Output Mapping"
             ItemsSource="{Binding Project.OutputMappingManager.Items}"
@@ -15,6 +15,32 @@
                 </DataTemplate>
             </ui:ComboBoxCaptioned.ItemTemplate>
         </ui:ComboBoxCaptioned>
+
+        <ui:ContentCaptioned Caption="Output Mapping">
+            <ListBox
+                Theme="{StaticResource ListBoxInline}"
+                ItemsSource="{Binding Project.OutputMappingManager.Items}"
+                SelectedItem="{Binding SelectedOutputMapping}">
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="ToolTip.Tip" Value="{Binding Name.Value}" />
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource ItemToNumber}">
+                                    <Binding />
+                                    <Binding Path="$parent[ListBox].ItemsSource" />
+                                    <Binding Path="$parent[ListBox].ItemCount" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </ui:ContentCaptioned>
 
     </StackPanel>
 
