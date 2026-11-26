@@ -1,0 +1,16 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- Every icon button at the end of a row is a box of ControlHeightXS, SpacingIcons from the next. A view sets no size and no gap here. -->
+    <Style Selector="ui|StackPanelIcons">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{DynamicResource SpacingIcons}" />
+    </Style>
+    <Style Selector="ui|StackPanelIcons > ToggleButton, ui|StackPanelIcons > ui|ButtonIcon">
+        <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
+    </Style>
+
+</Styles>

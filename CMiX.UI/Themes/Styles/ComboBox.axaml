@@ -37,6 +37,11 @@
 
     <!-- Structural skeleton from Avalonia.Themes.Simple ComboBox, CMiX visuals applied -->
     <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="{DynamicResource SpacingItem}" />
+            </ItemsPanelTemplate>
+        </Setter>
         <Setter Property="Background" Value="{DynamicResource StateIdleBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -86,6 +91,7 @@
                                     Name="DropDownScrollViewer"
                                     HorizontalScrollBarVisibility="Hidden"
                                     ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
+                                    ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
                                     ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}"
                                     VerticalScrollBarVisibility="Hidden">
                                     <ItemsPresenter
@@ -118,7 +124,6 @@
                     Background="{TemplateBinding Background}"
                     CornerRadius="{DynamicResource CornerRadiusAll}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                    Margin="0,0,0,1"
                     VerticalAlignment="Stretch">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
@@ -151,6 +156,11 @@
     <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemCMiX}" />
 
     <ControlTheme x:Key="ComboBoxWithButton" TargetType="ComboBox">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="{DynamicResource SpacingItem}" />
+            </ItemsPanelTemplate>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel Name="templateRoot">
@@ -181,6 +191,7 @@
                                     Name="DropDownScrollViewer"
                                     HorizontalScrollBarVisibility="Hidden"
                                     ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
+                                    ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
                                     ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}"
                                     VerticalScrollBarVisibility="Hidden">
                                     <ItemsPresenter

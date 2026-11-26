@@ -9,6 +9,7 @@
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/TopLevel.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ScrollViewer.Stability.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelPositioned.axaml" />
+    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelIcons.axaml" />
 
     <!-- Selector based styles that read nesting depth from the control tree. -->
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ExpanderIndentedDepth.axaml" />

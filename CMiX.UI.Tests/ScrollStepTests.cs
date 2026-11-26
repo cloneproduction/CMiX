@@ -199,7 +199,7 @@ namespace CMiX.UI.Tests
         {
             var height = Resize(distance);
 
-            Assert.Equal(0, (height - Tokens.ListMargin + Tokens.ListSpacing) % RowPitch, 6);
+            Assert.Equal(0, (height - Tokens.ListMargin + Tokens.SpacingItem) % RowPitch, 6);
             Assert.True(height >= Tokens.ListHeight(Tokens.ListVisibleItems));
             // The height is the nearest whole number of rows to where the pointer is.
             var wanted = Tokens.ListHeight(Tokens.ListVisibleItems) + distance;
@@ -248,6 +248,9 @@ namespace CMiX.UI.Tests
 
         private static double ItemHeight => Tokens.RowHeight;
 
+        // A step of the combo box is a row and the gap under it.
+        private static double ComboStep => ItemHeight + Tokens.SpacingItem;
+
         private static (ComboBox combo, ScrollViewer scroll) OpenCombo(int itemCount, int selectedIndex = 0)
         {
             var combo = new ComboBox
@@ -278,7 +281,7 @@ namespace CMiX.UI.Tests
         {
             var (_, scroll) = OpenCombo(30);
 
-            Assert.Equal(Tokens.Get<int>("ComboBoxVisibleItems") * ItemHeight, scroll.Viewport.Height);
+            Assert.Equal(Tokens.Get<int>("ComboBoxVisibleItems") * ComboStep - Tokens.SpacingItem, scroll.Viewport.Height);
         }
 
         [AvaloniaFact]
@@ -287,14 +290,14 @@ namespace CMiX.UI.Tests
             var (_, scroll) = OpenCombo(30);
 
             Wheel(scroll, -1);
-            Assert.Equal(ItemHeight, scroll.Offset.Y);
+            Assert.Equal(ComboStep, scroll.Offset.Y);
 
             Wheel(scroll, -1);
             Wheel(scroll, -1);
-            Assert.Equal(3 * ItemHeight, scroll.Offset.Y);
+            Assert.Equal(3 * ComboStep, scroll.Offset.Y);
 
             Wheel(scroll, 1);
-            Assert.Equal(2 * ItemHeight, scroll.Offset.Y);
+            Assert.Equal(2 * ComboStep, scroll.Offset.Y);
         }
 
         [AvaloniaFact]
@@ -305,7 +308,7 @@ namespace CMiX.UI.Tests
             foreach (var delta in new double[] { -1, -1, -1, 1, -1, -1, 1, 1, -1 })
             {
                 Wheel(scroll, delta);
-                Assert.Equal(0, scroll.Offset.Y % ItemHeight);
+                Assert.Equal(0, scroll.Offset.Y % ComboStep);
             }
         }
 
@@ -335,7 +338,7 @@ namespace CMiX.UI.Tests
         {
             var (_, scroll) = OpenCombo(30, selectedIndex);
 
-            Assert.True(scroll.Offset.Y % ItemHeight == 0, "offset=" + scroll.Offset.Y);
+            Assert.True(scroll.Offset.Y % ComboStep == 0, "offset=" + scroll.Offset.Y);
             if (selectedIndex >= 12)
                 Assert.True(scroll.Offset.Y > 0, "no scroll to the selection: offset=" + scroll.Offset.Y);
         }

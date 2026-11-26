@@ -13,7 +13,7 @@
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemCMiX}" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource ListSpacing}" />
+                <StackPanel Spacing="{DynamicResource SpacingItem}" />
             </ItemsPanelTemplate>
         </Setter>
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
@@ -50,7 +50,7 @@
                                 HorizontalScrollBarVisibility="Disabled"
                                 Margin="{DynamicResource ListScrollMargin}"
                                 ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-                                ui:ScrollStep.ItemSpacing="{DynamicResource ListSpacing}"
+                                ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
                                 VerticalScrollBarVisibility="Auto">
                                 <ItemsPresenter
                                     Name="PART_ItemsPresenter"
@@ -71,7 +71,7 @@
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemCMiX}" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource ListSpacing}" />
+                <StackPanel Spacing="{DynamicResource SpacingItem}" />
             </ItemsPanelTemplate>
         </Setter>
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
@@ -89,7 +89,7 @@
                         HorizontalScrollBarVisibility="Disabled"
                         Margin="{DynamicResource ListScrollMargin}"
                         ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-                        ui:ScrollStep.ItemSpacing="{DynamicResource ListSpacing}"
+                        ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
                         VerticalScrollBarVisibility="Auto">
                         <ItemsPresenter
                             Name="PART_ItemsPresenter"
@@ -103,13 +103,13 @@
     <!-- The list of ListBoxEditable: dark, with no scroll viewer, as high as its items, and a space
          between the items. The dark is a black with some opacity, so the list is darker than the panel
          behind it, whatever the grey of that panel. The minimum height is computed in ListBoxEditable from the tokens ControlHeightMD, ListEditableVisibleItems,
-         ListSpacing and ListEditablePadding. The spacing and the padding below are the same tokens. -->
+         SpacingItem and ListEditablePadding. The spacing and the padding below are the same tokens. -->
     <ControlTheme x:Key="ListBoxEditableList" TargetType="ListBox">
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemBasic}" />
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource ListSpacing}" />
+                <StackPanel Spacing="{DynamicResource SpacingItem}" />
             </ItemsPanelTemplate>
         </Setter>
         <Setter Property="Template">
@@ -169,7 +169,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- A row of one control height, with the surfaces of a tree row. The space between the rows is the token ListSpacing.
+    <!-- A row of one control height, with the surfaces of a tree row. The space between the rows is the token SpacingItem.
          The bar at the left has the ItemBorderBrush of the ListBoxCMiX. A list with no brush shows no bar. -->
     <ControlTheme x:Key="ListBoxItemCMiX" BasedOn="{StaticResource RowItem}" TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

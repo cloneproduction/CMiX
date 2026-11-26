@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
         private readonly PopupAnchoring anchoring;
-        private readonly PopupCard card = new();
+        private readonly PopupCard card = new() { Classes = { "rows" } };
         private readonly TextBlock title = new() { VerticalAlignment = VerticalAlignment.Center };
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
@@ -184,7 +184,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private static Thickness PaddingOf(Control scope) =>
-            TreeResources.Read(scope, "PopupCardPadding", new Thickness(10, 8));
+            TreeResources.Read(scope, "PaddingPopup", new Thickness(4));
 
         private double SearchCenter(Control scope, double rowHeight)
         {

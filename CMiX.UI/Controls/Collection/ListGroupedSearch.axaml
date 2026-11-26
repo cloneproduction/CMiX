@@ -32,9 +32,9 @@
             Theme="{DynamicResource ScrollViewerOverlay}"
             VerticalScrollBarVisibility="Auto"
             ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-            ui:ScrollStep.ItemSpacing="0"
+            ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
             ui:ScrollStep.VisibleItemCount="{Binding VisibleRows, ElementName=listGroupedSearch}">
-            <StackPanel x:Name="PART_Rows" />
+            <StackPanel x:Name="PART_Rows" Spacing="{DynamicResource SpacingItem}" />
         </ScrollViewer>
 
         <TextBlock

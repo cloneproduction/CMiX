@@ -32,7 +32,7 @@
 
     /* After. The title is the selected row of the tree: ControlHeightMD, RowSelected, the 3 px border and the icon in the kind colour. */
     .after .AppIcon { width: var(--IconSize); height: var(--IconSize); }
-    .title { height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowSelected); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); color: var(--ActiveText); font-size: var(--FontSizeMD); font-weight: normal; margin-bottom: var(--RowGap); }
+    .title { height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowSelected); box-shadow: inset var(--RowLeftBorderWidth) 0 0 var(--k); color: var(--ActiveText); font-size: var(--FontSizeMD); font-weight: normal; margin-bottom: var(--SpacingItem); }
     .title > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
     .title .nm { padding: var(--RowNamePadding); }
     /* The toggles as in the tree: slots of the row height, ListTreeToggleGap apart, white on a selected row. */
@@ -44,10 +44,10 @@
     .after .title { background: color-mix(in srgb, var(--k) 18%, var(--TreeBackground)); }
 
     /* The section: the values of the item itself, always open, as SettingsComposable on Grey200 today. */
-    .section { background: var(--Grey200); padding: 8px; display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--RowGap); }
+    .section { background: var(--Grey200); padding: 8px; display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--SpacingItem); }
 
     /* A group is a card of the tree: a header row of 32, and its body. Hover marks the full card with the 3 px border at 45 %. */
-    .group { position: relative; margin-bottom: var(--RowGap); border-radius: var(--CornerRadiusAll); }
+    .group { position: relative; margin-bottom: var(--SpacingItem); border-radius: var(--CornerRadiusAll); }
     .group::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--RowLeftBorderWidth); border-radius: 2px 0 0 2px; z-index: 1; pointer-events: none; }
     .group:hover::before, .group.hov::before { background: color-mix(in srgb, var(--k) 45%, transparent); }
     .gh { height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); font-weight: normal; cursor: pointer; border-radius: var(--CornerRadiusAll); }
@@ -86,7 +86,7 @@
 
     /* The list of a ListPrefabSlot in the language of the tree: rows of ControlHeightMD, 3 px apart, the rest band of the tree,
        the kind icon, the name and the eye. Selected: white 12 % and the 3 px border in the kind colour, white text. */
-    .list { display: flex; flex-direction: column; gap: var(--RowGap); }
+    .list { display: flex; flex-direction: column; gap: var(--SpacingItem); }
     .li { position: relative; height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); border-radius: var(--CornerRadiusAll); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); cursor: pointer; }
     .li > .AppIcon { margin: var(--RowIconMargin); color: var(--k); fill: var(--k); }
     .li .nm { flex: 1; min-width: 0; padding: var(--RowNamePadding); padding-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

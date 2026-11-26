@@ -41,7 +41,7 @@ namespace CMiX.UI.Controls
         }
 
         // The height of a row, the space between two rows and the space above and below the rows, from the
-        // tokens ControlHeightMD, ListSpacing and ListScrollMargin. Before the list is in a window the tokens
+        // tokens ControlHeightMD, SpacingItem and ListScrollMargin. Before the list is in a window the tokens
         // are not found.
         private bool TryGetMetrics(out double rowHeight, out double spacing, out double verticalMargin)
         {
@@ -55,7 +55,7 @@ namespace CMiX.UI.Controls
             if (!this.TryFindResource("ListScrollMargin", ActualThemeVariant, out var margin) || margin is not Thickness thickness)
                 return false;
 
-            if (!this.TryFindResource("ListSpacing", ActualThemeVariant, out var space) || space is not double gap)
+            if (!this.TryFindResource("SpacingItem", ActualThemeVariant, out var space) || space is not double gap)
                 return false;
 
             rowHeight = height;

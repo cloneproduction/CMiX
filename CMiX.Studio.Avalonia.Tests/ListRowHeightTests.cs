@@ -13,7 +13,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Every control is as high as a row, so a row fits its content and the rows are apart by the token ListSpacing.
+    // Every control is as high as a row, so a row fits its content and the rows are apart by the token SpacingItem.
     public class ListRowHeightTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(Token("ControlHeightMD"), rows[0].Bounds.Height);
             Assert.Equal(rows[0].Bounds.Height, swatch.Bounds.Height);
-            Assert.Equal(Token("ListSpacing"), rows[1].Bounds.Y - rows[0].Bounds.Bottom);
+            Assert.Equal(Token("SpacingItem"), rows[1].Bounds.Y - rows[0].Bounds.Bottom);
         }
     }
 }

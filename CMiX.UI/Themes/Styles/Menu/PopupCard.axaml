@@ -8,6 +8,10 @@
         <!-- The fill of the card and of its tip. A tooltip of a row of the tree takes the colour of the row (see RowListTree). -->
         <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}" />
         <Setter Property="Padding" Value="{DynamicResource PopupCardPadding}" />
+        <!-- A card that holds rows, such as the Add panel, has the space of every popup of rows. A card of text keeps PopupCardPadding. -->
+        <Style Selector="^.rows">
+            <Setter Property="Padding" Value="{DynamicResource PaddingPopup}" />
+        </Style>
         <Setter Property="Template">
             <ControlTemplate>
                 <ui:PopupSurface Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">

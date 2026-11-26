@@ -12,7 +12,7 @@
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=axisSelector3D}"
             Classes="BorderMask">
 
-            <Grid ColumnSpacing="{DynamicResource SpacingXXS}">
+            <Grid ColumnSpacing="{DynamicResource SpacingItem}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition />
                     <ColumnDefinition />

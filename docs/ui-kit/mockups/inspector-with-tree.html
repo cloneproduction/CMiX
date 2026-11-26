@@ -21,7 +21,7 @@
     .toolbar { display: flex; gap: 1px; padding: var(--ListTreeToolbarPadding); background: var(--ListTreeToolbarBackgroundBrush); }
     .toolbar .ButtonIcon .AppIcon { width: var(--IconSize); height: var(--IconSize); }
     .toolbar .push { margin-left: auto; }
-    .tree { flex: 1; overflow-y: auto; padding: var(--ListTreeMargin); display: flex; flex-direction: column; gap: var(--RowGap); }
+    .tree { flex: 1; overflow-y: auto; padding: var(--ListTreeMargin); display: flex; flex-direction: column; gap: var(--SpacingItem); }
     .split { width: 4px; flex: none; background: var(--Grey200); }
     .inspector { width: 340px; flex: none; border: 0; background: var(--Grey100); }
     .rest { flex: 1; }
@@ -44,7 +44,7 @@
     .tg i.off { visibility: hidden; }
 
     /* The states are classes of a row: sel (SelectedNode), cur (CursorNode), insp (InspectedNode). */
-    .cd { display: flex; flex-direction: column; gap: var(--RowGap); position: relative; }
+    .cd { display: flex; flex-direction: column; gap: var(--SpacingItem); position: relative; }
     .cd > .r { z-index: 1; }
     .r::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--d) * var(--ListTreeIndent)); right: 0; border-radius: var(--CornerRadiusAll); pointer-events: none; z-index: 3; }
 

@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(TokenSize("ListTreeToggleSize"), visibility.Bounds.Width);
             Assert.Equal(TokenSize("ListTreeToggleSize"), mask.Bounds.Width);
-            Assert.Equal(row.Bounds.Width, visibilityLeft + visibility.Bounds.Width, 0.5);
+            Assert.Equal(row.Bounds.Width - TokenThickness("RowContentMargin").Right, visibilityLeft + visibility.Bounds.Width, 0.5);
             Assert.Equal(TokenSize("ListTreeToggleGap"), visibilityLeft - (maskLeft + mask.Bounds.Width), 0.5);
         }
 
@@ -348,7 +348,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Row_TheTwoToggles_Touch()
+        public void Row_TheTwoToggles_AreSpacingIconsApartAndEndSpacingIconsBeforeTheRowEnd()
         {
             var row = RowOf(scene.LayerNodeOfA(0));
             var slots = row.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
@@ -361,8 +361,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal((double)mask.FindResource("ControlHeightXS")!, mask.Bounds.Width, 0.5);
             Assert.Equal((double)eye.FindResource("ControlHeightXS")!, eye.Bounds.Width, 0.5);
-            Assert.Equal(10, eyeLeft - maskRight, 0.5);
-            Assert.Equal(5, row.Bounds.Width - eyeRight, 0.5);
+            Assert.Equal((double)eye.FindResource("SpacingIcons")!, eyeLeft - maskRight, 0.5);
+            Assert.Equal((double)eye.FindResource("SpacingIcons")!, row.Bounds.Width - eyeRight, 0.5);
         }
 
         private static ToggleButton ToggleOf(Border slot) =>

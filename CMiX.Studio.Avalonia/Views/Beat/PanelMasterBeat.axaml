@@ -25,7 +25,7 @@
                     Classes="filled"
                     IconKey="Reset" />
 
-                <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingXXS}">
+                <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingItem}">
 
                     <ToggleButton
                         Width="{Binding $self.Bounds.Height}"

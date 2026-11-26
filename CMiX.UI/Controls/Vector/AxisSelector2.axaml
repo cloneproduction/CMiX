@@ -7,7 +7,7 @@
 
     <ui:ContentCaptioned Caption="Axis">
 
-        <Grid ColumnSpacing="{DynamicResource SpacingXXS}">
+        <Grid ColumnSpacing="{DynamicResource SpacingItem}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
                 <ColumnDefinition />

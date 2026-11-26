@@ -35,16 +35,13 @@
             IconKey="{Binding Icon, ElementName=listItemIcon}"
             Size="{DynamicResource IconSize}" />
 
-        <StackPanel
-            DockPanel.Dock="Right"
-            Orientation="Horizontal"
-            Spacing="{DynamicResource SpacingSM}">
+        <ui:StackPanelIcons DockPanel.Dock="Right">
 
             <ToggleButton
                 IsChecked="{Binding IsChecked, ElementName=listItemIcon, Mode=TwoWay}"
                 Theme="{DynamicResource ToggleButtonVisibility}" />
 
-        </StackPanel>
+        </ui:StackPanelIcons>
 
         <ui:TextBoxEditable x:Name="nameBox" Text="{Binding Title, ElementName=listItemIcon, Mode=TwoWay}" />
 

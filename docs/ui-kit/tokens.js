@@ -984,7 +984,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Int32",
                                           "raw":  "5",
                                           "css":  "5",
-                                          "note":  "Lists and drop downs. The height of each is a number of rows of ControlHeightMD, plus the margins and the spaces around the rows. No other file holds one of these numbers. ListBoxCMiX: ListVisibleItems rows + the top and bottom of ListScrollMargin. ListBoxEditable: ListEditableVisibleItems rows + the spaces of ListSpacing + ListEditablePadding. ComboBox: ComboBoxVisibleItems rows."
+                                          "note":  "Lists and drop downs. The height of each is a number of rows of ControlHeightMD, plus the margins and the spaces around the rows. No other file holds one of these numbers. ListBoxCMiX: ListVisibleItems rows + the top and bottom of ListScrollMargin. ListBoxEditable: ListEditableVisibleItems rows + the spaces of SpacingItem + ListEditablePadding. ComboBox: ComboBoxVisibleItems rows."
                                       },
                                       {
                                           "name":  "ListScrollMargin",
@@ -1005,13 +1005,6 @@ window.CMIX_TOKENS = {
                                           "type":  "Int32",
                                           "raw":  "4",
                                           "css":  "4",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListSpacing",
-                                          "type":  "Double",
-                                          "raw":  "2",
-                                          "css":  "2px",
                                           "note":  ""
                                       },
                                       {
@@ -1078,6 +1071,20 @@ window.CMIX_TOKENS = {
                                           "note":  "The gap between an icon and the text after it."
                                       },
                                       {
+                                          "name":  "SpacingItem",
+                                          "type":  "Double",
+                                          "raw":  "1",
+                                          "css":  "1px",
+                                          "note":  "The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls."
+                                      },
+                                      {
+                                          "name":  "SpacingIcons",
+                                          "type":  "Double",
+                                          "raw":  "4",
+                                          "css":  "4px",
+                                          "note":  "The gap between two icon buttons at the end of a row. Each button is a box of ControlHeightXS."
+                                      },
+                                      {
                                           "name":  "PaddingPanel",
                                           "type":  "Thickness",
                                           "raw":  "8",
@@ -1111,6 +1118,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "4",
                                           "css":  "4px",
                                           "note":  "The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab."
+                                      },
+                                      {
+                                          "name":  "PaddingPopup",
+                                          "type":  "Thickness",
+                                          "raw":  "4",
+                                          "css":  "4px",
+                                          "note":  "The space inside every popup of rows: a menu, a context menu, a menu flyout, a drop down, the Add panel."
                                       },
                                       {
                                           "name":  "PaddingRule",
@@ -1157,8 +1171,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "TreeRowGap",
                                           "type":  "Double",
-                                          "raw":  "3",
-                                          "css":  "3px",
+                                          "raw":  "1",
+                                          "css":  "1px",
                                           "note":  "The space between two rows at a screen of 100%. The view sets it again in whole pixels."
                                       },
                                       {
@@ -1260,25 +1274,18 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "RowGap",
-                                          "type":  "Double",
-                                          "raw":  "3",
-                                          "css":  "3px",
-                                          "note":  "The rows of the tree, the lists, the menus and the cards."
-                                      },
-                                      {
-                                          "name":  "RowGapMargin",
+                                          "name":  "MarginItem",
                                           "type":  "Thickness",
-                                          "raw":  "0,0,0,3",
-                                          "css":  "0 0 3px 0",
-                                          "note":  "RowGap under a row in a stack, such as ExpanderIndented."
+                                          "raw":  "0,0,0,1",
+                                          "css":  "0 0 1px 0",
+                                          "note":  "SpacingItem under a card in a stack, such as ExpanderIndented."
                                       },
                                       {
                                           "name":  "RowContentMargin",
                                           "type":  "Thickness",
-                                          "raw":  "0",
-                                          "css":  "0",
-                                          "note":  ""
+                                          "raw":  "0,0,4,0",
+                                          "css":  "0 4px 0 0",
+                                          "note":  "The last icon of a row ends SpacingIcons before the end of the row."
                                       },
                                       {
                                           "name":  "RowIconMargin",
@@ -1346,22 +1353,22 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeToggleSize",
                                           "type":  "Double",
-                                          "raw":  "24",
-                                          "css":  "24px",
-                                          "note":  "The toggles at the right of a row: two slots and the gap between them make the column."
+                                          "raw":  "14",
+                                          "css":  "14px",
+                                          "note":  "ControlHeightXS, SpacingIcons, and the two of them for two toggles. A test keeps them in step."
                                       },
                                       {
                                           "name":  "ListTreeToggleGap",
                                           "type":  "Double",
-                                          "raw":  "0",
-                                          "css":  "0",
+                                          "raw":  "4",
+                                          "css":  "4px",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "ListTreeToggleColumnWidth",
                                           "type":  "Double",
-                                          "raw":  "48",
-                                          "css":  "48px",
+                                          "raw":  "32",
+                                          "css":  "32px",
                                           "note":  ""
                                       },
                                       {
