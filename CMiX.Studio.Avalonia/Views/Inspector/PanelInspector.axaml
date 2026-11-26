@@ -61,7 +61,7 @@
                     <ui:AppIcon
                         Name="headerIcon"
                         Grid.Column="0"
-                        Margin="{DynamicResource RowIconMargin}"
+                        Margin="{DynamicResource IconCellMargin}"
                         VerticalAlignment="Center"
                         IconKey="{Binding InspectedNode, Converter={StaticResource ListTreeIconKey}}"
                         Foreground="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"

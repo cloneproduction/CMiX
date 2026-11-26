@@ -32,7 +32,6 @@ namespace CMiX.UI.Tests
         public void Space_EachKey_HasTheValueOfTheSpec()
         {
             Assert.Equal(new Thickness(0, 0, Tokens.Get<double>("SpacingIcons"), 0), Tokens.Get<Thickness>("RowContentMargin"));
-            Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("RowIconMargin"));
             Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("IconCellMargin"));
             Assert.Equal(new Thickness(4, 0, 6, 0), Tokens.Get<Thickness>("RowNamePadding"));
             Assert.Equal(new Thickness(0, 0, 6, 0), Tokens.Get<Thickness>("RowNameBoxPadding"));

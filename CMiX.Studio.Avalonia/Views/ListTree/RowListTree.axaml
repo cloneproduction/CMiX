@@ -175,7 +175,7 @@
                 <!-- Each click on the chevron, the icon or the empty area of a card opens or closes the card, also the second click of a double click. -->
                 <Border
                     x:Name="iconsHit"
-                    Padding="{DynamicResource RowIconMargin}"
+                    Padding="{DynamicResource IconCellMargin}"
                     VerticalAlignment="Center"
                     Background="Transparent"
                     DockPanel.Dock="Left">

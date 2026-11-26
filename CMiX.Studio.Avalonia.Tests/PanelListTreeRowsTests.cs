@@ -213,11 +213,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
             Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
-            Assert.Equal(TokenThickness("RowIconMargin").Left + icon.Size + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconsHit"))!.Value.X);
+            Assert.Equal(TokenThickness("IconCellMargin").Left + icon.Size + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconsHit"))!.Value.X);
         }
 
         [AvaloniaFact]
-        public void Row_TheKindIcon_IsSpacingIconsAfterTheChevronCellAndRowIconMarginBeforeTheEndOfItsCell()
+        public void Row_TheKindIcon_IsSpacingIconsAfterTheChevronCellAndIconCellMarginBeforeTheEndOfItsCell()
         {
             var row = RowOf(scene.LayerNodeOfA(0));
             var icon = Named<AppIcon>(row, "kindIcon");
@@ -227,7 +227,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal((double)row.FindResource("ControlHeightMD")!, row.Bounds.Height);
             Assert.Equal((double)row.FindResource("SpacingIcons")!, origin.X - chevronRight, 0.5);
-            Assert.Equal(TokenThickness("RowIconMargin").Right, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
+            Assert.Equal(TokenThickness("IconCellMargin").Right, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
             Assert.Equal(5, origin.Y, 0.5);
             Assert.Equal(5, row.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
         }
@@ -237,13 +237,13 @@ namespace CMiX.Studio.Avalonia.Tests
         private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
         [AvaloniaFact]
-        public void Row_TheChevronOfACard_IsIconSizeAtRowIconMarginFromTheBandBeforeTheKindIcon()
+        public void Row_TheChevronOfACard_IsIconSizeAtIconCellMarginFromTheBandBeforeTheKindIcon()
         {
             var row = RowOf(scene.NodeA);
             var chevron = ChevronOf(row);
             var band = Named<Border>(row, "band");
             var size = (double)row.FindResource("IconSize")!;
-            var margin = TokenThickness("RowIconMargin");
+            var margin = TokenThickness("IconCellMargin");
 
             Assert.True(chevron.IsVisible);
             Assert.Equal(size, chevron.Bounds.Width, 0.5);

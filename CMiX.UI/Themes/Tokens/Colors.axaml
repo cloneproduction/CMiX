@@ -14,10 +14,10 @@
     <Color x:Key="Grey900">#FFB0B1B4</Color>
 
     <!-- The color under the rows of the project tree: the surface of a side panel (Grey150). The palette of the rows mixes against it. -->
-    <Color x:Key="TreeBackground">#FF18181B</Color>
+    <StaticResource x:Key="TreeBackground" ResourceKey="Grey150" />
 
     <!-- A side panel of the window: a surface one half step over the window (Grey100), which shows as the gap between two panels. -->
-    <Color x:Key="PanelSideBackground">#FF18181B</Color>
+    <StaticResource x:Key="PanelSideBackground" ResourceKey="Grey150" />
     <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
     <Color x:Key="AccentPrimary">#FF5680C2</Color>
