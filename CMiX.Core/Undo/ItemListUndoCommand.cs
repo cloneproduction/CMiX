@@ -39,8 +39,8 @@ namespace CMiX.Core.Undo
         // The list change of the step.
         protected abstract void Change();
 
-        // The inverse list change.
-        protected abstract void ChangeBack();
+        // The inverse list change. A step that changes only the selection has none: the base restores it.
+        protected virtual void ChangeBack() { }
 
         // Selects the item, or nothing, only when the list does not show it already.
         private void RestoreSelection(IControl item)

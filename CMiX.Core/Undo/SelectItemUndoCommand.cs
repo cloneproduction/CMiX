@@ -13,7 +13,5 @@ namespace CMiX.Core.Undo
         }
 
         protected override void Change() => List.SelectAt(_newIndex);
-
-        protected override void ChangeBack() { }
     }
 }

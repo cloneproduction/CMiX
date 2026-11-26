@@ -10,7 +10,5 @@ namespace CMiX.Core.Undo
         }
 
         protected override void Change() => List.ClearSelection();
-
-        protected override void ChangeBack() { }
     }
 }

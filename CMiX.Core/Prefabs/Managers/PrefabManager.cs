@@ -282,9 +282,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         public void ClearSelection()
         {
-            var previousItem = ManagerData.SelectedItem;
-            var previousIndex = ManagerData.Items.IndexOf(previousItem);
-            if (previousIndex < 0) { _list.ClearSelection(); return; }
+            if (ManagerData.SelectedItem == null) { _list.ClearSelection(); return; }
             Run(new ClearSelectionUndoCommand(_list));
         }
 
