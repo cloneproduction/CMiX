@@ -22,6 +22,7 @@ namespace CMiX.UI.Tests
         [InlineData("ListTreeIndent", 16)]
         [InlineData("RowLeftBorderWidth", 3)]
         [InlineData("ListTreeDropOutlineThickness", 1.5)]
+        [InlineData("ListTreeToggleSize", 24)]
         [InlineData("ListTreeToggleGap", 0)]
         [InlineData("ListTreeToggleColumnWidth", 48)]
         public void Size_EachKey_HasTheValueOfTheSpec(string key, double expected)
@@ -44,7 +45,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void ToggleColumnWidth_Token_IsTwoSlotsAndTheGap()
         {
-            var slot = Tokens.Get<double>("ControlHeightMD");
+            var slot = Tokens.Get<double>("ListTreeToggleSize");
 
             Assert.Equal(slot + Tokens.Get<double>("ListTreeToggleGap") + slot, Tokens.Get<double>("ListTreeToggleColumnWidth"));
         }

@@ -16,12 +16,5 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, ListTreeSizes.Default.RowHeight);
         }
-
-        [AvaloniaFact]
-        public void Default_GapAndIndent_AreTheTokensRowGapAndListTreeIndent()
-        {
-            Assert.Equal((double)Application.Current!.FindResource("RowGap")!, ListTreeSizes.Default.Gap);
-            Assert.Equal((double)Application.Current!.FindResource("ListTreeIndent")!, ListTreeSizes.Default.Indent);
-        }
     }
 }

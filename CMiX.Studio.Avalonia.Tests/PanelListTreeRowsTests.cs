@@ -153,8 +153,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var visibilityLeft = visibility.TranslatePoint(new Point(0, 0), row)!.Value.X;
             var maskLeft = mask.TranslatePoint(new Point(0, 0), row)!.Value.X;
 
-            Assert.Equal(TokenSize("ControlHeightMD"), visibility.Bounds.Width);
-            Assert.Equal(TokenSize("ControlHeightMD"), mask.Bounds.Width);
+            Assert.Equal(TokenSize("ListTreeToggleSize"), visibility.Bounds.Width);
+            Assert.Equal(TokenSize("ListTreeToggleSize"), mask.Bounds.Width);
             Assert.Equal(row.Bounds.Width, visibilityLeft + visibility.Bounds.Width, 0.5);
             Assert.Equal(TokenSize("ListTreeToggleGap"), visibilityLeft - (maskLeft + mask.Bounds.Width), 0.5);
         }

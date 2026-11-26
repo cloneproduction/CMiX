@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_ALayerRow_HasAVisibilityAndAMaskToggleWithNoFill()
         {
-            var slots = Slots(Show(Create(typeof(Layer)), "row", window => window.Resources["ControlHeightMD"] = 24.0));
+            var slots = Slots(Show(Create(typeof(Layer)), "row", window => window.Resources["TreeRowHeight"] = 24.0));
 
             Assert.Equal(2, slots.Count);
             Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), Visible(slots[0])!.Theme);
@@ -111,10 +111,10 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Slots_OfTheRowSize_MeasureControlHeightMD()
+        public void Slots_OfTheRowSize_MeasureTreeRowHeight()
         {
-            // A value that no other token has, so the test shows that the row size reads ControlHeightMD.
-            var slots = Slots(Show(Create(typeof(Layer)), "row", window => window.Resources["ControlHeightMD"] = 31.0));
+            // A value that no other token has, so the test shows that the row size reads TreeRowHeight.
+            var slots = Slots(Show(Create(typeof(Layer)), "row", window => window.Resources["TreeRowHeight"] = 31.0));
 
             Assert.All(slots, slot =>
             {

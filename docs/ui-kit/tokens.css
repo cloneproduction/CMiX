@@ -171,6 +171,7 @@
     --BadgeCountOutline: 2.5px;
     --BadgeCountOffset: 0 -5px -4px 0;
     --TreeSearchWidth: 160px;
+    --TreeRowHeight: 24px;
     --TreeRowSpacing: 1px;
     --TreeDropLineThickness: 1px;
     --TreeDropLineGapMargin: 25px 0 0 0;
@@ -191,6 +192,7 @@
     --ListTreeMargin: 8px 0 8px 8px;
     --ListTreeToolbarPadding: 4px;
     --ListTreeDropOutlineThickness: 1.5px;
+    --ListTreeToggleSize: 24px;
     --ListTreeToggleGap: 0;
     --ListTreeToggleColumnWidth: 48px;
     --DragScrollEdge: 28px;

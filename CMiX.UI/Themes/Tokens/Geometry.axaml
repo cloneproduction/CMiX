@@ -114,7 +114,8 @@
     <Thickness x:Key="BadgeCountOffset">0,0,-5,-4</Thickness>
     <!-- The width of the search field of the tree, in the bar of the panel, at the right. -->
     <x:Double x:Key="TreeSearchWidth">160</x:Double>
-    <!-- The row of the tree at a screen of 100%. The row is ControlHeightMD high. ListTreeToggleSizes sets these again per view, in whole pixels of the screen. -->
+    <!-- The row of the tree at a screen of 100%. ListTreeToggleSizes sets these again per view, in whole pixels of the screen. -->
+    <x:Double x:Key="TreeRowHeight">24</x:Double>
     <x:Double x:Key="TreeRowSpacing">1</x:Double>
     <x:Double x:Key="TreeDropLineThickness">1</x:Double>
     <Thickness x:Key="TreeDropLineGapMargin">0,25,0,0</Thickness>
@@ -148,7 +149,8 @@
     <Thickness x:Key="ListTreeToolbarPadding">4</Thickness>
     <!-- The outline of the current drop target, inside the card at its edge. -->
     <x:Double x:Key="ListTreeDropOutlineThickness">1.5</x:Double>
-    <!-- The toggles at the right of a row: two slots of ControlHeightMD and the gap between them make the column. -->
+    <!-- The toggles at the right of a row: two slots and the gap between them make the column. -->
+    <x:Double x:Key="ListTreeToggleSize">24</x:Double>
     <x:Double x:Key="ListTreeToggleGap">0</x:Double>
     <x:Double x:Key="ListTreeToggleColumnWidth">48</x:Double>
 
