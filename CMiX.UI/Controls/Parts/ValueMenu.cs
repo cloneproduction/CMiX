@@ -35,14 +35,14 @@ namespace CMiX.UI.Controls.Parts
             MenuItem? pasteItem = null;
             if (owner is IValueText valueText)
             {
-                copyItem = builder.Action(CopyId, new MenuItem { Header = "Copy" });
+                copyItem = builder.Action(CopyId, WithIcon(new MenuItem { Header = "Copy" }, "Copy"));
                 copyItem.Click += async (_, _) => await CopyAsync(owner, valueText);
-                pasteItem = builder.Action(PasteId, new MenuItem { Header = "Paste", IsEnabled = false });
+                pasteItem = builder.Action(PasteId, WithIcon(new MenuItem { Header = "Paste", IsEnabled = false }, "Paste"));
                 pasteItem.Click += async (_, _) => await PasteAsync(owner, valueText);
                 builder.Line();
             }
 
-            var resetItem = builder.Action(ResetId, new MenuItem { Header = "Reset" });
+            var resetItem = builder.Action(ResetId, WithIcon(new MenuItem { Header = "Reset" }, "Reset"));
             resetItem.Bind(MenuItem.CommandProperty, new Binding("ResetCommand") { Source = owner });
             if (withResetAll)
             {
@@ -63,6 +63,15 @@ namespace CMiX.UI.Controls.Parts
             };
 
             return menu;
+        }
+
+        // The icon of a row, at the size of the icons of the menus.
+        private static MenuItem WithIcon(MenuItem row, string iconKey)
+        {
+            var icon = new AppIcon { IconKey = iconKey };
+            icon.Bind(AppIcon.SizeProperty, icon.GetResourceObservable("IconSize"));
+            row.Icon = icon;
+            return row;
         }
 
         // A clipboard set on a top level takes the place of the clipboard of the system for the menus in it.
