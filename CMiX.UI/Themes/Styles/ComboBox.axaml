@@ -80,11 +80,10 @@
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="2">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
-                            <DockPanel HorizontalAlignment="Stretch">
+                            <DockPanel HorizontalAlignment="Stretch" VerticalSpacing="{DynamicResource SpacingItem}">
                                 <!-- The search field shows when the ComboBox is searchable (see ComboBoxSearch). -->
                                 <ui:TextBoxSearch
                                     Name="PART_ComboSearch"
-                                    Margin="{DynamicResource PaddingTight}"
                                     DockPanel.Dock="Top"
                                     IsVisible="{Binding (ui:ComboBoxSearch.IsSearchable), RelativeSource={RelativeSource TemplatedParent}}" />
                             <Grid HorizontalAlignment="Stretch">

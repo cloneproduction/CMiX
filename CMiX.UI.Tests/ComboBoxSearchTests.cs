@@ -170,6 +170,30 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Open_WhenSearchable_GivesTheFieldTheSizeOfARow()
+        {
+            var (_, combo) = Show(searchable: true);
+            var box = BoxOf(combo);
+            var row = (Control)combo.ContainerFromIndex(0)!;
+            var scroll = ScrollOf(combo);
+
+            Assert.Equal(row.Bounds.Width, box.Bounds.Width);
+            Assert.Equal(row.Bounds.Height, box.Bounds.Height);
+            var dock = scroll.GetVisualAncestors().OfType<DockPanel>().First();
+            var boxBottom = box.TranslatePoint(new Point(0, box.Bounds.Height), dock)!.Value.Y;
+            var scrollTop = scroll.TranslatePoint(new Point(0, 0), dock)!.Value.Y;
+            Assert.Equal(boxBottom + Tokens.SpacingItem, scrollTop);
+        }
+
+        [AvaloniaFact]
+        public void Open_WhenNotSearchable_LeavesNoGapAboveTheRows()
+        {
+            var (_, combo) = Show(searchable: false);
+
+            Assert.Equal(0, ScrollOf(combo).Bounds.Y);
+        }
+
+        [AvaloniaFact]
         public void Matches_NoText_KeepsEveryItem()
         {
             Assert.True(ComboBoxSearch.Matches("Add", null));
