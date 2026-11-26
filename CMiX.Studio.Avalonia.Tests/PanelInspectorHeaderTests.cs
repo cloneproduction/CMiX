@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Select(screen.CompositionNode);
 
             var height = Convert.ToDouble(Application.Current!.FindResource("ControlHeightMD"));
-            Assert.Equal(26, height);
+            Assert.Equal(24, height);
             Assert.Equal(height, screen.Header.Bounds.Height);
 
             var icon = screen.HeaderIcon;
@@ -168,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(treeButtons.Select(button => button.Name), buttons.Select(button => button.Name));
             Assert.Equal(2, slots.Count);
             Assert.Equal(treeSlots.Select(slot => slot.Bounds.Size), slots.Select(slot => slot.Bounds.Size));
-            Assert.All(slots, slot => Assert.Equal(26, slot.Bounds.Width));
+            Assert.All(slots, slot => Assert.Equal(24, slot.Bounds.Width));
             var firstRight = slots[1].TranslatePoint(new Point(slots[1].Bounds.Width, 0), screen.Header)!.Value.X;
             var secondLeft = slots[0].TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
             Assert.Equal(firstRight, secondLeft, 1);

@@ -233,7 +233,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ABadge_IsSixteenHighInTheMiddleOfTheRow()
+        public void Show_ABadge_IsAKindSquareHighInTheMiddleOfTheRow()
         {
             Show();
             Close(Layer);
@@ -243,7 +243,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var top = badge.TranslatePoint(new Point(0, 0), row)!.Value.Y;
             var bottom = row.Bounds.Height - (top + badge.Bounds.Height);
 
-            Assert.Equal(16, badge.Bounds.Height);
+            Assert.Equal((double)badge.FindResource("TreeKindSquareSize")!, badge.Bounds.Height);
             Assert.Equal(top, bottom, 1);
             Assert.True(top > 0);
         }
@@ -262,9 +262,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var countCorner = count.TranslatePoint(new Point(count.Bounds.Width, count.Bounds.Height), badge)!.Value;
 
             Assert.Equal("Entity", icon.IconKey);
-            Assert.Equal(new Point(16, 16), iconCorner);
-            Assert.Equal(16 - offset.Right, countCorner.X, 1);
-            Assert.Equal(16 - offset.Bottom, countCorner.Y, 1);
+            Assert.Equal(new Point(14, 14), iconCorner);
+            Assert.Equal(14 - offset.Right, countCorner.X, 1);
+            Assert.Equal(14 - offset.Bottom, countCorner.Y, 1);
             Assert.Equal(9, count.FontSize);
             Assert.Equal(FontWeight.Normal, count.FontWeight);
             Assert.Equal(2.5, count.OutlineThickness);

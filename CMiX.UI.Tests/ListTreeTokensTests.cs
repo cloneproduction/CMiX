@@ -18,14 +18,14 @@ namespace CMiX.UI.Tests
             ColorMix.Over(Colors.White, Tokens.Get<Color>("TreeBackground"), strength);
 
         [AvaloniaTheory]
-        [InlineData("ListTreeRowHeight", 26)]
+        [InlineData("ListTreeRowHeight", 24)]
         [InlineData("RowGap", 3)]
         [InlineData("ListTreeIndent", 16)]
         [InlineData("RowLeftBorderWidth", 3)]
         [InlineData("ListTreeDropOutlineThickness", 1.5)]
-        [InlineData("ListTreeToggleSize", 26)]
+        [InlineData("ListTreeToggleSize", 24)]
         [InlineData("ListTreeToggleGap", 0)]
-        [InlineData("ListTreeToggleColumnWidth", 52)]
+        [InlineData("ListTreeToggleColumnWidth", 48)]
         public void Size_EachKey_HasTheValueOfTheSpec(string key, double expected)
         {
             Assert.Equal(expected, Tokens.Get<double>(key));

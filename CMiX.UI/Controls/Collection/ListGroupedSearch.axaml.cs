@@ -246,7 +246,7 @@ namespace CMiX.UI.Controls.Collection
 
         private double Spacing => ThemeResource.Get(this, "SpacingMD", 8.0);
 
-        private double IconSize => ThemeResource.Get(this, "IconSizeXS", 16.0);
+        private double IconSize => ThemeResource.Get(this, "IconSizeXS", 14.0);
 
         private void ScrollToHighlight()
         {
