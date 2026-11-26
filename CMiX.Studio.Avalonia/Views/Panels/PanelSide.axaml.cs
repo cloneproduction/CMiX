@@ -43,16 +43,6 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(ContextProperty, value);
         }
 
-        public static readonly StyledProperty<PanelSidePosition> PositionProperty =
-            AvaloniaProperty.Register<PanelSide, PanelSidePosition>(nameof(Position));
-
-        // The place of the panel in the window. The views of the choices answer only the requests for their place.
-        public PanelSidePosition Position
-        {
-            get => GetValue(PositionProperty);
-            set => SetValue(PositionProperty, value);
-        }
-
         // The command of the rows of the list: it makes the picked choice the choice of the panel.
         public ICommand PickCommand { get; }
 

@@ -75,10 +75,16 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(mainWindow.GetVisualDescendants().OfType<ListTreeProject>().First().HintStrip.IsVisible);
         }
 
-        private static ExpanderIndented ShortcutsOf(MainWindow window, PanelSidePosition position) =>
-            window.GetVisualDescendants().OfType<PanelSide>().Single(side => side.Position == position)
+        private static ExpanderIndented ShortcutsOf(MainWindow window, PanelSidePosition position)
+        {
+            var panelName = "rightPanel";
+            if (position == PanelSidePosition.Left)
+                panelName = "leftPanel";
+
+            return window.FindControl<PanelSide>(panelName)!
                 .GetVisualDescendants().OfType<TabSettings>().Single()
                 .FindControl<ExpanderIndented>("shortcutsExpander")!;
+        }
 
         [AvaloniaFact]
         public void ShowSettingsCommand_ByDefault_ShowsTheSettingsOnTheRightWithTheShortcutsClosed()

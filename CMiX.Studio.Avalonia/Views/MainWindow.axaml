@@ -120,18 +120,18 @@
 
         <!-- Each side shows what the user picks with the icon button at its top: the tree, the tabs, or the same thing on both sides. -->
         <Views:PanelSide
+            x:Name="leftPanel"
             Grid.Column="0"
             Choice="{Binding LeftPanel, Mode=TwoWay}"
             Choices="{Binding PanelChoices}"
-            Context="{Binding}"
-            Position="Left" />
+            Context="{Binding}" />
 
         <Views:PanelSide
+            x:Name="rightPanel"
             Grid.Column="2"
             Choice="{Binding RightPanel, Mode=TwoWay}"
             Choices="{Binding PanelChoices}"
-            Context="{Binding}"
-            Position="Right" />
+            Context="{Binding}" />
 
         <GridSplitter
             x:Name="splitterPanels"
