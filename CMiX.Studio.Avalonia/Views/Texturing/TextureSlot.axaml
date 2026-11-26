@@ -11,7 +11,7 @@
 
     <Managers:ListPrefabSlot
         MinItemCount="2"
-        ItemBorderBrush="{DynamicResource CategoryTextureBrush}"
+        ItemIconBrush="{DynamicResource CategoryTextureBrush}"
         DataContext="{Binding TextureManager}"
         ItemsSource="{Binding ControlRepository.Textures}">
 

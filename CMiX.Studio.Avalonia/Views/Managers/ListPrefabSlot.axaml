@@ -12,7 +12,7 @@
 
         <ui:ListBoxCMiX
             x:Name="prefabListBox"
-            ItemBorderBrush="{Binding ItemBorderBrush, ElementName=listPrefabSlot}"
+            ItemIconBrush="{Binding ItemIconBrush, ElementName=listPrefabSlot}"
             MinItemCount="{Binding MinItemCount, ElementName=listPrefabSlot}"
             ItemsSource="{Binding ManagerData.Items}"
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">

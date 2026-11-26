@@ -25,14 +25,14 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             set => SetValue(ItemsSourceProperty, value);
         }
 
-        public static readonly StyledProperty<IBrush?> ItemBorderBrushProperty =
-            AvaloniaProperty.Register<EditorPrefabSlot, IBrush?>(nameof(ItemBorderBrush));
+        public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
+            AvaloniaProperty.Register<EditorPrefabSlot, IBrush?>(nameof(ItemIconBrush));
 
-        // The kind colour of the rows, for the ListBoxCMiX. Null shows no bar.
-        public IBrush? ItemBorderBrush
+        // The colour of the icon of each row, for the ListBoxCMiX. Null keeps the grey icon.
+        public IBrush? ItemIconBrush
         {
-            get => GetValue(ItemBorderBrushProperty);
-            set => SetValue(ItemBorderBrushProperty, value);
+            get => GetValue(ItemIconBrushProperty);
+            set => SetValue(ItemIconBrushProperty, value);
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =

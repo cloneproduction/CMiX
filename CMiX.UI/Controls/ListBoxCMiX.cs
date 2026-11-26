@@ -30,14 +30,14 @@ namespace CMiX.UI.Controls
             set => SetValue(MinItemCountProperty, value);
         }
 
-        // The colour of the bar at the left of a selected row and of the icons of the rows. Null shows no bar.
-        public static readonly StyledProperty<IBrush?> ItemBorderBrushProperty =
-            AvaloniaProperty.Register<ListBoxCMiX, IBrush?>(nameof(ItemBorderBrush));
+        // The colour of the icon of each row. Null keeps the grey icon.
+        public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
+            AvaloniaProperty.Register<ListBoxCMiX, IBrush?>(nameof(ItemIconBrush));
 
-        public IBrush? ItemBorderBrush
+        public IBrush? ItemIconBrush
         {
-            get => GetValue(ItemBorderBrushProperty);
-            set => SetValue(ItemBorderBrushProperty, value);
+            get => GetValue(ItemIconBrushProperty);
+            set => SetValue(ItemIconBrushProperty, value);
         }
 
         // The height of a row, the space between two rows and the space above and below the rows, from the

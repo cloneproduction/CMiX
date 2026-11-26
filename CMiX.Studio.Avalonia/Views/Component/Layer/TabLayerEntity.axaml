@@ -21,7 +21,7 @@
             <Border Padding="{DynamicResource PaddingSection}" DockPanel.Dock="Top">
             <Managers:ListPrefabSlot
                 MinItemCount="3"
-                ItemBorderBrush="{DynamicResource CategoryEntityBrush}"
+                ItemIconBrush="{DynamicResource CategoryEntityBrush}"
                 RowMenu="Slot"
                 DataContext="{Binding ModelEntityManager}"
                 ItemsSource="{Binding ControlRepository.ModelEntities}">

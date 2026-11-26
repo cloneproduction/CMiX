@@ -37,7 +37,7 @@ namespace CMiX.UI.Tests
 
         private static ListBoxCMiX ShowList(IBrush? brush, ObservableCollection<Row> rows)
         {
-            var list = new ListBoxCMiX { ItemsSource = rows, ItemBorderBrush = brush, ItemTemplate = RowTemplate() };
+            var list = new ListBoxCMiX { ItemsSource = rows, ItemIconBrush = brush, ItemTemplate = RowTemplate() };
             TestWindow.Show(list, 300, 300);
             return list;
         }

@@ -14,8 +14,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The list of each slot has the kind colour of its rows. The colour list has no kind and shows no bar.
-    public class ListPrefabSlotItemBorderBrushTests : IDisposable
+    // The list of each slot has the kind colour on the icons of its rows. The colour list has no kind.
+    public class ListPrefabSlotItemIconBrushTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
@@ -40,22 +40,22 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaFact]
         public void Show_TheEntityList_HasTheEntityColour() =>
-            Assert.Equal(Token("CategoryEntityBrush"), ColorOf(ListOf(new TabLayerEntity()).ItemBorderBrush));
+            Assert.Equal(Token("CategoryEntityBrush"), ColorOf(ListOf(new TabLayerEntity()).ItemIconBrush));
 
         [AvaloniaFact]
         public void Show_TheCameraList_HasTheCameraColour() =>
-            Assert.Equal(Token("CategoryCameraBrush"), ColorOf(ListOf(new TabLayerCamera()).ItemBorderBrush));
+            Assert.Equal(Token("CategoryCameraBrush"), ColorOf(ListOf(new TabLayerCamera()).ItemIconBrush));
 
         [AvaloniaFact]
         public void Show_TheLightList_HasTheLightColour() =>
-            Assert.Equal(Token("CategoryLightBrush"), ColorOf(ListOf(new TabLayerLight()).ItemBorderBrush));
+            Assert.Equal(Token("CategoryLightBrush"), ColorOf(ListOf(new TabLayerLight()).ItemIconBrush));
 
         [AvaloniaFact]
         public void Show_TheTextureList_HasTheTextureColour() =>
-            Assert.Equal(Token("CategoryTextureBrush"), ColorOf(ListOf(new DiffuseTexture()).ItemBorderBrush));
+            Assert.Equal(Token("CategoryTextureBrush"), ColorOf(ListOf(new DiffuseTexture()).ItemIconBrush));
 
         [AvaloniaFact]
         public void Show_TheColourList_HasNoBrush() =>
-            Assert.Null(ListOf(new ColorPaletteModifier()).ItemBorderBrush);
+            Assert.Null(ListOf(new ColorPaletteModifier()).ItemIconBrush);
     }
 }

@@ -61,7 +61,7 @@ namespace CMiX.UI.Controls.Collection
         public static readonly StyledProperty<IBrush?> IconBrushProperty =
             AvaloniaProperty.Register<ListItemIcon, IBrush?>(nameof(IconBrush));
 
-        // The kind colour of the icon. By default the ItemBorderBrush of the ListBoxCMiX. Null keeps the grey icon.
+        // The kind colour of the icon. By default the ItemIconBrush of the ListBoxCMiX. Null keeps the grey icon.
         public IBrush? IconBrush
         {
             get => GetValue(IconBrushProperty);

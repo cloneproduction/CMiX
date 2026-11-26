@@ -9,7 +9,7 @@
     <!-- With an IconBrush the icon has the kind colour. A hidden item has a muted name, and a muted icon when it has a kind colour. -->
     <UserControl.Styles>
         <Style Selector="ui|ListItemIcon">
-            <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemBorderBrush, FallbackValue={x:Null}}" />
+            <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemIconBrush, FallbackValue={x:Null}}" />
             <Setter Property="IconForeground" Value="{DynamicResource ForegroundBrush}" />
             <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconIdle}" />
         </Style>
