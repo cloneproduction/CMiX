@@ -37,68 +37,80 @@ using TextEntityView = CMiX.Studio.Avalonia.Views.TextEntity;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The title bar of the inspector: its height, the kind color, the badge, the name and the toggles of the item.
+    // The title bar of the inspector: its height, the kind color, the icon, the name and the toggles of the item.
     public class PanelInspectorHeaderTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        // The title bar has the height of the headers of the panels under it (the headers of the expanders).
+        // The title bar has the height of a row of the tree. The icon is in the middle of the bar.
         [AvaloniaFact]
-        public void Show_TheHeader_HasTheHeightOfThePanelHeaders()
+        public void Show_TheHeader_HasTheHeightOfATreeRow()
         {
             var screen = PanelInspectorScreen.Show(windows);
             screen.Select(screen.CompositionNode);
-            var expander = screen.Editor.GetVisualDescendants().OfType<ExpanderIndented>().First();
-            var expanderHeader = expander.GetVisualDescendants().OfType<ToggleButton>().First();
 
-            var height = Convert.ToDouble(Application.Current!.FindResource("ControlHeightXL"));
+            var height = Convert.ToDouble(Application.Current!.FindResource("ControlHeightMD"));
+            Assert.Equal(26, height);
             Assert.Equal(height, screen.Header.Bounds.Height);
-            Assert.Equal(expanderHeader.Bounds.Height, screen.Header.Bounds.Height);
 
-            // The icon and the name are in the middle of the bar.
             var icon = screen.HeaderIcon;
             var iconMiddle = icon.TranslatePoint(new Point(0, icon.Bounds.Height / 2), screen.Header)!.Value.Y;
             Assert.Equal(height / 2, iconMiddle, 1);
         }
 
-        // The whole title bar has the inspected tint of the row in the tree. The badge has no fill of its own.
+        // The whole title bar has the inspected tint of the row in the tree, its left border and its icon.
         [AvaloniaFact]
-        public void Select_AnItem_GivesTheWholeHeaderTheInspectedTintOfItsRow()
+        public void Select_AnItem_GivesTheHeaderTheTintTheBorderAndTheIconOfItsRow()
         {
             var screen = PanelInspectorScreen.Show(windows);
             var palette = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication();
+            var tree = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
             foreach (var node in new[] { screen.CompositionNode, screen.LayerNode, screen.Group<EntitiesGroup>(), screen.Group<LightsGroup>() })
             {
                 screen.Select(node);
-                var square = screen.Header.GetVisualDescendants().OfType<BadgeCategory>().Single().GetVisualDescendants().OfType<Border>().First();
+                var colors = palette.ForListTree(node.Category!.Value, node.ComposableDepth);
 
-                var expected = palette.ForListTree(node.Category!.Value, node.ComposableDepth).Inspected;
-                Assert.Equal(expected, ((global::Avalonia.Media.ISolidColorBrush)screen.Header.Background!).Color);
-                Assert.Null(square.Background);
-                Assert.Equal(node.IconKey, screen.HeaderIcon.IconKey);
+                Assert.Equal(colors.Inspected, ((global::Avalonia.Media.ISolidColorBrush)screen.Header.Background!).Color);
+                Assert.Equal(colors.SelectionBorder, ((global::Avalonia.Media.ISolidColorBrush)HeaderMark(screen).Background!).Color);
+                Assert.Equal(CMiX.Studio.Avalonia.ViewModels.ListTree.ListTreeIcons.KeyOf(node), screen.HeaderIcon.IconKey);
+                if (tree.Rows.RowOf(node) is { } row)
+                    Assert.Equal(row.IconKey, screen.HeaderIcon.IconKey);
             }
         }
 
+        // The icon sits in the square cell of a tree row: 5 px from the left edge, the 3 px border counted inside. The name is a selected card name.
         [AvaloniaFact]
-        public void Show_TheBadgeOfTheHeader_IsARowHighSquareWithAWhiteIconInTheBar()
+        public void Show_TheIconAndTheName_HaveTheLookOfTheInspectedTreeRow()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            screen.Select(screen.CompositionNode);
-            var square = screen.Header.GetVisualDescendants().OfType<BadgeCategory>().Single().GetVisualDescendants().OfType<Border>().First();
+            var palette = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication();
+            foreach (var node in new[] { screen.LayerNode, screen.Group<EntitiesGroup>() })
+            {
+                screen.Select(node);
+                var mark = HeaderMark(screen);
+                var icon = screen.HeaderIcon;
 
-            var row = Convert.ToDouble(Application.Current!.FindResource("ControlHeightMD"));
-            Assert.Equal(row, square.Bounds.Width);
-            Assert.Equal(row, square.Bounds.Height);
-            Assert.Equal((CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!, square.CornerRadius);
+                Assert.Equal(0, mark.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
+                Assert.Equal(3, mark.Bounds.Width);
+                Assert.Equal(screen.Header.Bounds.Height, mark.Bounds.Height);
+                Assert.Equal(5, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
+                Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSizeXS")), icon.Bounds.Width);
 
-            var top = square.TranslatePoint(new Point(0, 0), screen.Header)!.Value.Y;
-            Assert.Equal(top, screen.Header.Bounds.Height - (top + square.Bounds.Height), 1);
+                var kind = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(CMiX.Studio.Avalonia.Themes.ToneRole.KindSelected);
+                Assert.Equal(kind, ((global::Avalonia.Media.ISolidColorBrush)icon.Foreground!).Color);
 
-            var white = ((global::Avalonia.Media.ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;
-            Assert.Equal(white, ((global::Avalonia.Media.ISolidColorBrush)screen.HeaderIcon.Foreground!).Color);
+                var white = ((global::Avalonia.Media.ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;
+                var name = screen.Title;
+                Assert.Equal(global::Avalonia.Media.FontWeight.SemiBold, name.FontWeight);
+                Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("FontSizeMD")), name.FontSize);
+                Assert.Equal(white, ((global::Avalonia.Media.ISolidColorBrush)name.Foreground!).Color);
+            }
         }
+
+        private static Border HeaderMark(PanelInspectorScreen screen) =>
+            screen.Header.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "headerMark");
 
         [AvaloniaFact]
         public void Show_TheHeaderOfAnItem_HasTheEditableNameAndTheTogglesAtTheRight()
@@ -119,8 +131,20 @@ namespace CMiX.Studio.Avalonia.Tests
             var maskLeft = mask.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
             var visibilityLeft = visibility.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
             var nameRight = screen.NameEditor.TranslatePoint(new Point(screen.NameEditor.Bounds.Width, 0), screen.Header)!.Value.X;
-            Assert.Equal(headerWidth - 8, visibilityRight, 1);
+            // The eye has the same distance to the right edge as the eye of the tree row.
+            var eye = visibility.GetVisualDescendants().OfType<AppIcon>().First();
+            var eyeRight = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), screen.Header)!.Value.X;
+            var row = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single().Rows.RowOf(screen.LayerNode)!;
+            var treeEye = row.Toggles.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "visibilityToggle")
+                .GetVisualDescendants().OfType<AppIcon>().First();
+            var treeEyeRight = treeEye.TranslatePoint(new Point(treeEye.Bounds.Width, 0), row)!.Value.X;
+            Assert.Equal(headerWidth, visibilityRight, 1);
+            Assert.Equal(row.Bounds.Width - treeEyeRight, headerWidth - eyeRight, 1);
             Assert.True(maskLeft < visibilityLeft);
+
+            var white = ((global::Avalonia.Media.ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;
+            Assert.Equal(white, ((global::Avalonia.Media.ISolidColorBrush)visibility.Foreground!).Color);
+            Assert.Equal(white, ((global::Avalonia.Media.ISolidColorBrush)mask.Foreground!).Color);
             Assert.True(nameRight <= maskLeft + 0.5, "The name goes under the toggles.");
         }
 
@@ -138,11 +162,16 @@ namespace CMiX.Studio.Avalonia.Tests
             var slots = screen.Header.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
             var buttons = screen.Header.GetVisualDescendants().OfType<ToggleButton>().ToList();
 
-            // The header has one slot and one button for each of the tree. The tree row is 24 high, the header keeps its own size.
+            // The header has one slot and one button for each of the tree, with the same size. The slots touch.
             Assert.Equal(treeSlots.Count, slots.Count);
             Assert.Equal(treeButtons.Count, buttons.Count);
             Assert.Equal(treeButtons.Select(button => button.Name), buttons.Select(button => button.Name));
             Assert.Equal(2, slots.Count);
+            Assert.Equal(treeSlots.Select(slot => slot.Bounds.Size), slots.Select(slot => slot.Bounds.Size));
+            Assert.All(slots, slot => Assert.Equal(26, slot.Bounds.Width));
+            var firstRight = slots[1].TranslatePoint(new Point(slots[1].Bounds.Width, 0), screen.Header)!.Value.X;
+            var secondLeft = slots[0].TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
+            Assert.Equal(firstRight, secondLeft, 1);
         }
 
         [AvaloniaFact]
