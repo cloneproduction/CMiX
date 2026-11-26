@@ -6,12 +6,11 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <!-- The settings of a composition or of a layer: the mask settings when it is a mask, then the blend mode, the background and
-         the alpha. The DataContext is the composition or the layer. The list of the compositions, the list of the layers and the
-         inspector show the same settings with this one view. -->
-    <StackPanel>
-        <Views:SettingsComposableMask IsVisible="{Binding Mask.IsMask.Value}" />
+    <!-- The settings of a composition or of a layer: the alpha, the background, the blend mode, then the mask settings when it is a mask.
+         The DataContext is the composition or the layer. The lists, the cards and the inspector show the same settings with this one view. -->
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
         <Views:SettingsComposableCompositing />
+        <Views:SettingsComposableMask IsVisible="{Binding Mask.IsMask.Value}" />
     </StackPanel>
 
 </UserControl>
