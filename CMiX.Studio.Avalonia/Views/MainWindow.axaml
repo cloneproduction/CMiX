@@ -109,9 +109,12 @@
         </Border>
 
         <!-- The two side panels. The share of the left column comes from InterfaceState.LeftColumnShare (see MainWindow.ApplyColumnShare). -->
-        <Grid x:Name="gridPanels" DockPanel.Dock="Top">
+        <Border Padding="{DynamicResource PaddingPanels}" DockPanel.Dock="Top">
+        <!-- The middle column is the gap between the two panels. It is as wide as the splitter in it (see SplitterColumnOverlap). -->
+        <Grid x:Name="gridPanels">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition MinWidth="240" Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition MinWidth="240" Width="*" />
             </Grid.ColumnDefinitions>
 
@@ -124,28 +127,26 @@
             Position="Left" />
 
         <Views:PanelSide
-            Grid.Column="1"
+            Grid.Column="2"
             Choice="{Binding RightPanel, Mode=TwoWay}"
             Choices="{Binding PanelChoices}"
             Context="{Binding}"
             Position="Right" />
 
-        <!-- The splitter lies over the edge between the two columns, on top of them, so it takes no room: there is no gap between
-             the panels. It is in the left column, at its right edge, and moves that edge. The part as wide as the scroll bar margin is over the tree,
-             where the scroll bar of the tree ends. The rest is in the right column (see SplitterColumnOverlap). -->
         <GridSplitter
             x:Name="splitterPanels"
-            Grid.Column="0"
+            Grid.Column="1"
             Width="{DynamicResource SplitterSize}"
             Margin="{DynamicResource SplitterColumnOverlap}"
-            HorizontalAlignment="Right"
+            ResizeBehavior="PreviousAndNext"
             ResizeDirection="Columns"
             Theme="{StaticResource GridSplitterCMiX}" />
 
         <!-- The one notification of the window, at the bottom center over both panels (see IStatusNotice). It takes no click and no focus. -->
-        <ui:PanelNotification x:Name="panelNotification" Grid.ColumnSpan="2" />
+        <ui:PanelNotification x:Name="panelNotification" Grid.ColumnSpan="3" />
 
         </Grid>
+        </Border>
     </DockPanel>
 
 </Window>

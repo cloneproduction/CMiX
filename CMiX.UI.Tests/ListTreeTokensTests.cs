@@ -62,7 +62,7 @@ namespace CMiX.UI.Tests
         [InlineData("RowHoverBrush", "#17FFFFFF")]
         [InlineData("RowSelectedBrush", "#1FFFFFFF")]
         [InlineData("RowSelectedHoverBrush", "#29FFFFFF")]
-        [InlineData("ListTreeRowDraggedBrush", "#FF353538")]
+        [InlineData("ListTreeRowDraggedBrush", "#FF3D3D3F")]
         [InlineData("ListTreeRowDimmedBandBrush", "#05FFFFFF")]
         [InlineData("ListTreeRowCursorFrameBrush", "#73FFFFFF")]
         public void Brush_EachKey_HasTheColourOfTheSpec(string key, string expected)

@@ -41,10 +41,14 @@
     <!-- The background of the project tree and the layer that dims a row. -->
     <SolidColorBrush x:Key="TreeBackgroundBrush" Color="{DynamicResource TreeBackground}" />
 
+    <SolidColorBrush x:Key="PanelSideBackgroundBrush" Color="{DynamicResource PanelSideBackground}" />
+    <SolidColorBrush x:Key="PanelSideOutlineBrush" Color="{DynamicResource PanelSideOutline}" />
+
     <!-- The indent guides of the project tree: a quiet line at each level, and a stronger line on the branch of the cursor row. -->
 
 
     <SolidColorBrush x:Key="Grey100Brush" Color="{DynamicResource Grey100}" />
+    <SolidColorBrush x:Key="Grey150Brush" Color="{DynamicResource Grey150}" />
     <SolidColorBrush x:Key="Grey200Brush" Color="{DynamicResource Grey200}" />
     <SolidColorBrush x:Key="Grey300Brush" Color="{DynamicResource Grey300}" />
     <SolidColorBrush x:Key="Grey400Brush" Color="{DynamicResource Grey400}" />

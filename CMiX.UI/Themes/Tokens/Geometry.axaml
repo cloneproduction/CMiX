@@ -10,6 +10,8 @@
     <CornerRadius x:Key="CornerRadiusBottom">0,0,2,2</CornerRadius>
     <CornerRadius x:Key="CornerRadiusLeft">2,0,0,2</CornerRadius>
     <CornerRadius x:Key="CornerRadiusRight">0,2,2,0</CornerRadius>
+    <!-- The one exception: a side panel of the window. -->
+    <CornerRadius x:Key="CornerRadiusPanelSide">4</CornerRadius>
 
 
     <!-- Control heights -->
@@ -23,8 +25,8 @@
     <x:Double x:Key="SplitterIndicatorSize">2</x:Double>
     <!-- A horizontal splitter lies over the edge between two rows: half of its height in each row. -->
     <Thickness x:Key="SplitterRowOverlap">0,-4</Thickness>
-    <!-- A vertical splitter lies over the edge between two columns: SplitterSize less the scroll bar margin is in the right column. -->
-    <Thickness x:Key="SplitterColumnOverlap">0,0,-6,0</Thickness>
+    <!-- A vertical splitter fills a gap column of SpacingSM: it goes past each side by half of SplitterSize less SpacingSM. -->
+    <Thickness x:Key="SplitterColumnOverlap">-2,0</Thickness>
     <!-- The room of a scroll bar: ScrollBarThickness plus the two sides of ScrollBarMargin. A test pins the sum. -->
     <x:Double x:Key="ScrollBarSize">8</x:Double>
     <!-- The width of the vertical bar itself. -->
@@ -92,6 +94,9 @@
     <Thickness x:Key="PaddingRule">0,4</Thickness>
     <!-- The space around the main menu bar: SpacingXS, and SpacingSM below it. -->
     <Thickness x:Key="MenuBarPadding">2,2,2,4</Thickness>
+    <!-- The space of the window around the side panels: SpacingXS. Two panels are SpacingSM apart. -->
+    <Thickness x:Key="PaddingPanels">2</Thickness>
+    <Thickness x:Key="PanelSideOutlineThickness">1</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->
     <Thickness x:Key="IconCellMargin">5,0</Thickness>
 

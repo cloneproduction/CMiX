@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             var columns = gridPanels.ColumnDefinitions;
             columns[0].Width = new GridLength(leftShare, GridUnitType.Star);
-            columns[1].Width = new GridLength(1 - leftShare, GridUnitType.Star);
+            columns[2].Width = new GridLength(1 - leftShare, GridUnitType.Star);
         }
 
         // The share is saved once, when the drag of the splitter ends.
@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             var columns = gridPanels.ColumnDefinitions;
-            var total = columns[0].ActualWidth + columns[1].ActualWidth;
+            var total = columns[0].ActualWidth + columns[2].ActualWidth;
             if (total <= 0)
                 return;
 

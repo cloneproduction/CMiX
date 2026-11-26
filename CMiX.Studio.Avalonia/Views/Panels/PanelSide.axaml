@@ -13,14 +13,20 @@
          of the choices (a PanelChoice), each with its icon and its name, as the list of the swap button of the prefab slots does.
          Use it for every panel that can show different things: the Choice is the choice of the user, the Choices are the options.
          The views of the choices get their data from the Context (the MainViewModel). The window sets it. -->
+    <Border
+        Name="surface"
+        Background="{DynamicResource PanelSideBackgroundBrush}"
+        BorderBrush="{DynamicResource PanelSideOutlineBrush}"
+        BorderThickness="{DynamicResource PanelSideOutlineThickness}"
+        ClipToBounds="True"
+        CornerRadius="{DynamicResource CornerRadiusPanelSide}">
     <DockPanel>
 
         <Panel DockPanel.Dock="Top">
 
             <Border
                 Name="bar"
-                Padding="{DynamicResource PaddingTight}"
-                Background="{DynamicResource Grey100Brush}">
+                Padding="{DynamicResource PaddingTight}">
                 <DockPanel>
 
                     <!-- The icon of the panel, and a chevron at its right: the chevron tells that the button opens a list. -->
@@ -117,5 +123,6 @@
         </ContentControl>
 
     </DockPanel>
+    </Border>
 
 </UserControl>

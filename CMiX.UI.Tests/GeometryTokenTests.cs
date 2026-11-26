@@ -32,11 +32,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SplitterColumnOverlap_Token_IsMinusTheSplitterSizeLessTheScrollBarMargin()
+        public void SplitterColumnOverlap_Token_LeavesAGapColumnOfSpacingSM()
         {
-            var margin = Space("ScrollBarMargin");
-
-            Assert.Equal(new Thickness(0, 0, -(Size("SplitterSize") - margin.Right), 0), Space("SplitterColumnOverlap"));
+            Assert.Equal(new Thickness(-(Size("SplitterSize") - Size("SpacingSM")) / 2, 0), Space("SplitterColumnOverlap"));
         }
 
         [AvaloniaFact]

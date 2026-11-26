@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -67,6 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             var cards = list.GetVisualDescendants().OfType<HeaderedContentControl>().ToList();
             Assert.Equal(2, cards.Count);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             var first = cards[0].TranslatePoint(new Point(0, cards[0].Bounds.Height), screen.Inspector)!.Value;
             var second = cards[1].TranslatePoint(new Point(0, 0), screen.Inspector)!.Value;
             Assert.True(second.Y > first.Y);

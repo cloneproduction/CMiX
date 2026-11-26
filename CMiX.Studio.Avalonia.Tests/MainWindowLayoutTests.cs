@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // The tree of the project stands in its own column, left of the tabs, and is always visible.
     // The tree has the whole height of that column. The master beat is under the tabs only.
-    // The tree and the tabs have no gap between them. The splitter between them lies over their edge, takes no room,
+    // The two side panels are SpacingSM apart. The splitter lies in the middle of the gap
     // and shows the same bar as the splitters of the rows (GridSplitterCMiX).
     // The cards stand out from the surface behind them. That surface is the color of the main window.
     // The open window takes the panel keys and shows the notifications.
@@ -58,10 +58,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, _) = windows.ShowMainWindow();
             var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
-            var columns = tree.GetVisualAncestors().OfType<Grid>().First(grid => grid.ColumnDefinitions.Count == 2).ColumnDefinitions;
+            var columns = tree.GetVisualAncestors().OfType<Grid>().First(grid => grid.ColumnDefinitions.Count == 3).ColumnDefinitions;
 
             Assert.True(columns[0].ActualWidth > 0);
-            Assert.Equal(columns[0].ActualWidth, columns[1].ActualWidth);
+            Assert.Equal(columns[0].ActualWidth, columns[2].ActualWidth);
         }
 
         [AvaloniaFact]
@@ -122,19 +122,22 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, _) = windows.ShowMainWindow();
             var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
-            var grid = tree.GetVisualAncestors().OfType<Grid>().First(g => g.ColumnDefinitions.Count == 2);
+            var grid = tree.GetVisualAncestors().OfType<Grid>().First(g => g.ColumnDefinitions.Count == 3);
             var splitter = grid.Children.OfType<GridSplitter>().Single();
             return (window, splitter, grid, tree, TestServiceProviderFactory.MainTabControl(window));
         }
 
         private static double Left(Visual control, Visual root) => control.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
-        [AvaloniaFact]
-        public void Show_TheTreeAndTheTabs_TouchEachOther()
-        {
-            var (window, _, _, tree, tabs) = Show();
+        private static double Size(string key) => Convert.ToDouble(Application.Current!.FindResource(key));
 
-            Assert.Equal(Left(tabs, window), Left(tree, window) + tree.Bounds.Width, 0.5);
+        [AvaloniaFact]
+        public void Show_TheTwoPanels_AreSpacingSMApart()
+        {
+            var (window, _, grid, _, _) = Show();
+            var panels = grid.Children.OfType<PanelSide>().ToList();
+
+            Assert.Equal(Left(panels[1], window), Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingSM"), 0.5);
         }
 
         [AvaloniaFact]
@@ -146,14 +149,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheSplitter_LiesOverTheEdgeOfBothPanels()
+        public void Show_TheSplitter_LiesInTheMiddleOfTheGap()
         {
-            var (window, splitter, grid, tree, tabs) = Show();
-            var edge = Left(tabs, window);
-            var splitterLeft = Left(splitter, window);
+            var (window, splitter, grid, _, _) = Show();
+            var panels = grid.Children.OfType<PanelSide>().ToList();
+            var gapMiddle = Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingSM") / 2;
 
-            Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("SplitterSize")), splitter.Bounds.Width);
-            Assert.True(splitterLeft < edge && splitterLeft + splitter.Bounds.Width > edge, "The splitter is not over the edge.");
+            Assert.Equal(Size("SplitterSize"), splitter.Bounds.Width);
+            Assert.Equal(gapMiddle, Left(splitter, window) + splitter.Bounds.Width / 2, 0.5);
             Assert.Same(GridResizeDirection.Columns.GetType(), splitter.ResizeDirection.GetType());
             Assert.Equal(GridResizeDirection.Columns, splitter.ResizeDirection);
             Assert.Same(Application.Current!.FindResource("GridSplitterCMiX"), splitter.Theme);
@@ -199,7 +202,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
 
-            Assert.Equal(grid.ColumnDefinitions[1].MinWidth, grid.ColumnDefinitions[1].ActualWidth, 0.5);
+            Assert.Equal(grid.ColumnDefinitions[2].MinWidth, grid.ColumnDefinitions[2].ActualWidth, 0.5);
         }
 
         // The interface settings read from and saved to a file in the temp folder.
@@ -218,7 +221,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static double LeftShare(Grid grid) =>
-            grid.ColumnDefinitions[0].ActualWidth / (grid.ColumnDefinitions[0].ActualWidth + grid.ColumnDefinitions[1].ActualWidth);
+            grid.ColumnDefinitions[0].ActualWidth / (grid.ColumnDefinitions[0].ActualWidth + grid.ColumnDefinitions[2].ActualWidth);
 
         [AvaloniaFact]
         public void Drag_TheSplitter_SavesTheShareOfTheLeftColumn()
@@ -256,7 +259,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, grid, _) = ShowWithSettingsFile(new StudioSettings { Interface = new InterfaceSettings { LeftColumnShare = 4 } });
 
-            Assert.Equal(grid.ColumnDefinitions[0].ActualWidth, grid.ColumnDefinitions[1].ActualWidth, 0.5);
+            Assert.Equal(grid.ColumnDefinitions[0].ActualWidth, grid.ColumnDefinitions[2].ActualWidth, 0.5);
         }
 
         [AvaloniaFact]
@@ -292,7 +295,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaTheory]
         [InlineData("TabEntities")]
         [InlineData("TabLayers")]
-        public void Show_NothingBehindTheCards_IsLighterThanTheWindow(string tabName)
+        public void Show_NothingBehindTheCards_IsLighterThanTheSidePanel(string tabName)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.EntityManager.AddItem(typeof(Entity));
@@ -305,7 +308,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             var card = window.GetVisualDescendants().OfType<ExpanderIndented>().First();
-            var window0 = Brightness(window.Background);
+            var sidePanel = Brightness((IBrush)Application.Current!.FindResource("PanelSideBackgroundBrush")!);
 
             foreach (var ancestor in card.GetVisualAncestors())
             {
@@ -318,7 +321,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 } as ISolidColorBrush;
 
                 if (brush != null && brush.Color.A > 0)
-                    Assert.True(Brightness(brush) <= window0, $"{ancestor.GetType().Name} {(ancestor as Control)?.Name} paints a color lighter than the window behind the cards.");
+                    Assert.True(Brightness(brush) <= sidePanel, $"{ancestor.GetType().Name} {(ancestor as Control)?.Name} paints a color lighter than the side panel behind the cards.");
             }
         }
 

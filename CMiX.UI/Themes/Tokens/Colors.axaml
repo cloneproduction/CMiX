@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Color x:Key="Grey100">#FF0F0F12</Color>
+    <Color x:Key="Grey150">#FF18181B</Color>
     <Color x:Key="Grey200">#FF212124</Color>
     <Color x:Key="Grey300">#FF2B2B2E</Color>
     <Color x:Key="Grey400">#FF363639</Color>
@@ -12,8 +13,12 @@
     <Color x:Key="Grey800">#FF808083</Color>
     <Color x:Key="Grey900">#FFB0B1B4</Color>
 
-    <!-- The color under the rows of the project tree: the window surface (Grey100). The palette of the rows mixes against it. -->
-    <Color x:Key="TreeBackground">#FF0F0F12</Color>
+    <!-- The color under the rows of the project tree: the surface of a side panel (Grey150). The palette of the rows mixes against it. -->
+    <Color x:Key="TreeBackground">#FF18181B</Color>
+
+    <!-- A side panel of the window: a surface one half step over the window (Grey100), which shows as the gap between two panels. -->
+    <Color x:Key="PanelSideBackground">#FF18181B</Color>
+    <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
     <Color x:Key="AccentPrimary">#FF5680C2</Color>
     <Color x:Key="AccentSecondary">#FF4d6490</Color>
@@ -81,10 +86,10 @@
     <Color x:Key="RowSelectedHover">#29FFFFFF</Color>
 
     <!-- The new list tree. An opaque surface is white at a strength over TreeBackground. A band is white with alpha over what is under it. -->
-    <Color x:Key="ListTreeRowDragged">#FF353538</Color>
+    <Color x:Key="ListTreeRowDragged">#FF3D3D3F</Color>
     <Color x:Key="ListTreeRowDimmedBand">#05FFFFFF</Color>
     <Color x:Key="ListTreeRowCursorFrame">#73FFFFFF</Color>
-    <Color x:Key="ListTreeCardDropTarget">#FF1B1B1E</Color>
+    <Color x:Key="ListTreeCardDropTarget">#FF242426</Color>
 
     <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.74:1 on PopupCardBackground (WCAG AA). -->
     <Color x:Key="ShortcutText">#FF85858C</Color>
