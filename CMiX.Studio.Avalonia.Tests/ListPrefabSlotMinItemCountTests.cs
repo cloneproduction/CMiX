@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static double HeightOfRows(int rows)
         {
             var margin = Token<Thickness>("ListScrollMargin");
-            var spacing = Token<double>("ListSpacing");
+            var spacing = Token<double>("SpacingItem");
             return rows * (Token<double>("ControlHeightMD") + spacing) - spacing + margin.Top + margin.Bottom;
         }
 

@@ -17,7 +17,7 @@ namespace CMiX.UI.Tests
             var panel = new StackPanelPositioned { Children = { new Border(), new Border() } };
             TestWindow.Show(panel, 200, 200);
 
-            Assert.Equal(Tokens.Get<double>("SpacingXXS"), panel.Spacing);
+            Assert.Equal(Tokens.Get<double>("SpacingItem"), panel.Spacing);
         }
     }
 }

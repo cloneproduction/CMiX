@@ -3,9 +3,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- Joined fields have the smallest gap. A view sets no Spacing on this panel. -->
+    <!-- Joined fields have the gap of every stack of items. A view sets no Spacing on this panel. -->
     <Style Selector="ui|StackPanelPositioned">
-        <Setter Property="Spacing" Value="{DynamicResource SpacingXXS}" />
+        <Setter Property="Spacing" Value="{DynamicResource SpacingItem}" />
     </Style>
 
 </Styles>

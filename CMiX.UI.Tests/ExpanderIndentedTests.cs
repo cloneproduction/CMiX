@@ -16,7 +16,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The expander card: open by default, a rounded card with RowGap under it, the header row, the colors of the levels,
+    // The expander card: open by default, a rounded card with SpacingItem under it, the header row, the colors of the levels,
     // a background set by the caller wins, the indentation, and one PanelCollapse per theme.
     public class ExpanderIndentedTests
     {
@@ -37,7 +37,7 @@ namespace CMiX.UI.Tests
             Assert.True(expander.IsExpanded);
         }
 
-        // An ExpanderIndented is a card: rounded corners, RowGap under it, and the same outline
+        // An ExpanderIndented is a card: rounded corners, SpacingItem under it, and the same outline
         // when it is folded and when it is open.
 
         private static (StackPanel stack, ExpanderIndented first, ExpanderIndented second) ShowTwoCards()
@@ -67,7 +67,7 @@ namespace CMiX.UI.Tests
         {
             var (_, first, _) = ShowTwoCards();
 
-            Assert.Equal(Tokens.Get<Thickness>("RowGapMargin"), first.Margin);
+            Assert.Equal(Tokens.Get<Thickness>("MarginItem"), first.Margin);
         }
 
         [AvaloniaFact]
@@ -77,7 +77,7 @@ namespace CMiX.UI.Tests
 
             var gap = second.Bounds.Top - first.Bounds.Bottom;
 
-            Assert.Equal(Tokens.Get<double>("RowGap"), gap);
+            Assert.Equal(Tokens.Get<double>("SpacingItem"), gap);
         }
 
         [AvaloniaFact]
@@ -131,7 +131,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void RowGapMargin_TheToken_IsRowGapUnderTheCard()
         {
-            Assert.Equal(new Thickness(0, 0, 0, Tokens.Get<double>("RowGap")), Tokens.Get<Thickness>("RowGapMargin"));
+            Assert.Equal(new Thickness(0, 0, 0, Tokens.Get<double>("SpacingItem")), Tokens.Get<Thickness>("MarginItem"));
         }
 
         // The header is a row of the tree: the chevron in the icon cell, the name in SemiBold, the rest band when closed.

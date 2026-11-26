@@ -17,7 +17,7 @@
             DockPanel.Dock="Right"
             Spacing="{DynamicResource SpacingSM}">
 
-            <StackPanel x:Name="editGroup" Spacing="{DynamicResource SpacingXXS}">
+            <StackPanel x:Name="editGroup" Spacing="{DynamicResource SpacingItem}">
 
                 <ui:ButtonIcon
                     x:Name="addButton"
@@ -35,7 +35,7 @@
 
             </StackPanel>
 
-            <StackPanel x:Name="moveGroup" Spacing="{DynamicResource SpacingXXS}">
+            <StackPanel x:Name="moveGroup" Spacing="{DynamicResource SpacingItem}">
 
                 <ui:ButtonIcon
                     x:Name="moveUpButton"

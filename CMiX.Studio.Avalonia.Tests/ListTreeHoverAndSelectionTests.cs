@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Hover_TheGapUnderARow_LightsNoRow()
         {
             var row = RowOf(Entity);
-            var gap = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height + 1.5), window)!.Value;
+            var gap = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height + (double)row.FindResource("SpacingItem")! / 2), window)!.Value;
 
             window.Hover(gap);
 

@@ -19,7 +19,6 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData("ListTreeRowHeight", 24)]
-        [InlineData("RowGap", 3)]
         [InlineData("ListTreeIndent", 16)]
         [InlineData("RowLeftBorderWidth", 3)]
         [InlineData("ListTreeDropOutlineThickness", 1.5)]

@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="selectorPrefab">
 
-    <DockPanel Height="{DynamicResource ControlHeightMD}" HorizontalSpacing="{DynamicResource SpacingXXS}">
+    <DockPanel Height="{DynamicResource ControlHeightMD}" HorizontalSpacing="{DynamicResource SpacingItem}">
 
         <ComboBox
             x:Name="comboBox"

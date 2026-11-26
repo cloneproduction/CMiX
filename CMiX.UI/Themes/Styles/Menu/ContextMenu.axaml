@@ -8,6 +8,11 @@
          and its rows have this theme too. -->
     <ControlTheme x:Key="MenuItemContext" TargetType="MenuItem" BasedOn="{StaticResource RowItem}">
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="{DynamicResource SpacingItem}" />
+            </ItemsPanelTemplate>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
@@ -136,6 +141,11 @@
 
     <!-- The look of every menu popup. A context menu and a menu flyout derive from it. -->
     <ControlTheme x:Key="MenuPanel" TargetType="MenuBase">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="{DynamicResource SpacingItem}" />
+            </ItemsPanelTemplate>
+        </Setter>
         <Setter Property="Grid.IsSharedSizeScope" Value="True" />
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
         <Setter Property="Template">

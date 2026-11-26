@@ -90,7 +90,7 @@
                 IsSearchActive="{Binding IsSearchActive}"
                 KeyboardNavigation.TabNavigation="Once"
                 Roots="{Binding Roots}"
-                RowGap="{DynamicResource RowGap}"
+                RowGap="{DynamicResource SpacingItem}"
                 RowHeight="{DynamicResource ListTreeRowHeight}"
                 SelectedNode="{Binding SelectedNode}"
                 SelectedNodes="{Binding SelectedNodes}" />

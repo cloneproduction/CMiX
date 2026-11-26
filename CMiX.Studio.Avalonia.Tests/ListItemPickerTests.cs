@@ -47,7 +47,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var visible = (int)Token("ComboBoxVisibleItems");
             var scroll = Scroll(list);
 
-            Assert.Equal(visible * (row + 4) - 4, scroll.MaxHeight);
+            var gap = Token("SpacingItem");
+            Assert.Equal(visible * (row + gap) - gap, scroll.MaxHeight);
             Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
             Assert.Equal(scroll.MaxHeight, scroll.Viewport.Height);
         }

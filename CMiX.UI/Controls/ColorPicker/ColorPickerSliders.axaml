@@ -14,7 +14,7 @@
             attached property is set explicitly on each child to drive the position pseudo classes.
         -->
         <Border Height="{DynamicResource ControlHeightMD}">
-            <UniformGrid Columns="3" ColumnSpacing="{DynamicResource SpacingXXS}">
+            <UniformGrid Columns="3" ColumnSpacing="{DynamicResource SpacingItem}">
                 <RadioButton
                     x:Name="hsvRadio"
                     ui:PositionedControl.Position="Left"
@@ -47,7 +47,7 @@
                 </StackPanel>
             </Border>
             <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=rgbRadio}">
-                <StackPanel Spacing="{DynamicResource SpacingXXS}">
+                <StackPanel Spacing="{DynamicResource SpacingItem}">
 
                     <ui:SliderCMiX
                         ui:PositionedControl.Position="Top"
@@ -86,7 +86,7 @@
             </Border>
             <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=hsvRadio}">
 
-                <StackPanel Spacing="{DynamicResource SpacingXXS}">
+                <StackPanel Spacing="{DynamicResource SpacingItem}">
                     <ui:SliderCMiX
                         ui:PositionedControl.Position="Top"
                         Caption="H"

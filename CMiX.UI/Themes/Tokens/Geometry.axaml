@@ -59,13 +59,12 @@
     <!-- Lists and drop downs. The height of each is a number of rows of ControlHeightMD, plus the
          margins and the spaces around the rows. No other file holds one of these numbers.
          ListBoxCMiX: ListVisibleItems rows + the top and bottom of ListScrollMargin.
-         ListBoxEditable: ListEditableVisibleItems rows + the spaces of ListSpacing + ListEditablePadding.
+         ListBoxEditable: ListEditableVisibleItems rows + the spaces of SpacingItem + ListEditablePadding.
          ComboBox: ComboBoxVisibleItems rows. -->
     <x:Int32 x:Key="ListVisibleItems">5</x:Int32>
     <Thickness x:Key="ListScrollMargin">2</Thickness>
     <x:Double x:Key="ListResizeHandleHeight">12</x:Double>
     <x:Int32 x:Key="ListEditableVisibleItems">4</x:Int32>
-    <x:Double x:Key="ListSpacing">2</x:Double>
     <Thickness x:Key="ListEditablePadding">4</Thickness>
     <x:Int32 x:Key="ComboBoxVisibleItems">7</x:Int32>
 
@@ -80,6 +79,8 @@
     <x:Double x:Key="SpacingLG">12</x:Double>
     <!-- The gap between an icon and the text after it. -->
     <x:Double x:Key="SpacingIcon">8</x:Double>
+    <!-- The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls. -->
+    <x:Double x:Key="SpacingItem">1</x:Double>
 
     <!-- The space inside a container, around its content. A child has no margin at the edge of its parent. -->
     <!-- The root of a panel, a tab or a settings page. -->
@@ -110,7 +111,7 @@
 
     <!-- The project tree. Tests pin the numbers that the code also holds. -->
     <!-- The space between two rows at a screen of 100%. The view sets it again in whole pixels. -->
-    <x:Double x:Key="TreeRowGap">3</x:Double>
+    <x:Double x:Key="TreeRowGap">1</x:Double>
     <!-- The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSizeXS) sits in it with
          the same margin on every side, so every kind shows the same way. -->
     <x:Double x:Key="TreeKindSquareSize">14</x:Double>
@@ -133,9 +134,8 @@
     <x:Double x:Key="TreeHintCoverOpacity">0.3</x:Double>
 
     <!-- The rows of the tree, the lists, the menus and the cards. -->
-    <x:Double x:Key="RowGap">3</x:Double>
-    <!-- RowGap under a row in a stack, such as ExpanderIndented. -->
-    <Thickness x:Key="RowGapMargin">0,0,0,3</Thickness>
+    <!-- SpacingItem under a card in a stack, such as ExpanderIndented. -->
+    <Thickness x:Key="MarginItem">0,0,0,1</Thickness>
     <Thickness x:Key="RowContentMargin">0</Thickness>
     <Thickness x:Key="RowIconMargin">5,0</Thickness>
     <!-- A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon. -->

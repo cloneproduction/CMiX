@@ -8,7 +8,7 @@
 
     <ui:ContentCaptioned Caption="Beat">
 
-        <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingXXS}">
+        <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingItem}">
 
             <ui:ButtonIcon
                 Command="{Binding MultiplyCommand}"
