@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Panels;
@@ -41,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheTab_HasTheShortcutsExpanderClosed()
         {
             (_, var mainWindow, var viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.SelectMainTab(mainWindow, "Settings");
+            TestServiceProviderFactory.ShowChoice(mainWindow, PanelChoice.Settings, PanelSidePosition.Right);
 
             var tab = mainWindow.GetVisualDescendants().OfType<TabSettings>().Single();
             var expander = tab.GetVisualDescendants().OfType<ExpanderIndented>().Single(e => Equals(e.Header, "Shortcuts"));
@@ -58,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheTab_HasTheKeyHintsToggleOnTheInterfaceOptions()
         {
             var (provider, mainWindow, viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.SelectMainTab(mainWindow, "Settings");
+            TestServiceProviderFactory.ShowChoice(mainWindow, PanelChoice.Settings, PanelSidePosition.Right);
 
             var tab = mainWindow.GetVisualDescendants().OfType<TabSettings>().Single();
             var toggle = tab.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Name == "showKeyHintsToggle");

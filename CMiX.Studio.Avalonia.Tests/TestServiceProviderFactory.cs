@@ -110,5 +110,16 @@ namespace CMiX.Studio.Avalonia.Tests
             Pump();
             return tab;
         }
+
+        // Makes this side of the main window show this choice, as the user does with a pick in the list of the side.
+        public static void ShowChoice(Views.MainWindow window, PanelChoice choice, PanelSidePosition position)
+        {
+            var viewModel = (MainViewModel)window.DataContext!;
+            if (position == PanelSidePosition.Left)
+                viewModel.LeftPanel = choice;
+            else
+                viewModel.RightPanel = choice;
+            Pump();
+        }
     }
 }

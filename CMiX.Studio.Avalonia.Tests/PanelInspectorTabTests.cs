@@ -79,9 +79,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = PanelInspectorScreen.Show(windows);
             screen.Select(screen.LayerNode);
 
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Settings");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
             screen.Select(screen.Group<CamerasGroup>().Children[0]);
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Inspector");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
 
             var inspector = screen.Window.GetVisualDescendants().OfType<PanelInspector>().Single();
             Assert.NotNull(inspector.GetVisualDescendants().OfType<CameraView>().FirstOrDefault());
@@ -99,19 +99,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
 
-        private static string SelectedTab(PanelInspectorScreen screen) =>
-            (TestServiceProviderFactory.MainTabControl(screen.Window).SelectedItem as TabItem is { Header: AppIcon icon }) ? icon.IconKey : "";
+        private static string RightChoice(PanelInspectorScreen screen) => screen.ViewModel.RightPanel.Name;
 
         [AvaloniaFact]
         public void MiddleClick_ARow_KeepsTheTabAndTheInspectorHoldsThatItem()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Settings");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
             screen.Window.Click(CenterOfRow(screen, screen.Group<CamerasGroup>().Children[0]), MouseButton.Middle);
 
-            Assert.Equal("Settings", SelectedTab(screen));
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Inspector");
+            Assert.Equal("Settings", RightChoice(screen));
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
             Assert.NotNull(screen.Find<CameraView>());
         }
 
@@ -119,12 +118,12 @@ namespace CMiX.Studio.Avalonia.Tests
         public void MiddleClick_AGroup_KeepsTheTabAndTheInspectorHoldsTheGroup()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Settings");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
             screen.Window.Click(CenterOfRow(screen, screen.Group<LightsGroup>()), MouseButton.Middle);
 
-            Assert.Equal("Settings", SelectedTab(screen));
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Inspector");
+            Assert.Equal("Settings", RightChoice(screen));
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
             Assert.Equal("Lights", screen.Title.Text);
         }
 
@@ -132,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Click_TheVisibilityButton_KeepsTheTab()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Settings");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
             var tree = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
             var toggle = tree.Rows.RowOf(screen.LayerNode)!.Toggles
                 .GetVisualDescendants().OfType<ToggleButton>().First(button => CMiX.UI.AttachedProperties.ToggleDrag.GetGroup(button) == "visibility");
@@ -140,35 +139,35 @@ namespace CMiX.Studio.Avalonia.Tests
 
             screen.Window.Click(point);
 
-            Assert.Equal("Settings", SelectedTab(screen));
+            Assert.Equal("Settings", RightChoice(screen));
         }
 
         [AvaloniaFact]
         public void Select_FromAProgramOrAList_KeepsTheTab()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Settings");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
             screen.Select(screen.LayerNode);
-            Assert.Equal("Settings", SelectedTab(screen));
+            Assert.Equal("Settings", RightChoice(screen));
 
             screen.Layer.CameraManager.AddItem(typeof(CameraModel));
             TestServiceProviderFactory.Pump();
             screen.Layer.CameraManager.SelectAt(0);
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal("Settings", SelectedTab(screen));
+            Assert.Equal("Settings", RightChoice(screen));
         }
 
         [AvaloniaFact]
         public void Click_OnARow_KeepsTheTab()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Settings");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
             screen.Window.Click(CenterOfRow(screen, screen.LayerNode));
 
-            Assert.Equal("Settings", SelectedTab(screen));
+            Assert.Equal("Settings", RightChoice(screen));
             Assert.Same(screen.Layer, screen.Tree.SelectedNode!.Item);
         }
 
@@ -216,7 +215,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var tree = viewModel.ProjectTree;
             tree.SelectedNode = null;
-            TestServiceProviderFactory.SelectMainTab(window, "Inspector");
+            TestServiceProviderFactory.ShowChoice(window, PanelChoice.Inspector, PanelSidePosition.Right);
             var inspector = window.GetVisualDescendants().OfType<PanelInspector>().Single();
             TestServiceProviderFactory.Pump();
 

@@ -346,10 +346,8 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Click_ATree_KeepsTheTabOnTheOtherSide()
         {
             var screen = Show();
-            Pick(screen, left: true, PanelChoice.Tabs);
             Pick(screen, left: false, PanelChoice.Tree);
-            var tabs = Assert.Single(screen.Tabs);
-            TestServiceProviderFactory.SelectMainTab(screen.Window, "Settings");
+            TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Left);
 
             var tree = Assert.Single(screen.Trees);
             var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
@@ -360,8 +358,8 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.MouseUp(point, MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            var selected = (tabs.GetVisualDescendants().OfType<TabControl>().First().SelectedItem as TabItem)?.Header as AppIcon;
-            Assert.Equal("Settings", selected?.IconKey);
+            Assert.Same(PanelChoice.Settings, screen.ViewModel.LeftPanel);
+            Assert.True(screen.Left.IsVisualAncestorOf(Assert.Single(screen.Settings)));
         }
 
         [AvaloniaFact]

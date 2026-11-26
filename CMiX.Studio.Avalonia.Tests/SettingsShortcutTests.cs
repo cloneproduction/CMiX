@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Chord_PressedInABox_ChangesTheTreeBinding()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            TestServiceProviderFactory.SelectMainTab(window, "Settings");
+            TestServiceProviderFactory.ShowChoice(window, PanelChoice.Settings, PanelSidePosition.Right);
             var expander = window.GetVisualDescendants().OfType<ExpanderIndented>().Single(e => Equals(e.Header, "Shortcuts"));
             expander.IsExpanded = true;
             TestServiceProviderFactory.Pump();

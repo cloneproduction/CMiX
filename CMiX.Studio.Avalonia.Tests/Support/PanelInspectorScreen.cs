@@ -36,12 +36,12 @@ using TextEntityView = CMiX.Studio.Avalonia.Views.TextEntity;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // The main window with the inspector tab, for the inspector tests.
+    // The main window with the inspector on its right side, for the inspector tests.
     internal sealed class PanelInspectorScreen
     {
         public MainWindow Window { get; init; } = null!;
         public MainViewModel ViewModel { get; init; } = null!;
-        public PanelInspector Inspector { get; init; } = null!;
+        public PanelInspector Inspector => Window.GetVisualDescendants().OfType<PanelInspector>().Single();
         public Layer Layer { get; init; } = null!;
         public UndoManager UndoManager { get; init; } = null!;
 
@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public T? Find<T>() where T : class => Editor.GetVisualDescendants().OfType<T>().FirstOrDefault();
 
-        // A composition with a layer. The layer has one of each kind of item. The inspector tab is shown.
+        // A composition with a layer. The layer has one of each kind of item. The right side shows the inspector.
         public static PanelInspectorScreen Show(TestWindows windows)
         {
             var main = ListTreeMainScreen.Show(windows, layers: 1, fill: composition =>
@@ -78,10 +78,9 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             });
             var (window, viewModel, layer) = (main.Window, main.ViewModel, main.Layer(0));
             viewModel.ProjectTree.SelectedNode = null;
-            TestServiceProviderFactory.SelectMainTab(window, "Inspector");
-            var inspector = window.GetVisualDescendants().OfType<PanelInspector>().Single();
+            TestServiceProviderFactory.ShowChoice(window, PanelChoice.Inspector, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
-            return new PanelInspectorScreen { Window = window, ViewModel = viewModel, Inspector = inspector, Layer = layer, UndoManager = main.Undo };
+            return new PanelInspectorScreen { Window = window, ViewModel = viewModel, Layer = layer, UndoManager = main.Undo };
         }
 
         public void Select(TreeNode node)
