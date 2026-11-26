@@ -64,7 +64,6 @@ namespace CMiX.Studio.Avalonia.Tests
             "CMiX.Studio.Avalonia/Views/Managers/PanelOutputMappings.axaml",
             "CMiX.Studio.Avalonia/Views/Managers/PanelRedisAddresses.axaml",
             "CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml",
-            "CMiX.Studio.Avalonia/Views/Messenger/SettingsSync.axaml",
             "CMiX.Studio.Avalonia/Views/Modifiers/ModifierManager.axaml",
             "CMiX.Studio.Avalonia/Views/Modifiers/Text/CharWriterModifier.axaml",
             "CMiX.Studio.Avalonia/Views/Modifiers/Text/SplitModifier.axaml",
