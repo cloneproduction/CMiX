@@ -14,6 +14,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
+using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -84,6 +85,19 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public TreeNode? Parent { get; }
         public string IconKey { get; }
+
+        // The icon of the row of the node in the tree: a group shows the folder.
+        public string RowIconKey
+        {
+            get
+            {
+                if (Group != null)
+                    return ListTreeIcons.GroupKey;
+
+                return IconKey;
+            }
+        }
+
         public IControl? Item { get; }
         public TreeGroup? Group { get; }
 

@@ -10,17 +10,12 @@
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Tree="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree"
-    xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">
 
     <!-- The editor of the row that is selected in the project tree. The DataContext is the ProjectTree.
          The editors are the views of the other tabs, so an item looks the same here and there. -->
-
-    <UserControl.Resources>
-        <StudioConverters:ListTreeIconKeyConverter x:Key="ListTreeIconKey" />
-    </UserControl.Resources>
 
     <UserControl.Styles>
         <!-- The name of the title bar is the name of a selected card of the tree. -->
@@ -63,7 +58,7 @@
                         Grid.Column="0"
                         Margin="{DynamicResource IconCellMargin}"
                         VerticalAlignment="Center"
-                        IconKey="{Binding InspectedNode, Converter={StaticResource ListTreeIconKey}}"
+                        IconKey="{Binding InspectedNode.RowIconKey}"
                         Foreground="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
                         Size="{DynamicResource IconSize}" />
 
