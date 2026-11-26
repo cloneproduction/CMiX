@@ -22,6 +22,28 @@ namespace CMiX.UI.Controls.Collection
     {
         private sealed record RowRef(PickerGroup Group, PickerItem? Item, ContentControl Visual);
 
+        // The tokens of the rows, read once per rebuild.
+        private sealed record RowLook(ControlTheme? Theme, double Spacing, double IconSpacing, double IconSize, double ItemIndent, CornerRadius Corner)
+        {
+            // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
+            public static RowLook Read(ListGroupedSearch list)
+            {
+                var iconSpacing = ThemeResource.Get(list, "SpacingIcon", 8.0);
+                var iconSize = ThemeResource.Get(list, "IconSize", 14.0);
+                var itemIndent = ThemeResource.Get(list, "SpacingSM", 4.0);
+                if (list.Collapsible)
+                    itemIndent = iconSize + iconSpacing;
+
+                return new RowLook(
+                    ThemeResource.Find<ControlTheme>(list, "ContentControlRow"),
+                    ThemeResource.Get(list, "SpacingMD", 8.0),
+                    iconSpacing,
+                    iconSize,
+                    itemIndent,
+                    ThemeResource.Get(list, "CornerRadiusAll", new CornerRadius(2)));
+            }
+        }
+
         private readonly List<RowRef> rows = new();
         private readonly HashSet<PickerGroup> flipped = new();
         private readonly PickerKeys keys;
@@ -149,6 +171,7 @@ namespace CMiX.UI.Controls.Collection
             PART_Rows.Children.Clear();
             rows.Clear();
 
+            var look = RowLook.Read(this);
             var shown = 0;
             foreach (var group in Groups ?? Array.Empty<PickerGroup>())
             {
@@ -159,11 +182,11 @@ namespace CMiX.UI.Controls.Collection
                     continue;
 
                 shown++;
-                Add(new RowRef(group, null, HeaderRow(group)));
+                Add(new RowRef(group, null, HeaderRow(group, look)));
                 if (IsOpen(group))
                 {
                     foreach (var item in matches)
-                        Add(new RowRef(group, item, ItemRow(item)));
+                        Add(new RowRef(group, item, ItemRow(item, look)));
                 }
             }
 
@@ -197,9 +220,9 @@ namespace CMiX.UI.Controls.Collection
             };
         }
 
-        private ContentControl HeaderRow(PickerGroup group)
+        private ContentControl HeaderRow(PickerGroup group, RowLook look)
         {
-            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = IconSpacing };
+            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = look.IconSpacing };
 
             // A list that is not collapsible shows the name of the category only.
             if (Collapsible)
@@ -207,8 +230,7 @@ namespace CMiX.UI.Controls.Collection
 
             panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
-            var row = Row(panel);
-            row.Classes.Add("header");
+            var row = Row(panel, look);
             row.Classes.Add("header");
             if (!group.HasEnabledItems)
                 row.Classes.Add("dimmed");
@@ -217,22 +239,22 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // A row shows a small square in the color of its kind, when the list has a color for the kind.
-        private ContentControl ItemRow(PickerItem item)
+        private ContentControl ItemRow(PickerItem item, RowLook look)
         {
-            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = Spacing, Margin = new Thickness(ItemIndent, 0, 0, 0) };
+            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = look.Spacing, Margin = new Thickness(look.ItemIndent, 0, 0, 0) };
             if (KindBrush?.Invoke(item.Kind) is { } brush)
             {
-                var size = IconSize * 0.8;
+                var size = look.IconSize * 0.8;
                 panel.Children.Add(new Border
                 {
                     Width = size, Height = size, Background = brush,
-                    CornerRadius = ThemeResource.Get(this, "CornerRadiusAll", new CornerRadius(2)), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    CornerRadius = look.Corner, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                 });
             }
 
             panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
-            var row = Row(panel);
+            var row = Row(panel, look);
             if (!item.IsEnabled)
                 row.Classes.Add("disabled");
 
@@ -244,31 +266,14 @@ namespace CMiX.UI.Controls.Collection
             index >= 0 && index < rows.Count && (rows[index].Item == null ? Collapsible : rows[index].Item!.IsEnabled);
 
         // A row has the look of RowItem. The classes row, header, highlighted, disabled and dimmed are for the styles of this list.
-        private ContentControl Row(Control content)
+        private static ContentControl Row(Control content, RowLook look)
         {
             var row = new ContentControl { Content = content };
-            if (ThemeResource.Find<ControlTheme>(this, "ContentControlRow") is { } theme)
-                row.Theme = theme;
+            if (look.Theme != null)
+                row.Theme = look.Theme;
             row.Classes.Add("row");
             return row;
         }
-
-        // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
-        private double ItemIndent
-        {
-            get
-            {
-                if (Collapsible)
-                    return IconSize + IconSpacing;
-                return ThemeResource.Get(this, "SpacingSM", 4.0);
-            }
-        }
-
-        private double Spacing => ThemeResource.Get(this, "SpacingMD", 8.0);
-
-        private double IconSpacing => ThemeResource.Get(this, "SpacingIcon", 8.0);
-
-        private double IconSize => ThemeResource.Get(this, "IconSize", 14.0);
 
         private void ScrollToHighlight()
         {
