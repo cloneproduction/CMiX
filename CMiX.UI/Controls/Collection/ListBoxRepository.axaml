@@ -3,18 +3,18 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="listBoxRepository">
+    x:Name="listBoxRepository"
+    Padding="{DynamicResource PaddingPanel}">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:ListBoxCMiX
             x:Name="itemsList"
             MinItemCount="{DynamicResource ListVisibleItems}"
-            Margin="8"
             ItemsSource="{Binding ItemsSource, ElementName=listBoxRepository}"
             SelectedItem="{Binding SelectedItem, ElementName=listBoxRepository, Mode=TwoWay}" />
 
-        <ui:DockPanelPositioned Margin="8,0,8,8">
+        <ui:DockPanelPositioned>
 
             <ui:ButtonIcon
                 x:Name="removeButton"

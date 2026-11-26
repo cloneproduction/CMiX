@@ -19,7 +19,8 @@
             x:Name="displayRow"
             HorizontalAlignment="Left"
             VerticalAlignment="Center"
-            Orientation="Horizontal">
+            Orientation="Horizontal"
+            Spacing="{DynamicResource SpacingSM}">
             <local:TextBlockHighlighted
                 x:Name="textDisplay"
                 MinWidth="{DynamicResource ControlHeightMD}"
@@ -31,7 +32,6 @@
                 Text="{Binding Text, ElementName=textBoxEditable}" />
             <ContentPresenter
                 x:Name="suffixPresenter"
-                Margin="4,0,0,0"
                 VerticalAlignment="Center"
                 Content="{Binding Suffix, ElementName=textBoxEditable}" />
         </StackPanel>

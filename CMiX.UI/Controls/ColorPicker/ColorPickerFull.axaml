@@ -6,7 +6,7 @@
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     x:Name="colorPickerFull">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <Border>
             <StackPanel Orientation="Horizontal">
@@ -33,7 +33,6 @@
         </Border>
 
         <ui:ColorPickerSliders
-            Margin="0,8,0,0"
             ColorState="{Binding ColorState, ElementName=colorPickerFull, Mode=TwoWay}" />
 
     </StackPanel>

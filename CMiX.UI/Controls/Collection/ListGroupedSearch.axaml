@@ -27,7 +27,7 @@
     </UserControl.Styles>
 
     <!-- The search field, then the groups. The rows scroll when there are more than VisibleRows. -->
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <ui:TextBoxSearch
             x:Name="PART_Search"
@@ -46,7 +46,7 @@
 
         <TextBlock
             x:Name="PART_NoMatch"
-            Margin="8,0,0,4"
+            Padding="{DynamicResource PaddingControl}"
             IsVisible="False"
             Opacity="0.5"
             Text="No match" />

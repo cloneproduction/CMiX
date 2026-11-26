@@ -6,7 +6,7 @@
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     x:Name="colorPickerSliders">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <!--
             UniformGridPositioned and StackPanelPositioned are ported (Views\Controls\Panels) but
@@ -14,7 +14,7 @@
             attached property is set explicitly on each child to drive the position pseudo classes.
         -->
         <Border Height="{DynamicResource ControlHeightMD}">
-            <UniformGrid Columns="3">
+            <UniformGrid Columns="3" ColumnSpacing="{DynamicResource SpacingXXS}">
                 <RadioButton
                     x:Name="hsvRadio"
                     ui:PositionedControl.Position="Left"
@@ -22,7 +22,6 @@
                     IsChecked="True" />
                 <RadioButton
                     x:Name="rgbRadio"
-                    Margin="1,0"
                     ui:PositionedControl.Position="Middle"
                     Content="RGB" />
                 <RadioButton
@@ -32,7 +31,7 @@
             </UniformGrid>
         </Border>
 
-        <Panel Margin="0,8" VerticalAlignment="Top">
+        <Panel VerticalAlignment="Top">
             <Panel.Styles>
                 <Style Selector="Border.hiddenMode">
                     <Setter Property="Opacity" Value="0" />
@@ -48,7 +47,7 @@
                 </StackPanel>
             </Border>
             <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=rgbRadio}">
-                <StackPanel>
+                <StackPanel Spacing="{DynamicResource SpacingXXS}">
 
                     <ui:SliderCMiX
                         ui:PositionedControl.Position="Top"
@@ -62,7 +61,6 @@
                     </ui:SliderCMiX>
 
                     <ui:SliderCMiX
-                        Margin="0,1"
                         ui:PositionedControl.Position="Middle"
                         Caption="G"
                         Maximum="1"
@@ -88,7 +86,7 @@
             </Border>
             <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=hsvRadio}">
 
-                <StackPanel>
+                <StackPanel Spacing="{DynamicResource SpacingXXS}">
                     <ui:SliderCMiX
                         ui:PositionedControl.Position="Top"
                         Caption="H"
@@ -101,7 +99,6 @@
                     </ui:SliderCMiX>
 
                     <ui:SliderCMiX
-                        Margin="0,1"
                         ui:PositionedControl.Position="Middle"
                         Caption="S"
                         Maximum="1"

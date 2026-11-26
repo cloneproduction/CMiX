@@ -6,7 +6,7 @@
     x:Name="listSearchableItemPicker">
 
     <!-- The search field, then the rows that match it. The rows are a ListItemPicker, so a long list scrolls. -->
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <!-- The magnifier is inside the field, at its left. The text starts after it. -->
         <ui:TextBoxSearch
@@ -21,7 +21,7 @@
 
         <TextBlock
             x:Name="PART_NoMatch"
-            Margin="8,0,0,4"
+            Padding="{DynamicResource PaddingControl}"
             IsVisible="False"
             Opacity="0.5"
             Text="No match" />
