@@ -78,7 +78,7 @@
                                 <!-- The search field shows when the ComboBox is searchable (see ComboBoxSearch). -->
                                 <ui:TextBoxSearch
                                     Name="PART_ComboSearch"
-                                    Margin="4,4,4,2"
+                                    Margin="{DynamicResource PaddingTight}"
                                     DockPanel.Dock="Top"
                                     IsVisible="{Binding (ui:ComboBoxSearch.IsSearchable), RelativeSource={RelativeSource TemplatedParent}}" />
                             <Grid HorizontalAlignment="Stretch">

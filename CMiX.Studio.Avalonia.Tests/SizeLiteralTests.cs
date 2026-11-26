@@ -52,19 +52,9 @@ namespace CMiX.Studio.Avalonia.Tests
             "CMiX.Studio.Avalonia/Views/Texturing/TextureSlot.axaml",
             "CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml",
             "CMiX.UI/Controls/String/EditableValue.axaml",
-            "CMiX.UI/Themes/Styles/Button.axaml",
-            "CMiX.UI/Themes/Styles/ComboBox.axaml",
-            "CMiX.UI/Themes/Styles/ContentCaptioned.axaml",
-            "CMiX.UI/Themes/Styles/DragValue.axaml",
             "CMiX.UI/Themes/Styles/Expander.axaml",
             "CMiX.UI/Themes/Styles/ListBox.axaml",
-            "CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml",
-            "CMiX.UI/Themes/Styles/Menu/DropdownFrame.axaml",
             "CMiX.UI/Themes/Styles/PanelItem.axaml",
-            "CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml",
-            "CMiX.UI/Themes/Styles/TextBox.axaml",
-            "CMiX.UI/Themes/Styles/ToggleButton.axaml",
-            "CMiX.UI/Themes/Styles/ToolTip.axaml",
         };
 
         // A file (the end of its path), the text, and why it stays a number. Take an entry out when the number
@@ -88,6 +78,18 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
             ("CMiX.Studio.Avalonia/Views/SettingsShortcut.axaml", "Margin=\"4,0,0,0\"", "the gap before the conflict mark hides with the mark, a column spacing stays"),
             ("CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml", "Property=\"Padding\" Value=\"1,0,0,0\"", "the item padding that puts the name of a row at the place of the name in the tree"),
+            ("CMiX.UI/Themes/Styles/Button.axaml", "Padding=\"8,0,0,0\"", "the text of a row button starts at SpacingMD, a padding at the right makes the buttons of the Add panel wider"),
+            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Margin=\"0,0,0,1\"", "the gap under a row is inside the row height, so ScrollStep counts rows of ControlHeightMD"),
+            ("CMiX.UI/Themes/Styles/ContentCaptioned.axaml", "Margin=\"0,0,8,0\"", "the gap is inside the caption column, so the two columns keep 40 and 60 percent of the width"),
+            ("CMiX.UI/Themes/Styles/DragValue.axaml", "Padding=\"24, 0, 0, 0\"", "room for the button that lies over the left end of the value"),
+            ("CMiX.UI/Themes/Styles/DragValue.axaml", "Padding=\"0, 0, 24, 0\"", "room for the button that lies over the right end of the value"),
+            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Margin=\"0,0,16,0\"", "the gap after the icon of a row hides with the icon"),
+            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Margin=\"24,0,0,0\"", "the gap before the shortcut of a row hides with the shortcut"),
+            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Margin=\"8,0,0,0\"", "the gap before the arrow of a row hides with the arrow"),
+            ("CMiX.UI/Themes/Styles/Menu/DropdownFrame.axaml", "Property=\"Padding\" Value=\"8\"", "the room of the shadow around the frame"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
+            ("CMiX.UI/Themes/Styles/ToolTip.axaml", "Margin=\"12,0,0,0\"", "the gap before the shortcut of a tooltip hides with the shortcut"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
         };
 
