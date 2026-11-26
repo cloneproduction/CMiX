@@ -1078,21 +1078,21 @@ window.CMIX_TOKENS = {
                                           "note":  "The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSizeXS) sits in it with the same margin on every side, so every kind shows the same way."
                                       },
                                       {
-                                          "name":  "TreeKindCountFontSize",
+                                          "name":  "BadgeCountFontSize",
                                           "type":  "Double",
                                           "raw":  "9",
                                           "css":  "9px",
-                                          "note":  "The count on the kind icon of a collapsed row: its size, its outline in TreeBackground, and the margin that puts it at the bottom right."
+                                          "note":  "The count on the icon of a badge or a group: its size, its outline in the background under it, and the margin that puts it at the bottom right."
                                       },
                                       {
-                                          "name":  "TreeKindCountOutline",
+                                          "name":  "BadgeCountOutline",
                                           "type":  "Double",
                                           "raw":  "2.5",
                                           "css":  "2.5px",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "TreeKindCountOffset",
+                                          "name":  "BadgeCountOffset",
                                           "type":  "Thickness",
                                           "raw":  "0,0,-5,-4",
                                           "css":  "0 -5px -4px 0",
@@ -1176,6 +1176,13 @@ window.CMIX_TOKENS = {
                                           "note":  "The rows of the tree, the lists, the menus and the cards."
                                       },
                                       {
+                                          "name":  "RowGapMargin",
+                                          "type":  "Thickness",
+                                          "raw":  "0,0,0,3",
+                                          "css":  "0 0 3px 0",
+                                          "note":  "RowGap under a row in a stack, such as ExpanderIndented."
+                                      },
+                                      {
                                           "name":  "RowContentMargin",
                                           "type":  "Thickness",
                                           "raw":  "0",
@@ -1202,6 +1209,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "3",
                                           "css":  "3px",
                                           "note":  "The kind colour line at the left of a hovered or selected row."
+                                      },
+                                      {
+                                          "name":  "RowHoverBorderOpacity",
+                                          "type":  "Double",
+                                          "raw":  "0.45",
+                                          "css":  "0.45",
+                                          "note":  "The alpha of the kind colour line of a hovered row. CategoryPalette.ListTreeHoverBorderStrength holds the same number."
                                       },
                                       {
                                           "name":  "ListTreeRowHeight",

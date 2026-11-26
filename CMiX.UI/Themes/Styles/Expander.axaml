@@ -180,6 +180,49 @@
                 VerticalAlignment="Center">
               <DockPanel>
                 <ui:Chevron Name="image" Margin="{DynamicResource RowIconMargin}" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+                <!-- The clip is off: the count sticks out of the icon. -->
+                <Panel
+                    Name="iconCell"
+                    Width="{DynamicResource IconSizeXS}"
+                    Height="{DynamicResource IconSizeXS}"
+                    Margin="{DynamicResource RowIconMargin}"
+                    VerticalAlignment="Center"
+                    ClipToBounds="False"
+                    IsVisible="{Binding $parent[ui:ExpanderIndented].IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <ui:AppIcon
+                      Name="icon"
+                      IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
+                      Size="{DynamicResource IconSizeXS}"
+                      Foreground="{Binding $parent[ui:ExpanderIndented].IconBrush, TargetNullValue={StaticResource ForegroundBrush}}" />
+                  <ui:TextOutlined
+                      Name="count"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Bottom"
+                      Margin="{DynamicResource BadgeCountOffset}"
+                      FontSize="{DynamicResource BadgeCountFontSize}"
+                      FontWeight="Bold"
+                      Foreground="{DynamicResource ActiveForegroundBrush}"
+                      OutlineBrush="{Binding #mainBorder.Background}"
+                      OutlineThickness="{DynamicResource BadgeCountOutline}"
+                      Text="{Binding $parent[ui:ExpanderIndented].Count}"
+                      IsVisible="{Binding $parent[ui:ExpanderIndented].Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
+                </Panel>
+                <TextBlock
+                    Name="summary"
+                    DockPanel.Dock="Right"
+                    Padding="{DynamicResource RowNamePadding}"
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource FontSizeMD}"
+                    FontWeight="Normal"
+                    Foreground="{DynamicResource TreeTextRestBrush}"
+                    Text="{Binding $parent[ui:ExpanderIndented].Summary}">
+                  <TextBlock.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="!$parent[ui:ExpanderIndented].IsExpanded" />
+                      <Binding Path="$parent[ui:ExpanderIndented].Summary" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                    </MultiBinding>
+                  </TextBlock.IsVisible>
+                </TextBlock>
                 <ContentPresenter
                     Name="PART_ContentPresenter"
                     Content="{TemplateBinding Content}"
@@ -228,6 +271,7 @@
             CornerRadius="{DynamicResource CornerRadiusAll}"
             ui:RoundedClip.CornerRadius="{DynamicResource CornerRadiusAll}">
           <Border Background="Transparent">
+            <Panel>
             <DockPanel>
               <ToggleButton
                   Name="PART_toggle"
@@ -255,10 +299,26 @@
                 </ui:PanelCollapse>
               </Border>
             </DockPanel>
+            <!-- The hover line of a tree row, at the left of the header and the body. -->
+            <Border
+                Name="hoverBar"
+                Width="{DynamicResource RowLeftBorderWidth}"
+                HorizontalAlignment="Left"
+                Background="{TemplateBinding IconBrush}"
+                IsHitTestVisible="False"
+                IsVisible="{Binding IconBrush, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
           </Border>
         </Border>
       </ControlTemplate>
     </Setter>
+
+    <Style Selector="^ /template/ Border#hoverBar">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="^:pointerover /template/ Border#hoverBar">
+      <Setter Property="Opacity" Value="{DynamicResource RowHoverBorderOpacity}" />
+    </Style>
   </ControlTheme>
 
 </ResourceDictionary>

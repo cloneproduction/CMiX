@@ -6,6 +6,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls;
+using CMiX.UI.Controls.String;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
@@ -199,6 +201,178 @@ namespace CMiX.UI.Tests
             Assert.Equal(Content(outer), Header(outer));
             Assert.Equal(Content(inner2), Header(inner2));
             Assert.NotEqual(Header(outer), Header(inner2));
+        }
+
+        // The optional parts of the header: the icon after the chevron, the hover bar in the icon colour, the summary, the count.
+
+        private static readonly IBrush Orange = new SolidColorBrush(Colors.Orange);
+
+        private static ExpanderIndented ShowGroup(string? iconKey, IBrush? iconBrush, string? summary, int count)
+        {
+            var expander = new ExpanderIndented
+            {
+                Header = "Filters",
+                IconKey = iconKey,
+                IconBrush = iconBrush,
+                Summary = summary,
+                Count = count,
+                Content = new Border { Height = 80 }
+            };
+            TestWindow.Show(new StackPanel { Children = { expander } }, 400, 400);
+            return expander;
+        }
+
+        private static T Part<T>(ExpanderIndented expander, string name) where T : Control =>
+            expander.GetVisualDescendants().OfType<T>().First(part => part.Name == name);
+
+        [AvaloniaFact]
+        public void IconKey_Set_ShowsTheIconOfTheSmallSizeAfterTheChevronCell()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 0);
+            var icon = Part<AppIcon>(expander, "icon");
+            var iconMargin = Tokens.Get<Thickness>("RowIconMargin");
+            var iconSize = Tokens.Get<double>("IconSizeXS");
+
+            var left = icon.TranslatePoint(new Point(), HeaderBorder(expander))!.Value.X;
+
+            Assert.True(icon.IsEffectivelyVisible);
+            Assert.Equal(iconSize, icon.Bounds.Width);
+            Assert.Equal(iconSize, icon.Bounds.Height);
+            Assert.Equal(iconMargin.Left + iconSize + iconMargin.Right + iconMargin.Left, left);
+        }
+
+        [AvaloniaFact]
+        public void IconKey_NotSet_HidesTheIconCell()
+        {
+            var expander = ShowGroup(null, null, null, 0);
+
+            Assert.False(Part<Panel>(expander, "iconCell").IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void IconBrush_Set_IsTheForegroundOfTheIcon()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 0);
+
+            Assert.Same(Orange, Part<AppIcon>(expander, "icon").Foreground);
+        }
+
+        [AvaloniaFact]
+        public void IconBrush_NotSet_GivesTheIconTheForegroundBrush()
+        {
+            var expander = ShowGroup("Folder", null, null, 0);
+
+            Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)Part<AppIcon>(expander, "icon").Foreground!).Color);
+        }
+
+        [AvaloniaFact]
+        public void IconBrush_UnderThePointer_ShowsTheHoverBarAtTheLeftOfTheOpenGroup()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 0);
+            var bar = Part<Border>(expander, "hoverBar");
+            Assert.Equal(0, bar.Opacity);
+
+            PseudoClassInput.Set(expander, ":pointerover");
+            Dispatcher.UIThread.RunJobs();
+
+            var left = bar.TranslatePoint(new Point(), expander)!.Value.X;
+            Assert.True(bar.IsEffectivelyVisible);
+            Assert.Same(Orange, bar.Background);
+            Assert.Equal(Tokens.Get<double>("RowHoverBorderOpacity"), bar.Opacity);
+            Assert.Equal(Tokens.Get<double>("RowLeftBorderWidth"), bar.Bounds.Width);
+            Assert.Equal(0, left);
+            Assert.Equal(expander.Bounds.Height, bar.Bounds.Height);
+            Assert.True(bar.Bounds.Height > Tokens.RowHeight);
+        }
+
+        [AvaloniaFact]
+        public void IconBrush_NotSet_ShowsNoHoverBarUnderThePointer()
+        {
+            var expander = ShowGroup("Folder", null, null, 0);
+
+            PseudoClassInput.Set(expander, ":pointerover");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(Part<Border>(expander, "hoverBar").IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void RowHoverBorderOpacity_TheToken_IsTheAlphaOfTheHoverBorderOfATreeRow()
+        {
+            Assert.Equal(0.45, Tokens.Get<double>("RowHoverBorderOpacity"));
+        }
+
+        [AvaloniaFact]
+        public void Summary_Set_ShowsOnlyWhenTheGroupIsClosed()
+        {
+            var expander = ShowGroup(null, null, "4 filters", 0);
+            var summary = Part<TextBlock>(expander, "summary");
+            Assert.False(summary.IsVisible);
+
+            expander.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+
+            var right = summary.TranslatePoint(new Point(summary.Bounds.Width, 0), HeaderBorder(expander))!.Value.X;
+            Assert.True(summary.IsEffectivelyVisible);
+            Assert.Equal("4 filters", summary.Text);
+            Assert.Equal(HeaderBorder(expander).Bounds.Width, right);
+            Assert.Equal(Tokens.Get<double>("FontSizeMD"), summary.FontSize);
+            Assert.Equal(FontWeight.Normal, summary.FontWeight);
+            Assert.Equal(Tokens.Color("TreeTextRestBrush"), ((ISolidColorBrush)summary.Foreground!).Color);
+            Assert.Equal(Tokens.Get<Thickness>("RowNamePadding").Right, summary.Padding.Right);
+        }
+
+        [AvaloniaFact]
+        public void Summary_NotSet_ShowsNothingWhenClosed()
+        {
+            var expander = ShowGroup(null, null, null, 0);
+
+            expander.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(Part<TextBlock>(expander, "summary").IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Count_Set_ShowsTheNumberAtTheBottomRightOfTheIcon()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 3);
+            var icon = Part<AppIcon>(expander, "icon");
+            var count = Part<TextOutlined>(expander, "count");
+            var cell = Part<Panel>(expander, "iconCell");
+            var offset = Tokens.Get<Thickness>("BadgeCountOffset");
+
+            var iconCorner = icon.TranslatePoint(new Point(icon.Bounds.Width, icon.Bounds.Height), cell)!.Value;
+            var countCorner = count.TranslatePoint(new Point(count.Bounds.Width, count.Bounds.Height), cell)!.Value;
+
+            Assert.True(count.IsEffectivelyVisible);
+            Assert.Equal("3", count.Text);
+            Assert.Equal(iconCorner.X - offset.Right, countCorner.X, 3);
+            Assert.Equal(iconCorner.Y - offset.Bottom, countCorner.Y, 3);
+            Assert.Equal(Tokens.Get<double>("BadgeCountFontSize"), count.FontSize);
+            Assert.Equal(Tokens.Get<double>("BadgeCountOutline"), count.OutlineThickness);
+        }
+
+        [AvaloniaFact]
+        public void Count_OpenAndClosed_HasTheOutlineOfTheHeaderBackground()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 3);
+            var count = Part<TextOutlined>(expander, "count");
+            Assert.Same(HeaderBorder(expander).Background, count.OutlineBrush);
+
+            expander.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(count.IsEffectivelyVisible);
+            Assert.Equal(Tokens.Color("RowRestBandBrush"), ((ISolidColorBrush)count.OutlineBrush!).Color);
+        }
+
+        [AvaloniaFact]
+        public void Count_Zero_HidesTheNumber()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 0);
+
+            Assert.False(Part<TextOutlined>(expander, "count").IsVisible);
         }
 
         // Expanders on top of each other take the colors of their level: the outer one level 1, the next one level 2, and the innermost level 3.

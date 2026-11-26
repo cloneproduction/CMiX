@@ -87,6 +87,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void RowHoverBorderOpacity_TheToken_IsTheStrengthOfTheHoverBorderOfTheListTree()
+        {
+            Assert.Equal(CMiX.Studio.Avalonia.Themes.CategoryPalette.ListTreeHoverBorderStrength, (double)Application.Current!.FindResource("RowHoverBorderOpacity")!);
+        }
+
+        [AvaloniaFact]
         public void Show_APanelInsideAPanel_IsOneStepBrighterThanItsParent()
         {
             var provider = TestServiceProviderFactory.Create();

@@ -18,12 +18,12 @@
         <Style Selector="Panel.kindcount > ui|TextOutlined.count">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
-            <Setter Property="Margin" Value="{DynamicResource TreeKindCountOffset}" />
-            <Setter Property="FontSize" Value="{DynamicResource TreeKindCountFontSize}" />
+            <Setter Property="Margin" Value="{DynamicResource BadgeCountOffset}" />
+            <Setter Property="FontSize" Value="{DynamicResource BadgeCountFontSize}" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
             <Setter Property="OutlineBrush" Value="{DynamicResource TreeBackgroundBrush}" />
-            <Setter Property="OutlineThickness" Value="{DynamicResource TreeKindCountOutline}" />
+            <Setter Property="OutlineThickness" Value="{DynamicResource BadgeCountOutline}" />
         </Style>
     </UserControl.Styles>
 

@@ -256,7 +256,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var badge = KindBadgesOf(BadgesOf(Layer)).First();
             var icon = IconOf(badge);
             var count = CountOf(badge);
-            var offset = (Thickness)Application.Current!.FindResource("TreeKindCountOffset")!;
+            var offset = (Thickness)Application.Current!.FindResource("BadgeCountOffset")!;
 
             var iconCorner = icon.TranslatePoint(new Point(icon.Bounds.Width, icon.Bounds.Height), badge)!.Value;
             var countCorner = count.TranslatePoint(new Point(count.Bounds.Width, count.Bounds.Height), badge)!.Value;

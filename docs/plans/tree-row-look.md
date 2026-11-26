@@ -347,7 +347,7 @@ tokens, finding 8), `Views/Tree/BadgesKindCount.axaml`, `BadgesKindCountTests`, 
 <Panel Width="{DynamicResource IconSizeXS}" Height="{DynamicResource IconSizeXS}">
     <ui:AppIcon IconKey="{Binding IconKey}" Foreground="{Binding Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
     <ui:TextOutlined Classes="count" Text="{Binding Count}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                     Margin="{DynamicResource TreeKindCountOffset}" OutlineThickness="{DynamicResource TreeKindCountOutline}" />
+                     Margin="{DynamicResource BadgeCountOffset}" OutlineThickness="{DynamicResource BadgeCountOutline}" />
 </Panel>
 ```
 

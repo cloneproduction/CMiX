@@ -95,7 +95,7 @@ The chevron stays on every header, before the icon (owner, 2026-11-26), as the d
 
 **Step 3.2 Icon, summary and count. Complexity 3.** `ExpanderIndented` gets `IconKey`, `IconBrush`, `Summary`
 (text at the right, shown when closed) and `Count` (the number at the bottom right of the icon, drawn with
-`TextOutlined` and the `TreeKindCount...` tokens). All are optional: a header with none of them is the name alone.
+`TextOutlined` and the `BadgeCount...` tokens). All are optional: a header with none of them is the name alone.
 
 **Step 3.3 The inspector sets them. Complexity 2.** `TabLayerPostFX`, `ModelEntity` and the group templates of
 `PanelInspector` set the icon and the kind colour of each group, and the count of a list group.

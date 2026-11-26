@@ -154,9 +154,9 @@
     --AddPanelWidth: 200px;
     --TreeRowGap: 3px;
     --TreeKindSquareSize: 16px;
-    --TreeKindCountFontSize: 9px;
-    --TreeKindCountOutline: 2.5px;
-    --TreeKindCountOffset: 0 -5px -4px 0;
+    --BadgeCountFontSize: 9px;
+    --BadgeCountOutline: 2.5px;
+    --BadgeCountOffset: 0 -5px -4px 0;
     --TreeSearchWidth: 160px;
     --TreeRowHeight: 24px;
     --TreeRowSpacing: 1px;
@@ -168,10 +168,12 @@
     --TreeDimOpacity: 0.6;
     --TreeHintCoverOpacity: 0.3;
     --RowGap: 3px;
+    --RowGapMargin: 0 0 3px 0;
     --RowContentMargin: 0;
     --RowIconMargin: 0 5px;
     --RowNamePadding: 0 6px;
     --RowLeftBorderWidth: 3px;
+    --RowHoverBorderOpacity: 0.45;
     --ListTreeRowHeight: 26px;
     --ListTreeIndent: 16px;
     --ListTreeMargin: 8px 0 8px 8px;
