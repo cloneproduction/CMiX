@@ -89,6 +89,8 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal Control IconHit => iconHit;
 
+        internal Control ChevronHit => chevronHit;
+
         internal TogglesRow Toggles => toggles;
 
         internal Border Band => band;
@@ -105,7 +107,11 @@ namespace CMiX.Studio.Avalonia.Views
             base.OnPropertyChanged(change);
 
             if (change.Property == PlaceProperty)
+            {
                 ShowPlace(Place);
+                if (change.GetOldValue<ListTreePlace?>()?.Key != Place?.Key)
+                    ShowOpenStateAtOnce();
+            }
             else if (change.Property == IsSelectedProperty)
                 PseudoClasses.Set(SelectedClass, IsSelected);
         }
@@ -114,6 +120,14 @@ namespace CMiX.Studio.Avalonia.Views
         {
             IndentMargin = new Thickness(place?.Indent ?? 0, 0, 0, 0);
             PseudoClasses.Set(CardClass, place?.CanToggle == true);
+        }
+
+        // A control that takes another row does not turn its chevron from the state of the row before.
+        private void ShowOpenStateAtOnce()
+        {
+            var turn = chevron.Transitions;
+            chevron.Transitions = null;
+            chevron.Transitions = turn;
         }
 
         public void ShowMarks(ListTreeMarks marks)
@@ -140,9 +154,11 @@ namespace CMiX.Studio.Avalonia.Views
         public void StopFlash() => PseudoClasses.Set(FlashClass, false);
 
         internal ListTreeRowPressRule.Part PressPartOf(object? source) =>
-            Place is { CanToggle: true } && source is Visual visual && (ReferenceEquals(visual, iconHit) || iconHit.IsVisualAncestorOf(visual))
+            Place is { CanToggle: true } && source is Visual visual && (IsIn(visual, iconHit) || IsIn(visual, chevronHit))
                 ? ListTreeRowPressRule.Part.CardIcon
                 : ListTreeRowPressRule.Part.Row;
+
+        private static bool IsIn(Visual visual, Visual part) => ReferenceEquals(visual, part) || part.IsVisualAncestorOf(visual);
 
         // The row does not see the double tap of the icon, so the card toggles once per click.
         private void OnIconTapped(object? sender, TappedEventArgs e)

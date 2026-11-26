@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
             Stop
         }
 
-        // The icon of a card opens or closes the card on its tap and never changes the selection. Ctrl wins over Shift.
+        // The icon or the chevron of a card opens or closes the card on its tap and never changes the selection. Ctrl wins over Shift.
         public static Action ActionOf(Keys keys, Part part) =>
             part == Part.CardIcon ? (keys.IsControlDown ? Action.Stop : Action.PassOn)
             : keys.IsControlDown ? Action.AddOrRemove

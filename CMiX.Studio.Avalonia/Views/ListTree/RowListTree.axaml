@@ -68,6 +68,13 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
+        <Style Selector="ui|Chevron#chevron">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Views|RowListTree:card ui|Chevron#chevron">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
         <Style Selector="Border#mark">
             <Setter Property="IsVisible" Value="False" />
         </Style>
@@ -185,6 +192,20 @@
                     x:Name="toggles"
                     VerticalAlignment="Center"
                     DockPanel.Dock="Right" />
+
+                <!-- The chevron of a card shows its open state. An item has the empty cell, so the icons line up. -->
+                <Border
+                    x:Name="chevronHit"
+                    Padding="{DynamicResource RowIconMargin}"
+                    VerticalAlignment="Center"
+                    Background="Transparent"
+                    DockPanel.Dock="Left"
+                    DoubleTapped="OnIconTapped"
+                    Tapped="OnIconTapped">
+                    <Panel Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}">
+                        <ui:Chevron x:Name="chevron" IsOpen="{Binding IsExpanded}" />
+                    </Panel>
+                </Border>
 
                 <!-- Each click on the icon of a card opens or closes the card, also the second click of a double click.
                      A double click on the rest of the row, outside the name text and the toggles, opens or closes it too. -->

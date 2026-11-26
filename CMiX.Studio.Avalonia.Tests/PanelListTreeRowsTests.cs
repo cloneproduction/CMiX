@@ -9,6 +9,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
@@ -16,6 +17,7 @@ using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.String;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -224,10 +226,113 @@ namespace CMiX.Studio.Avalonia.Tests
             var origin = icon.TranslatePoint(new Point(0, 0), row)!.Value;
 
             Assert.Equal((double)row.FindResource("ControlHeightMD")!, row.Bounds.Height);
-            Assert.Equal(5, origin.X - band.TranslatePoint(new Point(0, 0), row)!.Value.X, 0.5);
+            Assert.Equal(5, origin.X - cell.TranslatePoint(new Point(0, 0), row)!.Value.X, 0.5);
             Assert.Equal(5, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
             Assert.Equal(5, origin.Y, 0.5);
             Assert.Equal(5, row.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
+        }
+
+        private static Chevron ChevronOf(RowListTree row) => row.GetVisualDescendants().OfType<Chevron>().Single();
+
+        private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
+
+        [AvaloniaFact]
+        public void Row_TheChevronOfACard_IsIconSizeAtRowIconMarginFromTheBandBeforeTheKindIcon()
+        {
+            var row = RowOf(scene.NodeA);
+            var chevron = ChevronOf(row);
+            var band = Named<Border>(row, "band");
+            var size = (double)row.FindResource("IconSize")!;
+            var margin = TokenThickness("RowIconMargin");
+
+            Assert.True(chevron.IsVisible);
+            Assert.Equal(size, chevron.Bounds.Width, 0.5);
+            Assert.Equal(size, chevron.Bounds.Height, 0.5);
+            Assert.Equal(margin.Left, LeftIn(chevron, row) - LeftIn(band, row), 0.5);
+            Assert.Equal(LeftIn(chevron, row) + size + margin.Right, LeftIn(row.IconHit, row), 0.5);
+            Assert.Equal(row.Bounds.Height / 2, chevron.TranslatePoint(new Point(0, size / 2), row)!.Value.Y, 0.5);
+        }
+
+        [AvaloniaFact]
+        public void Row_AnItem_HasAnEmptyChevronCellAndItsIconWhereTheIconOfACardIsAtTheSameDepth()
+        {
+            var item = Panel.Layout.Places.First(place => !place.CanToggle);
+            var card = Panel.Layout.Places.First(place => place.CanToggle);
+            var itemRow = RowOf(item);
+            var cardRow = RowOf(card);
+
+            Assert.False(ChevronOf(itemRow).IsVisible);
+            Assert.Equal(cardRow.ChevronHit.Bounds.Width, itemRow.ChevronHit.Bounds.Width);
+            Assert.Equal(LeftIn(Named<AppIcon>(cardRow, "kindIcon"), cardRow) - card.Indent, LeftIn(Named<AppIcon>(itemRow, "kindIcon"), itemRow) - item.Indent);
+            Assert.Equal(LeftIn(cardRow.NameText, cardRow) - card.Indent, LeftIn(itemRow.NameText, itemRow) - item.Indent);
+        }
+
+        [AvaloniaFact]
+        public void OnIconTapped_TheChevronOfACard_ClosesAndOpensTheCard()
+        {
+            window.Click(RowOf(scene.NodeA).ChevronHit);
+            Assert.False(scene.NodeA.IsExpanded);
+
+            window.Click(RowOf(scene.NodeA).ChevronHit);
+            Assert.True(scene.NodeA.IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void OnIconTapped_TheChevronOfACard_KeepsTheSelection()
+        {
+            scene.Tree.SelectedNode = scene.NodeB;
+            window.Settle();
+
+            window.Click(RowOf(scene.NodeA).ChevronHit);
+
+            Assert.Same(scene.NodeB, scene.Tree.SelectedNode);
+        }
+
+        [AvaloniaFact]
+        public void IsExpanded_ACard_TurnsItsChevronDownWhenOpenAndRightWhenClosed()
+        {
+            var chevron = ChevronOf(RowOf(scene.NodeA));
+            Assert.Equal(-90, chevron.ClosedAngle);
+            Assert.Equal(0, chevron.OpenAngle);
+            Assert.True(chevron.IsOpen);
+            Assert.Equal(0, chevron.Angle);
+
+            scene.NodeA.IsExpanded = false;
+            window.Settle();
+
+            Assert.False(chevron.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void IsExpanded_ACardThatCloses_TurnsItsChevronAsAnAnimation()
+        {
+            var chevron = ChevronOf(RowOf(scene.NodeA));
+
+            scene.NodeA.IsExpanded = false;
+            Panel.ApplyTreeChanges();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.NotEqual(-90, chevron.Angle);
+        }
+
+        [AvaloniaFact]
+        public void Row_AReusedRowOfAnOpenCard_ShowsTheOpenChevronAtOnce()
+        {
+            scene.LayerNodeOfB(0).IsExpanded = true;
+            scene.NodeB.IsExpanded = false;
+            window.Settle();
+            var rowsOfA = Panel.Children.OfType<RowListTree>().Where(row => row.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
+            scene.NodeA.IsExpanded = false;
+            window.Settle();
+
+            scene.NodeB.IsExpanded = true;
+            Panel.ApplyTreeChanges();
+            Dispatcher.UIThread.RunJobs();
+
+            var reused = RowOf(scene.LayerNodeOfB(0));
+            Assert.Contains(reused, rowsOfA);
+            Assert.True(ChevronOf(reused).IsOpen);
+            Assert.Equal(0, ChevronOf(reused).Angle);
         }
 
         [AvaloniaFact]
