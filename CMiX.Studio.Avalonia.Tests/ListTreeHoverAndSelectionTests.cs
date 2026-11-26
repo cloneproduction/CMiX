@@ -20,7 +20,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.ListTreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The hover and the selection of the list tree: surfaces, left borders and text, measured on the rows and the card areas.
+    // The hover and the selection of the list tree: surfaces and text, measured on the rows and the card areas.
     public class ListTreeHoverAndSelectionTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -47,8 +47,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private FrameListTreeCard AreaOf(TreeNode node) => Assert.IsType<FrameListTreeCard>(view.Rows.Surfaces.CardAreaOf(ListTreeKeys.Of(node)));
 
-        private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
-
         // A point of the row between the name and the toggles.
         private Point BlankOf(RowListTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
 
@@ -58,28 +56,26 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
         }
 
-        private static void AssertMark(Border mark, Color color, double left, Visual root)
+        // Selection and hover show only in the surface and the band. The kind shows in the icon colour.
+        [AvaloniaFact]
+        public void Show_ARow_HasNoMark()
         {
-            Assert.True(mark.IsEffectivelyVisible);
-            Assert.Equal(3, mark.Bounds.Width);
-            Assert.Equal(color, FillOf(mark.Background));
-            Assert.Equal(left, LeftIn(mark, root));
+            Assert.DoesNotContain(RowOf(Entity).GetVisualDescendants().OfType<Border>(), border => border.Name == "mark");
         }
 
         [AvaloniaFact]
-        public void Show_AnItemAtRest_HasTheRestBandAndNoMark()
+        public void Show_AnItemAtRest_HasTheRestBand()
         {
             var row = RowOf(Entity);
 
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
             Assert.Equal(Token("RowRestBandBrush"), FillOf(Named(row, "band").Background));
-            Assert.False(Named(row, "mark").IsEffectivelyVisible);
             Assert.Equal(Token("TreeTextRestBrush"), TextOf(row));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         }
 
         [AvaloniaFact]
-        public void Hover_AnItem_LightsTheRowFullWidthWithAHoverBorderAtTheLeftEdge()
+        public void Hover_AnItem_LightsTheRowFullWidth()
         {
             var row = RowOf(Entity);
 
@@ -87,7 +83,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
-            AssertMark(Named(row, "mark"), KindOf(Entity).HoverBorder, 0, row);
             Assert.Equal(Token("ForegroundBrush"), TextOf(row));
             Assert.Equal(1, row.Opacity);
         }
@@ -125,21 +120,18 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
-            AssertMark(Named(row, "mark"), KindOf(Layer).HoverBorder, 0, row);
-            Assert.Equal(row.Bounds.Height, Named(row, "mark").Bounds.Height);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Token("ForegroundBrush"), TextOf(row));
             Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entity)));
         }
 
         [AvaloniaFact]
-        public void Select_AnItem_LightsTheRowWithTheKindBorderAndWhiteText()
+        public void Select_AnItem_LightsTheRowWithWhiteText()
         {
             Select(Entity);
             var row = RowOf(Entity);
 
             Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
-            AssertMark(Named(row, "mark"), KindOf(Entity).SelectionBorder, 0, row);
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
             Assert.NotEqual(Token("ActiveForegroundBrush"), FillOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon").Foreground));
         }
@@ -151,8 +143,6 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(Layer);
 
             Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
-            AssertMark(Named(row, "mark"), KindOf(Layer).SelectionBorder, 0, row);
-            Assert.Equal(row.Bounds.Height, Named(row, "mark").Bounds.Height);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
             Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entities)));
@@ -169,18 +159,16 @@ namespace CMiX.Studio.Avalonia.Tests
             var toggle = row.Toggles.GetVisualDescendants().OfType<ToggleButton>().First(button => button.IsEffectivelyVisible);
 
             Assert.Equal(KindOf(Entity).Inspected, FillOf(row.Background));
-            Assert.False(Named(row, "mark").IsEffectivelyVisible);
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
             Assert.Equal(Token("ActiveForegroundBrush"), FillOf(toggle.Foreground));
 
             window.Hover(BlankOf(row));
 
             Assert.Equal(KindOf(Entity).InspectedHover, FillOf(row.Background));
-            AssertMark(Named(row, "mark"), KindOf(Entity).HoverBorder, 0, row);
         }
 
         [AvaloniaFact]
-        public void Row_ASelectedInspectedRow_KeepsTheSelectionBorder()
+        public void Row_ASelectedInspectedRow_HasTheInspectedTintAndWhiteText()
         {
             Select(Entity);
             scene.Tree.Inspect(Entity);
@@ -188,12 +176,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(Entity);
 
             Assert.Equal(KindOf(Entity).Inspected, FillOf(row.Background));
-            AssertMark(Named(row, "mark"), KindOf(Entity).SelectionBorder, 0, row);
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
         }
 
         [AvaloniaFact]
-        public void Hover_ASelectedItem_IsTwentyPercentAndKeepsTheSelectionBorder()
+        public void Hover_ASelectedItem_IsTwentyPercentWithWhiteText()
         {
             Select(Entity);
             var row = RowOf(Entity);
@@ -201,12 +188,11 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Hover(BlankOf(row));
 
             Assert.Equal(Token("RowSelectedHoverBrush"), FillOf(row.Background));
-            AssertMark(Named(row, "mark"), KindOf(Entity).SelectionBorder, 0, row);
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
         }
 
         [AvaloniaFact]
-        public void Hover_ASelectedCard_IsTwentyPercentAndKeepsTheSelectionBorder()
+        public void Hover_ASelectedCard_IsTwentyPercent()
         {
             Select(Layer);
             var row = RowOf(Layer);
@@ -214,7 +200,6 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Hover(BlankOf(row));
 
             Assert.Equal(Token("RowSelectedHoverBrush"), FillOf(row.Background));
-            AssertMark(Named(row, "mark"), KindOf(Layer).SelectionBorder, 0, row);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         }
 
@@ -230,7 +215,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
-            AssertMark(Named(row, "mark"), KindOf(Entity).HoverBorder, 0, row);
             Assert.Equal(Token("ForegroundBrush"), TextOf(row));
         }
 
@@ -244,7 +228,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(Token("RowSelectedBrush"), FillOf(RowOf(Layer).Background));
             Assert.Equal(Token("RowHoverBrush"), FillOf(row.Background));
-            AssertMark(Named(row, "mark"), KindOf(Entities).HoverBorder, 0, row);
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Entities).Surface.Background));
         }

@@ -129,8 +129,6 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
         }
 
-        private static Border Named(RowListTree row, string name) => row.GetVisualDescendants().OfType<Border>().First(border => border.Name == name);
-
         [AvaloniaFact]
         public void ShowDrag_TheDraggedRowUnderThePointer_HasTheDraggedSurface()
         {
@@ -141,7 +139,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(dragged.IsPointerOver);
             Assert.Equal(Token("ListTreeRowDraggedBrush"), ColorOf(dragged.Background));
-            Assert.False(Named(dragged, "mark").IsVisible);
         }
 
         [AvaloniaFact]
@@ -155,7 +152,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(modifier.IsPointerOver);
             Assert.Equal(Colors.Transparent, ColorOf(modifier.Background));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
-            Assert.False(Named(modifier, "mark").IsVisible);
         }
 
         [AvaloniaFact]

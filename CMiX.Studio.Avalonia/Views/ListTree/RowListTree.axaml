@@ -75,21 +75,6 @@
             <Setter Property="IsVisible" Value="True" />
         </Style>
 
-        <Style Selector="Border#mark">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Views|RowListTree:pointerover:not(:dimmed) Border#mark">
-            <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{Binding Converter={StaticResource KindMark}, ConverterParameter=HoverBorder}" />
-        </Style>
-        <Style Selector="Views|RowListTree:selected Border#mark">
-            <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{Binding Converter={StaticResource KindMark}, ConverterParameter=SelectionBorder}" />
-        </Style>
-        <Style Selector="Views|RowListTree:droptarget Border#mark">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-
         <!-- The cursor frame: one neutral pixel at full width, also on a selected row. It hides during a drag. -->
         <Style Selector="Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
@@ -131,9 +116,6 @@
             <Style Selector="^ ui|TextBoxEditable#nameBox, ^ TextBlock#groupName, ^ Views|TogglesRow ToggleButton">
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
             </Style>
-            <Style Selector="^:pointerover Border#mark">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
         </Style>
 
         <!-- A hidden row and every row under a hidden row have a fixed grey, never an opacity. -->
@@ -153,9 +135,6 @@
         </Style>
         <Style Selector="Views|RowListTree:dragged ui|TextBoxEditable#nameBox, Views|RowListTree:dragged TextBlock#groupName">
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
-        </Style>
-        <Style Selector="Views|RowListTree:dragged Border#mark">
-            <Setter Property="IsVisible" Value="False" />
         </Style>
 
         <!-- After a drop: the accent colour over the surface of the row fades out once. -->
@@ -254,12 +233,6 @@
             x:Name="cursorFrame"
             BorderThickness="{DynamicResource TreeSelectionThickness}"
             CornerRadius="{DynamicResource CornerRadiusAll}"
-            IsHitTestVisible="False" />
-
-        <Border
-            x:Name="mark"
-            Width="{DynamicResource RowLeftBorderWidth}"
-            HorizontalAlignment="Left"
             IsHitTestVisible="False" />
     </Panel>
 

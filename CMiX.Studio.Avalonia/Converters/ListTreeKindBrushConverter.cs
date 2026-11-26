@@ -11,11 +11,9 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Converters
 {
-    // The kind colour of a node of the list tree for a mark, the name of a ListTreeKindColors member as the parameter.
+    // The kind colour of a node of the list tree for a tint or an outline, the name of a ListTreeKindColors member as the parameter.
     public sealed class ListTreeKindBrushConverter : IValueConverter
     {
-        public const string HoverBorder = nameof(ListTreeKindColors.HoverBorder);
-        public const string SelectionBorder = nameof(ListTreeKindColors.SelectionBorder);
         public const string DropOutline = nameof(ListTreeKindColors.DropOutline);
         public const string Inspected = nameof(ListTreeKindColors.Inspected);
         public const string InspectedHover = nameof(ListTreeKindColors.InspectedHover);
@@ -31,8 +29,6 @@ namespace CMiX.Studio.Avalonia.Converters
             var colors = palette.ForListTree(category, node.ComposableDepth);
             return parameter switch
             {
-                HoverBorder => new ImmutableSolidColorBrush(colors.HoverBorder),
-                SelectionBorder => new ImmutableSolidColorBrush(colors.SelectionBorder),
                 DropOutline => new ImmutableSolidColorBrush(colors.DropOutline),
                 Inspected => new ImmutableSolidColorBrush(colors.Inspected),
                 InspectedHover => new ImmutableSolidColorBrush(colors.InspectedHover),

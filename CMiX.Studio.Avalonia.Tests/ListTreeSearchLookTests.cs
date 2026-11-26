@@ -199,7 +199,6 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
-            Assert.False(Named(row, "mark").IsEffectivelyVisible);
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
         }
 

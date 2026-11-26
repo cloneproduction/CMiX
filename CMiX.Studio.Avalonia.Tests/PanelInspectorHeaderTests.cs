@@ -60,9 +60,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(height / 2, iconMiddle, 1);
         }
 
-        // The whole title bar has the inspected tint of the row in the tree, its left border and its icon.
+        // The whole title bar has the inspected tint of the row in the tree and its icon.
         [AvaloniaFact]
-        public void Select_AnItem_GivesTheHeaderTheTintTheBorderAndTheIconOfItsRow()
+        public void Select_AnItem_GivesTheHeaderTheTintAndTheIconOfItsRow()
         {
             var screen = PanelInspectorScreen.Show(windows);
             var palette = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication();
@@ -73,14 +73,13 @@ namespace CMiX.Studio.Avalonia.Tests
                 var colors = palette.ForListTree(node.Category!.Value, node.ComposableDepth);
 
                 Assert.Equal(colors.Inspected, ((global::Avalonia.Media.ISolidColorBrush)screen.Header.Background!).Color);
-                Assert.Equal(colors.SelectionBorder, ((global::Avalonia.Media.ISolidColorBrush)HeaderMark(screen).Background!).Color);
                 Assert.Equal(CMiX.Studio.Avalonia.ViewModels.ListTree.ListTreeIcons.KeyOf(node), screen.HeaderIcon.IconKey);
                 if (tree.Rows.RowOf(node) is { } row)
                     Assert.Equal(row.IconKey, screen.HeaderIcon.IconKey);
             }
         }
 
-        // The icon sits in the square cell of a tree row: 5 px from the left edge, the 3 px border counted inside. The name is a selected card name.
+        // The icon sits in the square cell of a tree row: 5 px from the left edge. The name is a selected card name.
         [AvaloniaFact]
         public void Show_TheIconAndTheName_HaveTheLookOfTheInspectedTreeRow()
         {
@@ -89,12 +88,8 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var node in new[] { screen.LayerNode, screen.Group<EntitiesGroup>() })
             {
                 screen.Select(node);
-                var mark = HeaderMark(screen);
                 var icon = screen.HeaderIcon;
 
-                Assert.Equal(0, mark.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
-                Assert.Equal(3, mark.Bounds.Width);
-                Assert.Equal(screen.Header.Bounds.Height, mark.Bounds.Height);
                 Assert.Equal(5, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
                 Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSize")), icon.Bounds.Width);
 
@@ -108,9 +103,6 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.Equal(white, ((global::Avalonia.Media.ISolidColorBrush)name.Foreground!).Color);
             }
         }
-
-        private static Border HeaderMark(PanelInspectorScreen screen) =>
-            screen.Header.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "headerMark");
 
         [AvaloniaFact]
         public void Show_TheHeaderOfAnItem_HasTheEditableNameAndTheTogglesAtTheRight()

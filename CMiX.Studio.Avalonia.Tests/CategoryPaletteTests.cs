@@ -175,13 +175,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void ForListTree_ALightRow_IsTheKindColourWithTheAlphaOfEachMark()
+        public void ForListTree_ALightRow_GivesTheDropOutlineTheKindColourWithItsAlpha()
         {
             var colors = Palette().ForListTree(TreeCategory.Light, 0);
 
-            Assert.Equal(Color.FromArgb(115, 233, 211, 73), colors.HoverBorder);
             Assert.Equal(Color.FromArgb(179, 233, 211, 73), colors.DropOutline);
-            Assert.Equal(Amber, colors.SelectionBorder);
         }
 
         // The kind colour at 18 % and at 25 % over the background of the tree, opaque.
@@ -201,12 +199,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var top = palette.ForListTree(TreeCategory.Composable, 0);
             var deeper = palette.ForListTree(TreeCategory.Composable, 3);
 
-            Assert.Equal(Color.FromArgb(115, 220, 116, 215), top.HoverBorder);
             Assert.Equal(Color.FromArgb(179, 220, 116, 215), top.DropOutline);
-            Assert.Equal(Magenta, top.SelectionBorder);
-            Assert.Equal(Color.FromArgb(115, 159, 133, 236), deeper.HoverBorder);
             Assert.Equal(Color.FromArgb(179, 159, 133, 236), deeper.DropOutline);
-            Assert.Equal(Violet, deeper.SelectionBorder);
         }
 
         [AvaloniaFact]

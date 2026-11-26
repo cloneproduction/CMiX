@@ -89,13 +89,6 @@
                         DataContext="{Binding InspectedNode.Item}"
                         IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </Grid>
-
-                <Border
-                    Name="headerMark"
-                    Width="{DynamicResource RowLeftBorderWidth}"
-                    HorizontalAlignment="Left"
-                    Background="{Binding InspectedNode, Converter={StaticResource KindMark}, ConverterParameter=SelectionBorder}"
-                    IsHitTestVisible="False" />
             </Panel>
         </Border>
 

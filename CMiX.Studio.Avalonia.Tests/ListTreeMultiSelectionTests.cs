@@ -159,8 +159,6 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(EntityAt(0));
 
             Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
-            Assert.Equal(KindOf(EntityAt(0)).SelectionBorder, FillOf(Named(row, "mark").Background));
-            Assert.True(Named(row, "mark").IsEffectivelyVisible);
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
             Assert.Equal(Colors.Transparent, FillOf(RowOf(EntityAt(1)).Background));
         }
