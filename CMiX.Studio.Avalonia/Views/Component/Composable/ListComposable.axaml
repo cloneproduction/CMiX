@@ -18,8 +18,9 @@
 
             <Border DockPanel.Dock="Bottom"
                     Background="{DynamicResource Grey200Brush}"
+                    Padding="{DynamicResource PaddingSection}"
                     IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}">
-                <Views:SettingsComposable Margin="8" DataContext="{Binding SelectedItem}" />
+                <Views:SettingsComposable DataContext="{Binding SelectedItem}" />
             </Border>
 
             <ListBox

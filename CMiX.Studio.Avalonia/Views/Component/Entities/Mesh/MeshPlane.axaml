@@ -4,19 +4,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:Vector2
             Caption="Scale"
             DataContext="{Binding Scale}" />
 
         <ui:Vector3
-            Margin="0,8"
             Caption="Offset"
             DataContext="{Binding Offset}" />
 
         <ui:Integer2
-            Margin="0,0,0,8"
             Caption="Tessellation"
             DataContext="{Binding TessellationXY}" />
 

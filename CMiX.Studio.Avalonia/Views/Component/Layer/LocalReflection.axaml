@@ -8,13 +8,12 @@
     <ui:ExpanderIndented>
 
         <ui:ExpanderIndented.Header>
-            <DockPanel>
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
                 <ui:ToggleButtonCMiX
                     IsChecked="{Binding DataContext.IsEnabled.Value, ElementName=localReflection, Mode=TwoWay}"
                     ResetCommand="{Binding DataContext.IsEnabled.ResetCommand, ElementName=localReflection}"
                     Theme="{DynamicResource ToggleButtonBox}" />
                 <TextBlock
-                    Margin="8,0"
                     Foreground="{DynamicResource ForegroundBrush}"
                     Text="Local Reflection" />
             </DockPanel>

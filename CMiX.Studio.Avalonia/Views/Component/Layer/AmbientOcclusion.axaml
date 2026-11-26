@@ -9,7 +9,7 @@
 
         <ui:ExpanderIndented.Header>
 
-            <DockPanel>
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
 
                 <ui:ToggleButtonCMiX
                     IsChecked="{Binding DataContext.IsEnabled.Value, ElementName=ambientOcclusion, Mode=TwoWay}"
@@ -17,7 +17,6 @@
                     Theme="{DynamicResource ToggleButtonBox}" />
 
                 <TextBlock
-                    Margin="8,0"
                     Foreground="{DynamicResource ForegroundBrush}"
                     Text="Ambient Occlusion" />
 
@@ -64,7 +63,6 @@
                 </ui:StackPanelPositioned>
 
                 <ui:DragValue
-                    Margin="0,0,0,8"
                     Caption="Edge Sharpness"
                     DataContext="{Binding EdgeSharpness}"
                     Value="{Binding Value}"

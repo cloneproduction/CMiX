@@ -12,9 +12,8 @@
             CommandParameter="{x:Type Compositing:Entity}"
             Theme="{StaticResource ButtonItem}">
             <Button.Content>
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
                     <ui:AppIcon
-                        Margin="0,0,8,0"
                         Opacity="{DynamicResource OpacityIconIdle}"
                         IconKey="Geometry"
                         Size="{DynamicResource IconSizeXS}" />
@@ -28,9 +27,8 @@
           CommandParameter="{x:Type Compositing:FullscreenQuad}"
           Theme="{StaticResource ButtonItem}">
         <Button.Content>
-          <StackPanel Orientation="Horizontal">
+          <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
             <ui:AppIcon
-                Margin="0,0,8,0"
                 Opacity="{DynamicResource OpacityIconIdle}"
                 IconKey="FullscreenQuad"
                 Size="{DynamicResource IconSizeXS}" />
@@ -44,9 +42,8 @@
           CommandParameter="{x:Type Compositing:TextEntity}"
           Theme="{StaticResource ButtonItem}">
           <Button.Content>
-              <StackPanel Orientation="Horizontal">
+              <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
                   <ui:AppIcon
-                      Margin="0,0,8,0"
                       Opacity="{DynamicResource OpacityIconIdle}"
                       IconKey="TextIcon"
                       Size="{DynamicResource IconSizeXS}" />

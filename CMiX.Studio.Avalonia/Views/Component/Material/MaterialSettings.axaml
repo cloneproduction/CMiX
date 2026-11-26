@@ -8,7 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <!--<ui:SliderCMiX
             Caption="Alpha"

@@ -4,14 +4,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:Vector3
             Caption="Position"
             DataContext="{Binding Position}" />
 
         <ui:DragValue
-            Margin="0,8"
             Caption="Radius"
             DataContext="{Binding Radius}"
             Value="{Binding Value}"
