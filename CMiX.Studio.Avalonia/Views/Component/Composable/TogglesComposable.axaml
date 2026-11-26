@@ -9,13 +9,13 @@
          A slot with no button is empty and darker (Grey100): the visibility slot of a group (no item), the mask slot of an item
          that is not an IComposable. The mask template is for IComposable only: a template for any object also catches the text of
          the tooltip, and the tooltip is an empty box.
-         Sizes: no class is the inspector header (ControlHeightMD), "row" is the tree (TreeRowHeight, TreeRowSpacing, no fill: the icons sit
-         inside the colored row), "small" is the
-         composable lists (ControlHeightXS, no fill). In every size the mask is first and the visibility is on the far right. -->
+         Every slot is a box of ControlHeightXS, SpacingIcons from the next, as every icon button at the end of a row. No class is the
+         inspector header (a fill), "row" is the tree (no fill, the sizes in whole pixels of ListTreeToggleSizes), "small" is the composable
+         lists (no fill). The mask is first and the visibility is on the far right. -->
     <UserControl.Styles>
         <Style Selector="Border.slot">
-            <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
-            <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+            <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
+            <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
             <Setter Property="Background" Value="{DynamicResource PanelBackgroundLevel2Brush}" />
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
@@ -23,7 +23,7 @@
             <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
         </Style>
         <Style Selector="Border.gap">
-            <Setter Property="Width" Value="{DynamicResource SpacingXXS}" />
+            <Setter Property="Width" Value="{DynamicResource SpacingIcons}" />
         </Style>
         <Style Selector="Border.visibility">
             <Setter Property="Grid.Column" Value="2" />
@@ -44,12 +44,7 @@
         </Style>
 
         <Style Selector="Views|TogglesComposable.small Border.slot">
-            <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
-            <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
             <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="Views|TogglesComposable.small Border.gap">
-            <Setter Property="Width" Value="{DynamicResource SpacingSM}" />
         </Style>
     </UserControl.Styles>
 

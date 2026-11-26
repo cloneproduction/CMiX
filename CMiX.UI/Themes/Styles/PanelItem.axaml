@@ -27,12 +27,9 @@
                     <Expander.Header>
                         <DockPanel>
 
-                            <StackPanel
-                                DockPanel.Dock="Right"
-                                Orientation="Horizontal">
+                            <ui:StackPanelIcons DockPanel.Dock="Right">
 
                                 <ToggleButton
-                                    Width="{DynamicResource ControlHeightMD}"
                                     IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                     Theme="{DynamicResource ToggleButtonVisibility}" />
 
@@ -44,12 +41,11 @@
 
                                 <ui:ButtonIcon
                                     Classes="handle"
-                                    Margin="8,0,2,0"
                                     ui:DragHandle.IsEnabled="True"
                                     ui:DragHandle.IsPressed="{Binding DragHandleIsPressed, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                     IconKey="DragHandle" />
 
-                            </StackPanel>
+                            </ui:StackPanelIcons>
 
                             <TextBlock Text="{TemplateBinding Title}" />
 

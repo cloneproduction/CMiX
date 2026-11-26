@@ -56,7 +56,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia/Views/Managers/ListPrefabSlot.axaml", "Margin=\"0,0,1,0\"", "the popup of the swap toggle is a child of the row, a panel gap would add a gap next to it"),
             ("CMiX.Studio.Avalonia/Views/Managers/ListPrefabSlot.axaml", "Margin=\"1,0\"", "the popup of the swap toggle is a child of the row, a panel gap would add a gap next to it"),
             ("CMiX.UI/Themes/Styles/ListBox.axaml", "Padding=\"8,0,0,0\"", "the text of a row starts at SpacingMD, the right end of the row stays free for its buttons"),
-            ("CMiX.UI/Themes/Styles/PanelItem.axaml", "Margin=\"8,0,2,0\"", "the drag handle stands apart from the buttons, at the right end of the header"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
         };
 

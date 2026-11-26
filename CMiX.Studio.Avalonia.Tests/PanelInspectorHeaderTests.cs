@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var treeEye = row.Toggles.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "visibilityToggle")
                 .GetVisualDescendants().OfType<AppIcon>().First();
             var treeEyeRight = treeEye.TranslatePoint(new Point(treeEye.Bounds.Width, 0), row)!.Value.X;
-            Assert.Equal(headerWidth, visibilityRight, 1);
+            Assert.Equal(headerWidth - (double)Application.Current!.FindResource("SpacingIcons")!, visibilityRight, 1);
             Assert.Equal(row.Bounds.Width - treeEyeRight, headerWidth - eyeRight, 1);
             Assert.True(maskLeft < visibilityLeft);
 
@@ -162,16 +162,16 @@ namespace CMiX.Studio.Avalonia.Tests
             var slots = screen.Header.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
             var buttons = screen.Header.GetVisualDescendants().OfType<ToggleButton>().ToList();
 
-            // The header has one slot and one button for each of the tree, with the same size. The slots touch.
+            // The header has one slot and one button for each of the tree, with the same size. The slots are SpacingIcons apart.
             Assert.Equal(treeSlots.Count, slots.Count);
             Assert.Equal(treeButtons.Count, buttons.Count);
             Assert.Equal(treeButtons.Select(button => button.Name), buttons.Select(button => button.Name));
             Assert.Equal(2, slots.Count);
             Assert.Equal(treeSlots.Select(slot => slot.Bounds.Size), slots.Select(slot => slot.Bounds.Size));
-            Assert.All(slots, slot => Assert.Equal(24, slot.Bounds.Width));
+            Assert.All(slots, slot => Assert.Equal(14, slot.Bounds.Width));
             var firstRight = slots[1].TranslatePoint(new Point(slots[1].Bounds.Width, 0), screen.Header)!.Value.X;
             var secondLeft = slots[0].TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
-            Assert.Equal(firstRight, secondLeft, 1);
+            Assert.Equal((double)Application.Current!.FindResource("SpacingIcons")!, secondLeft - firstRight, 1);
         }
 
         [AvaloniaFact]

@@ -12,6 +12,7 @@ using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Panels;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
@@ -144,7 +145,7 @@ namespace CMiX.UI.Tests
             var (_, item) = Show();
             var header = HeaderOf(item);
             var row = Assert.IsType<DockPanel>(header.Content);
-            var buttons = Assert.IsType<StackPanel>(row.Children[0]);
+            var buttons = Assert.IsType<StackPanelIcons>(row.Children[0]);
             var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
 
             Assert.Equal(2, row.Children.Count);
