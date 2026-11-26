@@ -30,7 +30,7 @@
 
             <ui:ExpanderIndented.Header>
 
-              <DockPanel>
+              <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
 
                 <ui:ToggleButtonCMiX
                     IsChecked="{Binding Blend.IsEnabled.Value}"
@@ -38,7 +38,6 @@
                     Theme="{DynamicResource ToggleButtonBox}" />
 
                 <TextBlock
-                    Margin="8,0"
                     Foreground="{DynamicResource ForegroundBrush}"
                     Text="Blend" />
 
@@ -77,7 +76,7 @@
     <HeaderedContentControl.Template>
         <ControlTemplate TargetType="Views:PanelFilter">
 
-            <StackPanel Spacing="4">
+            <StackPanel Spacing="{DynamicResource SpacingSM}">
 
                 <ContentPresenter
                     Content="{TemplateBinding Content}"

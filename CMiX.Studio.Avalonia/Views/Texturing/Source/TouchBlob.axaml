@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:DragValue
             Caption="Size"
@@ -13,7 +13,7 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:StackPanelPositioned Margin="0,8">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="Color"

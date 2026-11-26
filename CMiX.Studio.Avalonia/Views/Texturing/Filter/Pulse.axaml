@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="pulse">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:StackPanelPositioned>
 
@@ -32,7 +32,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ComboBoxCaptioned
-            Margin="0,8"
             Caption="Channel"
             ItemsSource="{x:Static Resources:EnumProviders.PulseChannel}"
             ResetCommand="{Binding Channel.ResetCommand}"
