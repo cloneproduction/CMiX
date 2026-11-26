@@ -193,16 +193,13 @@
                     VerticalAlignment="Center"
                     DockPanel.Dock="Right" />
 
-                <!-- Each click on the chevron or the icon of a card opens or closes the card, also the second click of a double click.
-                     A double click on the rest of the row, outside the name text and the toggles, opens or closes it too. -->
+                <!-- Each click on the chevron, the icon or the empty area of a card opens or closes the card, also the second click of a double click. -->
                 <Border
                     x:Name="iconsHit"
                     Padding="{DynamicResource RowIconMargin}"
                     VerticalAlignment="Center"
                     Background="Transparent"
-                    DockPanel.Dock="Left"
-                    DoubleTapped="OnIconTapped"
-                    Tapped="OnIconTapped">
+                    DockPanel.Dock="Left">
                     <ui:StackPanelIcons>
                         <!-- The chevron of a card shows its open state. An item has the empty cell, so the icons line up. -->
                         <Panel x:Name="chevronCell" Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}">

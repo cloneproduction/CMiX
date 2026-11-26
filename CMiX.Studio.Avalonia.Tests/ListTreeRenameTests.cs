@@ -19,7 +19,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A double click on the name or F2 renames a row of the list tree in place. Enter or a click outside keeps the name, Escape cancels.
-    // A click selects only, a click on the icon of a card opens or closes it only, a double click away from the name opens or closes it.
+    // A click on the name selects only, a click on the icon of a card opens or closes it only, a click on the empty area selects and opens or closes it.
     public class ListTreeRenameTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -83,15 +83,76 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void DoubleClick_AwayFromTheNameOfACard_OpensOrClosesItAndRenamesNothing()
+        public void DoubleClick_TheEmptyAreaOfACard_OpensOrClosesItOncePerClickAndRenamesNothing()
         {
             var before = Layer.IsExpanded;
 
             window.DoubleClick(BlankOf(RowOf(Layer)));
 
             Assert.False(IsRenaming(RowOf(Layer)));
-            Assert.Equal(!before, Layer.IsExpanded);
+            Assert.Equal(before, Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheEmptyAreaOfAClosedCard_OpensItAndSelectsIt()
+        {
+            Layer.IsExpanded = false;
+            window.Settle();
+
+            window.Click(BlankOf(RowOf(Layer)));
+
+            Assert.True(Layer.IsExpanded);
+            Assert.Same(Layer, Tree.SelectedNode);
+            Assert.False(IsRenaming(RowOf(Layer)));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheEmptyAreaOfAnOpenCard_ClosesItAndSelectsIt()
+        {
+            Layer.IsExpanded = true;
+            window.Settle();
+
+            window.Click(BlankOf(RowOf(Layer)));
+
+            Assert.False(Layer.IsExpanded);
+            Assert.Same(Layer, Tree.SelectedNode);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheEmptyAreaOfACardWithCtrl_AddsItToTheSelectionAndKeepsItAsItIs()
+        {
+            var before = Layer.IsExpanded;
+
+            window.Click(BlankOf(RowOf(Layer)), modifiers: RawInputModifiers.Control);
+
+            Assert.Equal(before, Layer.IsExpanded);
+            Assert.Contains(Layer, Tree.SelectedNodes);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheNameOfACard_SelectsItAndKeepsItAsItIs()
+        {
+            var before = Layer.IsExpanded;
+
+            window.Click(OnTheName(RowOf(Layer)));
+
+            Assert.Equal(before, Layer.IsExpanded);
+            Assert.Same(Layer, Tree.SelectedNode);
+            Assert.False(IsRenaming(RowOf(Layer)));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheEmptyAreaOfAnItem_SelectsItOnly()
+        {
+            Tree.SelectedNode = Layer;
+            window.Settle();
+            var rowCount = view.Rows.Layout.Places.Count;
+
+            window.Click(BlankOf(RowOf(Entity)));
+
+            Assert.Same(Entity, Tree.SelectedNode);
+            Assert.Equal(rowCount, view.Rows.Layout.Places.Count);
         }
 
         [AvaloniaFact]
@@ -178,7 +239,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var input = StartRenameByF2(Entity);
             input.Text = "Renamed";
 
-            window.Click(BlankOf(RowOf(Layer)));
+            window.Click(OnTheName(RowOf(Layer)));
 
             Assert.Equal("Renamed", NameOf(Entity));
             Assert.False(IsRenaming(RowOf(Entity)));

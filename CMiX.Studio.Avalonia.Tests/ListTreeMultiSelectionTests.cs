@@ -61,6 +61,13 @@ namespace CMiX.Studio.Avalonia.Tests
         private void Click(TreeNode node, RawInputModifiers modifiers = RawInputModifiers.None) =>
             window.Click(BlankOf(RowOf(node)), modifiers: modifiers);
 
+        // A click on the empty area of a card also opens or closes it, a click on the name only selects it.
+        private void ClickTheName(TreeNode node)
+        {
+            var name = RowOf(node).NameText;
+            window.Click(name.TranslatePoint(new Point(10, name.Bounds.Height / 2), window)!.Value);
+        }
+
         [AvaloniaFact]
         public void Click_CtrlOnTwoMoreRows_SelectsAllThreeAndTheLastIsTheSelectedNode()
         {
@@ -161,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_ACardOfTheSet_LightsItsHeaderRowOnly()
         {
-            Click(Layer);
+            ClickTheName(Layer);
             Click(EntityOfLayer2, RawInputModifiers.Control);
 
             Assert.Same(EntityOfLayer2, Tree.SelectedNode);

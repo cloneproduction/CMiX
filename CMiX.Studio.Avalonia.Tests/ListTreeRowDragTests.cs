@@ -294,6 +294,27 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Press_OnTheEmptyAreaOfACardThenMovePastTheThreshold_StartsADragAndKeepsTheCardAsItIs()
+        {
+            TreeDrag.Render(window);
+            var layer = scene.LayerNodeOfA(0);
+            var row = Assert.IsType<RowListTree>(Panel.RowOf(layer));
+            var blank = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
+            var before = layer.IsExpanded;
+            window.MouseDown(blank, MouseButton.Left);
+
+            TreeDrag.MoveTo(window, new Point(blank.X, blank.Y + 2));
+            Assert.False(view.RowDrag.IsDragging);
+            TreeDrag.MoveTo(window, new Point(blank.X, blank.Y + 8));
+
+            Assert.True(view.RowDrag.IsDragging);
+            window.Press(PhysicalKey.Escape);
+            window.MouseUp(new Point(blank.X, blank.Y + 8), MouseButton.Left);
+            window.Settle();
+            Assert.Equal(before, layer.IsExpanded);
+        }
+
+        [AvaloniaFact]
         public void Press_WithCtrlOnTheIconOfACardThenMove_StartsNoDrag()
         {
             TreeDrag.Render(window);

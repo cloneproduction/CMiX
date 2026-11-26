@@ -97,8 +97,8 @@ namespace CMiX.UI.Controls.String
                 item.IsSelected = true;
         }
 
-        // Only a double tap on the text starts the edit mode. A double tap on the rest of the row is for the row:
-        // a row of a tree expands, a row of a list does nothing. A double tap on the text, or in the input while it is edited
+        // Only a double tap on the text starts the edit mode. A double tap on the rest of the row is for the row.
+        // A double tap on the text, or in the input while it is edited
         // (to select a word), is taken here, so the row does not see it.
         private void TextBoxEditable_DoubleTapped(object? sender, TappedEventArgs e)
         {
@@ -112,6 +112,10 @@ namespace CMiX.UI.Controls.String
                 e.Handled = true;
             }
         }
+
+        // True on the shown text and in the input of an edit, false on the rest of the box and on the suffix.
+        public bool IsOnText(Visual source) =>
+            ReferenceEquals(source, textDisplay) || ReferenceEquals(source, inputValue) || inputValue.IsVisualAncestorOf(source);
 
         protected override void OnKeyDown(KeyEventArgs e)
         {

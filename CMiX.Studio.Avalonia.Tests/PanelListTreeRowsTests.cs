@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void OnIconTapped_TheIconOfACard_ClosesAndOpensTheCard()
+        public void OnRowTapped_TheIconOfACard_ClosesAndOpensTheCard()
         {
             var iconHit = RowOf(scene.NodeA).IconHit;
 
@@ -130,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void OnIconTapped_TheIconOfAnItem_ChangesNothing()
+        public void OnRowTapped_TheIconOfAnItem_ChangesNothing()
         {
             var place = Panel.Layout.Places.First(candidate => !candidate.CanToggle);
             var row = RowOf(place);
@@ -268,7 +268,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void OnIconTapped_TheChevronOfACard_ClosesAndOpensTheCard()
+        public void OnRowTapped_TheChevronOfACard_ClosesAndOpensTheCard()
         {
             window.Click(RowOf(scene.NodeA).ChevronHit);
             Assert.False(scene.NodeA.IsExpanded);
@@ -278,7 +278,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void OnIconTapped_TheChevronOfACard_KeepsTheSelection()
+        public void OnRowTapped_TheChevronOfACard_KeepsTheSelection()
         {
             scene.Tree.SelectedNode = scene.NodeB;
             window.Settle();

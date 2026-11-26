@@ -67,12 +67,12 @@ Each part of the view is a `ListTreeBehavior : Behavior<ListTreeProject>`. `List
 
 ## The clicks
 
-The rule is `ListTreeRowPressRule`.
+The shared rule of a row header is `RowPressRules` in CMiX.UI. The keys of the tree are in `ListTreeRowPressRule`.
 
-- A click on a row selects it.
-- Ctrl and a click adds the row to the selection or takes it out. Shift and a click selects the shown rows from the anchor of the selection to the row.
-- A click on the icon of a card opens or closes the card. It does not change the selection.
-- A double click on the row, away from the name, the icon and the toggles, opens or closes a card.
+- A click on the name selects the row.
+- A click on the empty area after the name or the badges selects the row and opens or closes a card. Each click of a double click counts.
+- Ctrl and a click adds the row to the selection or takes it out. Shift and a click selects the shown rows from the anchor of the selection to the row. A Ctrl or Shift click does not open or close a card.
+- A click on the chevron or the icon of a card opens or closes the card. It does not change the selection. The icons of an item are a part of the empty area.
 - A double click on the name, or F2, renames in place.
 - A middle click selects and inspects.
 

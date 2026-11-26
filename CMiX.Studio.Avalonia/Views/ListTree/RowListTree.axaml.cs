@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.UI.Rows;
 using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -48,7 +49,8 @@ namespace CMiX.Studio.Avalonia.Views
         public RowListTree()
         {
             InitializeComponent();
-            DoubleTapped += OnRowDoubleTapped;
+            Tapped += OnRowTapped;
+            DoubleTapped += OnRowTapped;
         }
 
         public ListTreePlace? Place
@@ -153,27 +155,49 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void StopFlash() => PseudoClasses.Set(FlashClass, false);
 
-        internal ListTreeRowPressRule.Part PressPartOf(object? source) =>
-            Place is { CanToggle: true } && source is Visual visual && IsIn(visual, iconsHit)
-                ? ListTreeRowPressRule.Part.CardIcon
-                : ListTreeRowPressRule.Part.Row;
+        internal RowHeaderPart PressPartOf(object? source)
+        {
+            if (source is not Visual visual)
+                return RowHeaderPart.Empty;
+
+            if (IsIn(visual, toggles))
+                return RowHeaderPart.Toggle;
+
+            if (IsIn(visual, iconsHit))
+                return IconPartOf(visual);
+
+            if (ReferenceEquals(visual, groupName) || nameBox.IsOnText(visual))
+                return RowHeaderPart.Name;
+
+            return RowHeaderPart.Empty;
+        }
+
+        // An item has nothing to open, so its icons are a part of the empty area.
+        private RowHeaderPart IconPartOf(Visual visual)
+        {
+            if (Place is not { CanToggle: true })
+                return RowHeaderPart.Empty;
+
+            if (IsIn(visual, chevronCell))
+                return RowHeaderPart.Disclosure;
+
+            return RowHeaderPart.KindIcon;
+        }
 
         private static bool IsIn(Visual visual, Visual part) => ReferenceEquals(visual, part) || part.IsVisualAncestorOf(visual);
 
-        // The row does not see the double tap of the icon, so the card toggles once per click.
-        private void OnIconTapped(object? sender, TappedEventArgs e)
+        // Avalonia sends the second click of a double click as a double tap, so the row takes both. A Ctrl or Shift click on the empty area only changes the selection.
+        private void OnRowTapped(object? sender, TappedEventArgs e)
         {
-            ToggleCard();
-            e.Handled = true;
-        }
+            var part = PressPartOf(e.Source);
+            if (!RowPressRules.ClickOpensAndCloses(part))
+                return;
 
-        // A double click on the row outside the name, the icon and the toggles opens or closes a card. The name box takes a double click on its text.
-        private void OnRowDoubleTapped(object? sender, TappedEventArgs e)
-        {
-            if (e.Source is Visual source && (toggles == source || toggles.IsVisualAncestorOf(source)))
+            if (part == RowHeaderPart.Empty && (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Shift)))
                 return;
 
             ToggleCard();
+            e.Handled = true;
         }
 
         internal void ToggleCard()
