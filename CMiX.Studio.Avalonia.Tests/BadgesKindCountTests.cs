@@ -397,6 +397,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Show_TheMissingSign_IsSpacingMDAfterTheKinds()
+        {
+            Show();
+            Close(Layer);
+
+            var sign = NamedIn(BadgesOf(Layer), "MissingSign");
+            var row = Assert.IsType<StackPanel>(sign.GetVisualParent());
+
+            Assert.Equal((double)Application.Current!.FindResource("SpacingMD")!, row.Spacing);
+        }
+
+        [AvaloniaFact]
         public void Show_TheMissingSign_IsTheOrangeWarningIcon()
         {
             Show();

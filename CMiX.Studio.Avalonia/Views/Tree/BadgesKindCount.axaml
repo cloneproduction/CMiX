@@ -26,7 +26,7 @@
         </Style>
     </UserControl.Styles>
 
-    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingXS}">
+    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
         <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingXS}" IsVisible="{Binding ShowsKindCounts}">
         <!-- The clip is off: the count sticks out of the icon. -->
         <ItemsControl ClipToBounds="False" ItemsSource="{Binding ShownKindCounts}">
