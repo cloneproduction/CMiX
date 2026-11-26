@@ -6,7 +6,7 @@
 
     <ControlTheme x:Key="MenuItemTop" TargetType="MenuItem">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
         <!-- The drop down of the main menu has the look of a context menu: the rows of MenuItemContext in a PopupFrame. -->
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
         <Setter Property="Template">

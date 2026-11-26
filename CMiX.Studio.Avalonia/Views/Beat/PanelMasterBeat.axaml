@@ -4,10 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel ui:EditCycle.IsLoop="True">
+    <StackPanel Spacing="{DynamicResource SpacingMD}" ui:EditCycle.IsLoop="True">
 
         <ui:DragValue
-            Margin="0,0,0,8"
             Caption="BPM"
             IsInteger="False"
             LargeChange="1.0"
@@ -18,20 +17,18 @@
 
         <ui:ContentCaptioned>
 
-            <DockPanel VerticalAlignment="Center">
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}" VerticalAlignment="Center">
 
                 <ui:ButtonIcon
-                    Margin="4,0,0,0"
                     Command="{Binding Resync.ClickCommand}"
                     DockPanel.Dock="Right"
                     Classes="filled"
                     IconKey="Reset" />
 
-                <ui:DockPanelPositioned>
+                <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingXXS}">
 
                     <ToggleButton
                         Width="{Binding $self.Bounds.Height}"
-                        Margin="0,0,1,0"
                         Background="Transparent"
                         Content="P"
                         DockPanel.Dock="Left"
@@ -44,7 +41,6 @@
                         IconKey="Add" />
 
                     <ui:ButtonIcon
-                        Margin="1,0"
                         Command="{Binding DivideCommand}"
                         DockPanel.Dock="Right"
                         Classes="filled"
