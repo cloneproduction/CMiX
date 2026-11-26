@@ -26,8 +26,8 @@
     .inspector { width: 340px; flex: none; border: 0; background: var(--Grey100); }
     .rest { flex: 1; }
 
-    /* A row: ListTreeRowHeight, full width; the indent moves only the band. The rest band is RowRestBand. */
-    .r { --d: 0; position: relative; height: var(--ListTreeRowHeight); flex: none; cursor: default; }
+    /* A row: ControlHeightMD, full width; the indent moves only the band. The rest band is RowRestBand. */
+    .r { --d: 0; position: relative; height: var(--ControlHeightMD); flex: none; cursor: default; }
     .b { position: absolute; top: 0; bottom: 0; left: calc(var(--d) * var(--ListTreeIndent)); right: 0; display: flex; align-items: center; padding-left: var(--RowContentMargin); border-radius: var(--CornerRadiusAll); background: var(--RowRestBand); color: var(--TreeTextRest); font-size: var(--FontSizeMD); }
     .b .AppIcon { width: var(--IconSize); height: var(--IconSize); margin: var(--RowIconMargin); color: var(--k); fill: var(--k); flex: none; }
     .b .nm { padding: var(--RowNamePadding); white-space: nowrap; }
@@ -38,7 +38,7 @@
     .b .cs .AppIcon { margin: 0; }
     .cs em { position: absolute; right: -5px; bottom: -4px; font-style: normal; font-size: var(--BadgeCountFontSize); font-weight: normal; line-height: 1; color: var(--ActiveText); -webkit-text-stroke: var(--BadgeCountOutline) var(--TreeBackground); paint-order: stroke fill; }
     /* TogglesRow: slots of ListTreeToggleSize, ListTreeToggleGap apart, mask first, the eye at the far right. */
-    .tg { position: absolute; right: 0; top: 0; height: var(--ListTreeRowHeight); display: flex; gap: var(--ListTreeToggleGap); z-index: 2; }
+    .tg { position: absolute; right: 0; top: 0; height: var(--ControlHeightMD); display: flex; gap: var(--ListTreeToggleGap); z-index: 2; }
     .tg i { width: var(--ListTreeToggleSize); height: var(--ListTreeToggleSize); display: flex; align-items: center; justify-content: center; }
     .tg .AppIcon { width: var(--IconSize); height: var(--IconSize); color: var(--TreeTextRest); fill: var(--TreeTextRest); opacity: var(--OpacityIconAction); }
     .tg i.off { visibility: hidden; }
