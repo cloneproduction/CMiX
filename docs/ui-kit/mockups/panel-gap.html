@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel gap</title>
+<!-- Mockup: the edge between the two side panels of MainWindow. Before: window, panels and tree are all Grey100, with no gap.
+     After: the window stays Grey100 and shows 2 around the panels and 4 between them, the panels are a half step lighter with an outline
+     and round corners, the splitter is in the middle of the gap. The switch sets a darker panel grey. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: #000; display: flex; flex-direction: column; gap: 24px; font-size: 12px; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    .switches { display: flex; gap: 16px; color: var(--Text); flex-wrap: wrap; }
+    .switches label { display: flex; gap: 4px; align-items: center; }
+
+    .win { position: relative; width: 760px; max-width: 100%; height: 360px; box-sizing: border-box; padding: var(--inset); background: var(--Grey100); display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); }
+    .split { position: absolute; top: var(--inset); bottom: var(--inset); left: 50%; width: 8px; margin-left: -4px; cursor: col-resize; display: flex; justify-content: center; }
+    .split::after { content: ""; width: 2px; background: transparent; }
+    .split:hover::after { background: var(--AccentPrimary); }
+    .side { background: var(--panel); box-shadow: inset 0 0 0 1px var(--outline); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    .bar { height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+    .bar .AppIcon { width: 16px; height: 16px; color: var(--TreeTextRest); fill: var(--TreeTextRest); }
+    .rows { display: flex; flex-direction: column; gap: 1px; padding: 4px; }
+    .r { height: 24px; display: flex; align-items: center; border-radius: 2px; background: rgba(255, 255, 255, .05); color: var(--TreeTextRest); --k: var(--CategoryEntity); }
+    .r.sel { background: rgba(255, 255, 255, .12); color: var(--ActiveText); box-shadow: inset 3px 0 0 var(--k); }
+    .r .AppIcon { width: 16px; height: 16px; margin: 0 5px; color: var(--k); fill: var(--k); }
+    .card { margin: 0; background: var(--Grey300); border-radius: 2px; height: 70px; }
+    .cards { display: flex; flex-direction: column; gap: 4px; padding: 4px; }
+
+    .before .win { --inset: 0px; --gap: 0px; --panel: var(--Grey100); --outline: transparent; --radius: 0; }
+    .after .win { --inset: 2px; --gap: 4px; --panel: #18181B; --outline: rgba(255, 255, 255, .06); --radius: 4px; }
+    .after.p15 .win { --panel: #151518; }
+</style>
+</head>
+<body class="cmix">
+<section class="before">
+  <h2>Before</h2>
+  <div class="win" data-win></div>
+</section>
+<section class="after" id="after">
+  <h2>After</h2>
+  <div class="switches">
+    <label><input type="checkbox" data-c="p15"> #151518</label>
+  </div>
+  <div class="win" data-win></div>
+</section>
+<script>
+    var tree = [['', 'Cube'], ['sel', 'Sphere'], ['', 'Torus'], ['', 'Plane'], ['', 'Cone'], ['', 'Camera'], ['', 'Light']];
+    var icons = '<i class="AppIcon" data-icon-key="Add"></i><i class="AppIcon" data-icon-key="Duplicate"></i><i class="AppIcon" data-icon-key="Remove"></i>';
+    var left = '<div class="side"><div class="bar">' + icons + '</div><div class="rows">' +
+        tree.map(function (r) { return '<div class="r ' + r[0] + '"><i class="AppIcon" data-icon-key="Geometry"></i><span>' + r[1] + '</span></div>'; }).join('') +
+        '</div></div>';
+    var right = '<div class="side"><div class="bar">' + icons + '</div><div class="cards"><div class="card"></div><div class="card"></div><div class="card"></div></div></div>';
+    document.querySelectorAll('[data-win]').forEach(function (w) { w.innerHTML = left + right + '<div class="split"></div>'; });
+    document.querySelectorAll('[data-c]').forEach(function (c) {
+        c.addEventListener('change', function () { document.getElementById('after').classList.toggle(c.getAttribute('data-c'), c.checked); });
+    });
+</script>
+</body>
+</html>
