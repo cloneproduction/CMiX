@@ -262,6 +262,8 @@
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
     <!-- The expander is a card: rounded corners and RowGap under it, as between two tree rows. -->
     <Setter Property="Margin" Value="{DynamicResource RowGapMargin}" />
+    <!-- The space around the content. A card that holds cards sets 0: the inner cards fill it. -->
+    <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border
@@ -289,6 +291,7 @@
                       Name="PART_ContentPresenter"
                       Content="{TemplateBinding Content}"
                       ContentTemplate="{TemplateBinding ContentTemplate}"
+                      Padding="{TemplateBinding Padding}"
                       Focusable="False"
                       ui:EditCycle.IsLoop="True"
                       HorizontalAlignment="Stretch"

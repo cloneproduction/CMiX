@@ -6,10 +6,10 @@
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Behaviors="clr-namespace:CMiX.Studio.Avalonia.Behaviors"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity">
+    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
+    Padding="{DynamicResource PaddingSection}">
 
     <Managers:ListPrefabSlot
-        Margin="8"
         MinItemCount="2"
         DataContext="{Binding TextureManager}"
         ItemsSource="{Binding ControlRepository.Textures}">

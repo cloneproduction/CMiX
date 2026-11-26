@@ -13,16 +13,17 @@
 
   <StackPanel>
 
-        <ui:SelectorColor
-            Margin="8"
-            Caption="Color"
-            DataContext="{Binding Color}" />
+        <Border Padding="{DynamicResource PaddingSection}">
+            <ui:SelectorColor
+                Caption="Color"
+                DataContext="{Binding Color}" />
+        </Border>
 
     <StackPanel>
       
       <ui:ExpanderIndented
           Header="Transform" IconKey="TexTransform" IsExpanded="{Binding TransformSRTIsExpanded}">
-        <Views:TransformSRT Margin="8" DataContext="{Binding TransformSRT}" />
+        <Views:TransformSRT DataContext="{Binding TransformSRT}" />
       </ui:ExpanderIndented>
 
       <Views:SectionEntityModifiers
@@ -43,7 +44,7 @@
       </ui:ExpanderIndented>
 
       <ui:ExpanderIndented Header="Geometry" IconKey="Cube" Summary="{Binding Mesh.MeshTypeSelector.Value}" IsExpanded="{Binding MeshIsExpanded}">
-        <Views:Mesh Margin="8" DataContext="{Binding Mesh}" />
+        <Views:Mesh DataContext="{Binding Mesh}" />
       </ui:ExpanderIndented>
 
     </StackPanel>

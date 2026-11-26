@@ -10,7 +10,7 @@
 
     <StackPanel>
 
-      <Views:MaterialSettings Margin="8" DataContext="{Binding MaterialSettings}" />
+      <Views:MaterialSettings DataContext="{Binding MaterialSettings}" />
 
     </StackPanel>
 

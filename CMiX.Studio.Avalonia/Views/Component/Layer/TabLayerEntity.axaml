@@ -18,12 +18,11 @@
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
         <DockPanel>
 
+            <Border Padding="{DynamicResource PaddingSection}" DockPanel.Dock="Top">
             <Managers:ListPrefabSlot
-                Margin="8"
                 MinItemCount="3"
                 RowMenu="Slot"
                 DataContext="{Binding ModelEntityManager}"
-                DockPanel.Dock="Top"
                 ItemsSource="{Binding ControlRepository.ModelEntities}">
 
                 <i:Interaction.Behaviors>
@@ -39,8 +38,9 @@
                 </Managers:ListPrefabSlot.AddContent>
 
             </Managers:ListPrefabSlot>
+            </Border>
 
-            <Border Margin="0, 0" IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+            <Border IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
                 <ContentControl Content="{Binding}" DataContext="{Binding ModelEntityManager.SelectedItem}">
                     <ContentControl.DataTemplates>
 

@@ -17,7 +17,7 @@
             </DockPanel>
         </ui:ExpanderIndented.Header>
 
-        <Border Margin="8" IsEnabled="{Binding IsEnabled.Value}">
+        <Border IsEnabled="{Binding IsEnabled.Value}">
 
         </Border>
 

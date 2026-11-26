@@ -5,8 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources"
-    Padding="{DynamicResource PaddingPanel}">
+    xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources">
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 

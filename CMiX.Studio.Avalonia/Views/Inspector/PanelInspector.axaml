@@ -101,7 +101,7 @@
 
         <TextBlock
             Name="placeholder"
-            Margin="8"
+            Padding="{DynamicResource PaddingSection}"
             HorizontalAlignment="Center"
             VerticalAlignment="Top"
             Opacity="0.5"
@@ -118,8 +118,8 @@
 
                     <DataTemplate DataType="{x:Type Compositing:Composition}">
                         <StackPanel>
-                            <Border Background="{DynamicResource Grey200Brush}">
-                                <Views:SettingsComposable Margin="8" />
+                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource Grey200Brush}">
+                                <Views:SettingsComposable />
                             </Border>
                             <Views:Composition Classes="hosted" />
                         </StackPanel>
@@ -127,8 +127,8 @@
 
                     <DataTemplate DataType="{x:Type Compositing:Layer}">
                         <StackPanel>
-                            <Border Background="{DynamicResource Grey200Brush}">
-                                <Views:SettingsComposable Margin="8" />
+                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource Grey200Brush}">
+                                <Views:SettingsComposable />
                             </Border>
                             <Views:TabLayerPostFX Classes="hosted" />
                         </StackPanel>
@@ -151,8 +151,8 @@
                     <!-- The groups of any item: the same panels as in the editors, for the list of the group. The panel that adds an item lists
                          what can be added to the owner, so it takes the type of the owner from the group. -->
                     <DataTemplate DataType="{x:Type Tree:ModifiersGroup}">
-                        <Border Name="groupRoot">
-                            <Views:ModifierManager Caption="Add Modifier" OutlineBrush="{DynamicResource CategoryModifierBrush}" Margin="8" DataContext="{Binding Manager}">
+                        <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
+                            <Views:ModifierManager Caption="Add Modifier" OutlineBrush="{DynamicResource CategoryModifierBrush}" DataContext="{Binding Manager}">
                                 <Views:ModifierManager.AddContent>
                                     <Managers:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
                                 </Views:ModifierManager.AddContent>
@@ -161,11 +161,13 @@
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Tree:FiltersGroup}">
-                        <Views:ModifierManager Caption="Add Filter" OutlineBrush="{DynamicResource CategoryFilterBrush}" Margin="8" DataContext="{Binding Manager}">
-                            <Views:ModifierManager.AddContent>
-                                <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                            </Views:ModifierManager.AddContent>
-                        </Views:ModifierManager>
+                        <Border Padding="{DynamicResource PaddingSection}">
+                            <Views:ModifierManager Caption="Add Filter" OutlineBrush="{DynamicResource CategoryFilterBrush}" DataContext="{Binding Manager}">
+                                <Views:ModifierManager.AddContent>
+                                    <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
+                                </Views:ModifierManager.AddContent>
+                            </Views:ModifierManager>
+                        </Border>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Tree:TexturesGroup}">

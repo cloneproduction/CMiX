@@ -13,10 +13,11 @@
 
     <StackPanel>
 
-      <ui:SelectorColor
-          Margin="8"
-          Caption="Color"
-          DataContext="{Binding Color}" />
+      <Border Padding="{DynamicResource PaddingSection}">
+          <ui:SelectorColor
+              Caption="Color"
+              DataContext="{Binding Color}" />
+      </Border>
       
       <Views:SectionEntityTexture />
     </StackPanel>

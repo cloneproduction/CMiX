@@ -14,7 +14,10 @@
     mc:Ignorable="d" 
     d:DesignWidth="400">
 
-    <StackPanel>
+    <!-- The fields, then the cards. The cards keep the gap of their own theme. -->
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+      <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:ComboBoxCaptioned
             Caption="Type"
@@ -22,7 +25,7 @@
             ResetCommand="{Binding MeshTypeSelector.ResetCommand}"
             SelectedItem="{Binding MeshTypeSelector.Value}" />
 
-        <Panel Margin="0, 8">
+        <Panel>
 
             <Border IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
@@ -67,6 +70,10 @@
 
         </Panel>
 
+      </StackPanel>
+
+      <StackPanel>
+
         <ui:ExpanderIndented
             Background="Transparent"
             Header="Geometry FX"
@@ -74,7 +81,6 @@
             Indentation="4">
 
             <StackPanel 
-              Margin="8" 
               Spacing="{DynamicResource SpacingMD}">
 
                 <ui:DragValue
@@ -116,7 +122,6 @@
             Indentation="4">
 
             <StackPanel 
-              Margin="8" 
               Spacing="{DynamicResource SpacingMD}">
 
                 <ui:DragValue
@@ -145,6 +150,9 @@
             </StackPanel>
 
         </ui:ExpanderIndented>
+
+      </StackPanel>
+
     </StackPanel>
 
 </UserControl>

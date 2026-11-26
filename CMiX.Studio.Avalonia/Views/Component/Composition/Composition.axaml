@@ -20,7 +20,7 @@
                 IconBrush="{DynamicResource CategoryFilterBrush}"
                 Count="{Binding TextureModifierManager.ManagerData.Items.Count}"
                 IsExpanded="{Binding TextureModifierIsExpanded}">
-                <Views:ModifierManager Caption="Add Filter" OutlineBrush="{DynamicResource CategoryFilterBrush}" Margin="8, 0, 8, 8" DataContext="{Binding TextureModifierManager}">
+                <Views:ModifierManager Caption="Add Filter" OutlineBrush="{DynamicResource CategoryFilterBrush}" DataContext="{Binding TextureModifierManager}">
                     <Views:ModifierManager.AddContent>
                         <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
                     </Views:ModifierManager.AddContent>
@@ -33,7 +33,7 @@
                 IconBrush="{DynamicResource CategoryModifierBrush}"
                 Count="{Binding ModifierManager.ManagerData.Items.Count}"
                 IsExpanded="{Binding ModifierIsExpanded}">
-                <Views:ModifierManager Caption="Add Modifier" OutlineBrush="{DynamicResource CategoryModifierBrush}" Margin="8, 0, 8, 8" DataContext="{Binding ModifierManager}">
+                <Views:ModifierManager Caption="Add Modifier" OutlineBrush="{DynamicResource CategoryModifierBrush}" DataContext="{Binding ModifierManager}">
                     <Views:ModifierManager.AddContent>
                         <Managers:PanelAddTypes PanelOwner="{x:Type Compositing:Composition}" />
                     </Views:ModifierManager.AddContent>
@@ -44,7 +44,7 @@
                 Header="Settings"
                 IconKey="Settings"
                 IsExpanded="{Binding OutputSettingsIsExpanded}">
-                <Views:SettingsComposition Margin="8" DataContext="{Binding}" />
+                <Views:SettingsComposition DataContext="{Binding}" />
             </ui:ExpanderIndented>
 
         </StackPanel>

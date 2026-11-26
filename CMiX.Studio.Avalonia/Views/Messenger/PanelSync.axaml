@@ -13,7 +13,7 @@
         <Views:SettingsSync />
 
         <ui:ExpanderIndented Header="Peers" DataContext="{Binding Peer}">
-            <StackPanel Margin="8" Spacing="{DynamicResource SpacingMD}">
+            <StackPanel Spacing="{DynamicResource SpacingMD}">
                 <Grid ColumnSpacing="{DynamicResource SpacingXS}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
@@ -88,7 +88,7 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented Header="Statistics" DataContext="{Binding Peer}">
-            <StackPanel Margin="8" Spacing="{DynamicResource SpacingXS}">
+            <StackPanel Spacing="{DynamicResource SpacingXS}">
                 <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Sent Messages">
                     <TextBlock
                         Padding="{DynamicResource PaddingControlTight}"

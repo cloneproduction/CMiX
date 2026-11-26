@@ -12,14 +12,14 @@
 
     <StackPanel>
         <ui:ExpanderIndented Header="Transform" IconKey="TexTransform" IsExpanded="{Binding TransformSRTIsExpanded}">
-            <Views:TransformSRT Margin="8" DataContext="{Binding TransformSRT}" />
+            <Views:TransformSRT DataContext="{Binding TransformSRT}" />
         </ui:ExpanderIndented>
         <Views:SectionEntityModifiers PanelOwner="{x:Type Compositing:TextEntity}">
             <Managers:PanelAddTypes PanelOwner="{x:Type Compositing:Entity}" />
         </Views:SectionEntityModifiers>
 
         <ui:ExpanderIndented Header="Settings" IconKey="TextIcon" IsExpanded="{Binding SettingsIsExpanded}">
-            <StackPanel Margin="8" Spacing="{DynamicResource SpacingMD}">
+            <StackPanel Spacing="{DynamicResource SpacingMD}">
 
                 <TextBox
                     Height="{DynamicResource TextAreaHeight4}"

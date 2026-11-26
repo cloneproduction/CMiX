@@ -9,7 +9,7 @@
             <ControlTemplate>
                 <StackPanel>
 
-                    <ui:ExpanderIndented
+                    <ui:ExpanderIndented Padding="0"
                         Header="Texture"
                         IconKey="Texture"
                         IconBrush="{DynamicResource CategoryTextureBrush}"
@@ -21,7 +21,7 @@
                         <Views:DiffuseTexture DataContext="{Binding Texture.DiffuseTexture}" />
 
                         <!-- The mask has the color of the texture panel around it, not the darker color of a deeper level. -->
-                        <ui:ExpanderIndented
+                        <ui:ExpanderIndented Padding="0"
                             Background="{DynamicResource PanelBackgroundLevel1Brush}"
                             IconKey="Mask"
                             Indentation="4"
@@ -52,7 +52,7 @@
                       IconKey="TexTransform"
                       IsExpanded="{Binding TransformTextureIsExpanded}">
 
-                      <StackPanel Margin="8" Spacing="{DynamicResource SpacingMD}">
+                      <StackPanel Spacing="{DynamicResource SpacingMD}">
 
                         <Views:Transform2D
                           DataContext="{Binding Texture.DiffuseTexture.Transform2D}" />

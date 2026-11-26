@@ -12,13 +12,13 @@
 
     <StackPanel>
 
-        <ContentControl
-            Margin="8"
-            Content="{Binding}">
-            <ContentControl.DataTemplates>
-                <Views:ViewModelToViewTemplate />
-            </ContentControl.DataTemplates>
-        </ContentControl>
+        <Border Padding="{DynamicResource PaddingSection}">
+            <ContentControl Content="{Binding}">
+                <ContentControl.DataTemplates>
+                    <Views:ViewModelToViewTemplate />
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </Border>
 
         <ui:ExpanderIndented
             Header="Filter"
@@ -31,7 +31,6 @@
 
             <Views:ModifierManager
                 x:Name="filterManager"
-                Margin="8, 0, 8, 8"
                 Caption="Add Filter"
                 OutlineBrush="{DynamicResource CategoryFilterBrush}"
                 DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}">

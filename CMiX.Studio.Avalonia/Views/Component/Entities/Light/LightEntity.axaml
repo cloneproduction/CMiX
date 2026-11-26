@@ -16,7 +16,7 @@
           IconKey="TexTransform"
           IsExpanded="{Binding TransformSRTIsExpanded}">
           
-            <Views:TransformSRT Margin="8" DataContext="{Binding TransformSRT}" />
+            <Views:TransformSRT DataContext="{Binding TransformSRT}" />
           
         </ui:ExpanderIndented>
 
