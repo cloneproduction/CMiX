@@ -161,7 +161,7 @@ swap, add, ... move down, move up, duplicate, remove
 swap, add, duplicate, move up, move down, ... remove
 ```
 
-**Step 5.3 The editor of the selected row. Complexity 2.** `EditorPrefabSlot` and `DiffuseTexture`: the editor
+**Step 5.3 The editor of the selected row. Skipped (owner, 2026-11-26): a Grey300 frame behind the cards of an editor breaks the rule of MainWindowLayoutTests that nothing behind the cards is lighter than the window. The editor stays as it is.** Old text: `EditorPrefabSlot` and `DiffuseTexture`: the editor
 under the list on Grey300 with the 3 px left border in the kind colour.
 Check in the Studio: 1. Cube, Texture: the rows look like tree rows; 2. the selected row and its editor share the
 border colour; 3. the Camera and Light tabs, which use the same list; 4. the resize handle of `ListBoxCMiX` still works.
