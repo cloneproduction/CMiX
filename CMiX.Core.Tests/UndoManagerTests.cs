@@ -266,6 +266,47 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void EndCapture_WhileTheRecordingIsSuspended_ReleasesTheCapturedItems()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undoManager = provider.GetRequiredService<UndoManager>();
+            var a = new FakeItemList.FakeControl();
+            var b = new FakeItemList.FakeControl();
+            var list = new FakeItemList();
+            list.Items.AddRange(new IControl[] { a, b });
+
+            undoManager.BeginCapture();
+            foreach (var item in new IControl[] { a, b })
+            {
+                var command = new RemoveItemUndoCommand(list, item);
+                command.Execute();
+                undoManager.Push(command);
+            }
+            using (undoManager.Suspend())
+                undoManager.EndCapture();
+
+            Assert.Equal(new IControl[] { a, b }, list.Released);
+            Assert.Equal(0, undoManager.StepCount);
+        }
+
+        [Fact]
+        public void Push_WhileApplying_ReleasesTheItemOfTheStep()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var undoManager = provider.GetRequiredService<UndoManager>();
+            var item = new FakeItemList.FakeControl();
+            var list = new FakeItemList();
+            list.Items.Add(item);
+            var remove = new RemoveItemUndoCommand(list, item);
+            remove.Execute();
+
+            undoManager.Push(new PushingUndoCommand(undoManager, remove));
+            undoManager.Undo();
+
+            Assert.Equal(new IControl[] { item }, list.Released);
+        }
+
+        [Fact]
         public void RevertCapture_TwoCapturedSteps_UndoesThemNewestFirstAndKeepsThemOffTheStack()
         {
             var provider = TestServiceProviderFactory.Create();

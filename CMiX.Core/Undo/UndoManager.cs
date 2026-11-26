@@ -61,32 +61,24 @@ namespace CMiX.Core.Undo
 
         public void Push(IUndoCommand command)
         {
-            if (IsApplying || _groupDepth > 0) return;
-
-            if (_captureStarts.Count > 0)
-            {
-                _captured.Add(command);
-                return;
-            }
-
-            var now = _time.GetTimestamp();
-            if (command is ValueChangedUndoCommand vc
-                && _undoStack.Last is { } lastNode
-                && lastNode.Value is ValueChangedUndoCommand lastVc
-                && lastVc.ControlID == vc.ControlID
-                && now - lastVc.PushedAt < _mergeWindowTicks)
-            {
-                vc.MergeBefore(lastVc.Before);
-                vc.PushedAt = now;
-                lastNode.Value = vc;
-                DropRedoStack();
-                RaiseChanged();
-                return;
-            }
-
-            if (command is ValueChangedUndoCommand pushed)
-                pushed.PushedAt = now;
+            if (!IsRecording) { DropCommand(command); return; }
+            if (_captureStarts.Count > 0) { _captured.Add(command); return; }
+            if (command is ValueChangedUndoCommand step) MergeIntoTop(step);
             AddStep(command);
+        }
+
+        private bool IsRecording => !IsApplying && _groupDepth == 0;
+
+        // Two value steps of one control inside the merge window are one step: the older step leaves the stack and gives its Before to the new one.
+        private void MergeIntoTop(ValueChangedUndoCommand step)
+        {
+            var now = _time.GetTimestamp();
+            if (_undoStack.Last?.Value is ValueChangedUndoCommand top && top.ControlID == step.ControlID && now - top.PushedAt < _mergeWindowTicks)
+            {
+                step.MergeBefore(top.Before);
+                _undoStack.RemoveLast();
+            }
+            step.PushedAt = now;
         }
 
         private void AddStep(IUndoCommand command)
@@ -105,29 +97,29 @@ namespace CMiX.Core.Undo
         // Ends the capture and undoes, newest first, what it captured since its BeginCapture. Nothing goes on the undo stack.
         public void RevertCapture() => RevertCaptureAt(_captureStarts.Count);
 
-        // A depth above the open captures means that the capture of this depth is already reverted.
         private void EndCaptureAt(int depth)
         {
-            if (_captureStarts.Count == 0 || _captureStarts.Count < depth) return;
-            _captureStarts.Pop();
+            if (!TryCloseScope(depth, out _)) return;
             if (_captureStarts.Count > 0) return;
-
-            var commands = new List<IUndoCommand>(_captured);
+            var commands = _captured.ToList();
             _captured.Clear();
             if (commands.Count == 0) return;
-            if (commands.Count == 1) { Push(commands[0]); return; }
-            var composite = new CompositeUndoCommand(commands);
-            if (IsApplying || _groupDepth > 0) return;
-            AddStep(composite);
+            Push(commands.Count == 1 ? commands[0] : new CompositeUndoCommand(commands));
+        }
+
+        // Closes the scope of this depth and every inner scope that is still open. False when the scope is already closed.
+        private bool TryCloseScope(int depth, out int start)
+        {
+            start = 0;
+            if (_captureStarts.Count == 0 || _captureStarts.Count < depth) return false;
+            while (_captureStarts.Count >= depth)
+                start = _captureStarts.Pop();
+            return true;
         }
 
         private void RevertCaptureAt(int depth)
         {
-            if (_captureStarts.Count == 0 || _captureStarts.Count < depth) return;
-            // Inner scopes that are still open end with this scope.
-            var start = 0;
-            while (_captureStarts.Count >= depth)
-                start = _captureStarts.Pop();
+            if (!TryCloseScope(depth, out var start)) return;
             var reverted = _captured.GetRange(start, _captured.Count - start);
             _captured.RemoveRange(start, reverted.Count);
 
