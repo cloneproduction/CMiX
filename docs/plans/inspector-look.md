@@ -193,6 +193,45 @@ Check in the Studio: 1. the left and the right panel show the same picker list; 
 inspected item, with no search in its bar; 3. a panel can switch from the tree to the inspector and back;
 4. the layout and the choices come back after a restart.
 
+### Phase 8. One row height, one icon size, the triangle
+
+Decided by the owner on 2026-11-26. The one row height is ControlHeightMD of refactor/tree-structure (24). The one icon
+size is the size of IconSizeXS (14). Blender: a filled disclosure triangle in its own column before the icon.
+
+**Step 8.1 The triangle. Complexity 2.** A new icon `Disclosure`, a filled triangle, replaces `ChevronDown` in
+`ui:Chevron`. The sub menu arrow of `ContextMenu` uses it too. The rotation stays.
+
+```xml
+<!-- Before: Chevron.axaml -->
+<ui:AppIcon Name="PART_Icon" IconKey="ChevronDown" Size="{DynamicResource IconSizeXS}" />
+<!-- After -->
+<ui:AppIcon Name="PART_Icon" IconKey="Disclosure" Size="{DynamicResource IconSize}" />
+```
+
+**Step 8.2 One icon size. Complexity 2.** `IconSizeXS` becomes `IconSize` in every use. `IconSizeSM`, `IconSizeMD`
+and `IconSizeLG` go away. A place that reads one of them takes `IconSize`, and the step reports each one.
+
+**Step 8.3 One row height. Complexity 3.** The tree row and its toggles read `ControlHeightMD`. `ListTreeRowHeight`,
+`ListTreeToggleSize` and the old `TreeRowHeight` go away. `ListTreeSizes` reads the token, not a number.
+The tabs (`TabItemHorizontal`) take `ControlHeightMD`.
+
+```xml
+<!-- Before -->
+RowHeight="{DynamicResource ListTreeRowHeight}"
+<!-- After -->
+RowHeight="{DynamicResource ControlHeightMD}"
+```
+
+**Step 8.4 The row theme. Complexity 3.** `ListBoxItemCMiX` is BasedOn `RowItem` (CMiX.UI/Themes/Styles/Row.axaml) and
+names its root `Border#root`, as the other rows. Its look of step 5.1 does not change.
+
+**Step 8.5 The warning sign. Complexity 1.** In `BadgesKindCount`, the warning sign is `SpacingMD` after the kind
+badges, as the badges are from each other. Today it is `SpacingXS`.
+
+**Step 8.6 The tree chevron. Complexity 4.** A `ui:Chevron` in a column of `IconSize` before the kind icon of each
+card row of the tree. An item row keeps an empty column, so the names line up. A click on the triangle opens and
+closes the card. The click on the kind icon keeps working as today.
+
 ### Phase 7. Documents and the UI kit
 
 **Step 7.1 Complexity 1.** README.md and docs/DEVELOPMENT.md describe the new controls. Run `Update-Tokens.ps1`.
