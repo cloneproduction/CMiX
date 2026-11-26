@@ -225,6 +225,12 @@ window.CMIX_ICONS = {
                       "path":  "M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"
                   },
                   {
+                      "key":  "Disclosure",
+                      "kind":  "MenuDown",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M7,10L12,15L17,10H7Z"
+                  },
+                  {
                       "key":  "Unlinked",
                       "kind":  "CircleMedium",
                       "source":  "CMiX.UI/Themes/Icons.cs",

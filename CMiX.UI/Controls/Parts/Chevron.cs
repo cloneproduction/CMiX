@@ -26,7 +26,7 @@ namespace CMiX.UI.Controls.Parts
             set => SetValue(IsOpenProperty, value);
         }
 
-        // The angle in degrees of the icon ChevronDown, which points down at 0.
+        // The angle in degrees of the icon Disclosure, which points down at 0.
         public static readonly StyledProperty<double> ClosedAngleProperty =
             AvaloniaProperty.Register<Chevron, double>(nameof(ClosedAngle), -90);
 

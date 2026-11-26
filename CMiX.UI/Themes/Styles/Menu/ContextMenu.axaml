@@ -60,8 +60,9 @@
                             Grid.Column="3"
                             Margin="8,0,0,0"
                             VerticalAlignment="Center"
-                            IconKey="ChevronRight"
+                            IconKey="Disclosure"
                             Opacity="{DynamicResource OpacityIconIdle}"
+                            RenderTransform="rotate(-90deg)"
                             Size="{DynamicResource IconSizeXS}" />
 
                         <Popup

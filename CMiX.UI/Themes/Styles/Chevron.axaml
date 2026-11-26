@@ -10,7 +10,7 @@
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:AppIcon Name="PART_Icon" IconKey="ChevronDown" Size="{DynamicResource IconSizeXS}" />
+                <ui:AppIcon Name="PART_Icon" IconKey="Disclosure" Size="{DynamicResource IconSizeXS}" />
             </ControlTemplate>
         </Setter>
     </ControlTheme>

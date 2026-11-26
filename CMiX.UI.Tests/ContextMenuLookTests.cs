@@ -218,6 +218,7 @@ namespace CMiX.UI.Tests
             var (_, rows) = OpenFull();
 
             Assert.True(Parts.Find<AppIcon>(rows["More"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.Equal("Disclosure", Parts.Find<AppIcon>(rows["More"], "PART_Arrow").IconKey);
             Assert.False(Parts.Find<AppIcon>(rows["Rename"], "PART_Arrow").IsEffectivelyVisible);
         }
 
