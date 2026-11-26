@@ -9,8 +9,8 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
     // A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth or a MaxWidth in the AXAML fails this test,
-    // unless it is in the list below with its reason. In the files of SpaceFiles, a number written as a Margin, a Padding
-    // or a Spacing fails too. A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
+    // unless it is in the list below with its reason. A number written as a Margin, a Padding or a Spacing fails too,
+    // except in the files of FilesToMigrate. A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
     public class SizeLiteralTests
     {
         private const string Number = @"-?\d+(?:\.\d+)?";
@@ -22,11 +22,108 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
         private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
 
-        // The files whose spaces are tokens. A file of the layout migration (docs/layout-audit.md) joins the list when it is clean.
-        private static readonly string[] SpaceFiles =
+        // The files whose spaces are not tokens yet (docs/layout-audit.md). Take a file out when it is clean.
+        // The test fails for a file that is clean and still in the list.
+        private static readonly string[] FilesToMigrate =
         {
-            "CMiX.UI/Themes/Styles/ScrollViewer.axaml",
-            "CMiX.UI/Themes/Styles/GridSplitter.axaml",
+            "CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml",
+            "CMiX.Studio.Avalonia/Themes/Styles/FrameMeshShape.axaml",
+            "CMiX.Studio.Avalonia/Themes/Styles/SectionEntityModifiers.axaml",
+            "CMiX.Studio.Avalonia/Themes/Styles/SectionEntityTexture.axaml",
+            "CMiX.Studio.Avalonia/Themes/Styles/TypeWriter.axaml",
+            "CMiX.Studio.Avalonia/Views/Beat/Easing.axaml",
+            "CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml",
+            "CMiX.Studio.Avalonia/Views/Beat/PanelMasterBeat.axaml",
+            "CMiX.Studio.Avalonia/Views/Beat/Quantize.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Composable/ListComposable.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Composable/RowComposable.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Composable/SettingsComposableMask.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Composition/Composition.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Camera/CameraSettings.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/FullscreenQuad.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Light/LightDirectional.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Light/LightEntity.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Light/LightPoint.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Light/LightSettings.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Light/LightSpot.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Mesh/Mesh.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Mesh/MeshPlane.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Mesh/ScaleOffset.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/Mesh/Text3D.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/ModelEntity.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/PanelAddEntity.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Entities/TextEntity.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Layer/AmbientOcclusion.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Layer/LocalReflection.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Layer/TabLayerEntity.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Layer/TabLayerPostFX.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Material/Material.axaml",
+            "CMiX.Studio.Avalonia/Views/Component/Material/MaterialSettings.axaml",
+            "CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml",
+            "CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml",
+            "CMiX.Studio.Avalonia/Views/Inspector/PanelInspector.axaml",
+            "CMiX.Studio.Avalonia/Views/MainWindow.axaml",
+            "CMiX.Studio.Avalonia/Views/Managers/EditorPrefabSlot.axaml",
+            "CMiX.Studio.Avalonia/Views/Managers/ListPrefabSlot.axaml",
+            "CMiX.Studio.Avalonia/Views/Managers/PanelOutputMappings.axaml",
+            "CMiX.Studio.Avalonia/Views/Managers/PanelRedisAddresses.axaml",
+            "CMiX.Studio.Avalonia/Views/Menus/MenuMain.axaml",
+            "CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml",
+            "CMiX.Studio.Avalonia/Views/Messenger/SettingsSync.axaml",
+            "CMiX.Studio.Avalonia/Views/Modifiers/ModifierManager.axaml",
+            "CMiX.Studio.Avalonia/Views/Modifiers/Text/CharWriterModifier.axaml",
+            "CMiX.Studio.Avalonia/Views/Modifiers/Text/SplitModifier.axaml",
+            "CMiX.Studio.Avalonia/Views/Modulation/PanelModulatable.axaml",
+            "CMiX.Studio.Avalonia/Views/Panels/PanelMainTabs.axaml",
+            "CMiX.Studio.Avalonia/Views/Panels/PanelSide.axaml",
+            "CMiX.Studio.Avalonia/Views/SettingsShortcut.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Filter/Invert.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Filter/Kuwahara.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Filter/PanelFilter.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Filter/Pulse.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Filter/Threshold.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/MaskTexture.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Source/Gradient.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Source/TouchBlob.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Source/TypeWriter.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/Texture.axaml",
+            "CMiX.Studio.Avalonia/Views/Texturing/TextureSlot.axaml",
+            "CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml",
+            "CMiX.UI/Controls/Collection/ListBoxEditable.axaml",
+            "CMiX.UI/Controls/Collection/ListBoxRepository.axaml",
+            "CMiX.UI/Controls/Collection/ListGroupedSearch.axaml",
+            "CMiX.UI/Controls/Collection/ListItemIcon.axaml",
+            "CMiX.UI/Controls/Collection/ListItemPicker.axaml",
+            "CMiX.UI/Controls/Collection/ListPanelItem.axaml",
+            "CMiX.UI/Controls/Collection/ListSearchableItemPicker.axaml",
+            "CMiX.UI/Controls/ColorPicker/ColorPickerFull.axaml",
+            "CMiX.UI/Controls/ColorPicker/ColorPickerSliders.axaml",
+            "CMiX.UI/Controls/Number/RangeValue.axaml",
+            "CMiX.UI/Controls/Parts/TextBoxSearch.axaml",
+            "CMiX.UI/Controls/Path/ComboBoxPath.axaml",
+            "CMiX.UI/Controls/String/EditableValue.axaml",
+            "CMiX.UI/Controls/String/TextBoxEditable.axaml",
+            "CMiX.UI/Controls/String/TextBoxKeyGesture.axaml",
+            "CMiX.UI/Controls/Vector/AxisSelector2.axaml",
+            "CMiX.UI/Controls/Vector/AxisSelector3.axaml",
+            "CMiX.UI/Themes/Styles/Button.axaml",
+            "CMiX.UI/Themes/Styles/ComboBox.axaml",
+            "CMiX.UI/Themes/Styles/ContentCaptioned.axaml",
+            "CMiX.UI/Themes/Styles/DragValue.axaml",
+            "CMiX.UI/Themes/Styles/Expander.axaml",
+            "CMiX.UI/Themes/Styles/ListBox.axaml",
+            "CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml",
+            "CMiX.UI/Themes/Styles/Menu/DropdownFrame.axaml",
+            "CMiX.UI/Themes/Styles/Menu/Menu.axaml",
+            "CMiX.UI/Themes/Styles/Menu/PopupFrame.axaml",
+            "CMiX.UI/Themes/Styles/NumericInput.axaml",
+            "CMiX.UI/Themes/Styles/PanelItem.axaml",
+            "CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml",
+            "CMiX.UI/Themes/Styles/Sliders/Slider.axaml",
+            "CMiX.UI/Themes/Styles/Tab.axaml",
+            "CMiX.UI/Themes/Styles/TextBox.axaml",
+            "CMiX.UI/Themes/Styles/ToggleButton.axaml",
+            "CMiX.UI/Themes/Styles/ToolTip.axaml",
         };
 
         // A file (the end of its path), the text, and why it stays a number. Take an entry out when the number
@@ -50,30 +147,39 @@ namespace CMiX.Studio.Avalonia.Tests
         private static bool IsZero(Match match) =>
             match.Groups[2].Value.Split(',').All(part => double.Parse(part.Trim(), CultureInfo.InvariantCulture) == 0);
 
+        private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
+
         private static IEnumerable<(string File, string Text)> Literals()
         {
             foreach (var file in SourceTree.AxamlFiles())
             {
-                var text = Comment.Replace(File.ReadAllText(file), match => new string(' ', match.Length));
-                var relative = SourceTree.Relative(file).Replace('\\', '/');
+                foreach (var literal in Find(file, SizeAttribute, SizeSetter))
+                    yield return literal;
 
-                var matches = SizeAttribute.Matches(text).Concat(SizeSetter.Matches(text));
-                if (SpaceFiles.Contains(relative))
-                    matches = matches.Concat(SpaceAttribute.Matches(text)).Concat(SpaceSetter.Matches(text));
+                if (FilesToMigrate.Contains(Relative(file)))
+                    continue;
 
-                foreach (var match in matches)
-                {
-                    if (IsZero(match))
-                        continue;
+                foreach (var literal in Find(file, SpaceAttribute, SpaceSetter))
+                    yield return literal;
+            }
+        }
 
-                    var tagStart = text.LastIndexOf('<', match.Index);
-                    var tag = Regex.Match(text.Substring(tagStart + 1), @"^[\w:.]+").Value;
+        private static IEnumerable<(string File, string Text)> Find(string file, Regex attribute, Regex setter)
+        {
+            var text = Comment.Replace(File.ReadAllText(file), match => new string(' ', match.Length));
 
-                    if (tag == "Window")
-                        continue;
+            foreach (var match in attribute.Matches(text).Concat(setter.Matches(text)))
+            {
+                if (IsZero(match))
+                    continue;
 
-                    yield return (relative, match.Value);
-                }
+                var tagStart = text.LastIndexOf('<', match.Index);
+                var tag = Regex.Match(text.Substring(tagStart + 1), @"^[\w:.]+").Value;
+
+                if (tag == "Window")
+                    continue;
+
+                yield return (Relative(file), match.Value);
             }
         }
 
@@ -104,11 +210,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void SpaceFiles_EveryFile_Exists()
+        public void FilesToMigrate_EveryFile_Exists()
         {
             var root = SourceTree.Root();
 
-            Assert.All(SpaceFiles, file => Assert.True(File.Exists(Path.Combine(root, file)), file));
+            Assert.All(FilesToMigrate, file => Assert.True(File.Exists(Path.Combine(root, file)), file));
+        }
+
+        [Fact]
+        public void FilesToMigrate_EveryFile_StillHasANumber()
+        {
+            var root = SourceTree.Root();
+            var clean = FilesToMigrate.Where(file => !Find(Path.Combine(root, file), SpaceAttribute, SpaceSetter).Any()).ToList();
+
+            Assert.True(clean.Count == 0, "Take these out of FilesToMigrate, they are clean:" + Environment.NewLine + string.Join(Environment.NewLine, clean));
         }
     }
 }

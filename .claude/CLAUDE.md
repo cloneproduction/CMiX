@@ -106,8 +106,9 @@ A control never sets the space around itself. Its parent sets it.
 - Use the panel that already holds the gap: `StackPanelPositioned` for joined fields, `DockPanelPositioned` for a row
   of icon buttons, `ExpanderIndented` for a section card, `ContentCaptioned` for a label and its value.
 - A real exception (an overlap, an offset, room for a scroll bar) is a token with its reason in a comment.
-- Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding` or a `Spacing` in the files of `SpaceFiles`.
-  A file joins `SpaceFiles` when it is clean. A UI task is done only when this test passes:
+- Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding` or a `Spacing` in every `.axaml` file,
+  except the files of `FilesToMigrate`. Take a file out of that list when it is clean. Never add a file to it.
+  A UI task is done only when this test passes:
   `dotnet test CMiX.Studio.Avalonia.Tests --filter FullyQualifiedName~SizeLiteralTests`.
 - The audit and the migration order are in `docs/layout-audit.md`.
 
