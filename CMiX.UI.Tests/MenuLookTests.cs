@@ -105,6 +105,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void MenuItemTop_Measured_HasControlHeightMD()
+        {
+            var file = OpenTop("File", new MenuItem { Header = "Open" });
+            var root = Parts.Find<Border>(file, "root");
+
+            Assert.Equal(Tokens.Get<double>("ControlHeightMD"), file.Bounds.Height);
+            Assert.Equal(file.Bounds.Height, root.Bounds.Height);
+        }
+
+        [AvaloniaFact]
         public void Open_TheMainMenuDropdownAndItsSubmenu_HaveThePopupCardBackground()
         {
             var nested = new MenuItem { Header = "Recent", ItemsSource = new object[] { new MenuItem { Header = "One" } } };

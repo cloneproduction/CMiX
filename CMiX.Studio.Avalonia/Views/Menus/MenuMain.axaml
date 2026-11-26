@@ -17,7 +17,6 @@
         BorderBrush="{DynamicResource Grey100Brush}"
         DockPanel.Dock="Top">
         <Menu
-            Height="{DynamicResource ControlHeightMD}"
             HorizontalAlignment="Left"
             Theme="{StaticResource MenuDefault}">
 
