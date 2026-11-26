@@ -25,8 +25,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public static PanelChoice Tree { get; } = new TreePanelChoice();
         public static PanelChoice Tabs { get; } = new TabsPanelChoice();
         public static PanelChoice Assets { get; } = new AssetsPanelChoice();
+        public static PanelChoice Inspector { get; } = new InspectorPanelChoice();
+        public static PanelChoice Settings { get; } = new SettingsPanelChoice();
 
-        public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets };
+        public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings };
 
         public override string ToString() => Name;
     }
@@ -47,5 +49,17 @@ namespace CMiX.Studio.Avalonia.ViewModels
     public sealed class AssetsPanelChoice : PanelChoice
     {
         public AssetsPanelChoice() : base("Assets", "Resources") { }
+    }
+
+    // The editor of the item that is selected in the tree.
+    public sealed class InspectorPanelChoice : PanelChoice
+    {
+        public InspectorPanelChoice() : base("Inspector", "Inspector") { }
+    }
+
+    // The settings of the Studio.
+    public sealed class SettingsPanelChoice : PanelChoice
+    {
+        public SettingsPanelChoice() : base("Settings", "Settings") { }
     }
 }

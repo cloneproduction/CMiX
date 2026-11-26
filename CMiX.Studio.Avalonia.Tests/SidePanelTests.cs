@@ -38,6 +38,8 @@ namespace CMiX.Studio.Avalonia.Tests
             public List<ListTreeProject> Trees => Window.GetVisualDescendants().OfType<ListTreeProject>().ToList();
             public List<PanelMainTabs> Tabs => Window.GetVisualDescendants().OfType<PanelMainTabs>().ToList();
             public List<AssetManager> Assets => Window.GetVisualDescendants().OfType<AssetManager>().ToList();
+            public List<PanelInspector> Inspectors => Window.GetVisualDescendants().OfType<PanelInspector>().ToList();
+            public List<TabSettings> Settings => Window.GetVisualDescendants().OfType<TabSettings>().ToList();
 
             public static ToggleButton ToggleOf(PanelSide host) => host.FindControl<ToggleButton>("pickerToggle")!;
             public static Popup PopupOf(PanelSide host) => host.FindControl<Popup>("pickerPopup")!;
@@ -179,9 +181,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = Screen.RowsOf(screen.Left);
 
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets" }, rows.Select(row => ((PanelChoice)row.CommandParameter!).Name));
-            Assert.Equal(new[] { "Tree", "Tabs", "Resources" }, rows.Select(row => row.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets" }, rows.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings" }, rows.Select(row => ((PanelChoice)row.CommandParameter!).Name));
+            Assert.Equal(new[] { "Tree", "Tabs", "Resources", "Inspector", "Settings" }, rows.Select(row => row.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings" }, rows.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         }
 
         [AvaloniaFact]
@@ -281,6 +283,26 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Choose_TheInspectorAndTheSettings_ShowsThemThere()
+        {
+            var screen = Show();
+
+            Pick(screen, left: true, PanelChoice.Inspector);
+            Pick(screen, left: false, PanelChoice.Settings);
+
+            var inspector = Assert.Single(screen.Inspectors);
+            var settings = Assert.Single(screen.Settings);
+            Assert.Same(screen.ViewModel.ProjectTree, inspector.DataContext);
+            Assert.Same(screen.ViewModel, settings.DataContext);
+            Assert.True(screen.Left.IsVisualAncestorOf(inspector));
+            Assert.True(screen.Right.IsVisualAncestorOf(settings));
+            Assert.Empty(screen.Tabs);
+            Assert.Empty(screen.Trees);
+            Assert.Empty(screen.Left.FindControl<ContentControl>("barTools")!.GetVisualDescendants().OfType<TextBoxSearchTree>());
+            Assert.Empty(screen.Right.FindControl<ContentControl>("barTools")!.GetVisualDescendants().OfType<TextBoxSearchTree>());
+        }
+
+        [AvaloniaFact]
         public void Show_TheTabs_HaveNoAssetsTab()
         {
             var screen = Show();
@@ -376,7 +398,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var host = new PanelSide { Choices = PanelChoice.All, Choice = PanelChoice.Tabs };
 
             Assert.Same(PanelChoice.Tabs, host.Choice);
-            Assert.Equal(3, host.Choices!.Cast<object>().Count());
+            Assert.Equal(5, host.Choices!.Cast<object>().Count());
             Assert.NotNull(host.PickCommand);
             host.PickCommand.Execute(PanelChoice.Assets);
             Assert.Same(PanelChoice.Assets, host.Choice);

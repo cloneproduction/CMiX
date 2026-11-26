@@ -103,6 +103,14 @@
                     </ScrollViewer>
                 </DataTemplate>
 
+                <DataTemplate DataType="{x:Type StudioViewModels:InspectorPanelChoice}">
+                    <Views:PanelInspector DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type StudioViewModels:SettingsPanelChoice}">
+                    <Views:TabSettings DataContext="{Binding Context, ElementName=panelSide}" />
+                </DataTemplate>
+
             </ContentControl.DataTemplates>
         </ContentControl>
 
