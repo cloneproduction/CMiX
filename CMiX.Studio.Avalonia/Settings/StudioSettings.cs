@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using CMiX.Core.Networking;
 
 namespace CMiX.Studio.Avalonia.Settings
@@ -32,6 +35,10 @@ namespace CMiX.Studio.Avalonia.Settings
         public RedisSettings Redis { get; set; } = new();
 
         public InterfaceSettings Interface { get; set; } = new();
+
+        // The keys that this build does not know. A save writes them back.
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 
         // The file values with fallbacks. Resolve adds the Credential Manager.
         // WithFallbacks would give the machine name, so the Studio sets its own default first.

@@ -138,8 +138,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
             var settings = StudioSettings.FromSyncOptions(edited);
             settings.Redis.UseCredentialManager = UseCredentialManager;
             settings.Redis.CredentialName = CredentialName ?? string.Empty;
-            // The file also holds the interface settings. They stay as they are.
-            settings.Interface = _file.Load().Interface ?? new InterfaceSettings();
+            // The file also holds the interface settings and unknown keys. They stay as they are.
+            var saved = _file.Load();
+            settings.Interface = saved.Interface ?? new InterfaceSettings();
+            settings.ExtensionData = saved.ExtensionData;
             return settings;
         }
 

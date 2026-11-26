@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace CMiX.Studio.Avalonia.Settings
 {
     // The look of the Studio, in the same file. InterfaceState reads and writes it. Example:
@@ -18,5 +22,9 @@ namespace CMiX.Studio.Avalonia.Settings
 
         // The part of the width of the two side panels that the left panel takes, from 0 to 1.
         public double LeftColumnShare { get; set; } = 0.5;
+
+        // The keys that this build does not know. A save writes them back.
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? ExtensionData { get; set; }
     }
 }

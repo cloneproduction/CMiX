@@ -42,6 +42,37 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void ShowKeyHints_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
+        {
+            var path = temp.File(StudioSettings.FileName,
+                "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"ShowKeyHints\": true, \"Zoom\": 2.5 } }");
+            var state = new InterfaceState(new StudioSettingsFile(path));
+            state.Load();
+
+            state.ShowKeyHints = false;
+
+            var text = File.ReadAllText(path);
+            Assert.Contains("\"Future\"", text);
+            Assert.Contains("\"Zoom\": 2.5", text);
+        }
+
+        [Fact]
+        public void LeftPanel_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
+        {
+            var path = temp.File(StudioSettings.FileName,
+                "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"LeftPanel\": \"Tree\", \"Zoom\": 2.5 } }");
+            var state = new InterfaceState(new StudioSettingsFile(path));
+            state.Load();
+
+            state.LeftPanel = "Assets";
+
+            var text = File.ReadAllText(path);
+            Assert.Contains("\"Future\"", text);
+            Assert.Contains("\"Zoom\": 2.5", text);
+            Assert.Contains("\"Assets\"", text);
+        }
+
+        [Fact]
         public void ShowKeyHints_ChangedWithNoInterfacePart_WritesTheInterfacePart()
         {
             var path = temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": null }");
