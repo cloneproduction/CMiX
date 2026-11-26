@@ -1,8 +1,22 @@
 # Layout and spacing audit
 
-Date: 2026-11-26. Branch: `refactor/tree-structure`. Read only: no code changed.
+Date: 2026-11-26. Branch: `refactor/tree-structure`.
 
 Scope: 249 `.axaml` files (without `prototypes/`) and the `.cs` files that set a `Margin`, a `Padding` or a `Spacing`.
+
+## Result
+
+The migration is done. `SizeLiteralTests` checks every `.axaml` file: a number in a `Margin`, a `Padding` or a `Spacing`
+fails, unless the `Allowed` list of the test holds it with its reason. The rules are in `.claude/CLAUDE.md`,
+section "Layout and spacing". The sections below are the audit as it was before the migration.
+
+Left on purpose:
+
+| Place | Why |
+|---|---|
+| `RowGapMargin` on `ExpanderIndented` | The card sets the 3 px under itself, as a tree row does. It is a token, the look of the inspector. |
+| `ListGroupedSearch.axaml.cs`, `PopupCard.cs`, the tree C# | Indents, the tip of a popup and whole pixels per screen scale, set in code. The test reads only `.axaml`. |
+| The `Allowed` entries | A part that hides with its gap, the room of a shadow, a cursor or a button, a column ratio. |
 
 ## 1. Base facts
 
