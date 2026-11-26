@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
@@ -49,6 +50,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 UndoCommand.NotifyCanExecuteChanged();
                 RedoCommand.NotifyCanExecuteChanged();
             };
+            PickLeftPanelCommand = new RelayCommand<PanelChoice>(PickLeftPanel);
+            PickRightPanelCommand = new RelayCommand<PanelChoice>(PickRightPanel);
+            LeftPanelRows = RowsOf(PickLeftPanelCommand, _leftPanel);
+            RightPanelRows = RowsOf(PickRightPanelCommand, _rightPanel);
             BeginUndoCaptureCommand = new RelayCommand(undoManager.BeginCapture);
             EndUndoCaptureCommand = new RelayCommand(undoManager.EndCapture);
             PathDropRules = pathDropRules;
@@ -116,14 +121,54 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public PanelChoice LeftPanel
         {
             get => _leftPanel;
-            set => SetProperty(ref _leftPanel, value);
+            set
+            {
+                if (SetProperty(ref _leftPanel, value))
+                    Check(LeftPanelRows, value);
+            }
         }
 
         private PanelChoice _rightPanel = PanelChoice.Tabs;
         public PanelChoice RightPanel
         {
             get => _rightPanel;
-            set => SetProperty(ref _rightPanel, value);
+            set
+            {
+                if (SetProperty(ref _rightPanel, value))
+                    Check(RightPanelRows, value);
+            }
+        }
+
+        // The rows of the View menu: one per choice, the row of the current choice is checked.
+        public System.Collections.Generic.IReadOnlyList<PanelChoiceRow> LeftPanelRows { get; }
+        public System.Collections.Generic.IReadOnlyList<PanelChoiceRow> RightPanelRows { get; }
+
+        public IRelayCommand<PanelChoice> PickLeftPanelCommand { get; }
+        public IRelayCommand<PanelChoice> PickRightPanelCommand { get; }
+
+        private void PickLeftPanel(PanelChoice? choice)
+        {
+            if (choice != null)
+                LeftPanel = choice;
+        }
+
+        private void PickRightPanel(PanelChoice? choice)
+        {
+            if (choice != null)
+                RightPanel = choice;
+        }
+
+        private static System.Collections.Generic.IReadOnlyList<PanelChoiceRow> RowsOf(IRelayCommand<PanelChoice> pickCommand, PanelChoice current)
+        {
+            var rows = PanelChoice.All.Select(choice => new PanelChoiceRow(choice, pickCommand)).ToList();
+            Check(rows, current);
+            return rows;
+        }
+
+        private static void Check(System.Collections.Generic.IReadOnlyList<PanelChoiceRow> rows, PanelChoice current)
+        {
+            foreach (var row in rows)
+                row.IsChecked = row.Choice == current;
         }
         public AssetManager AssetManager { get; set; }
         public MainMenuViewModel MainMenu { get; }
