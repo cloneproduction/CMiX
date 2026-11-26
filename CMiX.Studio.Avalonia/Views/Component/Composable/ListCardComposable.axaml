@@ -39,7 +39,6 @@
 
         <Button
             x:Name="addButton"
-            Background="{DynamicResource Grey600Brush}"
             Command="{Binding AddItemCommand}"
             CommandParameter="{Binding $parent[Views:ListCardComposable].ItemType}"
             Content="{Binding $parent[Views:ListCardComposable].AddCaption}" />
