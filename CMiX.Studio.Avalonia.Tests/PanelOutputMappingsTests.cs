@@ -67,9 +67,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = new Views.SettingsComposition { DataContext = project.CompositionManager.SelectedItem };
             Show(view);
 
-            var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single();
+            var list = view.GetVisualDescendants().OfType<ListBox>().Single();
+            var numbers = list.GetVisualDescendants().OfType<ListBoxItem>()
+                .Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text);
 
-            Assert.Equal(OutputMappingManager.SlotCount, combo.ItemsSource!.Cast<object>().Count());
+            Assert.Equal(Enumerable.Range(1, OutputMappingManager.SlotCount).Select(n => n.ToString()), numbers);
         }
 
         [AvaloniaFact]
