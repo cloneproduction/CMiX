@@ -46,10 +46,6 @@ namespace CMiX.UI.Themes
             { "MoveToBottom", MaterialIconKind.ArrowCollapseDown },
             { "ArrowRight", MaterialIconKind.ArrowRight },
             { "ArrowLeft", MaterialIconKind.ArrowLeft },
-            { "ChevronUp", MaterialIconKind.ChevronUp },
-            { "ChevronDown", MaterialIconKind.ChevronDown },
-            { "ChevronRight", MaterialIconKind.ChevronRight },
-            { "ChevronLeft", MaterialIconKind.ChevronLeft },
             { "Unlinked", MaterialIconKind.CircleMedium },
             { "Search", MaterialIconKind.Magnify },
         };
