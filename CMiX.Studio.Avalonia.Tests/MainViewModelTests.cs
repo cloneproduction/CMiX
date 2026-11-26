@@ -100,6 +100,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void LeftPanel_InterfaceStateChanges_RaisesPropertyChanged()
+        {
+            var (_, _, viewModel) = windows.ShowMainWindow();
+            var raised = new List<string?>();
+            viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+            viewModel.Interface.LeftPanel = PanelChoice.Assets.Name;
+
+            Assert.Contains(nameof(MainViewModel.LeftPanel), raised);
+            Assert.DoesNotContain(nameof(MainViewModel.RightPanel), raised);
+            Assert.Same(PanelChoice.Assets, viewModel.LeftPanel);
+        }
+
+        [AvaloniaFact]
         public void ShowSettingsCommand_TheTreeAndTheInspector_SavesTheSettingsOnTheRight()
         {
             var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings());

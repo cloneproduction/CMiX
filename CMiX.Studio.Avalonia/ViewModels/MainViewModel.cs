@@ -42,8 +42,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Project = project;
             Shortcuts = shortcuts;
             Interface = interfaceState;
-            _leftPanel = PanelChoice.NamedOr(interfaceState.LeftPanel, PanelChoice.Tree);
-            _rightPanel = PanelChoice.NamedOr(interfaceState.RightPanel, PanelChoice.Inspector);
+            interfaceState.PropertyChanged += OnInterfacePropertyChanged;
             ShortcutSettings = new ShortcutSettings(shortcuts);
             UndoCommand = new RelayCommand(undoManager.Undo, () => undoManager.CanUndo);
             RedoCommand = new RelayCommand(undoManager.Redo, () => undoManager.CanRedo);
@@ -116,26 +115,34 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public System.Collections.Generic.IReadOnlyList<PanelChoice> PanelChoices => PanelChoice.All;
 
         // The saved choice of the side, from InterfaceState. A change is saved there.
-        private PanelChoice _leftPanel;
         public PanelChoice LeftPanel
         {
-            get => _leftPanel;
+            get => PanelChoice.NamedOr(Interface.LeftPanel, PanelChoice.Tree);
             set
             {
-                if (SetProperty(ref _leftPanel, value) && value != null)
+                if (value != null)
                     Interface.LeftPanel = value.Name;
             }
         }
 
-        private PanelChoice _rightPanel;
         public PanelChoice RightPanel
         {
-            get => _rightPanel;
+            get => PanelChoice.NamedOr(Interface.RightPanel, PanelChoice.Inspector);
             set
             {
-                if (SetProperty(ref _rightPanel, value) && value != null)
+                if (value != null)
                     Interface.RightPanel = value.Name;
             }
+        }
+
+        // A change of a saved side choice raises the change of the panel choice.
+        private void OnInterfacePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(InterfaceState.LeftPanel))
+                OnPropertyChanged(nameof(LeftPanel));
+
+            if (e.PropertyName == nameof(InterfaceState.RightPanel))
+                OnPropertyChanged(nameof(RightPanel));
         }
 
         // A side panel shows the settings: the side that shows them already, else the right side.
