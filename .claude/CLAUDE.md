@@ -270,6 +270,10 @@ The compiler does not check these names. Ask the owner before you change one.
   does not answer. The outage tests start their own Memurai on port 6380 and
   skip when the port is busy. Never touch the cmix:default keys from a test.
 - Leave no memurai.exe or CMiX.Console.exe of a test run behind.
+- While the Studio of the owner runs, build and test in a scratch copy of the repo at
+  `D:\scratch\CMiX\<session id>`, never on C:. Sync it with
+  `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in the repo.
+  Never delete a folder outside your own scratch copy. The owner deletes old copies.
 - Saved projects of users must keep opening. Before a change of a model, a JSON key or a fixed id, set
   `CMIX_SAMPLE_PROJECTS` to a folder with `.cmix` files and run `ProjectFileCompatibilityTests`.
   The test is skipped when the variable is not set. No user file is stored in the repository.
