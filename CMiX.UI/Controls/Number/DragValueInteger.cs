@@ -14,6 +14,7 @@ namespace CMiX.UI.Controls.Number
             IsIntegerProperty.OverrideDefaultValue<DragValueInteger>(true);
             SmallChangeProperty.OverrideDefaultValue<DragValueInteger>(1.0);
             LargeChangeProperty.OverrideDefaultValue<DragValueInteger>(1.0);
+            WheelChangeProperty.OverrideDefaultValue<DragValueInteger>(1.0);
         }
 
         protected override Type StyleKeyOverride => typeof(DragValue);

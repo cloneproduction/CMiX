@@ -30,6 +30,7 @@ namespace CMiX.UI.Controls.Number
         public DragValue()
         {
             AddHandler(PointerPressedEvent, Control_PointerPressed, RoutingStrategies.Tunnel);
+            AddHandler(PointerWheelChangedEvent, Control_PointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing, () => new[] { LeadingContent, TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty, ResetAllCommandProperty);
         }
@@ -176,6 +177,28 @@ namespace CMiX.UI.Controls.Number
                 IsEditing = false;
         }
 
+        // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.
+        private void Control_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
+        {
+            if (e.Handled || !WheelStepRules.IsStep(e) || IsEditing || IsReadOnly)
+                return;
+
+            AdjustValue(WheelStepRules.Direction(e.Delta.Y) * WheelChangeOf(e));
+            e.Handled = true;
+        }
+
+        // An integer steps by 1, also with Shift. A decimal steps by WheelChange, and Shift gives a tenth of it.
+        private double WheelChangeOf(PointerWheelEventArgs e)
+        {
+            if (IsInteger)
+                return 1;
+
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                return WheelChange * WheelStepRules.FineFactor;
+
+            return WheelChange;
+        }
+
         private void AddButton_Click(object? sender, RoutedEventArgs e)
         {
             AdjustValue(SmallChange);
@@ -243,6 +266,17 @@ namespace CMiX.UI.Controls.Number
         {
             get => GetValue(LargeChangeProperty);
             set => SetValue(LargeChangeProperty, value);
+        }
+
+        // The value change per wheel event with Ctrl. Ctrl and Shift give a tenth of it.
+        public const double DefaultWheelChange = 0.01;
+
+        public static readonly StyledProperty<double> WheelChangeProperty =
+            AvaloniaProperty.Register<DragValue, double>(nameof(WheelChange), DefaultWheelChange, defaultBindingMode: BindingMode.TwoWay);
+        public double WheelChange
+        {
+            get => GetValue(WheelChangeProperty);
+            set => SetValue(WheelChangeProperty, value);
         }
 
         public static readonly StyledProperty<bool> IsEditingProperty =

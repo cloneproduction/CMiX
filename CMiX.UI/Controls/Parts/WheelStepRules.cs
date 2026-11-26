@@ -6,11 +6,17 @@ using Avalonia.Input;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // Ctrl and the wheel move a selection by one item per wheel event. A plain wheel never changes a selection.
+    // Ctrl and the wheel move a selection or a value by one step per wheel event. A plain wheel never changes them.
     public static class WheelStepRules
     {
+        // Ctrl and Shift step a value by this part of the step.
+        public const double FineFactor = 0.1;
+
         public static bool IsStep(PointerWheelEventArgs e) =>
             e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Delta.Y != 0;
+
+        // The wheel up gives +1 and the wheel down -1, whatever the size of the delta.
+        public static int Direction(double deltaY) => Math.Sign(deltaY);
 
         // The wheel up selects the item before, the wheel down the item after. The index stops at the first and the last item.
         public static int Next(int index, int count, double deltaY)

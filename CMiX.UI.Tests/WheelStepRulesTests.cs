@@ -52,5 +52,14 @@ namespace CMiX.UI.Tests
 
         [Fact]
         public void Next_NoItems_IsMinusOne() => Assert.Equal(-1, WheelStepRules.Next(0, 0, -1));
+
+        [Theory]
+        [InlineData(1, 1)]
+        [InlineData(3, 1)]
+        [InlineData(0.25, 1)]
+        [InlineData(-1, -1)]
+        [InlineData(-3, -1)]
+        public void Direction_OneWheelEvent_IsOneStepBySign(double deltaY, int expected) =>
+            Assert.Equal(expected, WheelStepRules.Direction(deltaY));
     }
 }

@@ -96,6 +96,7 @@ namespace CMiX.UI.Controls.Number
             AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerMovedEvent, OnTunnelPointerMoved, RoutingStrategies.Tunnel);
             AddHandler(PointerReleasedEvent, OnTunnelPointerReleased, RoutingStrategies.Tunnel);
+            AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing, () => new[] { TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty);
         }
@@ -212,6 +213,23 @@ namespace CMiX.UI.Controls.Number
                 : e.KeyModifiers.HasFlag(KeyModifiers.Control) ? CtrlFactor
                 : 1;
             Value = Math.Clamp(Value + delta / length * (Maximum - Minimum) * factor, Minimum, Maximum);
+        }
+
+        // Ctrl and the wheel step the value by this part of the range. Ctrl and Shift give a tenth of the step.
+        private const double WheelStepsPerRange = 100;
+
+        // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.
+        private void OnTunnelPointerWheelChanged(object? sender, PointerWheelEventArgs e)
+        {
+            if (e.Handled || !WheelStepRules.IsStep(e) || IsEditing || IsReadOnly)
+                return;
+
+            var step = (Maximum - Minimum) / WheelStepsPerRange;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                step *= WheelStepRules.FineFactor;
+
+            Value = Math.Clamp(Value + WheelStepRules.Direction(e.Delta.Y) * step, Minimum, Maximum);
+            e.Handled = true;
         }
 
         // The cursor goes back on the thumb. At the end of the track the thumb is on the far edge, and a cursor on
