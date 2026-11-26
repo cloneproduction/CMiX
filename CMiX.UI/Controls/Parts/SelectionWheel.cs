@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,11 +54,14 @@ namespace CMiX.UI.Controls.Parts
             SetSelectedItem(control, items[WheelStepRules.Next(index, items.Count, e.Delta.Y)]);
         }
 
-        private static List<object?> ItemsOf(Control control)
+        private static IList ItemsOf(Control control)
         {
             var source = GetItemsSource(control);
             if (source == null)
-                return new List<object?>();
+                return Array.Empty<object?>();
+
+            if (source is IList list)
+                return list;
 
             return source.Cast<object?>().ToList();
         }
