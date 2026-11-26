@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
+using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
 using CMiX.Studio.Avalonia.ViewModels;
 using Xunit;
 
@@ -12,8 +14,27 @@ namespace CMiX.Studio.Avalonia.Tests
     public class MainViewModelTests : IDisposable
     {
         private readonly TestWindows windows = new();
+        private readonly TempFolder temp = new("mainviewmodel");
 
-        public void Dispose() => windows.Dispose();
+        public void Dispose()
+        {
+            windows.Dispose();
+            temp.Dispose();
+        }
+
+        // The interface settings read from and saved to a file in the temp folder.
+        private (MainViewModel ViewModel, StudioSettingsFile File) ShowWithSettingsFile(InterfaceSettings saved)
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            file.Save(new StudioSettings { Interface = saved });
+            var (_, _, viewModel) = windows.ShowMainWindow(services => services.AddSingleton(_ =>
+            {
+                var state = new InterfaceState(file);
+                state.Load();
+                return state;
+            }));
+            return (viewModel, file);
+        }
 
         private MainViewModel Show(PanelChoice left, PanelChoice right)
         {
@@ -44,6 +65,49 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(PanelChoice.Tree, viewModel.LeftPanel);
             Assert.Same(PanelChoice.Inspector, viewModel.RightPanel);
+        }
+
+        [AvaloniaFact]
+        public void Panels_SavedChoices_ComeBack()
+        {
+            var (viewModel, _) = ShowWithSettingsFile(new InterfaceSettings { LeftPanel = "Assets", RightPanel = "Tree" });
+
+            Assert.Same(PanelChoice.Assets, viewModel.LeftPanel);
+            Assert.Same(PanelChoice.Tree, viewModel.RightPanel);
+        }
+
+        [AvaloniaFact]
+        public void Panels_SavedNamesThatNoChoiceHas_AreTheTreeLeftAndTheInspectorRight()
+        {
+            var (viewModel, _) = ShowWithSettingsFile(new InterfaceSettings { LeftPanel = "Timeline", RightPanel = null! });
+
+            Assert.Same(PanelChoice.Tree, viewModel.LeftPanel);
+            Assert.Same(PanelChoice.Inspector, viewModel.RightPanel);
+        }
+
+        [AvaloniaFact]
+        public void LeftPanel_Changed_IsSavedAndKeepsTheOtherInterfaceSettings()
+        {
+            var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings { ShowKeyHints = false, RightPanel = "Settings", LeftColumnShare = 0.4 });
+
+            viewModel.LeftPanel = PanelChoice.Tabs;
+
+            var saved = file.Load().Interface;
+            Assert.Equal("Tabs", saved.LeftPanel);
+            Assert.Equal("Settings", saved.RightPanel);
+            Assert.False(saved.ShowKeyHints);
+            Assert.Equal(0.4, saved.LeftColumnShare);
+        }
+
+        [AvaloniaFact]
+        public void ShowSettingsCommand_TheTreeAndTheInspector_SavesTheSettingsOnTheRight()
+        {
+            var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings());
+
+            viewModel.ShowSettingsCommand.Execute(null);
+
+            Assert.Equal("Tree", file.Load().Interface.LeftPanel);
+            Assert.Equal("Settings", file.Load().Interface.RightPanel);
         }
 
         [AvaloniaTheory]

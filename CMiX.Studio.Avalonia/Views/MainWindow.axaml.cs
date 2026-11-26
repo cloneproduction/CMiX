@@ -12,6 +12,7 @@ using Avalonia.Xaml.Interactivity;
 using CMiX.UI.Behaviors;
 using Avalonia.LogicalTree;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -48,6 +49,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             InitializeComponent();
             Closing += OnClosing;
+            splitterPanels.DragCompleted += OnSplitterPanelsDragCompleted;
             InstallToggleDrag();
             // A text box gets Ctrl+Z first. A key that it does not handle still undoes or redoes the project (see OnKeyDownAfterTextBox).
             textGuard = KeyBindingTextGuard.Install(this);
@@ -103,6 +105,35 @@ namespace CMiX.Studio.Avalonia.Views
             _menu = (DataContext as MainViewModel)?.MainMenu;
             if (_menu != null)
                 _menu.QuitRequested += OnQuitRequested;
+            if (DataContext is MainViewModel viewModel)
+                ApplyColumnShare(viewModel.Interface.LeftColumnShare);
+        }
+
+        // The columns keep the share in star units, so the share stays the same when the window changes its size.
+        private void ApplyColumnShare(double leftShare)
+        {
+            var columns = gridPanels.ColumnDefinitions;
+            columns[0].Width = new GridLength(leftShare, GridUnitType.Star);
+            columns[1].Width = new GridLength(1 - leftShare, GridUnitType.Star);
+        }
+
+        // The share is saved once, when the drag of the splitter ends.
+        private void OnSplitterPanelsDragCompleted(object? sender, VectorEventArgs e)
+        {
+            if (DataContext is not MainViewModel viewModel)
+                return;
+
+            var columns = gridPanels.ColumnDefinitions;
+            var total = columns[0].ActualWidth + columns[1].ActualWidth;
+            if (total <= 0)
+                return;
+
+            var leftShare = columns[0].ActualWidth / total;
+            if (!InterfaceState.IsShare(leftShare))
+                return;
+
+            ApplyColumnShare(leftShare);
+            viewModel.Interface.LeftColumnShare = leftShare;
         }
 
         private void OnQuitRequested(object? sender, EventArgs e) => Close();

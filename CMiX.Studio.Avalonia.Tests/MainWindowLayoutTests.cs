@@ -20,6 +20,7 @@ using Avalonia.Media;
 using CMiX.UI.Panels;
 using Avalonia.Controls.Primitives;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Settings;
 using CMiX.UI.Popups;
 using Microsoft.Extensions.DependencyInjection;
 using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
@@ -201,6 +202,63 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(grid.ColumnDefinitions[1].MinWidth, grid.ColumnDefinitions[1].ActualWidth, 0.5);
         }
 
+        // The interface settings read from and saved to a file in the temp folder.
+        private (Views.MainWindow Window, Grid Grid, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            file.Save(settings);
+            var (_, shown, _) = windows.ShowMainWindow(services => services.AddSingleton(_ =>
+            {
+                var state = new InterfaceState(file);
+                state.Load();
+                return state;
+            }));
+            shown.UpdateLayout();
+            return (shown, shown.FindControl<Grid>("gridPanels")!, file);
+        }
+
+        private static double LeftShare(Grid grid) =>
+            grid.ColumnDefinitions[0].ActualWidth / (grid.ColumnDefinitions[0].ActualWidth + grid.ColumnDefinitions[1].ActualWidth);
+
+        [AvaloniaFact]
+        public void Drag_TheSplitter_SavesTheShareOfTheLeftColumn()
+        {
+            var (shown, grid, file) = ShowWithSettingsFile(new StudioSettings());
+            var splitter = shown.FindControl<GridSplitter>("splitterPanels")!;
+            var start = splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, 100), shown)!.Value;
+
+            shown.MouseDown(start, MouseButton.Left);
+            shown.MouseMove(start + new Vector(60, 0), RawInputModifiers.LeftMouseButton);
+            Assert.Equal(0.5, file.Load().Interface.LeftColumnShare);
+            shown.MouseUp(start + new Vector(60, 0), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            shown.UpdateLayout();
+
+            Assert.True(LeftShare(grid) > 0.5, "The drag did not move the edge.");
+            Assert.Equal(LeftShare(grid), file.Load().Interface.LeftColumnShare, 3);
+        }
+
+        [AvaloniaFact]
+        public void Show_ASavedShare_GivesTheLeftColumnThatShareInEveryWindowWidth()
+        {
+            var (shown, grid, _) = ShowWithSettingsFile(new StudioSettings { Interface = new InterfaceSettings { LeftColumnShare = 0.35 } });
+
+            Assert.Equal(0.35, LeftShare(grid), 2);
+
+            shown.Width = 1400;
+            shown.UpdateLayout();
+
+            Assert.Equal(0.35, LeftShare(grid), 2);
+        }
+
+        [AvaloniaFact]
+        public void Show_ASavedShareOutOfRange_GivesTwoColumnsOfTheSameWidth()
+        {
+            var (_, grid, _) = ShowWithSettingsFile(new StudioSettings { Interface = new InterfaceSettings { LeftColumnShare = 4 } });
+
+            Assert.Equal(grid.ColumnDefinitions[0].ActualWidth, grid.ColumnDefinitions[1].ActualWidth, 0.5);
+        }
+
         [AvaloniaFact]
         public void Show_TheSplitter_LeavesTheScrollBarOfTheTreeFree()
         {
@@ -322,11 +380,13 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private Views.MainWindow? window;
         private readonly TestWindows windows = new();
+        private readonly TempFolder temp = new("panellayout");
 
         public void Dispose()
         {
             windows.Dispose();
             Dispatcher.UIThread.RunJobs();
+            temp.Dispose();
         }
 
         [AvaloniaFact]

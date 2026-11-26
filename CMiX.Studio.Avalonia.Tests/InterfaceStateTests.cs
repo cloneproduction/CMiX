@@ -54,5 +54,71 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(file.Load().Interface.ShowKeyHints);
             Assert.Contains("\"ShowKeyHints\": false", File.ReadAllText(path));
         }
+
+        [Fact]
+        public void ShowKeyHints_Changed_KeepsTheSavedSidePanels()
+        {
+            var path = temp.File(StudioSettings.FileName,
+                "{ \"Interface\": { \"ShowKeyHints\": true, \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
+            var file = new StudioSettingsFile(path);
+            var state = new InterfaceState(file);
+            state.Load();
+
+            state.ShowKeyHints = false;
+
+            var saved = file.Load().Interface;
+            Assert.False(saved.ShowKeyHints);
+            Assert.Equal("Assets", saved.LeftPanel);
+            Assert.Equal("Settings", saved.RightPanel);
+            Assert.Equal(0.3, saved.LeftColumnShare);
+        }
+
+        [Fact]
+        public void SidePanels_ChangedThenLoaded_RoundTripThroughTheFile()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var state = new InterfaceState(file);
+            state.Load();
+
+            state.LeftPanel = "Tabs";
+            state.RightPanel = "Tree";
+            state.LeftColumnShare = 0.62;
+            var loaded = new InterfaceState(file);
+            loaded.Load();
+
+            Assert.Equal("Tabs", loaded.LeftPanel);
+            Assert.Equal("Tree", loaded.RightPanel);
+            Assert.Equal(0.62, loaded.LeftColumnShare);
+            Assert.True(loaded.ShowKeyHints);
+        }
+
+        [Fact]
+        public void Load_AFileWithNoSidePanelKeys_GivesTheDefaults()
+        {
+            var path = temp.File(StudioSettings.FileName, "{ \"Interface\": { \"ShowKeyHints\": false } }");
+            var state = new InterfaceState(new StudioSettingsFile(path));
+
+            state.Load();
+
+            Assert.Equal("Tree", state.LeftPanel);
+            Assert.Equal("Inspector", state.RightPanel);
+            Assert.Equal(0.5, state.LeftColumnShare);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(-0.2)]
+        [InlineData(7)]
+        public void Load_AShareThatIsNotBetweenZeroAndOne_GivesTheDefaultShare(double share)
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            file.Save(new StudioSettings { Interface = new InterfaceSettings { LeftColumnShare = share } });
+            var state = new InterfaceState(file);
+
+            state.Load();
+
+            Assert.Equal(0.5, state.LeftColumnShare);
+        }
     }
 }

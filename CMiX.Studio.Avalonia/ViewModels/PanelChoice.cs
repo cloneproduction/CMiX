@@ -30,6 +30,18 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings };
 
+        // The choice with this Name. A name that no choice has gives the fallback.
+        public static PanelChoice NamedOr(string? name, PanelChoice fallback)
+        {
+            foreach (var choice in All)
+            {
+                if (choice.Name == name)
+                    return choice;
+            }
+
+            return fallback;
+        }
+
         public override string ToString() => Name;
     }
 

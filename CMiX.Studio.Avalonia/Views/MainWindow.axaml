@@ -108,8 +108,8 @@
 
         </Border>
 
-        <!-- The tree and the tabs have the same width. -->
-        <Grid DockPanel.Dock="Top">
+        <!-- The two side panels. The share of the left column comes from InterfaceState.LeftColumnShare (see MainWindow.ApplyColumnShare). -->
+        <Grid x:Name="gridPanels" DockPanel.Dock="Top">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition MinWidth="240" Width="*" />
                 <ColumnDefinition MinWidth="240" Width="*" />
@@ -134,6 +134,7 @@
              the panels. It is in the left column, at its right edge, and moves that edge. The part as wide as the scroll bar margin is over the tree,
              where the scroll bar of the tree ends. The rest is in the right column (see SplitterColumnOverlap). -->
         <GridSplitter
+            x:Name="splitterPanels"
             Grid.Column="0"
             Width="{DynamicResource SplitterSize}"
             Margin="{DynamicResource SplitterColumnOverlap}"

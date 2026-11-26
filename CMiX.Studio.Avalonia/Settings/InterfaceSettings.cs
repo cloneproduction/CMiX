@@ -3,10 +3,20 @@
 
 namespace CMiX.Studio.Avalonia.Settings
 {
-    // The look of the Studio, in the same file: { "Interface": { "ShowKeyHints": true } }. InterfaceState reads and writes it.
+    // The look of the Studio, in the same file. InterfaceState reads and writes it. Example:
+    // { "Interface": { "ShowKeyHints": true, "LeftPanel": "Tree", "RightPanel": "Inspector", "LeftColumnShare": 0.5 } }
     public class InterfaceSettings
     {
         // The hint strip of the keys under the tree (KeyHintStrip).
         public bool ShowKeyHints { get; set; } = true;
+
+        // The Name of the PanelChoice of the left side panel.
+        public string LeftPanel { get; set; } = "Tree";
+
+        // The Name of the PanelChoice of the right side panel.
+        public string RightPanel { get; set; } = "Inspector";
+
+        // The part of the width of the two side panels that the left panel takes, from 0 to 1.
+        public double LeftColumnShare { get; set; } = 0.5;
     }
 }
