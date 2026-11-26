@@ -208,7 +208,7 @@
                 <Panel VerticalAlignment="Center">
                     <ui:TextBoxEditable
                         x:Name="nameBox"
-                        Padding="{DynamicResource RowNamePadding}"
+                        Padding="{DynamicResource RowNameBoxPadding}"
                         HighlightText="{Binding SearchHighlight}"
                         IsVisible="{Binding Item, Converter={x:Static ObjectConverters.IsNotNull}}"
                         Text="{Binding Item.PrefabService.Name.Value, Mode=TwoWay}">

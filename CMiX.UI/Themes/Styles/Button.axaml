@@ -179,22 +179,22 @@
         </Style>
     </ControlTheme>
 
-    <ControlTheme x:Key="ButtonItem" TargetType="Button">
-        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+    <!-- A row of a list to pick from. The look of the row is RowItem. -->
+    <ControlTheme x:Key="ButtonItem" TargetType="Button" BasedOn="{StaticResource RowItem}">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
-                    Name="border"
-                    Margin="0"
-                    Padding="8,0,0,0"
+                    Name="root"
+                    Padding="{TemplateBinding Padding}"
                     HorizontalAlignment="Stretch"
-                    Background="Transparent"
-                    CornerRadius="{DynamicResource CornerRadiusAll}">
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
+                        VerticalAlignment="Center"
                         HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}" />
@@ -202,23 +202,11 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^:pointerover">
+        <Style Selector="^:pointerover, ^.highlighted">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#border">
+        <Style Selector="^:pointerover /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-        </Style>
-
-        <!-- The row that Enter picks in a list that has the keyboard focus elsewhere. It looks like a hovered row. -->
-        <Style Selector="^.highlighted">
-            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        </Style>
-        <Style Selector="^.highlighted /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-        </Style>
-
-        <Style Selector="^:disabled /template/ Border#border">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
     </ControlTheme>
 

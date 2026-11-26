@@ -25,6 +25,7 @@
         </Style>
     </UserControl.Styles>
 
+    <!-- SpacingSM: the name box has its own SpacingSM before the text, so the text is SpacingIcon after the icon. -->
     <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
         <ui:AppIcon

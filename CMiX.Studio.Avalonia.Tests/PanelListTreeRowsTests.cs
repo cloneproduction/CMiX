@@ -203,14 +203,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheIconOfARow_HasTheKindColourAndSixteenPixels()
+        public void Show_TheIconOfARow_HasTheKindColourAndTheIconSize()
         {
             var node = scene.NodeA;
             var icon = Named<AppIcon>(RowOf(node), "kindIcon");
             var expected = CategoryPalette.FromApplication().For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(ToneRole.KindSelected);
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
-            Assert.Equal(16, icon.Size);
+            Assert.Equal((double)icon.FindResource("IconSizeXS")!, icon.Size);
             Assert.Equal(TokenThickness("RowIconMargin").Left, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconHit"))!.Value.X);
         }
 
@@ -223,11 +223,23 @@ namespace CMiX.Studio.Avalonia.Tests
             var band = Named<Border>(row, "band");
             var origin = icon.TranslatePoint(new Point(0, 0), row)!.Value;
 
-            Assert.Equal(26, row.Bounds.Height);
+            Assert.Equal((double)row.FindResource("ListTreeRowHeight")!, row.Bounds.Height);
             Assert.Equal(5, origin.X - band.TranslatePoint(new Point(0, 0), row)!.Value.X, 0.5);
             Assert.Equal(5, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
             Assert.Equal(5, origin.Y, 0.5);
             Assert.Equal(5, row.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
+        }
+
+        [AvaloniaFact]
+        public void Row_TheName_StartsSpacingSMAfterTheIconCell()
+        {
+            var row = RowOf(scene.LayerNodeOfA(0));
+            var cell = Named<Border>(row, "iconHit");
+            var text = Named<TextBlockHighlighted>(row, "textDisplay");
+            var cellRight = cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X;
+            var textStart = text.TranslatePoint(new Point(0, 0), row)!.Value.X + text.Padding.Left;
+
+            Assert.Equal((double)row.FindResource("SpacingSM")!, textStart - cellRight, 0.5);
         }
 
         [AvaloniaFact]
@@ -242,8 +254,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var eyeLeft = eye.TranslatePoint(new Point(0, 0), row)!.Value.X;
             var eyeRight = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), row)!.Value.X;
 
-            Assert.Equal(16, mask.Bounds.Width, 0.5);
-            Assert.Equal(16, eye.Bounds.Width, 0.5);
+            Assert.Equal((double)mask.FindResource("ControlHeightXS")!, mask.Bounds.Width, 0.5);
+            Assert.Equal((double)eye.FindResource("ControlHeightXS")!, eye.Bounds.Width, 0.5);
             Assert.Equal(10, eyeLeft - maskRight, 0.5);
             Assert.Equal(5, row.Bounds.Width - eyeRight, 0.5);
         }

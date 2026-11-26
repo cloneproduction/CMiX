@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Views
         private const double HeaderToListSpacing = 4;
 
         // The value of ControlHeightMD, when the resource is not found.
-        private const double FallbackRowHeight = 26;
+        private const double FallbackRowHeight = 24;
 
         private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
         private readonly PopupAnchoring anchoring;

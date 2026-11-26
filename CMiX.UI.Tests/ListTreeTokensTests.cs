@@ -18,14 +18,14 @@ namespace CMiX.UI.Tests
             ColorMix.Over(Colors.White, Tokens.Get<Color>("TreeBackground"), strength);
 
         [AvaloniaTheory]
-        [InlineData("ListTreeRowHeight", 26)]
+        [InlineData("ListTreeRowHeight", 24)]
         [InlineData("RowGap", 3)]
         [InlineData("ListTreeIndent", 16)]
         [InlineData("RowLeftBorderWidth", 3)]
         [InlineData("ListTreeDropOutlineThickness", 1.5)]
-        [InlineData("ListTreeToggleSize", 26)]
+        [InlineData("ListTreeToggleSize", 24)]
         [InlineData("ListTreeToggleGap", 0)]
-        [InlineData("ListTreeToggleColumnWidth", 52)]
+        [InlineData("ListTreeToggleColumnWidth", 48)]
         public void Size_EachKey_HasTheValueOfTheSpec(string key, double expected)
         {
             Assert.Equal(expected, Tokens.Get<double>(key));
@@ -37,7 +37,8 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(0), Tokens.Get<Thickness>("RowContentMargin"));
             Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("RowIconMargin"));
             Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("IconCellMargin"));
-            Assert.Equal(new Thickness(6, 0), Tokens.Get<Thickness>("RowNamePadding"));
+            Assert.Equal(new Thickness(4, 0, 6, 0), Tokens.Get<Thickness>("RowNamePadding"));
+            Assert.Equal(new Thickness(0, 0, 6, 0), Tokens.Get<Thickness>("RowNameBoxPadding"));
             Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("ListTreeMargin"));
             Assert.Equal(new Thickness(4), Tokens.Get<Thickness>("ListTreeToolbarPadding"));
         }

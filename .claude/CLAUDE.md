@@ -107,6 +107,10 @@ A control never sets the space around itself. Its parent sets it.
 - The panels that hold their gap: `StackPanelPositioned` has `SpacingXXS` (set no Spacing on it). `ExpanderIndented` has
   `PaddingSection` around its content (a card that holds cards sets `Padding="0"`). `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
+- A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`Row.axaml`): use
+  `MenuItemContext`, `ButtonItem` or `ContentControlRow`. A new row theme is `BasedOn` `RowItem`.
+- The text is `SpacingIcon` after an icon. In a row the icon has a square cell, and the name has `RowNamePadding`
+  (a text) or `RowNameBoxPadding` (a name box).
 - A part that hides takes its gap with it: a margin on that part is an exception.
 - An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
 - Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding` or a `Spacing` in every `.axaml` file.

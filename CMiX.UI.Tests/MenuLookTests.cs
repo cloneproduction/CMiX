@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
@@ -88,6 +89,19 @@ namespace CMiX.UI.Tests
             Assert.IsType<PopupFrame>(Parts.Find<Popup>(file, "PART_Popup").Child);
             Assert.Same(Tokens.Theme("MenuItemContext"), open.Theme);
             Assert.Equal(Tokens.Get<double>("ControlHeightMD"), open.Bounds.Height);
+        }
+
+        // The label of a row has the whole height of the row: the row pads only its sides, so no text is cut at the bottom.
+        [AvaloniaFact]
+        public void Open_ARowOfTheMenu_GivesItsLabelTheHeightOfTheRow()
+        {
+            var open = new MenuItem { Header = "Open" };
+
+            OpenTop("File", open);
+            var root = Parts.Find<Border>(open, "root");
+
+            Assert.Equal(Tokens.Get<Thickness>("PaddingControl"), root.Padding);
+            Assert.Equal(open.Bounds.Height, root.Bounds.Height - root.Padding.Top - root.Padding.Bottom);
         }
 
         [AvaloniaFact]

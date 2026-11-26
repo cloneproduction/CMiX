@@ -8,7 +8,7 @@
     <!-- One row is lit at a time: the highlighted row. The mouse moves the highlight, so a row under a still
          pointer gets no hover look of its own while the keys move the highlight elsewhere. -->
     <ui:ListItemPickerBase.Styles>
-        <Style Selector="Button:pointerover:not(.highlighted) /template/ Border#border">
+        <Style Selector="Button:pointerover:not(.highlighted) /template/ Border#root">
             <Setter Property="Background" Value="Transparent" />
         </Style>
     </ui:ListItemPickerBase.Styles>

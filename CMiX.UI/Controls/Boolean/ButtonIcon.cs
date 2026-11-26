@@ -60,7 +60,7 @@ namespace CMiX.UI.Controls.Boolean
         }
 
         public static readonly StyledProperty<double> IconSizeProperty =
-            AvaloniaProperty.Register<ButtonIcon, double>(nameof(IconSize), 16);
+            AvaloniaProperty.Register<ButtonIcon, double>(nameof(IconSize), 14);
 
         public double IconSize
         {
