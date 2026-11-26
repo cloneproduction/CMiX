@@ -27,7 +27,8 @@ namespace CMiX.Studio.Avalonia.Tests
     // The tree after a drop of a drag: the open cards, the flash and the scroll to the dropped row.
     public class ListTreeRowDragDropTests : IDisposable
     {
-        private const double PressX = 120;
+        // A point on the empty area of a row at every depth: a drag from the triangle or the kind icon does not start.
+        private const double PressX = 260;
 
         private Scene scene = null!;
         private Window window = null!;
