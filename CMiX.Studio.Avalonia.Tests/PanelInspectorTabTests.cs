@@ -45,15 +45,15 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Dispose() => windows.Dispose();
 
         [AvaloniaFact]
-        public void Show_TheTabs_PutTheInspectorFirstAndKeepTheOtherTabs()
+        public void Show_TheTabs_HaveNoInspectorAndNoSettingsAndKeepTheOtherTabs()
         {
             var (_, window, _) = windows.ShowMainWindow();
             var keys = TestServiceProviderFactory.MainTabControl(window).Items.OfType<TabItem>()
                 .Select(item => (item.Header as AppIcon)?.IconKey).ToList();
 
-            Assert.Equal("Inspector", keys[0]);
-            Assert.Equal("Settings", keys[1]);
-            Assert.Contains("Composition", keys);
+            Assert.DoesNotContain("Inspector", keys);
+            Assert.DoesNotContain("Settings", keys);
+            Assert.Equal("Composition", keys[0]);
             Assert.Contains("LayerScene", keys);
             Assert.Contains("Geometry", keys);
         }

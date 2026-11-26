@@ -98,8 +98,15 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // The app has exactly one top level TabControl, the same one every test that drives the
         // real window through its tabs needs to find first.
-        public static TabControl MainTabControl(Views.MainWindow window) =>
-            window.GetVisualDescendants().OfType<TabControl>().First();
+        // The tabs of the main window. When no side shows them, the right side shows them from now on.
+        public static TabControl MainTabControl(Views.MainWindow window)
+        {
+            if (!window.GetVisualDescendants().OfType<Views.PanelMainTabs>().Any())
+                ShowChoice(window, PanelChoice.Tabs, PanelSidePosition.Right);
+
+            return window.GetVisualDescendants().OfType<Views.PanelMainTabs>().First()
+                .GetVisualDescendants().OfType<TabControl>().First();
+        }
 
         // Shows the tab of the main window whose icon has this key, as the user does with a click on its header.
         public static TabItem SelectMainTab(Views.MainWindow window, string iconKey)

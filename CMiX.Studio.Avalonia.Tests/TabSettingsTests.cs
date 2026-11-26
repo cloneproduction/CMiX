@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -72,6 +73,52 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.False(viewModel.Interface.ShowKeyHints);
             Assert.False(mainWindow.GetVisualDescendants().OfType<ListTreeProject>().First().HintStrip.IsVisible);
+        }
+
+        private static ExpanderIndented ShortcutsOf(MainWindow window, PanelSidePosition position) =>
+            window.GetVisualDescendants().OfType<PanelSide>().Single(side => side.Position == position)
+                .GetVisualDescendants().OfType<TabSettings>().Single()
+                .FindControl<ExpanderIndented>("shortcutsExpander")!;
+
+        [AvaloniaFact]
+        public void ShowSettingsCommand_ByDefault_ShowsTheSettingsOnTheRightWithTheShortcutsClosed()
+        {
+            (_, var window, var viewModel) = windows.ShowMainWindow();
+
+            viewModel.ShowSettingsCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(ShortcutsOf(window, PanelSidePosition.Right).IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void ShowShortcutsCommand_ByDefault_OpensTheShortcutsOfTheNewSettingsInView()
+        {
+            (_, var window, var viewModel) = windows.ShowMainWindow();
+
+            viewModel.ShowShortcutsCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+
+            var expander = ShortcutsOf(window, PanelSidePosition.Right);
+            Assert.True(expander.IsExpanded);
+            Assert.True(expander.IsEffectivelyVisible);
+            var scroller = expander.FindAncestorOfType<ScrollViewer>()!;
+            var top = expander.TranslatePoint(new Point(0, 0), scroller)!.Value.Y;
+            Assert.InRange(top, 0, scroller.Viewport.Height);
+            Assert.False(viewModel.IsShortcutsSectionRequested);
+        }
+
+        [AvaloniaFact]
+        public void ShowShortcutsCommand_TheLeftShowsTheSettings_OpensTheShortcutsThereAndKeepsTheRight()
+        {
+            (_, var window, var viewModel) = windows.ShowMainWindow();
+            TestServiceProviderFactory.ShowChoice(window, PanelChoice.Settings, PanelSidePosition.Left);
+
+            viewModel.ShowShortcutsCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+
+            Assert.True(ShortcutsOf(window, PanelSidePosition.Left).IsExpanded);
+            Assert.Same(PanelChoice.Inspector, viewModel.RightPanel);
         }
     }
 }

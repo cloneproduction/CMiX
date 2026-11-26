@@ -13,7 +13,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    // The settings tab edits the shortcut map with this. Each change goes into the map and into the file.
+    // The settings panel edits the shortcut map with this. Each change goes into the map and into the file.
     public sealed class ShortcutSettings : ObservableObject
     {
         // The labels that the settings tab shows. A name that is not here shows the part after the dot.

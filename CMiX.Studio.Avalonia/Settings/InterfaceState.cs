@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Settings
 {
-    // The interface settings of the Studio (StudioSettings.Interface), live, for the views and the Settings tab. A change is saved at once.
+    // The interface settings of the Studio (StudioSettings.Interface), live, for the views and the Settings panel. A change is saved at once.
     // The save keeps the other parts of the file.
     public sealed partial class InterfaceState : ObservableObject
     {

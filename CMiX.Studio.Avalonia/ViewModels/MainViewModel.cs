@@ -99,10 +99,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
         // The panel keys of the window (Window.*, Tree.Focus) run its commands.
         public Views.PanelFocusCycle PanelFocus { get; }
 
-        // The settings tab edits the shortcuts with this.
+        // The settings panel edits the shortcuts with this.
         public ShortcutSettings ShortcutSettings { get; }
 
-        // The settings tab edits the interface settings with this. The tree uses the same object.
+        // The settings panel edits the interface settings with this. The tree uses the same object.
         public InterfaceState Interface { get; }
 
         public IRelayCommand UndoCommand { get; }
@@ -121,44 +121,42 @@ namespace CMiX.Studio.Avalonia.ViewModels
             set => SetProperty(ref _leftPanel, value);
         }
 
-        private PanelChoice _rightPanel = PanelChoice.Tabs;
+        private PanelChoice _rightPanel = PanelChoice.Inspector;
         public PanelChoice RightPanel
         {
             get => _rightPanel;
             set => SetProperty(ref _rightPanel, value);
         }
 
-        // The Settings tab of the tabs on the side that ShowTabs picks becomes the selected tab.
+        // A side panel shows the settings: the side that shows them already, else the right side.
         public IRelayCommand ShowSettingsCommand { get; }
 
         // The same as ShowSettingsCommand, and the Shortcuts section opens and comes into view.
         public IRelayCommand ShowShortcutsCommand { get; }
 
-        // The tabs of the side in the arguments answer (see PanelMainTabs).
-        public event EventHandler<PanelSidePosition>? SettingsShowRequested;
-
-        public event EventHandler<PanelSidePosition>? ShortcutsShowRequested;
-
-        private void ShowSettings()
+        // True until a TabSettings opens its Shortcuts section (see TabSettings).
+        private bool _isShortcutsSectionRequested;
+        public bool IsShortcutsSectionRequested
         {
-            var position = ShowTabs();
-            SettingsShowRequested?.Invoke(this, position);
+            get => _isShortcutsSectionRequested;
+            set => SetProperty(ref _isShortcutsSectionRequested, value);
         }
+
+        private void ShowSettings() => ShowChoice(PanelChoice.Settings);
 
         private void ShowShortcuts()
         {
-            var position = ShowTabs();
-            ShortcutsShowRequested?.Invoke(this, position);
+            ShowChoice(PanelChoice.Settings);
+            IsShortcutsSectionRequested = true;
         }
 
-        // The left side when it shows the tabs. Else the right side, which shows the tabs from now on.
-        private PanelSidePosition ShowTabs()
+        // A side that shows the choice keeps it. Else the right side shows it from now on.
+        private void ShowChoice(PanelChoice choice)
         {
-            if (LeftPanel == PanelChoice.Tabs)
-                return PanelSidePosition.Left;
+            if (LeftPanel == choice || RightPanel == choice)
+                return;
 
-            RightPanel = PanelChoice.Tabs;
-            return PanelSidePosition.Right;
+            RightPanel = choice;
         }
 
         public AssetManager AssetManager { get; set; }

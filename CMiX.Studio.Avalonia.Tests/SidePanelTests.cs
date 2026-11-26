@@ -75,15 +75,16 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ByDefault_PutsTheTreeLeftAndTheTabsRight()
+        public void Show_ByDefault_PutsTheTreeLeftAndTheInspectorRight()
         {
             var screen = Show();
 
             Assert.Single(screen.Trees);
-            Assert.Single(screen.Tabs);
+            Assert.Single(screen.Inspectors);
+            Assert.Empty(screen.Tabs);
             Assert.Same(PanelChoice.Tree, screen.ViewModel.LeftPanel);
-            Assert.Same(PanelChoice.Tabs, screen.ViewModel.RightPanel);
-            Assert.True(screen.Trees[0].TranslatePoint(new Point(0, 0), screen.Window)!.Value.X < screen.Tabs[0].TranslatePoint(new Point(0, 0), screen.Window)!.Value.X);
+            Assert.Same(PanelChoice.Inspector, screen.ViewModel.RightPanel);
+            Assert.True(screen.Trees[0].TranslatePoint(new Point(0, 0), screen.Window)!.Value.X < screen.Inspectors[0].TranslatePoint(new Point(0, 0), screen.Window)!.Value.X);
         }
 
         [AvaloniaFact]
@@ -137,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
             }
 
             Assert.Contains(Screen.ToggleOf(screen.Left).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Tree");
-            Assert.Contains(Screen.ToggleOf(screen.Right).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Tabs");
+            Assert.Contains(Screen.ToggleOf(screen.Right).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Inspector");
         }
 
         [AvaloniaFact]
@@ -260,6 +261,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = Show();
 
             Pick(screen, left: true, PanelChoice.Tabs);
+            Pick(screen, left: false, PanelChoice.Tabs);
 
             Assert.Equal(2, screen.Tabs.Count);
             Assert.Empty(screen.Trees);

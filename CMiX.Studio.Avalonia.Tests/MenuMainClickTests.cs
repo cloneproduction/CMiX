@@ -93,15 +93,13 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Click_SettingsInTheEditMenu_ShowsTheSettingsAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();
-            var requested = new List<PanelSidePosition>();
-            viewModel.SettingsShowRequested += (_, position) => requested.Add(position);
             var edit = MenuMainRows.TopItem(window, "Edit");
             Click(window, edit);
             var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
 
             ClickRow(row);
 
-            Assert.Equal(new[] { PanelSidePosition.Right }, requested);
+            Assert.Same(PanelChoice.Settings, viewModel.RightPanel);
             Assert.False(PopupOf(edit).IsOpen);
         }
 
@@ -109,8 +107,6 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Enter_OnShortcutsInTheEditMenu_ShowsTheShortcutsAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();
-            var requested = new List<PanelSidePosition>();
-            viewModel.ShortcutsShowRequested += (_, position) => requested.Add(position);
             var edit = MenuMainRows.TopItem(window, "Edit");
             Click(window, edit);
             var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Shortcuts");
@@ -120,7 +116,8 @@ namespace CMiX.Studio.Avalonia.Tests
             TopLevel.GetTopLevel(row)!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(new[] { PanelSidePosition.Right }, requested);
+            Assert.Same(PanelChoice.Settings, viewModel.RightPanel);
+            Assert.False(viewModel.IsShortcutsSectionRequested);
             Assert.False(PopupOf(edit).IsOpen);
         }
     }

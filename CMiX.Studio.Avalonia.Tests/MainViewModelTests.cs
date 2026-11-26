@@ -8,7 +8,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The settings and the shortcuts show in the tabs of a side: the left side when it shows the tabs, else the right side.
+    // The settings show in a side panel: a side that shows them keeps them, else the right side shows them.
     public class MainViewModelTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -24,63 +24,53 @@ namespace CMiX.Studio.Avalonia.Tests
             return viewModel;
         }
 
-        public static TheoryData<string, string, PanelSidePosition> Sides => new()
-        {
-            { "Tree", "Tabs", PanelSidePosition.Right },
-            { "Tabs", "Tree", PanelSidePosition.Left },
-            { "Tabs", "Tabs", PanelSidePosition.Left },
-            { "Tree", "Assets", PanelSidePosition.Right },
-            { "Assets", "Tree", PanelSidePosition.Right },
-        };
-
         private static PanelChoice ChoiceOf(string name) => PanelChoice.All.Single(choice => choice.Name == name);
 
-        [AvaloniaTheory]
-        [MemberData(nameof(Sides))]
-        public void ShowSettingsCommand_ThePanelsOfTheSides_RequestsTheSideOfTheTabs(string left, string right, PanelSidePosition expected)
+        // The panels of the two sides before the command, and after it.
+        public static TheoryData<string, string, string, string> Sides => new()
         {
-            var viewModel = Show(ChoiceOf(left), ChoiceOf(right));
-            var requested = new List<PanelSidePosition>();
-            viewModel.SettingsShowRequested += (_, position) => requested.Add(position);
+            { "Tree", "Inspector", "Tree", "Settings" },
+            { "Tree", "Tabs", "Tree", "Settings" },
+            { "Settings", "Tree", "Settings", "Tree" },
+            { "Tree", "Settings", "Tree", "Settings" },
+            { "Settings", "Settings", "Settings", "Settings" },
+            { "Assets", "Tree", "Assets", "Settings" },
+        };
 
-            viewModel.ShowSettingsCommand.Execute(null);
+        [AvaloniaFact]
+        public void Panels_ByDefault_AreTheTreeLeftAndTheInspectorRight()
+        {
+            var (_, _, viewModel) = windows.ShowMainWindow();
 
-            Assert.Equal(new[] { expected }, requested);
+            Assert.Same(PanelChoice.Tree, viewModel.LeftPanel);
+            Assert.Same(PanelChoice.Inspector, viewModel.RightPanel);
         }
 
         [AvaloniaTheory]
         [MemberData(nameof(Sides))]
-        public void ShowShortcutsCommand_ThePanelsOfTheSides_RequestsTheSideOfTheTabs(string left, string right, PanelSidePosition expected)
+        public void ShowSettingsCommand_ThePanelsOfTheSides_ShowsTheSettingsOnOneSide(string left, string right, string expectedLeft, string expectedRight)
         {
             var viewModel = Show(ChoiceOf(left), ChoiceOf(right));
-            var requested = new List<PanelSidePosition>();
-            viewModel.ShortcutsShowRequested += (_, position) => requested.Add(position);
+
+            viewModel.ShowSettingsCommand.Execute(null);
+
+            Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
+            Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
+            Assert.False(viewModel.IsShortcutsSectionRequested);
+        }
+
+        [AvaloniaTheory]
+        [MemberData(nameof(Sides))]
+        public void ShowShortcutsCommand_ThePanelsOfTheSides_ShowsTheSettingsAndOpensTheShortcuts(string left, string right, string expectedLeft, string expectedRight)
+        {
+            var viewModel = Show(ChoiceOf(left), ChoiceOf(right));
 
             viewModel.ShowShortcutsCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
 
-            Assert.Equal(new[] { expected }, requested);
-        }
-
-        [AvaloniaFact]
-        public void ShowSettingsCommand_NoSideShowsTheTabs_ShowsTheTabsOnTheRightAndKeepsTheLeft()
-        {
-            var viewModel = Show(PanelChoice.Assets, PanelChoice.Tree);
-
-            viewModel.ShowSettingsCommand.Execute(null);
-
-            Assert.Same(PanelChoice.Assets, viewModel.LeftPanel);
-            Assert.Same(PanelChoice.Tabs, viewModel.RightPanel);
-        }
-
-        [AvaloniaFact]
-        public void ShowSettingsCommand_TheLeftShowsTheTabs_KeepsBothSides()
-        {
-            var viewModel = Show(PanelChoice.Tabs, PanelChoice.Assets);
-
-            viewModel.ShowSettingsCommand.Execute(null);
-
-            Assert.Same(PanelChoice.Tabs, viewModel.LeftPanel);
-            Assert.Same(PanelChoice.Assets, viewModel.RightPanel);
+            Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
+            Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
+            Assert.False(viewModel.IsShortcutsSectionRequested);
         }
     }
 }

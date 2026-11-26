@@ -21,33 +21,6 @@
             VerticalAlignment="Stretch"
             Theme="{StaticResource TabControlMain}">
 
-            <!-- The editor of the item that is selected in the tree. -->
-            <TabItem x:Name="inspectorTab" Theme="{StaticResource TabItemHorizontal}">
-
-                <TabItem.Header>
-                    <ui:AppIcon
-                        IconKey="Inspector"
-                        Size="{DynamicResource IconSize}"
-                        ToolTip.Tip="Inspector" />
-                </TabItem.Header>
-
-                <Views:PanelInspector DataContext="{Binding ProjectTree}" />
-
-            </TabItem>
-
-            <TabItem x:Name="settingsTab" Theme="{StaticResource TabItemHorizontal}">
-
-                <TabItem.Header>
-                    <ui:AppIcon
-                        IconKey="Settings"
-                        Size="{DynamicResource IconSize}"
-                        ToolTip.Tip="Settings" />
-                </TabItem.Header>
-
-                <Views:TabSettings x:Name="settingsPanel" />
-
-            </TabItem>
-
             <TabItem Theme="{StaticResource TabItemHorizontal}">
 
                 <TabItem.Header>
