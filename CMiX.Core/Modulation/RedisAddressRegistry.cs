@@ -40,11 +40,8 @@ namespace CMiX.Core.Modulation
             AddressManager.ManagerData.Items.OfType<RedisAddress>();
 
         // A new address has a name, "Address.001" and so on, so that the list row has a text to edit.
-        public void AddAddress()
-        {
-            using (_undoManager.Capture())
-                AddressManager.AddItem(typeof(RedisAddress), item => ((RedisAddress)item).Value = NextName());
-        }
+        public void AddAddress() =>
+            AddressManager.AddItem(typeof(RedisAddress), item => ((RedisAddress)item).Value = NextName());
 
         // The first free name of the form "Address.001", as for the other items.
         private string NextName()
