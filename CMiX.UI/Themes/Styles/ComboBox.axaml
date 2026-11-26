@@ -155,13 +155,7 @@
 
     <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemCMiX}" />
 
-    <ControlTheme x:Key="ComboBoxWithButton" TargetType="ComboBox">
-        <Setter Property="ui:ComboBoxWheel.IsSteppable" Value="True" />
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingItem}" />
-            </ItemsPanelTemplate>
-        </Setter>
+    <ControlTheme x:Key="ComboBoxWithButton" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel Name="templateRoot">
