@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using Avalonia.Media;
 using Material.Icons;
 
 namespace CMiX.UI.Themes
@@ -67,6 +68,19 @@ namespace CMiX.UI.Themes
         public const double GeometryBox = 24;
 
         public static IReadOnlyDictionary<string, string> Geometries => _geometries;
+
+        private static readonly Dictionary<string, Geometry> _parsedGeometries = new Dictionary<string, Geometry>();
+
+        // Parses the path of a key on first use and gives the same geometry after that. An unknown key throws.
+        public static Geometry GeometryOf(string key)
+        {
+            if (_parsedGeometries.TryGetValue(key, out var geometry))
+                return geometry;
+
+            geometry = Geometry.Parse(_geometries[key]);
+            _parsedGeometries.Add(key, geometry);
+            return geometry;
+        }
 
         public static bool Contains(string key) => _kinds.ContainsKey(key) || _geometries.ContainsKey(key);
 

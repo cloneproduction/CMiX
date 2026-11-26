@@ -12,15 +12,13 @@ namespace CMiX.UI.Controls
     public partial class AppIcon : UserControl
     {
         private readonly MaterialIcon _materialIcon;
-        private readonly Avalonia.Controls.Shapes.Path _geometryPath;
-        private readonly Viewbox _geometryBox;
+        private Avalonia.Controls.Shapes.Path? _geometryPath;
+        private Viewbox? _geometryBox;
 
         public AppIcon()
         {
             InitializeComponent();
             _materialIcon = this.FindControl<MaterialIcon>("materialIcon")!;
-            _geometryPath = new Avalonia.Controls.Shapes.Path { Width = Icons.GeometryBox, Height = Icons.GeometryBox };
-            _geometryBox = new Viewbox { Child = _geometryPath };
         }
 
         public static readonly StyledProperty<string> IconKeyProperty =
@@ -44,17 +42,16 @@ namespace CMiX.UI.Controls
             IconKeyProperty.Changed.AddClassHandler<AppIcon>((appIcon, e) => appIcon.OnIconKeyChanged(e));
         }
 
-        // Fail loudly on an unknown key - a typo should break a build/test, not
-        // silently render a blank icon.
+        // An unknown key throws, so that a typo fails a test and does not show an empty icon.
         private void OnIconKeyChanged(AvaloniaPropertyChangedEventArgs e)
         {
             var key = e.NewValue as string;
             if (string.IsNullOrEmpty(key))
                 return;
 
-            if (Icons.Geometries.TryGetValue(key, out var data))
+            if (Icons.Geometries.ContainsKey(key))
             {
-                ShowGeometry(data);
+                ShowGeometry(key);
                 return;
             }
 
@@ -62,13 +59,22 @@ namespace CMiX.UI.Controls
             Content = _materialIcon;
         }
 
-        private void ShowGeometry(string data)
+        private void ShowGeometry(string key)
         {
-            _geometryPath.Data = Geometry.Parse(data);
+            if (_geometryBox == null)
+                MakeGeometryBox();
+
+            _geometryPath!.Data = Icons.GeometryOf(key);
+            Content = _geometryBox;
+        }
+
+        private void MakeGeometryBox()
+        {
+            _geometryPath = new Avalonia.Controls.Shapes.Path { Width = Icons.GeometryBox, Height = Icons.GeometryBox };
             _geometryPath[!Avalonia.Controls.Shapes.Shape.FillProperty] = this[!ForegroundProperty];
+            _geometryBox = new Viewbox { Child = _geometryPath };
             _geometryBox[!WidthProperty] = this[!SizeProperty];
             _geometryBox[!HeightProperty] = this[!SizeProperty];
-            Content = _geometryBox;
         }
     }
 }

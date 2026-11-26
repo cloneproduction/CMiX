@@ -9,6 +9,7 @@ using CMiX.UI.Controls;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Themes;
 using Xunit;
 
 namespace CMiX.UI.Tests
@@ -190,6 +191,12 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(chevronLeft - Tokens.Get<double>("SpacingIcon"), textRight, 3);
             Assert.Equal(combo.Bounds.Width - Tokens.Get<Thickness>("PaddingControl").Right, chevronRight, 3);
+        }
+
+        [AvaloniaFact]
+        public void GeometryOf_TheSameKeyTwice_IsTheSameInstance()
+        {
+            Assert.Same(Icons.GeometryOf("Disclosure"), Icons.GeometryOf("Disclosure"));
         }
     }
 }
