@@ -9,8 +9,8 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
     // A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth or a MaxWidth in the AXAML fails this test,
-    // unless it is in the list below with its reason. In the files of SpaceFiles, a number written as a Margin or a Padding
-    // fails too. A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
+    // unless it is in the list below with its reason. In the files of SpaceFiles, a number written as a Margin, a Padding
+    // or a Spacing fails too. A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
     public class SizeLiteralTests
     {
         private const string Number = @"-?\d+(?:\.\d+)?";
@@ -19,11 +19,10 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex SizeAttribute = new(@"\b(Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth)\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
         private static readonly Regex SizeSetter = new(@"Property\s*=\s*""(Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth)""\s+Value\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
-        private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
-        private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
+        private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
+        private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
 
-        // The files of the tree and of the scroll bar. Their margins and paddings are tokens too.
-        // The other files keep their layout numbers: a scan of all of them would list hundreds of values.
+        // The files whose spaces are tokens. A file of the layout migration (docs/layout-audit.md) joins the list when it is clean.
         private static readonly string[] SpaceFiles =
         {
             "CMiX.UI/Themes/Styles/ScrollViewer.axaml",
