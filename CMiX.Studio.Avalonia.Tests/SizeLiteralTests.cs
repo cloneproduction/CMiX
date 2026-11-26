@@ -46,15 +46,11 @@ namespace CMiX.Studio.Avalonia.Tests
             "CMiX.Studio.Avalonia/Views/Component/Material/Material.axaml",
             "CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml",
             "CMiX.Studio.Avalonia/Views/Inspector/PanelInspector.axaml",
-            "CMiX.Studio.Avalonia/Views/MainWindow.axaml",
             "CMiX.Studio.Avalonia/Views/Managers/EditorPrefabSlot.axaml",
             "CMiX.Studio.Avalonia/Views/Managers/ListPrefabSlot.axaml",
-            "CMiX.Studio.Avalonia/Views/Managers/PanelOutputMappings.axaml",
-            "CMiX.Studio.Avalonia/Views/Managers/PanelRedisAddresses.axaml",
             "CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml",
             "CMiX.Studio.Avalonia/Views/Panels/PanelMainTabs.axaml",
             "CMiX.Studio.Avalonia/Views/Panels/PanelSide.axaml",
-            "CMiX.Studio.Avalonia/Views/SettingsShortcut.axaml",
             "CMiX.Studio.Avalonia/Views/Texturing/MaskTexture.axaml",
             "CMiX.Studio.Avalonia/Views/Texturing/Texture.axaml",
             "CMiX.Studio.Avalonia/Views/Texturing/TextureSlot.axaml",
@@ -98,6 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Controls/Parts/TextBoxSearch.axaml", "Margin=\"8,0,0,0\"", "the search icon lies over the text box, in the room of its padding"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
+            ("CMiX.Studio.Avalonia/Views/SettingsShortcut.axaml", "Margin=\"4,0,0,0\"", "the gap before the conflict mark hides with the mark, a column spacing stays"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
         };
 
