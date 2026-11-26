@@ -14,7 +14,13 @@
         <ItemsControl
             ui:ListBoxReorder.Service="{Binding ReorderService, ElementName=listPanelItem}"
             ItemTemplate="{Binding ItemTemplate, ElementName=listPanelItem}"
-            ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}" />
+            ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="{DynamicResource SpacingMD}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
 
         <ToggleButton
             x:Name="addToggle"
