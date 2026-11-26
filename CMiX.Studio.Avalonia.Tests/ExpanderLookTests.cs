@@ -105,6 +105,21 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Show_TheCardsOfALayer_AreSpacingItemApart()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var layer = (CMiX.Core.Compositing.Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Compositing.Layer));
+            var view = new TabLayerPostFX { DataContext = layer };
+            windows.Add(new Window { Content = view, Width = 500, Height = 1600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var filters = ExpanderWith(view, "Texture Filters");
+            var modifiers = ExpanderWith(view, "Modifiers");
+
+            Assert.Equal((double)view.FindResource("SpacingItem")!, modifiers.Bounds.Top - filters.Bounds.Bottom);
+        }
+
+        [AvaloniaFact]
         public void Show_AFilter_OpensEveryPanelTheBlendToo()
         {
             var provider = TestServiceProviderFactory.Create();

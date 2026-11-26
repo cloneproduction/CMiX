@@ -7,7 +7,7 @@
     <Border
         x:Name="dropBorder"
         Background="Transparent">
-        <StackPanel>
+        <StackPanel Spacing="{DynamicResource SpacingItem}">
             <ui:ExpanderIndented
                 Header="Images">
                 <ListBox

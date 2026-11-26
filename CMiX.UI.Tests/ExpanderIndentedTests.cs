@@ -16,7 +16,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The expander card: open by default, a rounded card with SpacingItem under it, the header row, the colors of the levels,
+    // The expander card: open by default, a rounded card with no margin of its own, the header row, the colors of the levels,
     // a background set by the caller wins, the indentation, and one PanelCollapse per theme.
     public class ExpanderIndentedTests
     {
@@ -37,7 +37,7 @@ namespace CMiX.UI.Tests
             Assert.True(expander.IsExpanded);
         }
 
-        // An ExpanderIndented is a card: rounded corners, SpacingItem under it, and the same outline
+        // An ExpanderIndented is a card: rounded corners, no margin of its own, and the same outline
         // when it is folded and when it is open.
 
         private static (StackPanel stack, ExpanderIndented first, ExpanderIndented second) ShowTwoCards()
@@ -63,21 +63,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ACard_HasTheRowGapMarginOfTheToken()
-        {
-            var (_, first, _) = ShowTwoCards();
-
-            Assert.Equal(Tokens.Get<Thickness>("MarginItem"), first.Margin);
-        }
-
-        [AvaloniaFact]
-        public void Show_TwoCardsInAStack_AreRowGapApart()
+        public void Show_TwoCardsInAStackWithoutSpacing_HaveNoGap()
         {
             var (_, first, second) = ShowTwoCards();
 
             var gap = second.Bounds.Top - first.Bounds.Bottom;
 
-            Assert.Equal(Tokens.Get<double>("SpacingItem"), gap);
+            Assert.Equal(0, gap);
         }
 
         [AvaloniaFact]
@@ -97,9 +89,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Margin_SetByTheApplication_Wins()
+        public void Margin_NotSetByTheApplication_IsZero()
         {
-            var expander = new ExpanderIndented { Header = "x", Margin = new Thickness(0) };
+            var expander = new ExpanderIndented { Header = "x" };
             TestWindow.Show(expander, 300, 200);
 
             Assert.Equal(new Thickness(0), expander.Margin);
@@ -126,12 +118,6 @@ namespace CMiX.UI.Tests
             var toggle = expander.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Name == "PART_toggle");
 
             Assert.Equal(new Thickness(4, 0, 0, 0), toggle.Margin);
-        }
-
-        [AvaloniaFact]
-        public void RowGapMargin_TheToken_IsRowGapUnderTheCard()
-        {
-            Assert.Equal(new Thickness(0, 0, 0, Tokens.Get<double>("SpacingItem")), Tokens.Get<Thickness>("MarginItem"));
         }
 
         // The header is a row of the tree: the chevron in the icon cell, the name in SemiBold, the rest band when closed.

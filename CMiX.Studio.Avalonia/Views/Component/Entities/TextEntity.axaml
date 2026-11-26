@@ -10,7 +10,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
         <ui:ExpanderIndented Header="Transform" IconKey="TexTransform" IsExpanded="{Binding TransformSRTIsExpanded}">
             <Views:TransformSRT DataContext="{Binding TransformSRT}" />
         </ui:ExpanderIndented>

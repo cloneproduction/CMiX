@@ -261,12 +261,11 @@
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
-    <!-- The expander is a card: rounded corners and SpacingItem under it, as between two tree rows. -->
-    <Setter Property="Margin" Value="{DynamicResource MarginItem}" />
     <!-- The space around the content. A card that holds cards sets 0: the inner cards fill it. -->
     <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
     <Setter Property="Template">
       <ControlTemplate>
+        <!-- The card has rounded corners. The parent sets the gap between two cards. -->
         <Border
             CornerRadius="{DynamicResource CornerRadiusAll}"
             ui:RoundedClip.CornerRadius="{DynamicResource CornerRadiusAll}">

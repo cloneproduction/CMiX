@@ -7,7 +7,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="cameraControl">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
 
         <Views:SectionEntityModifiers PanelOwner="{x:Type Cameras:Camera}" />
 

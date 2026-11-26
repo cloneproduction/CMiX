@@ -134,8 +134,6 @@
     <x:Double x:Key="TreeHintCoverOpacity">0.3</x:Double>
 
     <!-- The rows of the tree, the lists, the menus and the cards. -->
-    <!-- SpacingItem under a card in a stack, such as ExpanderIndented. -->
-    <Thickness x:Key="MarginItem">0,0,0,1</Thickness>
     <!-- The last icon of a row ends SpacingIcons before the end of the row. -->
     <Thickness x:Key="RowContentMargin">0,0,4,0</Thickness>
     <!-- A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon. -->

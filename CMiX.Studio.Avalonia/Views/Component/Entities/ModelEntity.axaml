@@ -19,7 +19,7 @@
                 DataContext="{Binding Color}" />
         </Border>
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
       
       <ui:ExpanderIndented
           Header="Transform" IconKey="TexTransform" IsExpanded="{Binding TransformSRTIsExpanded}">

@@ -8,7 +8,7 @@
 
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
 
-        <StackPanel>
+        <StackPanel Spacing="{DynamicResource SpacingItem}">
 
             <ui:ExpanderIndented Header="Output Mappings">
                 <Managers:PanelOutputMappings DataContext="{Binding Project.OutputMappingManager}" />

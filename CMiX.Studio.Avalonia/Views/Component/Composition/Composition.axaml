@@ -12,7 +12,7 @@
 
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
 
-        <StackPanel>
+        <StackPanel Spacing="{DynamicResource SpacingItem}">
 
             <ui:ExpanderIndented
                 Header="Filters"
