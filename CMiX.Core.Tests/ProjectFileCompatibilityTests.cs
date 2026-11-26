@@ -34,15 +34,8 @@ namespace CMiX.Core.Tests
             var repository = provider.GetRequiredService<ControlRepository>();
             var undoManager = provider.GetRequiredService<UndoManager>();
 
-            undoManager.SuppressUndo();
-            try
-            {
+            using (undoManager.Suspend())
                 project.ApplySnapshot(model);
-            }
-            finally
-            {
-                undoManager.ResumeUndo();
-            }
 
             Assert.Equal(model.CompositionManager.ManagerData.Items.Count, project.CompositionManager.ManagerData.Items.Count);
             foreach (var composition in project.CompositionManager.ManagerData.Items)

@@ -307,16 +307,18 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void RevertCapture_TwoCapturedSteps_UndoesThemNewestFirstAndKeepsThemOffTheStack()
+        public void Revert_TwoCapturedSteps_UndoesThemNewestFirstAndKeepsThemOffTheStack()
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
             var executed = new List<int>();
 
-            undoManager.BeginCapture();
-            undoManager.Push(new RecordingUndoCommand(1, executed));
-            undoManager.Push(new RecordingUndoCommand(2, executed));
-            undoManager.RevertCapture();
+            using (var scope = undoManager.Capture())
+            {
+                undoManager.Push(new RecordingUndoCommand(1, executed));
+                undoManager.Push(new RecordingUndoCommand(2, executed));
+                scope.Revert();
+            }
 
             Assert.Equal(new[] { 2, 1 }, executed);
             Assert.False(undoManager.CanUndo);
@@ -325,22 +327,24 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void RevertCapture_InANestedCapture_RevertsOnlyTheInnerStepsAndKeepsTheOuterOpen()
+        public void Revert_InANestedCapture_RevertsOnlyTheInnerStepsAndKeepsTheOuterOpen()
         {
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
             var executed = new List<int>();
 
-            undoManager.BeginCapture();
-            undoManager.Push(new RecordingUndoCommand(1, executed));
-            undoManager.BeginCapture();
-            undoManager.Push(new RecordingUndoCommand(2, executed));
-            undoManager.RevertCapture();
+            using (undoManager.Capture())
+            {
+                undoManager.Push(new RecordingUndoCommand(1, executed));
+                using (var scope = undoManager.Capture())
+                {
+                    undoManager.Push(new RecordingUndoCommand(2, executed));
+                    scope.Revert();
+                }
 
-            Assert.Equal(new[] { 2 }, executed);
-            Assert.False(undoManager.CanUndo);
-
-            undoManager.EndCapture();
+                Assert.Equal(new[] { 2 }, executed);
+                Assert.False(undoManager.CanUndo);
+            }
             undoManager.Undo();
 
             Assert.Equal(new[] { 2, 1 }, executed);

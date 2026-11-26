@@ -16,7 +16,7 @@ namespace CMiX.Core.Undo
         // entry is the last node, so pushing, peeking and popping all stay at the tail.
         private readonly LinkedList<IUndoCommand> _undoStack = new();
         private readonly Stack<IUndoCommand> _redoStack = new();
-        private int _groupDepth = 0;
+        private int _groupDepth;
         private readonly List<IUndoCommand> _captured = new();
         private readonly Stack<int> _captureStarts = new();
 
@@ -35,8 +35,8 @@ namespace CMiX.Core.Undo
         // Fires once after each public operation that changes the undo or the redo stack.
         public event Action Changed;
 
-        public void SuppressUndo() => _groupDepth++;
-        public void ResumeUndo() => _groupDepth = Math.Max(0, _groupDepth - 1);
+        private void SuppressUndo() => _groupDepth++;
+        private void ResumeUndo() => _groupDepth = Math.Max(0, _groupDepth - 1);
 
         public SuspendScope Suspend()
         {
@@ -94,9 +94,6 @@ namespace CMiX.Core.Undo
 
         public void EndCapture() => EndCaptureAt(_captureStarts.Count);
 
-        // Ends the capture and undoes, newest first, what it captured since its BeginCapture. Nothing goes on the undo stack.
-        public void RevertCapture() => RevertCaptureAt(_captureStarts.Count);
-
         private void EndCaptureAt(int depth)
         {
             if (!TryCloseScope(depth, out _)) return;
@@ -123,15 +120,10 @@ namespace CMiX.Core.Undo
             var reverted = _captured.GetRange(start, _captured.Count - start);
             _captured.RemoveRange(start, reverted.Count);
 
-            IsApplying = true;
-            try
+            using (Applying())
             {
                 for (var i = reverted.Count - 1; i >= 0; i--)
                     reverted[i].Undo();
-            }
-            finally
-            {
-                IsApplying = false;
             }
 
             foreach (var command in reverted)
@@ -145,17 +137,9 @@ namespace CMiX.Core.Undo
             var command = _undoStack.Last.Value;
             _undoStack.RemoveLast();
 
-            // IsApplying gates undo recording across the whole app, so it has to be cleared even
-            // when the command throws, otherwise nothing is ever recorded again.
-            IsApplying = true;
-            try
-            {
+            // IsApplying gates every recording, so a throwing command must not leave it set.
+            using (Applying())
                 command.Undo();
-            }
-            finally
-            {
-                IsApplying = false;
-            }
 
             _redoStack.Push(command);
             RaiseChanged();
@@ -167,15 +151,8 @@ namespace CMiX.Core.Undo
             if (!CanRedo) return;
             var command = _redoStack.Pop();
 
-            IsApplying = true;
-            try
-            {
+            using (Applying())
                 command.Execute();
-            }
-            finally
-            {
-                IsApplying = false;
-            }
 
             _undoStack.AddLast(command);
             RaiseChanged();
@@ -208,23 +185,27 @@ namespace CMiX.Core.Undo
             _redoStack.Clear();
         }
 
-        // Dropping a command is the point where a delete becomes permanent, so a command that
-        // owns a removed control disposes it here. Recording is suppressed for the duration
-        // because a control teardown can touch selections that would otherwise push new commands
-        // while this one is being dropped.
+        // A dropped step is permanent: it releases the control it owns, and the teardown records nothing.
         private void DropCommand(IUndoCommand command)
         {
             if (command is not IDisposable disposable) return;
-
-            SuppressUndo();
-            try
-            {
+            using (Suspend())
                 disposable.Dispose();
-            }
-            finally
-            {
-                ResumeUndo();
-            }
+        }
+
+        private ApplyScope Applying()
+        {
+            IsApplying = true;
+            return new ApplyScope(this);
+        }
+
+        private readonly struct ApplyScope : IDisposable
+        {
+            private readonly UndoManager _owner;
+
+            public ApplyScope(UndoManager owner) => _owner = owner;
+
+            public void Dispose() => _owner.IsApplying = false;
         }
 
         public readonly struct CaptureScope : IDisposable
