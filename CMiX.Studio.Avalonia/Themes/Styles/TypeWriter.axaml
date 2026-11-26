@@ -9,7 +9,7 @@
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ui:SelectOnFocus.IsEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingTight}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
         <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />

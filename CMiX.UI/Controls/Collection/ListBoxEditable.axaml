@@ -8,17 +8,16 @@
     <!-- The list, and on its right a column of buttons: add and remove, then move up and move down. A button shows only when its command is set. Each row has a
          drag handle at its end when ReorderService is set. The list has no scroll viewer: it is as
          high as its items. -->
-    <DockPanel>
+    <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
         <!-- Two groups: add and remove, then move up and move down. The code sets the position of each
              button, so the corners are rounded at the ends of a group, also when a button is hidden. -->
         <StackPanel
-            Margin="4,0,0,0"
             VerticalAlignment="Top"
             DockPanel.Dock="Right"
-            Spacing="6">
+            Spacing="{DynamicResource SpacingSM}">
 
-            <StackPanel x:Name="editGroup" Spacing="1">
+            <StackPanel x:Name="editGroup" Spacing="{DynamicResource SpacingXXS}">
 
                 <ui:ButtonIcon
                     x:Name="addButton"
@@ -36,7 +35,7 @@
 
             </StackPanel>
 
-            <StackPanel x:Name="moveGroup" Spacing="1">
+            <StackPanel x:Name="moveGroup" Spacing="{DynamicResource SpacingXXS}">
 
                 <ui:ButtonIcon
                     x:Name="moveUpButton"

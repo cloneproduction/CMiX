@@ -9,7 +9,7 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 Caption="Time"
@@ -28,7 +28,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="Background"

@@ -59,7 +59,7 @@
                                         BorderBrush="{DynamicResource Grey400Brush}"
                                         BorderThickness="0,1,0,0"
                                         IsVisible="{Binding Footer, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                        Padding="0,4,0,0">
+                                        Padding="{DynamicResource PaddingRule}">
                                         <TextBlock
                                             FontFamily="{DynamicResource FontFamilyMono}"
                                             Foreground="{DynamicResource TextMutedBrush}"

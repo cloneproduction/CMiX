@@ -7,7 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <Grid ColumnDefinitions="*,*">
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpacingXXS}">
 
         <ui:DragValue
             Grid.Column="0"
@@ -24,7 +24,6 @@
 
         <ui:DragValue
             Grid.Column="1"
-            Margin="1,0,0,0"
             ui:PositionedControl.Position="Right"
             Caption="{Binding RightCaption, ElementName=rangeValue}"
             IsInteger="{Binding IsInteger, ElementName=rangeValue}"

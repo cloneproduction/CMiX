@@ -77,6 +77,23 @@
     <x:Double x:Key="SpacingXS">2</x:Double>
     <x:Double x:Key="SpacingSM">4</x:Double>
     <x:Double x:Key="SpacingMD">8</x:Double>
+    <x:Double x:Key="SpacingLG">12</x:Double>
+
+    <!-- The space inside a container, around its content. A child has no margin at the edge of its parent. -->
+    <!-- The root of a panel, a tab or a settings page. -->
+    <Thickness x:Key="PaddingPanel">8</Thickness>
+    <!-- The content of a section card: ExpanderIndented, PanelFilter, PanelModulatable. -->
+    <Thickness x:Key="PaddingSection">8</Thickness>
+    <!-- The text inside a control: a header, a menu item, a combo box item. -->
+    <Thickness x:Key="PaddingControl">8,0</Thickness>
+    <!-- The text inside a small control: a key cap, a badge, a name field. -->
+    <Thickness x:Key="PaddingControlTight">4,0</Thickness>
+    <!-- The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab. -->
+    <Thickness x:Key="PaddingTight">4</Thickness>
+    <!-- The space above and below a line that parts a menu or a tooltip. -->
+    <Thickness x:Key="PaddingRule">0,4</Thickness>
+    <!-- The space around the main menu bar: SpacingXS, and SpacingSM below it. -->
+    <Thickness x:Key="MenuBarPadding">2,2,2,4</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->
     <Thickness x:Key="IconCellMargin">5,0</Thickness>
 

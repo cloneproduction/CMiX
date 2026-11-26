@@ -77,7 +77,7 @@
                                 HorizontalAlignment="Left"
                                 IsHitTestVisible="False"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                Padding="8,0"
+                                Padding="{DynamicResource PaddingControl}"
                                 Text="{TemplateBinding Caption}"
                                 VerticalAlignment="Center" />
 
@@ -87,7 +87,7 @@
                                 HorizontalAlignment="Right"
                                 IsHitTestVisible="False"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                Padding="0,0,8,0"
+                                Padding="{DynamicResource PaddingControl}"
                                 VerticalAlignment="Center" />
 
                             <ui:NumericInput

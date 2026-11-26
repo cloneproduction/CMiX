@@ -37,7 +37,6 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
                     Name = $"{item.Result}Button",
                     Content = item.Caption,
                     MinWidth = 100,
-                    Margin = new Thickness(4),
                     HorizontalContentAlignment = HorizontalAlignment.Center
                 };
                 var result = item.Result;

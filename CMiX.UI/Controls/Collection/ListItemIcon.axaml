@@ -3,18 +3,17 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="listItemIcon">
+    x:Name="listItemIcon"
+    Padding="{DynamicResource PaddingControlTight}">
 
-    <DockPanel>
+    <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
         <ui:AppIcon
-            Margin="0,0,4,0"
             Opacity="{DynamicResource OpacityIconIdle}"
             IconKey="{Binding Icon, ElementName=listItemIcon}"
             Size="{DynamicResource IconSizeXS}" />
 
         <StackPanel
-            Margin="4,0"
             DockPanel.Dock="Right"
             Orientation="Horizontal"
             Spacing="{DynamicResource SpacingSM}">

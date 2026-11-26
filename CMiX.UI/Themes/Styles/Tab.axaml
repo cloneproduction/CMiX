@@ -82,7 +82,7 @@
                         Name="contentPanel"
                         Background="Transparent"
                         Grid.Row="1"
-                        Padding="4"
+                        Padding="{DynamicResource PaddingTight}"
                         ui:EditCycle.IsLoop="True">
                         <ContentPresenter
                             Name="PART_SelectedContentHost"

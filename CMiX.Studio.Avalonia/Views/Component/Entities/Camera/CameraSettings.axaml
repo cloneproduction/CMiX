@@ -5,15 +5,16 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    d:DesignWidth="400">
+    d:DesignWidth="400"
+    Padding="{DynamicResource PaddingPanel}">
 
-    <StackPanel Margin="8">
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:Vector3 
             Caption="Target" 
             DataContext="{Binding Target}" />
 
-        <ui:StackPanelPositioned Margin="0,8" Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:DragValue
                 Caption="Near"
@@ -29,7 +30,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:DragValue
                 Caption="Yaw"
@@ -46,7 +47,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ToggleButtonCaptioned
-            Margin="0,8"
             Caption="Orthographic"
             IsChecked="{Binding IsOrthographic.Value}"
             ResetCommand="{Binding IsOrthographic.ResetCommand}" />
@@ -61,7 +61,7 @@
 
         <Border IsVisible="{Binding !IsOrthographic.Value}">
 
-            <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+            <ui:StackPanelPositioned>
 
                 <ui:DragValue
                     Caption="Distance"

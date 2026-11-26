@@ -77,7 +77,7 @@
                 <Windows:MainWindowController DataContext="{Binding MainWindowController}" DockPanel.Dock="Right" />
 
                 <ui:TextBlockTrimmed
-                    Margin="8,0"
+                    Padding="{DynamicResource PaddingControl}"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Center"
                     DataContext="{Binding ProjectFile}"
@@ -96,10 +96,10 @@
             Background="{DynamicResource Grey100Brush}"
             BorderBrush="{DynamicResource Grey100Brush}"
             BorderThickness="2,0,2,2"
+            Padding="{DynamicResource PaddingControl}"
             DockPanel.Dock="Bottom">
 
             <Views:BadgeSyncStatus
-                Margin="8,0"
                 HorizontalAlignment="Right"
                 DataContext="{Binding Sync}" />
 

@@ -287,7 +287,7 @@ namespace CMiX.UI.Tests
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            var popup = (Popup)list.GetLogicalChildren().OfType<StackPanel>().Single().Children.OfType<Popup>().Single();
+            var popup = (Popup)list.GetLogicalChildren().OfType<Grid>().Single().Children.OfType<Popup>().Single();
             Assert.Equal(400, PanelWidth(popup));
         }
 

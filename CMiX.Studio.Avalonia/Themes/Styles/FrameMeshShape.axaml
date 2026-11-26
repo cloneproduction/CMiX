@@ -7,14 +7,13 @@
     <ControlTheme x:Key="{x:Type Views:FrameMeshShape}" TargetType="Views:FrameMeshShape">
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel>
+                <StackPanel Spacing="{DynamicResource SpacingMD}">
 
                     <Views:ScaleOffset />
 
                     <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
 
                     <ui:DragValueInteger
-                        Margin="0,8,0,0"
                         Caption="Tessellation"
                         Minimum="1"
                         Value="{Binding Tessellation.Value}"

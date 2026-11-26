@@ -16,15 +16,14 @@
 
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-            <DockPanel>
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
                 <ui:AppIcon
                     x:Name="messageIcon"
-                    Margin="8"
                     VerticalAlignment="Top"
                     DockPanel.Dock="Left"
                     Opacity="{DynamicResource OpacityIconAction}"
                     Size="{DynamicResource IconSizeXS}" />
-                <StackPanel VerticalAlignment="Center" Spacing="4">
+                <StackPanel VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}">
                     <TextBlock
                         x:Name="titleText"
                         MaxWidth="420"
@@ -39,7 +38,7 @@
                 </StackPanel>
             </DockPanel>
 
-            <UniformGrid x:Name="buttonRow" HorizontalAlignment="Right" Rows="1" />
+            <UniformGrid x:Name="buttonRow" ColumnSpacing="{DynamicResource SpacingMD}" HorizontalAlignment="Right" Rows="1" />
 
         </StackPanel>
 

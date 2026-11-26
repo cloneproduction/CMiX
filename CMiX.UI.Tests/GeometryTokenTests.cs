@@ -38,5 +38,15 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(new Thickness(0, 0, -(Size("SplitterSize") - margin.Right), 0), Space("SplitterColumnOverlap"));
         }
+
+        [AvaloniaFact]
+        public void Paddings_EachToken_IsAStepOfTheSpacingScale()
+        {
+            Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingPanel"));
+            Assert.Equal(new Thickness(Size("SpacingMD")), Space("PaddingSection"));
+            Assert.Equal(new Thickness(Size("SpacingMD"), 0), Space("PaddingControl"));
+            Assert.Equal(new Thickness(Size("SpacingSM"), 0), Space("PaddingControlTight"));
+            Assert.Equal(new Thickness(Size("SpacingSM")), Space("PaddingTight"));
+            Assert.Equal(new Thickness(0, Size("SpacingSM")), Space("PaddingRule"));        }
     }
 }

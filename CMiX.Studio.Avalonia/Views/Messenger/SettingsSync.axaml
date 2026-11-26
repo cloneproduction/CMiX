@@ -7,13 +7,14 @@
     xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    d:DesignHeight="600">
+    d:DesignHeight="600"
+    Padding="{DynamicResource PaddingPanel}">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}" Margin="8">
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:ContentCaptioned Caption="Status">
             <Border>
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
                     <Ellipse
                         Width="{DynamicResource IndicatorSize}"
                         VerticalAlignment="Center"
@@ -23,7 +24,6 @@
                         Classes.connecting="{Binding Peer.Status, Converter={StaticResource SyncStatusIsConnecting}}"
                         Theme="{StaticResource EllipseSyncConnection}" />
                     <TextBlock
-                        Margin="4, 0, 0, 0"
                         VerticalAlignment="Center"
                         Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding Peer.Status}" />
@@ -42,24 +42,14 @@
 
         <!-- The single entry point for resolving an out-of-sync state: plain and inert while in
              sync, becomes clickable once not - clicking opens the Push/Pull/Cancel Flyout below. -->
-        <Grid
-            ColumnDefinitions="40*,60*"
-            Height="{DynamicResource ControlHeightMD}">
-            <TextBlock
-                Grid.Column="0"
-                Padding="0, 0, 8, 0"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Right"
-                Text="Sync" />
+        <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Sync">
             <Button
-                Grid.Column="1"
                 x:Name="syncButton"
                 IsEnabled="{Binding !Peer.IsInSync}">
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
                     <Ellipse
                         Width="{DynamicResource IndicatorSize}"
                         Height="{DynamicResource IndicatorSize}"
-                        Margin="0,0,4,0"
                         Classes.insync="{Binding Peer.IsInSync}"
                         Theme="{StaticResource EllipseSyncState}" />
                     <TextBlock
@@ -81,12 +71,11 @@
                         <i:Interaction.Behaviors>
                             <ui:CloseFlyoutOnPointerAwayBehavior />
                         </i:Interaction.Behaviors>
-                        <StackPanel Margin="4">
+                        <StackPanel Spacing="{DynamicResource SpacingLG}">
                             <TextBlock
-                                Margin="0,0,0,16"
                                 Text="The loaded project and the Redis state are different. Choose how to resolve it."
                                 TextWrapping="Wrap" />
-                            <Grid Height="{DynamicResource ControlHeightMD}" ui:MenuAnchor.IsAnchor="True">
+                            <Grid Height="{DynamicResource ControlHeightMD}" ColumnSpacing="{DynamicResource SpacingMD}" ui:MenuAnchor.IsAnchor="True">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition />
                                     <ColumnDefinition />
@@ -94,7 +83,6 @@
                                 </Grid.ColumnDefinitions>
                                 <Button
                                     Grid.Column="0"
-                                    Margin="0,0,4,0"
                                     Click="HideSyncFlyout_Click"
                                     Command="{Binding Peer.PushCommand}"
                                     Content="Push"
@@ -102,7 +90,6 @@
                                     ToolTip.Tip="Push: send the loaded project to Redis and all engines" />
                                 <Button
                                     Grid.Column="1"
-                                    Margin="4,0"
                                     Click="HideSyncFlyout_Click"
                                     Command="{Binding Peer.PullCommand}"
                                     Content="Pull"
@@ -110,7 +97,6 @@
                                     ToolTip.Tip="Pull: replace the loaded project with the Redis state. Available while not in sync." />
                                 <Button
                                     Grid.Column="2"
-                                    Margin="4,0,0,0"
                                     Click="CancelSync_Click"
                                     Content="Cancel" />
                             </Grid>
@@ -118,7 +104,7 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
-        </Grid>
+        </ui:ContentCaptioned>
 
         <!-- The endpoint line shows the options of the running peer. -->
         <ui:ContentCaptioned Caption="Redis">
@@ -144,8 +130,7 @@
 
                     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-                        <TextBlock Text="Connection Settings"
-                                   Margin="0, 0, 0, 8"/>
+                        <TextBlock Text="Connection Settings" />
 
                         <ui:TextBoxIP x:Name="ipBox" IPAddress="{Binding Ip, Mode=TwoWay}"/>
 
@@ -180,23 +165,19 @@
                         </ui:ContentCaptioned>
 
                         <!-- Reserves space so the popup does not resize when a message appears. -->
-                        <StackPanel MinHeight="40">
-                            <TextBlock
-                                x:Name="errorText"
-                                Text="{Binding ErrorText}"
-                                Margin="0,4"
-                                Foreground="{DynamicResource PopupCardDangerBrush}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
+                        <TextBlock
+                            x:Name="errorText"
+                            MinHeight="40"
+                            Text="{Binding ErrorText}"
+                            Foreground="{DynamicResource PopupCardDangerBrush}"
+                            TextWrapping="Wrap" />
 
-                        <UniformGrid Margin="0, 8, 0, 0" Columns="2">
+                        <UniformGrid ColumnSpacing="{DynamicResource SpacingMD}" Columns="2">
                             <Button
                                 x:Name="connectButton"
-                                Margin="0,0,4,0"
                                 Command="{Binding ConnectCommand}"
                                 Content="{Binding Peer.Status, Converter={StaticResource SyncStatusConnectText}}" />
                             <Button
-                                Margin="4,0,0,0"
                                 Click="CancelEditConnection_Click"
                                 Content="Cancel" />
                         </UniformGrid>

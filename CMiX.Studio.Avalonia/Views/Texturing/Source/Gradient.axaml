@@ -7,15 +7,14 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="gradient">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <Modulation:DragValueModulatable
-            Margin="0,0,0,8"
             Caption="Gamma"
             DataContext="{Binding Gamma}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=gradient}" />
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:SelectorColor
                 Caption="From"
@@ -28,7 +27,6 @@
         </ui:StackPanelPositioned>
 
         <ui:ToggleButtonCaptioned
-            Margin="0,8"
             Caption="Horizontal"
             IsChecked="{Binding Horizontal.Value}"
             ResetCommand="{Binding Horizontal.ResetCommand}" />

@@ -12,7 +12,7 @@
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=axisSelector3D}"
             Classes="BorderMask">
 
-            <Grid>
+            <Grid ColumnSpacing="{DynamicResource SpacingXXS}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition />
                     <ColumnDefinition />
@@ -27,7 +27,6 @@
 
                 <ToggleButton
                     Grid.Column="1"
-                    Margin="1,0"
                     Content="Y"
                     IsChecked="{Binding YIsChecked, ElementName=axisSelector3D, Mode=TwoWay}"
                     ui:PositionedControl.Position="None" />

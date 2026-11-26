@@ -7,7 +7,7 @@
 
     <ui:ContentCaptioned Caption="Axis">
 
-        <Grid>
+        <Grid ColumnSpacing="{DynamicResource SpacingXXS}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
                 <ColumnDefinition />
@@ -20,7 +20,6 @@
                 ui:PositionedControl.Position="Left" />
             <ToggleButton
                 Grid.Column="1"
-                Margin="1,0"
                 Content="Y"
                 IsChecked="{Binding YIsChecked, ElementName=axisSelector2D, Mode=TwoWay}"
                 ui:PositionedControl.Position="None" />

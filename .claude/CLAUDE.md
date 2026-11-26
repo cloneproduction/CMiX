@@ -89,6 +89,29 @@ These rules apply to every task in this repository.
 - The SPDX header on every new .cs file. The files are CRLF: edit with the Edit
   tool, never with sed -i.
 
+## Layout and spacing
+
+A control never sets the space around itself. Its parent sets it.
+
+- A control theme sets no outer `Margin` on the control. A part inside its template can have a margin from a token.
+- The parent sets the gap between children: `Spacing` (StackPanel), `RowSpacing` and `ColumnSpacing`
+  (Grid, UniformGrid), `HorizontalSpacing` (DockPanel), `ItemSpacing` (WrapPanel), or a spaced `ItemsPanel`.
+  Good: `<StackPanel Spacing="{DynamicResource SpacingMD}"><A /><B /></StackPanel>`.
+  Bad: `<StackPanel><A Margin="0,8" /><B Margin="0,8" /></StackPanel>`.
+- The parent sets the space around its content with `Padding`, never with a margin on the first or the last child.
+  Good: `<Border Padding="{DynamicResource PaddingSection}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
+- Gaps: `SpacingXXS` 1, `SpacingXS` 2, `SpacingSM` 4, `SpacingMD` 8, `SpacingLG` 12.
+  Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingControl` (text in a control),
+  `PaddingControlTight` (text in a small control). All in `Geometry.axaml`.
+- Use the panel that already holds the gap: `StackPanelPositioned` for joined fields, `DockPanelPositioned` for a row
+  of icon buttons, `ExpanderIndented` for a section card, `ContentCaptioned` for a label and its value.
+- A real exception (an overlap, an offset, room for a scroll bar) is a token with its reason in a comment.
+- Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding` or a `Spacing` in every `.axaml` file,
+  except the files of `FilesToMigrate`. Take a file out of that list when it is clean. Never add a file to it.
+  A UI task is done only when this test passes:
+  `dotnet test CMiX.Studio.Avalonia.Tests --filter FullyQualifiedName~SizeLiteralTests`.
+- The audit and the migration order are in `docs/layout-audit.md`.
+
 ## Folders and names of the Studio
 
 - A folder of CMiX.Studio.Avalonia has the name of the job of its types, not of their

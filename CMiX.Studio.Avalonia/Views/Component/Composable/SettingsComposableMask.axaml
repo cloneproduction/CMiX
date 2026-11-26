@@ -22,7 +22,6 @@
             SelectedItem="{Binding Mask.MaskChannel.Value}" />
 
         <ui:ToggleButtonCaptioned 
-            Margin="0, 0, 0, 8"
             Caption="Invert" 
             IsChecked="{Binding Mask.Invert.Value}"
             ResetCommand="{Binding Mask.Invert.ResetCommand}" />

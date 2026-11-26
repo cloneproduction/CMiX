@@ -23,7 +23,6 @@
     -->
     <TabItem.Header>
         <ui:AppIcon
-            Margin="8"
             IconKey="{Binding Icon, ElementName=tabRepository}"
             Size="{DynamicResource IconSizeXS}"
             ToolTip.Tip="{Binding ToolTipText, ElementName=tabRepository}" />

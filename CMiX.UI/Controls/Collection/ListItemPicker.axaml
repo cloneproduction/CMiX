@@ -20,13 +20,13 @@
         HorizontalScrollBarVisibility="Hidden"
         VerticalScrollBarVisibility="Hidden"
         ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-        ui:ScrollStep.ItemSpacing="4"
+        ui:ScrollStep.ItemSpacing="{DynamicResource SpacingSM}"
         ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}">
 
         <ItemsControl x:Name="PART_Items" ItemsSource="{Binding ItemsSource, ElementName=listItemPicker}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <StackPanel Spacing="4" />
+                    <StackPanel Spacing="{DynamicResource SpacingSM}" />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
         </ItemsControl>

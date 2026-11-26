@@ -7,7 +7,7 @@
 
     <Views:FrameMeshShape>
 
-        <ui:StackPanelPositioned Spacing="{DynamicResource SpacingXXS}">
+        <ui:StackPanelPositioned>
 
             <ui:DragValue
                 Caption="Radius"

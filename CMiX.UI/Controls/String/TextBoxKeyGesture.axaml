@@ -24,7 +24,7 @@
         CornerRadius="{DynamicResource CornerRadiusAll}">
         <TextBlock
             x:Name="gestureText"
-            Padding="6,0"
+            Padding="{DynamicResource PaddingControlTight}"
             VerticalAlignment="Center"
             Foreground="{DynamicResource ForegroundBrush}" />
     </Border>

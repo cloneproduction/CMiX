@@ -40,8 +40,6 @@
             <ControlTemplate>
                 <Border
                     Name="border"
-                    Margin="0"
-                    Padding="1"
                     Background="Transparent">
                     <!-- The icon takes the Foreground of the toggle: a template value beats the style of AppIcon, a style of a parent would not. -->
                     <ui:AppIcon Name="icon" Foreground="{TemplateBinding Foreground}" Size="{DynamicResource IconSizeXS}" />
@@ -94,8 +92,8 @@
                     Background="{DynamicResource StateIdleBrush}"
                     CornerRadius="{DynamicResource CornerRadiusLeft}">
                     <Grid>
-                        <ui:AppIcon Margin="8,0,0,0" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" Size="{DynamicResource IconSizeXS}" />
-                        <TextBlock HorizontalAlignment="Center" Padding="8,4,4,4" Text="{TemplateBinding Content}" />
+                        <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" Size="{DynamicResource IconSizeXS}" />
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Padding="{DynamicResource PaddingControl}" Text="{TemplateBinding Content}" />
                     </Grid>
                 </Border>
             </ControlTemplate>
@@ -118,7 +116,7 @@
                     Name="box"
                     Width="{DynamicResource ControlHeightXS}"
                     Height="{DynamicResource ControlHeightXS}"
-                    Padding="4"
+                    Padding="{DynamicResource PaddingTight}"
                     Background="{DynamicResource StateIdleBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ui:AppIcon
@@ -173,7 +171,7 @@
                             VerticalAlignment="Center"
                             IsChecked="{TemplateBinding IsChecked}" />
                         <TextBlock
-                            Padding="4,0"
+                            Padding="{DynamicResource PaddingControlTight}"
                             HorizontalAlignment="Left"
                             Foreground="{TemplateBinding Foreground}"
                             Text="{TemplateBinding Caption}" />

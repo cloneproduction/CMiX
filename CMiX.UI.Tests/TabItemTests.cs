@@ -50,6 +50,28 @@ namespace CMiX.UI.Tests
             Assert.Equal(1.0, IconOpacity(second));
         }
 
+        // An icon tab centers its icon. The icon needs no margin.
+
+        private static Rect IconBounds()
+        {
+            var icon = new CMiX.UI.Controls.AppIcon { IconKey = "Settings", Size = Tokens.Get<double>("IconSizeXS") };
+            var tabs = new TabControl();
+            tabs.Items.Add(new TabItem { Theme = Tokens.Theme("TabItemHorizontal"), Header = icon });
+            TestWindow.Show(tabs, 300, 200);
+            var item = tabs.GetVisualDescendants().OfType<TabItem>().Single();
+            return new Rect(icon.TranslatePoint(default, item)!.Value, icon.Bounds.Size);
+        }
+
+        [AvaloniaFact]
+        public void Show_AnIconTab_CentersTheIcon()
+        {
+            var tab = Tokens.Get<double>("ControlHeightXL");
+            var size = Tokens.Get<double>("IconSizeXS");
+            var offset = (tab - size) / 2;
+
+            Assert.Equal(new Rect(offset, offset, size, size), IconBounds());
+        }
+
         // The content area of a tab control lets the surface behind it show through, so the cards on it stand out.
 
         [AvaloniaFact]

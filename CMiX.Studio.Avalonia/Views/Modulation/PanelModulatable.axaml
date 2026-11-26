@@ -14,8 +14,7 @@
     </HeaderedContentControl.Styles>
 
     <HeaderedContentControl.Header>
-        <Views:ModifierManager Margin="0,8,0,0" 
-                               Caption="Add Modulator" 
+        <Views:ModifierManager Caption="Add Modulator" 
                                OutlineBrush="{DynamicResource CategoryModulatorBrush}" 
                                PanelBackground="{DynamicResource Grey400Brush}" 
                                DataContext="{Binding ModulatorManager}">
@@ -27,7 +26,7 @@
 
     <HeaderedContentControl.Template>
         <ControlTemplate TargetType="Modulation:PanelModulatable">
-            <StackPanel>
+            <StackPanel Spacing="{DynamicResource SpacingMD}">
 
                 <ContentPresenter
                     Content="{TemplateBinding Content}"

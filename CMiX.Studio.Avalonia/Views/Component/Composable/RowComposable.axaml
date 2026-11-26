@@ -6,19 +6,19 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
     <Border
+        Padding="{DynamicResource PaddingControlTight}"
         Background="Transparent"
         PointerPressed="Border_PointerPressed"
         PointerReleased="Border_PointerReleased">
 
-        <DockPanel MinHeight="{DynamicResource ControlHeightMD}">
+        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}" MinHeight="{DynamicResource ControlHeightMD}">
 
             <!-- The mask toggle, then the visibility toggle on the far right. -->
-            <Views:TogglesComposable Margin="4,0" Classes="small" DockPanel.Dock="Right" />
+            <Views:TogglesComposable Classes="small" DockPanel.Dock="Right" />
 
-            <!-- The name starts 8 from the left: 1 of the item padding, 3 of the margin and 4 of the text padding. -->
+            <!-- The name starts after the item padding, the row padding and the text padding. -->
             <ui:TextBoxEditable
                 x:Name="textBoxEditable"
-                Margin="4,0,0,0"
                 Foreground="{DynamicResource ForegroundBrush}"
                 Text="{Binding PrefabService.Name.Value, Mode=TwoWay}" />
 

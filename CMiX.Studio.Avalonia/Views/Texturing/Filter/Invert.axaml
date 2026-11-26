@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="invert">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <Modulation:SliderModulatable
             Caption="Factor"
@@ -18,7 +18,6 @@
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=invert}" />
 
         <ui:ComboBoxCaptioned
-            Margin="0,8"
             Caption="Channel"
             ItemsSource="{x:Static Resources:EnumProviders.InvertChannel}"
             ResetCommand="{Binding InvertChannelSelector.ResetCommand}"

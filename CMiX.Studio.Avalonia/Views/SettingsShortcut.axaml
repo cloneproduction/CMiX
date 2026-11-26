@@ -3,23 +3,29 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base">
+    xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+    Padding="{DynamicResource PaddingPanel}">
 
     <!-- The DataContext is a ShortcutSettings. -->
-    <StackPanel Margin="8" Spacing="{DynamicResource SpacingMD}">
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <Button
             x:Name="resetAllButton"
             Height="{DynamicResource ControlHeightMD}"
-            Padding="8,0"
+            Padding="{DynamicResource PaddingControl}"
             HorizontalAlignment="Right"
             Command="{Binding ResetAllCommand}"
             Content="Reset All" />
 
         <ItemsControl x:Name="scopeList" ItemsSource="{Binding Scopes}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="{DynamicResource SpacingLG}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Margin="0,0,0,8" Spacing="4">
+                    <StackPanel Spacing="{DynamicResource SpacingSM}">
 
                         <TextBlock
                             x:Name="scopeHeader"
@@ -27,10 +33,14 @@
                             Text="{Binding Name}" />
 
                         <ItemsControl ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="{DynamicResource SpacingSM}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:ContentCaptioned
-                                        Margin="0,0,0,4"
                                         Caption="{Binding Label}"
                                         ToolTip.Tip="{Binding ConflictText}">
                                         <Grid ColumnDefinitions="*,Auto">

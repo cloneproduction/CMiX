@@ -217,10 +217,18 @@ namespace CMiX.UI.AttachedProperties
             if (listBox.ItemCount == 0)
                 return 0;
 
-            if (insertIndex < listBox.ItemCount)
+            if (insertIndex < listBox.ItemCount && listBox.ContainerFromIndex(insertIndex) is Control container)
             {
-                if (listBox.ContainerFromIndex(insertIndex) is Control container)
-                    return container.TranslatePoint(new Point(0, 0), listBox)?.Y ?? 0;
+                var top = container.TranslatePoint(new Point(0, 0), listBox)?.Y ?? 0;
+
+                // The line is in the middle of the gap that the panel puts between two items.
+                if (insertIndex > 0 && listBox.ContainerFromIndex(insertIndex - 1) is Control previous)
+                {
+                    var previousBottom = (previous.TranslatePoint(new Point(0, 0), listBox)?.Y ?? 0) + previous.Bounds.Height;
+                    return (previousBottom + top) / 2;
+                }
+
+                return top;
             }
 
             if (listBox.ContainerFromIndex(listBox.ItemCount - 1) is Control last)

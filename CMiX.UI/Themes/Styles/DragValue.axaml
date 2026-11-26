@@ -167,7 +167,7 @@
                                         VerticalAlignment="Stretch"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
 
-                                        <DockPanel LastChildFill="False" Margin="6,0">
+                                        <DockPanel LastChildFill="False" Margin="{DynamicResource PaddingControlTight}">
                                             <TextBlock
                                                 Name="captionDisplay"
                                                 DockPanel.Dock="Left"

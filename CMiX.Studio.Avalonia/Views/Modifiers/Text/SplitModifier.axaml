@@ -5,29 +5,21 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:TextModifiers="clr-namespace:CMiX.Core.Text.Modifiers;assembly=CMiX.Core"
     xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources">
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:ComboBoxCaptioned
-            Margin="0,0,0,8"
             Caption="Type"
             ItemsSource="{x:Static Resources:EnumProviders.SplitType}"
             ResetCommand="{Binding Type.ResetCommand}"
             SelectedItem="{Binding Type.Value}" />
 
-        <Grid IsEnabled="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static TextModifiers:SplitType.Separator}}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="40*" />
-                <ColumnDefinition Width="60*" />
-            </Grid.ColumnDefinitions>
-            <TextBlock
-                Padding="0,0,8,0"
-                HorizontalAlignment="Right"
-                Text="Separator" />
+        <ui:ContentCaptioned
+            Caption="Separator"
+            IsEnabled="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static TextModifiers:SplitType.Separator}}">
             <TextBox
-                Grid.Column="1"
                 Theme="{StaticResource TextBoxTypeWriter}"
                 Text="{Binding Separator.Value}" />
-        </Grid>
+        </ui:ContentCaptioned>
 
     </StackPanel>
 </UserControl>

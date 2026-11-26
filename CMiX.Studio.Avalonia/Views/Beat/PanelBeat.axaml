@@ -8,7 +8,7 @@
 
     <ui:ContentCaptioned Caption="Beat">
 
-        <ui:DockPanelPositioned>
+        <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingXXS}">
 
             <ui:ButtonIcon
                 Command="{Binding MultiplyCommand}"
@@ -17,7 +17,6 @@
                 IconKey="Add" />
 
             <ui:ButtonIcon
-                Margin="1,0,1,0"
                 Command="{Binding DivideCommand}"
                 DockPanel.Dock="Right"
                 Classes="filled"

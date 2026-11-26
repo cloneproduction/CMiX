@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="kuwahara">
 
-    <StackPanel>
+    <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <ui:ComboBoxCaptioned
             Caption="Type"
@@ -17,7 +17,6 @@
             SelectedItem="{Binding Type.Value}" />
 
         <Modulation:SliderModulatable
-            Margin="0,8,0,0"
             Caption="Radius"
             DataContext="{Binding Radius}"
             Maximum="10"

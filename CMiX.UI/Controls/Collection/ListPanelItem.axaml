@@ -9,23 +9,30 @@
          This control is not a templated control on purpose: a control that shows foreign content
          in its template takes over the template parent of that content, and the bindings of the
          application to its own template would break. -->
-    <StackPanel>
+    <Grid RowDefinitions="Auto,Auto" RowSpacing="{DynamicResource SpacingMD}">
 
         <ItemsControl
             x:Name="items"
             ContainerPrepared="OnContainerPrepared"
             ui:ListBoxReorder.Service="{Binding ReorderService, ElementName=listPanelItem}"
             ItemTemplate="{Binding ItemTemplate, ElementName=listPanelItem}"
-            ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}" />
+            ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="{DynamicResource SpacingMD}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
 
         <ToggleButton
             x:Name="addToggle"
-            Margin="0,8,0,0"
+            Grid.Row="1"
             Background="{DynamicResource Grey600Brush}"
             Content="{Binding AddCaption, ElementName=listPanelItem}"
             Theme="{StaticResource ToggleButtonPopup}" />
 
         <Popup
+            Grid.Row="1"
             ui:TogglePopup.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listPanelItem}"
             ui:TogglePopup.MatchesToggleWidth="True"
             ui:TogglePopup.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listPanelItem}"
@@ -40,6 +47,6 @@
 
         </Popup>
 
-    </StackPanel>
+    </Grid>
 
 </UserControl>
