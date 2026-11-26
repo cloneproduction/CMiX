@@ -1,0 +1,80 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Views;
+using Xunit;
+using Composition = CMiX.Core.Compositing.Composition;
+using Layer = CMiX.Core.Compositing.Layer;
+
+namespace CMiX.Studio.Avalonia.Tests
+{
+    // The Layers group and the Compositions group show a card per item in the inspector.
+    public class PanelInspectorStructureGroupTests : IDisposable
+    {
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        private static int CardCount(ListCardComposable list) =>
+            list.GetVisualDescendants().OfType<HeaderedContentControl>().Count();
+
+        private static Button AddButton(ListCardComposable list) =>
+            list.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "addButton");
+
+        [AvaloniaFact]
+        public void Select_TheLayersGroup_ShowsACardPerLayerAndAddsALayer()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            var composition = (Composition)screen.CompositionNode.Item!;
+            var layersNode = screen.CompositionNode.Children.Single(group => group.Group is LayersGroup);
+
+            screen.Select(layersNode);
+
+            Assert.False(screen.Placeholder.IsVisible);
+            Assert.IsType<LayersGroup>(screen.Editor.Content);
+            var list = screen.Find<ListCardComposable>()!;
+            Assert.Same(composition.LayerManager, list.DataContext);
+            Assert.Equal("Add Layer", list.AddCaption);
+            Assert.Equal(composition.LayerManager.ManagerData.Items.Count, CardCount(list));
+
+            var button = AddButton(list);
+            button.Command!.Execute(button.CommandParameter);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(2, composition.LayerManager.ManagerData.Items.Count);
+            Assert.IsType<Layer>(composition.LayerManager.ManagerData.Items[1]);
+            Assert.Equal(2, CardCount(list));
+        }
+
+        [AvaloniaFact]
+        public void Select_TheCompositionsGroup_ShowsACardPerCompositionAndAddsAComposition()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            var compositions = screen.ViewModel.Project.CompositionManager;
+            var count = compositions.ManagerData.Items.Count;
+
+            screen.Select(screen.Tree.Roots.Single(group => group.Group is CompositionsGroup));
+
+            Assert.False(screen.Placeholder.IsVisible);
+            Assert.IsType<CompositionsGroup>(screen.Editor.Content);
+            var list = screen.Find<ListCardComposable>()!;
+            Assert.Same(compositions, list.DataContext);
+            Assert.Equal("Add Composition", list.AddCaption);
+            Assert.Equal(count, CardCount(list));
+
+            var button = AddButton(list);
+            button.Command!.Execute(button.CommandParameter);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(count + 1, compositions.ManagerData.Items.Count);
+            Assert.IsType<Composition>(compositions.ManagerData.Items[count]);
+            Assert.Equal(count + 1, CardCount(list));
+        }
+    }
+}
