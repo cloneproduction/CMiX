@@ -16,6 +16,7 @@
     <HeaderedContentControl.Header>
         <Views:ModifierManager Margin="0,8,0,0" 
                                Caption="Add Modulator" 
+                               OutlineBrush="{DynamicResource CategoryModulatorBrush}" 
                                PanelBackground="{DynamicResource Grey400Brush}" 
                                DataContext="{Binding ModulatorManager}">
             <Views:ModifierManager.AddContent>

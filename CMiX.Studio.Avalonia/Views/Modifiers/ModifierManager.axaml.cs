@@ -41,6 +41,15 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(PanelBackgroundProperty, value);
         }
 
+        // The kind colour of the list. The selected card has an outline in this brush.
+        public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
+            AvaloniaProperty.Register<ModifierManager, IBrush?>(nameof(OutlineBrush));
+        public IBrush? OutlineBrush
+        {
+            get => GetValue(OutlineBrushProperty);
+            set => SetValue(OutlineBrushProperty, value);
+        }
+
         // The add popup of the modifier panels stays open when the pointer goes away. A press outside it, a click on a modifier
         // and the toggle close it (see TogglePopup.ClosesOnPointerAway). Set it to true for a panel that should close like the others.
         public static readonly StyledProperty<bool> AddClosesOnPointerAwayProperty =

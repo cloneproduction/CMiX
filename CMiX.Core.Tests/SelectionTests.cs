@@ -115,6 +115,34 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void SelectItemCommand_AnItemOfTheList_SelectsItAsOneUndoStepAndSendsOneSelect()
+        {
+            var setup = ThreeItems();
+            var undo = setup.Provider.GetRequiredService<UndoManager>();
+
+            setup.Manager.SelectItemCommand.Execute(setup.Items[0]);
+
+            Assert.Same(setup.Items[0], setup.Manager.SelectedItem);
+            Assert.Equal(0, Assert.Single(setup.Sent.Sent.OfType<MessageSelectItem>()).Index);
+            undo.Undo();
+            Assert.Same(setup.Items[2], setup.Manager.SelectedItem);
+            Assert.False(undo.CanUndo);
+        }
+
+        [Fact]
+        public void Select_AnItemOfAnotherList_ChangesNothing()
+        {
+            var setup = ThreeItems();
+            var foreign = setup.Provider.GetRequiredService<ControlFactory>().Create(typeof(CheckerBoard));
+
+            setup.Manager.Select(foreign);
+
+            Assert.Same(setup.Items[2], setup.Manager.SelectedItem);
+            Assert.Equal(setup.Items, setup.Manager.ManagerData.Items);
+            Assert.Empty(setup.Sent.Sent);
+        }
+
+        [Fact]
         public void ListEdits_OfAManager_SendTheIndexSelectedAfterTheEdit()
         {
             var provider = TestServiceProviderFactory.Create();

@@ -11,6 +11,7 @@
 
         <Setter Property="Template">
             <ControlTemplate>
+              <Panel>
                 <Expander
                     Name="PART_Expander"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
@@ -27,8 +28,17 @@
                         <DockPanel>
 
                             <StackPanel
+                                Classes.selected="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}"
                                 DockPanel.Dock="Right"
                                 Orientation="Horizontal">
+
+                                <!-- The style of AppIcon beats a theme style, so a style of this panel colours the menu icon.
+                                     The child selectors keep it off the cards in the body. -->
+                                <StackPanel.Styles>
+                                    <Style Selector="StackPanel.selected > ui|ButtonIcon#menuButton > ui|AppIcon">
+                                        <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+                                    </Style>
+                                </StackPanel.Styles>
 
                                 <ui:ButtonIcon
                                     Name="menuButton"
@@ -81,6 +91,7 @@
                                 </ui:ButtonIcon>
 
                                 <ToggleButton
+                                    Name="eye"
                                     Width="{DynamicResource ControlHeightMD}"
                                     Height="{DynamicResource ControlHeightMD}"
                                     IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
@@ -112,8 +123,24 @@
                         ui:EditCycle.IsLoop="True" />
 
                 </Expander>
+
+                <!-- The outline of a selected item. PanelItem sets its thickness and puts it outside the item by the offset. -->
+                <Border
+                    Name="PART_SelectedOutline"
+                    BorderBrush="{TemplateBinding OutlineBrush}"
+                    CornerRadius="{DynamicResource CornerRadiusAll}"
+                    IsHitTestVisible="False"
+                    IsVisible="False" />
+              </Panel>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^:selected /template/ Border#PART_SelectedOutline">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:selected /template/ ToggleButton#eye">
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>

@@ -27,6 +27,8 @@
                     Title="{Binding PrefabService.Name.Value}"
                     IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}"
                     IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                    OutlineBrush="{Binding $parent[Views:ModifierManager].OutlineBrush}"
+                    SelectCommand="{Binding $parent[ItemsControl].DataContext.SelectItemCommand}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed}"
                     DuplicateCommand="{Binding $parent[ItemsControl].DataContext.DuplicateItemCommand}"
                     MoveUpCommand="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.MoveItemUpCommand}"
@@ -34,6 +36,14 @@
                     RemoveCommand="{Binding $parent[ItemsControl].DataContext.RemoveItemCommand}"
                     CommandParameter="{Binding}"
                     PanelBackground="{Binding $parent[Views:ModifierManager].PanelBackground}">
+
+                    <!-- The card is selected while it is the selected item of the manager. -->
+                    <ui:PanelItem.IsSelected>
+                        <MultiBinding Converter="{x:Static ui:ReferenceEqualsConverter.Instance}">
+                            <Binding />
+                            <Binding Path="$parent[ItemsControl].DataContext.SelectedItem" />
+                        </MultiBinding>
+                    </ui:PanelItem.IsSelected>
 
                     <i:Interaction.Behaviors>
                         <Behaviors:ModulatorHoverBehavior />

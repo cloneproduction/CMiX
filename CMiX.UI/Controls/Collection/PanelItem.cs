@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 
 namespace CMiX.UI.Controls.Collection
@@ -15,13 +16,50 @@ namespace CMiX.UI.Controls.Collection
     // It knows nothing about the model: the application sets the properties. A theme chooses which
     // parts of the header exist, so a variant is a theme and not a switch. The default theme has
     // a body that collapses, a Menu button with the item actions, the IsChecked toggle as an eye, and a drag from the name.
+    // A selected item has an outline in OutlineBrush.
     public class PanelItem : ContentControl
     {
+        private const string OutlineThicknessKey = "ListTreeDropOutlineThickness";
+        private const string OutlineOffsetKey = "ListTreeDropOutlineOffset";
+
         private Expander? _expander;
+        private Border? _selectedOutline;
 
         static PanelItem()
         {
             PanelBackgroundProperty.Changed.AddClassHandler<PanelItem>((item, e) => item.UpdatePanelBackground());
+            IsSelectedProperty.Changed.AddClassHandler<PanelItem>((item, e) => item.PseudoClasses.Set(":selected", item.IsSelected));
+            Button.ClickEvent.AddClassHandler<PanelItem>((item, e) => item.OnClick(e));
+        }
+
+        // The application sets it from its own selection. The theme draws the outline of a selected item.
+        public static readonly StyledProperty<bool> IsSelectedProperty =
+            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsSelected), false);
+
+        public bool IsSelected
+        {
+            get => GetValue(IsSelectedProperty);
+            set => SetValue(IsSelectedProperty, value);
+        }
+
+        // The colour of the outline of a selected item.
+        public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
+            AvaloniaProperty.Register<PanelItem, IBrush?>(nameof(OutlineBrush));
+
+        public IBrush? OutlineBrush
+        {
+            get => GetValue(OutlineBrushProperty);
+            set => SetValue(OutlineBrushProperty, value);
+        }
+
+        // A click on the header runs it with CommandParameter. The click also opens or closes the body.
+        public static readonly StyledProperty<ICommand?> SelectCommandProperty =
+            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(SelectCommand));
+
+        public ICommand? SelectCommand
+        {
+            get => GetValue(SelectCommandProperty);
+            set => SetValue(SelectCommandProperty, value);
         }
 
         public static readonly StyledProperty<string> TitleProperty =
@@ -143,7 +181,32 @@ namespace CMiX.UI.Controls.Collection
         {
             base.OnApplyTemplate(e);
             _expander = e.NameScope.Find<Expander>("PART_Expander");
+            _selectedOutline = e.NameScope.Find<Border>("PART_SelectedOutline");
             UpdatePanelBackground();
+            UpdateSelectedOutline();
+        }
+
+        // The outline lies outside the item by the offset, so the layout of the item does not move.
+        private void UpdateSelectedOutline()
+        {
+            if (_selectedOutline == null)
+                return;
+
+            var offset = ReadSize(OutlineOffsetKey);
+            _selectedOutline.BorderThickness = new Thickness(ReadSize(OutlineThicknessKey));
+            _selectedOutline.Margin = new Thickness(-offset);
+        }
+
+        private double ReadSize(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;
+
+        // Only the header toggle of this item selects it. The buttons of the header and the items of the body do not.
+        private void OnClick(RoutedEventArgs e)
+        {
+            if (_expander == null || e.Source is not ToggleButton toggle || !ReferenceEquals(toggle.TemplatedParent, _expander))
+                return;
+
+            if (SelectCommand?.CanExecute(CommandParameter) == true)
+                SelectCommand.Execute(CommandParameter);
         }
 
         // A TemplateBinding would reset the theme background to null when no PanelBackground is set.

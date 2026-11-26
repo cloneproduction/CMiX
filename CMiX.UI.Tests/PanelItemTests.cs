@@ -217,6 +217,109 @@ namespace CMiX.UI.Tests
             Assert.False(item.IsExpanded);
         }
 
+        private static Border OutlineOf(PanelItem item) =>
+            item.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_SelectedOutline");
+
+        private static (Window window, PanelItem selected, PanelItem other) ShowTwo()
+        {
+            var selected = new PanelItem { Title = "Blur", OutlineBrush = Brushes.Crimson, IsSelected = true };
+            var other = new PanelItem { Title = "Grid", OutlineBrush = Brushes.Crimson };
+            var window = TestWindow.Show(new StackPanel { Margin = new Thickness(10), Children = { selected, other } }, 400, 300);
+            return (window, selected, other);
+        }
+
+        [AvaloniaFact]
+        public void IsSelected_OnOneItem_ShowsTheOutlineOnlyOnThatItem()
+        {
+            var (_, selected, other) = ShowTwo();
+
+            Assert.True(OutlineOf(selected).IsEffectivelyVisible);
+            Assert.False(OutlineOf(other).IsVisible);
+
+            other.IsSelected = true;
+            selected.IsSelected = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(OutlineOf(selected).IsVisible);
+            Assert.True(OutlineOf(other).IsEffectivelyVisible);
+        }
+
+        [AvaloniaFact]
+        public void IsSelected_TheOutline_IsOutsideTheItemInTheBrushOfTheItem()
+        {
+            var (_, selected, other) = ShowTwo();
+            var outline = OutlineOf(selected);
+            var thickness = Tokens.Get<double>("ListTreeDropOutlineThickness");
+            var offset = Tokens.Get<double>("ListTreeDropOutlineOffset");
+
+            Assert.Equal(1.5, thickness);
+            Assert.Equal(2, offset);
+            Assert.Equal(new Thickness(thickness), outline.BorderThickness);
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), outline.CornerRadius);
+            Assert.Same(Brushes.Crimson, outline.BorderBrush);
+            Assert.Equal(new Point(-offset, -offset), outline.TranslatePoint(new Point(0, 0), selected));
+            Assert.Equal(selected.Bounds.Width + 2 * offset, outline.Bounds.Width);
+            Assert.Equal(selected.Bounds.Height + 2 * offset, outline.Bounds.Height);
+            Assert.Equal(other.Bounds.Size, selected.Bounds.Size);
+            Assert.False(outline.IsHitTestVisible);
+        }
+
+        [AvaloniaFact]
+        public void IsSelected_TheMenuAndTheEye_TurnWhiteOnlyOnTheSelectedItem()
+        {
+            var (_, selected, other) = ShowTwo();
+            Color MenuIcon(PanelItem item) => ((ISolidColorBrush)ButtonWithIcon(item, "Menu").GetVisualDescendants().OfType<AppIcon>().First().Foreground!).Color;
+            Color Eye(PanelItem item) => ((ISolidColorBrush)EyeOf(item).Foreground!).Color;
+            var white = Tokens.Color("ActiveForegroundBrush");
+
+            Assert.Equal(white, MenuIcon(selected));
+            Assert.Equal(white, Eye(selected));
+            Assert.Equal(Tokens.Color("ForegroundBrush"), MenuIcon(other));
+            Assert.Equal(Tokens.Color("ForegroundBrush"), Eye(other));
+            Assert.NotEqual(white, Tokens.Color("ForegroundBrush"));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheName_RunsSelectCommandWithTheParameterAndOpensTheCard()
+        {
+            var parameters = new List<object?>();
+            var item = new PanelItem { Title = "Grid", CommandParameter = "the item", SelectCommand = new RelayCommand<object?>(parameters.Add) };
+            var (window, _) = Show(item);
+
+            PointerInput.Click(window, NameOf(item).TranslatePoint(new Point(2, 2), window)!.Value);
+
+            Assert.Equal(new object?[] { "the item" }, parameters);
+            Assert.True(item.IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheMenuTheEyeOrTheBody_RunsNoSelectCommand()
+        {
+            var parameters = new List<object?>();
+            var body = new Button { Content = "body" };
+            var item = new PanelItem { Title = "Grid", IsExpanded = true, Content = body, SelectCommand = new RelayCommand<object?>(parameters.Add) };
+            var (window, _) = Show(item);
+
+            PointerInput.Click(window, EyeOf(item), MouseButton.Left);
+            PointerInput.Click(window, body, MouseButton.Left);
+            PointerInput.Click(window, ButtonWithIcon(item, "Menu"), MouseButton.Left);
+
+            Assert.Empty(parameters);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheNameOfAnItemInTheBody_SelectsOnlyThatItem()
+        {
+            var parameters = new List<object?>();
+            var inner = new PanelItem { Title = "Inner", CommandParameter = "inner", SelectCommand = new RelayCommand<object?>(parameters.Add) };
+            var outer = new PanelItem { Title = "Outer", CommandParameter = "outer", IsExpanded = true, Content = inner, SelectCommand = new RelayCommand<object?>(parameters.Add) };
+            var (window, _) = Show(outer);
+
+            PointerInput.Click(window, NameOf(inner).TranslatePoint(new Point(2, 2), window)!.Value);
+
+            Assert.Equal(new object?[] { "inner" }, parameters);
+        }
+
         [AvaloniaFact]
         public void PanelBackground_NotSet_ShowsTheThemeBackground()
         {

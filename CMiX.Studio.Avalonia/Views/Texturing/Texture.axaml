@@ -33,6 +33,7 @@
                 x:Name="filterManager"
                 Margin="8, 0, 8, 8"
                 Caption="Add Filter"
+                OutlineBrush="{DynamicResource CategoryFilterBrush}"
                 DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}">
                 <Views:ModifierManager.AddContent>
                     <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />

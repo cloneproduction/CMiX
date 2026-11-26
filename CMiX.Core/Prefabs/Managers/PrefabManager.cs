@@ -50,6 +50,7 @@ namespace CMiX.Core.Prefabs.Managers
             RemoveItemCommand = new RelayCommand<IControl>(RemoveItem);
             DuplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item));
             ClearSelectionCommand = new RelayCommand(ClearSelection);
+            SelectItemCommand = new RelayCommand<IControl>(Select);
             ResetItemCommand = new RelayCommand<IControl>(ResetItem);
             ManagerReorderService = reorderServiceFactory?.Invoke(ManagerData, MoveItem);
             RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
@@ -112,6 +113,7 @@ namespace CMiX.Core.Prefabs.Managers
         public ICommand RemoveItemCommand { get; }
         public ICommand DuplicateItemCommand { get; }
         public override ICommand ClearSelectionCommand { get; }
+        public ICommand SelectItemCommand { get; }
         public ICommand ResetItemCommand { get; }
         public ICommand RemoveEverywhereCommand { get; }
 
@@ -286,6 +288,14 @@ namespace CMiX.Core.Prefabs.Managers
             var previousIndex = ManagerData.Items.IndexOf(previousItem);
             if (previousIndex < 0) { _list.ClearSelection(); return; }
             Run(new ClearSelectionUndoCommand(_list));
+        }
+
+        // Selects an item of this list as SelectAt does. An item that is not in the list changes nothing.
+        public void Select(IControl control)
+        {
+            var index = ManagerData.Items.IndexOf(control);
+            if (index >= 0)
+                SelectAt(index);
         }
 
         public void SelectAt(int index)

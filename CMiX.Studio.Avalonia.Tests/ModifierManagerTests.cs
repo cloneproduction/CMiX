@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
@@ -176,6 +177,67 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(!wasExpanded, panel.IsExpanded);
             Assert.Equal(order, manager.ManagerData.Items);
+        }
+
+        private static List<PanelItem> SelectedCards(Control view) => Items(view).Where(panel => panel.IsSelected).ToList();
+
+        [AvaloniaFact]
+        public void Click_TheNameOfACard_SelectsThatItemInTheManagerAndOpensTheCard()
+        {
+            var (manager, window, view) = Show(2);
+            var first = manager.ManagerData.Items[0];
+            var panel = Items(view).Single(p => ReferenceEquals(p.DataContext, first));
+            var wasExpanded = panel.IsExpanded;
+            Assert.NotSame(first, manager.SelectedItem);
+
+            PointerInput.Click(window, NameOf(window, panel));
+
+            Assert.Same(first, manager.SelectedItem);
+            Assert.Equal(0, manager.ManagerData.SelectedIndex);
+            Assert.Equal(new[] { panel }, SelectedCards(view));
+            Assert.Equal(!wasExpanded, panel.IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void SelectAtAndUndo_OnTheManager_MoveTheSelectedCard()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.ModulatorManager.AddItem(typeof(FFTModulator));
+            blur.ModulatorManager.AddItem(typeof(FFTModulator));
+            var manager = blur.ModulatorManager;
+            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add Modulator" };
+            var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var undo = provider.GetRequiredService<UndoManager>();
+            undo.Clear();
+            PanelItem CardOf(int index) => Items(view).Single(p => ReferenceEquals(p.DataContext, manager.ManagerData.Items[index]));
+            Assert.Equal(new[] { CardOf(1) }, SelectedCards(view));
+
+            PointerInput.Click(window, NameOf(window, CardOf(0)));
+            Assert.Equal(new[] { CardOf(0) }, SelectedCards(view));
+
+            undo.Undo();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(manager.ManagerData.Items[1], manager.SelectedItem);
+            Assert.Equal(new[] { CardOf(1) }, SelectedCards(view));
+            Assert.False(undo.CanUndo);
+
+            manager.ClearSelection();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(SelectedCards(view));
+        }
+
+        [AvaloniaFact]
+        public void OutlineBrush_OfTheList_IsTheOutlineOfEachCard()
+        {
+            var (_, _, view) = Show(2);
+
+            view.OutlineBrush = Brushes.Crimson;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.All(Items(view), panel => Assert.Same(Brushes.Crimson, panel.OutlineBrush));
         }
 
         [AvaloniaFact]
