@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 {
     // The menu of a row of a list of prefabs, in the look of the other menus (see ContextMenuTitled). It starts
     // with the name of the item and acts on the item of the row, not on the selected item.
-    // The list box that holds the row has the manager of the list as its data context.
+    // The items control that holds the row has the manager of the list as its data context.
     // The caller picks the rows and the lines between them.
     public sealed class PrefabRowMenu
     {
@@ -313,9 +313,9 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             return row;
         }
 
-        // The item of a row of a list box, and the manager of the list box.
+        // The item of a row of a list, and the manager of the list.
         private static (PrefabManager Manager, IControl Item)? ListTarget(Control row) =>
-            row.DataContext is IControl item && row.FindAncestorOfType<ListBox>()?.DataContext is PrefabManager manager
+            row.DataContext is IControl item && row.FindAncestorOfType<ItemsControl>()?.DataContext is PrefabManager manager
                 ? (manager, item)
                 : null;
 

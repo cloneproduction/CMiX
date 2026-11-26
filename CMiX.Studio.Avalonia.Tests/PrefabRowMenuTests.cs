@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -147,6 +148,29 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Null(RowAt(slotList, 0).ContextMenu);
             Assert.Null(RowAt(repositoryList, 0).ContextMenu);
+        }
+
+        [AvaloniaFact]
+        public void CardMenu_Duplicate_DuplicatesTheLayerOfTheCard()
+        {
+            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            compositions.AddItem(typeof(Composition));
+            var layers = ((Composition)compositions.SelectedItem).LayerManager;
+            layers.AddItem(typeof(Layer));
+            layers.AddItem(typeof(Layer));
+            var view = new CMiX.Studio.Avalonia.Views.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
+            windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var item = layers.ManagerData.Items[0];
+            var row = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.RowComposable>().First();
+
+            OpenMenu(row).Single(menuRow => Equals(menuRow.Header, "Duplicate"))
+                .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(3, layers.ManagerData.Items.Count);
+            Assert.Equal(0, layers.ManagerData.Items.IndexOf(item));
+            Assert.NotSame(item, layers.ManagerData.Items[1]);
         }
 
         [AvaloniaFact]
