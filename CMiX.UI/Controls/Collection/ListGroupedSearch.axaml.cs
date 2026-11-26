@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Search;
 using CMiX.UI.Themes;
 
@@ -202,7 +203,7 @@ namespace CMiX.UI.Controls.Collection
 
             // A list that is not collapsible shows the name of the category only.
             if (Collapsible)
-                panel.Children.Add(new AppIcon { IconKey = IsOpen(group) ? "ChevronDown" : "ChevronRight", Size = IconSize, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+                panel.Children.Add(new Chevron { IsOpen = IsOpen(group), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
             panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 

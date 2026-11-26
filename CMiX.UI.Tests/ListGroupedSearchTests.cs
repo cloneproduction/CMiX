@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -84,13 +85,26 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.All(list.Groups!, group => Assert.True(list.IsOpen(group)));
-            Assert.Empty(list.GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.IconKey is "ChevronDown" or "ChevronRight"));
+            Assert.Empty(list.GetVisualDescendants().OfType<Chevron>());
 
             // A click on a header changes nothing and picks nothing, and the highlight skips the headers.
             Click(window, list.RowVisuals.First(row => row.Classes.Contains("header")));
             Assert.Empty(picks);
             Assert.All(list.Groups!, group => Assert.True(list.IsOpen(group)));
             Assert.DoesNotContain("header", list.RowVisuals[list.HighlightedIndex].Classes);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheGroups_MarksEachHeaderWithAChevronThatShowsItsState()
+        {
+            var (_, list, _) = Show();
+
+            var headers = list.RowVisuals.Where(row => row.Classes.Contains("header")).ToList();
+            var chevrons = headers.Select(header => ((StackPanel)header.Content!).Children.OfType<Chevron>().Single()).ToList();
+
+            Assert.Equal(list.Groups!.Select(list.IsOpen), chevrons.Select(chevron => chevron.IsOpen));
+            Assert.Contains(chevrons, chevron => chevron.IsOpen);
+            Assert.Contains(chevrons, chevron => !chevron.IsOpen);
         }
 
         [AvaloniaFact]
