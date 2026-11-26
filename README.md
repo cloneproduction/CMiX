@@ -134,7 +134,10 @@ The file maps a command name to a gesture:
 | `Edit.Undo` | Ctrl+Z | Undo |
 | `Edit.Redo` | Ctrl+Shift+Z | Redo |
 | `Edit.RedoAlt` | Ctrl+Y | Redo |
+| `File.New` | Ctrl+N | Make a new project |
 | `File.Open` | Ctrl+O | Open a project file |
+| `File.Save` | Ctrl+S | Save the project |
+| `File.SaveAs` | Ctrl+Shift+S | Save the project to a new file |
 | `Window.NextPanel` | Ctrl+Tab | Put the focus in the next panel |
 | `Window.PreviousPanel` | Ctrl+Shift+Tab | Put the focus in the previous panel |
 | `Window.FocusPanel1` to `Window.FocusPanel4` | Ctrl+1 to Ctrl+4 | Put the focus in panel 1 to 4. A panel that is not there does nothing |

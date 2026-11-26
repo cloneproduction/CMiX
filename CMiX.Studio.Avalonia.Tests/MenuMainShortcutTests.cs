@@ -25,7 +25,10 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaTheory]
         [InlineData("Edit", "Undo", "Edit.Undo")]
         [InlineData("Edit", "Redo", "Edit.Redo")]
+        [InlineData("File", "New", "File.New")]
         [InlineData("File", "Open", "File.Open")]
+        [InlineData("File", "Save", "File.Save")]
+        [InlineData("File", "Save As", "File.SaveAs")]
         public void Open_AMenuMainRow_ShowsTheGestureOfTheShortcutMap(string top, string row, string shortcut)
         {
             var (gesture, viewModel) = OpenAndFindGesture(top, row);
