@@ -6,10 +6,11 @@
 
     <!-- The buttons of the toolbar of the lists of compositions and layers (ToolbarComposable), for the selected node
          of the tree. A button is disabled when the selected node has nothing to do for it. -->
-    <DockPanel LastChildFill="False">
+    <DockPanel Height="{DynamicResource ControlHeightMD}" LastChildFill="False">
 
         <ui:ButtonIcon
             x:Name="addButton"
+            Classes="quiet"
             Click="OnAddClick"
             IconKey="Add"
             Tip="Add"
@@ -17,6 +18,7 @@
 
         <ui:ButtonIcon
             x:Name="duplicateButton"
+            Classes="quiet"
             Command="{Binding DuplicateItemCommand}"
             IconKey="Duplicate"
             DisabledReason="Select a row to duplicate."
@@ -25,6 +27,7 @@
 
         <ui:ButtonIcon
             x:Name="moveUpButton"
+            Classes="quiet"
             Command="{Binding MoveItemUpCommand}"
             IconKey="ArrowUp"
             DisabledReason="Select a row that can move up."
@@ -33,6 +36,7 @@
 
         <ui:ButtonIcon
             x:Name="moveDownButton"
+            Classes="quiet"
             Command="{Binding MoveItemDownCommand}"
             IconKey="ArrowDown"
             DisabledReason="Select a row that can move down."
@@ -41,6 +45,7 @@
 
         <ui:ButtonIcon
             x:Name="removeButton"
+            Classes="quiet"
             Command="{Binding RemoveItemCommand}"
             DockPanel.Dock="Right"
             IconKey="Remove"
