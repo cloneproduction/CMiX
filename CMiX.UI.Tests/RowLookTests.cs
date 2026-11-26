@@ -28,7 +28,7 @@ namespace CMiX.UI.Tests
 
         private static Color? Background(ListBoxItem row) => (Parts.Find<Border>(row, "Bd").Background as ISolidColorBrush)?.Color;
 
-        private static Color? Band(ListBoxItem row) => (Parts.Find<Border>(row, "band").Background as ISolidColorBrush)?.Color;
+        private static Color? Band(ListBoxItem row) => (Parts.Find<Border>(row, "root").Background as ISolidColorBrush)?.Color;
 
         private static void Pointer(ListBoxItem row, bool over)
         {
@@ -126,7 +126,7 @@ namespace CMiX.UI.Tests
             var presenter = Parts.Find<ContentPresenter>(row, "PART_ContentPresenter");
 
             Assert.Equal(8, presenter.TranslatePoint(new Point(0, 0), row)!.Value.X);
-            Assert.Equal(Round, Parts.Find<Border>(row, "band").CornerRadius);
+            Assert.Equal(Round, Parts.Find<Border>(row, "root").CornerRadius);
         }
 
         [AvaloniaFact]

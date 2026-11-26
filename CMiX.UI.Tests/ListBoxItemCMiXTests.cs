@@ -72,7 +72,7 @@ namespace CMiX.UI.Tests
         {
             var row = ContainerAt(ShowList(Kind, Rows()), 0);
 
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(row, "band").Background));
+            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("TreeTextRestBrush"), TextOf(row));
             Assert.False(Part(row, "bar").IsVisible);
         }
@@ -85,7 +85,7 @@ namespace CMiX.UI.Tests
             Hover(row);
 
             var bar = Part(row, "bar");
-            Assert.Equal(Tokens.Color("RowHoverBrush"), ColorOf(Part(row, "band").Background));
+            Assert.Equal(Tokens.Color("RowHoverBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("ForegroundBrush"), TextOf(row));
             Assert.True(bar.IsVisible);
             Assert.Same(Kind, bar.Background);
@@ -101,7 +101,7 @@ namespace CMiX.UI.Tests
             Select(list, 0);
 
             var bar = Part(row, "bar");
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "band").Background));
+            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextOf(row));
             Assert.True(bar.IsVisible);
             Assert.Same(Kind, bar.Background);
@@ -120,7 +120,7 @@ namespace CMiX.UI.Tests
 
             Hover(row);
 
-            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), ColorOf(Part(row, "band").Background));
+            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(1, Part(row, "bar").Opacity);
         }
 
@@ -132,7 +132,7 @@ namespace CMiX.UI.Tests
 
             Select(list, 0);
 
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "band").Background));
+            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "root").Background));
             Assert.Null(Part(row, "bar").Background);
         }
 
@@ -149,8 +149,8 @@ namespace CMiX.UI.Tests
 
             Select(list, 0);
 
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(rest, "band").Background));
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(ContainerAt(list, 0), "band").Background));
+            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(rest, "root").Background));
+            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(ContainerAt(list, 0), "root").Background));
             Assert.Null(Part(ContainerAt(list, 0), "bar").Background);
         }
 
@@ -250,6 +250,22 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(Tokens.Color("TextMutedBrush"), TextOf(row));
             Assert.Equal(Tokens.Color("TextMutedBrush"), ColorOf(IconOf(row).Foreground));
+        }
+
+        [AvaloniaFact]
+        public void Theme_ListBoxItemCMiX_IsBasedOnTheRowTheme()
+        {
+            Assert.Same(Tokens.Theme("RowItem"), Tokens.Theme("ListBoxItemCMiX").BasedOn);
+        }
+
+        [AvaloniaFact]
+        public void Show_ARowThatIsNotEnabled_KeepsItsFullOpacity()
+        {
+            var row = ContainerAt(ShowList(Kind, Rows()), 0);
+            row.IsEnabled = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, Part(row, "root").Opacity);
         }
     }
 }
