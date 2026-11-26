@@ -231,6 +231,33 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Open_ARowWithAnIcon_GivesTheIconTheSizeOfTheMenuIcons()
+        {
+            var row = MenuItemIcon.Set(new MenuItem { Header = "Copy" }, "Copy");
+            Open(row);
+
+            var icon = Assert.IsType<AppIcon>(row.Icon);
+            Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);
+            Assert.Equal(Tokens.Get<double>("IconSize"), icon.Bounds.Width, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Open_TheMenuOfASlider_GivesTheRowsTheirIcons()
+        {
+            var slider = new SliderCMiX { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
+            var window = TestWindow.Show(slider, 400, 300);
+            var reset = slider.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset"));
+            Assert.Null(reset.Icon);
+
+            PointerInput.Click(window, slider, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+
+            var icon = Assert.IsType<AppIcon>(reset.Icon);
+            Assert.Equal("Reset", icon.IconKey);
+            Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);
+        }
+
+        [AvaloniaFact]
         public void Open_TheTitleRow_IsQuietAndNotDimmed()
         {
             var (_, rows) = OpenFull();

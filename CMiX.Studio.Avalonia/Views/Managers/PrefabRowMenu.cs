@@ -37,7 +37,6 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private const string RemoveId = "row.remove";
         private const string RemoveEverywhereId = "row.remove-everywhere";
 
-        private readonly Control _row;
         private readonly Func<TextBoxEditable?> _nameBox;
         private readonly Func<(PrefabManager Manager, IControl Item)?> _target;
         private readonly IReadOnlyList<RowMenuAdd> _adds;
@@ -55,7 +54,6 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private PrefabRowMenu(Control row, Func<TextBoxEditable?> nameBox, Func<(PrefabManager Manager, IControl Item)?> target,
                               IReadOnlyList<RowMenuAdd> adds, Func<string>? title, AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
-            _row = row;
             _nameBox = nameBox;
             _target = target;
             _adds = adds;
@@ -309,8 +307,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             if (_inert)
                 _inertRows.Add(row);
 
-            row.Icon = new AppIcon { IconKey = icon, Size = _row.TryFindResource("IconSize", out var size) && size is double number ? number : 14 };
-            return row;
+            return MenuItemIcon.Set(row, icon);
         }
 
         // The item of a row of a list, and the manager of the list.

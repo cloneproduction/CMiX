@@ -35,14 +35,14 @@ namespace CMiX.UI.Controls.Parts
             MenuItem? pasteItem = null;
             if (owner is IValueText valueText)
             {
-                copyItem = builder.Action(CopyId, WithIcon(new MenuItem { Header = "Copy" }, "Copy"));
+                copyItem = builder.Action(CopyId, new MenuItem { Header = "Copy" });
                 copyItem.Click += async (_, _) => await CopyAsync(owner, valueText);
-                pasteItem = builder.Action(PasteId, WithIcon(new MenuItem { Header = "Paste", IsEnabled = false }, "Paste"));
+                pasteItem = builder.Action(PasteId, new MenuItem { Header = "Paste", IsEnabled = false });
                 pasteItem.Click += async (_, _) => await PasteAsync(owner, valueText);
                 builder.Line();
             }
 
-            var resetItem = builder.Action(ResetId, WithIcon(new MenuItem { Header = "Reset" }, "Reset"));
+            var resetItem = builder.Action(ResetId, new MenuItem { Header = "Reset" });
             resetItem.Bind(MenuItem.CommandProperty, new Binding("ResetCommand") { Source = owner });
             if (withResetAll)
             {
@@ -55,6 +55,9 @@ namespace CMiX.UI.Controls.Parts
             // The clipboard can change after the menu is built, so it is read each time the menu opens.
             menu.Opening += async (_, _) =>
             {
+                if (resetItem.Icon == null)
+                    SetIcons(copyItem, pasteItem, resetItem);
+
                 if (copyItem != null && pasteItem != null && owner is IValueText target)
                 {
                     copyItem.IsEnabled = target.CanCopyValueText();
@@ -65,13 +68,14 @@ namespace CMiX.UI.Controls.Parts
             return menu;
         }
 
-        // The icon of a row, at the size of the icons of the menus.
-        private static MenuItem WithIcon(MenuItem row, string iconKey)
+        // The icons are made the first time the menu opens, because most menus never open.
+        private static void SetIcons(MenuItem? copyItem, MenuItem? pasteItem, MenuItem resetItem)
         {
-            var icon = new AppIcon { IconKey = iconKey };
-            icon.Bind(AppIcon.SizeProperty, icon.GetResourceObservable("IconSize"));
-            row.Icon = icon;
-            return row;
+            if (copyItem != null)
+                MenuItemIcon.Set(copyItem, "Copy");
+            if (pasteItem != null)
+                MenuItemIcon.Set(pasteItem, "Paste");
+            MenuItemIcon.Set(resetItem, "Reset");
         }
 
         // A clipboard set on a top level takes the place of the clipboard of the system for the menus in it.

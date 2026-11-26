@@ -1,0 +1,11 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The icon of a menu row has the size of the menu icons. A style, because a ControlTheme cannot reach the icon. -->
+    <Style Selector="MenuItem > ui|AppIcon">
+        <Setter Property="Size" Value="{DynamicResource IconSize}" />
+    </Style>
+
+</Styles>
