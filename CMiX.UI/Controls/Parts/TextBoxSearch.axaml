@@ -8,6 +8,26 @@
     <!-- The search field of every list and drop-down that filters its rows. The magnifier is inside the field, at its left. The text starts after it.
          With ShowsClear, a clear button with no background is inside the field, at its right, while the field holds text. The text always
          stops before the place of that button, so the text does not move when the button shows (see TextBoxSearch.axaml.cs). -->
+    <!-- The field has a soft fill and a soft outline at rest. The outline is brighter under the pointer and with the focus. The fill is dark with the focus. No accent. -->
+    <UserControl.Styles>
+        <Style Selector="TextBox#PART_Search">
+            <Setter Property="Background" Value="{DynamicResource Grey200Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Grey500Brush}" />
+        </Style>
+        <Style Selector="TextBox#PART_Search:pointerover /template/ Border#border">
+            <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
+        </Style>
+        <Style Selector="TextBox#PART_Search:focus">
+            <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
+        </Style>
+        <Style Selector="TextBox#PART_Search:focus /template/ Border#border">
+            <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
+        </Style>
+        <Style Selector="ui|ButtonIcon.quiet:pressed">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
+    </UserControl.Styles>
+
     <Panel x:Name="PART_Panel">
 
         <TextBox

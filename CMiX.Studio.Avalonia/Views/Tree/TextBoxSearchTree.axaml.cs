@@ -19,8 +19,6 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private ProjectTree? watched;
 
-        internal const string FilteringClass = "filtering";
-
         public TextBoxSearchTree()
         {
             InitializeComponent();

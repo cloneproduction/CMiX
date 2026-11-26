@@ -240,20 +240,14 @@ namespace CMiX.Studio.Avalonia.Tests
         // ---------------------------------------------------------------- the look of the filter
 
         [AvaloniaFact]
-        public void Down_FromTheSearchWithAText_GivesTheFieldTheAccentBorderUntilTheSearchIsCleared()
+        public void Down_FromTheSearchWithAText_GivesTheFieldNoAccentBorder()
         {
             var screen = Show();
             SearchOneLayer(screen);
-            Assert.DoesNotContain(TextBoxSearchTree.FilteringClass, screen.Box.Field.Classes);
 
             screen.Window.Press(PhysicalKey.ArrowDown);
 
-            Assert.Contains(TextBoxSearchTree.FilteringClass, screen.Box.Field.Classes);
-            Assert.Equal(AccentColor, BorderColorOf(screen));
-
-            screen.Window.Press(PhysicalKey.Escape);
-
-            Assert.DoesNotContain(TextBoxSearchTree.FilteringClass, screen.Box.Field.Classes);
+            Assert.False(screen.Box.Field.IsKeyboardFocusWithin);
             Assert.NotEqual(AccentColor, BorderColorOf(screen));
         }
 
@@ -267,7 +261,6 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.Press(PhysicalKey.ArrowDown);
 
             Assert.True(screen.View.IsKeyboardFocusWithin);
-            Assert.DoesNotContain(TextBoxSearchTree.FilteringClass, screen.Box.Field.Classes);
             Assert.NotEqual(AccentColor, BorderColorOf(screen));
         }
 
