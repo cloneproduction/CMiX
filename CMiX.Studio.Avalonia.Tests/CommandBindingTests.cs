@@ -75,6 +75,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void ListCardComposable_AddButton_HoldsTheAddCommandWithTheItemType()
+        {
+            var manager = LayerManagerWithItems(1);
+            var view = new Views.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
+            Show(view);
+
+            var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
+
+            Assert.Same(manager.AddItemCommand, button.Command);
+            Assert.Equal(typeof(Layer), button.CommandParameter);
+        }
+
+        [AvaloniaFact]
         public void Scan_TheListPrefabSlot_HoldsTheMoveAndRemoveCommands()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
