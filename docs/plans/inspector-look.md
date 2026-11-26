@@ -127,6 +127,17 @@ outside (`ListTreeDropOutlineThickness`, `ListTreeDropOutlineOffset`). It needs 
 Check in the Studio: 1. a filter card and a modifier card; 2. a modulator card in a `PanelModulatable`;
 3. the menu of a card opens next to the button; 4. Remove in the menu is one undo step, as the close button was.
 
+**Step 4.3 One selection path for the cards. Complexity 3.** `ListPanelItem` gets a `SelectedItem`, as a `ListBox` has.
+A click on a card header raises `PanelItem.HeaderClicked`, and the list sets its `SelectedItem`.
+`SelectItemCommand`, `PanelItem.SelectCommand` and `ReferenceEqualsConverter` go.
+
+```xml
+<!-- Before: ModifierManager -->
+<ui:PanelItem SelectCommand="{Binding $parent[ItemsControl].DataContext.SelectItemCommand}" IsSelected="{MultiBinding ReferenceEqualsConverter}" />
+<!-- After -->
+<ui:ListPanelItem SelectedItem="{Binding SelectedItem, Mode=TwoWay}" />
+```
+
 ### Phase 5. The list: ListPrefabSlot
 
 **Step 5.1 The list row. Complexity 3.** `ListBoxItemCMiX` takes the tree row look: 26 px, 3 px apart, the rest

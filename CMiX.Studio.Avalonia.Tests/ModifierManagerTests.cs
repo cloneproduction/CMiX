@@ -193,6 +193,7 @@ namespace CMiX.Studio.Avalonia.Tests
             PointerInput.Click(window, NameOf(window, panel));
 
             Assert.Same(first, manager.SelectedItem);
+            Assert.Same(first, view.GetVisualDescendants().OfType<ListPanelItem>().Single().SelectedItem);
             Assert.Equal(0, manager.ManagerData.SelectedIndex);
             Assert.Equal(new[] { panel }, SelectedCards(view));
             Assert.Equal(!wasExpanded, panel.IsExpanded);
@@ -227,6 +228,36 @@ namespace CMiX.Studio.Avalonia.Tests
             manager.ClearSelection();
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(SelectedCards(view));
+        }
+
+        [AvaloniaFact]
+        public void SelectedItem_SetOnTheManager_OutlinesOnlyTheCardOfThatItem()
+        {
+            var (manager, _, view) = Show(3);
+            var first = manager.ManagerData.Items[0];
+
+            manager.SelectedItem = first;
+            Dispatcher.UIThread.RunJobs();
+
+            var card = Assert.Single(SelectedCards(view));
+            Assert.Same(first, card.DataContext);
+            Assert.True(card.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_SelectedOutline").IsEffectivelyVisible);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheMenuOrTheEyeOfACard_SelectsNothing()
+        {
+            var (manager, window, view) = Show(2);
+            var first = manager.ManagerData.Items[0];
+            var selected = manager.SelectedItem;
+            var panel = Items(view).Single(p => ReferenceEquals(p.DataContext, first));
+
+            PointerInput.Click(window, EyeOf(panel), MouseButton.Left);
+            PointerInput.Click(window, ButtonWithIcon(panel, "Menu"), MouseButton.Left);
+
+            Assert.Same(selected, manager.SelectedItem);
+            Assert.NotSame(first, manager.SelectedItem);
+            Assert.DoesNotContain(panel, SelectedCards(view));
         }
 
         [AvaloniaFact]

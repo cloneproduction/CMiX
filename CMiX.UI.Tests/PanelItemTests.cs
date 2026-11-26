@@ -279,45 +279,59 @@ namespace CMiX.UI.Tests
             Assert.NotEqual(white, Tokens.Color("ForegroundBrush"));
         }
 
-        [AvaloniaFact]
-        public void Click_TheName_RunsSelectCommandWithTheParameterAndOpensTheCard()
+        private static List<object?> HeaderClicks(params PanelItem[] items)
         {
-            var parameters = new List<object?>();
-            var item = new PanelItem { Title = "Grid", CommandParameter = "the item", SelectCommand = new RelayCommand<object?>(parameters.Add) };
+            var sources = new List<object?>();
+            foreach (var item in items)
+            {
+                item.HeaderClicked += (_, e) =>
+                {
+                    if (ReferenceEquals(e.Source, item))
+                        sources.Add(item.Title);
+                };
+            }
+            return sources;
+        }
+
+        [AvaloniaFact]
+        public void Click_TheName_RaisesHeaderClickedAndOpensTheCard()
+        {
+            var item = new PanelItem { Title = "Grid" };
+            var clicks = HeaderClicks(item);
             var (window, _) = Show(item);
 
             PointerInput.Click(window, NameOf(item).TranslatePoint(new Point(2, 2), window)!.Value);
 
-            Assert.Equal(new object?[] { "the item" }, parameters);
+            Assert.Equal(new object?[] { "Grid" }, clicks);
             Assert.True(item.IsExpanded);
         }
 
         [AvaloniaFact]
-        public void Click_TheMenuTheEyeOrTheBody_RunsNoSelectCommand()
+        public void Click_TheMenuTheEyeOrTheBody_RaisesNoHeaderClicked()
         {
-            var parameters = new List<object?>();
             var body = new Button { Content = "body" };
-            var item = new PanelItem { Title = "Grid", IsExpanded = true, Content = body, SelectCommand = new RelayCommand<object?>(parameters.Add) };
+            var item = new PanelItem { Title = "Grid", IsExpanded = true, Content = body };
+            var clicks = HeaderClicks(item);
             var (window, _) = Show(item);
 
             PointerInput.Click(window, EyeOf(item), MouseButton.Left);
             PointerInput.Click(window, body, MouseButton.Left);
             PointerInput.Click(window, ButtonWithIcon(item, "Menu"), MouseButton.Left);
 
-            Assert.Empty(parameters);
+            Assert.Empty(clicks);
         }
 
         [AvaloniaFact]
-        public void Click_TheNameOfAnItemInTheBody_SelectsOnlyThatItem()
+        public void Click_TheNameOfAnItemInTheBody_RaisesHeaderClickedOnlyFromThatItem()
         {
-            var parameters = new List<object?>();
-            var inner = new PanelItem { Title = "Inner", CommandParameter = "inner", SelectCommand = new RelayCommand<object?>(parameters.Add) };
-            var outer = new PanelItem { Title = "Outer", CommandParameter = "outer", IsExpanded = true, Content = inner, SelectCommand = new RelayCommand<object?>(parameters.Add) };
+            var inner = new PanelItem { Title = "Inner" };
+            var outer = new PanelItem { Title = "Outer", IsExpanded = true, Content = inner };
+            var clicks = HeaderClicks(inner, outer);
             var (window, _) = Show(outer);
 
             PointerInput.Click(window, NameOf(inner).TranslatePoint(new Point(2, 2), window)!.Value);
 
-            Assert.Equal(new object?[] { "inner" }, parameters);
+            Assert.Equal(new object?[] { "Inner" }, clicks);
         }
 
         [AvaloniaFact]

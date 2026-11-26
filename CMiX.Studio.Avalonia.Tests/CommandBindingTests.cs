@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Scan_EachRowOfTheModifierManager_HoldsTheSelectDuplicateMoveAndRemoveCommandsOfTheManager()
+        public void Scan_EachRowOfTheModifierManager_HoldsTheDuplicateMoveAndRemoveCommandsOfTheManager()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
@@ -103,7 +103,6 @@ namespace CMiX.Studio.Avalonia.Tests
             var rows = view.GetVisualDescendants().OfType<PanelItem>().ToList();
 
             Assert.Equal(2, rows.Count);
-            Assert.All(rows, row => Assert.Same(manager.SelectItemCommand, row.SelectCommand));
             Assert.All(rows, row => Assert.Same(manager.DuplicateItemCommand, row.DuplicateCommand));
             Assert.All(rows, row => Assert.Same(service.MoveItemUpCommand, row.MoveUpCommand));
             Assert.All(rows, row => Assert.Same(service.MoveItemDownCommand, row.MoveDownCommand));

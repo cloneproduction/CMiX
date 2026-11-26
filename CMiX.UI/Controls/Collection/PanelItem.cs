@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -32,7 +33,7 @@ namespace CMiX.UI.Controls.Collection
             Button.ClickEvent.AddClassHandler<PanelItem>((item, e) => item.OnClick(e));
         }
 
-        // The application sets it from its own selection. The theme draws the outline of a selected item.
+        // ListPanelItem sets it from its SelectedItem. The theme draws the outline of a selected item.
         public static readonly StyledProperty<bool> IsSelectedProperty =
             AvaloniaProperty.Register<PanelItem, bool>(nameof(IsSelected), false);
 
@@ -52,14 +53,14 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(OutlineBrushProperty, value);
         }
 
-        // A click on the header runs it with CommandParameter. The click also opens or closes the body.
-        public static readonly StyledProperty<ICommand?> SelectCommandProperty =
-            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(SelectCommand));
+        // A click on the header raises it. The click also opens or closes the body. A list selects the item on it.
+        public static readonly RoutedEvent<RoutedEventArgs> HeaderClickedEvent =
+            RoutedEvent.Register<PanelItem, RoutedEventArgs>(nameof(HeaderClicked), RoutingStrategies.Bubble);
 
-        public ICommand? SelectCommand
+        public event EventHandler<RoutedEventArgs>? HeaderClicked
         {
-            get => GetValue(SelectCommandProperty);
-            set => SetValue(SelectCommandProperty, value);
+            add => AddHandler(HeaderClickedEvent, value);
+            remove => RemoveHandler(HeaderClickedEvent, value);
         }
 
         public static readonly StyledProperty<string> TitleProperty =
@@ -199,14 +200,13 @@ namespace CMiX.UI.Controls.Collection
 
         private double ReadSize(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;
 
-        // Only the header toggle of this item selects it. The buttons of the header and the items of the body do not.
+        // Only the header toggle of this item raises HeaderClicked. The buttons of the header and the items of the body do not.
         private void OnClick(RoutedEventArgs e)
         {
             if (_expander == null || e.Source is not ToggleButton toggle || !ReferenceEquals(toggle.TemplatedParent, _expander))
                 return;
 
-            if (SelectCommand?.CanExecute(CommandParameter) == true)
-                SelectCommand.Execute(CommandParameter);
+            RaiseEvent(new RoutedEventArgs(HeaderClickedEvent, this));
         }
 
         // A TemplateBinding would reset the theme background to null when no PanelBackground is set.

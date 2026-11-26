@@ -4,7 +4,11 @@
 using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
@@ -13,9 +17,16 @@ namespace CMiX.UI.Controls.Collection
 {
     // A list of items with an add button under it. The application sets the ItemTemplate, usually with
     // a PanelItem. The add button opens a popup that shows AddContent. The list is reordered by the user
-    // only when ReorderService is set.
+    // only when ReorderService is set. A click on the header of a card selects its item, and the card of
+    // SelectedItem is selected. This works only when the PanelItem is the root of the ItemTemplate.
     public partial class ListPanelItem : UserControl
     {
+        static ListPanelItem()
+        {
+            SelectedItemProperty.Changed.AddClassHandler<ListPanelItem>((list, e) => list.UpdateSelectedCards());
+            PanelItem.HeaderClickedEvent.AddClassHandler<ListPanelItem>((list, e) => list.OnHeaderClicked(e));
+        }
+
         public ListPanelItem()
         {
             InitializeComponent();
@@ -37,6 +48,15 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(ItemTemplateProperty);
             set => SetValue(ItemTemplateProperty, value);
+        }
+
+        public static readonly StyledProperty<object?> SelectedItemProperty =
+            AvaloniaProperty.Register<ListPanelItem, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
+
+        public object? SelectedItem
+        {
+            get => GetValue(SelectedItemProperty);
+            set => SetValue(SelectedItemProperty, value);
         }
 
         // Without a service the items cannot be reordered.
@@ -85,6 +105,39 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(AddPointerAwayDistanceProperty);
             set => SetValue(AddPointerAwayDistanceProperty, value);
+        }
+
+        // Only a card of this list selects its item. A card in the body of a card is not one.
+        private void OnHeaderClicked(RoutedEventArgs e)
+        {
+            if (e.Source is not PanelItem card || card.GetVisualParent() is not ContentPresenter container)
+                return;
+
+            var index = items.IndexFromContainer(container);
+            if (index < 0)
+                return;
+
+            e.Handled = true;
+            SetCurrentValue(SelectedItemProperty, items.ItemFromContainer(container));
+        }
+
+        // The container makes its card only on the first measure. ApplyTemplate makes it now.
+        private void OnContainerPrepared(object? sender, ContainerPreparedEventArgs e)
+        {
+            e.Container.ApplyTemplate();
+            UpdateSelectedCard(e.Container);
+        }
+
+        private void UpdateSelectedCards()
+        {
+            foreach (var container in items.GetRealizedContainers())
+                UpdateSelectedCard(container);
+        }
+
+        private void UpdateSelectedCard(Control container)
+        {
+            if (container is ContentPresenter { Child: PanelItem card })
+                card.IsSelected = SelectedItem != null && ReferenceEquals(items.ItemFromContainer(container), SelectedItem);
         }
     }
 }

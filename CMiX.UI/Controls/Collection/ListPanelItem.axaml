@@ -12,6 +12,8 @@
     <StackPanel>
 
         <ItemsControl
+            x:Name="items"
+            ContainerPrepared="OnContainerPrepared"
             ui:ListBoxReorder.Service="{Binding ReorderService, ElementName=listPanelItem}"
             ItemTemplate="{Binding ItemTemplate, ElementName=listPanelItem}"
             ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}" />

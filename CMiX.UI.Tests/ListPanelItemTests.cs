@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Xunit;
 
 namespace CMiX.UI.Tests
@@ -124,6 +125,98 @@ namespace CMiX.UI.Tests
             var (_, list) = Show(NewList());
 
             Assert.Null(ListBoxReorder.GetService(list.GetVisualDescendants().OfType<ItemsControl>().Single()));
+        }
+
+        private static PanelItem CardOf(ListPanelItem list, string title) =>
+            list.GetVisualDescendants().OfType<PanelItem>().Single(p => p.Title == title);
+
+        private static List<string> SelectedTitles(ListPanelItem list) =>
+            list.GetVisualDescendants().OfType<PanelItem>().Where(p => p.IsSelected).Select(p => p.Title).ToList();
+
+        private static void ClickName(Window window, PanelItem card)
+        {
+            var name = card.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == card.Title);
+            PointerInput.Click(window, name.TranslatePoint(new Point(2, 2), window)!.Value);
+        }
+
+        [AvaloniaFact]
+        public void SelectedItem_Set_SelectsOnlyTheCardOfThatItem()
+        {
+            var (_, list) = Show(NewList());
+            Assert.Empty(SelectedTitles(list));
+
+            list.SelectedItem = "two";
+            Assert.Equal(new[] { "two" }, SelectedTitles(list));
+
+            list.SelectedItem = "three";
+            Assert.Equal(new[] { "three" }, SelectedTitles(list));
+
+            list.SelectedItem = null;
+            Assert.Empty(SelectedTitles(list));
+        }
+
+        [AvaloniaFact]
+        public void ItemsSource_ANewItemThatIsSelected_GetsASelectedCard()
+        {
+            var source = new ObservableCollection<string> { "one" };
+            var list = NewList(source);
+            list.SelectedItem = "two";
+            Show(list);
+            Assert.Empty(SelectedTitles(list));
+
+            source.Add("two");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new[] { "two" }, SelectedTitles(list));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheNameOfACard_SetsSelectedItemAndKeepsTheBinding()
+        {
+            var holder = new SelectionHolder { Selected = "one" };
+            var list = NewList();
+            list.DataContext = holder;
+            list.Bind(ListPanelItem.SelectedItemProperty, new Binding(nameof(SelectionHolder.Selected)));
+            var (window, _) = Show(list);
+            Assert.Equal(new[] { "one" }, SelectedTitles(list));
+
+            ClickName(window, CardOf(list, "three"));
+
+            Assert.Equal("three", list.SelectedItem);
+            Assert.Equal("three", holder.Selected);
+            Assert.Equal(new[] { "three" }, SelectedTitles(list));
+
+            holder.Selected = "two";
+            Assert.Equal(new[] { "two" }, SelectedTitles(list));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheNameOfACardInTheBodyOfACard_LeavesSelectedItem()
+        {
+            var list = new ListPanelItem
+            {
+                ItemsSource = new[] { "outer" },
+                ItemTemplate = new FuncDataTemplate<string>((text, _) =>
+                    new PanelItem { Title = text, IsExpanded = true, Content = new PanelItem { Title = "inner" } }),
+                SelectedItem = "other"
+            };
+            var (window, _) = Show(list);
+
+            ClickName(window, CardOf(list, "inner"));
+
+            Assert.Equal("other", list.SelectedItem);
+            Assert.Empty(SelectedTitles(list));
+        }
+
+        private sealed class SelectionHolder : ObservableObject
+        {
+            private object? selected;
+
+            public object? Selected
+            {
+                get => selected;
+                set => SetProperty(ref selected, value);
+            }
         }
     }
 }
