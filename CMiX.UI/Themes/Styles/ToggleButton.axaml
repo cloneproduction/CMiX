@@ -90,7 +90,7 @@
                 <Border
                     Name="border"
                     Background="{DynamicResource StateIdleBrush}"
-                    CornerRadius="{DynamicResource CornerRadiusLeft}">
+                    CornerRadius="{DynamicResource CornerRadiusAll}">
                     <Grid>
                         <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" Size="{DynamicResource IconSize}" />
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Padding="{DynamicResource PaddingControl}" Text="{TemplateBinding Content}" />
