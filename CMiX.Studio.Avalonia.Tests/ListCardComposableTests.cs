@@ -77,18 +77,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheBodyOfACard_IsTheAlphaSliderOfTheOpacityOfItsLayer()
+        public void Show_TheBodyOfACard_IsTheSettingsOfItsLayer()
         {
             var (layers, view) = Show(1);
             var layer = (Layer)layers.ManagerData.Items.Single();
 
-            var slider = Assert.IsType<SliderCMiX>(Cards(view).Single().Content);
+            var settings = Assert.IsType<SettingsComposable>(Cards(view).Single().Content);
 
-            Assert.Equal("Alpha", slider.Caption);
-            Assert.Same(layer.Compositing.Opacity, slider.DataContext);
+            Assert.Same(layer, settings.DataContext);
+            var alpha = settings.GetVisualDescendants().OfType<SliderCMiX>().Single(slider => slider.Caption == "Alpha");
             layer.Compositing.Opacity.Value = 0.25f;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(0.25, slider.Value, 3);
+            Assert.Equal(0.25, alpha.Value, 3);
         }
 
         [AvaloniaFact]

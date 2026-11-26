@@ -24,14 +24,7 @@
                         <HeaderedContentControl.Header>
                             <Views:RowComposable DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}" />
                         </HeaderedContentControl.Header>
-                        <ui:SliderCMiX
-                            Height="{DynamicResource ControlHeightMD}"
-                            Caption="Alpha"
-                            Maximum="1"
-                            Minimum="0"
-                            DataContext="{Binding Compositing.Opacity}"
-                            Value="{Binding Value}"
-                            ResetCommand="{Binding ResetCommand}" />
+                        <Views:SettingsComposable />
                     </HeaderedContentControl>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
