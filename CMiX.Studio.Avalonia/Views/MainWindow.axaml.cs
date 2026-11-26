@@ -124,9 +124,6 @@ namespace CMiX.Studio.Avalonia.Views
 
             var columns = gridPanels.ColumnDefinitions;
             var total = columns[0].ActualWidth + columns[2].ActualWidth;
-            if (total <= 0)
-                return;
-
             var leftShare = columns[0].ActualWidth / total;
             if (!InterfaceState.IsShare(leftShare))
                 return;

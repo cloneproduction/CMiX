@@ -156,7 +156,8 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
                 captured.Capture(null);
         }
 
-        private static bool ChangesTheSelection(KeyModifiers modifiers) => modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Shift);
+        // Ctrl or Shift changes the selection instead of the card.
+        public static bool ChangesTheSelection(KeyModifiers modifiers) => modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Shift);
 
         private ListTreePoint PointOf(PointerEventArgs e) => Context.ToRows(e.GetPosition(Scroller));
 

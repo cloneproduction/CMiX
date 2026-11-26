@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Behaviors.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Rows;
@@ -192,7 +193,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (!RowPressRules.ClickOpensAndCloses(part))
                 return;
 
-            if (part == RowHeaderPart.Empty && (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Shift)))
+            if (part == RowHeaderPart.Empty && ListTreeRowDrag.ChangesTheSelection(e.KeyModifiers))
                 return;
 
             ToggleCard();
