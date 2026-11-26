@@ -179,8 +179,11 @@ A control never sets the space around itself. Its parent sets it.
   A person looks for a Button, then for the right button.
 - The kind is the Avalonia base control when there is one: Button, ToggleButton, ListBox,
   ComboBox, TextBox, Slider, ScrollViewer, TabItem, Expander, Menu, DragValue.
-  Else the kind is one of the CMiX kinds: Panel, Tab, List, Editor, Selector, Settings,
+  Else the kind is one of the CMiX kinds: Panel, Card, Tab, List, Editor, Selector, Settings,
   Section, Row, Frame, Dialog, Window, Toolbar, Badge, Notification.
+- A Panel is an area of the window or a part of a view that holds other controls: `PanelInspector`,
+  `PanelSide`, `PanelAddTypes`. A Card is one item of a list, on its own surface: a layer, a
+  composition, a modulator, a filter. `PanelItem` is a card with an old name.
   A view with several of one kind starts with the plural kind: `TogglesRow`, `BadgesKindCount`.
 - Controls, Host, Indicator, Item (for a row), View, and Manager (for a view) are not kinds.
   Manager is the word of the Core managers.
