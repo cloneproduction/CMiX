@@ -8,7 +8,7 @@
     <SolidColorBrush x:Key="StatusConnectedBrush" Color="{DynamicResource StatusSuccess}" />
     <SolidColorBrush x:Key="StatusUnsyncedBrush" Color="{DynamicResource StatusWarning}" />
     <SolidColorBrush x:Key="StatusPendingBrush" Color="{DynamicResource Grey800}" />
-    <SolidColorBrush x:Key="StatusSyncedBrush" Color="{DynamicResource Accent}" />
+    <SolidColorBrush x:Key="StatusSyncedBrush" Color="{DynamicResource StatusSuccess}" />
 
     <!-- Four states: disconnected (default, red) means the peer has no store connection. Connected
          (.connected, green) means it is connected to Redis and in sync. Connected and not in sync

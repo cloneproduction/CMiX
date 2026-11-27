@@ -180,14 +180,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void StateDot_IsGrayUntilInSync_ThenBlue()
+        public void StateDot_IsGrayUntilInSync_ThenGreen()
         {
             var dot = Dot("EllipseSyncState");
             Assert.Equal(Token("Grey800"), ColorOf(dot));
 
             dot.Classes.Add("insync");
 
-            Assert.Equal(Token("Accent"), ColorOf(dot));
+            Assert.Equal(Token("StatusSuccess"), ColorOf(dot));
         }
     }
 }
