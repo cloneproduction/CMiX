@@ -73,7 +73,7 @@
                     ClipToBounds="True"
                     RowDefinitions="Auto,*">
                     <Border
-                        BorderBrush="{DynamicResource Grey500Brush}"
+                        BorderBrush="{DynamicResource SeparatorBrush}"
                         BorderThickness="0,0,0,1">
                         <ItemsPresenter
                             Name="PART_ItemsPresenter"

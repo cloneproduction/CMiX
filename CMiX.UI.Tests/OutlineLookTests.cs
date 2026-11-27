@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -13,6 +14,7 @@ using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -280,6 +282,35 @@ namespace CMiX.UI.Tests
 
             Assert.True(HasNoOutline(row));
             Assert.True(HasNoOutline(tab));
+        }
+
+        [AvaloniaFact]
+        public void Show_ASeparator_HasTheSeparatorBrush()
+        {
+            var separator = Tokens.Color("SeparatorBrush");
+
+            var menu = new ContextMenu
+            {
+                Theme = Tokens.Theme("ContextMenuDefault"),
+                ItemsSource = new[] { new MenuItem { Header = "A" }, new MenuItem { Header = "-" }, new MenuItem { Header = "B" } },
+            };
+            var owner = new Border { Width = 200, Height = 30, ContextMenu = menu };
+            TestWindow.Show(owner, 500, 400);
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+            var menuLine = menu.GetVisualDescendants().OfType<Separator>().Single();
+            Assert.Equal(separator, ((ISolidColorBrush)menuLine.Background!).Color);
+            menu.Close();
+
+            var tabs = new TabControl { ItemsSource = new[] { new TabItem { Header = "Tab" } }, Width = 200, Height = 80 };
+            TestWindow.Show(tabs, 300, 100);
+            var strip = (Border)Parts.Find<ItemsPresenter>(tabs, "PART_ItemsPresenter").GetVisualParent()!;
+            Assert.Equal(separator, BorderColor(strip));
+
+            var tip = new ToolTip { Content = new TipContent("Add", Footer: "Tree.Add") };
+            TestWindow.Show(tip, 300, 200);
+            var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Tree.Add");
+            Assert.Equal(separator, BorderColor((Border)footer.GetVisualParent()!));
         }
     }
 }

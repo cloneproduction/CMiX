@@ -93,7 +93,7 @@
                     <Separator
                         Height="{DynamicResource SeparatorSize}"
                         Margin="{DynamicResource PaddingRule}"
-                        Background="{DynamicResource Grey600Brush}" />
+                        Background="{DynamicResource SeparatorBrush}" />
                 </ControlTemplate>
             </Setter>
         </Style>

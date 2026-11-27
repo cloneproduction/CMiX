@@ -41,7 +41,7 @@
             <ControlTemplate>
                 <Border
                     Background="Transparent"
-                    BorderBrush="{DynamicResource SurfaceSubBandBrush}"
+                    BorderBrush="{DynamicResource SeparatorBrush}"
                     BorderThickness="0,1,0,0">
                     <DockPanel>
                         <ToggleButton

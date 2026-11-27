@@ -56,7 +56,7 @@
                                         Text="{Binding Reason}"
                                         TextWrapping="Wrap" />
                                     <Border
-                                        BorderBrush="{DynamicResource OutlinePopupBrush}"
+                                        BorderBrush="{DynamicResource SeparatorBrush}"
                                         BorderThickness="0,1,0,0"
                                         IsVisible="{Binding Footer, Converter={x:Static ObjectConverters.IsNotNull}}"
                                         Padding="{DynamicResource PaddingRule}">
