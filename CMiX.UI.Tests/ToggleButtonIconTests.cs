@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -111,6 +112,25 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(1, Icon(toggle).Opacity);
             Assert.Equal("NotVisible", Icon(toggle).IconKey);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("ToggleButtonSwap", "Swap")]
+        [InlineData("ToggleButtonPause", "Pause")]
+        public void Show_AnIconToggleOfAJoinedRow_HasTheBoxOfAToggleAndTheIconOfAButton(string theme, string key)
+        {
+            var (window, toggle) = Show(theme);
+            Assert.Equal(key, Icon(toggle).IconKey);
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), ((ISolidColorBrush)Box(toggle).Background!).Color);
+            var presenter = toggle.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.TemplatedParent == toggle);
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), presenter.Opacity);
+
+            PointerInput.Move(window, Box(toggle).TranslatePoint(new Point(4, 4), window)!.Value);
+            Assert.Equal(1, presenter.Opacity);
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), ((ISolidColorBrush)Box(toggle).Background!).Color);
         }
 
         [AvaloniaFact]

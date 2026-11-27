@@ -84,6 +84,40 @@
         </Style>
     </ControlTheme>
 
+    <!-- A toggle of a joined row with an icon in place of a text: the box of a toggle and the icon of a button. The presenter holds only the icon. -->
+    <ControlTheme x:Key="ToggleButtonSwap" BasedOn="{StaticResource {x:Type ToggleButton}}" TargetType="ToggleButton">
+        <Setter Property="Content">
+            <Template>
+                <ui:AppIcon IconKey="Swap" />
+            </Template>
+        </Setter>
+
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </ControlTheme>
+
+    <!-- The checked fill of the box shows the pause. -->
+    <ControlTheme x:Key="ToggleButtonPause" BasedOn="{StaticResource {x:Type ToggleButton}}" TargetType="ToggleButton">
+        <Setter Property="Content">
+            <Template>
+                <ui:AppIcon IconKey="Pause" />
+            </Template>
+        </Setter>
+
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </ControlTheme>
+
     <ControlTheme x:Key="ToggleButtonPopup" TargetType="ToggleButton">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />

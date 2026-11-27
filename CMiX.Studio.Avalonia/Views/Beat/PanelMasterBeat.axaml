@@ -28,8 +28,7 @@
 
                     <ToggleButton
                         Width="{Binding $self.Bounds.Height}"
-                        Background="Transparent"
-                        Content="P"
+                        Theme="{DynamicResource ToggleButtonPause}"
                         DockPanel.Dock="Left"
                         IsChecked="{Binding Pause.Value}" />
 

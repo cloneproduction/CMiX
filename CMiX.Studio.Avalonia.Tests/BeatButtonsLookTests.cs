@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls;
 using CMiX.UI.Panels;
 using Xunit;
 
@@ -21,11 +22,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
             Dispatcher.UIThread.RunJobs();
-            // The buttons + and - are icon buttons: + has the icon Add, - has the icon Sub. The other buttons have a text.
+            // The buttons + and - are icon buttons: + has the icon Add, - has the icon Sub. The pause toggle has the icon Pause. The other buttons have a text.
             // The step buttons of a DragValue have a name. The buttons of the view have none.
             var button = content is "+" or "-"
                 ? view.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ButtonIcon>().First(candidate => candidate.Name is null && candidate.IconKey == (content == "+" ? "Add" : "Sub"))
-                : view.GetVisualDescendants().OfType<ContentControl>().First(candidate => candidate.Content as string == content);
+                : view.GetVisualDescendants().OfType<ContentControl>().First(candidate => candidate.Content as string == content || (candidate.Content as AppIcon)?.IconKey == content);
             return PositionedControl.GetPosition(button);
         }
 
@@ -36,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(expected, PositionOfButton(new PanelBeat(), content));
 
         [AvaloniaTheory]
-        [InlineData("P", ControlPosition.Left)]
+        [InlineData("Pause", ControlPosition.Left)]
         [InlineData("-", ControlPosition.None)]
         [InlineData("+", ControlPosition.Right)]
         public void PanelMasterBeat_Buttons_TakeTheirCorners(string content, ControlPosition expected) =>

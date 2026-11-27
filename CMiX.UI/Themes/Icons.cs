@@ -25,6 +25,8 @@ namespace CMiX.UI.Themes
             { "Folder_Opened", MaterialIconKind.FolderOpen },
             { "Add", MaterialIconKind.Plus },
             { "Sub", MaterialIconKind.Minus },
+            { "Swap", MaterialIconKind.SwapHorizontal },
+            { "Pause", MaterialIconKind.Pause },
             { "Remove", MaterialIconKind.Delete },
             { "Duplicate", MaterialIconKind.ContentDuplicate },
             { "Rename", MaterialIconKind.RenameBox },

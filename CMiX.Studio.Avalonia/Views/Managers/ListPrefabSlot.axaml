@@ -66,7 +66,7 @@
                     ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=swapHost}"
                     Width="{DynamicResource ControlHeightMD}"
                     Height="{DynamicResource ControlHeightMD}"
-                    Content="⇄"
+                    Theme="{DynamicResource ToggleButtonSwap}"
                     IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
 
                 <Popup
