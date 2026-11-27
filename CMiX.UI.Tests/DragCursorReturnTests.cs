@@ -5,10 +5,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
@@ -191,6 +193,65 @@ namespace CMiX.UI.Tests
             }
             window.MouseUp(new Point(at.X + direction * 75, at.Y), MouseButton.Left);
             Assert.NotEqual(before, slider.Value);
+        }
+
+        // A template whose track does not start at the top left of the slider.
+        private static SliderCMiX SliderWithAnOffsetTrack() => new()
+        {
+            Minimum = 0, Maximum = 1, Value = 0.5, Width = 300, Height = 30, IsEditable = false, LargeChange = 1,
+            Template = new FuncControlTemplate<SliderCMiX>((_, scope) =>
+                new Border { Name = "sliderBorder", Background = Brushes.Transparent, Margin = new Thickness(50, 10, 0, 0) }
+                    .RegisterInNameScope(scope)),
+        };
+
+        private static Point OnScreen(Visual visual, Point point)
+        {
+            var onScreen = visual.PointToScreen(point);
+            return new Point(onScreen.X, onScreen.Y);
+        }
+
+        [AvaloniaFact]
+        public void Release_AClickOnAnOffsetTrack_PutsTheCursorWhereThePressWas()
+        {
+            using var spy = new CursorSpy();
+            var slider = SliderWithAnOffsetTrack();
+            slider.IsEditable = true;
+            var window = TestWindow.ShowWithoutClips(slider, 700, 400);
+            var track = Parts.Find<Border>(slider, "sliderBorder");
+            var press = new Point(100, 10);
+            var at = track.TranslatePoint(press, window)!.Value;
+
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(slider.IsEditing);
+            Assert.Equal(OnScreen(track, press), Assert.Single(spy.Placed));
+        }
+
+        [AvaloniaFact]
+        public void Release_AfterADragOnAnOffsetTrack_PutsTheCursorOnTheThumb()
+        {
+            using var spy = new CursorSpy();
+            var slider = SliderWithAnOffsetTrack();
+            var window = TestWindow.ShowWithoutClips(slider, 700, 400);
+            var track = Parts.Find<Border>(slider, "sliderBorder");
+            var center = track.TranslatePoint(new Point(track.Bounds.Width / 2, track.Bounds.Height / 2), window)!.Value;
+
+            window.MouseMove(center);
+            window.MouseDown(center, MouseButton.Left);
+            for (var i = 1; i <= 4; i++)
+            {
+                window.MouseMove(new Point(center.X + 10 * i, center.Y));
+                Dispatcher.UIThread.RunJobs();
+            }
+            window.MouseUp(new Point(center.X + 40, center.Y), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            var thumb = new Point(slider.Value * track.Bounds.Width, track.Bounds.Height / 2);
+            Assert.NotEqual(0.5, slider.Value);
+            Assert.Equal(OnScreen(track, thumb), Assert.Single(spy.Placed));
         }
 
         [AvaloniaFact]

@@ -136,6 +136,7 @@ namespace CMiX.UI.Controls.Number
         private DragNumeric? _drag;
         private bool isDragging = false;
         private bool _dragStarted = false;
+        // The points are in the coordinates of Border, and go to the screen through Border.
         private Point _lastPoint;
         private Point _mouseDownPoint;
 
@@ -233,7 +234,7 @@ namespace CMiX.UI.Controls.Number
             var upPoint = e.GetPosition(Border);
             if (!DragStartRules.IsDrag(_mouseDownPoint, upPoint) && IsEditable)
             {
-                var pressToScreen = this.PointToScreen(_mouseDownPoint);
+                var pressToScreen = Border.PointToScreen(_mouseDownPoint);
                 IsEditing = true;
                 DragEditHelper.PlaceCursorAt(InsideTheTrack(pressToScreen));
             }
@@ -255,7 +256,7 @@ namespace CMiX.UI.Controls.Number
             else if (Orientation == Orientation.Horizontal)
                 pointFromValue = new Point(MathHelper.Map(Value, Minimum, Maximum, 0, Border!.Bounds.Width), Border.Bounds.Height / 2);
 
-            DragEditHelper.PlaceCursorAt(InsideTheTrack(this.PointToScreen(pointFromValue)));
+            DragEditHelper.PlaceCursorAt(InsideTheTrack(Border!.PointToScreen(pointFromValue)));
         }
 
         // The value is back at the start, so the cursor goes on the thumb at the start value.
