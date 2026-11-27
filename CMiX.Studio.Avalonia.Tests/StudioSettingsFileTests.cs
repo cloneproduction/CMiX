@@ -136,6 +136,43 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void Current_BeforeAnyLoad_ReadsTheDisk()
+        {
+            using var temp = new TempFolder("studiosettingsfile");
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"10.0.0.5\" }, \"Interface\": { \"ShowKeyHints\": false } }");
+
+            var current = file.Current;
+
+            Assert.Equal("10.0.0.5", current.Redis.Ip);
+            Assert.False(current.Interface.ShowKeyHints);
+        }
+
+        [Fact]
+        public void Save_Called_MakesTheSettingsCurrent()
+        {
+            using var temp = new TempFolder("studiosettingsfile");
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var settings = new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.5" } };
+
+            file.Save(settings);
+
+            Assert.Same(settings, file.Current);
+        }
+
+        [Fact]
+        public void SaveCurrent_AfterAChangeOfCurrent_WritesTheDisk()
+        {
+            using var temp = new TempFolder("studiosettingsfile");
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            file.Current.Interface.LeftColumnShare = 0.3;
+
+            file.SaveCurrent();
+
+            Assert.Equal(0.3, new StudioSettingsFile(file.FilePath).Load().Interface.LeftColumnShare);
+        }
+
+        [Fact]
         public void FilePath_FromTheTestProvider_IsNotTheFileOfTheStudio()
         {
             var provider = TestServiceProviderFactory.Create();

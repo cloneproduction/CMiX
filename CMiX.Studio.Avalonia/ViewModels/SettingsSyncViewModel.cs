@@ -73,14 +73,14 @@ namespace CMiX.Studio.Avalonia.ViewModels
             var options = Peer.Options;
             EndpointText = options == null
                 ? string.Empty
-                : $"{options.Ip}:{options.Port} db {options.Database}, user {options.User} {_file.Load().Resolve(_store).UserSource}";
+                : $"{options.Ip}:{options.Port} db {options.Database}, user {options.User} {_file.Current.Resolve(_store).UserSource}";
         }
 
         // The boxes show the file values, never the credential. WithFallbacks gives TextBoxIP its four parts.
         [RelayCommand]
         private void LoadConnection()
         {
-            var settings = _file.Load();
+            var settings = _file.Current;
             var options = settings.ToSyncOptions();
             Ip = options.Ip;
             Port = options.Port.ToString(CultureInfo.InvariantCulture);
@@ -139,7 +139,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             settings.Redis.UseCredentialManager = UseCredentialManager;
             settings.Redis.CredentialName = CredentialName ?? string.Empty;
             // The file also holds the interface settings and unknown keys. They stay as they are.
-            var saved = _file.Load();
+            var saved = _file.Current;
             settings.Interface = saved.Interface ?? new InterfaceSettings();
             settings.ExtensionData = saved.ExtensionData;
             return settings;

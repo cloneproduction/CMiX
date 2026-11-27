@@ -113,6 +113,29 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void Connect_AfterAChangeOfTheInterface_KeepsTheChange()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var file = provider.GetRequiredService<StudioSettingsFile>();
+            var peer = provider.GetRequiredService<SyncPeer>();
+            file.Current.Interface.ShowKeyHints = false;
+            FillGoodValues(viewModel);
+
+            try
+            {
+                viewModel.ConnectCommand.Execute(null);
+
+                Assert.False(file.Load().Interface.ShowKeyHints);
+            }
+            finally
+            {
+                peer.Dispose();
+                RemoveFolderOf(file);
+            }
+        }
+
+        [Fact]
         public void LoadConnection_AFile_FillsTheBoxesAndClearsTheError()
         {
             var provider = TestServiceProviderFactory.Create();

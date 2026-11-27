@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia
                 // Post, not Invoke, so the Redis reader thread never waits for the UI thread.
                 serviceProvider.GetRequiredService<SyncPeer>().StartAsStudio(
                     serviceProvider.GetRequiredService<ControlMessenger>(),
-                    a => Dispatcher.UIThread.Post(a), settingsFile.Load().Resolve(credentialStore).Options);
+                    a => Dispatcher.UIThread.Post(a), settingsFile.Current.Resolve(credentialStore).Options);
 
                 var masterBeat = serviceProvider.GetRequiredService<MasterBeat>();
                 // The master beat holds the controller through its handlers, so no field keeps it.
