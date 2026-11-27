@@ -219,6 +219,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void ModulatorInternalBrush_TheModulatorDot_EqualsTheModulatorColourOfThePalette()
+        {
+            var brush = (ISolidColorBrush)Application.Current!.FindResource("ModulatorInternalBrush")!;
+
+            Assert.Equal(brush.Color, CategoryPalette.FromApplication().For(TreeCategory.Modulator, 0).KindSelected);
+        }
+
+        [AvaloniaFact]
         public void FromApplication_TheTreeBackground_IsTheBaseOfTheMix()
         {
             var colors = Application.Current!;
