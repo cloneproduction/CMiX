@@ -138,10 +138,10 @@ come from the value editors of vvvv:
 | Folder | The data | In it |
 |---|---|---|
 | `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue`, `NumbersOnly` |
-| `Vector` | several numbers | `Vector2`, `Vector3`, `Integer2`, `Integer3`, `AxisSelector2`, `AxisSelector3` |
+| `Vector` | several numbers | `Vector2`, `Vector3`, `Integer2`, `AxisSelector3` |
 | `Boolean` | on, off, or a press | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ButtonCaptioned` |
 | `Enum` | one item of a fixed list | `ComboBoxCaptioned` |
-| `String` | text or an address | `TextBoxEditable`, `EditableValue`, `TextBoxIP`, `SelectOnFocus`, `TextBlockTrimmed` |
+| `String` | text or an address | `TextBoxEditable`, `TextBoxIP`, `SelectOnFocus`, `TextBlockTrimmed` |
 | `Path` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
 | `Collection` | a list of items | `PanelItem`, `ListPanelItem`, `ListItemIcon`, `ListBoxRepository`, `ListBoxEditable` |
@@ -312,7 +312,7 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   `ComboBoxCaptionedSelectionTests` keeps this protection.
 - `UserControlCaptioned` is the base of the other controls that have a `Caption`.
 - The word `Value` ends the names of the editors of one value: `DragValue`,
-  `RangeValue`, `EditableValue`. No standard control is called
+  `RangeValue`. No standard control is called
   `Value`, so there is nothing to put first. These names stay as they are.
   `DragValueInteger` derives from `DragValue`, so its name starts with that kind.
 - In the Studio, the ending `Modulatable` marks a control that takes modulators. An
