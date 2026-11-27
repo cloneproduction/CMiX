@@ -18,6 +18,8 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public string? Panel { get; set; }
 
+        public string? Separator { get; set; }
+
         public IEnumerable<KeyValuePair<string, string>> Roles()
         {
             if (!string.IsNullOrEmpty(Widget)) yield return new("OutlineWidget", Widget);
@@ -25,6 +27,7 @@ namespace CMiX.Studio.Avalonia.Settings
             if (!string.IsNullOrEmpty(Popup)) yield return new("OutlinePopup", Popup);
             if (!string.IsNullOrEmpty(Tooltip)) yield return new("OutlineTooltip", Tooltip);
             if (!string.IsNullOrEmpty(Panel)) yield return new("OutlinePanel", Panel);
+            if (!string.IsNullOrEmpty(Separator)) yield return new("Separator", Separator);
         }
     }
 }

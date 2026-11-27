@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var settings = new ThemeSettings
             {
                 Surface = new ThemeSurfaces { Window = "#101010", Side = "#111111", Panel = "#121212", Card = "#131313", Raised = "#141414", Input = "#151515", Popup = "#161616", SubBand = "#18000000" },
-                Outline = new ThemeOutlines { Widget = "#212121", Input = "#222222", Popup = "#232323", Tooltip = "#242424", Panel = "#11FFFFFF" },
+                Outline = new ThemeOutlines { Widget = "#212121", Input = "#222222", Popup = "#232323", Tooltip = "#242424", Panel = "#11FFFFFF", Separator = "#252525" },
                 Text = new ThemeTexts { Normal = "#313131", Quiet = "#323232", Muted = "#333333", On = "#343434" },
                 Accent = new ThemeAccents { On = "#414141", Muted = "#424242" },
                 Slider = new ThemeSlider { Fill = "#515151" }
@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var loaded = file.Load();
 
             Assert.Equal(settings.Roles().ToList(), loaded.Roles().ToList());
-            Assert.Equal(20, loaded.Roles().Count());
+            Assert.Equal(21, loaded.Roles().Count());
         }
 
         [Fact]
@@ -43,6 +43,19 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal("OutlineTooltip", role.Key);
             Assert.Equal("#FF242424", role.Value);
+        }
+
+        [Fact]
+        public void Roles_AnOutlineSeparator_GivesTheSeparatorRole()
+        {
+            using var temp = new TempFolder("themesettings");
+            var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
+            File.WriteAllText(file.FilePath, "{ \"Outline\": { \"Separator\": \"#FF414144\" } }");
+
+            var role = Assert.Single(file.Load().Roles());
+
+            Assert.Equal("Separator", role.Key);
+            Assert.Equal("#FF414144", role.Value);
         }
 
         [Fact]
