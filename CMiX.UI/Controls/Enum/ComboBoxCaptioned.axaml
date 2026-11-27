@@ -7,18 +7,14 @@
 
     <ui:ContentCaptioned Caption="{Binding Caption, ElementName=comboBox}">
 
-        <DockPanel>
-
-            <ContentPresenter
-                Content="{Binding TrailingContent, ElementName=comboBox}"
-                DockPanel.Dock="Right" />
+        <ui:ContentControlSlots
+            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBox}"
+            TrailingContent="{Binding TrailingContent, ElementName=comboBox}">
 
             <Border
                 x:Name="mainBorder"
-                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBox}"
                 Background="{DynamicResource Grey500Brush}"
-                BorderBrush="Transparent"
-                Classes="BorderMask">
+                BorderBrush="Transparent">
 
                 <ui:ComboBoxCMiX
                     x:Name="innerComboBox"
@@ -30,7 +26,7 @@
 
             </Border>
 
-        </DockPanel>
+        </ui:ContentControlSlots>
 
     </ui:ContentCaptioned>
 

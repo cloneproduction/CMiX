@@ -10,6 +10,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 
 namespace CMiX.UI.Controls.Parts
 {
@@ -27,9 +29,17 @@ namespace CMiX.UI.Controls.Parts
 
             if (_inner != null)
             {
+                _inner.AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
                 _inner.PropertyChanged += OnInnerPropertyChanged;
                 _inner.SelectionChanged += OnInnerSelectionChanged;
             }
+        }
+
+        // A press that is not a left press opens the Reset menu and does not select or press the inner control.
+        private void BlockOtherThanLeftPress(object? sender, PointerPressedEventArgs e)
+        {
+            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                e.Handled = true;
         }
 
         // Copy and Paste work for items that are an enum, a string or a number. Other items have no text that names them.

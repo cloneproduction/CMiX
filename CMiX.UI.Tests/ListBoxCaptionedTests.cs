@@ -8,8 +8,10 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Enum;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -125,6 +127,16 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(Mode.Divide, editor.SelectedItem);
             Assert.Equal(Mode.Divide, Inner(editor).SelectedItem);
+        }
+
+        [AvaloniaFact]
+        public void Position_MiddleOfAStack_GivesTheSharedBorderSquareCorners()
+        {
+            var editor = new ListBoxCaptioned { ItemsSource = Modes };
+            var stack = new StackPanelPositioned { Width = 300, Children = { new Border(), editor, new Border() } };
+            TestWindow.Show(stack, 400, 200);
+
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusNone"), RoundedClip.GetCornerRadius(Parts.Find<Border>(editor, "borderContent")));
         }
     }
 }

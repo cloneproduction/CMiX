@@ -18,7 +18,7 @@ namespace CMiX.UI.Controls.Enum
             InitializeComponent();
             _innerComboBox = this.FindControl<ComboBox>("innerComboBox");
 
-            _innerComboBox?.AddHandler(PointerPressedEvent, OnInnerPointerPressed, RoutingStrategies.Tunnel);
+            _innerComboBox?.AddHandler(PointerPressedEvent, FocusInnerComboBox, RoutingStrategies.Tunnel);
             Follow(_innerComboBox);
 
             if (_innerComboBox != null)
@@ -34,15 +34,7 @@ namespace CMiX.UI.Controls.Enum
             set => SetValue(IsSearchableProperty, value);
         }
 
-        // The ComboBox sets its pressed state for every button and clears it on the release. The Reset menu
-        // takes the release of a right-click, so the state stays and the next click closes the drop-down it opened.
-        private void OnInnerPointerPressed(object? sender, PointerPressedEventArgs e)
-        {
-            _innerComboBox?.Focus();
-
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-                e.Handled = true;
-        }
+        private void FocusInnerComboBox(object? sender, PointerPressedEventArgs e) => _innerComboBox?.Focus();
 
         private void OnInnerComboBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
