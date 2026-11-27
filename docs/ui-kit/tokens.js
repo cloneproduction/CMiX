@@ -254,8 +254,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeRowDragged",
                                           "type":  "Color",
-                                          "raw":  "#FF3D3D3F",
-                                          "css":  "#3D3D3F",
+                                          "raw":  "#FF424242",
+                                          "css":  "#424242",
                                           "note":  "The new list tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it."
                                       },
                                       {
@@ -275,8 +275,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeCardDropTarget",
                                           "type":  "Color",
-                                          "raw":  "#FF242426",
-                                          "css":  "#242426",
+                                          "raw":  "#FF292929",
+                                          "css":  "#292929",
                                           "note":  ""
                                       },
                                       {
