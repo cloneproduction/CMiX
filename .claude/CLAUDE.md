@@ -88,6 +88,9 @@ These rules apply to every task in this repository.
   finding.
 - The SPDX header on every new .cs file. The files are CRLF: edit with the Edit
   tool, never with sed -i.
+- A control with a temporary mode (an edit, a rename, a recording, a grab, a drag)
+  implements `IModeTemporary` and ends it with `PressEndsMode`: a left press outside
+  commits, a right press cancels and opens no menu. `PressRuleTests` keeps it so.
 
 ## Layout and spacing
 
