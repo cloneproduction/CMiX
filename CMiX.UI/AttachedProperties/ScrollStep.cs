@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.AttachedProperties
 {
@@ -71,7 +72,7 @@ namespace CMiX.UI.AttachedProperties
             var scroll = (ScrollViewer)sender!;
             var step = GetItemHeight(scroll);
 
-            if (step <= 0 || e.Delta.Y == 0)
+            if (step <= 0 || e.Delta.Y == 0 || WheelStepRules.IsStep(e))
                 return;
 
             step += GetItemSpacing(scroll);

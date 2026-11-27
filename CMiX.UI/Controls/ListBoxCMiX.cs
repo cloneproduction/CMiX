@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls
 {
@@ -129,6 +130,9 @@ namespace CMiX.UI.Controls
         // Scroll the parent when the inner scroll viewer is at its limit.
         private void Bd_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
         {
+            if (WheelStepRules.IsStep(e))
+                return;
+
             var scrollViewer = Bd?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
 
             if (scrollViewer == null)

@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -153,6 +154,55 @@ namespace CMiX.UI.Tests
             Wheel(scroll, -1);
 
             Assert.True(around.Offset.Y > panelBefore, $"panel {panelBefore} -> {around.Offset.Y}");
+        }
+
+        private static void CtrlWheel(Control target, double delta)
+        {
+            target.RaiseEvent(new PointerWheelEventArgs(
+                target, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(target)!,
+                new Point(10, 10), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+                KeyModifiers.Control, new Vector(0, delta))
+            { RoutedEvent = InputElement.PointerWheelChangedEvent });
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static SliderCMiX AddSliderRow(ListBox list)
+        {
+            var slider = new SliderCMiX { Minimum = 0, Maximum = 2, Value = 1, Width = 200 };
+            list.Items.Add(new ListBoxItem { Content = slider });
+            foreach (var i in Enumerable.Range(1, 30))
+                list.Items.Add("Item " + i);
+            return slider;
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlOnASliderInAScrollingList_LeavesTheOffsetToTheSlider()
+        {
+            var list = new ListBox { MaxHeight = Tokens.ListHeight(Tokens.ListVisibleItems) };
+            var slider = AddSliderRow(list);
+            TestWindow.Show(list, 400, 800);
+            var scroll = ScrollOf(list);
+
+            CtrlWheel(slider, -1);
+
+            Assert.True(slider.Value < 1);
+            Assert.Equal(0, scroll.Offset.Y);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlOnASliderAtTheStartOfAListBoxCMiX_StepsTheSliderAndKeepsThePanelAround()
+        {
+            var list = new ListBoxCMiX { MinItemCount = Tokens.ListVisibleItems };
+            var slider = AddSliderRow(list);
+            var around = new ScrollViewer { Content = new StackPanel { Children = { new Border { Height = 1500 }, list } } };
+            TestWindow.Show(around, 400, 400);
+            around.Offset = around.Offset.WithY(500);
+            Dispatcher.UIThread.RunJobs();
+
+            CtrlWheel(slider, 1);
+
+            Assert.True(slider.Value > 1);
+            Assert.Equal(500, around.Offset.Y);
         }
 
         private static Border HeightBorderOf(ListBoxCMiX list) =>
