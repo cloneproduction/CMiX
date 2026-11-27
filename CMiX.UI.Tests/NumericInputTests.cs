@@ -4,7 +4,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -14,9 +13,10 @@ namespace CMiX.UI.Tests
     // The text editor of DragValue and SliderCMiX: the commit of a typed value and the end of an edit on detach.
     public class NumericInputTests
     {
-        private static NumericInput StartEdit(StackPanel panel, double value, bool isInteger)
+        private static NumericInput StartEdit(double value, bool isInteger)
         {
             var input = new NumericInput { Value = value, Minimum = 0, Maximum = 10, IsInteger = isInteger };
+            var panel = new StackPanel();
             panel.Children.Add(input);
             TestWindow.Show(panel);
             input.IsEditing = true;
@@ -24,13 +24,12 @@ namespace CMiX.UI.Tests
             return input;
         }
 
-        private static TextBox EditBox(NumericInput input) =>
-            input.GetVisualDescendants().OfType<TextBox>().First(box => box.Name == "PART_TextBox");
+        private static TextBox EditBox(NumericInput input) => Parts.Find<TextBox>(input, "PART_TextBox");
 
         [AvaloniaFact]
         public void Commit_IntegerText_RoundsTheValue()
         {
-            var input = StartEdit(new StackPanel(), 1, isInteger: true);
+            var input = StartEdit(1, isInteger: true);
 
             EditBox(input).Text = "2.7";
             input.Commit();
@@ -42,7 +41,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Commit_TextOutOfRange_ClampsTheValue()
         {
-            var input = StartEdit(new StackPanel(), 1, isInteger: false);
+            var input = StartEdit(1, isInteger: false);
 
             EditBox(input).Text = "25";
             input.Commit();
@@ -53,7 +52,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Commit_TextNotANumber_KeepsTheValue()
         {
-            var input = StartEdit(new StackPanel(), 4, isInteger: false);
+            var input = StartEdit(4, isInteger: false);
 
             EditBox(input).Text = "abc";
             input.Commit();
@@ -65,12 +64,11 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Detach_WhileEditing_RestoresTheValueAndStopsEditing()
         {
-            var panel = new StackPanel();
-            var input = StartEdit(panel, 4, isInteger: false);
+            var input = StartEdit(4, isInteger: false);
             EditBox(input).Text = "7";
             input.Value = 6;
 
-            panel.Children.Remove(input);
+            ((StackPanel)input.Parent!).Children.Remove(input);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(4, input.Value);

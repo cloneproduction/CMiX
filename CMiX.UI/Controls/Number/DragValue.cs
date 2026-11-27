@@ -75,7 +75,7 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             if (IsInteger)
-                number = Math.Round(number);
+                number = NumberRules.ToInteger(number);
             Value = Math.Clamp(number, Minimum, Maximum);
         }
 

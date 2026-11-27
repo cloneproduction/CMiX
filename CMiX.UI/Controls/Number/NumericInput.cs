@@ -113,7 +113,10 @@ namespace CMiX.UI.Controls.Number
             if (_textBox == null) return;
 
             _valueBeforeEdit = Value;
-            _textBox.Text = IsInteger ? ValueText.FormatDisplay((int)Value) : ValueText.FormatDisplay(Value);
+            if (IsInteger)
+                _textBox.Text = ValueText.FormatDisplayInteger(Value);
+            else
+                _textBox.Text = ValueText.FormatDisplay(Value);
             AddParentWindowHandlers();
             Dispatcher.UIThread.Post(() =>
             {
@@ -132,27 +135,18 @@ namespace CMiX.UI.Controls.Number
 
         public void Commit()
         {
-            if (_textBox != null)
+            if (_textBox != null && ValueText.TryParse(_textBox.Text, out double result))
             {
-                if (_textBox.Text != null && ValueText.TryParse(_textBox.Text, out double result))
-                {
-                    if (IsInteger)
-                        result = Math.Round(result, MidpointRounding.AwayFromZero);
-                    Value = Math.Clamp(result, Minimum, Maximum);
-                }
-                else
-                    _textBox.Text = ValueText.FormatDisplay(Value);
+                if (IsInteger)
+                    result = NumberRules.ToInteger(result);
+                Value = Math.Clamp(result, Minimum, Maximum);
             }
             IsEditing = false;
         }
 
         private void Cancel()
         {
-            if (_textBox != null)
-            {
-                Value = _valueBeforeEdit;
-                _textBox.Text = ValueText.FormatDisplay(_valueBeforeEdit);
-            }
+            Value = _valueBeforeEdit;
             IsEditing = false;
         }
 
@@ -210,11 +204,7 @@ namespace CMiX.UI.Controls.Number
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             if (IsEditing)
-            {
-                Value = _valueBeforeEdit;
-                IsEditing = false;
-            }
-            RemoveParentWindowHandlers();
+                Cancel();
             base.OnDetachedFromVisualTree(e);
         }
 

@@ -14,7 +14,8 @@ namespace CMiX.UI.Controls.Parts
         // The decimal separator of the user, three decimals and no group separator.
         public static string FormatDisplay(double value) => value.ToString("0.000", CultureInfo.CurrentCulture);
 
-        public static string FormatDisplay(int value) => value.ToString(CultureInfo.CurrentCulture);
+        // The whole number of the user, for an integer field.
+        public static string FormatDisplayInteger(double value) => NumberRules.ToInteger(value).ToString("0", CultureInfo.CurrentCulture);
 
         // The color as #AARRGGBB, made from the bytes. Color.ToString() gives the name of a known color, such as White.
         public static string Format(Color color) => $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";

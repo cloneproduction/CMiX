@@ -162,8 +162,6 @@
     <x:Double x:Key="DragScrollEdge">28</x:Double>
     <!-- The largest scroll of one step of the timer. -->
     <x:Double x:Key="DragScrollStep">18</x:Double>
-    <!-- The distance that a press moves before a drag starts. -->
-    <x:Double x:Key="DragThreshold">4</x:Double>
 
     <!-- The accent frame around the rows of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>
