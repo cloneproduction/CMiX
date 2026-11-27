@@ -3,10 +3,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The icon, the size and the opacity of every chevron of the application. A control that has a
-         chevron uses ui:Chevron and does not draw its own. -->
+    <!-- The icon and the size of every chevron, with the colour of its parent. A control with a chevron uses ui:Chevron. -->
     <ControlTheme x:Key="{x:Type ui:Chevron}" TargetType="ui:Chevron">
-        <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>

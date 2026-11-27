@@ -80,14 +80,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AnyChevron_HasTheSameIconSizeAndOpacity()
+        public void Show_AnyChevron_HasTheSameIconAndSizeAndFullOpacity()
         {
             var chevron = Show(new Chevron());
             var icon = chevron.GetVisualDescendants().OfType<AppIcon>().Single();
 
             Assert.Equal("Disclosure", icon.IconKey);
             Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);
-            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), chevron.Opacity);
+            Assert.Equal(1, chevron.Opacity);
         }
 
         // The drawn box of an icon of IconSize, in pixels of its square.

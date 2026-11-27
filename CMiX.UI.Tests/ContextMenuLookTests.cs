@@ -219,6 +219,7 @@ namespace CMiX.UI.Tests
 
             Assert.True(Parts.Find<Chevron>(rows["More"], "PART_Arrow").IsEffectivelyVisible);
             Assert.False(Parts.Find<Chevron>(rows["Rename"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.Equal(-90, Parts.Find<Chevron>(rows["More"], "PART_Arrow").Angle);
         }
 
         [AvaloniaFact]
