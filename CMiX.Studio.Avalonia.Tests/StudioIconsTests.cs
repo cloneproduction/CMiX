@@ -30,6 +30,12 @@ namespace CMiX.Studio.Avalonia.Tests
             AssertEveryValueHasAnIcon<ParagraphAlignment>();
         }
 
+        [AvaloniaFact]
+        public void Register_EveryValueOfTextAnchor_HasARegisteredIcon()
+        {
+            AssertEveryValueHasAnIcon<TextAnchor>();
+        }
+
         private static void AssertEveryValueHasAnIcon<T>() where T : struct, Enum
         {
             StudioIcons.Register();

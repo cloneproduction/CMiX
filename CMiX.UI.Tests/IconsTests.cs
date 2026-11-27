@@ -5,8 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Enum;
@@ -21,6 +23,7 @@ namespace CMiX.UI.Tests
     public class IconsTests
     {
         private enum Align { Left, Center, Right, Justify, Twice, Other, UnknownKey, NotRegistered }
+        private enum Corner { First, Second, Third }
 
         [AvaloniaFact]
         public void RegisterValue_TheSameKeyAgain_DoesNothing()
@@ -109,6 +112,43 @@ namespace CMiX.UI.Tests
             Assert.Equal(keys.Count, items.Count);
             Assert.Equal(keys.Values, items.Select(item => item.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
             Assert.Equal(keys.Keys.Select(value => value.ToString()), items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+        }
+
+        [AvaloniaFact]
+        public void DataTemplateValueIconName_InAComboBoxCaptioned_ShowsTheIconAndTheNameInTheBoxAndInTheDropDown()
+        {
+            var keys = new Dictionary<Corner, string>
+            {
+                { Corner.First, "AnchorTopLeft" },
+                { Corner.Second, "AnchorCenter" },
+                { Corner.Third, "AnchorBottomRight" },
+            };
+            foreach (var pair in keys)
+                Icons.RegisterValue(pair.Key, pair.Value);
+
+            var editor = new ComboBoxCaptioned
+            {
+                Caption = "Anchor",
+                ItemsSource = keys.Keys.ToArray(),
+                ItemTemplate = Tokens.Get<IDataTemplate>("DataTemplateValueIconName"),
+                SelectedItem = Corner.Second,
+                Width = 300,
+            };
+            TestWindow.Show(editor, 400, 100);
+
+            var combo = editor.GetVisualDescendants().OfType<ComboBox>().Single();
+            var box = combo.GetVisualDescendants().OfType<ContentControl>().Single(control => control.Name == "contentPresenter");
+            Assert.Equal("AnchorCenter", box.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
+            Assert.Equal("Second", box.GetVisualDescendants().OfType<TextBlock>().Single().Text);
+
+            combo.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
+            var items = popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>().ToList();
+            Assert.Equal(keys.Values, items.Select(item => item.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(keys.Keys.Select(value => value.ToString()), items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            combo.IsDropDownOpen = false;
         }
     }
 }

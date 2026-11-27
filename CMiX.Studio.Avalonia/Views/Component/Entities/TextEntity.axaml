@@ -64,6 +64,7 @@
                         SelectedItem="{Binding HorizontalAlignment.Value}" />
                     <ui:ComboBoxCaptioned
                         Caption="Anchor"
+                        ItemTemplate="{StaticResource DataTemplateValueIconName}"
                         ItemsSource="{x:Static Resources:EnumProviders.Anchor}"
                         ResetCommand="{Binding Anchor.ResetCommand}"
                         SelectedItem="{Binding Anchor.Value}" />

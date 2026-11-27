@@ -62,6 +62,16 @@ namespace CMiX.Studio.Avalonia.Themes
             Icons.RegisterValue(ParagraphAlignment.Trailing, "AlignRight");
             Icons.RegisterValue(ParagraphAlignment.Center, "AlignCenter");
             Icons.RegisterValue(ParagraphAlignment.Justified, "AlignJustify");
+
+            Icons.RegisterValue(TextAnchor.TopLeft, "AnchorTopLeft");
+            Icons.RegisterValue(TextAnchor.TopCenter, "AnchorTop");
+            Icons.RegisterValue(TextAnchor.TopRight, "AnchorTopRight");
+            Icons.RegisterValue(TextAnchor.MiddleLeft, "AnchorLeft");
+            Icons.RegisterValue(TextAnchor.Center, "AnchorCenter");
+            Icons.RegisterValue(TextAnchor.MiddleRight, "AnchorRight");
+            Icons.RegisterValue(TextAnchor.BottomLeft, "AnchorBottomLeft");
+            Icons.RegisterValue(TextAnchor.BottomCenter, "AnchorBottom");
+            Icons.RegisterValue(TextAnchor.BottomRight, "AnchorBottomRight");
         }
     }
 }
