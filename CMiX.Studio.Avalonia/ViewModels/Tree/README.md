@@ -76,7 +76,7 @@ The view and its rows are in `Views/ListTree` and `Behaviors/ListTree` (see `../
 
 | Group | Part | One job |
 |---|---|---|
-| Rows | `TogglesRow`, `BadgesKindCount`, `TreeRowBrush`, `TreeRowResources` | The toggles, the kind squares and the colours inside a row. |
+| Rows | `TogglesRow`, `BadgesKindCount`, `TreeRowBrush` | The toggles, the kind squares and the colours inside a row. |
 | Rows | `AnchoredRow`, `FrameHold` | A row kept still while rows close, over a few frames. |
 | Menus | `AddPanel`, `TreeKeyHints`, `TreeTooltips` | The Add panel, the keys of each mode of the hint strip, the tooltips of the rows. |
 | Panel | `ToolbarProjectTree`, `TextBoxSearchTree` | The toolbar over the rows and the search field of the side panel. |

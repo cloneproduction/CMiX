@@ -13,7 +13,6 @@ namespace CMiX.Studio.Avalonia.Views
 {
     public enum TreeRowBrushRole
     {
-        Icon,
         Text,
     }
 
