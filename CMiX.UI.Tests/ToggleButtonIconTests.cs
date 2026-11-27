@@ -61,7 +61,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void TheEye_WhileVisible_RestsAtTheActionOpacity_AndWhileHidden_IsDim()
+        public void Eye_VisibleAndHidden_RestsLitAndDim()
         {
             var (_, toggle) = Show("ToggleButtonVisibility");
             Assert.Equal(Tokens.Get<double>("OpacityIconAction"), Icon(toggle).Opacity);
