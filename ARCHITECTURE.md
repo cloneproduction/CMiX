@@ -184,7 +184,7 @@ The tree also has a **cursor row** for the keyboard (`TargetNode`). It is not th
 | Processor | A service that gives the engine a ready list of ids (visible items, update order, assets). |
 | Snapshot, stream, tail | The full project in Redis. The log of messages. The id of the newest entry. |
 | Panel | An area of the window or a part of a view that holds other controls (`PanelInspector`, `PanelSide`). |
-| Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`HeaderedContentControlCard`). |
+| Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`PanelItem`). |
 
 Names that collide:
 
