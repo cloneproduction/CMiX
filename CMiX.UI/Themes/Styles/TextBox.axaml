@@ -5,8 +5,9 @@
 
     <!-- Template structure follows the Avalonia Simple theme TextBox skeleton with CMiX visual properties applied -->
 
-    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+    <!-- The look of every text field: a soft fill and outline at rest, a brighter outline under the pointer and with the focus, a dark fill with the focus, no accent. -->
+    <ControlTheme x:Key="TextBoxInput" TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
@@ -95,20 +96,6 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
-        </Style>
-        <!-- The focus has the accent, as the focus line of a panel. The style is after the hover style, so the focus wins under the pointer. -->
-        <Style Selector="^:focus /template/ Border#border">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-        </Style>
-    </ControlTheme>
-
-    <!-- The look of every text field: a soft fill and outline at rest, a brighter outline under the pointer and with the focus, a dark fill with the focus, no accent. -->
-    <ControlTheme x:Key="TextBoxInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-        <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
-
-        <Style Selector="^:pointerover /template/ Border#border">
             <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
         </Style>
         <Style Selector="^:focus">
@@ -118,6 +105,8 @@
             <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
         </Style>
     </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}" />
 
     <ControlTheme x:Key="TextBoxNumbersOnly" TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />

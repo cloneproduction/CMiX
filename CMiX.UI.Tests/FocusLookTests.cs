@@ -10,10 +10,10 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The marks of the keyboard focus: the accent border of a text box and the focus line of a panel.
+    // The marks of the keyboard focus: the accent border of a TextBoxNumbersOnly and the focus line of a panel.
     public class FocusLookTests
     {
-        // A text box that has the keyboard focus has an accent border, the color of the focus line of a panel.
+        // A TextBoxNumbersOnly that has the keyboard focus has an accent border, the color of the focus line of a panel.
 
         private static (TextBox Box, Border Border) ShowTextBox(string? themeKey)
         {
@@ -30,7 +30,6 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData(null)]
         [InlineData("TextBoxNumbersOnly")]
         public void Focus_ATextBox_GivesItTheAccentBorder(string? themeKey)
         {

@@ -74,7 +74,7 @@ namespace CMiX.UI.Tests
             AssertOutline(border, "OutlineInputBrush");
 
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertOutline(border, "OutlineInputHoverBrush");
+            AssertOutline(border, "Grey700Brush");
         }
 
         [AvaloniaFact]
