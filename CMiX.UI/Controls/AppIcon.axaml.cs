@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Material.Icons.Avalonia;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls
@@ -37,9 +38,31 @@ namespace CMiX.UI.Controls
             set => SetValue(SizeProperty, value);
         }
 
+        public static readonly StyledProperty<IBrush?> CategoryBrushProperty =
+            AvaloniaProperty.Register<AppIcon, IBrush?>(nameof(CategoryBrush));
+        public IBrush? CategoryBrush
+        {
+            get => GetValue(CategoryBrushProperty);
+            set => SetValue(CategoryBrushProperty, value);
+        }
+
         static AppIcon()
         {
             IconKeyProperty.Changed.AddClassHandler<AppIcon>((appIcon, e) => appIcon.OnIconKeyChanged(e));
+            CategoryBrushProperty.Changed.AddClassHandler<AppIcon>((appIcon, _) => appIcon.UpdateRolePseudoClasses());
+        }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == IconState.IsMutedProperty)
+                UpdateRolePseudoClasses();
+        }
+
+        private void UpdateRolePseudoClasses()
+        {
+            PseudoClasses.Set(":category", CategoryBrush != null);
+            PseudoClasses.Set(":muted", IconState.GetIsMuted(this));
         }
 
         // An unknown key throws, so that a typo fails a test and does not show an empty icon.

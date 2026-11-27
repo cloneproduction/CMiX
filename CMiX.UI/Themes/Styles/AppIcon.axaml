@@ -7,4 +7,12 @@
         <Setter Property="Size" Value="{DynamicResource IconSize}" />
     </Style>
 
+    <Style Selector="ui|AppIcon:category">
+        <Setter Property="Foreground" Value="{Binding CategoryBrush, RelativeSource={RelativeSource Self}}" />
+    </Style>
+
+    <Style Selector="ui|AppIcon:category:muted">
+        <Setter Property="Foreground" Value="{DynamicResource IconMutedBrush}" />
+    </Style>
+
 </Styles>

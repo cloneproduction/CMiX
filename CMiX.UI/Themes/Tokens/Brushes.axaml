@@ -36,6 +36,9 @@
     <SolidColorBrush x:Key="Grey800Brush" Color="{DynamicResource Grey800}" />
     <SolidColorBrush x:Key="Grey900Brush" Color="{DynamicResource Grey900}" />
 
+    <!-- A Category icon in a muted row or card. -->
+    <SolidColorBrush x:Key="IconMutedBrush" Color="{DynamicResource Grey800}" />
+
     <!-- The rows of the tree, the lists, the menus and the cards. RowHoverBrush is with the state brushes. -->
     <SolidColorBrush x:Key="RowRestBandBrush" Color="{DynamicResource RowRestBand}" />
     <SolidColorBrush x:Key="RowSelectedBrush" Color="{DynamicResource RowSelected}" />
