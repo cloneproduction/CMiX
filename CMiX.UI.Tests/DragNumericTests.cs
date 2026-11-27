@@ -64,6 +64,7 @@ namespace CMiX.UI.Tests
             public StartValueDrag? Drag { get; private set; }
             public Window Window { get; private set; } = null!;
             public Point Last { get; private set; }
+            public IReadOnlyList<Point> Placed => _cursor.Placed;
 
             public Scene()
             {
@@ -169,6 +170,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void DragValue_RightPressDuringADrag_PutsTheCursorBackOnceAsARelease()
+        {
+            using var scene = new Scene();
+            var drag = NewDragValue();
+            ShowDragValue(scene, drag);
+
+            scene.HoldAndMove();
+            scene.RightClick();
+            scene.MoveBy(20);
+            scene.Release();
+
+            Assert.Single(scene.Placed);
+        }
+
+        [AvaloniaFact]
         public void SliderCMiX_RightPressDuringADrag_PutsBackTheStartValueEndsTheDragAndOpensNoMenu()
         {
             using var scene = new Scene();
@@ -189,6 +205,25 @@ namespace CMiX.UI.Tests
             Assert.NotEqual(true, slider.ContextMenu?.IsOpen);
             scene.Release();
             Assert.Equal(0.5, slider.Value);
+        }
+
+        [AvaloniaFact]
+        public void SliderCMiX_RightPressDuringADrag_PutsTheCursorOnTheThumbAtTheStartValue()
+        {
+            using var scene = new Scene();
+            var slider = NewSlider();
+            scene.Show(slider, () => slider, RangeBase.ValueProperty);
+            var track = Parts.Find<Border>(slider, "sliderBorder");
+            var thumb = slider.PointToScreen(new Point(track.Bounds.Width * 0.5, track.Bounds.Height / 2));
+
+            scene.HoldAndMove();
+            scene.RightClick();
+            scene.MoveBy(20);
+            scene.Release();
+
+            var placed = Assert.Single(scene.Placed);
+            Assert.Equal(thumb.X, placed.X);
+            Assert.Equal(thumb.Y, placed.Y);
         }
 
         [AvaloniaFact]

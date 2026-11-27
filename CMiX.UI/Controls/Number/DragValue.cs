@@ -88,7 +88,7 @@ namespace CMiX.UI.Controls.Number
 
             e.Pointer.Capture(_borderValueDisplay);
             PseudoClasses.Set(":pressed", true);
-            _drag = DragNumeric.Start(this, _borderValueDisplay, _mouseDownPos.Value, _borderValueDisplay, EndDrag);
+            _drag = DragNumeric.Start(this, _borderValueDisplay, _mouseDownPos.Value, _borderValueDisplay, CancelDrag);
             e.Handled = true;
         }
 
@@ -129,12 +129,24 @@ namespace CMiX.UI.Controls.Number
                 if (!_dragging && !DragStartRules.IsDrag(_mouseDownPos.Value, up))
                     IsEditing = true;
 
-                if (_dragging && _cursorDownScreenPos != null)
-                    DragEditHelper.PlaceCursorAt(_cursorDownScreenPos.Value);
+                PlaceCursorBack();
             }
 
             EndDrag();
             e.Pointer.Capture(null);
+        }
+
+        // After a drag the cursor goes back to the place of the press.
+        private void PlaceCursorBack()
+        {
+            if (_dragging && _cursorDownScreenPos != null)
+                DragEditHelper.PlaceCursorAt(_cursorDownScreenPos.Value);
+        }
+
+        private void CancelDrag()
+        {
+            PlaceCursorBack();
+            EndDrag();
         }
 
         // The pointer can be taken away without a release. The field must then stop following the mouse and show the cursor again.

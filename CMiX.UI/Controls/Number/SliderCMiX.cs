@@ -158,7 +158,7 @@ namespace CMiX.UI.Controls.Number
             _lastPoint = e.GetPosition(Border);
             _mouseDownPoint = _lastPoint;
             e.Pointer.Capture(this);
-            _drag = DragNumeric.Start(this, Border, _lastPoint, this, EndDrag);
+            _drag = DragNumeric.Start(this, Border, _lastPoint, this, CancelDrag);
             Focus();
             PseudoClasses.Set(":pressed", true);
             e.Handled = true;
@@ -230,24 +230,38 @@ namespace CMiX.UI.Controls.Number
             if (!isDragging || Border == null)
                 return;
 
-            var pointFromValue = new Point();
-
-            if (Orientation == Orientation.Vertical)
-                pointFromValue = new Point(Border.Bounds.Width / 2, MathHelper.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
-            else if (Orientation == Orientation.Horizontal)
-                pointFromValue = new Point(MathHelper.Map(Value, Minimum, Maximum, 0, Border.Bounds.Width), Border.Bounds.Height / 2);
-
-            var pointToScreen = this.PointToScreen(pointFromValue);
-
             var upPoint = e.GetPosition(Border);
             if (!DragStartRules.IsDrag(_mouseDownPoint, upPoint) && IsEditable)
             {
-                pointToScreen = this.PointToScreen(_mouseDownPoint);
+                var pressToScreen = this.PointToScreen(_mouseDownPoint);
                 IsEditing = true;
+                DragEditHelper.PlaceCursorAt(InsideTheTrack(pressToScreen));
+            }
+            else
+            {
+                PlaceCursorOnTheThumb();
             }
 
-            DragEditHelper.PlaceCursorAt(InsideTheTrack(pointToScreen));
             e.Pointer.Capture(null);
+            EndDrag();
+        }
+
+        private void PlaceCursorOnTheThumb()
+        {
+            var pointFromValue = new Point();
+
+            if (Orientation == Orientation.Vertical)
+                pointFromValue = new Point(Border!.Bounds.Width / 2, MathHelper.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
+            else if (Orientation == Orientation.Horizontal)
+                pointFromValue = new Point(MathHelper.Map(Value, Minimum, Maximum, 0, Border!.Bounds.Width), Border.Bounds.Height / 2);
+
+            DragEditHelper.PlaceCursorAt(InsideTheTrack(this.PointToScreen(pointFromValue)));
+        }
+
+        // The value is back at the start, so the cursor goes on the thumb at the start value.
+        private void CancelDrag()
+        {
+            PlaceCursorOnTheThumb();
             EndDrag();
         }
     }
