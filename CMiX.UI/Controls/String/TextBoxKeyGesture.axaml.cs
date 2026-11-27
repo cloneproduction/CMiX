@@ -14,7 +14,7 @@ using CMiX.UI.Converters;
 namespace CMiX.UI.Controls.String
 {
     // Shows a key gesture and records the next key combination while it has the focus.
-    public partial class TextBoxKeyGesture : UserControl, IValueText
+    public partial class TextBoxKeyGesture : UserControl, IValueText, IModeTemporary
     {
         public static readonly StyledProperty<KeyGesture?> GestureProperty =
             AvaloniaProperty.Register<TextBoxKeyGesture, KeyGesture?>(nameof(Gesture), defaultBindingMode: BindingMode.TwoWay);
@@ -38,6 +38,9 @@ namespace CMiX.UI.Controls.String
         // The text that shows when there is no gesture.
         internal const string NoneText = "None";
 
+        private PressEndsMode? _modePress;
+        private KeyGesture? _gestureAtStart;
+
         public TextBoxKeyGesture()
         {
             InitializeComponent();
@@ -59,6 +62,9 @@ namespace CMiX.UI.Controls.String
         protected override void OnGotFocus(GotFocusEventArgs e)
         {
             base.OnGotFocus(e);
+            _gestureAtStart = Gesture;
+            _modePress?.Dispose();
+            _modePress = PressEndsMode.Start(this, this);
             PseudoClasses.Set(":recording", true);
             UpdateText();
         }
@@ -66,11 +72,13 @@ namespace CMiX.UI.Controls.String
         protected override void OnLostFocus(RoutedEventArgs e)
         {
             base.OnLostFocus(e);
+            _modePress?.Dispose();
+            _modePress = null;
             PseudoClasses.Set(":recording", false);
             UpdateText();
         }
 
-        // A left click gives the focus. A right click opens the menu.
+        // A left click gives the focus. A right click opens the menu when the box does not record.
         protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
             base.OnPointerPressed(e);
@@ -115,6 +123,16 @@ namespace CMiX.UI.Controls.String
             Key.LeftShift or Key.RightShift or
             Key.LeftAlt or Key.RightAlt or
             Key.LWin or Key.RWin;
+
+        bool IModeTemporary.IsInMode => IsFocused;
+
+        void IModeTemporary.CommitMode() => LeaveFocus();
+
+        void IModeTemporary.CancelMode()
+        {
+            Gesture = _gestureAtStart;
+            LeaveFocus();
+        }
 
         private void LeaveFocus()
         {

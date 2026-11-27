@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -134,6 +135,67 @@ namespace CMiX.UI.Tests
 
             Assert.True(box.Classes.Contains(":recording"));
             Assert.Equal(Tokens.Get<ISolidColorBrush>("AccentBrush").Color, ((ISolidColorBrush)frame.BorderBrush!).Color);
+        }
+
+        // A press ends the recording as PressEndsMode says: a right press cancels and is taken, a left press outside the box commits.
+
+        private sealed record Shown(Window Window, TextBoxKeyGesture Box, Border Other);
+
+        private static Shown ShowWithOther(KeyGesture? gesture)
+        {
+            var box = new TextBoxKeyGesture { Gesture = gesture, ResetCommand = new RelayCommand(() => { }) };
+            var other = new Border { Height = 40, Background = Brushes.Gray };
+            var window = TestWindow.Show(new StackPanel { Children = { box, other } }, 300, 200);
+            return new Shown(window, box, other);
+        }
+
+        private static void StartRecording(Shown shown)
+        {
+            shown.Box.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(shown.Box.IsFocused);
+        }
+
+        private static Point Middle(Window window, Control control) =>
+            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+        [AvaloniaFact]
+        public void LeftPress_OutsideWhileRecording_EndsTheRecordingAndKeepsTheGesture()
+        {
+            var shown = ShowWithOther(new KeyGesture(Key.S, KeyModifiers.Control));
+            StartRecording(shown);
+            Press(shown.Window, Key.Back);
+
+            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Other));
+
+            Assert.False(shown.Box.IsFocused);
+            Assert.False(shown.Box.Classes.Contains(":recording"));
+            Assert.Null(shown.Box.Gesture);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_WhileRecording_PutsBackTheOldGestureAndOpensNoMenu()
+        {
+            var old = new KeyGesture(Key.S, KeyModifiers.Control);
+            var shown = ShowWithOther(old);
+            StartRecording(shown);
+            Press(shown.Window, Key.Back);
+
+            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Box), MouseButton.Right);
+
+            Assert.False(shown.Box.IsFocused);
+            Assert.Equal(old, shown.Box.Gesture);
+            Assert.False(shown.Box.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_WhenNotRecording_OpensTheResetMenu()
+        {
+            var shown = ShowWithOther(new KeyGesture(Key.S, KeyModifiers.Control));
+
+            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Box), MouseButton.Right);
+
+            Assert.True(shown.Box.ContextMenu!.IsOpen);
         }
     }
 }
