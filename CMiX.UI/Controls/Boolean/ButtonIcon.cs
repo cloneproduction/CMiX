@@ -59,15 +59,6 @@ namespace CMiX.UI.Controls.Boolean
             set => SetValue(DisabledReasonProperty, value);
         }
 
-        public static readonly StyledProperty<double> IconSizeProperty =
-            AvaloniaProperty.Register<ButtonIcon, double>(nameof(IconSize));
-
-        public double IconSize
-        {
-            get => GetValue(IconSizeProperty);
-            set => SetValue(IconSizeProperty, value);
-        }
-
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
