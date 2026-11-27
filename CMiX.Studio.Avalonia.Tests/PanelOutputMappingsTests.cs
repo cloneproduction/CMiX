@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
@@ -72,6 +73,27 @@ namespace CMiX.Studio.Avalonia.Tests
                 .Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text);
 
             Assert.Equal(Enumerable.Range(1, OutputMappingManager.SlotCount).Select(n => n.ToString()), numbers);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheSecondButtonOfTheOutputMapping_SelectsTheSecondOutputMapping()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var project = provider.GetRequiredService<Project>();
+            project.CompositionManager.AddItem(typeof(Composition));
+            var composition = (Composition)project.CompositionManager.SelectedItem;
+            var view = new Views.SettingsComposition { DataContext = composition };
+            Show(view);
+
+            var items = view.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+            var window = TopLevel.GetTopLevel(view)!;
+            var point = items[1].TranslatePoint(new Point(items[1].Bounds.Width / 2, items[1].Bounds.Height / 2), window)!.Value;
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(project.OutputMappingManager.Items[1], composition.SelectedOutputMapping);
         }
 
         [AvaloniaFact]
