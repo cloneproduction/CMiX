@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
@@ -19,9 +20,31 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // Icons maps a value to the key of its icon. The map is static, so each test uses its own values of Align.
-    // Every test is an AvaloniaFact, because Icons parses its geometries when it loads.
+    // The tests that build controls are AvaloniaFact. Icons parses its geometries on first use.
     public class IconsTests
     {
+        [Fact]
+        public void ContainsAndRegister_OnAnotherThread_DoNotThrow()
+        {
+            Exception? failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    Icons.Register("ThreadCheckKey", Material.Icons.MaterialIconKind.Check);
+                    Assert.True(Icons.Contains("ThreadCheckKey"));
+                }
+                catch (Exception exception)
+                {
+                    failure = exception;
+                }
+            });
+            thread.Start();
+            thread.Join();
+
+            Assert.Null(failure);
+        }
+
         private enum Align { Left, Center, Right, Justify, Twice, Other, UnknownKey, NotRegistered }
         private enum Corner { First, Second, Third }
 

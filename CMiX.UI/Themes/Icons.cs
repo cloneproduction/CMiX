@@ -87,11 +87,11 @@ namespace CMiX.UI.Themes
 
         public static IReadOnlyDictionary<string, string> Geometries => _geometries;
 
-        private static readonly IReadOnlyDictionary<string, Geometry> _parsedGeometries =
-            _geometries.ToDictionary(pair => pair.Key, pair => Geometry.Parse(pair.Value));
+        private static readonly Lazy<IReadOnlyDictionary<string, Geometry>> _parsedGeometries =
+            new Lazy<IReadOnlyDictionary<string, Geometry>>(() => _geometries.ToDictionary(pair => pair.Key, pair => Geometry.Parse(pair.Value)));
 
-        // The geometry of a key, parsed once. An unknown key throws.
-        public static Geometry GeometryOf(string key) => _parsedGeometries[key];
+        // The geometry of a key, parsed on first use and once. An unknown key throws.
+        public static Geometry GeometryOf(string key) => _parsedGeometries.Value[key];
 
         public static bool Contains(string key) => _kinds.ContainsKey(key) || _geometries.ContainsKey(key);
 
