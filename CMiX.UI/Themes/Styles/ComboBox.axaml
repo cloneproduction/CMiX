@@ -201,7 +201,18 @@
         </Style>
     </ControlTheme>
 
-    <!-- The picker of a panel: the box shows the icon of the choice, the list is as wide as its widest row. -->
+    <!-- The toggle of the picker of a panel: the rounded corners of a button, closed and open. -->
+    <ControlTheme x:Key="ComboBoxIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource ComboBoxToggle}">
+        <Style Selector="^ /template/ Border#border">
+            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+        </Style>
+        <Style Selector="^:checked /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- The picker of a panel: the box shows the icon of the choice, the list opens at the left edge and is as wide as its widest row. -->
     <ControlTheme x:Key="ComboBoxIcon" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="Padding" Value="{DynamicResource IconCellMargin}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
@@ -215,11 +226,11 @@
                         Background="{TemplateBinding Background}"
                         HorizontalAlignment="Stretch"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        Theme="{StaticResource ComboBoxToggle}"
+                        Theme="{StaticResource ComboBoxIconToggle}"
                         VerticalAlignment="Stretch" />
 
                     <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">
-                        <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+                        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
                             <ui:Chevron
                                 ClosedAngle="0"
                                 DockPanel.Dock="Right"
@@ -240,9 +251,9 @@
                         InheritsTransform="True"
                         IsLightDismissEnabled="True"
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        Placement="Bottom"
+                        Placement="BottomEdgeAlignedLeft"
                         PlacementTarget="{TemplateBinding}"
-                        VerticalOffset="2">
+                        VerticalOffset="-1">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
                             <Grid HorizontalAlignment="Stretch">
                                 <ScrollViewer

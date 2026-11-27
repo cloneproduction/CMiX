@@ -195,7 +195,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var popup = Screen.PopupOf(screen.Left);
 
             Assert.IsType<DropdownFrame>(popup.Child);
-            Assert.Equal(PlacementMode.Bottom, popup.Placement);
+            Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, popup.Placement);
         }
 
         [AvaloniaFact]
