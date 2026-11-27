@@ -9,7 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Controls.Templates;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Converters;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -24,15 +24,10 @@ namespace CMiX.UI.Tests
             list.ItemTemplate = new FuncDataTemplate<string>((_, _) =>
             {
                 var text = new TextBlock();
-                text.Bind(TextBlock.TextProperty, new MultiBinding
+                text.Bind(TextBlock.TextProperty, new Binding("(RowNumber.Value)")
                 {
-                    Converter = new ItemToNumberConverter(),
-                    Bindings =
-                    {
-                        new Binding(),
-                        new Binding("ItemsSource") { Source = list },
-                        new Binding("ItemCount") { Source = list },
-                    },
+                    RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(ListBoxItem) },
+                    TypeResolver = (_, _) => typeof(RowNumber),
                 });
                 return text;
             });

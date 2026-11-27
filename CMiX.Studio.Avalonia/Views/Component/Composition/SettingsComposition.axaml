@@ -16,15 +16,7 @@
             </ui:ListBoxCaptioned.Styles>
             <ui:ListBoxCaptioned.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock>
-                        <TextBlock.Text>
-                            <MultiBinding Converter="{StaticResource ItemToNumber}">
-                                <Binding />
-                                <Binding Path="$parent[ListBox].ItemsSource" />
-                                <Binding Path="$parent[ListBox].ItemCount" />
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
+                    <TextBlock Text="{Binding $parent[ListBoxItem].(ui:RowNumber.Value)}" />
                 </DataTemplate>
             </ui:ListBoxCaptioned.ItemTemplate>
         </ui:ListBoxCaptioned>
