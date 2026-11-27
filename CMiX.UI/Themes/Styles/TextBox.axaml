@@ -108,10 +108,4 @@
 
     <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}" />
 
-    <!-- A text field that takes only digits, without padding for the narrow parts of an IP address. -->
-    <ControlTheme x:Key="TextBoxNumbersOnly" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
-        <Setter Property="ui:NumbersOnly.IsEnabled" Value="True" />
-        <Setter Property="Padding" Value="0" />
-    </ControlTheme>
-
 </ResourceDictionary>

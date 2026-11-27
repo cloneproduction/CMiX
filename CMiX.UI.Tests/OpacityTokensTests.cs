@@ -96,7 +96,6 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData(null)]
-        [InlineData("TextBoxNumbersOnly")]
         public void TextBox_Disabled_HasTheDisabledOpacity(string? themeKey)
         {
             var box = new TextBox { IsEnabled = false };

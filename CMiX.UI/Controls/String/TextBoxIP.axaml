@@ -9,79 +9,11 @@
     d:DesignHeight="600">
 
     <ui:ContentCaptioned Caption="{Binding Caption, ElementName=textBoxIP}">
-        <Border VerticalAlignment="Stretch" CornerRadius="{DynamicResource CornerRadiusAll}" Height="{DynamicResource ControlHeightMD}">
-        <Grid >
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition />
-                <ColumnDefinition Width="0.5*" />
-                <ColumnDefinition />
-                <ColumnDefinition Width="0.5*" />
-                <ColumnDefinition />
-                <ColumnDefinition Width="0.5*" />
-                <ColumnDefinition />
-            </Grid.ColumnDefinitions>
-            <TextBox
-                Name="txtboxFirstPart"
-                Grid.Column="0"
-                HorizontalContentAlignment="Center"
-                LostFocus="TextBox_LostFocus"
-                MaxLength="3"
-                TabIndex="1"
-                TextChanged="txtbox_TextChanged"
-                Theme="{DynamicResource TextBoxNumbersOnly}" />
-            <Label
-                Grid.Column="1"
-                Background="{StaticResource SurfaceInputBrush}"
-                Content="."
-                Foreground="{StaticResource ForegroundBrush}" />
-            <TextBox
-                Name="txtboxSecondPart"
-                Grid.Column="2"
-                HorizontalContentAlignment="Center"
-                KeyDown="txtboxSecondPart_KeyDown"
-                LostFocus="TextBox_LostFocus"
-                MaxLength="3"
-                TabIndex="2"
-                TextChanged="txtbox_TextChanged"
-                Theme="{DynamicResource TextBoxNumbersOnly}" />
-            <Label
-                Grid.Column="3"
-                HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center"
-                Background="{StaticResource SurfaceInputBrush}"
-                BorderThickness="0"
-                Content="."
-                Foreground="{StaticResource ForegroundBrush}" />
-            <TextBox
-                Name="txtboxThridPart"
-                Grid.Column="4"
-                HorizontalContentAlignment="Center"
-                KeyDown="txtboxThridPart_KeyDown"
-                LostFocus="TextBox_LostFocus"
-                MaxLength="3"
-                TabIndex="3"
-                TextChanged="txtbox_TextChanged"
-                Theme="{DynamicResource TextBoxNumbersOnly}" />
-            <Label
-                Grid.Column="5"
-                HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center"
-                Background="{StaticResource SurfaceInputBrush}"
-                BorderThickness="0"
-                Content="."
-                Foreground="{StaticResource ForegroundBrush}" />
-            <TextBox
-                x:Name="txtboxFourthPart"
-                Grid.Column="6"
-                HorizontalContentAlignment="Center"
-                LostFocus="TextBox_LostFocus"
-                MaxLength="3"
-                TabIndex="4"
-                TextChanged="txtbox_TextChanged"
-                Theme="{DynamicResource TextBoxNumbersOnly}" />
-        </Grid>
-        </Border>
-
+        <TextBox
+            x:Name="textBoxAddress"
+            ui:IpAddressOnly.IsEnabled="True"
+            LostFocus="TextBoxAddress_LostFocus"
+            TextChanged="TextBoxAddress_TextChanged" />
     </ui:ContentCaptioned>
 
 </ui:UserControlCaptioned>

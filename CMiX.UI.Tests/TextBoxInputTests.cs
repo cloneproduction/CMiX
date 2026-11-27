@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.String;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -86,10 +87,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ATextBoxNumbersOnly_HasTheLookOfTextBoxInput()
+        public void Show_ATextBoxIP_IsOneTextBoxWithTheLookOfTextBoxInput()
         {
-            var textBox = new TextBox { Text = "192", Width = 160, Theme = Tokens.Theme("TextBoxNumbersOnly") };
-            TestWindow.Show(textBox, 300, 100);
+            var ip = new TextBoxIP { IPAddress = "192.168.1.10", Width = 160 };
+            TestWindow.Show(ip, 300, 100);
+            var textBox = Assert.Single(ip.GetVisualDescendants().OfType<TextBox>());
+            Assert.Equal("192.168.1.10", textBox.Text);
             AssertLook(textBox, "SurfacePanelBrush", "OutlineInputBrush");
 
             PseudoClassInput.Force(textBox, ":pointerover");

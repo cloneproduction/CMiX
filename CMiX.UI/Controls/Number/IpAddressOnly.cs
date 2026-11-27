@@ -1,7 +1,6 @@
-﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -9,18 +8,18 @@ using Avalonia.Interactivity;
 
 namespace CMiX.UI.Controls.Number
 {
-    // Attached property that restricts a TextBox to digit input.
-    public static class NumbersOnly
+    // Attached property that refuses a key or a paste that does not keep an IPv4 address in the TextBox.
+    public static class IpAddressOnly
     {
         public static readonly AttachedProperty<bool> IsEnabledProperty =
             AvaloniaProperty.RegisterAttached<TextBox, bool>(
                 "IsEnabled",
-                typeof(NumbersOnly));
+                typeof(IpAddressOnly));
 
         public static bool GetIsEnabled(TextBox obj) => obj.GetValue(IsEnabledProperty);
         public static void SetIsEnabled(TextBox obj, bool value) => obj.SetValue(IsEnabledProperty, value);
 
-        static NumbersOnly()
+        static IpAddressOnly()
         {
             IsEnabledProperty.Changed.AddClassHandler<TextBox>(IsEnabledPropertyChanged);
         }
@@ -30,42 +29,45 @@ namespace CMiX.UI.Controls.Number
             if (e.GetNewValue<bool>())
             {
                 textBox.AddHandler(InputElement.TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
-                textBox.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
                 textBox.PastingFromClipboard += OnPaste;
             }
             else
             {
                 textBox.RemoveHandler(InputElement.TextInputEvent, OnTextInput);
-                textBox.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
                 textBox.PastingFromClipboard -= OnPaste;
             }
         }
 
+        private static string TextAfter(TextBox textBox, string input) =>
+            IpAddressRules.Insert(textBox.Text ?? string.Empty, textBox.SelectionStart, textBox.SelectionEnd, input);
+
         private static void OnTextInput(object? sender, TextInputEventArgs e)
         {
-            if (e.Text != null && e.Text.Any(c => !char.IsDigit(c)))
+            var textBox = (TextBox)sender!;
+            if (e.Text != null && !IpAddressRules.IsValidWhileTyping(TextAfter(textBox, e.Text)))
                 e.Handled = true;
         }
 
-        private static void OnKeyDown(object? sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Space)
-                e.Handled = true;
-        }
-
+        // The clipboard answers late, so the paste is always handled here and the text goes in only when it is valid.
         private static async void OnPaste(object? sender, RoutedEventArgs e)
         {
             var textBox = (TextBox)sender!;
-            var topLevel = TopLevel.GetTopLevel(textBox);
-            if (topLevel?.Clipboard == null)
-            {
-                e.Handled = true;
+            e.Handled = true;
+            var clipboard = TopLevel.GetTopLevel(textBox)?.Clipboard;
+            if (clipboard == null)
                 return;
-            }
 
-            var text = await topLevel.Clipboard.GetTextAsync();
-            if (text == null || text.Trim().Any(c => !char.IsDigit(c)))
-                e.Handled = true;
+            var input = (await clipboard.GetTextAsync())?.Trim();
+            if (string.IsNullOrEmpty(input))
+                return;
+
+            var start = System.Math.Min(textBox.SelectionStart, textBox.SelectionEnd);
+            var text = TextAfter(textBox, input);
+            if (!IpAddressRules.IsValidWhileTyping(text))
+                return;
+
+            textBox.Text = text;
+            textBox.CaretIndex = start + input.Length;
         }
     }
 }
