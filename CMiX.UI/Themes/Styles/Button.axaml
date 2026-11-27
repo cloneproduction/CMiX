@@ -113,6 +113,9 @@
         <Style Selector="^:pointerover">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
+        <Style Selector="^:pointerover /template/ Border#border, ^:pressed /template/ Border#border">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
 
         <Style Selector="^ /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
@@ -126,6 +129,12 @@
         <Style Selector="^.filled">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
             <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
+        </Style>
+        <Style Selector="^.filled:pointerover /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+        </Style>
+        <Style Selector="^.filled:pressed /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
         <!-- The class input: a button inside an input field, such as the sub and add buttons of a value. It has the fill of the
@@ -153,25 +162,13 @@
         <Style Selector="^.quiet:pointerover /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="1" />
         </Style>
-        <Style Selector="^.quiet:pointerover /template/ Border#border">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
         <Style Selector="^.quiet:pressed">
             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        </Style>
-        <Style Selector="^.quiet:pressed /template/ Border#border">
-            <Setter Property="Background" Value="Transparent" />
         </Style>
 
         <!-- The class handle: the handle that drags a row or a panel. It has no fill and the hand cursor. -->
         <Style Selector="^.handle">
             <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style Selector="^.handle:pointerover /template/ Border#border">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="^.handle:pressed /template/ Border#border">
-            <Setter Property="Background" Value="Transparent" />
         </Style>
 
         <!-- The class window: a button of the title bar of the window. It is larger and square, and its icon is dim at rest. -->
@@ -179,6 +176,12 @@
             <Setter Property="Width" Value="{DynamicResource ControlHeightXL}" />
             <Setter Property="Height" Value="{DynamicResource ControlHeightXL}" />
             <Setter Property="(ui:PositionedControl.Position)" Value="None" />
+        </Style>
+        <Style Selector="^.window:pointerover /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+        </Style>
+        <Style Selector="^.window:pressed /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
         <Style Selector="^.window /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />

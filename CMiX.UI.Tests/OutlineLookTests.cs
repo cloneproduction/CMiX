@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -94,6 +95,49 @@ namespace CMiX.UI.Tests
             var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.4, Width = 160 };
             var border = Show(slider, "sliderBorder");
             AssertOutline(border, "OutlineInputBrush");
+        }
+
+        private static Color Fill(Border border) => (border.Background as ISolidColorBrush)?.Color ?? Colors.Transparent;
+
+        [AvaloniaFact]
+        public void Show_AButtonIcon_HasNoFillUnderThePointer()
+        {
+            foreach (var look in new[] { "", "quiet", "handle" })
+            {
+                var button = new ButtonIcon { IconKey = "Add" };
+                if (look.Length > 0)
+                    button.Classes.Add(look);
+                var border = Show(button, "border");
+
+                PseudoClassInput.Force(button, ":pointerover");
+                Assert.Equal(Colors.Transparent, Fill(border));
+
+                PseudoClassInput.Force(button, ":pressed");
+                Assert.Equal(Colors.Transparent, Fill(border));
+            }
+        }
+
+        [AvaloniaFact]
+        public void Show_AButtonIconWithALook_KeepsItsFillUnderThePointer()
+        {
+            var looks = new[]
+            {
+                ("filled", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush"),
+                ("input", "SurfaceInputHoverBrush", "SurfaceInputPressedBrush"),
+                ("window", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush"),
+            };
+            foreach (var (look, hover, pressed) in looks)
+            {
+                var button = new ButtonIcon { IconKey = "Add" };
+                button.Classes.Add(look);
+                var border = Show(button, "border");
+
+                PseudoClassInput.Force(button, ":pointerover");
+                Assert.Equal(Tokens.Color(hover), Fill(border));
+
+                PseudoClassInput.Force(button, ":pressed");
+                Assert.Equal(Tokens.Color(pressed), Fill(border));
+            }
         }
 
         private static bool HasNoOutline(Visual root) =>
