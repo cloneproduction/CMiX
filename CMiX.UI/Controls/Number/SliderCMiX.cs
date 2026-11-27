@@ -14,7 +14,6 @@ using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
-using CMiX.UI.Interaction;
 using CMiX.UI.Mathematics;
 
 namespace CMiX.UI.Controls.Number
@@ -120,7 +119,6 @@ namespace CMiX.UI.Controls.Number
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
             base.OnPointerCaptureLost(e);
-            _interaction?.Dispose();
             EndDrag();
         }
 
@@ -130,8 +128,8 @@ namespace CMiX.UI.Controls.Number
         {
             isDragging = false;
             _dragStarted = false;
-            _wrap?.Dispose();
-            _wrap = null;
+            _drag?.CommitMode();
+            _drag = null;
             PseudoClasses.Set(":pressed", false);
         }
 
@@ -140,12 +138,11 @@ namespace CMiX.UI.Controls.Number
         private const double ShiftFactor = 0.01;
         private const double CtrlFactor = 10;
 
-        private DragCursorWrap? _wrap;
+        private DragNumeric? _drag;
         private bool isDragging = false;
         private bool _dragStarted = false;
         private Point _lastPoint;
         private Point _mouseDownPoint;
-        private IDisposable? _interaction;
 
         private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
         {
@@ -165,9 +162,8 @@ namespace CMiX.UI.Controls.Number
             _dragStarted = false;
             _lastPoint = e.GetPosition(Border);
             _mouseDownPoint = _lastPoint;
-            _wrap = new DragCursorWrap(Border, _lastPoint, this);
             e.Pointer.Capture(this);
-            _interaction = InteractionHost.BeginDrag(DataContext);
+            _drag = DragNumeric.Start(this, Border, _lastPoint, this, EndDrag);
             Focus();
             PseudoClasses.Set(":pressed", true);
             e.Handled = true;
@@ -182,7 +178,7 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             // The position goes on when the cursor is moved to the other side of the screen.
-            var currentPoint = _wrap?.Position(e) ?? e.GetPosition(Border);
+            var currentPoint = _drag?.Position(e) ?? e.GetPosition(Border);
 
             if (!_dragStarted)
             {
@@ -257,7 +253,6 @@ namespace CMiX.UI.Controls.Number
 
             DragEditHelper.PlaceCursorAt(InsideTheTrack(pointToScreen));
             e.Pointer.Capture(null);
-            _interaction?.Dispose();
             EndDrag();
         }
     }

@@ -13,7 +13,6 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
-using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Controls.Number
 {
@@ -24,8 +23,7 @@ namespace CMiX.UI.Controls.Number
         private Point? _cursorDownScreenPos;
         private bool _dragging;
         private Point _lastPosition;
-        private DragCursorWrap? _wrap;
-        private IDisposable? _interaction;
+        private DragNumeric? _drag;
         private readonly ContextMenuGuard _contextMenuGuard;
 
         public DragValue()
@@ -49,11 +47,7 @@ namespace CMiX.UI.Controls.Number
                 _borderValueDisplay.AddHandler(PointerPressedEvent, Border_PointerPressed, RoutingStrategies.Tunnel);
                 _borderValueDisplay.AddHandler(PointerReleasedEvent, Border_PointerReleased, RoutingStrategies.Tunnel);
                 _borderValueDisplay.AddHandler(PointerMovedEvent, Border_PointerMoved, RoutingStrategies.Tunnel);
-                _borderValueDisplay.PointerCaptureLost += (s, ev) =>
-                {
-                    _interaction?.Dispose();
-                    EndDrag();
-                };
+                _borderValueDisplay.PointerCaptureLost += (s, ev) => EndDrag();
             }
 
             if (addButton != null)
@@ -95,12 +89,11 @@ namespace CMiX.UI.Controls.Number
 
             _mouseDownPos = e.GetPosition(_borderValueDisplay);
             _cursorDownScreenPos = DragEditHelper.GetMousePosition();
-            _wrap = new DragCursorWrap(_borderValueDisplay, _mouseDownPos.Value, _borderValueDisplay);
             _dragging = false;
 
             e.Pointer.Capture(_borderValueDisplay);
             PseudoClasses.Set(":pressed", true);
-            _interaction = InteractionHost.BeginDrag(DataContext);
+            _drag = DragNumeric.Start(this, _borderValueDisplay, _mouseDownPos.Value, _borderValueDisplay, EndDrag);
             e.Handled = true;
         }
 
@@ -113,7 +106,7 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             // The position goes on when the cursor is moved to the other side of the screen.
-            var current = _wrap?.Position(e) ?? e.GetPosition(_borderValueDisplay);
+            var current = _drag?.Position(e) ?? e.GetPosition(_borderValueDisplay);
 
             if (!_dragging)
             {
@@ -147,7 +140,6 @@ namespace CMiX.UI.Controls.Number
 
             EndDrag();
             e.Pointer.Capture(null);
-            _interaction?.Dispose();
         }
 
         // The pointer can be taken away without a release. The field must then stop following the mouse and show the cursor again.
@@ -155,8 +147,8 @@ namespace CMiX.UI.Controls.Number
         {
             PseudoClasses.Set(":pressed", false);
             _mouseDownPos = null;
-            _wrap?.Dispose();
-            _wrap = null;
+            _drag?.CommitMode();
+            _drag = null;
             _cursorDownScreenPos = null;
             _dragging = false;
         }
