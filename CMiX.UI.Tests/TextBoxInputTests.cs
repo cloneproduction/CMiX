@@ -13,8 +13,8 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // TextBoxInput is the look of every text field: a soft fill and outline at rest, a brighter outline under the pointer and
-    // with the focus, a dark fill with the focus, no accent. The field of TextBoxSearch has this look.
+    // TextBoxInput is the look of every text field: a soft fill and outline at rest, a brighter outline under the pointer,
+    // a darker fill and the same outline with the focus, no accent. The field of TextBoxSearch has this look.
     public class TextBoxInputTests
     {
         private static TextBox ShowInput()
@@ -62,12 +62,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_WithTheFocus_HasTheDarkFillAndTheBrightOutline()
+        public void Show_WithTheFocus_HasADarkerFillAndTheSameOutline()
         {
             var textBox = ShowInput();
             Focus(textBox);
             Assert.True(textBox.IsFocused);
-            AssertLook(textBox, "SurfaceInputBrush", "Grey700Brush");
+            AssertLook(textBox, "SurfaceInputPressedBrush", "OutlineInputBrush");
         }
 
         [AvaloniaFact]
@@ -83,7 +83,7 @@ namespace CMiX.UI.Tests
             PseudoClassInput.Set(textBox, ":pointerover", false);
             Focus(textBox);
             Assert.True(textBox.IsFocused);
-            AssertLook(textBox, "SurfaceInputBrush", "Grey700Brush");
+            AssertLook(textBox, "SurfaceInputPressedBrush", "OutlineInputBrush");
         }
 
         [AvaloniaFact]
@@ -101,7 +101,7 @@ namespace CMiX.UI.Tests
             PseudoClassInput.Set(textBox, ":pointerover", false);
             Focus(textBox);
             Assert.True(textBox.IsFocused);
-            AssertLook(textBox, "SurfaceInputBrush", "Grey700Brush");
+            AssertLook(textBox, "SurfaceInputPressedBrush", "OutlineInputBrush");
         }
 
         [AvaloniaFact]
@@ -116,7 +116,7 @@ namespace CMiX.UI.Tests
             PseudoClassInput.Set(search, ":pointerover", false);
             Focus(search);
             Assert.True(search.IsFocused);
-            AssertLook(search, "SurfaceInputBrush", "Grey700Brush");
+            AssertLook(search, "SurfaceInputPressedBrush", "OutlineInputBrush");
         }
     }
 }

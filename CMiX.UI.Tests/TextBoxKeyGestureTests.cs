@@ -134,7 +134,8 @@ namespace CMiX.UI.Tests
             var frame = box.FindControl<Border>("frame")!;
 
             Assert.True(box.Classes.Contains(":recording"));
-            Assert.Equal(Tokens.Get<ISolidColorBrush>("AccentBrush").Color, ((ISolidColorBrush)frame.BorderBrush!).Color);
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), ((ISolidColorBrush)frame.Background!).Color);
+            Assert.Equal(Tokens.Color("OutlineInputBrush"), ((ISolidColorBrush)frame.BorderBrush!).Color);
         }
 
         // A press ends the recording as PressEndsMode says: a right press cancels and is taken, a left press outside the box commits.

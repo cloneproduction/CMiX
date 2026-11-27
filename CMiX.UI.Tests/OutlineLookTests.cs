@@ -12,6 +12,7 @@ using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.String;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -92,6 +93,55 @@ namespace CMiX.UI.Tests
 
             PseudoClassInput.Force(textBox, ":pointerover");
             AssertOutline(border, "Grey700Brush");
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextBoxWithTheFocus_HasADarkerFillAndTheSameOutline()
+        {
+            var textBox = new TextBox { Text = "Text", Width = 120 };
+            var border = Show(textBox, "border");
+            var rest = BorderColor(border);
+
+            textBox.Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(textBox.IsFocused);
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Fill(border));
+            Assert.Equal(rest, BorderColor(border));
+            AssertOutline(border, "OutlineInputBrush");
+        }
+
+        [AvaloniaFact]
+        public void Show_TextBoxKeyGesture_HasTheLookOfATextBox()
+        {
+            var box = new TextBoxKeyGesture();
+            TestWindow.Show(box, 300, 100);
+            var frame = box.FindControl<Border>("frame")!;
+            AssertOutline(frame, "OutlineInputBrush");
+            Assert.Equal(Tokens.Color("SurfaceInputBrush"), Fill(frame));
+
+            box.Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(box.Classes.Contains(":recording"));
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Fill(frame));
+            AssertOutline(frame, "OutlineInputBrush");
+        }
+
+        [AvaloniaFact]
+        public void Show_ADragValueInEditMode_HasADarkerFillAndTheInputOutline()
+        {
+            var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
+            TestWindow.Show(drag, 300, 100);
+
+            drag.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var field = Parts.Find<TextBox>(drag, "PART_TextBox");
+            Assert.True(field.IsFocused);
+            var border = Parts.Find<Border>(field, "border");
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Fill(border));
+            AssertOutline(border, "OutlineInputBrush");
         }
 
         [AvaloniaFact]

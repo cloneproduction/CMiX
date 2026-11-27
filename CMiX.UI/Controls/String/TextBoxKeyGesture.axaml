@@ -8,19 +8,19 @@
     <!-- The brush is in a style and not on the Border: a local value is stronger than a style. -->
     <UserControl.Styles>
         <Style Selector="local|TextBoxKeyGesture Border#frame">
-            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         </Style>
-        <!-- While it records, the box has the accent border of the edit mode. -->
+        <!-- While it records, the box has the darker fill of the edit mode of a TextBox. -->
         <Style Selector="local|TextBoxKeyGesture:recording Border#frame">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
     </UserControl.Styles>
 
     <Border
         x:Name="frame"
         Height="{DynamicResource ControlHeightMD}"
-        Background="{DynamicResource SurfaceInputBrush}"
-        BorderThickness="1"
+        BorderThickness="{DynamicResource OutlineThickness}"
         CornerRadius="{DynamicResource CornerRadiusAll}">
         <TextBlock
             x:Name="gestureText"

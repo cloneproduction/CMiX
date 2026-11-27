@@ -5,7 +5,7 @@
 
     <!-- Template structure follows the Avalonia Simple theme TextBox skeleton with CMiX visual properties applied -->
 
-    <!-- The look of every text field: a soft fill and outline at rest, a brighter outline under the pointer and with the focus, a dark fill with the focus, no accent. -->
+    <!-- The look of every text field: a soft fill and outline at rest, a brighter outline under the pointer, a darker fill with the focus, no accent. -->
     <ControlTheme x:Key="TextBoxInput" TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
@@ -98,11 +98,8 @@
         <Style Selector="^:pointerover /template/ Border#border">
             <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
         </Style>
-        <Style Selector="^:focus">
-            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
-        </Style>
         <Style Selector="^:focus /template/ Border#border">
-            <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
     </ControlTheme>
 

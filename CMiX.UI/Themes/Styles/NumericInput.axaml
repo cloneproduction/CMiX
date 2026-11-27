@@ -10,7 +10,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="{DynamicResource SurfaceInputBrush}">
-                    <!-- The text box draws the outline of its theme: the input outline at rest, lighter under the pointer and with the focus. -->
+                    <!-- The text box draws the outline of its theme: the input outline, lighter under the pointer, and a darker fill with the focus. -->
                     <TextBox
                         Name="PART_TextBox"
                         Background="Transparent"
