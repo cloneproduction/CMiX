@@ -15,15 +15,6 @@
         <Style Selector="Panel.kindcount">
             <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource TreeTone}, ConverterParameter=Kind}" />
         </Style>
-        <Style Selector="Panel.kindcount > ui|TextOutlined.count">
-            <Setter Property="HorizontalAlignment" Value="Right" />
-            <Setter Property="VerticalAlignment" Value="Bottom" />
-            <Setter Property="Margin" Value="{DynamicResource BadgeCountOffset}" />
-            <Setter Property="FontSize" Value="{DynamicResource BadgeCountFontSize}" />
-            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
-            <Setter Property="OutlineBrush" Value="{DynamicResource TreeBackgroundBrush}" />
-            <Setter Property="OutlineThickness" Value="{DynamicResource BadgeCountOutline}" />
-        </Style>
     </UserControl.Styles>
 
     <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
@@ -48,7 +39,7 @@
                             IconKey="{Binding IconKey}"
                             Size="{DynamicResource IconSize}"
                             Foreground="{Binding Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
-                        <ui:TextOutlined Classes="count" Text="{Binding Count}" />
+                        <ui:TextOutlined Theme="{StaticResource TextOutlinedCount}" OutlineBrush="{DynamicResource TreeBackgroundBrush}" Text="{Binding Count}" />
                     </Panel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

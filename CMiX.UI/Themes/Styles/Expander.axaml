@@ -109,13 +109,8 @@
                         Foreground="{Binding $parent[ui:ExpanderIndented].IconBrush, TargetNullValue={StaticResource ForegroundBrush}}" />
                     <ui:TextOutlined
                         Name="count"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Bottom"
-                        Margin="{DynamicResource BadgeCountOffset}"
-                        FontSize="{DynamicResource BadgeCountFontSize}"
-                        Foreground="{DynamicResource ActiveForegroundBrush}"
+                        Theme="{StaticResource TextOutlinedCount}"
                         OutlineBrush="{Binding #mainBorder.Background}"
-                        OutlineThickness="{DynamicResource BadgeCountOutline}"
                         Text="{Binding $parent[ui:ExpanderIndented].Count}"
                         IsVisible="{Binding $parent[ui:ExpanderIndented].Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
                   </Panel>

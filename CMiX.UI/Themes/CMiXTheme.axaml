@@ -25,6 +25,7 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/ScrollViewer.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/ToolTip.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/Label.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/TextOutlined.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/ContentCaptioned.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/Chevron.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/Row.axaml" />

@@ -1,0 +1,16 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The count at the bottom right of an icon. The margin is the offset by which it sticks out of the icon cell, not a gap, so it is part of the look. -->
+    <ControlTheme x:Key="TextOutlinedCount" TargetType="ui:TextOutlined">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="{DynamicResource BadgeCountOffset}" />
+        <Setter Property="FontSize" Value="{DynamicResource BadgeCountFontSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+        <Setter Property="OutlineThickness" Value="{DynamicResource BadgeCountOutline}" />
+    </ControlTheme>
+
+</ResourceDictionary>
