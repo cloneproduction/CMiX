@@ -203,6 +203,21 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Color.FromArgb(179, 159, 133, 236), deeper.DropOutline);
         }
 
+        // The selected kind colour of the palette is the colour of the raw category brush.
+        [AvaloniaTheory]
+        [InlineData(TreeCategory.Entity, "CategoryEntityBrush")]
+        [InlineData(TreeCategory.Camera, "CategoryCameraBrush")]
+        [InlineData(TreeCategory.Light, "CategoryLightBrush")]
+        [InlineData(TreeCategory.Texture, "CategoryTextureBrush")]
+        [InlineData(TreeCategory.Filter, "CategoryFilterBrush")]
+        [InlineData(TreeCategory.Modifier, "CategoryModifierBrush")]
+        public void KindSelected_EveryCategory_EqualsTheCategoryBrush(TreeCategory category, string brushKey)
+        {
+            var brush = (ISolidColorBrush)Application.Current!.FindResource(brushKey)!;
+
+            Assert.Equal(brush.Color, CategoryPalette.FromApplication().For(category, 0).KindSelected);
+        }
+
         [AvaloniaFact]
         public void FromApplication_TheTreeBackground_IsTheBaseOfTheMix()
         {
