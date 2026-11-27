@@ -1,0 +1,12 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- A row of joined controls is stitched: no gap and one shared line. Only the outer corners are round. -->
+    <Style Selector="ui|DockPanelPositioned">
+        <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingStitched}" />
+        <Setter Property="(ui:PositionedControl.Stitched)" Value="True" />
+    </Style>
+
+</Styles>

@@ -22,7 +22,7 @@
             </ui:ListBoxCMiX.DataTemplates>
         </ui:ListBoxCMiX>
 
-        <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingItem}">
+        <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingIcons}">
 
             <ui:ButtonIcon
                 x:Name="removeButton"
@@ -56,6 +56,8 @@
                 IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
                 IconKey="Duplicate" />
 
+            <ui:DockPanelPositioned>
+
             <Panel x:Name="swapHost" DockPanel.Dock="Left">
 
                 <ToggleButton
@@ -87,6 +89,8 @@
                 Height="{DynamicResource ControlHeightMD}"
                 Content="{Binding AddContent, ElementName=listPrefabSlot}"
                 DockPanel.Dock="Left" />
+
+            </ui:DockPanelPositioned>
 
         </ui:DockPanelPositioned>
 

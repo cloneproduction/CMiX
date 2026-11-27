@@ -8,7 +8,7 @@
 
     <ui:ContentCaptioned Caption="Beat">
 
-        <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingItem}" ui:ButtonLook.Surface="Raised">
+        <ui:DockPanelPositioned ui:ButtonLook.Surface="Raised">
 
             <ui:ButtonIcon
                 Command="{Binding MultiplyCommand}"

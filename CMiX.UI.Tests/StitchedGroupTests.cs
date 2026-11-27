@@ -136,6 +136,23 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void DockPanelPositioned_Default_HasNoGapAndSharesTheLine()
+        {
+            var left = new Button { Content = "A", Width = 40 };
+            var right = new Button { Content = "B", Width = 40 };
+            DockPanel.SetDock(right, Dock.Right);
+            var row = new DockPanelPositioned { Width = 200, Children = { right, left } };
+            TestWindow.Show(row, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Get<double>("SpacingStitched"), row.HorizontalSpacing);
+            Assert.Equal(0, row.HorizontalSpacing);
+            Assert.True(PositionedControl.GetStitched(left));
+            Assert.Equal(new Thickness(Line), Parts.Find<Border>(left, "border").BorderThickness);
+            Assert.Equal(new Thickness(0, Line, Line, Line), Parts.Find<Border>(right, "border").BorderThickness);
+        }
+
+        [AvaloniaFact]
         public void Show_AFlatButtonIconInAStitchedRow_HasNoOutline()
         {
             var button = new ButtonIcon { IconKey = "Add" };

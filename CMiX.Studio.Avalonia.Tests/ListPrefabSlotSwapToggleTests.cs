@@ -82,11 +82,25 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (view, _, _) = Show();
             var toggle = SwapToggle(view);
-            var bar = view.GetVisualDescendants().OfType<DockPanelPositioned>().Single();
-            var addBox = bar.Children.Single(child => child.GetType() == typeof(ContentControl));
+            var group = view.FindControl<Panel>("swapHost")!.FindAncestorOfType<DockPanelPositioned>()!;
+            var addBox = group.Children.Single(child => child.GetType() == typeof(ContentControl));
 
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(toggle));
-            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(addBox));
+            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(addBox));
+            Assert.True(PositionedControl.GetStitched(toggle));
+            Assert.Equal(0, group.HorizontalSpacing);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheFlatButtons_KeepTheGapOfTheIconsAfterTheStitchedGroup()
+        {
+            var (view, _, _) = Show();
+            var group = view.FindControl<Panel>("swapHost")!.FindAncestorOfType<DockPanelPositioned>()!;
+            var duplicate = view.FindControl<Button>("duplicateButton")!;
+            var gap = (double)view.FindResource("SpacingIcons")!;
+
+            Assert.Equal(gap, group.FindAncestorOfType<DockPanelPositioned>()!.HorizontalSpacing);
+            Assert.Equal(gap, duplicate.Bounds.Left - group.Bounds.Right);
         }
 
         [AvaloniaFact]
