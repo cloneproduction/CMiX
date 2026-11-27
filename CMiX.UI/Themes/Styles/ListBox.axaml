@@ -228,6 +228,7 @@
 
     <!-- A list of joined buttons in one row, with the look of a RadioButton. -->
     <ControlTheme x:Key="ListBoxInline" TargetType="ListBox">
+        <Setter Property="ui:SelectingItemsControlWheel.IsSteppable" Value="True" />
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemInline}" />
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="ItemsPanel">

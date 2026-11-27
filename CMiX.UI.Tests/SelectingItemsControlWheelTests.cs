@@ -168,6 +168,44 @@ namespace CMiX.UI.Tests
             Assert.Equal(0, tabs.SelectedIndex);
         }
 
+        [AvaloniaTheory]
+        [InlineData(null)]
+        [InlineData("TabControlVertical")]
+        [InlineData("TabControlMain")]
+        public void Wheel_CtrlDownOnATabHeaderOfATheme_MovesOneTab(string? themeKey)
+        {
+            var tabs = new TabControl { Items = { new TabItem { Header = "One" }, new TabItem { Header = "Two" } } };
+            if (themeKey != null)
+                tabs.Theme = Tokens.Theme(themeKey);
+            TestWindow.Show(tabs, 400, 300);
+            tabs.SelectedIndex = 0;
+
+            Wheel(ItemOf(tabs, 0), KeyModifiers.Control, -1);
+
+            Assert.Equal(1, tabs.SelectedIndex);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_CtrlDownOnAListBoxInlineItem_MovesOneItem()
+        {
+            var list = new ListBox { ItemsSource = Items, Theme = Tokens.Theme("ListBoxInline"), Width = 300 };
+            TestWindow.Show(list, 400, 100);
+            list.SelectedIndex = 1;
+
+            Wheel(ItemOf(list, 1), KeyModifiers.Control, -1);
+
+            Assert.Equal(2, list.SelectedIndex);
+        }
+
+        [AvaloniaFact]
+        public void IsSteppable_OnAPlainListBox_IsFalse()
+        {
+            var list = new ListBox { ItemsSource = Items };
+            TestWindow.Show(list, 400, 200);
+
+            Assert.False(SelectingItemsControlWheel.GetIsSteppable(list));
+        }
+
         [AvaloniaFact]
         public void Wheel_CtrlOnADisabledTabControl_LeavesTheTab()
         {
