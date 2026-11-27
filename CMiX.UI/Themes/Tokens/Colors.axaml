@@ -83,6 +83,8 @@
     <!-- The outline of the card of a tooltip (Blender wcol_tooltip.outline). -->
     <Color x:Key="OutlineTooltip">#FF242424</Color>
     <Color x:Key="OutlinePanel">#11FFFFFF</Color>
+    <!-- The line that separates two areas. -->
+    <Color x:Key="Separator">#FF414144</Color>
     <!-- The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out. -->
     <Color x:Key="TextQuiet">#FFCCCCCC</Color>
     <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.5:1 or more on SurfacePopup (WCAG AA). -->

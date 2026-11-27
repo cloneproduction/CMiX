@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using CMiX.UI.Mathematics;
@@ -39,6 +40,24 @@ namespace CMiX.UI.Tests
         public void Text_OnEverySurface_HasAContrastOfFourAndAHalf(string surface)
         {
             Assert.True(ColorMix.Contrast(Tokens.Get<Color>("Text"), Tokens.Get<Color>(surface)) >= 4.5);
+        }
+
+        [AvaloniaFact]
+        public void Separator_TheRoleAndItsBrush_AreGrey500()
+        {
+            var grey500 = Color.Parse("#FF414144");
+
+            Assert.Equal(grey500, Tokens.Get<Color>("Separator"));
+            Assert.Equal(grey500, Tokens.Color("SeparatorBrush"));
+        }
+
+        [AvaloniaTheory]
+        [InlineData("WindowGapThickness", 2, 0, 2, 2)]
+        [InlineData("PanelGapThickness", 2, 0, 2, 0)]
+        [InlineData("TabGapThickness", 0, 2, 0, 2)]
+        public void GapThickness_EveryGap_HasItsValue(string key, double left, double top, double right, double bottom)
+        {
+            Assert.Equal(new Thickness(left, top, right, bottom), Tokens.Get<Thickness>(key));
         }
     }
 }

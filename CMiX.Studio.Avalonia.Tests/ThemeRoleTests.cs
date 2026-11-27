@@ -16,6 +16,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             "SurfaceWindow", "SurfaceSide", "SurfacePanel", "SurfaceCard", "SurfaceRaised", "SurfaceInput", "SurfacePopup",
             "OutlineWidget", "OutlineInput", "OutlinePopup", "OutlineTooltip", "OutlinePanel",
+            "Separator",
             "Text", "TextQuiet", "TextMuted", "TextOn",
             "Accent", "AccentMuted",
             "StatusDanger", "StatusWarning", "StatusSuccess",
