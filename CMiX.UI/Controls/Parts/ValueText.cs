@@ -6,10 +6,15 @@ using Avalonia.Media;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // The text of a number for Copy and Paste. The text of a copy does not depend on the culture.
+    // The text of a number: Format for Copy and Paste, FormatDisplay for the editor, TryParse for both.
     internal static class ValueText
     {
         public static string Format(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+        // The decimal separator of the user, three decimals and no group separator.
+        public static string FormatDisplay(double value) => value.ToString("0.000", CultureInfo.CurrentCulture);
+
+        public static string FormatDisplay(int value) => value.ToString(CultureInfo.CurrentCulture);
 
         // The color as #AARRGGBB, made from the bytes. Color.ToString() gives the name of a known color, such as White.
         public static string Format(Color color) => $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";

@@ -10,6 +10,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Number
 {
@@ -111,7 +112,7 @@ namespace CMiX.UI.Controls.Number
             if (_textBox == null) return;
 
             _valueBeforeEdit = Value;
-            _textBox.Text = IsInteger ? NumericTextHelper.Format((int)Value) : NumericTextHelper.Format(Value);
+            _textBox.Text = IsInteger ? ValueText.FormatDisplay((int)Value) : ValueText.FormatDisplay(Value);
             AddParentWindowHandlers();
             Dispatcher.UIThread.Post(() =>
             {
@@ -132,10 +133,10 @@ namespace CMiX.UI.Controls.Number
         {
             if (_textBox != null)
             {
-                if (_textBox.Text != null && NumericTextHelper.TryParse(_textBox.Text, out double result))
+                if (_textBox.Text != null && ValueText.TryParse(_textBox.Text, out double result))
                     Value = Math.Clamp(result, Minimum, Maximum);
                 else
-                    _textBox.Text = NumericTextHelper.Format(Value);
+                    _textBox.Text = ValueText.FormatDisplay(Value);
             }
             IsEditing = false;
         }
@@ -145,7 +146,7 @@ namespace CMiX.UI.Controls.Number
             if (_textBox != null)
             {
                 Value = _valueBeforeEdit;
-                _textBox.Text = NumericTextHelper.Format(_valueBeforeEdit);
+                _textBox.Text = ValueText.FormatDisplay(_valueBeforeEdit);
             }
             IsEditing = false;
         }

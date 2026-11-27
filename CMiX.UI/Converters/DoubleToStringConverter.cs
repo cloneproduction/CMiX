@@ -5,7 +5,7 @@ using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
-using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Converters
 {
@@ -16,7 +16,7 @@ namespace CMiX.UI.Converters
             if (value is not double b)
                 return AvaloniaProperty.UnsetValue;
 
-            return NumericTextHelper.Format(b);
+            return ValueText.FormatDisplay(b);
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -24,7 +24,7 @@ namespace CMiX.UI.Converters
             if (value is not string strValue)
                 return AvaloniaProperty.UnsetValue;
 
-            if (NumericTextHelper.TryParse(strValue, out double resultDouble))
+            if (ValueText.TryParse(strValue, out double resultDouble))
                 return resultDouble;
             else
                 return AvaloniaProperty.UnsetValue;
