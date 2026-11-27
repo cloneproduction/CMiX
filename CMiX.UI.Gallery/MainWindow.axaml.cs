@@ -134,7 +134,6 @@ namespace CMiX.UI.Gallery
         private static IEnumerable<Sample> IconSamples()
         {
             yield return new("Eye", () => new ToggleButton { Theme = Theme("ToggleButtonVisibility") }, true);
-            yield return new("Power", () => new ToggleButton { Theme = Theme("ToggleButtonPower") }, true);
             yield return new("Close", () => new CMiX.UI.Controls.Boolean.ButtonIcon { IconKey = "Close", Classes = { "quiet" } }, false);
         }
 

@@ -26,8 +26,8 @@
         </Style>
     </ControlTheme>
 
-    <!-- A toggle that is only an icon. The icon rests at OpacityIconAction and is lit under the pointer. A theme based on
-         this one sets the icon with IconKey in a style, and a second icon for the on state with the same style
+    <!-- A toggle that is only an icon. The icon is dim while off, rests at OpacityIconAction while on and is lit under the pointer.
+         A theme based on this one sets the icon with IconKey in a style, and a second icon for the on state with the same style
          under :checked. The opacities are styles, not local values. A local value would block the states. -->
     <ControlTheme x:Key="ToggleButtonIcon" TargetType="ToggleButton">
         <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
@@ -52,11 +52,16 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
         </Style>
 
+        <Style Selector="^:unchecked:not(:pointerover) /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
+        </Style>
+
         <Style Selector="^:pointerover /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="1" />
         </Style>
     </ControlTheme>
 
+    <!-- The eye is on while unchecked: checked means hidden. -->
     <ControlTheme x:Key="ToggleButtonVisibility" BasedOn="{StaticResource ToggleButtonIcon}" TargetType="ToggleButton">
         <!-- A drag over these buttons sets them all to one state (see ToggleDragBehavior). -->
         <Setter Property="ui:ToggleDrag.Group" Value="visibility" />
@@ -69,16 +74,13 @@
         <Style Selector="^:checked /template/ ui|AppIcon#icon">
             <Setter Property="IconKey" Value="NotVisible" />
         </Style>
-    </ControlTheme>
 
-    <!-- An on and off switch for a panel or a part. The icon is dim while off and lit while on. -->
-    <ControlTheme x:Key="ToggleButtonPower" BasedOn="{StaticResource ToggleButtonIcon}" TargetType="ToggleButton">
-        <Style Selector="^ /template/ ui|AppIcon#icon">
-            <Setter Property="IconKey" Value="Power" />
+        <Style Selector="^:unchecked:not(:pointerover) /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
         </Style>
 
-        <Style Selector="^:checked /template/ Border#border">
-            <Setter Property="Opacity" Value="1.0" />
+        <Style Selector="^:checked:not(:pointerover) /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
         </Style>
     </ControlTheme>
 

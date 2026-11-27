@@ -141,12 +141,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ToggleButtonIcon_AtRest_HasTheActionIconOpacity()
+        public void ToggleButtonIcon_AtRestAndOff_HasTheIdleIconOpacity()
         {
             var theme = Tokens.Theme("ToggleButtonIcon");
             var toggle = Show(new ToggleButton { Theme = theme });
 
-            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), IconOf(toggle).Opacity);
+            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOf(toggle).Opacity);
         }
 
         [AvaloniaFact]

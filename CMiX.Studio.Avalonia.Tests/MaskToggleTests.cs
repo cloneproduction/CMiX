@@ -12,8 +12,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The mask toggle is the power toggle of the library with two icons of the Studio.
-    // It looks like the other icon toggles: a dim icon while off, a lit icon while on, in the same color.
+    // The mask toggle is the icon toggle of the library with two icons of the Studio.
+    // It looks like the other icon toggles: a dim icon while off, the action opacity while on, in the same color.
     public class MaskToggleTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -47,11 +47,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheToggleOff_RestsAtTheActionOpacity()
+        public void Show_TheToggleOff_HasADimIcon()
         {
             var toggle = Show();
 
-            Assert.Equal(0.9, Icon(toggle).Opacity);
+            Assert.Equal(0.6, Icon(toggle).Opacity);
             Assert.Equal(BrushColor("ForegroundBrush"), ((ISolidColorBrush)Icon(toggle).Foreground!).Color);
         }
 

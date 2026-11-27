@@ -14,10 +14,10 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The icon toggles (power, eye) look the same: a dim icon while off, a lit icon while on.
-    public class ToggleButtonPowerTests
+    // The icon toggles look the same: a dim icon while off, the action opacity while on, a lit icon under the pointer.
+    public class ToggleButtonIconTests
     {
-        private static (Window window, ToggleButton toggle) Show(string theme = "ToggleButtonPower")
+        private static (Window window, ToggleButton toggle) Show(string theme = "ToggleButtonIcon")
         {
             var toggle = new ToggleButton { Theme = Tokens.Theme(theme) };
             return (TestWindow.Show(toggle, 200, 100), toggle);
@@ -26,14 +26,6 @@ namespace CMiX.UI.Tests
         private static Border Box(Control toggle) => toggle.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "border");
 
         private static AppIcon Icon(Control toggle) => toggle.GetVisualDescendants().OfType<AppIcon>().Single();
-
-        [AvaloniaFact]
-        public void Show_ThePowerTheme_ShowsThePowerIcon()
-        {
-            var (_, toggle) = Show();
-
-            Assert.Equal("Power", Icon(toggle).IconKey);
-        }
 
         [AvaloniaFact]
         public void TheEye_ShowsTheOpenEyeWhileOff_AndTheClosedEyeWhileOn()
@@ -47,23 +39,19 @@ namespace CMiX.UI.Tests
             Assert.Equal("NotVisible", Icon(toggle).IconKey);
         }
 
-        [AvaloniaTheory]
-        [InlineData("ToggleButtonIcon")]
-        [InlineData("ToggleButtonPower")]
-        [InlineData("ToggleButtonVisibility")]
-        public void Show_AnIconToggleThatIsOff_RestsAtTheActionOpacity(string theme)
+        [AvaloniaFact]
+        public void Show_AnIconToggleThatIsOff_DimsTheIcon()
         {
-            var (_, toggle) = Show(theme);
+            var (_, toggle) = Show();
 
-            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), Icon(toggle).Opacity);
+            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), Icon(toggle).Opacity);
             Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)Icon(toggle).Foreground!).Color);
         }
 
-        [AvaloniaTheory]
-        [InlineData("ToggleButtonPower")]
-        public void WhileOn_TheIconRestsAtTheActionOpacity_InTheSameColorAsWhileOff(string theme)
+        [AvaloniaFact]
+        public void WhileOn_TheIconRestsAtTheActionOpacity_InTheSameColorAsWhileOff()
         {
-            var (_, toggle) = Show(theme);
+            var (_, toggle) = Show();
 
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
@@ -72,16 +60,28 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)Icon(toggle).Foreground!).Color);
         }
 
+        [AvaloniaFact]
+        public void TheEye_WhileVisible_RestsAtTheActionOpacity_AndWhileHidden_IsDim()
+        {
+            var (_, toggle) = Show("ToggleButtonVisibility");
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), Icon(toggle).Opacity);
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), Icon(toggle).Opacity);
+        }
+
         // A value on the template element would beat every style, so a style of the application could not change the opacity,
         // and the on and hover states of the theme would not show either.
         [AvaloniaTheory]
-        [InlineData("ToggleButtonPower")]
+        [InlineData("ToggleButtonIcon")]
         [InlineData("ToggleButtonVisibility")]
         public void TheOpacityOfAnIconToggle_IsAStyle_NotALocalValue(string theme)
         {
             var (_, toggle) = Show(theme);
 
-            toggle.Styles.Add(new Style(x => x.OfType<ToggleButton>().Template().OfType<AppIcon>().Name("icon"))
+            toggle.Styles.Add(new Style(x => x.OfType<ToggleButton>().Class(":unchecked").Template().OfType<AppIcon>().Name("icon"))
             {
                 Setters = { new Setter(Visual.OpacityProperty, 0.123) }
             });
@@ -98,6 +98,19 @@ namespace CMiX.UI.Tests
             PointerInput.Move(window, Box(toggle).TranslatePoint(new Point(4, 4), window)!.Value);
 
             Assert.Equal(1, Icon(toggle).Opacity);
+        }
+
+        [AvaloniaFact]
+        public void Hover_AHiddenEye_LightsTheIconAndKeepsTheClosedEye()
+        {
+            var (window, toggle) = Show("ToggleButtonVisibility");
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            PointerInput.Move(window, Box(toggle).TranslatePoint(new Point(4, 4), window)!.Value);
+
+            Assert.Equal(1, Icon(toggle).Opacity);
+            Assert.Equal("NotVisible", Icon(toggle).IconKey);
         }
 
         [AvaloniaFact]

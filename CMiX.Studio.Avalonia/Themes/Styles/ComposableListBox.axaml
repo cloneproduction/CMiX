@@ -56,7 +56,7 @@
 
     <!-- The switch that makes a layer a mask. The icon keys Mask and MaskOff are registered in StudioIcons.cs. -->
     <ControlTheme x:Key="ToggleButtonMask"
-                  BasedOn="{StaticResource ToggleButtonPower}"
+                  BasedOn="{StaticResource ToggleButtonIcon}"
                   TargetType="ToggleButton">
         <!-- A drag over these buttons sets them all to one state (see ToggleDragBehavior). -->
         <Setter Property="ui:ToggleDrag.Group" Value="mask" />
