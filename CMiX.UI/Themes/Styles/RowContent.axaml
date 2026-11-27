@@ -44,7 +44,6 @@
                                     Name="PART_KindIcon"
                                     IconKey="{TemplateBinding IconKey}"
                                     Foreground="{TemplateBinding IconBrush}"
-                                    Size="{DynamicResource IconSize}"
                                     IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                             </ui:StackPanelIcons>
                         </Border>

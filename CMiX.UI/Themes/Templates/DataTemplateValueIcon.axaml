@@ -7,7 +7,6 @@
     <DataTemplate x:Key="DataTemplateValueIcon">
         <ui:AppIcon
             IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
-            Size="{DynamicResource IconSize}"
             ToolTip.Tip="{Binding}" />
     </DataTemplate>
 
@@ -16,8 +15,7 @@
         <DockPanel HorizontalAlignment="Center" HorizontalSpacing="{DynamicResource SpacingIcon}">
             <ui:AppIcon
                 DockPanel.Dock="Left"
-                IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
-                Size="{DynamicResource IconSize}" />
+                IconKey="{Binding Converter={StaticResource ValueToIconKey}}" />
             <TextBlock
                 VerticalAlignment="Center"
                 TextTrimming="CharacterEllipsis"

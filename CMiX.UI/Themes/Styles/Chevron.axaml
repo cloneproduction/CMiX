@@ -10,7 +10,7 @@
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:AppIcon Name="PART_Icon" IconKey="Disclosure" Size="{DynamicResource IconSize}" />
+                <ui:AppIcon Name="PART_Icon" IconKey="Disclosure" />
             </ControlTemplate>
         </Setter>
     </ControlTheme>

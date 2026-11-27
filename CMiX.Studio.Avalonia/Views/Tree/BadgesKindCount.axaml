@@ -37,7 +37,6 @@
                         ToolTip.Tip="{Binding Description}">
                         <ui:AppIcon
                             IconKey="{Binding IconKey}"
-                            Size="{DynamicResource IconSize}"
                             Foreground="{Binding Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
                         <ui:TextOutlined Theme="{StaticResource TextOutlinedCount}" OutlineBrush="{DynamicResource SurfaceSideBrush}" Text="{Binding Count}" />
                     </Panel>

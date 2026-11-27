@@ -7,9 +7,4 @@
         <Setter Property="Size" Value="{DynamicResource IconSize}" />
     </Style>
 
-    <!-- The icon of a menu row has the size of the menu icons. A style, because a ControlTheme cannot reach the icon. -->
-    <Style Selector="MenuItem > ui|AppIcon">
-        <Setter Property="Size" Value="{DynamicResource IconSize}" />
-    </Style>
-
 </Styles>

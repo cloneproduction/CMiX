@@ -93,7 +93,7 @@
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <Grid>
-                        <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" />
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Padding="{DynamicResource PaddingControl}" Text="{TemplateBinding Content}" />
                     </Grid>
                 </Border>
@@ -124,8 +124,7 @@
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ui:AppIcon
                         Name="icon"
-                        IconKey="IsChecked"
-                        Size="{DynamicResource IconSize}" />
+                        IconKey="IsChecked" />
                 </Border>
             </ControlTemplate>
         </Setter>

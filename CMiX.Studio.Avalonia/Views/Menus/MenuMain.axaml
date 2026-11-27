@@ -23,7 +23,7 @@
                     Header="New"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.New]}">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="New" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="New" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -32,7 +32,7 @@
                     Header="Open"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Open]}">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="Folder_Opened" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="Folder_Opened" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -43,7 +43,7 @@
                     Header="Save"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Save]}">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="Save" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="Save" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -52,7 +52,7 @@
                     Header="Save As"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="SaveAs" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="SaveAs" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -62,7 +62,7 @@
                     Command="{Binding QuitCommand}"
                     Header="Quit">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="Power" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="Power" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -78,7 +78,7 @@
                     Header="Undo"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Undo]}">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="Undo" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="Undo" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -87,7 +87,7 @@
                     Header="Redo"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Redo]}">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="Redo" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="Redo" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -97,7 +97,7 @@
                     Command="{Binding $parent[Window].DataContext.ShowSettingsCommand}"
                     Header="Settings">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="Settings" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="Settings" />
                     </MenuItem.Icon>
                 </MenuItem>
 
@@ -105,7 +105,7 @@
                     Command="{Binding $parent[Window].DataContext.ShowShortcutsCommand}"
                     Header="Shortcuts">
                     <MenuItem.Icon>
-                        <ui:AppIcon IconKey="Shortcuts" Size="{DynamicResource IconSize}" />
+                        <ui:AppIcon IconKey="Shortcuts" />
                     </MenuItem.Icon>
                 </MenuItem>
 

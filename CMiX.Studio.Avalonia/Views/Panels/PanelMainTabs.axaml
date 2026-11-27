@@ -26,7 +26,6 @@
                 <TabItem.Header>
                     <ui:AppIcon
                         IconKey="Composition"
-                        Size="{DynamicResource IconSize}"
                         ToolTip.Tip="Composition" />
                 </TabItem.Header>
 
@@ -39,7 +38,6 @@
                 <TabItem.Header>
                     <ui:AppIcon
                         IconKey="LayerScene"
-                        Size="{DynamicResource IconSize}"
                         ToolTip.Tip="Layers" />
                 </TabItem.Header>
 
@@ -51,7 +49,6 @@
                 <TabItem.Header>
                     <ui:AppIcon
                         IconKey="Geometry"
-                        Size="{DynamicResource IconSize}"
                         ToolTip.Tip="Entities" />
                 </TabItem.Header>
 
@@ -144,7 +141,6 @@
                 <TabItem.Header>
                     <ui:AppIcon
                         IconKey="Network"
-                        Size="{DynamicResource IconSize}"
                         ToolTip.Tip="Network" />
                 </TabItem.Header>
 

@@ -32,8 +32,7 @@
             x:Name="icon"
             Foreground="{Binding IconForeground, ElementName=listItemIcon}"
             Opacity="{Binding IconOpacity, ElementName=listItemIcon}"
-            IconKey="{Binding Icon, ElementName=listItemIcon}"
-            Size="{DynamicResource IconSize}" />
+            IconKey="{Binding Icon, ElementName=listItemIcon}" />
 
         <ui:StackPanelIcons DockPanel.Dock="Right">
 

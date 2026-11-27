@@ -21,8 +21,7 @@
                     x:Name="messageIcon"
                     VerticalAlignment="Top"
                     DockPanel.Dock="Left"
-                    Opacity="{DynamicResource OpacityIconAction}"
-                    Size="{DynamicResource IconSize}" />
+                    Opacity="{DynamicResource OpacityIconAction}" />
                 <StackPanel VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}">
                     <TextBlock
                         x:Name="titleText"

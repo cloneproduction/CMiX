@@ -12,7 +12,7 @@
                 Width="{DynamicResource ControlHeightMD}"
                 DockPanel.Dock="Right"
                 Click="BrowseButton_Click">
-                <ui:AppIcon IconKey="Folder" Size="{DynamicResource IconSize}" />
+                <ui:AppIcon IconKey="Folder" />
             </Button>
             <Border
                 x:Name="mainBorder"

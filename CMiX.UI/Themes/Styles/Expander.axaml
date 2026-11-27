@@ -105,7 +105,6 @@
                     <ui:AppIcon
                         Name="icon"
                         IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
-                        Size="{DynamicResource IconSize}"
                         Foreground="{Binding $parent[ui:ExpanderIndented].IconBrush, TargetNullValue={StaticResource ForegroundBrush}}" />
                     <ui:TextOutlined
                         Name="count"

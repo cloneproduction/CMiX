@@ -67,8 +67,7 @@
                             VerticalAlignment="Center"
                             IconKey="Disclosure"
                             Opacity="{DynamicResource OpacityIconIdle}"
-                            RenderTransform="rotate(-90deg)"
-                            Size="{DynamicResource IconSize}" />
+                            RenderTransform="rotate(-90deg)" />
 
                         <Popup
                             Name="PART_Popup"

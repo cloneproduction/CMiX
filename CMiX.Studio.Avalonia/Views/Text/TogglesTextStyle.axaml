@@ -15,14 +15,14 @@
                 x:Name="toggleBold"
                 ResetCommand="{Binding ResetCommand, ElementName=togglesTextStyle}"
                 ToolTip.Tip="Bold">
-                <ui:AppIcon IconKey="Bold" Size="{DynamicResource IconSize}" />
+                <ui:AppIcon IconKey="Bold" />
             </ui:ToggleButtonCMiX>
 
             <ui:ToggleButtonCMiX
                 x:Name="toggleItalic"
                 ResetCommand="{Binding ResetCommand, ElementName=togglesTextStyle}"
                 ToolTip.Tip="Italic">
-                <ui:AppIcon IconKey="Italic" Size="{DynamicResource IconSize}" />
+                <ui:AppIcon IconKey="Italic" />
             </ui:ToggleButtonCMiX>
 
         </ui:UniformGridPositioned>
