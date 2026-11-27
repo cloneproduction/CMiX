@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Color? ColorOf(AppIcon icon) => (icon.Foreground as ISolidColorBrush)?.Color;
 
         private static AppIcon CardIcon(ListCardComposable list) =>
-            list.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon");
+            list.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
 
         [AvaloniaFact]
         public void Select_TheLayersGroup_ShowsTheLayerIconInTheColorOfALayer()

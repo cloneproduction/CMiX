@@ -7,6 +7,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.UI.Rows;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -15,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views
         public RowComposable()
         {
             InitializeComponent();
-            PrefabRowMenu.AttachTo(this, RowMenuKind.Composable, () => textBoxEditable);
+            PrefabRowMenu.AttachTo(this, RowMenuKind.Composable, () => content.NameBox);
         }
 
         public static readonly StyledProperty<bool> DragHandleIsPressedProperty =
@@ -42,13 +43,14 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(IconBrushProperty, value);
         }
 
-        private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
+        // A press on the name or the empty area starts the drag. A press on a toggle or the icon does not.
+        private void Content_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (sender is Control control && e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
-                DragHandleIsPressed = true;
+            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                DragHandleIsPressed = RowPressRules.DragMoves(content.PartOf(e.Source));
         }
 
-        private void Border_PointerReleased(object? sender, PointerReleasedEventArgs e)
+        private void Content_PointerReleased(object? sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton == MouseButton.Left)
                 DragHandleIsPressed = false;

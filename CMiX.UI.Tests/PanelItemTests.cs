@@ -12,6 +12,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Panels;
+using CMiX.UI.Rows;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
@@ -131,16 +132,16 @@ namespace CMiX.UI.Tests
             item.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == item.Title);
 
         [AvaloniaFact]
-        public void TheHeader_HasTheChildrenOfBefore_ChevronTitleEyeClose()
+        public void TheHeader_IsARowContent_ChevronTitleEyeClose()
         {
             var (_, item) = Show();
             var header = HeaderOf(item);
-            var row = Assert.IsType<DockPanel>(header.Content);
-            var buttons = Assert.IsType<StackPanelIcons>(row.Children[0]);
+            var row = Assert.IsType<RowContent>(header.Content);
+            var buttons = Assert.IsType<StackPanelIcons>(row.Toggles);
             var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
 
-            Assert.Equal(2, row.Children.Count);
-            Assert.Same(NameOf(item), row.Children[1]);
+            Assert.True(row.IsReadOnly);
+            Assert.Equal(item.Title, row.NameBox!.Text);
             Assert.Equal(new Control[] { EyeOf(item), ButtonWithIcon(item, "Close") }, buttons.Children);
             Assert.Equal(2, header.GetVisualDescendants().OfType<Button>().Count());
             var lefts = new Control[] { chevron, NameOf(item), EyeOf(item), ButtonWithIcon(item, "Close") }

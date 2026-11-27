@@ -23,25 +23,23 @@
                     </Expander.Styles>
 
                     <Expander.Header>
-                        <DockPanel Name="PART_Header">
+                        <ui:RowContent Name="PART_Header" IsReadOnly="True" Text="{TemplateBinding Title}">
+                            <ui:RowContent.Toggles>
+                                <ui:StackPanelIcons Name="PART_Toggles">
 
-                            <ui:StackPanelIcons Name="PART_Toggles" DockPanel.Dock="Right">
+                                    <ToggleButton
+                                        IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                        Theme="{DynamicResource ToggleButtonVisibility}" />
 
-                                <ToggleButton
-                                    IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                    Theme="{DynamicResource ToggleButtonVisibility}" />
+                                    <ui:ButtonIcon
+                                        Classes="quiet"
+                                        Command="{TemplateBinding CloseCommand}"
+                                        CommandParameter="{TemplateBinding CloseCommandParameter}"
+                                        IconKey="Close" />
 
-                                <ui:ButtonIcon
-                                    Classes="quiet"
-                                    Command="{TemplateBinding CloseCommand}"
-                                    CommandParameter="{TemplateBinding CloseCommandParameter}"
-                                    IconKey="Close" />
-
-                            </ui:StackPanelIcons>
-
-                            <TextBlock Name="PART_Title" HorizontalAlignment="Left" Text="{TemplateBinding Title}" />
-
-                        </DockPanel>
+                                </ui:StackPanelIcons>
+                            </ui:RowContent.Toggles>
+                        </ui:RowContent>
                     </Expander.Header>
 
                     <!-- Tab and Shift+Tab in an edit box go from value to value inside the body. -->

@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -110,31 +111,47 @@ namespace CMiX.Studio.Avalonia.Tests
             set(row);
             windows.Add(new Window { Content = row, Width = 400, Height = 60 }).Show();
             Dispatcher.UIThread.RunJobs();
-            var icon = row.GetVisualDescendants().OfType<AppIcon>().Single(found => found.Name == "kindIcon");
+            var icon = row.GetVisualDescendants().OfType<AppIcon>().Single(found => found.Name == "PART_KindIcon");
             return (row, icon, row.GetVisualDescendants().OfType<TextBoxEditable>().First());
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithoutIconKey_HidesTheIconAndTakesNoGap()
+        public void Show_ARowWithoutIconKey_HidesTheIconCellAndTakesNoGap()
         {
-            var (_, icon, name) = ShowIcon(_ => { });
+            var (row, icon, name) = ShowIcon(_ => { });
 
-            Assert.False(icon.IsVisible);
-            Assert.Equal(((Control)name.GetVisualParent()!).Bounds.Width, name.Bounds.Width);
-            Assert.Equal(0, name.Bounds.X);
+            Assert.False(icon.IsEffectivelyVisible);
+            Assert.Equal(0, name.TranslatePoint(new Point(0, 0), row)!.Value.X);
         }
 
+        // The icon has the cell of a tree row: IconCellMargin on each side.
         [AvaloniaFact]
-        public void Show_ARowWithIconKey_ShowsTheKeyAndTheBrushBeforeTheName()
+        public void Show_ARowWithIconKey_ShowsTheKeyAndTheBrushInTheIconCellBeforeTheName()
         {
             var brush = new SolidColorBrush(Colors.Orange);
-            var (_, icon, name) = ShowIcon(set => { set.IconKey = "LayerScene"; set.IconBrush = brush; });
+            var (row, icon, name) = ShowIcon(set => { set.IconKey = "LayerScene"; set.IconBrush = brush; });
 
             Assert.True(icon.IsVisible);
             Assert.Equal("LayerScene", icon.IconKey);
             Assert.Same(brush, icon.Foreground);
-            var gap = (double)Application.Current!.FindResource("SpacingIcon")!;
-            Assert.Equal(icon.Bounds.Right + gap, name.Bounds.X, 3);
+            var cell = (Thickness)Application.Current!.FindResource("IconCellMargin")!;
+            Assert.Equal(cell.Left, icon.TranslatePoint(new Point(0, 0), row)!.Value.X, 3);
+            Assert.Equal(icon.TranslatePoint(new Point(icon.Bounds.Width, 0), row)!.Value.X + cell.Right, name.TranslatePoint(new Point(0, 0), row)!.Value.X, 3);
+        }
+
+        [AvaloniaFact]
+        public void Press_OnAToggle_DoesNotStartTheDrag()
+        {
+            var (row, _, name) = ShowIcon(_ => { });
+            var window = (Window)TopLevel.GetTopLevel(row)!;
+            var toggle = row.GetVisualDescendants().OfType<ToggleButton>().First();
+
+            window.MouseDown(toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value, MouseButton.Left);
+            Assert.False(row.DragHandleIsPressed);
+
+            window.MouseUp(toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value, MouseButton.Left);
+            window.MouseDown(name.TranslatePoint(new Point(name.Bounds.Width - 2, name.Bounds.Height / 2), window)!.Value, MouseButton.Left);
+            Assert.True(row.DragHandleIsPressed);
         }
 
         private static bool IsRenaming(TextBoxEditable name) => name.GetVisualDescendants().OfType<TextBox>().Any(input => input.IsVisible);

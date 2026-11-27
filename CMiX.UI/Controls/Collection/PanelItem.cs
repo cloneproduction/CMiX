@@ -12,7 +12,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Rows;
-using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection
 {
@@ -24,9 +23,7 @@ namespace CMiX.UI.Controls.Collection
     public class PanelItem : ContentControl
     {
         private Expander? _expander;
-        private Control? _header;
-        private Control? _title;
-        private Control? _toggles;
+        private RowContent? _header;
         private RowPart? _pressedPart;
 
         static PanelItem()
@@ -151,9 +148,7 @@ namespace CMiX.UI.Controls.Collection
         {
             base.OnApplyTemplate(e);
             _expander = e.NameScope.Find<Expander>("PART_Expander");
-            _header = e.NameScope.Find<Control>("PART_Header");
-            _title = e.NameScope.Find<Control>("PART_Title");
-            _toggles = e.NameScope.Find<Control>("PART_Toggles");
+            _header = e.NameScope.Find<RowContent>("PART_Header");
             UpdatePanelBackground();
         }
 
@@ -201,19 +196,16 @@ namespace CMiX.UI.Controls.Collection
                 RaiseEvent(new RoutedEventArgs(HeaderClickedEvent, this));
         }
 
-        // The title has no background, so its bounds and not the hit test find it. The triangle is the part of the header before the title.
+        // The triangle is the toggle of the Expander, before the content of the header. The content names the other parts.
         private RowPart HeaderPartOf(Visual source, PointerEventArgs e)
         {
-            if (_toggles != null && VisualContainment.Contains(_toggles, source))
-                return RowPart.Toggle;
+            if (_header == null)
+                return RowPart.Empty;
 
-            if (_title != null && new Rect(_title.Bounds.Size).Contains(e.GetPosition(_title)))
-                return RowPart.Name;
-
-            if (_header != null && e.GetPosition(_header).X < 0)
+            if (e.GetPosition(_header).X < 0)
                 return RowPart.Disclosure;
 
-            return RowPart.Empty;
+            return _header.PartOf(source);
         }
 
         private bool IsHeaderToggle(object? source) =>
