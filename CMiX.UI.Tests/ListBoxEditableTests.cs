@@ -230,14 +230,13 @@ namespace CMiX.UI.Tests
             var list = NewList("one", "two");
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
-            var dark = Tokens.Brush("ListBoxBackground");
+            var dark = Tokens.Brush("SurfaceSubBandBrush");
 
             var background = (ISolidColorBrush)box.GetVisualChildren().OfType<Border>().Single().Background!;
 
-            // A black with an opacity below 1 is darker than any panel behind it.
+            // A black with an alpha below 255 is darker than any panel behind it.
             Assert.Equal(dark.Color, background.Color);
-            Assert.Equal(dark.Opacity, background.Opacity);
-            Assert.InRange(background.Opacity, 0.1, 0.9);
+            Assert.InRange(background.Color.A, 1, 254);
             Assert.Empty(list.GetVisualDescendants().OfType<ScrollViewer>());
         }
 

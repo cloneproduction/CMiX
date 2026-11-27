@@ -20,10 +20,6 @@
     <SolidColorBrush x:Key="CategoryFilterBrush" Color="{DynamicResource CategoryFilter}" />
     <SolidColorBrush x:Key="CategoryModifierBrush" Color="{DynamicResource CategoryModifier}" />
 
-    <SolidColorBrush x:Key="PanelBackground" Opacity="0.3" Color="Black" />
-    <SolidColorBrush x:Key="PanelBorderBackground" Opacity="0.4" Color="Black" />
-    <SolidColorBrush x:Key="ListBoxBackground" Opacity="0.4" Color="Black" />
-
     <SolidColorBrush x:Key="PanelBackgroundLevel1Brush" Color="{DynamicResource Grey200}" />
     <SolidColorBrush x:Key="PanelBackgroundLevel2Brush" Color="{DynamicResource Grey300}" />
     <SolidColorBrush x:Key="PanelBackgroundLevel3Brush" Color="{DynamicResource Grey400}" />
@@ -102,6 +98,8 @@
     <SolidColorBrush x:Key="SurfaceInputBrush" Color="{DynamicResource SurfaceInput}" />
     <!-- The background of every popup, flyout, drop down and context menu. PopupFrame and DropdownFrame read it. -->
     <SolidColorBrush x:Key="SurfacePopupBrush" Color="{DynamicResource SurfacePopup}" />
+    <!-- The band of a panel inside a panel: the body of an expander and the fill of a list. -->
+    <SolidColorBrush x:Key="SurfaceSubBandBrush" Color="{DynamicResource SurfaceSubBand}" />
     <SolidColorBrush x:Key="OutlineWidgetBrush" Color="{DynamicResource OutlineWidget}" />
     <SolidColorBrush x:Key="OutlineInputBrush" Color="{DynamicResource OutlineInput}" />
     <SolidColorBrush x:Key="OutlinePopupBrush" Color="{DynamicResource OutlinePopup}" />

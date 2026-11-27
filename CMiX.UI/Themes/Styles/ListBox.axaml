@@ -31,7 +31,7 @@
 
                         <Border
                             Name="resizeBorder"
-                            Background="{DynamicResource ListBoxBackground}"
+                            Background="{DynamicResource SurfaceSubBandBrush}"
                             DockPanel.Dock="Bottom"
                             Height="{DynamicResource ListResizeHandleHeight}"
                             Theme="{StaticResource ListBoxResizeBorder}">
@@ -44,7 +44,7 @@
 
                         <Border
                             Name="Bd"
-                            Background="{DynamicResource ListBoxBackground}"
+                            Background="{DynamicResource SurfaceSubBandBrush}"
                             CornerRadius="{DynamicResource CornerRadiusAll}"
                             MinHeight="{TemplateBinding MinHeight}">
                             <ScrollViewer
@@ -84,7 +84,7 @@
             <ControlTemplate>
                 <Border
                     Name="Bd"
-                    Background="{DynamicResource ListBoxBackground}"
+                    Background="{DynamicResource SurfaceSubBandBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ScrollViewer
                         Name="PART_ScrollViewer"
@@ -121,7 +121,7 @@
                 <Border
                     Name="Bd"
                     Padding="{DynamicResource ListEditablePadding}"
-                    Background="{DynamicResource ListBoxBackground}"
+                    Background="{DynamicResource SurfaceSubBandBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ItemsPresenter
                         Name="PART_ItemsPresenter"

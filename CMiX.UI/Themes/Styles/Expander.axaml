@@ -8,7 +8,7 @@
             <ControlTemplate>
                 <Border
                     Name="mainBorder"
-                    Background="{DynamicResource PanelBackground}"
+                    Background="{DynamicResource SurfaceSubBandBrush}"
                     Height="{DynamicResource ControlHeightMD}"
                     HorizontalAlignment="Stretch"
                     Margin="{DynamicResource PaddingControl}"
@@ -41,7 +41,7 @@
             <ControlTemplate>
                 <Border
                     Background="Transparent"
-                    BorderBrush="{DynamicResource PanelBorderBackground}"
+                    BorderBrush="{DynamicResource SurfaceSubBandBrush}"
                     BorderThickness="0,1,0,0">
                     <DockPanel>
                         <ToggleButton
@@ -55,7 +55,7 @@
                             Theme="{StaticResource ExpanderDownHeader}"
                             VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                         <Border
-                            Background="{DynamicResource PanelBackground}"
+                            Background="{DynamicResource SurfaceSubBandBrush}"
                             HorizontalAlignment="Stretch">
                             <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
                                 <ContentPresenter

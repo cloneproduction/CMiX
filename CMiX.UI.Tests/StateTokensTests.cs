@@ -23,9 +23,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Tokens_TheStateBrushes_FollowTheHoverRules()
         {
-            Assert.Equal(Grey(600), Tokens.Color("SurfaceRaisedBrush"));
-            Assert.Equal(HoverRules.Fill(Grey(600)), Tokens.Color("SurfaceRaisedHoverBrush"));
-            Assert.Equal(HoverRules.Pressed(Grey(600)), Tokens.Color("SurfaceRaisedPressedBrush"));
+            var raised = Tokens.Get<Color>("SurfaceRaised");
+            Assert.Equal(raised, Tokens.Color("SurfaceRaisedBrush"));
+            Assert.Equal(HoverRules.Fill(raised), Tokens.Color("SurfaceRaisedHoverBrush"));
+            Assert.Equal(HoverRules.Pressed(raised), Tokens.Color("SurfaceRaisedPressedBrush"));
             Assert.Equal(Tokens.Get<Color>("RowHover"), Tokens.Color("RowHoverBrush"));
         }
 

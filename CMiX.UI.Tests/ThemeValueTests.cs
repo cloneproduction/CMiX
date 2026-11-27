@@ -1,0 +1,44 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using CMiX.UI.Mathematics;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // The values of the roles: the surfaces are a ladder from the window up to the raised control, and Text reads on every surface.
+    public class ThemeValueTests
+    {
+        private static int Sum(Color color) => color.R + color.G + color.B;
+
+        [AvaloniaFact]
+        public void Surfaces_TheLadder_GoesUpFromTheWindowToTheRaisedControl()
+        {
+            var window = Sum(Tokens.Get<Color>("SurfaceWindow"));
+            var side = Sum(Tokens.Get<Color>("SurfaceSide"));
+            var panel = Sum(Tokens.Get<Color>("SurfacePanel"));
+            var card = Sum(Tokens.Get<Color>("SurfaceCard"));
+            var raised = Sum(Tokens.Get<Color>("SurfaceRaised"));
+
+            Assert.True(window < side);
+            Assert.True(side <= panel);
+            Assert.True(panel < card);
+            Assert.True(card < raised);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SurfaceWindow")]
+        [InlineData("SurfaceSide")]
+        [InlineData("SurfacePanel")]
+        [InlineData("SurfaceCard")]
+        [InlineData("SurfaceRaised")]
+        [InlineData("SurfaceInput")]
+        [InlineData("SurfacePopup")]
+        public void Text_OnEverySurface_HasAContrastOfFourAndAHalf(string surface)
+        {
+            Assert.True(ColorMix.Contrast(Tokens.Get<Color>("Text"), Tokens.Get<Color>(surface)) >= 4.5);
+        }
+    }
+}

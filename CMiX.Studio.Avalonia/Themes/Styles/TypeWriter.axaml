@@ -20,7 +20,7 @@
             <ControlTemplate>
                 <Border
                     Name="border"
-                    Background="{DynamicResource ListBoxBackground}"
+                    Background="{DynamicResource SurfaceSubBandBrush}"
                     BorderBrush="{DynamicResource Grey400Brush}"
                     BorderThickness="0.5"
                     CornerRadius="{DynamicResource CornerRadiusAll}"
