@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 : $"{options.Ip}:{options.Port} db {options.Database}, user {options.User} {_file.Current.Resolve(_store).UserSource}";
         }
 
-        // The boxes show the file values, never the credential. WithFallbacks gives TextBoxIP its four parts.
+        // The boxes show the file values, never the credential. WithFallbacks gives TextBoxIP a full address.
         [RelayCommand]
         private void LoadConnection()
         {
