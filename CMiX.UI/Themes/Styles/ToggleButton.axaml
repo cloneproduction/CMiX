@@ -43,8 +43,7 @@
                 <Border
                     Name="border"
                     Background="Transparent">
-                    <!-- The icon takes the Foreground of the toggle: a template value beats the style of AppIcon, a style of a parent would not. -->
-                    <ui:AppIcon Name="icon" Foreground="{TemplateBinding Foreground}" Size="{DynamicResource IconSize}" />
+                    <ui:AppIcon Name="icon" />
                 </Border>
             </ControlTemplate>
         </Setter>

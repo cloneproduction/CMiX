@@ -78,13 +78,8 @@
             <ui:AppIcon
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                IconKey="Warning"
-                Size="{DynamicResource IconSize}">
-                <!-- A local value: AppIcon has a style of its own for its Foreground. -->
-                <ui:AppIcon.Foreground>
-                    <DynamicResourceExtension ResourceKey="StatusWarningBrush" />
-                </ui:AppIcon.Foreground>
-            </ui:AppIcon>
+                Foreground="{DynamicResource StatusWarningBrush}"
+                IconKey="Warning" />
         </Border>
 
     </StackPanel>

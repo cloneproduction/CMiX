@@ -185,6 +185,35 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextBlockOf(row));
         }
 
+        private static ListBox ShowIconList()
+        {
+            var list = new ListBox
+            {
+                ItemsSource = Rows(),
+                ItemTemplate = new FuncDataTemplate<Row>((row, _) => new AppIcon { IconKey = "Folder" }),
+            };
+            TestWindow.Show(list, 300, 300);
+            return list;
+        }
+
+        private static Color PlainIconOf(ListBoxItem row) => ColorOf(row.GetVisualDescendants().OfType<AppIcon>().Single().Foreground);
+
+        [AvaloniaFact]
+        public void Show_AnIconRow_HasTheTextColoursOfTheRow()
+        {
+            var list = ShowIconList();
+            var row = ContainerAt(list, 0);
+
+            var rest = PlainIconOf(row);
+            Hover(row);
+            var hover = PlainIconOf(row);
+            Select(list, 0);
+
+            Assert.Equal(Tokens.Color("TextQuietBrush"), rest);
+            Assert.Equal(Tokens.Color("ForegroundBrush"), hover);
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), PlainIconOf(row));
+        }
+
         [AvaloniaFact]
         public void Show_ATextBlockOutsideTheList_KeepsTheForeground()
         {

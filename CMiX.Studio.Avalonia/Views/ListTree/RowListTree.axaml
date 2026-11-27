@@ -80,7 +80,6 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- AppIcon sets its own Foreground in its styles, so the state of the row reaches the icon through IconForeground. -->
         <Style Selector="Views|RowListTree">
             <Setter Property="IconForeground" Value="{Binding Converter={StaticResource RowTone}, ConverterParameter=KindSelected}" />
             <!-- The tooltips of a row have the hover fill of the row. -->

@@ -183,8 +183,7 @@
                     Padding="{TemplateBinding Padding}"
                     Background="{TemplateBinding Background}"
                     ClipToBounds="True"
-                    CornerRadius="{TemplateBinding CornerRadius}"
-                    TextElement.Foreground="{DynamicResource TextQuietBrush}">
+                    CornerRadius="{TemplateBinding CornerRadius}">
                     <!-- A TextBlock in the row has the text colours of the row. These styles are nearer than the TextBlock style, so they win. -->
                     <Border.Styles>
                         <Style Selector="TextBlock">
@@ -206,6 +205,9 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+        <Style Selector="^ /template/ Border#root">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextQuietBrush}" />
+        </Style>
         <!-- A row of a list keeps its full opacity when it is disabled. -->
         <Style Selector="^:disabled /template/ Border#root">
             <Setter Property="Opacity" Value="1" />
