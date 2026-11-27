@@ -103,6 +103,59 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void DoubleTap_OnTheText_SetsIsEditing()
+        {
+            var shown = Show();
+
+            DoubleTap(shown.Window, shown.Text);
+
+            Assert.True(shown.Box.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void Enter_AfterADoubleTap_CommitsTheTextAndClearsIsEditing()
+        {
+            var shown = Show("Layer.001");
+            DoubleTap(shown.Window, shown.Text);
+            shown.Input.Text = "Floor";
+
+            Press(shown.Window, Key.Enter, PhysicalKey.Enter);
+
+            Assert.Equal("Floor", shown.Box.Text);
+            Assert.False(shown.Box.IsEditing);
+            Assert.False(shown.Input.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Escape_AfterADoubleTap_KeepsTheOldTextAndClearsIsEditing()
+        {
+            var shown = Show("Layer.001");
+            DoubleTap(shown.Window, shown.Text);
+            shown.Input.Text = "Floor";
+
+            Press(shown.Window, Key.Escape, PhysicalKey.Escape);
+
+            Assert.Equal("Layer.001", shown.Box.Text);
+            Assert.False(shown.Box.IsEditing);
+            Assert.False(shown.Input.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void RightClick_AfterADoubleTap_CancelsTheEditAndOpensNoMenu()
+        {
+            var (shown, row) = ShowInARow();
+            DoubleTap(shown.Window, shown.Text);
+            shown.Input.Text = "Floor";
+
+            RightClick(shown.Window, shown.Box);
+
+            Assert.Equal("Name", shown.Box.Text);
+            Assert.False(shown.Box.IsEditing);
+            Assert.False(shown.Input.IsVisible);
+            Assert.False(row.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
         public void DoubleTap_OnAHighlightedText_StartsTheEditModeWithTheWholeText()
         {
             var shown = Show();

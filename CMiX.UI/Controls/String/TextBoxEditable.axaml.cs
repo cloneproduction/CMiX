@@ -72,7 +72,11 @@ namespace CMiX.UI.Controls.String
         {
             IsEditingProperty.Changed.AddClassHandler<TextBoxEditable>((textbox, e) =>
             {
-                if (!e.GetNewValue<bool>()) return;
+                if (!e.GetNewValue<bool>())
+                {
+                    textbox.OnEditEnded();
+                    return;
+                }
 
                 if (textbox.IsReadOnly)
                 {
@@ -81,8 +85,6 @@ namespace CMiX.UI.Controls.String
                 }
 
                 textbox.OnSwitchToEditingMode();
-                textbox.inputValue.Focus();
-                textbox.inputValue.SelectAll();
             });
         }
 
@@ -90,8 +92,8 @@ namespace CMiX.UI.Controls.String
         {
             InitializeComponent();
             SetInputVisible(false);
-            // The menu of a row must not open in the edit mode. A double click starts the edit mode without IsEditing, so the input tells.
-            _contextMenuGuard = ContextMenuGuard.Install(this, () => inputValue.IsVisible);
+            // The menu of a row must not open in the edit mode.
+            _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing);
             DoubleTapped += TextBoxEditable_DoubleTapped;
             AddHandler(PointerPressedEvent, TextBoxEditable_PointerPressed, RoutingStrategies.Tunnel);
         }
@@ -123,7 +125,7 @@ namespace CMiX.UI.Controls.String
 
             if (ReferenceEquals(e.Source, textDisplay))
             {
-                OnSwitchToEditingMode();
+                IsEditing = true;
                 e.Handled = true;
             }
             else if (e.Source is Visual source && VisualContainment.Contains(inputValue, source))
@@ -156,8 +158,6 @@ namespace CMiX.UI.Controls.String
         // The edit ends and the old text stays. The input has no binding, so Text still holds the old text.
         private void CancelEdit()
         {
-            SetInputVisible(false);
-            UnhookTopLevelEvents();
             IsEditing = false;
         }
 
@@ -170,8 +170,7 @@ namespace CMiX.UI.Controls.String
         // True while a handler of the top level is hooked. For the tests.
         internal bool HasTopLevelHandlers => _topLevel != null;
 
-        // A double click starts the edit without IsEditing, so the shown input tells.
-        bool IModeTemporary.IsInMode => inputValue.IsVisible;
+        bool IModeTemporary.IsInMode => IsEditing;
 
         void IModeTemporary.CommitMode() => OnSwitchToNormalMode();
 
@@ -193,15 +192,20 @@ namespace CMiX.UI.Controls.String
         }
 
         // The edit ends with the text of the input. An empty text is not a name: the old text stays.
-        // Only the input that is shown holds a text to commit. A hidden input holds the text of the last edit.
+        // Only an edit that is on holds a text to commit. Out of an edit, the input holds the text of the last edit.
         private void OnSwitchToNormalMode()
         {
-            if (inputValue.IsVisible && !string.IsNullOrWhiteSpace(inputValue.Text))
+            if (IsEditing && !string.IsNullOrWhiteSpace(inputValue.Text))
                 Text = inputValue.Text;
 
+            IsEditing = false;
+        }
+
+        // The input hides and the handlers go when IsEditing becomes false.
+        private void OnEditEnded()
+        {
             SetInputVisible(false);
             UnhookTopLevelEvents();
-            IsEditing = false;
         }
 
         private void HookTopLevelEvents()
