@@ -251,7 +251,7 @@
             <ControlTemplate>
                 <Border
                     Name="Bd"
-                    Background="{DynamicResource StateIdleBrush}"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
                     CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}"
                     TextElement.Foreground="{DynamicResource ForegroundBrush}">
                     <ContentPresenter
@@ -264,7 +264,7 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover:not(:selected) /template/ Border#Bd">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
         <Style Selector="^:selected /template/ Border#Bd">
             <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />

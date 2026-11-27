@@ -15,7 +15,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="RepeatButtonIncrease" TargetType="RepeatButton">
-        <Setter Property="Background" Value="{DynamicResource StateIdleBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
@@ -114,7 +114,7 @@
             <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#mainBorder:pointerover RepeatButton#PART_IncreaseButton">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
         <Style Selector="^ /template/ Border#mainBorder:disabled">
@@ -122,7 +122,7 @@
         </Style>
 
         <Style Selector="^:pressed /template/ RepeatButton#PART_IncreaseButton">
-            <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
     </ControlTheme>

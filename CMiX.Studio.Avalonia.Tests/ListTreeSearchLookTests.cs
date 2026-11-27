@@ -76,9 +76,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal("Trail", name.Text);
             Assert.Equal(new[] { "T", "rai", "l" }, RunTextsOf(name));
-            Assert.Equal(Token("AccentHighlightBrush"), ColorOf(HighlightOf(name).Foreground));
+            Assert.Equal(Token("AccentHoverBrush"), ColorOf(HighlightOf(name).Foreground));
             Assert.All(name.Inlines!.OfType<Run>().Where(run => run != HighlightOf(name)),
-                run => Assert.NotEqual(Token("AccentHighlightBrush"), FillOf(run.Foreground)));
+                run => Assert.NotEqual(Token("AccentHoverBrush"), FillOf(run.Foreground)));
         }
 
         [AvaloniaFact]
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal("textDisplay", name.Name);
             Assert.Equal(group.Header.Substring(1, 3), RunTextsOf(name)[1]);
-            Assert.Equal(Token("AccentHighlightBrush"), ColorOf(HighlightOf(name).Foreground));
+            Assert.Equal(Token("AccentHoverBrush"), ColorOf(HighlightOf(name).Foreground));
         }
 
         [AvaloniaFact]

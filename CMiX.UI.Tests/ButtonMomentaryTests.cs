@@ -48,7 +48,7 @@ namespace CMiX.UI.Tests
 
             button.Value = false;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Get<ISolidColorBrush>("StateIdleBrush").Color, Current());
+            Assert.Equal(Tokens.Get<ISolidColorBrush>("SurfaceRaisedBrush").Color, Current());
         }
 
         [AvaloniaFact]

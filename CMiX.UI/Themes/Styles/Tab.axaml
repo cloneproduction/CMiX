@@ -134,7 +134,7 @@
             <Setter Property="ZIndex" Value="1" />
         </Style>
         <Style Selector="^:selected /template/ Border#mainBorder">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
     </ControlTheme>
 

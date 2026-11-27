@@ -135,11 +135,11 @@
             </Setter>
         </Style>
         <Style Selector="^ /template/ Thumb#thumb:pointerover">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
         <!-- A thumb that is dragged stays lit. Its idle grey is the pressed grey of a control, so the pressed token would show nothing. -->
         <Style Selector="^ /template/ Thumb#thumb:pressed">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
         <!--  ScrollBar page repeat buttons, the long area between the buttons, not the thumb  -->

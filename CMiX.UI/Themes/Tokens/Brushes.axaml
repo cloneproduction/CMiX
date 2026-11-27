@@ -5,14 +5,12 @@
     <SolidColorBrush x:Key="Shadow" Opacity="0.2" Color="Black" />
 
     <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource Accent}" />
-    <SolidColorBrush x:Key="AccentHighlightBrush" Color="{DynamicResource AccentHighlight}" />
 
-    <!-- The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush. -->
+    <!-- The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush.
+         ThemeBrushes derives the Highlight brushes. -->
     <SolidColorBrush x:Key="ModulatorUnassignedBrush" Color="{DynamicResource ModulatorUnassigned}" />
     <SolidColorBrush x:Key="ModulatorInternalBrush" Color="{DynamicResource ModulatorInternal}" />
-    <SolidColorBrush x:Key="ModulatorInternalHighlightBrush" Color="{DynamicResource ModulatorInternalHighlight}" />
     <SolidColorBrush x:Key="ModulatorExternalBrush" Color="{DynamicResource ModulatorExternal}" />
-    <SolidColorBrush x:Key="ModulatorExternalHighlightBrush" Color="{DynamicResource ModulatorExternalHighlight}" />
 
     <!-- The kind colours of the list groups and the selected cards of the inspector. -->
     <SolidColorBrush x:Key="CategoryEntityBrush" Color="{DynamicResource CategoryEntity}" />
@@ -55,15 +53,11 @@
     <SolidColorBrush x:Key="ListTreeCardDropTargetBrush" Color="{DynamicResource ListTreeCardDropTarget}" />
     <SolidColorBrush x:Key="ListTreeIconDimmedBrush" Color="{DynamicResource Grey800}" />
 
-    <!-- The states of the controls. Every theme reads these brushes, so a grey changes in one place.
-         Surface controls (buttons, toggles, combo boxes, values, sliders): idle, then one step up under the pointer,
-         then one step under idle while pressed (a press makes the control darker). The pressed grey is not the grey of a
-         surface (Grey100 to Grey400), so a pressed control shows on the window and on every panel. The on state is AccentMutedBrush,
-         under the pointer too, with ActiveForegroundBrush text.
+    <!-- The states of the controls. Surface controls (buttons, toggles, combo boxes, values, sliders) read SurfaceRaisedBrush
+         at rest, SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. ThemeBrushes derives the
+         hover and pressed brushes of every role with HoverRules. The on state is AccentMutedBrush, under the pointer too,
+         with ActiveForegroundBrush text.
          Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha. -->
-    <SolidColorBrush x:Key="StateIdleBrush" Color="{DynamicResource Grey600}" />
-    <SolidColorBrush x:Key="StateHoverBrush" Color="{DynamicResource Grey700}" />
-    <SolidColorBrush x:Key="StatePressedBrush" Color="{DynamicResource Grey500}" />
     <SolidColorBrush x:Key="RowHoverBrush" Color="{DynamicResource RowHover}" />
 
     <!-- A muted warning: the frame of a target that refuses a drop, the mark of a conflict. -->

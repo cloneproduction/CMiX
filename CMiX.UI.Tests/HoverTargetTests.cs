@@ -66,7 +66,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(Tokens.Color("AccentBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_DecreaseButton")));
-            Assert.Equal(Tokens.Color("StateHoverBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_IncreaseButton")));
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_IncreaseButton")));
         }
 
         [AvaloniaFact]

@@ -19,7 +19,7 @@
             <ControlTemplate>
                 <Border
                     Name="radioButtonBorder"
-                    Background="{DynamicResource StateIdleBrush}"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
                     CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
@@ -36,7 +36,7 @@
         </Style>
 
         <Style Selector="^:unchecked:pointerover /template/ Border#radioButtonBorder">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
         <Style Selector="^:checked /template/ Border#radioButtonBorder">

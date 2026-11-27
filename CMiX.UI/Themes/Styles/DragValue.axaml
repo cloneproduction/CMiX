@@ -17,7 +17,7 @@
                         <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                             <Border
                                 Name="mainBorder"
-                                Background="{DynamicResource StateIdleBrush}"
+                                Background="{DynamicResource SurfaceRaisedBrush}"
                                 BorderBrush="Transparent">
 
                                 <Panel>
@@ -79,14 +79,14 @@
         </Setter>
 
         <Style Selector="^ /template/ Border#borderValueDisplay">
-            <Setter Property="Background" Value="{DynamicResource StateIdleBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#borderValueDisplay:pointerover">
             <Setter Property="Cursor" Value="SizeWestEast" />
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#borderValueDisplay">
-            <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
         <!-- The two buttons show under the pointer, and stay while the value is pressed: the cursor of a drag goes where it
@@ -105,11 +105,11 @@
         </Style>
         <Style Selector="^:pressed /template/ ui|ButtonIcon#SubButton">
             <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ ui|ButtonIcon#AddButton">
             <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
         <Style Selector="^ /template/ TextBlock#valueDisplay">
@@ -133,7 +133,7 @@
                     <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                         <Border
                             Name="mainBorder"
-                            Background="{DynamicResource StateIdleBrush}"
+                            Background="{DynamicResource SurfaceRaisedBrush}"
                             BorderBrush="Transparent">
 
                             <Panel>

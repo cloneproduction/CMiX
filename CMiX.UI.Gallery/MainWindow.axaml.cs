@@ -62,9 +62,9 @@ namespace CMiX.UI.Gallery
             InitializeComponent();
 
             BindScale();
-            Bind(idleBox, "StateIdleBrush", "Grey600Brush");
-            Bind(hoverBox, "StateHoverBrush", "Grey700Brush");
-            Bind(pressedBox, "StatePressedBrush", "Grey500Brush");
+            Bind(idleBox, "SurfaceRaisedBrush", "Grey600Brush");
+            Bind(hoverBox, "SurfaceRaisedHoverBrush", "Grey700Brush");
+            Bind(pressedBox, "SurfaceRaisedPressedBrush", "Grey500Brush");
             Bind(rowBox, "RowHoverBrush", "Grey500Brush");
 
             sections.Children.Add(Chevrons());

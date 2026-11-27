@@ -15,18 +15,14 @@
 
     <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
-    <Color x:Key="AccentHighlight">#FF91ACD7</Color>
-
-    <!-- The colors of the modulator assign button, one pair for each ModulatorCategory.
-         The name is Modulator + category + (Highlight when the modulator is hovered).
-         A new category needs two colors here and two brushes in Brushes.axaml.
+    <!-- The colors of the modulator assign button, one for each ModulatorCategory.
+         The name is Modulator + category. ThemeBrushes derives Modulator + category + Highlight for a hovered modulator.
+         A new category needs one color here, one brush in Brushes.axaml and its name in ThemeBrushes.
          An internal modulator has the color of the modulator kind (CategoryModulator), not the accent: the accent
          means on or selected. -->
     <Color x:Key="ModulatorUnassigned">#FF606063</Color>
     <Color x:Key="ModulatorInternal">#FFAD8DFD</Color>
-    <Color x:Key="ModulatorInternalHighlight">#FFCEC0FF</Color>
     <Color x:Key="ModulatorExternal">#FFDF8605</Color>
-    <Color x:Key="ModulatorExternalHighlight">#FFF1B77E</Color>
 
     <!-- The colors of the kinds of row in the project tree, one for each TreeCategory.
          A composable takes a hue by its depth of nesting from a wheel of six (CategoryComposable0 to 5, 60 degrees apart), so a container

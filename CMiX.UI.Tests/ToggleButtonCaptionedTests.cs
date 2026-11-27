@@ -90,7 +90,7 @@ namespace CMiX.UI.Tests
             var box = Box(toggle);
             var icon = toggle.GetVisualDescendants().OfType<CMiX.UI.Controls.AppIcon>().Single();
 
-            Assert.Equal(Tokens.Color("StateIdleBrush"), BackgroundOf(box));
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), BackgroundOf(box));
             Assert.Equal(0, icon.Opacity);
 
             toggle.IsChecked = true;

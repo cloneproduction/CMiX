@@ -16,6 +16,7 @@ namespace CMiX.UI.Themes
             // Before the styles are loaded: the tooltips of every control open below it.
             ToolTipDefaults.Apply();
             AvaloniaXamlLoader.Load(this);
+            ThemeBrushes.Derive(Resources);
         }
     }
 }

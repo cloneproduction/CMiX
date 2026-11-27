@@ -14,11 +14,11 @@
         </Style>
 
         <Style Selector="^:unchecked:pointerover /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
         <Style Selector="^:unchecked:not(:pointerover) /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource StateIdleBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         </Style>
     </ControlTheme>
 
@@ -87,7 +87,7 @@
             <ControlTemplate>
                 <Border
                     Name="border"
-                    Background="{DynamicResource StateIdleBrush}"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <Grid>
                         <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" Size="{DynamicResource IconSize}" />
@@ -98,7 +98,7 @@
         </Setter>
 
         <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
         <Style Selector="^:checked /template/ Border#border">
@@ -115,7 +115,7 @@
                     Width="{DynamicResource ControlHeightXS}"
                     Height="{DynamicResource ControlHeightXS}"
                     Padding="{DynamicResource PaddingTight}"
-                    Background="{DynamicResource StateIdleBrush}"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ui:AppIcon
                         Name="icon"
@@ -129,7 +129,7 @@
             <Setter Property="Opacity" Value="0" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#box">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Border#box">
             <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />

@@ -39,12 +39,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void HighlightForeground_NotSet_IsTheAccentHighlightBrush()
+        public void HighlightForeground_NotSet_IsTheAccentHoverBrush()
         {
             var block = new TextBlockHighlighted { Text = "Blur", HighlightText = "lu" };
             var window = TestWindow.Show(block, 200, 100);
             var app = Application.Current!;
-            Assert.True(app.TryFindResource("AccentHighlightBrush", app.ActualThemeVariant, out var brush));
+            Assert.True(app.TryFindResource("AccentHoverBrush", app.ActualThemeVariant, out var brush));
 
             Assert.Same(brush, block.HighlightRun!.Foreground);
             window.Close();

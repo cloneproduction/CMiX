@@ -111,11 +111,11 @@ namespace CMiX.Studio.Avalonia.Tests
             Color Brush(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
             var states = (IPseudoClasses)doSeek.Classes;
 
-            Assert.Equal(Brush("StateIdleBrush"), Current());
+            Assert.Equal(Brush("SurfaceRaisedBrush"), Current());
 
             states.Set(":pointerover", true);
             TestServiceProviderFactory.Pump();
-            Assert.Equal(Brush("StateHoverBrush"), Current());
+            Assert.Equal(Brush("SurfaceRaisedHoverBrush"), Current());
 
             states.Set(":pressed", true);
             TestServiceProviderFactory.Pump();

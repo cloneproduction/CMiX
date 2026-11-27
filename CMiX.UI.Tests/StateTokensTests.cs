@@ -14,20 +14,18 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The surface controls read their greys from the state tokens: idle, one step up under the pointer, one step
-    // under idle while pressed. A control that is on and a selected row lie on the accent, with ActiveForegroundBrush text.
+    // The surface controls read the SurfaceRaised brushes: the rest color, HoverRules.Fill of it under the pointer and
+    // HoverRules.Pressed of it while pressed. A control that is on and a selected row lie on the muted accent, with ActiveForegroundBrush text.
     public class StateTokensTests
     {
-        // The surface controls read their greys from the state tokens: idle, one step up under the pointer, one step under idle while pressed.
-
         private static Color Grey(int step) => Tokens.Color($"Grey{step}Brush");
 
         [AvaloniaFact]
-        public void Tokens_TheStateGreys_AreOneStepApart()
+        public void Tokens_TheStateBrushes_FollowTheHoverRules()
         {
-            Assert.Equal(Grey(600), Tokens.Color("StateIdleBrush"));
-            Assert.Equal(Grey(700), Tokens.Color("StateHoverBrush"));
-            Assert.Equal(Grey(500), Tokens.Color("StatePressedBrush"));
+            Assert.Equal(Grey(600), Tokens.Color("SurfaceRaisedBrush"));
+            Assert.Equal(HoverRules.Fill(Grey(600)), Tokens.Color("SurfaceRaisedHoverBrush"));
+            Assert.Equal(HoverRules.Pressed(Grey(600)), Tokens.Color("SurfaceRaisedPressedBrush"));
             Assert.Equal(Tokens.Get<Color>("RowHover"), Tokens.Color("RowHoverBrush"));
         }
 
@@ -43,43 +41,43 @@ namespace CMiX.UI.Tests
         public void Hover_AButton_GoesThroughTheThreeSteps()
         {
             var (button, border) = Show(new Button { Content = "Button", Width = 100 }, "border");
-            Assert.Equal(Tokens.Color("StateIdleBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Background(border));
 
             PseudoClassInput.Force(button, ":pointerover");
-            Assert.Equal(Tokens.Color("StateHoverBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), Background(border));
 
             PseudoClassInput.Force(button, ":pressed");
-            Assert.Equal(Tokens.Color("StatePressedBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(border));
         }
 
         [AvaloniaFact]
         public void AToggleButton_GoesThroughTheThreeSteps_WhileOff()
         {
             var (toggle, border) = Show(new ToggleButton { Content = "Toggle", Width = 100 }, "border");
-            Assert.Equal(Tokens.Color("StateIdleBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Background(border));
 
             PseudoClassInput.Force(toggle, ":pointerover");
-            Assert.Equal(Tokens.Color("StateHoverBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), Background(border));
         }
 
         [AvaloniaFact]
         public void ADragValue_StartsAtIdle_AndGoesOneStepUpUnderThePointer()
         {
             var (drag, border) = Show(new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 }, "borderValueDisplay");
-            Assert.Equal(Tokens.Color("StateIdleBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Background(border));
 
             PseudoClassInput.Force(drag, ":pointerover");
-            Assert.Equal(Tokens.Color("StateHoverBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), Background(border));
 
             PseudoClassInput.Force(drag, ":pressed");
-            Assert.Equal(Tokens.Color("StatePressedBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(border));
         }
 
         [AvaloniaFact]
         public void Press_AnyControl_IsDarkerThanIdle()
         {
-            var idle = Tokens.Color("StateIdleBrush");
-            var pressed = Tokens.Color("StatePressedBrush");
+            var idle = Tokens.Color("SurfaceRaisedBrush");
+            var pressed = Tokens.Color("SurfaceRaisedPressedBrush");
 
             Assert.True(pressed.R < idle.R);
         }
@@ -92,10 +90,10 @@ namespace CMiX.UI.Tests
         [InlineData(400)]
         public void Press_AControl_IsNotTheGreyOfASurface(int surface)
         {
-            Assert.NotEqual(Grey(surface), Tokens.Color("StatePressedBrush"));
+            Assert.NotEqual(Grey(surface), Tokens.Color("SurfaceRaisedPressedBrush"));
         }
 
-        // The thumb of a scroll bar is Grey500 at rest, the pressed grey of a control. A thumb that is dragged stays lit.
+        // The thumb of a scroll bar is Grey500 at rest. A thumb that is dragged stays lit.
         [AvaloniaFact]
         public void AScrollThumb_ThatIsPressed_IsNotAtItsIdleGrey()
         {
@@ -107,7 +105,7 @@ namespace CMiX.UI.Tests
             PseudoClassInput.Set(thumb, ":pressed");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("StateHoverBrush"), ((ISolidColorBrush)thumb.Background!).Color);
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), ((ISolidColorBrush)thumb.Background!).Color);
             Assert.NotEqual(idle, ((ISolidColorBrush)thumb.Background!).Color);
         }
 
@@ -124,7 +122,7 @@ namespace CMiX.UI.Tests
             window.MouseDown(at, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             Assert.Contains(":pressed", drag.Classes);
-            Assert.Equal(Tokens.Color("StatePressedBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(border));
 
             window.MouseUp(at, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
@@ -172,7 +170,7 @@ namespace CMiX.UI.Tests
             Assert.True(button.IsVisible);
             var buttonBorder = button.GetVisualDescendants().OfType<Border>().First(part => part.Name == "border");
             Assert.Equal(Background(border), Background(buttonBorder));
-            Assert.Equal(Tokens.Color("StatePressedBrush"), Background(buttonBorder));
+            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(buttonBorder));
         }
 
         [AvaloniaFact]
@@ -190,7 +188,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
             var increase = slider.GetVisualDescendants().OfType<RepeatButton>().First(part => part.Name == "PART_IncreaseButton");
 
-            var pressed = Tokens.Color("StatePressedBrush");
+            var pressed = Tokens.Color("SurfaceRaisedPressedBrush");
             Assert.Equal(pressed, Background(buttonBorder));
             Assert.Equal(pressed, Background(dragBorder));
             Assert.Equal(pressed, ((ISolidColorBrush)increase.Background!).Color);

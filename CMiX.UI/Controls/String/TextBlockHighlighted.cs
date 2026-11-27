@@ -10,10 +10,10 @@ using CMiX.UI.Search;
 
 namespace CMiX.UI.Controls.String
 {
-    // A TextBlock that draws the letters of HighlightText in its text in HighlightForeground, AccentHighlightBrush by default.
+    // A TextBlock that draws the letters of HighlightText in its text in HighlightForeground, AccentHoverBrush by default.
     public class TextBlockHighlighted : TextBlock
     {
-        private const string HighlightBrushKey = "AccentHighlightBrush";
+        private const string HighlightBrushKey = "AccentHoverBrush";
 
         public static readonly StyledProperty<string?> HighlightTextProperty =
             AvaloniaProperty.Register<TextBlockHighlighted, string?>(nameof(HighlightText));

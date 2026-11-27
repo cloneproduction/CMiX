@@ -9,7 +9,7 @@
 
     <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="Background" Value="{DynamicResource StateIdleBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -38,11 +38,11 @@
         </Setter>
 
         <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
         <Style Selector="^:pressed /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource StatePressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
         <Style Selector="^:disabled /template/ Border#border">
@@ -77,7 +77,7 @@
         <!-- The class filled gives the fill of a button: an icon button that is a part of a group of controls, such as the
              buttons under a list. Without the class, the button has no fill: a toolbar button. -->
         <Style Selector="^.filled">
-            <Setter Property="Background" Value="{DynamicResource StateIdleBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         </Style>
 
         <!-- The class quiet: no fill at all, also under the pointer. The icon is dim at rest and lit under the pointer.
