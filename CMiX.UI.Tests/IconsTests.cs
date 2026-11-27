@@ -82,5 +82,33 @@ namespace CMiX.UI.Tests
             Assert.All(icons, icon => Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size));
             Assert.Equal(keys.Keys.Cast<object>(), icons.Select(icon => ToolTip.GetTip(icon)));
         }
+
+        [AvaloniaFact]
+        public void DataTemplateValueIconName_InAListBoxCaptioned_ShowsTheIconAndTheNameOfEachItem()
+        {
+            var keys = new Dictionary<Align, string>
+            {
+                { Align.Left, "AlignLeft" },
+                { Align.Center, "AlignCenter" },
+                { Align.Right, "AlignRight" },
+            };
+            foreach (var pair in keys)
+                Icons.RegisterValue(pair.Key, pair.Value);
+
+            var editor = new ListBoxCaptioned
+            {
+                Caption = "Align",
+                ItemsSource = keys.Keys.ToArray(),
+                ItemTemplate = Tokens.Get<IDataTemplate>("DataTemplateValueIconName"),
+                Width = 300,
+            };
+            TestWindow.Show(editor, 400, 100);
+
+            var items = editor.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+
+            Assert.Equal(keys.Count, items.Count);
+            Assert.Equal(keys.Values, items.Select(item => item.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(keys.Keys.Select(value => value.ToString()), items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+        }
     }
 }

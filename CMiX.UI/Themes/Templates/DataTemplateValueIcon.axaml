@@ -11,4 +11,18 @@
             ToolTip.Tip="{Binding}" />
     </DataTemplate>
 
+    <!-- The icon of a value, then the name of the value. -->
+    <DataTemplate x:Key="DataTemplateValueIconName">
+        <DockPanel HorizontalAlignment="Center" HorizontalSpacing="{DynamicResource SpacingIcon}">
+            <ui:AppIcon
+                DockPanel.Dock="Left"
+                IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
+                Size="{DynamicResource IconSize}" />
+            <TextBlock
+                VerticalAlignment="Center"
+                TextTrimming="CharacterEllipsis"
+                Text="{Binding}" />
+        </DockPanel>
+    </DataTemplate>
+
 </ResourceDictionary>

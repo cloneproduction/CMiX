@@ -60,6 +60,12 @@ namespace CMiX.UI.Themes
             { "AlignCenter", MaterialIconKind.FormatAlignCenter },
             { "AlignRight", MaterialIconKind.FormatAlignRight },
             { "AlignJustify", MaterialIconKind.FormatAlignJustify },
+            { "AnchorLeft", MaterialIconKind.AlignHorizontalLeft },
+            { "AnchorCenter", MaterialIconKind.AlignHorizontalCenter },
+            { "AnchorRight", MaterialIconKind.AlignHorizontalRight },
+            { "AnchorTop", MaterialIconKind.AlignVerticalTop },
+            { "AnchorMiddle", MaterialIconKind.AlignVerticalCenter },
+            { "AnchorBottom", MaterialIconKind.AlignVerticalBottom },
             { "Bold", MaterialIconKind.FormatBold },
             { "Italic", MaterialIconKind.FormatItalic },
         };
