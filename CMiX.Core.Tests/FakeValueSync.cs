@@ -16,17 +16,18 @@ namespace CMiX.Core.Tests
 
         public void Send(IControl value) => Calls.Add("Send");
 
-        public IDisposable BeginDrag()
+        public IValueDrag BeginDrag()
         {
             Calls.Add("BeginDrag");
             return new EndHandle(Calls);
         }
 
-        private sealed class EndHandle : IDisposable
+        private sealed class EndHandle : IValueDrag
         {
             private readonly List<string> _calls;
             public EndHandle(List<string> calls) => _calls = calls;
             public void Dispose() => _calls.Add("EndDrag");
+            public void Cancel() => _calls.Add("CancelDrag");
         }
 
         // An active value that writes to this sync.

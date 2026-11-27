@@ -23,7 +23,7 @@ namespace CMiX.UI.Tests
             public object? LastValue;
         }
 
-        private sealed class CountingScope : IDisposable
+        private sealed class CountingScope : IValueDrag
         {
             private readonly Counter _counter;
             private bool _ended;
@@ -39,6 +39,8 @@ namespace CMiX.UI.Tests
                 _ended = true;
                 _counter.Ended++;
             }
+
+            public void Cancel() => Dispose();
         }
 
         private static Counter Install()

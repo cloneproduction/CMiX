@@ -104,6 +104,19 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Cancel_OfAModulatableValue_CancelsTheDragOnTheSyncOfItsValue()
+        {
+            var sync = new FakeValueSync();
+            var other = new FakeValueSync();
+            var value = new ModulatableValue<float>(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), new UndoManager(TimeProvider.System));
+
+            value.BeginDrag().Cancel();
+
+            Assert.Equal(new[] { "BeginDrag", "CancelDrag" }, sync.Calls);
+            Assert.Empty(other.Calls);
+        }
+
+        [Fact]
         public void Receive_OfAMessageWithItsId_SetsTheValueAndCallsNothing()
         {
             var sync = new FakeValueSync();

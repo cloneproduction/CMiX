@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia
             StudioIcons.Register();
             AvaloniaXamlLoader.Load(this);
             // A value editor hands its value; the value opens its own drag.
-            InteractionHost.BeginDragHandler = value => (value as IDraggable)?.BeginDrag();
+            InteractionHost.BeginDragHandler = BeginDragOf;
             // A press outside the open popups only closes them (see OutsideClick).
             CMiX.UI.Popups.OutsideClick.Install();
             // A press, a drag to a row of the popup and the release pick the row (see PopupPressDrag).
@@ -124,6 +124,25 @@ namespace CMiX.Studio.Avalonia
             {
                 // Emergency save must never throw during crash handling.
             }
+        }
+
+        private static CMiX.UI.Interaction.IValueDrag? BeginDragOf(object? value)
+        {
+            if (value is not IDraggable draggable) return null;
+
+            return new ValueDragOfEditor(draggable.BeginDrag());
+        }
+
+        // Gives the drag of a Core value to a value editor of CMiX.UI.
+        private sealed class ValueDragOfEditor : CMiX.UI.Interaction.IValueDrag
+        {
+            private readonly CMiX.Core.IValueDrag _drag;
+
+            public ValueDragOfEditor(CMiX.Core.IValueDrag drag) => _drag = drag;
+
+            public void Dispose() => _drag.Dispose();
+
+            public void Cancel() => _drag.Cancel();
         }
     }
 }

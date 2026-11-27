@@ -8,8 +8,8 @@ namespace CMiX.UI.Interaction
     // The value editors hand the value they drag to the application through this host. Without a handler nothing opens.
     public static class InteractionHost
     {
-        public static Func<object?, IDisposable?>? BeginDragHandler { get; set; }
+        public static Func<object?, IValueDrag?>? BeginDragHandler { get; set; }
 
-        public static IDisposable? BeginDrag(object? value) => BeginDragHandler?.Invoke(value);
+        public static IValueDrag? BeginDrag(object? value) => BeginDragHandler?.Invoke(value);
     }
 }

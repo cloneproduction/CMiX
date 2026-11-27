@@ -20,6 +20,7 @@ namespace CMiX.Core.Networking
         private DragHandle _drag;
         private long _lastSendTicks;
         private bool _sendPending;
+        private bool _cancelling;
 
         public ValueSync(UndoManager undoManager, MessageFactory messageFactory, ControlMessenger messenger, TimeProvider time)
         {
@@ -30,7 +31,7 @@ namespace CMiX.Core.Networking
             _sendIntervalTicks = time.TimestampFrequency / 60;
         }
 
-        public IDisposable BeginDrag()
+        public IValueDrag BeginDrag()
         {
             if (_drag != null) EndDrag();
             _drag = new DragHandle(this);
@@ -41,7 +42,7 @@ namespace CMiX.Core.Networking
         }
 
         // Ends the drag that opened it. A stale handle ends nothing.
-        private sealed class DragHandle : IDisposable
+        private sealed class DragHandle : IValueDrag
         {
             private readonly ValueSync _owner;
 
@@ -50,6 +51,11 @@ namespace CMiX.Core.Networking
             public void Dispose()
             {
                 if (_owner._drag == this) _owner.EndDrag();
+            }
+
+            public void Cancel()
+            {
+                if (_owner._drag == this) _owner.CancelDrag();
             }
         }
 
@@ -91,6 +97,8 @@ namespace CMiX.Core.Networking
         // A write during a drag rate limits the messages. The handle records the undo step at the end.
         private void WriteInDrag()
         {
+            if (_cancelling) return;
+
             var now = _time.GetTimestamp();
             if (now - _lastSendTicks >= _sendIntervalTicks)
             {
@@ -120,6 +128,32 @@ namespace CMiX.Core.Networking
                 _before = null;
                 Record(before, _value.ToModel());
             }
+        }
+
+        // Puts back the model of the start, sends it once and records no undo step. A drag with no undoable write ends as usual.
+        private void CancelDrag()
+        {
+            var before = _before;
+            if (before == null)
+            {
+                EndDrag();
+                return;
+            }
+
+            _cancelling = true;
+            try
+            {
+                _value.FromModel(before);
+            }
+            finally
+            {
+                _cancelling = false;
+            }
+
+            _drag = null;
+            _before = null;
+            _sendPending = false;
+            SendNow();
         }
 
         private void Record(IControlModel before, IControlModel after) =>

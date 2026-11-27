@@ -58,7 +58,7 @@ namespace CMiX.Core.Modulation
             set => ValueSource.IsMomentary = value;
         }
 
-        public IDisposable BeginDrag() => ValueSource.BeginDrag();
+        public IValueDrag BeginDrag() => ValueSource.BeginDrag();
 
         public T Value
         {

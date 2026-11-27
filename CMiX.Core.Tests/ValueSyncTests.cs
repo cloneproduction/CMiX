@@ -189,6 +189,73 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Cancel_AfterWrites_PutsBackTheStartValueSendsItOnceAndRecordsNothing()
+        {
+            var fixture = Create();
+            fixture.Value.Value = 1f;
+            fixture.Sender.Sent.Clear();
+            fixture.UndoManager.Clear();
+
+            var drag = fixture.Sync.BeginDrag();
+            fixture.Value.Value = 2f;
+            fixture.Value.Value = 3f;
+            fixture.Sender.Sent.Clear();
+
+            drag.Cancel();
+
+            Assert.Equal(1f, fixture.Value.Value);
+            fixture.AssertOneValueChanged();
+            Assert.Equal(1f, ((GenericValueModel<float>)((MessageValueChanged)fixture.Sender.Sent[0]).Value).Value);
+            Assert.False(fixture.UndoManager.CanUndo);
+        }
+
+        [Fact]
+        public void Dispose_AfterCancel_DoesNothing()
+        {
+            var fixture = Create();
+            var drag = fixture.Sync.BeginDrag();
+            fixture.Value.Value = 2f;
+            drag.Cancel();
+            fixture.Sender.Sent.Clear();
+
+            drag.Dispose();
+
+            Assert.Empty(fixture.Sender.Sent);
+            Assert.False(fixture.UndoManager.CanUndo);
+            Assert.Equal(0f, fixture.Value.Value);
+        }
+
+        [Fact]
+        public void Cancel_AfterCancel_DoesNothing()
+        {
+            var fixture = Create();
+            var drag = fixture.Sync.BeginDrag();
+            fixture.Value.Value = 2f;
+            drag.Cancel();
+            fixture.Sender.Sent.Clear();
+
+            drag.Cancel();
+
+            Assert.Empty(fixture.Sender.Sent);
+            Assert.False(fixture.UndoManager.CanUndo);
+        }
+
+        [Fact]
+        public void Changed_AfterCancel_RecordsAtOnce()
+        {
+            var fixture = Create();
+            var drag = fixture.Sync.BeginDrag();
+            fixture.Value.Value = 2f;
+            drag.Cancel();
+
+            fixture.Value.Value = 5f;
+
+            Assert.True(fixture.UndoManager.CanUndo);
+            fixture.UndoManager.Undo();
+            Assert.Equal(0f, fixture.Value.Value);
+        }
+
+        [Fact]
         public void BeginDrag_WithNothingPending_RecordsAndSendsNothingMore()
         {
             var fixture = Create();

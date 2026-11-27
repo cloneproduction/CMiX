@@ -6,6 +6,6 @@ namespace CMiX.Core
     // A value that a slider drags. The handle ends the drag.
     public interface IDraggable
     {
-        IDisposable BeginDrag();
+        IValueDrag BeginDrag();
     }
 }
