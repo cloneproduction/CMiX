@@ -37,7 +37,9 @@ namespace CMiX.Studio.Avalonia.Settings
             if (!string.IsNullOrEmpty(folder))
                 Directory.CreateDirectory(folder);
 
-            File.WriteAllText(path, JsonSerializer.Serialize(value, Options));
+            File.WriteAllText(path, Serialize(value));
         }
+
+        public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
     }
 }

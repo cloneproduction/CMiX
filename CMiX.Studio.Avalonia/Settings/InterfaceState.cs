@@ -2,17 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Settings
 {
-    // The interface settings of the Studio (StudioSettings.Interface), live, for the views and the Settings panel. A change is saved at once.
-    // The save keeps the other parts of the file.
+    // The interface settings of the Studio (StudioSettings.Interface), live, for the views and the Settings panel.
+    // A change is kept in StudioSettingsFile.Current and saved when the window closes.
     public sealed partial class InterfaceState : ObservableObject
     {
-        private bool loading;
-
         private readonly StudioSettingsFile? file;
 
         // With no file, nothing is read or saved.
@@ -48,49 +45,33 @@ namespace CMiX.Studio.Avalonia.Settings
                 return;
 
             var settings = file.Load().Interface ?? new InterfaceSettings();
-            loading = true;
-            try
-            {
-                ShowKeyHints = settings.ShowKeyHints;
-                LeftPanel = settings.LeftPanel;
-                RightPanel = settings.RightPanel;
+            ShowKeyHints = settings.ShowKeyHints;
+            LeftPanel = settings.LeftPanel;
+            RightPanel = settings.RightPanel;
+            if (IsShare(settings.LeftColumnShare))
+                LeftColumnShare = settings.LeftColumnShare;
+            else
                 LeftColumnShare = Defaults.LeftColumnShare;
-                if (IsShare(settings.LeftColumnShare))
-                    LeftColumnShare = settings.LeftColumnShare;
-            }
-            finally
-            {
-                loading = false;
-            }
         }
 
         public static bool IsShare(double value) => value > 0 && value < 1;
 
-        partial void OnShowKeyHintsChanged(bool value) => Save(settings => settings.ShowKeyHints = value);
+        partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
 
-        partial void OnLeftPanelChanged(string value) => Save(settings => settings.LeftPanel = value);
+        partial void OnLeftPanelChanged(string value) => Change(settings => settings.LeftPanel = value);
 
-        partial void OnRightPanelChanged(string value) => Save(settings => settings.RightPanel = value);
+        partial void OnRightPanelChanged(string value) => Change(settings => settings.RightPanel = value);
 
-        partial void OnLeftColumnShareChanged(double value) => Save(settings => settings.LeftColumnShare = value);
+        partial void OnLeftColumnShareChanged(double value) => Change(settings => settings.LeftColumnShare = value);
 
-        // Changes one key of the saved interface settings. The other keys keep their saved values.
-        private void Save(Action<InterfaceSettings> change)
+        // Changes one key of the current interface settings. The other keys keep their values.
+        private void Change(Action<InterfaceSettings> change)
         {
-            if (loading || file == null)
+            if (file == null)
                 return;
 
-            var settings = file.Load();
-            settings.Interface ??= new InterfaceSettings();
-            change(settings.Interface);
-            try
-            {
-                file.Save(settings);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // The value stays in use until the Studio closes.
-            }
+            file.Current.Interface ??= new InterfaceSettings();
+            change(file.Current.Interface);
         }
     }
 }

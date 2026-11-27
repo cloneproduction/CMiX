@@ -173,6 +173,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void SaveCurrent_WithoutAChange_WritesNoFile()
+        {
+            using var temp = new TempFolder("studiosettingsfile");
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            _ = file.Current;
+
+            file.SaveCurrent();
+
+            Assert.False(File.Exists(file.FilePath));
+        }
+
+        [Fact]
         public void FilePath_FromTheTestProvider_IsNotTheFileOfTheStudio()
         {
             var provider = TestServiceProviderFactory.Create();

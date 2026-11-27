@@ -26,13 +26,6 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.PeerName = "Studio";
         }
 
-        private static void RemoveFolderOf(StudioSettingsFile file)
-        {
-            var folder = Path.GetDirectoryName(file.FilePath)!;
-            if (Directory.Exists(folder))
-                Directory.Delete(folder, true);
-        }
-
         [Fact]
         public void Connect_APortOfZero_ShowsThePortMessageAndSavesNothing()
         {
@@ -108,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests
             finally
             {
                 peer.Dispose();
-                RemoveFolderOf(file);
+                TestServiceProviderFactory.RemoveSettingsFolderOf(file);
             }
         }
 
@@ -131,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Tests
             finally
             {
                 peer.Dispose();
-                RemoveFolderOf(file);
+                TestServiceProviderFactory.RemoveSettingsFolderOf(file);
             }
         }
 
@@ -161,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests
             }
             finally
             {
-                RemoveFolderOf(file);
+                TestServiceProviderFactory.RemoveSettingsFolderOf(file);
             }
         }
 
@@ -196,7 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests
             finally
             {
                 peer.Dispose();
-                RemoveFolderOf(file);
+                TestServiceProviderFactory.RemoveSettingsFolderOf(file);
             }
         }
     }

@@ -39,10 +39,11 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly PanelFocusCycle? panelFocus;
         private readonly StatusNotice? notifications;
 
-        public MainWindow(PanelFocusCycle panelFocus, StatusNotice notifications) : this()
+        public MainWindow(PanelFocusCycle panelFocus, StatusNotice notifications, StudioSettingsFile settingsFile) : this()
         {
             this.panelFocus = panelFocus;
             this.notifications = notifications;
+            Closed += (_, _) => settingsFile.SaveCurrent();
         }
 
         public MainWindow()

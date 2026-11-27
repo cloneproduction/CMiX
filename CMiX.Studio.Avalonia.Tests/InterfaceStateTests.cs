@@ -8,7 +8,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The interface settings in studio-settings.json: a save of one key keeps the other parts of the file.
+    // The interface settings in studio-settings.json: a change of one key keeps the other parts of the file.
     public class InterfaceStateTests : IDisposable
     {
         private readonly TempFolder temp = new("interfacestate");
@@ -27,6 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
             state.Load();
 
             state.ShowKeyHints = false;
+            file.SaveCurrent();
 
             var saved = file.Load();
             Assert.False(saved.Interface.ShowKeyHints);
@@ -46,10 +47,12 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var path = temp.File(StudioSettings.FileName,
                 "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"ShowKeyHints\": true, \"Zoom\": 2.5 } }");
-            var state = new InterfaceState(new StudioSettingsFile(path));
+            var file = new StudioSettingsFile(path);
+            var state = new InterfaceState(file);
             state.Load();
 
             state.ShowKeyHints = false;
+            file.SaveCurrent();
 
             var text = File.ReadAllText(path);
             Assert.Contains("\"Future\"", text);
@@ -61,10 +64,12 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var path = temp.File(StudioSettings.FileName,
                 "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"LeftPanel\": \"Tree\", \"Zoom\": 2.5 } }");
-            var state = new InterfaceState(new StudioSettingsFile(path));
+            var file = new StudioSettingsFile(path);
+            var state = new InterfaceState(file);
             state.Load();
 
             state.LeftPanel = "Assets";
+            file.SaveCurrent();
 
             var text = File.ReadAllText(path);
             Assert.Contains("\"Future\"", text);
@@ -81,6 +86,7 @@ namespace CMiX.Studio.Avalonia.Tests
             state.Load();
 
             state.ShowKeyHints = false;
+            file.SaveCurrent();
 
             Assert.False(file.Load().Interface.ShowKeyHints);
             Assert.Contains("\"ShowKeyHints\": false", File.ReadAllText(path));
@@ -96,6 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests
             state.Load();
 
             state.ShowKeyHints = false;
+            file.SaveCurrent();
 
             var saved = file.Load().Interface;
             Assert.False(saved.ShowKeyHints);
@@ -114,6 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests
             state.LeftPanel = "Tabs";
             state.RightPanel = "Tree";
             state.LeftColumnShare = 0.62;
+            file.SaveCurrent();
             var loaded = new InterfaceState(file);
             loaded.Load();
 

@@ -70,9 +70,19 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var provider = Create(replace);
             var window = CreateMainWindow(provider);
+            var settingsFile = provider.GetRequiredService<StudioSettingsFile>();
+            window.Closed += (_, _) => RemoveSettingsFolderOf(settingsFile);
             window.Show();
             Dispatcher.UIThread.RunJobs();
             return (provider, window, provider.GetRequiredService<MainViewModel>());
+        }
+
+        // Removes the folder of the settings file and all that it holds.
+        public static void RemoveSettingsFolderOf(StudioSettingsFile file)
+        {
+            var folder = Path.GetDirectoryName(file.FilePath)!;
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
         }
 
         // Two dispatcher passes, the idiom this suite uses wherever a UI visible change needs its

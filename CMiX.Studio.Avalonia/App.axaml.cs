@@ -32,11 +32,12 @@ namespace CMiX.Studio.Avalonia
         // either XAML constructs it and its code behind cannot take constructor arguments
         // (MessageNotice, reached from AssetManager, and InteractionHost, reached from the value
         // editors), or it runs at process level after the
-        // container is gone (_crashSaveProject, read by the unhandled exception handler).
+        // container is gone (_crashSaveProject and _crashSaveSettings, read by the unhandled exception handler).
         // Anything a container builds takes a constructor dependency instead, which is why the
         // view models, the managers and the messenger are all injected rather than reachable
         // here.
         private static Project? _crashSaveProject;
+        private static StudioSettingsFile? _crashSaveSettings;
         public static IMessageNotice? MessageNotice { get; private set; }
 
         public override void Initialize()
@@ -67,6 +68,7 @@ namespace CMiX.Studio.Avalonia
                 _crashSaveProject = serviceProvider.GetRequiredService<Project>();
                 MessageNotice = serviceProvider.GetRequiredService<IMessageNotice>();
                 var settingsFile = serviceProvider.GetRequiredService<StudioSettingsFile>();
+                _crashSaveSettings = settingsFile;
                 var credentialStore = serviceProvider.GetRequiredService<ICredentialStore>();
                 // Post, not Invoke, so the Redis reader thread never waits for the UI thread.
                 serviceProvider.GetRequiredService<SyncPeer>().StartAsStudio(
@@ -110,6 +112,7 @@ namespace CMiX.Studio.Avalonia
 
                 var projectModel = ProjectModelBuilder.Build(_crashSaveProject);
                 ProjectSerializer.Save(projectModel, Path.Combine(Path.GetTempPath(), "cmix-emergency.cmix"));
+                _crashSaveSettings?.SaveCurrent();
             }
             catch
             {

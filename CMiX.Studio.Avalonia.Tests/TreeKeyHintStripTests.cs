@@ -214,6 +214,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(options.ShowKeyHints);
 
             options.ShowKeyHints = false;
+            file.SaveCurrent();
 
             var saved = file.Load();
             Assert.False(saved.Interface.ShowKeyHints);

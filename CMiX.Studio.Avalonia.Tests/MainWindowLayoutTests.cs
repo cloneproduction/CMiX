@@ -232,13 +232,34 @@ namespace CMiX.Studio.Avalonia.Tests
 
             shown.MouseDown(start, MouseButton.Left);
             shown.MouseMove(start + new Vector(60, 0), RawInputModifiers.LeftMouseButton);
-            Assert.Equal(0.5, file.Load().Interface.LeftColumnShare);
+            Assert.Equal(0.5, file.Current.Interface.LeftColumnShare);
             shown.MouseUp(start + new Vector(60, 0), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             shown.UpdateLayout();
+            file.SaveCurrent();
 
             Assert.True(LeftShare(grid) > 0.5, "The drag did not move the edge.");
             Assert.Equal(LeftShare(grid), file.Load().Interface.LeftColumnShare, 3);
+        }
+
+        [AvaloniaFact]
+        public void Close_TheWindow_WritesTheInterfaceSettings()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            // Not through ShowMainWindow: its close removes the folder of the file.
+            var provider = TestServiceProviderFactory.Create(services =>
+            {
+                services.AddSingleton(_ => file);
+                services.AddSingleton(_ => new InterfaceState(file));
+            });
+            var shown = TestServiceProviderFactory.CreateMainWindow(provider);
+            shown.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            provider.GetRequiredService<InterfaceState>().LeftColumnShare = 0.3;
+            shown.Close();
+
+            Assert.Equal(0.3, file.Load().Interface.LeftColumnShare);
         }
 
         [AvaloniaFact]

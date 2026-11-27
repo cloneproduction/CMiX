@@ -99,6 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings { ShowKeyHints = false, RightPanel = "Settings", LeftColumnShare = 0.4 });
 
             viewModel.LeftPanel = PanelChoice.Tabs;
+            file.SaveCurrent();
 
             var saved = file.Load().Interface;
             Assert.Equal("Tabs", saved.LeftPanel);
@@ -127,6 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings());
 
             viewModel.ShowSettingsCommand.Execute(null);
+            file.SaveCurrent();
 
             Assert.Equal("Tree", file.Load().Interface.LeftPanel);
             Assert.Equal("Settings", file.Load().Interface.RightPanel);
