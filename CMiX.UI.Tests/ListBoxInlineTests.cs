@@ -113,5 +113,31 @@ namespace CMiX.UI.Tests
             var background = (Avalonia.Media.ISolidColorBrush)BorderOf(Items(list)[1]).Background!;
             Assert.Equal(Tokens.Color("AccentInactiveBrush"), background.Color);
         }
+
+        private static Avalonia.Media.Color FillOf(Border border) => ((Avalonia.Media.ISolidColorBrush)border.Background!).Color;
+
+        [AvaloniaTheory]
+        [InlineData(false, false)]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        public void Item_InEachState_HasTheFillOfARadioButtonInThatState(bool selected, bool pointerOver)
+        {
+            var list = Show(new ObservableCollection<string> { "A", "B" });
+            var radio = new RadioButton { Content = "A", Width = 100, IsChecked = selected };
+            TestWindow.Show(radio, 300, 100);
+
+            if (selected)
+                list.SelectedIndex = 0;
+            Dispatcher.UIThread.RunJobs();
+            var item = Items(list)[0];
+            if (pointerOver)
+            {
+                PseudoClassInput.Force(item, ":pointerover");
+                PseudoClassInput.Force(radio, ":pointerover");
+            }
+
+            Assert.Equal(FillOf(Parts.Find<Border>(radio, "radioButtonBorder")), FillOf(BorderOf(item)));
+        }
     }
 }
