@@ -106,7 +106,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var background = (Avalonia.Media.ISolidColorBrush)BorderOf(Items(list)[1]).Background!;
-            Assert.Equal(Tokens.Color("AccentInactiveBrush"), background.Color);
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), background.Color);
         }
 
         private static Avalonia.Media.Color FillOf(Border border) => ((Avalonia.Media.ISolidColorBrush)border.Background!).Color;

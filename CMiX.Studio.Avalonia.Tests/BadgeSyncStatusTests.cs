@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             dot.Classes.Add("insync");
 
-            Assert.Equal(Token("AccentPrimary"), ColorOf(dot));
+            Assert.Equal(Token("Accent"), ColorOf(dot));
         }
     }
 }

@@ -82,8 +82,8 @@ namespace CMiX.UI.Tests
             var rows = Rows(presenter).ToList();
             Assert.True(rows[0].Classes.Contains(":checked"));
             Assert.False(rows[1].Classes.Contains(":checked"));
-            Assert.Equal(Tokens.Color("AccentInactiveBrush"), ((ISolidColorBrush)RootOf(rows[0]).Background!).Color);
-            Assert.NotEqual(Tokens.Color("AccentInactiveBrush"), ((ISolidColorBrush)RootOf(rows[1]).Background!).Color);
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), ((ISolidColorBrush)RootOf(rows[0]).Background!).Color);
+            Assert.NotEqual(Tokens.Color("AccentMutedBrush"), ((ISolidColorBrush)RootOf(rows[1]).Background!).Color);
         }
 
         [AvaloniaFact]

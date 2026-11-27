@@ -247,7 +247,7 @@ namespace CMiX.UI.Tests
             var list = NewList("one", "two");
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
-            var accent = Tokens.Brush("AccentInactiveBrush");
+            var accent = Tokens.Brush("AccentMutedBrush");
 
             var rows = box.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(r => r.Bounds.Y).ToList();
             ISolidColorBrush? RowBackground(ListBoxItem row) =>

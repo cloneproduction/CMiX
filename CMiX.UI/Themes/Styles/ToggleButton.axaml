@@ -10,7 +10,7 @@
     <ControlTheme x:Key="{x:Type ToggleButton}" BasedOn="{StaticResource {x:Type Button}}" TargetType="ToggleButton">
         <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
         <Style Selector="^:checked:not(:pointerover) /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         </Style>
 
         <Style Selector="^:checked:pointerover /template/ Border#border">
@@ -136,7 +136,7 @@
             <Setter Property="Background" Value="{DynamicResource StateHoverBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Border#box">
-            <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         </Style>
         <Style Selector="^:checked:pointerover /template/ Border#box">
             <Setter Property="Background" Value="{DynamicResource StateOnHoverBrush}" />

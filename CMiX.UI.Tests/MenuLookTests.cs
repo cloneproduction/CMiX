@@ -215,7 +215,7 @@ namespace CMiX.UI.Tests
             Hover(open);
 
             Assert.True(file.IsSubMenuOpen);
-            Assert.Equal(Tokens.Get<Color>("AccentPrimary"), FillOf(file));
+            Assert.Equal(Tokens.Get<Color>("Accent"), FillOf(file));
         }
     }
 }

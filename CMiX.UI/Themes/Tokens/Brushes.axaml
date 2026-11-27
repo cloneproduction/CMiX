@@ -4,8 +4,9 @@
 
     <SolidColorBrush x:Key="Shadow" Opacity="0.2" Color="Black" />
 
-    <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentPrimary}" />
-    <SolidColorBrush x:Key="AccentInactiveBrush" Color="{DynamicResource AccentSecondary}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource Accent}" />
+    <!-- Slider.axaml reads it until step 3.3 of the theme plan gives the slider its own fill. -->
+    <SolidColorBrush x:Key="AccentInactiveBrush" Color="{DynamicResource AccentMuted}" />
     <SolidColorBrush x:Key="AccentHighlightBrush" Color="{DynamicResource AccentHighlight}" />
 
     <!-- The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush. -->
@@ -65,7 +66,7 @@
     <SolidColorBrush x:Key="StateHoverBrush" Color="{DynamicResource Grey700}" />
     <SolidColorBrush x:Key="StatePressedBrush" Color="{DynamicResource Grey500}" />
     <SolidColorBrush x:Key="RowHoverBrush" Color="{DynamicResource RowHover}" />
-    <!-- A control that is on, or a row that is selected, under the pointer. At rest it has AccentInactiveBrush. The text on the two
+    <!-- A control that is on, or a row that is selected, under the pointer. At rest it has AccentMutedBrush. The text on the two
          fills is ActiveForegroundBrush. -->
     <SolidColorBrush x:Key="StateOnHoverBrush" Color="{DynamicResource AccentHover}" />
 

@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests
             row.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Brush("AccentInactiveBrush"), Background(row));
+            Assert.Equal(Brush("AccentMutedBrush"), Background(row));
         }
 
         [AvaloniaFact]

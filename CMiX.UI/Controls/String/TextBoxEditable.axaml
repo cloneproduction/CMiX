@@ -43,7 +43,7 @@
             HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
             VerticalContentAlignment="Center"
-            CaretBrush="{DynamicResource AccentInactiveBrush}"
+            CaretBrush="{DynamicResource AccentMutedBrush}"
             ContextFlyout="{x:Null}"
             Padding="3,1"
             ScrollViewer.VerticalScrollBarVisibility="Disabled"

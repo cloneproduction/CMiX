@@ -196,7 +196,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(pressed, ((ISolidColorBrush)increase.Background!).Color);
         }
 
-        // A control that is on and a row that is selected lie on the accent: AccentInactiveBrush at rest, StateOnHoverBrush under the pointer.
+        // A control that is on and a row that is selected lie on the accent: AccentMutedBrush at rest, StateOnHoverBrush under the pointer.
         // Their text is ActiveForegroundBrush, so it can be read on the two fills.
 
         private static Color TextColorOf(Control control) =>
@@ -206,7 +206,7 @@ namespace CMiX.UI.Tests
             ((ISolidColorBrush)control.GetVisualDescendants().OfType<Border>().First(border => border.Name == part).Background!).Color;
 
         [AvaloniaTheory]
-        [InlineData("AccentInactiveBrush")]
+        [InlineData("AccentMutedBrush")]
         [InlineData("StateOnHoverBrush")]
         public void TheActiveText_OnTheFillOfAnOnState_CanBeRead(string fill)
         {
@@ -224,7 +224,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(toggle));
-            Assert.Equal(Tokens.Color("AccentInactiveBrush"), FillOf(toggle, "border"));
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), FillOf(toggle, "border"));
         }
 
         [AvaloniaFact]

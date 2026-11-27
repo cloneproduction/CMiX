@@ -218,7 +218,7 @@
         BasedOn="{StaticResource {x:Type Button}}"
         TargetType="ui:ButtonCaptioned">
         <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}" />

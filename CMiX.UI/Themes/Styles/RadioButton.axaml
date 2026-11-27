@@ -40,7 +40,7 @@
         </Style>
 
         <Style Selector="^:checked:not(:pointerover) /template/ Border#radioButtonBorder">
-            <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         </Style>
 
         <Style Selector="^:checked:pointerover /template/ Border#radioButtonBorder">

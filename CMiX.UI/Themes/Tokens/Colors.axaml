@@ -15,11 +15,9 @@
 
     <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
-    <Color x:Key="AccentPrimary">#FF5680C2</Color>
-    <Color x:Key="AccentSecondary">#FF4d6490</Color>
-    <!-- The fill of a control that is on, or of a row that is selected, under the pointer. It is between AccentSecondary and
-         AccentPrimary: white text has a contrast of 4.70:1 on it. AccentPrimary is for lines, such as the focus line and the drop line. -->
-    <Color x:Key="AccentHover">#FF4B74B6</Color>
+    <!-- The fill of a control that is on, or of a row that is selected, under the pointer. It is between AccentMuted and
+         Accent: white text has a contrast of 4.70:1 on it. Accent is for lines, such as the focus line and the drop line. -->
+    <Color x:Key="AccentHover">#FF4B74B6</Color>
 
     <Color x:Key="AccentHighlight">#FF91ACD7</Color>
 
@@ -92,8 +90,10 @@
     <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.74:1 on SurfacePopup (WCAG AA). -->
     <Color x:Key="TextMuted">#FF85858C</Color>
     <StaticResource x:Key="TextOn" ResourceKey="ActiveText" />
-    <StaticResource x:Key="Accent" ResourceKey="AccentPrimary" />
-    <StaticResource x:Key="AccentMuted" ResourceKey="AccentSecondary" />
+    <!-- The one accent: the lines, such as the focus line and the drop line. -->
+    <Color x:Key="Accent">#FF5680C2</Color>
+    <!-- The fill of a control that is on, or of a row that is selected, at rest. -->
+    <Color x:Key="AccentMuted">#FF4d6490</Color>
     <!-- The text of a row of a menu that takes something away, such as Delete. -->
     <Color x:Key="StatusDanger">#FFE97871</Color>
     <!-- The line of a tooltip that says why a control is disabled. -->
@@ -101,6 +101,6 @@
     <!-- A good status, such as a connection that is up. With StatusDanger (a bad status) and StatusWarning (a status that needs
          attention), it is one of the three status colors. It has a contrast of 3:1 or more on every panel. -->
     <Color x:Key="StatusSuccess">#FF6FC082</Color>
-    <StaticResource x:Key="SliderFill" ResourceKey="AccentSecondary" />
+    <StaticResource x:Key="SliderFill" ResourceKey="AccentMuted" />
 
 </ResourceDictionary>

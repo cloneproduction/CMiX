@@ -64,7 +64,7 @@ namespace CMiX.UI.Tests
             row.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("AccentInactiveBrush"), Background(row));
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), Background(row));
         }
 
         [AvaloniaFact]

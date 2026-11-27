@@ -133,7 +133,7 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:selected:not(:pointerover) /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         </Style>
         <Style Selector="^:selected:pointerover /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource StateOnHoverBrush}" />
@@ -206,7 +206,7 @@
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
         <Style Selector="^:checked /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
     </ControlTheme>

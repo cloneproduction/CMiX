@@ -96,7 +96,7 @@ namespace CMiX.UI.Tests
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("AccentInactiveBrush"), BackgroundOf(box));
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), BackgroundOf(box));
             Assert.Equal(1, icon.Opacity);
         }
 
