@@ -40,7 +40,8 @@
         <Style Selector=".hosted > ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
         </Style>
-        <Style Selector=".hosted > ScrollViewer /template/ ScrollContentPresenter#PART_ContentPresenter">
+        <!-- The inspector scrolls with the wheel and shows no bar, so it keeps no gutter. -->
+        <Style Selector=".hosted > ScrollViewer /template/ ScrollContentPresenter#PART_ContentPresenter, ScrollViewer#scroller /template/ ScrollContentPresenter#PART_ContentPresenter">
             <Setter Property="Margin" Value="0" />
         </Style>
     </UserControl.Styles>
@@ -85,6 +86,7 @@
             Name="scroller"
             Background="Transparent"
             Theme="{StaticResource ScrollViewerOverlayKeepOffset}"
+            VerticalScrollBarVisibility="Hidden"
             IsVisible="{Binding InspectedNode.InspectorContent, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 
             <ContentControl Name="editor" Content="{Binding InspectedNode.InspectorContent}">
