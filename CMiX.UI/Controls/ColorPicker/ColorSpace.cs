@@ -60,7 +60,7 @@ namespace CMiX.UI.Controls.ColorPicker
                 case 3: return new Rgb(p, q, v);
                 case 4: return new Rgb(t, p, v);
                 default: return new Rgb(v, p, q);
-            };
+            }
         }
 
         public static Hsl HsvToHsl(Hsv hsv)

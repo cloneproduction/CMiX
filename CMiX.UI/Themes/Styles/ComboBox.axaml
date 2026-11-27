@@ -200,4 +200,72 @@
         </Style>
     </ControlTheme>
 
+    <!-- The picker of a panel: the box shows the icon of the choice, the list is as wide as its widest row. -->
+    <ControlTheme x:Key="ComboBoxIcon" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="Padding" Value="{DynamicResource PaddingControlTight}" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+
+                    <ToggleButton
+                        Name="toggle"
+                        Background="{TemplateBinding Background}"
+                        HorizontalAlignment="Stretch"
+                        IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                        Theme="{StaticResource ComboBoxToggle}"
+                        VerticalAlignment="Stretch" />
+
+                    <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">
+                        <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+                            <ui:Chevron
+                                ClosedAngle="0"
+                                DockPanel.Dock="Right"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                OpenAngle="180" />
+                            <ContentControl
+                                Name="contentPresenter"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                Foreground="{DynamicResource ForegroundBrush}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
+                    <Popup
+                        Name="PART_Popup"
+                        InheritsTransform="True"
+                        IsLightDismissEnabled="True"
+                        IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                        Placement="Bottom"
+                        PlacementTarget="{TemplateBinding}"
+                        VerticalOffset="2">
+                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
+                            <Grid HorizontalAlignment="Stretch">
+                                <ScrollViewer
+                                    Name="DropDownScrollViewer"
+                                    HorizontalScrollBarVisibility="Hidden"
+                                    ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
+                                    ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
+                                    ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}"
+                                    VerticalScrollBarVisibility="Hidden">
+                                    <ItemsPresenter
+                                        Name="PART_ItemsPresenter"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </ScrollViewer>
+                            </Grid>
+                        </ui:DropdownFrame>
+                    </Popup>
+
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
 </ResourceDictionary>
