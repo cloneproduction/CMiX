@@ -17,7 +17,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    public class MainViewModel : ObservableObject, IControl
+    public class MainViewModel : ObservableObject
     {
         public MainViewModel(Project project,
                              ProjectSession session,
@@ -31,6 +31,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              ControlRegistry registry,
                              UndoManager undoManager,
                              ShortcutMap shortcuts,
+                             ShortcutSettings shortcutSettings,
                              InterfaceState interfaceState,
                              PathDropRules pathDropRules,
                              ProjectTree projectTree,
@@ -43,7 +44,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Shortcuts = shortcuts;
             Interface = interfaceState;
             interfaceState.PropertyChanged += OnInterfacePropertyChanged;
-            ShortcutSettings = new ShortcutSettings(shortcuts);
+            ShortcutSettings = shortcutSettings;
             UndoCommand = new RelayCommand(undoManager.Undo, () => undoManager.CanUndo);
             RedoCommand = new RelayCommand(undoManager.Redo, () => undoManager.CanRedo);
             undoManager.Changed += () =>
@@ -69,17 +70,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private readonly ProjectSession _session;
         private readonly UndoManager _undoManager;
 
-        public IControlModel ToModel()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void FromModel(IControlModel model)
-        {
-            throw new NotImplementedException();
-        }
-
-        public SyncPeer Sync { get; set; }
+        public SyncPeer Sync { get; }
         public PrefabManager ColorPaletteManager => _session.ColorPalettes;
         public PrefabManager BeatManager => _session.Beats;
         public PrefabManager LightManager => _session.Lights;
@@ -87,8 +78,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public PrefabManager TextureManager => _session.Textures;
         public PrefabManager CameraManager => _session.Cameras;
         // The views bind ControlRepository from the window and from a manager with the same path.
-        public ControlRepository ControlRepository { get; set; }
-        public Project Project { get; set; }
+        public ControlRepository ControlRepository { get; }
+        public Project Project { get; }
         public ProjectTree ProjectTree { get; }
 
         // The rules of dropped files. The drop behaviors of the views take it from here.

@@ -68,6 +68,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void ShortcutSettings_FromAddCMiXStudio_IsTheSingletonOfTheContainer()
+        {
+            var (provider, _, viewModel) = windows.ShowMainWindow();
+
+            Assert.Same(provider.GetRequiredService<ShortcutSettings>(), viewModel.ShortcutSettings);
+        }
+
+        [AvaloniaFact]
         public void Panels_SavedChoices_ComeBack()
         {
             var (viewModel, _) = ShowWithSettingsFile(new InterfaceSettings { LeftPanel = "Assets", RightPanel = "Tree" });
