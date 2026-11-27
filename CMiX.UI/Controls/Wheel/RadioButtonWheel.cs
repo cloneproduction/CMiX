@@ -10,7 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Controls.Wheel
 {
     // Ctrl and the wheel over a RadioButton check the next or the previous RadioButton of its group. A plain wheel goes on to the panel around.
     public static class RadioButtonWheel

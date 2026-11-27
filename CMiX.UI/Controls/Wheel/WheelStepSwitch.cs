@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Controls.Wheel
 {
     // Switches the wheel handler of a Ctrl and wheel step on and off with its IsSteppable property.
     public static class WheelStepSwitch

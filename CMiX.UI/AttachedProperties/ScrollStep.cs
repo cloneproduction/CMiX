@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Wheel;
 
 namespace CMiX.UI.AttachedProperties
 {

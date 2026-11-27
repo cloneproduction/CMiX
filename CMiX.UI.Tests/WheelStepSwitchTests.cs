@@ -7,7 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Wheel;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

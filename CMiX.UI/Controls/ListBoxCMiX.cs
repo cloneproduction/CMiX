@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Wheel;
 
 namespace CMiX.UI.Controls
 {

@@ -13,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Wheel;
 using CMiX.UI.Interaction;
 using CMiX.UI.Mathematics;
 
