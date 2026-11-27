@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Material.Icons;
+using CMiX.Core.Assets.Mesh;
+using CMiX.Core.Text;
 using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Themes
@@ -46,6 +48,20 @@ namespace CMiX.Studio.Avalonia.Themes
             Icons.Register("Modulator", MaterialIconKind.SineWave);
             Icons.Register("Error", MaterialIconKind.AlertCircle);
             Icons.Register("Info", MaterialIconKind.Information);
+
+            Icons.RegisterValue(TextHorizontalAlignment.Left, "AlignLeft");
+            Icons.RegisterValue(TextHorizontalAlignment.Center, "AlignCenter");
+            Icons.RegisterValue(TextHorizontalAlignment.Right, "AlignRight");
+
+            Icons.RegisterValue(Text3DHorizontalAlignment.Leading, "AlignLeft");
+            Icons.RegisterValue(Text3DHorizontalAlignment.Trailing, "AlignRight");
+            Icons.RegisterValue(Text3DHorizontalAlignment.Center, "AlignCenter");
+            Icons.RegisterValue(Text3DHorizontalAlignment.Justified, "AlignJustify");
+
+            Icons.RegisterValue(ParagraphAlignment.Leading, "AlignLeft");
+            Icons.RegisterValue(ParagraphAlignment.Trailing, "AlignRight");
+            Icons.RegisterValue(ParagraphAlignment.Center, "AlignCenter");
+            Icons.RegisterValue(ParagraphAlignment.Justified, "AlignJustify");
         }
     }
 }
