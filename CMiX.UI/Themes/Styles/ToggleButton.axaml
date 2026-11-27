@@ -8,6 +8,7 @@
     </ResourceDictionary.MergedDictionaries>
 
     <ControlTheme x:Key="{x:Type ToggleButton}" BasedOn="{StaticResource {x:Type Button}}" TargetType="ToggleButton">
+        <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
         <Style Selector="^:checked:not(:pointerover) /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
         </Style>
@@ -29,6 +30,7 @@
          this one sets the icon with IconKey in a style, and a second icon for the on state with the same style
          under :checked. The opacities are styles, not local values. A local value would block the states. -->
     <ControlTheme x:Key="ToggleButtonIcon" TargetType="ToggleButton">
+        <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
         <Setter Property="Background" Value="Transparent" />
         <!-- The colour of the icon (it follows the Foreground of the toggle). A row of the tree gives its toggles the colour of its text. -->
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -149,6 +151,7 @@
 
     <!-- A toggle that is only the check box, for a toggle inside another control. -->
     <ControlTheme x:Key="ToggleButtonBox" TargetType="ToggleButton">
+        <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
@@ -160,6 +163,7 @@
 
     <!-- The check box in the value column, with the Caption beside it. A click on the box or on the Caption changes it. -->
     <ControlTheme x:Key="{x:Type ui:ToggleButtonCaptioned}" TargetType="ui:ToggleButtonCaptioned">
+        <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="Template">

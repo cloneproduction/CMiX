@@ -64,6 +64,7 @@
 
             <ToggleButton
                 x:Name="swapToggle"
+                ui:ToggleButtonWheel.IsSteppable="False"
                 Width="{DynamicResource ControlHeightMD}"
                 Height="{DynamicResource ControlHeightMD}"
                 Content="⇄"

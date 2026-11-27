@@ -158,6 +158,7 @@
                         Name="toggle"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         ui:PositionedControl.Position="Left"
+                        ui:ToggleButtonWheel.IsSteppable="False"
                         Width="22">
                         <ToggleButton.Content>
                             <ui:Chevron
