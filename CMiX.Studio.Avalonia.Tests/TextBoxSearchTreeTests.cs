@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RightClick_InTheField_LeavesTheSearch()
+        public void RightClick_InTheField_ClearsTheTextAndGivesTheFocusBackToTheTree()
         {
             var (screen, scene) = Show();
             Search(screen, "Layer");
@@ -134,7 +134,8 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.Settle();
 
             Assert.Equal(string.Empty, scene.Tree.SearchText);
-            Assert.True(screen.Input.IsFocused);
+            Assert.False(screen.Input.IsFocused);
+            Assert.True(screen.View.IsKeyboardFocusWithin);
             Assert.False(screen.Box.Clear.IsVisible);
         }
 

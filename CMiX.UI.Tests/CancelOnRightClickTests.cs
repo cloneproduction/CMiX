@@ -16,7 +16,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A right press on a focused field raises Escape on the field and is handled. Any other press goes on.
+    // A right press on a focused field raises Escape on the field, twice while the field keeps the focus, and is handled. Any other press goes on.
     public class CancelOnRightClickTests
     {
         private sealed class Screen
@@ -63,8 +63,9 @@ namespace CMiX.UI.Tests
             return handledByThePart;
         }
 
+        // The field keeps the focus after the first Escape, so a second one follows: the first clears, the second ends the edit.
         [AvaloniaFact]
-        public void RightPress_OnTheFocusedField_RaisesEscapeAndIsHandled()
+        public void RightPress_OnAFieldThatKeepsTheFocus_RaisesEscapeTwiceAndIsHandled()
         {
             var screen = Show();
             Focus(screen.Field);
@@ -72,7 +73,24 @@ namespace CMiX.UI.Tests
             var handled = Press(screen, RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed);
 
             Assert.True(handled);
+            Assert.Equal(2, screen.Escapes);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_OnAFieldThatGivesUpTheFocusOnEscape_RaisesEscapeOnce()
+        {
+            var screen = Show();
+            screen.Field.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Escape)
+                    screen.Other.Focus();
+            };
+            Focus(screen.Field);
+
+            Press(screen, RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed);
+
             Assert.Equal(1, screen.Escapes);
+            Assert.True(screen.Other.IsFocused);
         }
 
         // SelectOnFocus takes this press and gives the focus to the field, as before.
