@@ -10,6 +10,7 @@
     <!-- The class stitched: the fields of one value, such as a vector, have no gap and share one line. -->
     <Style Selector="ui|StackPanelPositioned.stitched">
         <Setter Property="Spacing" Value="{DynamicResource SpacingStitched}" />
+        <Setter Property="(ui:PositionedControl.Stitched)" Value="True" />
     </Style>
 
 </Styles>

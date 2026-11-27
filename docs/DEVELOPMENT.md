@@ -422,7 +422,7 @@ first. See `InteractionHostTests`.
 
 ## Menus and popups
 
-Every menu and popup has one look. The control `PopupFrame` holds it: the shadow, the dark card with a thin border, and the padding. No other file defines this look. A row of a menu can show a shortcut, an arrow, a quiet title and a warning color (see `ContextMenu.axaml`).
+Every menu and popup has one look. The control `PopupFrame` holds it: the dark card of `SurfacePopupBrush` with the outline `OutlinePopupBrush`, no shadow, and the padding. No other file defines this look. A row of a menu can show a shortcut, an arrow, a quiet title and a warning color (see `ContextMenu.axaml`).
 
 | Popup | Theme | Use |
 |---|---|---|
@@ -471,10 +471,10 @@ The pointer is away when it is farther than `PointerAwayDistance` (the same name
 
 A tooltip and the Add panel use one card. A menu uses the same colors. These parts are in CMiX.UI:
 
-- `PopupCard` is the content of a tooltip or a panel: a dark card with a border of one pixel, the room of the shadow around it, and a tip that is hidden until the placement shows it. Its colors are the tokens `PopupCardBackgroundBrush` and `PopupCardBorderBrush`. Its padding is the token `PopupCardPadding`. `PopupFrame` has the same fill and border, so a menu and a card look alike.
+- `PopupCard` is the content of a tooltip or a panel: a dark card with an outline of `OutlineThickness`, the room of `PopupFrame.ShadowMargin` around it for the tip, and a tip that is hidden until the placement shows it. Its colors are the tokens `SurfacePopupBrush` and `OutlinePopupBrush` (`OutlineTooltipBrush` for a tooltip). Its padding is the token `PopupCardPadding`. `PopupFrame` has the same fill and outline, so a menu and a card look alike.
 - `PopupTip` is the small triangle on one edge of the card. `PopupCard.Place` puts it on the edge that faces the anchor, at the offset that the placement gives.
 - `PopupPlacement.Place` is the one rule that puts a card next to an anchor. It has no UI, so a test can check numbers. It takes the anchor, the size of the card, the room that the card may use, the wanted side (top, bottom, left or right), the gap (8) and the margin (8). The card goes on the wanted side. With no room there, it goes on the opposite side. With room on neither side, it goes on the side with more room. Along the side, the card follows a point (`Along`), stops at the margin, and the tip keeps pointing at the point.
-- `PopupAnchoring` applies the rule to a tooltip, a popup, a flyout or a context menu. Avalonia asks for the place with a callback and gives the size of the popup and the control. `PopupAnchoring` turns them into a request, runs the rule, and gives the corner of the card back. The coordinates are those of the window of the control, in device independent pixels. For a control inside a menu, the window is the popup of the menu. The room is the working area of the screen of the control. A popup is larger than its card by the room of the shadow (`PopupFrame.ShadowMargin`), and `PopupAnchoring` takes that room out.
+- `PopupAnchoring` applies the rule to a tooltip, a popup, a flyout or a context menu. Avalonia asks for the place with a callback and gives the size of the popup and the control. `PopupAnchoring` turns them into a request, runs the rule, and gives the corner of the card back. The coordinates are those of the window of the control, in device independent pixels. For a control inside a menu, the window is the popup of the menu. The room is the working area of the screen of the control. A popup is larger than its card by the room around the card (`PopupFrame.ShadowMargin`, where the tip lies), and `PopupAnchoring` takes that room out.
 
 Avalonia asks for the place again when an offset of a tooltip or a popup changes. A change of `PopupAnchoring.Along` alone moves nothing. A tooltip sets `Along` from the pointer until it opens, then it stays where it opened.
 

@@ -35,9 +35,14 @@
                                         <Border
                                             Name="borderValueDisplay"
                                             BorderBrush="{DynamicResource OutlineInputBrush}"
-                                            BorderThickness="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}"
                                             VerticalAlignment="Stretch"
                                             IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
+                                            <Border.BorderThickness>
+                                                <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                                                    <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                    <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                </MultiBinding>
+                                            </Border.BorderThickness>
 
                                             <TextBlock
                                                 Name="valueDisplay"
@@ -50,8 +55,13 @@
 
                                     <DockPanel
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                        LastChildFill="False"
-                                        Margin="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}">
+                                        LastChildFill="False">
+                                        <DockPanel.Margin>
+                                            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                                                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            </MultiBinding>
+                                        </DockPanel.Margin>
 
                                         <ui:ButtonIcon
                                             Name="SubButton"
@@ -158,9 +168,14 @@
                                     <Border
                                         Name="borderValueDisplay"
                                         BorderBrush="{DynamicResource OutlineInputBrush}"
-                                        BorderThickness="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}"
                                         VerticalAlignment="Stretch"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <Border.BorderThickness>
+                                            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                                                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            </MultiBinding>
+                                        </Border.BorderThickness>
 
                                         <DockPanel LastChildFill="False" Margin="{DynamicResource PaddingControlTight}">
                                             <TextBlock
@@ -183,8 +198,13 @@
 
                                 <DockPanel
                                     IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                    LastChildFill="False"
-                                    Margin="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}">
+                                    LastChildFill="False">
+                                    <DockPanel.Margin>
+                                        <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        </MultiBinding>
+                                    </DockPanel.Margin>
 
                                     <ui:ButtonIcon
                                         Name="SubButton"

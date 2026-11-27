@@ -18,6 +18,13 @@ namespace CMiX.UI.AttachedProperties
         public static void SetPosition(Control element, ControlPosition value) => element.SetValue(PositionProperty, value);
         public static ControlPosition GetPosition(Control element) => element.GetValue(PositionProperty);
 
+        // True inside a group that is one value: the fields share one line. The panel of the group sets it, the fields inherit it.
+        public static readonly AttachedProperty<bool> StitchedProperty =
+            AvaloniaProperty.RegisterAttached<Control, bool>("Stitched", typeof(PositionedControl), inherits: true);
+
+        public static void SetStitched(Control element, bool value) => element.SetValue(StitchedProperty, value);
+        public static bool GetStitched(Control element) => element.GetValue(StitchedProperty);
+
         static PositionedControl()
         {
             PositionProperty.Changed.AddClassHandler<Control>(OnPositionChanged);

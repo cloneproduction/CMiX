@@ -56,6 +56,27 @@ namespace CMiX.UI.Tests
             Assert.All(ValueBorders(card), border => Assert.Equal(new Thickness(Line), border.BorderThickness));
         }
 
+        [AvaloniaFact]
+        public void Show_AStackOfSeparateValues_KeepsTheFullOutline()
+        {
+            var stack = new StackPanelPositioned { Children = { new DragValue { Width = 200 }, new DragValue { Width = 200 } } };
+            TestWindow.Show(stack, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+
+            var borders = ValueBorders(stack);
+
+            Assert.Equal(Tokens.Get<double>("SpacingItem"), stack.Spacing);
+            Assert.Equal(new Thickness(Line), borders[0].BorderThickness);
+            Assert.Equal(new Thickness(Line), borders[1].BorderThickness);
+        }
+
+        private static Thickness Convert(ControlPosition position, bool stitched)
+        {
+            var converter = new ControlPositionToBorderThicknessConverter();
+            var values = new List<object?> { position, stitched };
+            return Assert.IsType<Thickness>(converter.Convert(values, typeof(Thickness), null, CultureInfo.InvariantCulture));
+        }
+
         [AvaloniaTheory]
         [InlineData(ControlPosition.Left, 1, 1, 1, 1)]
         [InlineData(ControlPosition.None, 0, 1, 1, 1)]
@@ -64,13 +85,22 @@ namespace CMiX.UI.Tests
         [InlineData(ControlPosition.Middle, 1, 0, 1, 1)]
         [InlineData(ControlPosition.Bottom, 1, 0, 1, 1)]
         [InlineData(ControlPosition.All, 1, 1, 1, 1)]
-        public void Convert_APosition_KeepsItsTrailingEdgeAndTheFirstItsLeadingEdge(ControlPosition position, int left, int top, int right, int bottom)
+        public void Convert_AStitchedPosition_KeepsItsTrailingEdgeAndTheFirstItsLeadingEdge(ControlPosition position, int left, int top, int right, int bottom)
         {
-            var converter = new ControlPositionToBorderThicknessConverter();
+            Assert.Equal(new Thickness(left * Line, top * Line, right * Line, bottom * Line), Convert(position, stitched: true));
+        }
 
-            var thickness = Assert.IsType<Thickness>(converter.Convert(position, typeof(Thickness), null, CultureInfo.InvariantCulture));
-
-            Assert.Equal(new Thickness(left * Line, top * Line, right * Line, bottom * Line), thickness);
+        [AvaloniaTheory]
+        [InlineData(ControlPosition.Left)]
+        [InlineData(ControlPosition.None)]
+        [InlineData(ControlPosition.Right)]
+        [InlineData(ControlPosition.Top)]
+        [InlineData(ControlPosition.Middle)]
+        [InlineData(ControlPosition.Bottom)]
+        [InlineData(ControlPosition.All)]
+        public void Convert_APositionOutsideAStitchedGroup_KeepsTheFullOutline(ControlPosition position)
+        {
+            Assert.Equal(new Thickness(Line), Convert(position, stitched: false));
         }
     }
 }

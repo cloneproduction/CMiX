@@ -15,9 +15,15 @@
                     Name="border"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                    VerticalAlignment="{TemplateBinding VerticalAlignment}" />
+                    VerticalAlignment="{TemplateBinding VerticalAlignment}">
+                    <Border.BorderThickness>
+                        <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                        </MultiBinding>
+                    </Border.BorderThickness>
+                </Border>
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover">

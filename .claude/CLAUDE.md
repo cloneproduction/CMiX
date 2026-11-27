@@ -104,7 +104,7 @@ A control never sets the space around itself. Its parent sets it.
   Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingControl` (text in a control),
   `PaddingControlTight` (text in a small control), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
   All in `Geometry.axaml`.
-- The panels that hold their gap: `StackPanelPositioned` has `SpacingXXS` (set no Spacing on it). `ExpanderIndented` has
+- The panels that hold their gap: `StackPanelPositioned` has `SpacingXXS` (set no Spacing on it), the class stitched sets `SpacingStitched` for a group that is one value. `ExpanderIndented` has
   `PaddingSection` around its content (a card that holds cards sets `Padding="0"`). `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
 - A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`Row.axaml`): use
