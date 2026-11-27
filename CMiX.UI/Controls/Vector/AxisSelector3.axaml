@@ -7,10 +7,7 @@
 
     <ui:ContentCaptioned Caption="{Binding Caption, ElementName=axisSelector3D}">
 
-        <Border
-            x:Name="outerBorder"
-            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=axisSelector3D}"
-            Classes="BorderMask">
+        <ui:ContentControlSlots ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=axisSelector3D}">
 
             <Grid ColumnSpacing="{DynamicResource SpacingItem}">
                 <Grid.ColumnDefinitions>
@@ -39,7 +36,7 @@
 
             </Grid>
 
-        </Border>
+        </ui:ContentControlSlots>
 
     </ui:ContentCaptioned>
 </ui:UserControlCaptioned>

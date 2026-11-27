@@ -7,6 +7,8 @@
 
     <ui:ContentCaptioned Caption="{Binding Caption, ElementName=togglesTextStyle}">
 
+        <ui:ContentControlSlots ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=togglesTextStyle}">
+
         <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingXXS}">
 
             <ui:ToggleButtonCMiX
@@ -24,6 +26,8 @@
             </ui:ToggleButtonCMiX>
 
         </ui:UniformGridPositioned>
+
+        </ui:ContentControlSlots>
 
     </ui:ContentCaptioned>
 

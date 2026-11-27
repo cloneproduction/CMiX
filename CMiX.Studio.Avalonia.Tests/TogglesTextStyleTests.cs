@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -9,7 +10,9 @@ using Avalonia.VisualTree;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -75,6 +78,17 @@ namespace CMiX.Studio.Avalonia.Tests
                 Toggle(control, tip).ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
 
             Assert.Equal(2, runs);
+        }
+
+        [AvaloniaFact]
+        public void Position_MiddleOfAStack_GivesTheSharedBorderSquareCorners()
+        {
+            var control = new TogglesTextStyle { Caption = "Style" };
+            Host(new StackPanelPositioned { Children = { new Border(), control, new Border() } });
+
+            var border = control.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "borderContent");
+
+            Assert.Equal(new CornerRadius(0), RoundedClip.GetCornerRadius(border));
         }
     }
 }
