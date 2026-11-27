@@ -8,6 +8,7 @@
     </ResourceDictionary.MergedDictionaries>
 
     <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton">
+        <Setter Property="ui:RadioButtonWheel.IsSteppable" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
