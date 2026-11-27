@@ -6,18 +6,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="appIcon">
 
-    <!--
-        Default color lives here as a style, not as a local value on the root (as it was before) -
-        a local value can never be beaten by anything a consumer sets, which blocked every
-        external override. A style default behaves normally: nothing here changes for the many
-        existing usages that never set Foreground, but a consumer can now override it.
-    -->
-    <UserControl.Styles>
-        <Style Selector="ui|AppIcon">
-            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        </Style>
-    </UserControl.Styles>
-
     <materialIcons:MaterialIcon
         x:Name="materialIcon"
         Width="{Binding Size, ElementName=appIcon}"
