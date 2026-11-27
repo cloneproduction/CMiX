@@ -4,9 +4,13 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Vector;
 using CMiX.UI.Converters;
@@ -68,6 +72,78 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Get<double>("SpacingItem"), stack.Spacing);
             Assert.Equal(new Thickness(Line), borders[0].BorderThickness);
             Assert.Equal(new Thickness(Line), borders[1].BorderThickness);
+        }
+
+        private static Control CreateButton(string kind) => kind switch
+        {
+            "ToggleButton" => new ToggleButton { Content = "A", Width = 40 },
+            "ButtonIcon" => new ButtonIcon { IconKey = "Add" },
+            _ => new Button { Content = "A", Width = 40 },
+        };
+
+        private static List<Thickness> ShowButtonEdges(string kind, StackPanelPositioned group)
+        {
+            var buttons = new[] { CreateButton(kind), CreateButton(kind), CreateButton(kind) };
+            foreach (var button in buttons)
+                group.Children.Add(button);
+            ButtonLook.SetSurface(group, ButtonSurface.Raised);
+            TestWindow.Show(group, 300, 300);
+            Dispatcher.UIThread.RunJobs();
+            return buttons.Select(button => Parts.Find<Border>(button, "border").BorderThickness).ToList();
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Button")]
+        [InlineData("ToggleButton")]
+        [InlineData("ButtonIcon")]
+        public void Show_ButtonsInAStitchedRow_DropTheLeftEdgeAfterTheFirst(string kind)
+        {
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal, Classes = { "stitched" } };
+
+            var edges = ShowButtonEdges(kind, group);
+
+            Assert.Equal(new Thickness(Line), edges[0]);
+            Assert.Equal(new Thickness(0, Line, Line, Line), edges[1]);
+            Assert.Equal(new Thickness(0, Line, Line, Line), edges[2]);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Button")]
+        [InlineData("ToggleButton")]
+        [InlineData("ButtonIcon")]
+        public void Show_ButtonsInAStitchedColumn_DropTheTopEdgeAfterTheFirst(string kind)
+        {
+            var group = new StackPanelPositioned { Orientation = Orientation.Vertical, Classes = { "stitched" } };
+
+            var edges = ShowButtonEdges(kind, group);
+
+            Assert.Equal(new Thickness(Line), edges[0]);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[1]);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[2]);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Button")]
+        [InlineData("ToggleButton")]
+        [InlineData("ButtonIcon")]
+        public void Show_ButtonsOutsideAStitchedGroup_KeepTheFullOutline(string kind)
+        {
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
+
+            var edges = ShowButtonEdges(kind, group);
+
+            Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
+        }
+
+        [AvaloniaFact]
+        public void Show_AFlatButtonIconInAStitchedRow_HasNoOutline()
+        {
+            var button = new ButtonIcon { IconKey = "Add" };
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal, Classes = { "stitched" }, Children = { button } };
+            TestWindow.Show(group, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(default, Parts.Find<Border>(button, "border").BorderThickness);
         }
 
         private static Thickness Convert(ControlPosition position, bool stitched)
