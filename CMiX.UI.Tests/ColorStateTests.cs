@@ -9,7 +9,7 @@ namespace CMiX.UI.Tests
     public class ColorStateTests
     {
         [Fact]
-        public void RGB_R_OnAGrey_KeepsTheHueAndUpdatesTheValue()
+        public void SetRed_OnAGrey_KeepsTheHueAndUpdatesTheValue()
         {
             var state = new ColorState(0.5, 0.5, 0.5, 1, 120, 0, 0.2, 0, 0.2);
 
@@ -22,7 +22,7 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void HSV_H_SetToGreen_UpdatesRgb()
+        public void SetHue_Green_UpdatesRgb()
         {
             var state = new ColorState(1, 0, 0, 1, 0, 1, 1, 1, 0.5);
 
