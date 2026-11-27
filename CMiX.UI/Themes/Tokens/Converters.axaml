@@ -19,6 +19,7 @@
 
     <ui:CurrentStepConverter x:Key="CurrentStep" />
     <ui:ItemToNumberConverter x:Key="ItemToNumber" />
+    <ui:ValueToIconKeyConverter x:Key="ValueToIconKey" />
 
     <ui:ControlPositionToCornerRadiusConverter x:Key="PositionToCornerRadius" />
 

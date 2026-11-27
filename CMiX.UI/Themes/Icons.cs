@@ -56,6 +56,12 @@ namespace CMiX.UI.Themes
             { "ArrowLeft", MaterialIconKind.ArrowLeft },
             { "Unlinked", MaterialIconKind.CircleMedium },
             { "Search", MaterialIconKind.Magnify },
+            { "AlignLeft", MaterialIconKind.FormatAlignLeft },
+            { "AlignCenter", MaterialIconKind.FormatAlignCenter },
+            { "AlignRight", MaterialIconKind.FormatAlignRight },
+            { "AlignJustify", MaterialIconKind.FormatAlignJustify },
+            { "Bold", MaterialIconKind.FormatBold },
+            { "Italic", MaterialIconKind.FormatItalic },
         };
 
         public static IReadOnlyDictionary<string, MaterialIconKind> Kinds => _kinds;
@@ -94,5 +100,30 @@ namespace CMiX.UI.Themes
 
             _kinds.Add(key, kind);
         }
+
+        // A value, for example an enum value, to the key of its icon.
+        private static readonly Dictionary<object, string> _valueKeys = new Dictionary<object, string>();
+
+        // Registering the same value with the same key again does nothing. A different key or an unknown key throws.
+        public static void RegisterValue(object value, string key)
+        {
+            if (!Contains(key))
+                throw new InvalidOperationException($"The icon key '{key}' is not registered.");
+
+            if (_valueKeys.TryGetValue(value, out var existing))
+            {
+                if (existing != key)
+                    throw new InvalidOperationException($"The value '{value}' already has the icon key '{existing}'.");
+
+                return;
+            }
+
+            _valueKeys.Add(value, key);
+        }
+
+        public static bool HasValueIcon(object value) => _valueKeys.ContainsKey(value);
+
+        // The icon key of a value. An unknown value throws.
+        public static string KeyOfValue(object value) => _valueKeys[value];
     }
 }

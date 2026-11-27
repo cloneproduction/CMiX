@@ -1,0 +1,14 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The icon of a value, with the name of the value as its tooltip. -->
+    <DataTemplate x:Key="DataTemplateValueIcon">
+        <ui:AppIcon
+            IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
+            Size="{DynamicResource IconSize}"
+            ToolTip.Tip="{Binding}" />
+    </DataTemplate>
+
+</ResourceDictionary>
