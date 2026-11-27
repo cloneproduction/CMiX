@@ -79,15 +79,28 @@ namespace CMiX.Studio.Avalonia.Views
 
         // The cross button, Alt+F4 and the close command all end here. With unsaved changes the close is
         // put off until the user has answered. The window then closes for good, without asking again.
+        private bool closing;
+
         private async void OnClosing(object? sender, WindowClosingEventArgs e)
         {
+            // A close while the prompt is open does not ask again.
+            if (closing)
+            {
+                e.Cancel = true;
+                return;
+            }
+
             if (DataContext is not MainViewModel { ProjectFile.HasUnsavedChanges: true } viewModel)
                 return;
 
             e.Cancel = true;
 
+            closing = true;
             if (!await viewModel.ProjectFile.AskToDiscardAsync())
+            {
+                closing = false;
                 return;
+            }
 
             Closing -= OnClosing;
             Close();

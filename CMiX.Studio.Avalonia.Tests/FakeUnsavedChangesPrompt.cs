@@ -7,11 +7,16 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         public UnsavedChangesChoice Answer { get; set; } = UnsavedChangesChoice.Cancel;
 
+        // When set, the answer waits until a test sets the result.
+        public TaskCompletionSource<UnsavedChangesChoice>? HeldAnswer { get; set; }
+
         public int TimesAsked { get; private set; }
 
         public Task<UnsavedChangesChoice> AskAsync()
         {
             TimesAsked++;
+            if (HeldAnswer != null)
+                return HeldAnswer.Task;
             return Task.FromResult(Answer);
         }
     }

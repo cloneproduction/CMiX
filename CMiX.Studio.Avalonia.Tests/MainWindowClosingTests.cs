@@ -73,6 +73,21 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public async Task Close_TwiceWhileThePromptIsOpen_AsksOnce()
+        {
+            var (window, prompt, _) = ShowWithChanges(UnsavedChangesChoice.DontSave);
+            prompt.HeldAnswer = new TaskCompletionSource<UnsavedChangesChoice>();
+
+            var closedWhileOpen = await ClosesWithin(window, () => { window.Close(); window.Close(); }, TimeSpan.FromMilliseconds(400));
+            prompt.HeldAnswer.SetResult(UnsavedChangesChoice.DontSave);
+            var closed = await ClosesWithin(window, () => { }, TimeSpan.FromSeconds(2));
+
+            Assert.False(closedWhileOpen);
+            Assert.True(closed);
+            Assert.Equal(1, prompt.TimesAsked);
+        }
+
+        [AvaloniaFact]
         public async Task Close_WithChangesAndDontSave_ClosesTheWindow()
         {
             var (window, prompt, _) = ShowWithChanges(UnsavedChangesChoice.DontSave);
