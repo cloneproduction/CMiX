@@ -9,19 +9,23 @@ using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Rows;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {
     // The pointer drag of a row of the tree. The scroller captures the pointer, so the moves and the release come on every platform.
-    internal sealed class ListTreeRowDrag : ListTreeBehavior
+    internal sealed class ListTreeRowDrag : ListTreeBehavior, IModeTemporary
     {
         private ProjectTree? tree;
         private PressedRow? pressed;
         private IPointer? pointer;
         private Point lastInScroller;
+        private PressEndsMode? pressEnds;
 
         public bool IsDragging => pointer != null;
+
+        public bool IsInMode => IsDragging;
 
         internal ListTreeDrag? Drag => Session.Drag;
 
@@ -64,6 +68,10 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             if (IsDragging)
                 Session.Cancel();
         }
+
+        public void CancelMode() => Cancel();
+
+        public void CommitMode() => Session.DropOrCancel();
 
         // A press that ListTreeRowClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that RowPressRules does not move from, starts no drag.
         private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -113,6 +121,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             pointer = captured;
             Context.InputOwner = ListTreeInputOwner.Drag;
             captured.Capture(Scroller);
+            pressEnds = PressEndsMode.StartTakingClick(Context.Owner, this);
             Session.Track(point);
         }
 
@@ -150,6 +159,8 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
         {
             var captured = pointer;
             pointer = null;
+            pressEnds?.Dispose();
+            pressEnds = null;
             if (captured != null)
                 Context.InputOwner = ListTreeInputOwner.None;
             if (ReferenceEquals(captured?.Captured, Scroller))

@@ -194,6 +194,40 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, scene.Layer.ModelEntityManager.ManagerData.Items.Count);
         }
 
+        [AvaloniaFact]
+        public void RightPress_DuringADrag_CancelsItMovesNothingAndOpensNoMenu()
+        {
+            var before = Panel.Layout;
+            Start(Entity(0));
+            MoveTo(InsideOf(scene.LayerNodeOfA(1)));
+
+            window.MouseDown(last, MouseButton.Right);
+            window.MouseUp(last, MouseButton.Right);
+            ListTreeTestScreen.Settle(window);
+
+            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(scene.Tree.IsDragging);
+            Assert.False(view.DragNote.IsVisible);
+            Assert.DoesNotContain(ListTreeProject.DraggingClass, view.Classes);
+            AssertRowsAt(before);
+            Assert.Equal(2, scene.Layer.ModelEntityManager.ManagerData.Items.Count);
+            Assert.NotEqual(true, view.Menu?.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightClick_OnARowAfterADragEndedByARightPress_OpensTheMenuOfTheRow()
+        {
+            Start(Entity(0));
+            window.MouseDown(last, MouseButton.Right);
+            window.MouseUp(last, MouseButton.Right);
+            Release();
+            ListTreeTestScreen.Settle(window);
+
+            window.RightClick(InWindow(PressX, Panel.Layout.PlaceOf(ListTreeKeys.Of(Entity(1)))!.Y + 16));
+
+            Assert.True(view.Menu?.IsOpen);
+        }
+
         // The other entity is a bright row: it is neither dimmed nor dragged.
         [AvaloniaFact]
         public void CursorFrame_DuringARowDrag_Hides()
