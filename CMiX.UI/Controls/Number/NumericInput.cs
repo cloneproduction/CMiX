@@ -18,7 +18,6 @@ namespace CMiX.UI.Controls.Number
     public class NumericInput : TemplatedControl
     {
         private TextBox? _textBox;
-        private double _valueBeforeEdit;
         private TopLevel? _hookedTopLevel;
 
         public static readonly StyledProperty<double> ValueProperty =
@@ -112,7 +111,6 @@ namespace CMiX.UI.Controls.Number
             ApplyTemplate();
             if (_textBox == null) return;
 
-            _valueBeforeEdit = Value;
             if (IsInteger)
                 _textBox.Text = ValueText.FormatDisplayInteger(Value);
             else
@@ -144,9 +142,9 @@ namespace CMiX.UI.Controls.Number
             IsEditing = false;
         }
 
+        // The typed text goes. Value changes only in Commit, so nothing is restored.
         private void Cancel()
         {
-            Value = _valueBeforeEdit;
             IsEditing = false;
         }
 

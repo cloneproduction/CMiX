@@ -62,7 +62,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Detach_WhileEditing_RestoresTheValueAndStopsEditing()
+        public void Detach_WhileEditing_KeepsTheValueAndStopsEditing()
         {
             var input = StartEdit(4, isInteger: false);
             EditBox(input).Text = "7";
@@ -71,7 +71,7 @@ namespace CMiX.UI.Tests
             ((StackPanel)input.Parent!).Children.Remove(input);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(4, input.Value);
+            Assert.Equal(6, input.Value);
             Assert.False(input.IsEditing);
         }
     }
