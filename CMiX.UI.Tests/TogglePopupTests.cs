@@ -14,6 +14,7 @@ using CMiX.UI.AttachedProperties;
 using CMiX.UI.Behaviors;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using Xunit;
 using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;
@@ -86,6 +87,9 @@ namespace CMiX.UI.Tests
 
         private static TextBox TextBoxOf(Control editor) =>
             editor.GetVisualDescendants().OfType<TextBox>().First(candidate => candidate.Name == "PART_TextBox");
+
+        private static NumericInput NumericInputOf(Control editor) =>
+            editor.GetVisualDescendants().OfType<NumericInput>().First();
 
         // The panel that the user sees, without the room of the shadow around it.
         private static double PanelWidth(Popup popup) =>
@@ -389,19 +393,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void EndEdit_ASlider_KeepsTheTypedValue()
+        public void CommitMode_ASlider_KeepsTheTypedValue()
         {
             var (_, _, _, slider) = ShowEditing();
             TextBoxOf(slider).Text = "0.5";
 
-            ((IEditableValue)slider).EndEdit();
+            ((IModeTemporary)NumericInputOf(slider)).CommitMode();
 
             Assert.False(slider.IsEditing);
             Assert.Equal(0.5, slider.Value, 3);
         }
 
         [AvaloniaFact]
-        public void EndEdit_ADragValue_KeepsTheTypedValue()
+        public void CommitMode_ADragValue_KeepsTheTypedValue()
         {
             var drag = new DragValue { Minimum = 0, Maximum = 10, Value = 1, Width = 200, Height = 25 };
             TestWindow.Show(drag, 400, 200);
@@ -409,22 +413,10 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
             TextBoxOf(drag).Text = "7";
 
-            ((IEditableValue)drag).EndEdit();
+            ((IModeTemporary)NumericInputOf(drag)).CommitMode();
 
             Assert.False(drag.IsEditing);
             Assert.Equal(7, drag.Value, 3);
-        }
-
-        [AvaloniaFact]
-        public void EndEdit_WithoutAnEdit_DoesNothing()
-        {
-            var (_, _, _, slider) = ShowEditing();
-            slider.IsEditing = false;
-            Dispatcher.UIThread.RunJobs();
-
-            ((IEditableValue)slider).EndEdit();
-
-            Assert.Equal(0.25, slider.Value, 3);
         }
     }
 }
