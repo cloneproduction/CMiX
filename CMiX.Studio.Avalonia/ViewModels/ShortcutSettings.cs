@@ -96,21 +96,16 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         internal KeyGesture? GestureOf(string name) => map[name];
 
-        internal bool IsConflict(string name) => map.Conflicts.Contains(name);
+        internal bool IsConflict(string name) => map.ConflictPartnersOf(name).Count > 0;
 
         // The labels of the other names with the same gesture that can conflict with this name. Null when there is no conflict.
         internal string? ConflictTextOf(string name)
         {
-            var gesture = map[name];
-            if (gesture == null)
+            var others = map.ConflictPartnersOf(name);
+            if (others.Count == 0)
                 return null;
 
-            var others = map.Names
-                .Where(other => other != name && ShortcutMap.CanConflict(name, other) && Equals(map[other]?.ToString(), gesture.ToString()))
-                .Select(LabelOf)
-                .ToList();
-
-            return others.Count == 0 ? null : $"{gesture} is also the gesture of {string.Join(", ", others)}.";
+            return $"{map[name]} is also the gesture of {string.Join(", ", others.Select(LabelOf))}.";
         }
 
         internal void SetGesture(string name, KeyGesture? gesture)

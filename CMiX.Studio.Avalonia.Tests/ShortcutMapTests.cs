@@ -266,5 +266,25 @@ namespace CMiX.Studio.Avalonia.Tests
             entries["File.Recent"] = gesture;
             Assert.Equal(new[] { "File.Recent", "Timeline.Record", "Tree.Rename" }, ShortcutMap.ConflictsOf(entries));
         }
+
+        [Fact]
+        public void ConflictPartnersOf_TwoNamesWithOneGesture_NamesTheOther()
+        {
+            var map = new ShortcutMap(FilePath);
+
+            map.Set("Tree.Rename", new KeyGesture(Key.Delete));
+
+            Assert.Equal(new[] { "Tree.Remove" }, map.ConflictPartnersOf("Tree.Rename"));
+            Assert.Equal(new[] { "Tree.Rename" }, map.ConflictPartnersOf("Tree.Remove"));
+        }
+
+        [Fact]
+        public void ConflictPartnersOf_NoConflict_IsEmpty()
+        {
+            var map = new ShortcutMap(FilePath);
+
+            Assert.Empty(map.ConflictPartnersOf("Tree.Rename"));
+            Assert.Empty(map.ConflictPartnersOf("Tree.Focus"));
+        }
     }
 }

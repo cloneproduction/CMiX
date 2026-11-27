@@ -103,14 +103,28 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public static bool IsGlobalScope(string scope) => globalScopes.Contains(scope, StringComparer.Ordinal);
 
+        // The other names that have the gesture of this name and can conflict with it, sorted.
+        public IReadOnlyList<string> ConflictPartnersOf(string name) => PartnersOf(name, this[name], gestures);
+
         internal static IReadOnlyCollection<string> ConflictsOf(IEnumerable<KeyValuePair<string, KeyGesture?>> entries)
         {
-            var used = entries.Where(entry => entry.Value != null).ToList();
-            return used
-                .Where(entry => used.Any(other =>
-                    other.Key != entry.Key && other.Value!.Equals(entry.Value) && CanConflict(entry.Key, other.Key)))
+            var all = entries.ToList();
+            return all
+                .Where(entry => PartnersOf(entry.Key, entry.Value, all).Count > 0)
                 .Select(entry => entry.Key)
                 .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private static IReadOnlyList<string> PartnersOf(string name, KeyGesture? gesture, IEnumerable<KeyValuePair<string, KeyGesture?>> entries)
+        {
+            if (gesture == null)
+                return Array.Empty<string>();
+
+            return entries
+                .Where(other => other.Key != name && other.Value != null && other.Value.Equals(gesture) && CanConflict(name, other.Key))
+                .Select(other => other.Key)
+                .OrderBy(other => other, StringComparer.Ordinal)
                 .ToList();
         }
 

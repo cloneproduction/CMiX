@@ -107,6 +107,21 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void ConflictText_IsNull_WhenIsConflictIsFalse()
+        {
+            var (_, settings) = Create();
+            var rename = Row(settings, "Tree.Rename");
+            var open = Row(settings, "Tree.Open");
+
+            rename.Gesture = new KeyGesture(Key.Delete);
+
+            Assert.True(rename.IsConflict);
+            Assert.NotNull(rename.ConflictText);
+            Assert.False(open.IsConflict);
+            Assert.Null(open.ConflictText);
+        }
+
+        [Fact]
         public void ResetAll_AfterChanges_RestoresTheDefaults()
         {
             var (map, settings) = Create();
