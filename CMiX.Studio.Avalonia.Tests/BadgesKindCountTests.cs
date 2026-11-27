@@ -57,10 +57,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view!.Rows.RowOf(ListTreeKeys.Of(node)));
 
-        // A row has two badges: one after the name box of an item, one after the name of a group. This gets the one for the node.
-        private BadgesKindCount BadgesOf(TreeNode node) =>
-            RowOf(node).GetVisualDescendants().OfType<BadgesKindCount>()
-                .First(badges => (badges.FindAncestorOfType<TextBoxEditable>() != null) == (node.Item != null));
+        // The badges of a row follow its name.
+        private BadgesKindCount BadgesOf(TreeNode node) => RowOf(node).GetVisualDescendants().OfType<BadgesKindCount>().Single();
 
         private static Color FillOf(Panel badge) => ColorOf(IconOf(badge).Foreground);
 

@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Behaviors.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.UI.Controls.String;
 using CMiX.UI.Rows;
 using CMiX.UI.Themes;
 
@@ -101,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal Border FlashSurface => flash;
 
-        internal Control NameText => content.NameBox!;
+        internal TextBoxEditable NameText => content.NameBox!;
 
         internal void StartRename() => content.StartRename();
 

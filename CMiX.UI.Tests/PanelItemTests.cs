@@ -138,7 +138,7 @@ namespace CMiX.UI.Tests
             var header = HeaderOf(item);
             var row = Assert.IsType<RowContent>(header.Content);
             var buttons = Assert.IsType<StackPanelIcons>(row.Toggles);
-            var chevron = header.GetVisualDescendants().OfType<Chevron>().Single();
+            var chevron = header.GetVisualDescendants().OfType<Chevron>().Single(found => found.IsVisible);
 
             Assert.True(row.IsReadOnly);
             Assert.Equal(item.Title, row.NameBox!.Text);
@@ -210,7 +210,7 @@ namespace CMiX.UI.Tests
             return header.TranslatePoint(new Point(eye - 10, header.Bounds.Height / 2), window)!.Value;
         }
 
-        private static Point OnTheTriangle(Window window, PanelItem item) => CenterIn(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single());
+        private static Point OnTheTriangle(Window window, PanelItem item) => CenterIn(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
 
         [AvaloniaFact]
         public void Click_TheName_RaisesHeaderClickedAndKeepsTheCardClosed()

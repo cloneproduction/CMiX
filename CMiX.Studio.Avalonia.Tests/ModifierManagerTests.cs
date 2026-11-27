@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return title.TranslatePoint(new Point(2, title.Bounds.Height / 2), window)!.Value;
         }
 
-        private static Point TriangleOf(Window window, PanelItem item) => CenterOf(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single());
+        private static Point TriangleOf(Window window, PanelItem item) => CenterOf(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
 
         private static Point CenterOf(Window window, Control control) =>
             control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;

@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             Support.ListTreeTestScreen.Settle(window);
             var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
-            var box = tree.Rows.GetVisualDescendants().OfType<TextBoxEditable>().First(name => name.IsEffectivelyVisible);
+            var box = tree.Rows.GetVisualDescendants().OfType<TextBoxEditable>().First(name => name.IsEffectivelyVisible && !name.IsReadOnly);
 
             AssertSamePlace(Take(window, box));
         }

@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.String;
@@ -53,6 +54,13 @@ namespace CMiX.UI.Rows
 
         public static readonly StyledProperty<object?> TogglesProperty =
             AvaloniaProperty.Register<RowContent, object?>(nameof(Toggles));
+
+        // A suffix or toggles control is a logical child of the row, so the presenter that shows it leaves its template parent alone.
+        static RowContent()
+        {
+            SuffixProperty.Changed.AddClassHandler<RowContent>((row, e) => row.ReplaceLogicalChild(e));
+            TogglesProperty.Changed.AddClassHandler<RowContent>((row, e) => row.ReplaceLogicalChild(e));
+        }
 
         public string? IconKey
         {
@@ -123,6 +131,15 @@ namespace CMiX.UI.Rows
 
         public TextBoxEditable? NameBox => _name;
 
+        private void ReplaceLogicalChild(AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is ILogical old)
+                LogicalChildren.Remove(old);
+
+            if (e.NewValue is ILogical child)
+                LogicalChildren.Add(child);
+        }
+
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {
             base.OnApplyTemplate(e);
@@ -149,7 +166,7 @@ namespace CMiX.UI.Rows
                 _icons.IsVisible = HasDisclosureCell || !string.IsNullOrEmpty(IconKey);
         }
 
-        // One rule for every row. A row that can not open has no disclosure, and its icon is a part of the empty area.
+        // One rule for every row. A row that can not open has no disclosure, and its icon cell is a part of the empty area.
         public RowPart PartOf(object? source)
         {
             if (source is not Visual visual)
@@ -158,16 +175,25 @@ namespace CMiX.UI.Rows
             if (_toggles != null && VisualContainment.Contains(_toggles, visual))
                 return RowPart.Toggle;
 
-            if (CanOpen && _disclosure != null && VisualContainment.Contains(_disclosure, visual))
-                return RowPart.Disclosure;
-
-            if (CanOpen && _kindIcon != null && VisualContainment.Contains(_kindIcon, visual))
-                return RowPart.KindIcon;
+            if (_icons != null && VisualContainment.Contains(_icons, visual))
+                return IconPartOf(visual);
 
             if (_name != null && _name.IsOnText(visual))
                 return RowPart.Name;
 
             return RowPart.Empty;
+        }
+
+        // The press is in the icon cell. The chevron cell is the disclosure, the rest of the cell is the kind icon.
+        private RowPart IconPartOf(Visual visual)
+        {
+            if (!CanOpen)
+                return RowPart.Empty;
+
+            if (_disclosure != null && VisualContainment.Contains(_disclosure, visual))
+                return RowPart.Disclosure;
+
+            return RowPart.KindIcon;
         }
 
         public void StartRename()

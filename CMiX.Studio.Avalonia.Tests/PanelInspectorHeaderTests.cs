@@ -199,7 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             screen.Select(screen.Group<EntitiesGroup>());
             Assert.False(screen.VisibilityToggle!.IsEffectivelyVisible);
-            Assert.False(screen.NameEditor.IsEffectivelyVisible);
+            Assert.True(screen.NameEditor.IsReadOnly);
             Assert.Equal("Entities", screen.Title.Text);
         }
     }

@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public TextBoxEditable NameEditor => Header.GetVisualDescendants().OfType<TextBoxEditable>().First();
         public TextBlock Placeholder => Inspector.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "placeholder");
         public Border Header => Inspector.GetVisualDescendants().OfType<Border>().First(b => b.Name == "header");
-        public AppIcon HeaderIcon => Header.GetVisualDescendants().OfType<AppIcon>().First();
+        public AppIcon HeaderIcon => Header.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
 
         public T? Find<T>() where T : class => Editor.GetVisualDescendants().OfType<T>().FirstOrDefault();
 

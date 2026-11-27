@@ -28,14 +28,16 @@
                             Background="Transparent"
                             DockPanel.Dock="Left">
                             <ui:StackPanelIcons>
+                                <!-- The cell takes the press beside the glyph of the chevron. -->
                                 <Panel
                                     Name="PART_Disclosure"
                                     Width="{DynamicResource IconSize}"
                                     Height="{DynamicResource IconSize}"
+                                    Background="Transparent"
                                     IsVisible="{TemplateBinding HasDisclosureCell}">
                                     <ui:Chevron
                                         Name="PART_Chevron"
-                                        IsOpen="{TemplateBinding IsOpen}"
+                                        IsOpen="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                         IsVisible="{TemplateBinding CanOpen}" />
                                 </Panel>
                                 <ui:AppIcon
@@ -54,7 +56,7 @@
                             HighlightText="{TemplateBinding HighlightText}"
                             IsReadOnly="{TemplateBinding IsReadOnly}"
                             Suffix="{TemplateBinding Suffix}"
-                            Text="{TemplateBinding Text, Mode=TwoWay}" />
+                            Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
 
                     </DockPanel>
                 </Border>
