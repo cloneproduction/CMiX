@@ -202,7 +202,7 @@
 
     <!-- The picker of a panel: the box shows the icon of the choice, the list is as wide as its widest row. -->
     <ControlTheme x:Key="ComboBoxIcon" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-        <Setter Property="Padding" Value="{DynamicResource PaddingControlTight}" />
+        <Setter Property="Padding" Value="{DynamicResource IconCellMargin}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Template">

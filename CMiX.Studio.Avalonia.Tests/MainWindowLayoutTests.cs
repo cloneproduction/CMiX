@@ -411,7 +411,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var layerItem = sides[0].GetVisualDescendants().OfType<ListTreeProject>().Single().Rows.RowOf(layerNode)!;
             layerItem.Focus();
             Settle(window);
-            sides[1].FindControl<ToggleButton>("pickerToggle")!.Focus();
+            sides[1].FindControl<ComboBox>("picker")!.Focus();
             Settle(window);
 
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);

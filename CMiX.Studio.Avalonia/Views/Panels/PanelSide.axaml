@@ -9,8 +9,8 @@
     ui:PopupOwner.IsEnabled="True"
     Classes="focuspanel">
 
-    <!-- A panel of the window with an icon button at the top. The button shows the icon of what the panel shows. A click opens the list
-         of the choices (a PanelChoice), each with its icon and its name, as the list of the swap button of the prefab slots does.
+    <!-- A panel of the window with a ComboBox at the top. The ComboBox shows the icon of what the panel shows. A click opens the list
+         of the choices (a PanelChoice), with the icon and the name of each choice.
          Use it for every panel that can show different things: the Choice is the choice of the user, the Choices are the options.
          The views of the choices get their data from the Context (the MainViewModel). The window sets it. -->
     <Border
@@ -29,42 +29,27 @@
                 Padding="{DynamicResource PaddingTight}">
                 <DockPanel>
 
-                    <!-- The icon of the panel, and a chevron at its right: the chevron tells that the button opens a list. -->
-                    <ToggleButton
-                        Name="pickerToggle"
-                        MinWidth="{DynamicResource ControlHeightMD}"
-                        Height="{DynamicResource ControlHeightMD}"
-                        Padding="{DynamicResource PaddingControlTight}"
-                        HorizontalAlignment="Left"
+                    <ComboBox
+                        Name="picker"
+                        Theme="{StaticResource ComboBoxIcon}"
                         DockPanel.Dock="Left"
-                        ToolTip.Tip="{Binding Choice.Name, ElementName=panelSide}"
-                        ui:SelectionWheel.ItemsSource="{Binding Choices, ElementName=panelSide}"
-                        ui:SelectionWheel.SelectedItem="{Binding Choice, ElementName=panelSide, Mode=TwoWay}">
-                        <StackPanel Margin="{DynamicResource IconCellMargin}" Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
-                            <ui:AppIcon IconKey="{Binding Choice.IconKey, ElementName=panelSide}" Size="{DynamicResource IconSize}" />
-                            <ui:Chevron
-                                VerticalAlignment="Center"
-                                ClosedAngle="0"
-                                OpenAngle="180"
-                                IsOpen="{Binding IsChecked, ElementName=pickerToggle}" />
-                        </StackPanel>
-                    </ToggleButton>
-
-                    <Popup
-                        Name="pickerPopup"
-                        ui:TogglePopup.Toggle="{Binding ElementName=pickerToggle}"
-                        Placement="BottomEdgeAlignedLeft"
-                        VerticalOffset="-1">
-                        <ui:DropdownFrame>
-                            <ui:ListItemPicker
-                                Name="pickerList"
-                                IconPath="IconKey"
-                                ItemCommand="{Binding PickCommand, ElementName=panelSide}"
-                                ItemsSource="{Binding Choices, ElementName=panelSide}"
-                                Picked="OnPicked"
-                                TextPath="Name" />
-                        </ui:DropdownFrame>
-                    </Popup>
+                        ItemsSource="{Binding Choices, ElementName=panelSide}"
+                        SelectedItem="{Binding Choice, ElementName=panelSide, Mode=TwoWay}"
+                        ToolTip.Tip="{Binding Choice.Name, ElementName=panelSide}">
+                        <ComboBox.SelectionBoxItemTemplate>
+                            <DataTemplate DataType="StudioViewModels:PanelChoice">
+                                <ui:AppIcon IconKey="{Binding IconKey}" Size="{DynamicResource IconSize}" />
+                            </DataTemplate>
+                        </ComboBox.SelectionBoxItemTemplate>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="StudioViewModels:PanelChoice">
+                                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
+                                    <ui:AppIcon IconKey="{Binding IconKey}" Size="{DynamicResource IconSize}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
                     <!-- The rest of the bar holds the tools of the choice, at the right: the search of the tree. The other choices have none. -->
                     <ContentControl

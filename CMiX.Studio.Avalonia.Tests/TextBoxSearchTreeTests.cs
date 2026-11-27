@@ -432,7 +432,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             var (host, box) = TreeHostOf(window);
             var bar = host.GetVisualDescendants().OfType<Border>().First(border => border.Name == "bar");
-            var picker = host.GetVisualDescendants().OfType<Control>().First(control => control.Name == "pickerToggle");
+            var picker = host.GetVisualDescendants().OfType<Control>().First(control => control.Name == "picker");
 
             var barRight = bar.TranslatePoint(new Point(bar.Bounds.Width - bar.Padding.Right, 0), window)!.Value.X;
             var boxRight = box.TranslatePoint(new Point(box.Bounds.Width, 0), window)!.Value.X;

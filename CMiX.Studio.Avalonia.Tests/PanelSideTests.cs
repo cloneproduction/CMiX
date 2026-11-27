@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static void WheelOverPicker(Screen screen, RawInputModifiers modifiers, double delta)
         {
-            var picker = screen.Left.FindControl<ToggleButton>("pickerToggle")!;
+            var picker = screen.Left.FindControl<ComboBox>("picker")!;
             var point = picker.TranslatePoint(new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2), screen.Window)!.Value;
             screen.Window.MouseMove(point);
             screen.Window.MouseWheel(point, new Vector(0, delta), modifiers);

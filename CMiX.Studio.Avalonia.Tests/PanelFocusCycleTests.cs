@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public ListTreeProject View => Left.GetVisualDescendants().OfType<ListTreeProject>().Single();
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
             public RowListTree LayerItem => View.Rows.RowOf(LayerNode)!;
-            public ToggleButton RightPicker => Right.FindControl<ToggleButton>("pickerToggle")!;
+            public ComboBox RightPicker => Right.FindControl<ComboBox>("picker")!;
             public object? Focused => Window.FocusManager!.GetFocusedElement();
         }
 
@@ -313,20 +313,24 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(screen.LayerItem, screen.Focused);
         }
 
-        // A click on a part of the other panel that cannot take the focus moves the focus to that panel.
+        // A click on the picker gives its panel the focus.
         [AvaloniaFact]
-        public void Click_PlainPartOfOtherPanel_MovesTheFocusToThatPanel()
+        public void Click_ThePickerOfOtherPanel_MovesTheFocusToThatPanel()
         {
             var screen = Show();
-            var bar = screen.Right.GetVisualDescendants().OfType<Border>()
-                .First(border => border.IsEffectivelyVisible && border.Bounds.Width > 20 && border.Bounds.Height > 10 && !border.GetVisualDescendants().OfType<InputElement>().Any(e => e.Focusable));
-            var point = bar.TranslatePoint(new Point(2, 2), screen.Window)!.Value;
+            var picker = screen.RightPicker;
+            var point = picker.TranslatePoint(new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2), screen.Window)!.Value;
 
             screen.Window.MouseDown(point, MouseButton.Left);
             screen.Window.MouseUp(point, MouseButton.Left);
             Settle(screen.Window);
+            Assert.True(picker.IsDropDownOpen);
 
-            Assert.True(IsIn(screen.Right, screen.Focused));
+            screen.Window.Press(PhysicalKey.Escape, RawInputModifiers.None);
+            Settle(screen.Window);
+
+            Assert.False(picker.IsDropDownOpen);
+            Assert.True(IsIn(screen.Right, screen.Focused), $"The focus is on {screen.Focused}.");
         }
 
         // A toggle acts on its row only. The focus, the cursor and the selection stay on the layer row.

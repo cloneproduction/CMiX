@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = Show();
 
-            screen.Right.FindControl<ToggleButton>("pickerToggle")!.Focus();
+            screen.Right.FindControl<ComboBox>("picker")!.Focus();
             Settle(screen.Window);
 
             AssertLineOff(screen.Left);
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AssertLineOff(screen.Right);
 
             screen.View.Menu!.Close();
-            screen.Right.FindControl<ToggleButton>("pickerToggle")!.Focus();
+            screen.Right.FindControl<ComboBox>("picker")!.Focus();
             Settle(screen.Window);
 
             AssertLineOff(screen.Left);
@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AssertLineOff(screen.Right);
 
             screen.View.MenuAddPanel.Close();
-            screen.Right.FindControl<ToggleButton>("pickerToggle")!.Focus();
+            screen.Right.FindControl<ComboBox>("picker")!.Focus();
             Settle(screen.Window);
 
             AssertLineOff(screen.Left);
