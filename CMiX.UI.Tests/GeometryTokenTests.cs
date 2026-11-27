@@ -54,5 +54,16 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(Size("SpacingSM"), 0), Space("PaddingControlTight"));
             Assert.Equal(new Thickness(Size("SpacingSM")), Space("PaddingTight"));
             Assert.Equal(new Thickness(0, Size("SpacingSM")), Space("PaddingRule"));        }
+
+        [AvaloniaFact]
+        public void Gaps_EachToken_IsAStepOfTheSpacingScaleOrAControlHeight()
+        {
+            Assert.Equal(new Thickness(Size("SpacingSM"), 0, 0, 0), Space("GapStartSM"));
+            Assert.Equal(new Thickness(Size("SpacingMD"), 0, 0, 0), Space("GapStartMD"));
+            Assert.Equal(new Thickness(Size("SpacingLG"), 0, 0, 0), Space("GapStartLG"));
+            Assert.Equal(new Thickness(Size("ControlHeightMD"), 0, 0, 0), Space("GapStartControl"));
+            Assert.Equal(new Thickness(0, 0, Size("SpacingMD"), 0), Space("GapEndMD"));
+            Assert.Equal(new Thickness(0, 0, Size("ControlHeightMD"), 0), Space("GapEndControl"));
+        }
     }
 }

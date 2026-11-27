@@ -35,7 +35,7 @@
                             Grid.Column="0"
                             Width="{DynamicResource IconSize}"
                             Height="{DynamicResource IconSize}"
-                            Margin="0,0,8,0"
+                            Margin="{DynamicResource GapEndMD}"
                             Padding="0"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
@@ -55,7 +55,7 @@
                         <TextBlock
                             Name="PART_InputGestureText"
                             Grid.Column="2"
-                            Margin="24,0,0,0"
+                            Margin="{DynamicResource GapStartControl}"
                             VerticalAlignment="Center"
                             Classes="shortcut"
                             IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -63,7 +63,7 @@
                         <ui:AppIcon
                             Name="PART_Arrow"
                             Grid.Column="3"
-                            Margin="8,0,0,0"
+                            Margin="{DynamicResource GapStartMD}"
                             VerticalAlignment="Center"
                             IconKey="Disclosure"
                             Opacity="{DynamicResource OpacityIconIdle}"

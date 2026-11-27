@@ -92,6 +92,13 @@
     <Thickness x:Key="PaddingPopup">4</Thickness>
     <!-- The space above and below a line that parts a menu or a tooltip. -->
     <Thickness x:Key="PaddingRule">0,4</Thickness>
+    <!-- A gap that a part takes with it when it hides, or the room of a control that lies over the content. -->
+    <Thickness x:Key="GapStartSM">4,0,0,0</Thickness>
+    <Thickness x:Key="GapStartMD">8,0,0,0</Thickness>
+    <Thickness x:Key="GapStartLG">12,0,0,0</Thickness>
+    <Thickness x:Key="GapStartControl">24,0,0,0</Thickness>
+    <Thickness x:Key="GapEndMD">0,0,8,0</Thickness>
+    <Thickness x:Key="GapEndControl">0,0,24,0</Thickness>
     <!-- The space around the main menu bar: SpacingXS, and SpacingSM below it. -->
     <Thickness x:Key="MenuBarPadding">2,2,2,4</Thickness>
     <!-- The space of the window around the side panels: SpacingXS. Two panels are SpacingSM apart. -->

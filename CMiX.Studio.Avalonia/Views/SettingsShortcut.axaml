@@ -53,7 +53,7 @@
                                                 Grid.Column="1"
                                                 Width="{DynamicResource IndicatorSize}"
                                                 Height="{DynamicResource IndicatorSize}"
-                                                Margin="4,0,0,0"
+                                                Margin="{DynamicResource GapStartSM}"
                                                 VerticalAlignment="Center"
                                                 Fill="{DynamicResource WarningMutedBrush}"
                                                 IsVisible="{Binding IsConflict}" />

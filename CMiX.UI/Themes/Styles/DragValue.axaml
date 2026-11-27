@@ -176,14 +176,14 @@
                                             <TextBlock
                                                 Name="captionDisplay"
                                                 DockPanel.Dock="Left"
-                                                Padding="24, 0, 0, 0"
+                                                Padding="{DynamicResource GapStartControl}"
                                                 HorizontalAlignment="Left"
                                                 Text="{TemplateBinding Caption}" />
 
                                             <TextBlock
                                                 Name="valueDisplay"
                                                 DockPanel.Dock="Right"
-                                                Padding="0, 0, 24, 0"
+                                                Padding="{DynamicResource GapEndControl}"
                                                 HorizontalAlignment="Right"
                                                 Classes.integer="{TemplateBinding IsInteger}" />
                                         </DockPanel>

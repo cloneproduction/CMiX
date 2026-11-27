@@ -177,7 +177,7 @@
     <ControlTheme x:Key="ListBoxItemCMiX" BasedOn="{StaticResource RowItem}" TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="Padding" Value="{DynamicResource GapStartMD}" />
         <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         <Setter Property="Template">
             <ControlTemplate>
