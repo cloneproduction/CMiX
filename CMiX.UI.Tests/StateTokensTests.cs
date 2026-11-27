@@ -14,8 +14,9 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The surface controls read the SurfaceRaised brushes: the rest color, HoverRules.Fill of it under the pointer and
-    // HoverRules.Pressed of it while pressed. A control that is on and a selected row lie on the muted accent, with ActiveForegroundBrush text.
+    // The surface controls read the SurfaceRaised brushes, the value fields and the sliders the SurfaceInput brushes: the rest color,
+    // HoverRules.Fill of it under the pointer and HoverRules.Pressed of it while pressed. A control that is on and a selected row lie on
+    // the muted accent, with ActiveForegroundBrush text.
     public class StateTokensTests
     {
         private static Color Grey(int step) => Tokens.Color($"Grey{step}Brush");
@@ -65,13 +66,13 @@ namespace CMiX.UI.Tests
         public void ADragValue_StartsAtIdle_AndGoesOneStepUpUnderThePointer()
         {
             var (drag, border) = Show(new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 }, "borderValueDisplay");
-            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceInputBrush"), Background(border));
 
             PseudoClassInput.Force(drag, ":pointerover");
-            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), Background(border));
 
             PseudoClassInput.Force(drag, ":pressed");
-            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Background(border));
         }
 
         [AvaloniaFact]
@@ -123,7 +124,7 @@ namespace CMiX.UI.Tests
             window.MouseDown(at, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             Assert.Contains(":pressed", drag.Classes);
-            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(border));
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Background(border));
 
             window.MouseUp(at, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
@@ -171,11 +172,12 @@ namespace CMiX.UI.Tests
             Assert.True(button.IsVisible);
             var buttonBorder = button.GetVisualDescendants().OfType<Border>().First(part => part.Name == "border");
             Assert.Equal(Background(border), Background(buttonBorder));
-            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(buttonBorder));
+            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), Background(buttonBorder));
         }
 
+        // A button lies on SurfaceRaised and a value field or a slider on SurfaceInput: pressed, each is the Pressed step of its surface.
         [AvaloniaFact]
-        public void Press_AButtonADragValueOrASlider_GivesTheSameColor()
+        public void Press_AButtonADragValueOrASlider_GivesThePressedStepOfItsSurface()
         {
             var (button, buttonBorder) = Show(new Button { Content = "Button", Width = 100 }, "border");
             PseudoClassInput.Force(button, ":pressed");
@@ -189,8 +191,8 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
             var increase = slider.GetVisualDescendants().OfType<RepeatButton>().First(part => part.Name == "PART_IncreaseButton");
 
-            var pressed = Tokens.Color("SurfaceRaisedPressedBrush");
-            Assert.Equal(pressed, Background(buttonBorder));
+            var pressed = Tokens.Color("SurfaceInputPressedBrush");
+            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(buttonBorder));
             Assert.Equal(pressed, Background(dragBorder));
             Assert.Equal(pressed, ((ISolidColorBrush)increase.Background!).Color);
         }

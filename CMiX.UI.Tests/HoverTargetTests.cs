@@ -65,8 +65,8 @@ namespace CMiX.UI.Tests
             SetHover(Parts.Find<Border>(slider, "mainBorder"), true);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("AccentBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_DecreaseButton")));
-            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_IncreaseButton")));
+            Assert.Equal(Tokens.Color("SliderFillHoverBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_DecreaseButton")));
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_IncreaseButton")));
         }
 
         [AvaloniaFact]

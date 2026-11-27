@@ -17,7 +17,7 @@
                         <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                             <Border
                                 Name="mainBorder"
-                                Background="{DynamicResource SurfaceRaisedBrush}"
+                                Background="{DynamicResource SurfaceInputBrush}"
                                 BorderBrush="Transparent">
 
                                 <Panel>
@@ -58,7 +58,7 @@
                                             HorizontalAlignment="Left"
                                             DockPanel.Dock="Left"
                                             ui:PositionedControl.Position="None"
-                                            Classes="filled"
+                                            Classes="input"
                                             IconKey="Sub" />
                                         <ui:ButtonIcon
                                             Name="AddButton"
@@ -66,7 +66,7 @@
                                             HorizontalAlignment="Right"
                                             DockPanel.Dock="Right"
                                             ui:PositionedControl.Position="None"
-                                            Classes="filled"
+                                            Classes="input"
                                             IconKey="Add" />
                                     </DockPanel>
                                 </Panel>
@@ -81,23 +81,15 @@
         </Setter>
 
         <Style Selector="^ /template/ Border#borderValueDisplay">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#borderValueDisplay:pointerover">
             <Setter Property="Cursor" Value="SizeWestEast" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#borderValueDisplay">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
-        </Style>
-
-        <!-- The two buttons have the outline of the value, not the outline of a button. -->
-        <Style Selector="^ /template/ ui|ButtonIcon#SubButton, ^ /template/ ui|ButtonIcon#AddButton">
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
-        </Style>
-        <Style Selector="^ /template/ ui|ButtonIcon#SubButton:pointerover, ^ /template/ ui|ButtonIcon#AddButton:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
 
@@ -117,12 +109,12 @@
         </Style>
         <Style Selector="^:pressed /template/ ui|ButtonIcon#SubButton">
             <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ ui|ButtonIcon#AddButton">
             <Setter Property="IsVisible" Value="True" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
 
@@ -147,7 +139,7 @@
                     <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                         <Border
                             Name="mainBorder"
-                            Background="{DynamicResource SurfaceRaisedBrush}"
+                            Background="{DynamicResource SurfaceInputBrush}"
                             BorderBrush="Transparent">
 
                             <Panel>
@@ -198,7 +190,7 @@
                                         HorizontalAlignment="Left"
                                         DockPanel.Dock="Left"
                                         ui:PositionedControl.Position="None"
-                                        Classes="filled"
+                                        Classes="input"
                                         IconKey="Sub" />
                                     <ui:ButtonIcon
                                         Name="AddButton"
@@ -206,7 +198,7 @@
                                         HorizontalAlignment="Right"
                                         DockPanel.Dock="Right"
                                         ui:PositionedControl.Position="None"
-                                        Classes="filled"
+                                        Classes="input"
                                         IconKey="Add" />
                                 </DockPanel>
                             </Panel>

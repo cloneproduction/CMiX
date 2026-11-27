@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ControlTheme x:Key="RepeatButtonDecrease" TargetType="RepeatButton">
-        <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SliderFillBrush}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
@@ -15,7 +15,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="RepeatButtonIncrease" TargetType="RepeatButton">
-        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
@@ -113,10 +113,10 @@
         <!-- The pointer must be over the slider body, mainBorder. The trailing content is outside it, so hovering the
              trailing content does not light the track. -->
         <Style Selector="^ /template/ Border#mainBorder:pointerover RepeatButton#PART_DecreaseButton">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SliderFillHoverBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#mainBorder:pointerover RepeatButton#PART_IncreaseButton">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#mainBorder:pointerover Border#sliderBorder">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
@@ -129,8 +129,11 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
 
+        <Style Selector="^:pressed /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Background" Value="{DynamicResource SliderFillPressedBrush}" />
+        </Style>
         <Style Selector="^:pressed /template/ RepeatButton#PART_IncreaseButton">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
 
     </ControlTheme>

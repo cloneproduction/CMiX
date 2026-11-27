@@ -101,6 +101,23 @@
             <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         </Style>
 
+        <!-- The class input: a button inside an input field, such as the sub and add buttons of a value. It has the fill and the
+             outline of the field in every state. -->
+        <Style Selector="^.input">
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
+        </Style>
+        <Style Selector="^.input:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
+        </Style>
+        <Style Selector="^.input:pointerover /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
+        </Style>
+        <Style Selector="^.input:pressed /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
+        </Style>
+
         <!-- The class quiet: no fill at all, also under the pointer. The icon is dim at rest and lit under the pointer.
              The close button of a panel and the clear button of a search field have it. -->
         <Style Selector="^.quiet">

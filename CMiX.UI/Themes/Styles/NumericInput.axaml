@@ -9,7 +9,7 @@
         <Setter Property="IsVisible" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{DynamicResource Grey100Brush}">
+                <Border Background="{DynamicResource SurfaceInputBrush}">
                     <!-- The text box draws the outline of its theme: the input outline at rest, lighter under the pointer, the accent with the focus. -->
                     <TextBox
                         Name="PART_TextBox"
