@@ -19,6 +19,7 @@ namespace CMiX.UI.Controls.Number
     {
         private TextBox? _textBox;
         private double _valueBeforeEdit;
+        private TopLevel? _hookedTopLevel;
 
         public static readonly StyledProperty<double> ValueProperty =
             AvaloniaProperty.Register<NumericInput, double>(nameof(Value), 0.0, defaultBindingMode: BindingMode.TwoWay);
@@ -134,7 +135,11 @@ namespace CMiX.UI.Controls.Number
             if (_textBox != null)
             {
                 if (_textBox.Text != null && ValueText.TryParse(_textBox.Text, out double result))
+                {
+                    if (IsInteger)
+                        result = Math.Round(result, MidpointRounding.AwayFromZero);
                     Value = Math.Clamp(result, Minimum, Maximum);
+                }
                 else
                     _textBox.Text = ValueText.FormatDisplay(Value);
             }
@@ -192,13 +197,25 @@ namespace CMiX.UI.Controls.Number
                 RemoveParentWindowHandlers();
                 // The bubble phase comes after the tunnel handler of a popup, which looks at the edit before it ends.
                 topLevel.AddHandler(InputElement.PointerPressedEvent, ParentWindow_OnPointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
+                _hookedTopLevel = topLevel;
             }
         }
 
         private void RemoveParentWindowHandlers()
         {
-            var topLevel = TopLevel.GetTopLevel(this);
-            topLevel?.RemoveHandler(InputElement.PointerPressedEvent, ParentWindow_OnPointerPressed);
+            _hookedTopLevel?.RemoveHandler(InputElement.PointerPressedEvent, ParentWindow_OnPointerPressed);
+            _hookedTopLevel = null;
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            if (IsEditing)
+            {
+                Value = _valueBeforeEdit;
+                IsEditing = false;
+            }
+            RemoveParentWindowHandlers();
+            base.OnDetachedFromVisualTree(e);
         }
 
         // This only commits or cancels this field's own stale edit - it must not mark the
