@@ -16,7 +16,7 @@
                 Grid.Row="1"
                 Background="Transparent"
                 BorderBrush="{DynamicResource SurfaceWindowBrush}"
-                BorderThickness="0,2"
+                BorderThickness="{DynamicResource TabGapThickness}"
                 IsVisible="{Binding Project.CompositionManager.SelectedItem.LayerManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
                 <Views:Layer DataContext="{Binding Project.CompositionManager.SelectedItem.LayerManager.SelectedItem}" />
             </Border>

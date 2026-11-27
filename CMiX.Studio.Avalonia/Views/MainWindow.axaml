@@ -98,7 +98,7 @@
             Height="{DynamicResource ControlHeightXL}"
             Background="{DynamicResource SurfaceWindowBrush}"
             BorderBrush="{DynamicResource SurfaceWindowBrush}"
-            BorderThickness="2,0,2,2"
+            BorderThickness="{DynamicResource WindowGapThickness}"
             Padding="{DynamicResource PaddingControl}"
             DockPanel.Dock="Bottom">
 

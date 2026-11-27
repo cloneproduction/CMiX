@@ -19,7 +19,7 @@
           Grid.Row="1"
           Background="Transparent"
           BorderBrush="{DynamicResource SurfaceWindowBrush}"
-          BorderThickness="0,2"
+          BorderThickness="{DynamicResource TabGapThickness}"
           IsVisible="{Binding Project.CompositionManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
         <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
           <Views:Composition DataContext="{Binding Project.CompositionManager.SelectedItem}" />

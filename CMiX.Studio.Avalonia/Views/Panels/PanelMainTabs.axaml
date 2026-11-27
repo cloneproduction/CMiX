@@ -157,7 +157,7 @@
             Padding="{DynamicResource PaddingPanel}"
             Background="{DynamicResource SurfaceCardBrush}"
             BorderBrush="{DynamicResource SurfaceWindowBrush}"
-            BorderThickness="2,0">
+            BorderThickness="{DynamicResource PanelGapThickness}">
 
             <Views:PanelMasterBeat DataContext="{Binding Project.MasterBeat}" />
 
