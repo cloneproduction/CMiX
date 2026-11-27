@@ -30,7 +30,6 @@
 
     <!-- Structural skeleton from Avalonia.Themes.Simple ComboBox, CMiX visuals applied -->
     <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
-        <Setter Property="ui:ComboBoxWheel.IsSteppable" Value="True" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingItem}" />
