@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Tests.Support;
 using Xunit;
 
 namespace CMiX.UI.Tests
@@ -74,5 +75,35 @@ namespace CMiX.UI.Tests
         [InlineData(KeyModifiers.Control | KeyModifiers.Shift, -1, -1)]
         public void SignedWholeStep_AlsoWithShift_IsOneBySign(KeyModifiers modifiers, double deltaY, double expected) =>
             Assert.Equal(expected, WheelStepRules.SignedWholeStep(WheelArgs(modifiers, deltaY)));
+
+        // A control in a parent that can be disabled, shown in a window so that the parent gives its state to the control.
+        private static Border ShowInParent(Panel parent)
+        {
+            var control = new Border();
+            parent.Children.Add(control);
+            TestWindow.Show(parent);
+            return control;
+        }
+
+        [AvaloniaFact]
+        public void IsStepFor_CtrlOnAnEnabledControl_IsTrue() =>
+            Assert.True(WheelStepRules.IsStepFor(ShowInParent(new StackPanel()), WheelArgs(KeyModifiers.Control, -1)));
+
+        [AvaloniaFact]
+        public void IsStepFor_AHandledEvent_IsFalse()
+        {
+            var e = WheelArgs(KeyModifiers.Control, -1);
+            e.Handled = true;
+
+            Assert.False(WheelStepRules.IsStepFor(ShowInParent(new StackPanel()), e));
+        }
+
+        [AvaloniaFact]
+        public void IsStepFor_PlainWheel_IsFalse() =>
+            Assert.False(WheelStepRules.IsStepFor(ShowInParent(new StackPanel()), WheelArgs(KeyModifiers.None, -1)));
+
+        [AvaloniaFact]
+        public void IsStepFor_CtrlInADisabledParent_IsFalse() =>
+            Assert.False(WheelStepRules.IsStepFor(ShowInParent(new StackPanel { IsEnabled = false }), WheelArgs(KeyModifiers.Control, -1)));
     }
 }

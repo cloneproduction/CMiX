@@ -15,6 +15,10 @@ namespace CMiX.UI.Controls.Parts
         public static bool IsStep(PointerWheelEventArgs e) =>
             e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Delta.Y != 0;
 
+        // Ctrl and the wheel over an enabled control that no inner control has taken.
+        public static bool IsStepFor(InputElement control, PointerWheelEventArgs e) =>
+            !e.Handled && IsStep(e) && control.IsEffectivelyEnabled;
+
         // The wheel up adds the step and the wheel down subtracts it, whatever the size of the delta. Shift gives a tenth of it.
         public static double SignedStep(PointerWheelEventArgs e, double step)
         {

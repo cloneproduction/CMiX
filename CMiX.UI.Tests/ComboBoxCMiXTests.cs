@@ -59,6 +59,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Wheel_CtrlOnADisabledComboBox_KeepsTheSelection()
+        {
+            var combo = Show(out _);
+            combo.IsEnabled = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Wheel(combo, KeyModifiers.Control, -1);
+
+            Assert.Equal(1, combo.SelectedIndex);
+        }
+
+        [AvaloniaFact]
         public void Wheel_CtrlDown_MovesOneItem()
         {
             var combo = Show(out _);

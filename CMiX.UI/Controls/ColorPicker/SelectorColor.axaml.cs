@@ -55,7 +55,7 @@ namespace CMiX.UI.Controls.ColorPicker
         protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
         {
             base.OnPointerWheelChanged(e);
-            if (e.Handled || !WheelStepRules.IsStep(e) || !IsEffectivelyEnabled)
+            if (!WheelStepRules.IsStepFor(this, e))
                 return;
 
             if (e.Source is not Visual source || !this.IsVisualAncestorOf(source))

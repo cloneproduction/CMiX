@@ -42,7 +42,7 @@ namespace CMiX.UI.Controls.Parts
         private static void OnBubble(object? sender, PointerWheelEventArgs e)
         {
             var control = (SelectingItemsControl)sender!;
-            if (e.Handled || !WheelStepRules.IsStep(e) || !control.IsEffectivelyEnabled)
+            if (!WheelStepRules.IsStepFor(control, e))
                 return;
 
             if (!IsOverContainer(control, e.Source as Visual))

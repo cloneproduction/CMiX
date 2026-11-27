@@ -35,7 +35,7 @@ namespace CMiX.UI.Controls.Parts
         private static void OnTunnel(object? sender, PointerWheelEventArgs e)
         {
             var radio = (RadioButton)sender!;
-            if (e.Handled || !WheelStepRules.IsStep(e) || !radio.IsEffectivelyEnabled)
+            if (!WheelStepRules.IsStepFor(radio, e))
                 return;
 
             var group = GroupOf(radio);

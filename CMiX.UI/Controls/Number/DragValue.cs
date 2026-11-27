@@ -172,7 +172,7 @@ namespace CMiX.UI.Controls.Number
         // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.
         private void Control_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
         {
-            if (e.Handled || !WheelStepRules.IsStep(e) || IsEditing || IsReadOnly)
+            if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
                 return;
 
             // An integer steps by 1, also with Shift. A decimal steps by WheelChange.

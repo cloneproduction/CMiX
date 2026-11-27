@@ -31,7 +31,7 @@ namespace CMiX.UI.Controls.Parts
         private static void OnTunnel(object? sender, PointerWheelEventArgs e)
         {
             var toggle = (ToggleButton)sender!;
-            if (e.Handled || !WheelStepRules.IsStep(e) || !toggle.IsEnabled)
+            if (!WheelStepRules.IsStepFor(toggle, e))
                 return;
 
             // SetCurrentValue keeps every binding of IsChecked, as a click of Avalonia does.

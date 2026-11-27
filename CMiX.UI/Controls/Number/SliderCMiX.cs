@@ -218,7 +218,7 @@ namespace CMiX.UI.Controls.Number
         // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.
         private void OnTunnelPointerWheelChanged(object? sender, PointerWheelEventArgs e)
         {
-            if (e.Handled || !WheelStepRules.IsStep(e) || IsEditing || IsReadOnly)
+            if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
                 return;
 
             Value = Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepsPerRange), Minimum, Maximum);

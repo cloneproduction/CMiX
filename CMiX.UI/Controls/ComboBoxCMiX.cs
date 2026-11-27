@@ -22,7 +22,7 @@ namespace CMiX.UI.Controls
                 return;
             }
 
-            if (!WheelStepRules.IsStep(e))
+            if (!WheelStepRules.IsStepFor(this, e))
                 return;
 
             SelectingItemsControlWheel.Step(this, e);

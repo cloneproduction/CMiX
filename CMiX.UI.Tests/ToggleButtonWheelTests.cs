@@ -101,6 +101,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Wheel_CtrlOnAToggleInADisabledParent_LeavesIt()
+        {
+            var shown = Show(new ToggleButton { IsChecked = false });
+            ((Control)shown.Toggle.Parent!).IsEnabled = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Wheel(shown.Toggle, KeyModifiers.Control, -1);
+
+            Assert.False(shown.Toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
         public void Wheel_CtrlOnABoundToggle_ChangesTheSource()
         {
             var holder = new Holder();
