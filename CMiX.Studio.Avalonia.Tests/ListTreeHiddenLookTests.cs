@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private void AssertHiddenLook(RowListTree row)
         {
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
-            Assert.Equal(Token("TextMutedBrush"), ColorOf(IconOf(row).Foreground));
+            Assert.Equal(Token("IconMutedBrush"), ColorOf(IconOf(row).Foreground));
             Assert.Equal(1, OpacityOf(NameOf(row)));
             Assert.Equal(1, OpacityOf(IconOf(row)));
         }

@@ -29,6 +29,7 @@
                             Name="PART_Header"
                             IconKey="{TemplateBinding IconKey}"
                             IconBrush="{TemplateBinding IconBrush}"
+                            ui:IconState.IsMuted="{TemplateBinding IsChecked}"
                             IsReadOnly="False"
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                             <ui:RowContent.Toggles>

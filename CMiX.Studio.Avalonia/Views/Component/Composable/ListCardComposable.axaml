@@ -25,6 +25,7 @@
                     Theme="{StaticResource PanelItemComposable}"
                     Title="{Binding PrefabService.Name.Value, Mode=TwoWay}"
                     IsExpanded="True"
+                    IsChecked="{Binding PrefabService.Visibility.Value, Mode=OneWay}"
                     IconKey="{Binding $parent[Views:ListCardComposable].IconKey}"
                     IconBrush="{Binding $parent[Views:ListCardComposable].IconBrush}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}">

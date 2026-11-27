@@ -6,7 +6,7 @@
     x:Name="listItemIcon"
     Padding="{DynamicResource PaddingControlTight}">
 
-    <!-- With an IconBrush the icon has the kind colour. A hidden item has a muted name, and a muted icon when it has a kind colour. -->
+    <!-- An IconBrush gives the icon its category colour. A hidden item mutes its name and its category icon. -->
     <UserControl.Styles>
         <Style Selector="ui|ListItemIcon">
             <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemIconBrush, FallbackValue={x:Null}}" />
@@ -15,8 +15,8 @@
         <Style Selector="ui|ListItemIcon:kind">
             <Setter Property="IconOpacity" Value="1" />
         </Style>
-        <Style Selector="ui|ListItemIcon:kind:hidden ui|AppIcon#icon">
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Style Selector="ui|ListItemIcon:hidden">
+            <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>
         <Style Selector="ui|ListItemIcon:hidden ui|TextBoxEditable#nameBox">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />

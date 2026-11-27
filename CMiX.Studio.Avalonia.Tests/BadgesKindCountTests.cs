@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.String;
 using Xunit;
@@ -418,6 +419,30 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal("Warning", icon.IconKey);
             Assert.Equal(Token("StatusWarningBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
             Assert.Empty(sign.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>());
+        }
+
+        [AvaloniaFact]
+        public void IsMuted_OnTheRow_KeepsTheWarningIconOrange()
+        {
+            Show();
+            Close(Layer);
+            IconState.SetIsMuted(RowOf(Layer), true);
+            window!.Settle();
+
+            var icon = NamedIn(BadgesOf(Layer), "MissingSign").GetVisualDescendants().OfType<AppIcon>().Single();
+
+            Assert.Equal(Token("StatusWarningBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
+        }
+
+        [AvaloniaFact]
+        public void IsMuted_OnTheRow_GivesTheKindIconsIconMutedBrush()
+        {
+            Show();
+            Close(Layer);
+            IconState.SetIsMuted(RowOf(Layer), true);
+            window!.Settle();
+
+            Assert.All(KindBadgesOf(BadgesOf(Layer)), badge => Assert.Equal(Token("IconMutedBrush"), FillOf(badge)));
         }
 
         [AvaloniaFact]

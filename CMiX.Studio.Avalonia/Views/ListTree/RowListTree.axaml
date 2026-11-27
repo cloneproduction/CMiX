@@ -94,14 +94,10 @@
         <Style Selector="Views|RowListTree:dimmed ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
-        <Style Selector="Views|RowListTree:dimmed">
-            <Setter Property="IconForeground" Value="{DynamicResource ListTreeIconDimmedBrush}" />
-        </Style>
         <Style Selector="Views|RowListTree:dimmed Views|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree.searchparent:not(:selected):not(.inspected)">
-            <Setter Property="IconForeground" Value="{DynamicResource ListTreeIconDimmedBrush}" />
             <Style Selector="^ Border#band">
                 <Setter Property="Background" Value="{DynamicResource ListTreeRowDimmedBandBrush}" />
             </Style>
@@ -114,8 +110,10 @@
         <Style Selector="Views|RowListTree:hiddenrow ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
-        <Style Selector="Views|RowListTree:hiddenrow">
-            <Setter Property="IconForeground" Value="{DynamicResource TextMutedBrush}" />
+
+        <!-- A dimmed, hidden or search parent row greys every Category icon in it, the badges too. -->
+        <Style Selector="Views|RowListTree:dimmed, Views|RowListTree:hiddenrow, Views|RowListTree.searchparent:not(:selected):not(.inspected)">
+            <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>
 
         <!-- The dragged row sits at its landing place: a full width surface, white text, the icon in its kind colour. -->
