@@ -121,8 +121,7 @@ namespace CMiX.UI.Controls.ColorPicker
             if (GetColorLocation() is not { } location)
                 return;
 
-            var onScreen = this.PointToScreen(location);
-            DragEditHelper.PlaceCursorAt(new Point(onScreen.X, onScreen.Y));
+            DragEditHelper.PlaceCursorAt(this, location);
         }
 
         private void SetCursor()

@@ -55,7 +55,7 @@ namespace CMiX.UI.Controls.Parts
         public Point Position(PointerEventArgs e)
         {
             var raw = e.GetPosition(visual);
-            var screen = visual.PointToScreen(raw);
+            var screen = ScreenOf.Pointer(e, visual);
 
             if (arrival is { } placedAt)
             {

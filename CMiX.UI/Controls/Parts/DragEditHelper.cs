@@ -35,6 +35,13 @@ namespace CMiX.UI.Controls.Parts
 
         public static void PlaceCursorAt(Point screenPoint) => CursorPlacer(screenPoint);
 
+        // The point is in the coordinates of the visual.
+        public static void PlaceCursorAt(Visual visual, Point point)
+        {
+            var onScreen = visual.PointToScreen(point);
+            CursorPlacer(new Point(onScreen.X, onScreen.Y));
+        }
+
         // The bounds of the screen that has the given point, or nothing when the window does not know its screens.
         // A test replaces it.
         internal static Func<Visual, PixelPoint, PixelRect?> ScreenBoundsAt { get; set; } = (visual, point) =>
@@ -72,9 +79,7 @@ namespace CMiX.UI.Controls.Parts
             if (topLevel == null)
                 return null;
 
-            var topLeft = topLevel.PointToScreen(new Point(0, 0));
-            var bottomRight = topLevel.PointToScreen(new Point(topLevel.ClientSize.Width, topLevel.ClientSize.Height));
-            return new PixelRect(topLeft, bottomRight);
+            return ScreenOf.ClientArea(topLevel);
         };
 
         // How much of the mouse movement counts while Shift is held, for the fine adjustment of a slider or a color wheel.

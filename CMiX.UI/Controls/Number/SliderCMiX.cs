@@ -213,14 +213,15 @@ namespace CMiX.UI.Controls.Number
         // pixels inside the track, on the screen.
         private const int CursorInset = 3;
 
-        private Point InsideTheTrack(PixelPoint point)
+        // The point is in the coordinates of the border. The result is a screen point.
+        private Point InsideTheTrack(Point pointOfTrack)
         {
-            var topLeft = Border!.PointToScreen(new Point(0, 0));
-            var bottomRight = Border.PointToScreen(new Point(Border.Bounds.Width, Border.Bounds.Height));
+            var point = Border!.PointToScreen(pointOfTrack);
+            var track = ScreenOf.Rect(Border);
 
             return new Point(
-                Clamp(point.X, topLeft.X + CursorInset, bottomRight.X - 1 - CursorInset),
-                Clamp(point.Y, topLeft.Y + CursorInset, bottomRight.Y - 1 - CursorInset));
+                Clamp(point.X, track.X + CursorInset, track.Right - 1 - CursorInset),
+                Clamp(point.Y, track.Y + CursorInset, track.Bottom - 1 - CursorInset));
         }
 
         // A track shorter than twice the inset keeps its middle.
@@ -234,9 +235,8 @@ namespace CMiX.UI.Controls.Number
             var upPoint = e.GetPosition(Border);
             if (!DragStartRules.IsDrag(_mouseDownPoint, upPoint) && IsEditable)
             {
-                var pressToScreen = Border.PointToScreen(_mouseDownPoint);
                 IsEditing = true;
-                DragEditHelper.PlaceCursorAt(InsideTheTrack(pressToScreen));
+                DragEditHelper.PlaceCursorAt(InsideTheTrack(_mouseDownPoint));
             }
             else
             {
@@ -256,7 +256,7 @@ namespace CMiX.UI.Controls.Number
             else if (Orientation == Orientation.Horizontal)
                 pointFromValue = new Point(MathHelper.Map(Value, Minimum, Maximum, 0, Border!.Bounds.Width), Border.Bounds.Height / 2);
 
-            DragEditHelper.PlaceCursorAt(InsideTheTrack(Border!.PointToScreen(pointFromValue)));
+            DragEditHelper.PlaceCursorAt(InsideTheTrack(pointFromValue));
         }
 
         // The value is back at the start, so the cursor goes on the thumb at the start value.

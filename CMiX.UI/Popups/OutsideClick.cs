@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.UI.Behaviors;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Popups
 {
@@ -63,7 +64,7 @@ namespace CMiX.UI.Popups
             if (e.Handled)
                 return;
 
-            var point = root.PointToScreen(e.GetPosition(root));
+            var point = ScreenOf.Pointer(e, root);
             var window = WindowOf(root);
 
             // A menu closes itself on the press, before the press reaches the windows. The press closed it, so it does nothing else.
@@ -161,9 +162,7 @@ namespace CMiX.UI.Popups
             if (popup.Child is not Control child || TopLevel.GetTopLevel(child) == null)
                 return false;
 
-            var topLeft = child.PointToScreen(new Point(0, 0));
-            var bottomRight = child.PointToScreen(new Point(child.Bounds.Width, child.Bounds.Height));
-            return new PixelRect(topLeft, bottomRight).Contains(point);
+            return ScreenOf.Rect(child).Contains(point);
         }
     }
 }

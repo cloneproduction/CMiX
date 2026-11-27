@@ -14,6 +14,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Popups
 {
@@ -85,7 +86,7 @@ namespace CMiX.UI.Popups
                 return;
 
             pointerId = e.Pointer.Id;
-            pressedAt = root.PointToScreen(e.GetPosition(root));
+            pressedAt = ScreenOf.Pointer(e, root);
             pressScaling = root.RenderScaling;
         }
 
@@ -131,7 +132,7 @@ namespace CMiX.UI.Popups
             if (pointerId != e.Pointer.Id || opened.Count == 0)
                 return;
 
-            var screen = root.PointToScreen(e.GetPosition(root));
+            var screen = ScreenOf.Pointer(e, root);
             if (!moved && IsFarFromPress(screen))
                 moved = true;
 
@@ -144,7 +145,7 @@ namespace CMiX.UI.Popups
             if (pointerId != e.Pointer.Id)
                 return;
 
-            var row = moved ? RowAt(root.PointToScreen(e.GetPosition(root))) : null;
+            var row = moved ? RowAt(ScreenOf.Pointer(e, root)) : null;
             End();
             Dispatcher.UIThread.Post(() => contextRequestedOnPress = false);
 
