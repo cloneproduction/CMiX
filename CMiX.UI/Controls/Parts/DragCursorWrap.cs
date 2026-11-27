@@ -31,7 +31,6 @@ namespace CMiX.UI.Controls.Parts
 
         private readonly Visual visual;
         private readonly InputElement captured;
-        private readonly Cursor? cursorBefore;
         private global::Avalonia.Vector shift;
         private global::Avalonia.Vector pendingJump;
         private PixelPoint? arrival;
@@ -46,12 +45,11 @@ namespace CMiX.UI.Controls.Parts
             this.visual = visual;
             this.captured = captured;
             last = start;
-            cursorBefore = captured.Cursor;
             captured.Cursor = new Cursor(StandardCursorType.None);
         }
 
-        // The cursor comes back as it was before the press.
-        public void Dispose() => captured.Cursor = cursorBefore;
+        // The cursor of the theme comes back. No theme of CMiX sets a cursor on the control itself.
+        public void Dispose() => captured.ClearValue(InputElement.CursorProperty);
 
         // The position of the pointer in the units of the visual, as if the cursor had never been moved by a wrap.
         public Point Position(PointerEventArgs e)

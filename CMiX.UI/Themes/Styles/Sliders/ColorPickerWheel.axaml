@@ -105,7 +105,6 @@
     </ControlTheme>
 
     <ControlTheme x:Key="SliderCMiXBrightness" TargetType="ui:SliderCMiX">
-        <Setter Property="(ui:MouseDown.IsEnabled)" Value="True" />
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Maximum" Value="100" />
         <Setter Property="Orientation" Value="Vertical" />
@@ -139,10 +138,6 @@
             <Setter Property="Minimum" Value="{TemplateBinding Minimum}" />
             <Setter Property="Maximum" Value="{TemplateBinding Maximum}" />
             <Setter Property="Value" Value="{TemplateBinding Value, Mode=TwoWay}" />
-        </Style>
-
-        <Style Selector="^[(ui|MouseDown.IsMouseLeftButtonDown)=True]">
-            <Setter Property="Cursor" Value="None" />
         </Style>
 
     </ControlTheme>

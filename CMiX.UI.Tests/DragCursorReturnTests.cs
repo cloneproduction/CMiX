@@ -193,6 +193,24 @@ namespace CMiX.UI.Tests
             Assert.NotEqual(before, slider.Value);
         }
 
+        [AvaloniaFact]
+        public void Press_ABrightnessSlider_HidesTheCursorBeforeTheFirstMove()
+        {
+            using var spy = new CursorSpy();
+            var slider = BrightnessSlider();
+            var window = TestWindow.ShowWithoutClips(slider, 1500, 1200);
+            var center = slider.TranslatePoint(new Point(8, 100), window)!.Value;
+
+            window.MouseMove(center);
+            window.MouseDown(center, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(StandardCursorType.None.ToString(), slider.Cursor?.ToString());
+
+            window.MouseUp(center, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(StandardCursorType.None.ToString(), slider.Cursor?.ToString());
+        }
+
         [AvaloniaTheory]
         [InlineData(true)]
         [InlineData(false)]
