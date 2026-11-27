@@ -14,8 +14,10 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -73,6 +75,18 @@ namespace CMiX.Studio.Avalonia.Tests
             var panel = popup.Child!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Surface");
             Assert.Equal(toggle.PointToScreen(new Point(0, 0)).X, panel.PointToScreen(new Point(0, 0)).X);
             Assert.Equal(toggle.PointToScreen(new Point(0, toggle.Bounds.Height)).Y - 1, panel.PointToScreen(new Point(0, 0)).Y);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheSwapToggle_HasThePositionOfTheFirstPartOfTheBar()
+        {
+            var (view, _, _) = Show();
+            var toggle = SwapToggle(view);
+            var bar = view.GetVisualDescendants().OfType<DockPanelPositioned>().Single();
+            var addBox = bar.Children.Single(child => child.GetType() == typeof(ContentControl));
+
+            Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(toggle));
+            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(addBox));
         }
 
         [AvaloniaFact]

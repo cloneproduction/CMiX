@@ -22,7 +22,7 @@
             </ui:ListBoxCMiX.DataTemplates>
         </ui:ListBoxCMiX>
 
-        <ui:DockPanelPositioned>
+        <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingItem}">
 
             <ui:ButtonIcon
                 x:Name="removeButton"
@@ -35,7 +35,6 @@
 
             <ui:ButtonIcon
                 x:Name="moveDownButton"
-                Margin="0,0,1,0"
                 Command="{Binding ManagerReorderService.MoveItemDownCommand, FallbackValue={x:Null}}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
@@ -45,7 +44,6 @@
 
             <ui:ButtonIcon
                 x:Name="moveUpButton"
-                Margin="1,0"
                 Command="{Binding ManagerReorderService.MoveItemUpCommand, FallbackValue={x:Null}}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
@@ -62,32 +60,35 @@
                 Classes="filled"
                 IconKey="Duplicate" />
 
-            <ToggleButton
-                x:Name="swapToggle"
-                ui:ToggleButtonWheel.IsSteppable="False"
-                Width="{DynamicResource ControlHeightMD}"
-                Height="{DynamicResource ControlHeightMD}"
-                Content="⇄"
-                DockPanel.Dock="Left"
-                IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
+            <Panel x:Name="swapHost" DockPanel.Dock="Left">
 
-            <Popup
-                ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}"
-                Placement="BottomEdgeAlignedLeft"
-                VerticalOffset="-1">
-                <ui:DropdownFrame>
-                    <ui:ListSearchableItemPicker
-                        Picked="OnSwapListPicked"
-                        ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
-                        ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
-                        TextPath="PrefabService.Name.Value" />
-                </ui:DropdownFrame>
-            </Popup>
+                <ToggleButton
+                    x:Name="swapToggle"
+                    ui:ToggleButtonWheel.IsSteppable="False"
+                    ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=swapHost}"
+                    Width="{DynamicResource ControlHeightMD}"
+                    Height="{DynamicResource ControlHeightMD}"
+                    Content="⇄"
+                    IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
+
+                <Popup
+                    ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}"
+                    Placement="BottomEdgeAlignedLeft"
+                    VerticalOffset="-1">
+                    <ui:DropdownFrame>
+                        <ui:ListSearchableItemPicker
+                            Picked="OnSwapListPicked"
+                            ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
+                            ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
+                            TextPath="PrefabService.Name.Value" />
+                    </ui:DropdownFrame>
+                </Popup>
+
+            </Panel>
 
             <!--  SELECTION PANEL (type picker)  -->
             <ContentControl
                 Height="{DynamicResource ControlHeightMD}"
-                Margin="1,0"
                 Content="{Binding AddContent, ElementName=listPrefabSlot}"
                 DockPanel.Dock="Left" />
 
