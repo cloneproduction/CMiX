@@ -19,16 +19,7 @@ namespace CMiX.UI.Controls.Parts
         public static bool GetIsSteppable(SelectingItemsControl control) => control.GetValue(IsSteppableProperty);
         public static void SetIsSteppable(SelectingItemsControl control, bool value) => control.SetValue(IsSteppableProperty, value);
 
-        static SelectingItemsControlWheel()
-        {
-            IsSteppableProperty.Changed.AddClassHandler<SelectingItemsControl>((control, e) =>
-            {
-                control.RemoveHandler(InputElement.PointerWheelChangedEvent, OnBubble);
-
-                if (e.NewValue is true)
-                    control.AddHandler(InputElement.PointerWheelChangedEvent, OnBubble, RoutingStrategies.Bubble);
-            });
-        }
+        static SelectingItemsControlWheel() => WheelStepSwitch.Follow<SelectingItemsControl>(IsSteppableProperty, OnBubble, RoutingStrategies.Bubble);
 
         // Moves the selection by one item and marks the event as handled.
         public static void Step(SelectingItemsControl control, PointerWheelEventArgs e)

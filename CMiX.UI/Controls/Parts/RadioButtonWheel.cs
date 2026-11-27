@@ -21,16 +21,7 @@ namespace CMiX.UI.Controls.Parts
         public static bool GetIsSteppable(RadioButton radio) => radio.GetValue(IsSteppableProperty);
         public static void SetIsSteppable(RadioButton radio, bool value) => radio.SetValue(IsSteppableProperty, value);
 
-        static RadioButtonWheel()
-        {
-            IsSteppableProperty.Changed.AddClassHandler<RadioButton>((radio, e) =>
-            {
-                radio.RemoveHandler(InputElement.PointerWheelChangedEvent, OnTunnel);
-
-                if (e.NewValue is true)
-                    radio.AddHandler(InputElement.PointerWheelChangedEvent, OnTunnel, RoutingStrategies.Tunnel);
-            });
-        }
+        static RadioButtonWheel() => WheelStepSwitch.Follow<RadioButton>(IsSteppableProperty, OnTunnel, RoutingStrategies.Tunnel);
 
         private static void OnTunnel(object? sender, PointerWheelEventArgs e)
         {

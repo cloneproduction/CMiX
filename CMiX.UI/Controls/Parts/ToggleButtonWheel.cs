@@ -17,16 +17,7 @@ namespace CMiX.UI.Controls.Parts
         public static bool GetIsSteppable(ToggleButton toggle) => toggle.GetValue(IsSteppableProperty);
         public static void SetIsSteppable(ToggleButton toggle, bool value) => toggle.SetValue(IsSteppableProperty, value);
 
-        static ToggleButtonWheel()
-        {
-            IsSteppableProperty.Changed.AddClassHandler<ToggleButton>((toggle, e) =>
-            {
-                toggle.RemoveHandler(InputElement.PointerWheelChangedEvent, OnTunnel);
-
-                if (e.NewValue is true)
-                    toggle.AddHandler(InputElement.PointerWheelChangedEvent, OnTunnel, RoutingStrategies.Tunnel);
-            });
-        }
+        static ToggleButtonWheel() => WheelStepSwitch.Follow<ToggleButton>(IsSteppableProperty, OnTunnel, RoutingStrategies.Tunnel);
 
         private static void OnTunnel(object? sender, PointerWheelEventArgs e)
         {
