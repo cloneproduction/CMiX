@@ -245,11 +245,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void IconBrush_NotSet_GivesTheIconTheForegroundBrush()
+        public void IconBrush_NotSet_GivesTheIconTheForegroundOfTheHeader()
         {
             var expander = ShowGroup("Folder", null, null, 0);
 
-            Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)Part<AppIcon>(expander, "icon").Foreground!).Color);
+            Assert.Same(HeaderToggle(expander).Foreground, Part<AppIcon>(expander, "icon").Foreground);
         }
 
         [AvaloniaFact]

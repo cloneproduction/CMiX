@@ -68,16 +68,6 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(IconBrushProperty, value);
         }
 
-        public static readonly StyledProperty<IBrush?> IconForegroundProperty =
-            AvaloniaProperty.Register<ListItemIcon, IBrush?>(nameof(IconForeground));
-
-        // The colour that the icon shows. The styles of ListItemIcon set it from the state of the item.
-        public IBrush? IconForeground
-        {
-            get => GetValue(IconForegroundProperty);
-            set => SetValue(IconForegroundProperty, value);
-        }
-
         public static readonly StyledProperty<double> IconOpacityProperty =
             AvaloniaProperty.Register<ListItemIcon, double>(nameof(IconOpacity), 1);
 

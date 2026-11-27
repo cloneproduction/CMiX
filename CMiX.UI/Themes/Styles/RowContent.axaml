@@ -43,7 +43,7 @@
                                 <ui:AppIcon
                                     Name="PART_KindIcon"
                                     IconKey="{TemplateBinding IconKey}"
-                                    Foreground="{TemplateBinding IconBrush}"
+                                    CategoryBrush="{TemplateBinding IconBrush}"
                                     IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                             </ui:StackPanelIcons>
                         </Border>

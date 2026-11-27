@@ -105,7 +105,7 @@
                     <ui:AppIcon
                         Name="icon"
                         IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
-                        Foreground="{Binding $parent[ui:ExpanderIndented].IconBrush, TargetNullValue={StaticResource ForegroundBrush}}" />
+                        CategoryBrush="{Binding $parent[ui:ExpanderIndented].IconBrush}" />
                     <ui:TextOutlined
                         Name="count"
                         Theme="{StaticResource TextOutlinedCount}"
