@@ -6,7 +6,7 @@
     <!-- Template structure follows the Avalonia Simple theme TextBox skeleton with CMiX visual properties applied -->
 
     <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
@@ -104,7 +104,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="TextBoxNumbersOnly" TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ui:NumbersOnly.IsEnabled" Value="True" />
@@ -121,9 +121,9 @@
             <ControlTemplate>
                 <Border
                     Name="border"
-                    Background="{DynamicResource Grey100Brush}"
-                    BorderBrush="{DynamicResource Grey100Brush}"
-                    BorderThickness="1"
+                    Background="{DynamicResource SurfaceInputBrush}"
+                    BorderBrush="{DynamicResource OutlineInputBrush}"
+                    BorderThickness="{DynamicResource OutlineThickness}"
                     CornerRadius="{TemplateBinding CornerRadius}"
                     Margin="0"
                     Padding="0"

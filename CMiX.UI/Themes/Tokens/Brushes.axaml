@@ -49,8 +49,9 @@
     <SolidColorBrush x:Key="ListTreeCardDropTargetBrush" Color="{DynamicResource ListTreeCardDropTarget}" />
     <SolidColorBrush x:Key="ListTreeIconDimmedBrush" Color="{DynamicResource Grey800}" />
 
-    <!-- The states of the controls. Surface controls (buttons, toggles, combo boxes, values, sliders) read SurfaceRaisedBrush
-         at rest, SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. ThemeBrushes derives the
+    <!-- The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest,
+         SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. A value, a slider and a text box
+         read SurfaceInputBrush and its Hover and Pressed brushes in the same way. ThemeBrushes derives the
          hover and pressed brushes of every role with HoverRules. The on state is AccentMutedBrush, under the pointer too,
          with ActiveForegroundBrush text.
          Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha. -->
