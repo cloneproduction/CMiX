@@ -8,9 +8,10 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -31,7 +32,6 @@ namespace CMiX.UI.Tests
         {
             var field = new TextBox { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             var other = new Button();
-            CancelOnRightClick.Install(field);
             var window = TestWindow.Show(new StackPanel { Children = { field, other } }, 400, 200);
             window.UpdateLayout();
             var screen = new Screen { Window = window, Field = field, Other = other };
@@ -118,6 +118,102 @@ namespace CMiX.UI.Tests
             Assert.False(handled);
             Assert.Equal(0, screen.Escapes);
             Assert.True(screen.Field.IsFocused);
+        }
+
+        private sealed class Scene
+        {
+            public TextBox Field { get; } = new() { Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
+            public Border Menu { get; } = new()
+            {
+                Width = 100,
+                Height = 30,
+                Background = Brushes.Gray,
+                ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Other" } } },
+            };
+            public Window Window { get; }
+            public int Escapes { get; private set; }
+
+            public Scene()
+            {
+                Window = TestWindow.ShowWithoutClips(new StackPanel { Children = { Field, Menu } }, 400, 200);
+                Field.KeyDown += (_, e) =>
+                {
+                    if (e.Key == Key.Escape)
+                        Escapes++;
+                };
+            }
+        }
+
+        [AvaloniaFact]
+        public void RightPress_OutsideAFocusedTextBox_CancelsAndOpensNoMenu()
+        {
+            var scene = new Scene();
+            Focus(scene.Field);
+
+            PointerInput.Click(scene.Window, scene.Menu, MouseButton.Right);
+
+            Assert.Equal(2, scene.Escapes);
+            Assert.False(scene.Menu.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_OnAFocusedTextBox_OpensNoTextMenu()
+        {
+            var scene = new Scene();
+            scene.Field.ContextFlyout = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } };
+            Focus(scene.Field);
+
+            PointerInput.Click(scene.Window, scene.Field, MouseButton.Right);
+
+            Assert.Equal(2, scene.Escapes);
+            Assert.False(scene.Field.ContextFlyout!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_OutsideAFocusedTextBox_MovesTheFocusAwayAndReachesTheControl()
+        {
+            var scene = new Scene();
+            var reached = 0;
+            scene.Menu.AddHandler(InputElement.PointerPressedEvent, (_, _) => reached++, RoutingStrategies.Tunnel);
+            Focus(scene.Field);
+
+            PointerInput.Click(scene.Window, scene.Menu, MouseButton.Left);
+
+            Assert.False(scene.Field.IsKeyboardFocusWithin);
+            Assert.Equal(1, reached);
+            Assert.Equal(0, scene.Escapes);
+        }
+
+        // The TextBox of a DragValue in edit mode has the rule of NumericInput only: one cancel, and no Escape of this rule.
+        [AvaloniaFact]
+        public void RightPress_OutsideADragValueInEditMode_CancelsOnce()
+        {
+            var other = new Border { Width = 100, Height = 30, Background = Brushes.Gray };
+            var drag = new DragValue { Width = 200, Height = 30, Value = 4 };
+            var window = TestWindow.ShowWithoutClips(new StackPanel { Children = { drag, other } }, 300, 200);
+            drag.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            var field = Parts.Find<TextBox>(drag, "PART_TextBox");
+            Focus(field);
+            field.Text = "7";
+            var escapes = 0;
+            field.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Escape)
+                    escapes++;
+            };
+            var cancels = 0;
+            drag.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == DragValue.IsEditingProperty && e.NewValue is false)
+                    cancels++;
+            };
+
+            PointerInput.Click(window, other, MouseButton.Right);
+
+            Assert.Equal(0, escapes);
+            Assert.Equal(1, cancels);
+            Assert.Equal(4, drag.Value);
         }
     }
 }
