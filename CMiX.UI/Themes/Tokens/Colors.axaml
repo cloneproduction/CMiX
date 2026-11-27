@@ -94,4 +94,25 @@
     <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.74:1 on PopupCardBackground (WCAG AA). -->
     <Color x:Key="ShortcutText">#FF85858C</Color>
 
+    <!-- The roles of the theme. A style and a view read a role, never a grey. -->
+    <StaticResource x:Key="SurfaceWindow" ResourceKey="Grey100" />
+    <StaticResource x:Key="SurfaceSide" ResourceKey="Grey150" />
+    <StaticResource x:Key="SurfacePanel" ResourceKey="Grey200" />
+    <StaticResource x:Key="SurfaceCard" ResourceKey="Grey300" />
+    <StaticResource x:Key="SurfaceRaised" ResourceKey="Grey600" />
+    <StaticResource x:Key="SurfaceInput" ResourceKey="Grey100" />
+    <StaticResource x:Key="SurfacePopup" ResourceKey="PopupCardBackground" />
+    <StaticResource x:Key="OutlineWidget" ResourceKey="Grey600" />
+    <StaticResource x:Key="OutlineInput" ResourceKey="Grey500" />
+    <StaticResource x:Key="OutlinePopup" ResourceKey="Grey400" />
+    <StaticResource x:Key="OutlinePanel" ResourceKey="PanelSideOutline" />
+    <StaticResource x:Key="TextQuiet" ResourceKey="TreeTextRest" />
+    <StaticResource x:Key="TextMuted" ResourceKey="ShortcutText" />
+    <StaticResource x:Key="TextOn" ResourceKey="ActiveText" />
+    <StaticResource x:Key="Accent" ResourceKey="AccentPrimary" />
+    <StaticResource x:Key="AccentMuted" ResourceKey="AccentSecondary" />
+    <StaticResource x:Key="StatusDanger" ResourceKey="PopupCardDanger" />
+    <StaticResource x:Key="StatusWarning" ResourceKey="PopupCardWarning" />
+    <StaticResource x:Key="SliderFill" ResourceKey="AccentSecondary" />
+
 </ResourceDictionary>

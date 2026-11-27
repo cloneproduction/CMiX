@@ -124,4 +124,25 @@
     <SolidColorBrush x:Key="HintStripBackgroundBrush" Color="{DynamicResource Grey200}" />
     <SolidColorBrush x:Key="HintStripTextBrush" Color="{DynamicResource ShortcutText}" />
 
+    <!-- The roles of the theme. A style and a view read a role, never a grey. -->
+    <SolidColorBrush x:Key="SurfaceWindowBrush" Color="{DynamicResource SurfaceWindow}" />
+    <SolidColorBrush x:Key="SurfaceSideBrush" Color="{DynamicResource SurfaceSide}" />
+    <SolidColorBrush x:Key="SurfacePanelBrush" Color="{DynamicResource SurfacePanel}" />
+    <SolidColorBrush x:Key="SurfaceCardBrush" Color="{DynamicResource SurfaceCard}" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{DynamicResource SurfaceRaised}" />
+    <SolidColorBrush x:Key="SurfaceInputBrush" Color="{DynamicResource SurfaceInput}" />
+    <SolidColorBrush x:Key="SurfacePopupBrush" Color="{DynamicResource SurfacePopup}" />
+    <SolidColorBrush x:Key="OutlineWidgetBrush" Color="{DynamicResource OutlineWidget}" />
+    <SolidColorBrush x:Key="OutlineInputBrush" Color="{DynamicResource OutlineInput}" />
+    <SolidColorBrush x:Key="OutlinePopupBrush" Color="{DynamicResource OutlinePopup}" />
+    <SolidColorBrush x:Key="OutlinePanelBrush" Color="{DynamicResource OutlinePanel}" />
+    <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource Text}" />
+    <SolidColorBrush x:Key="TextQuietBrush" Color="{DynamicResource TextQuiet}" />
+    <SolidColorBrush x:Key="TextOnBrush" Color="{DynamicResource TextOn}" />
+    <SolidColorBrush x:Key="AccentMutedBrush" Color="{DynamicResource AccentMuted}" />
+    <SolidColorBrush x:Key="StatusDangerBrush" Color="{DynamicResource StatusDanger}" />
+    <SolidColorBrush x:Key="StatusWarningBrush" Color="{DynamicResource StatusWarning}" />
+    <SolidColorBrush x:Key="StatusSuccessBrush" Color="{DynamicResource StatusSuccess}" />
+    <SolidColorBrush x:Key="SliderFillBrush" Color="{DynamicResource SliderFill}" />
+
 </ResourceDictionary>
