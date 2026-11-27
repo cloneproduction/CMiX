@@ -9,26 +9,16 @@
             <ControlTemplate>
                 <ui:ContentCaptioned Caption="{TemplateBinding Caption}">
 
-                    <!-- A slot shows only with a content, so an empty slot leaves no gap. -->
-                    <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
-
-                        <ContentPresenter
-                            Content="{TemplateBinding LeadingContent}"
-                            DockPanel.Dock="Left"
-                            IsVisible="{TemplateBinding LeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-                        <ContentPresenter
-                            Content="{TemplateBinding TrailingContent}"
-                            DockPanel.Dock="Right"
-                            IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ui:ContentControlSlots
+                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
+                        LeadingContent="{TemplateBinding LeadingContent}"
+                        TrailingContent="{TemplateBinding TrailingContent}">
 
                         <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                             <Border
                                 Name="mainBorder"
-                                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                                 Background="{DynamicResource StateIdleBrush}"
-                                BorderBrush="Transparent"
-                                Classes="BorderMask">
+                                BorderBrush="Transparent">
 
                                 <Panel>
 
@@ -82,7 +72,7 @@
                             </Border>
                         </Panel>
 
-                    </DockPanel>
+                    </ui:ContentControlSlots>
 
                 </ui:ContentCaptioned>
             </ControlTemplate>
@@ -135,25 +125,16 @@
     <ControlTheme x:Key="DragValueInlineCaption" TargetType="ui:DragValue" BasedOn="{StaticResource {x:Type ui:DragValue}}">
         <Setter Property="Template">
             <ControlTemplate>
-                <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
-
-                    <ContentPresenter
-                        Content="{TemplateBinding LeadingContent}"
-                        DockPanel.Dock="Left"
-                        IsVisible="{TemplateBinding LeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-                    <ContentPresenter
-                        Content="{TemplateBinding TrailingContent}"
-                        DockPanel.Dock="Right"
-                        IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ui:ContentControlSlots
+                    ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
+                    LeadingContent="{TemplateBinding LeadingContent}"
+                    TrailingContent="{TemplateBinding TrailingContent}">
 
                     <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                         <Border
                             Name="mainBorder"
-                            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                             Background="{DynamicResource StateIdleBrush}"
-                            BorderBrush="Transparent"
-                            Classes="BorderMask">
+                            BorderBrush="Transparent">
 
                             <Panel>
 
@@ -217,7 +198,7 @@
                         </Border>
                     </Panel>
 
-                </DockPanel>
+                </ui:ContentControlSlots>
             </ControlTemplate>
         </Setter>
     </ControlTheme>

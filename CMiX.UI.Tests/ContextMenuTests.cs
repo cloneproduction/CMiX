@@ -56,7 +56,7 @@ namespace CMiX.UI.Tests
         public void Slider_RightClickInEditMode_EndsTheEditAndKeepsTheMenuClosed()
         {
             var slider = NewSlider();
-            var window = TestWindow.Show(slider, 300, 200);
+            var window = TestWindow.ShowWithoutClips(slider, 300, 200);
             slider.IsEditing = true;
 
             var requests = RightClick(window, slider);
