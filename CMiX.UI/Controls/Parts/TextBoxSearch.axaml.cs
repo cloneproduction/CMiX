@@ -29,6 +29,7 @@ namespace CMiX.UI.Controls.Parts
         public TextBoxSearch()
         {
             InitializeComponent();
+            CancelOnRightClick.Install(PART_Search);
             UpdateClear();
         }
 

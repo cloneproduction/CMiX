@@ -122,6 +122,22 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(screen.Box.Field.IsEffectivelyVisible);
         }
 
+        [AvaloniaFact]
+        public void RightClick_InTheField_LeavesTheSearch()
+        {
+            var (screen, scene) = Show();
+            Search(screen, "Layer");
+            var point = screen.Input.TranslatePoint(new Point(screen.Input.Bounds.Width / 2, screen.Input.Bounds.Height / 2), screen.Window)!.Value;
+
+            screen.Window.MouseDown(point, MouseButton.Right);
+            screen.Window.MouseUp(point, MouseButton.Right);
+            screen.Window.Settle();
+
+            Assert.Equal(string.Empty, scene.Tree.SearchText);
+            Assert.True(screen.Input.IsFocused);
+            Assert.False(screen.Box.Clear.IsVisible);
+        }
+
         // The search puts the cursor on the first match.
         [AvaloniaFact]
         public void Enter_InTheField_MovesTheCursorThroughTheMatchesAndGoesRound()
