@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ControlTheme x:Key="RepeatButtonDecrease" TargetType="RepeatButton">
-        <Setter Property="Background" Value="{DynamicResource AccentInactiveBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">

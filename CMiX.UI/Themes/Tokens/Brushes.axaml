@@ -5,8 +5,6 @@
     <SolidColorBrush x:Key="Shadow" Opacity="0.2" Color="Black" />
 
     <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource Accent}" />
-    <!-- Slider.axaml reads it until step 3.3 of the theme plan gives the slider its own fill. -->
-    <SolidColorBrush x:Key="AccentInactiveBrush" Color="{DynamicResource AccentMuted}" />
     <SolidColorBrush x:Key="AccentHighlightBrush" Color="{DynamicResource AccentHighlight}" />
 
     <!-- The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush. -->
