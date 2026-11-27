@@ -14,6 +14,13 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "Grey150",
+                                          "type":  "Color",
+                                          "raw":  "#FF18181B",
+                                          "css":  "#18181B",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "Grey200",
                                           "type":  "Color",
                                           "raw":  "#FF212124",
@@ -71,10 +78,24 @@ window.CMIX_TOKENS = {
                                       },
                                       {
                                           "name":  "TreeBackground",
+                                          "type":  "StaticResource",
+                                          "raw":  "Grey150",
+                                          "css":  "var(--Grey150)",
+                                          "note":  "The color under the rows of the project tree: the surface of a side panel (Grey150). The palette of the rows mixes against it."
+                                      },
+                                      {
+                                          "name":  "PanelSideBackground",
+                                          "type":  "StaticResource",
+                                          "raw":  "Grey150",
+                                          "css":  "var(--Grey150)",
+                                          "note":  "A side panel of the window: a surface one half step over the window (Grey100), which shows as the gap between two panels."
+                                      },
+                                      {
+                                          "name":  "PanelSideOutline",
                                           "type":  "Color",
-                                          "raw":  "#FF0F0F12",
-                                          "css":  "#0F0F12",
-                                          "note":  "The color under the rows of the project tree: the window surface (Grey100). The palette of the rows mixes against it."
+                                          "raw":  "#0FFFFFFF",
+                                          "css":  "#FFFFFF0F",
+                                          "note":  ""
                                       },
                                       {
                                           "name":  "AccentPrimary",
@@ -331,8 +352,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeRowDragged",
                                           "type":  "Color",
-                                          "raw":  "#FF353538",
-                                          "css":  "#353538",
+                                          "raw":  "#FF3D3D3F",
+                                          "css":  "#3D3D3F",
                                           "note":  "The new list tree. An opaque surface is white at a strength over TreeBackground. A band is white with alpha over what is under it."
                                       },
                                       {
@@ -352,8 +373,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ListTreeCardDropTarget",
                                           "type":  "Color",
-                                          "raw":  "#FF1B1B1E",
-                                          "css":  "#1B1B1E",
+                                          "raw":  "#FF242426",
+                                          "css":  "#242426",
                                           "note":  ""
                                       },
                                       {
@@ -476,13 +497,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "CategoryModulatorBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource CategoryModulator}",
-                                          "css":  "var(--CategoryModulator)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "PanelBackground",
                                           "type":  "SolidColorBrush",
                                           "raw":  "Black, Opacity 0.3",
@@ -553,11 +567,32 @@ window.CMIX_TOKENS = {
                                           "note":  "The background of the project tree and the layer that dims a row."
                                       },
                                       {
+                                          "name":  "PanelSideBackgroundBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource PanelSideBackground}",
+                                          "css":  "var(--PanelSideBackground)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "PanelSideOutlineBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource PanelSideOutline}",
+                                          "css":  "var(--PanelSideOutline)",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "Grey100Brush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey100}",
                                           "css":  "var(--Grey100)",
                                           "note":  "The indent guides of the project tree: a quiet line at each level, and a stronger line on the branch of the cursor row."
+                                      },
+                                      {
+                                          "name":  "Grey150Brush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource Grey150}",
+                                          "css":  "var(--Grey150)",
+                                          "note":  ""
                                       },
                                       {
                                           "name":  "Grey200Brush",
@@ -840,11 +875,11 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "MarginCard",
-                                          "type":  "Thickness",
-                                          "raw":  "2,1",
-                                          "css":  "1px 2px",
-                                          "note":  "The space around a card, such as ExpanderIndented: SpacingXS at the sides, SpacingXXS above and below."
+                                          "name":  "CornerRadiusPanelSide",
+                                          "type":  "CornerRadius",
+                                          "raw":  "4",
+                                          "css":  "4px",
+                                          "note":  "The one exception: a side panel of the window."
                                       },
                                       {
                                           "name":  "ControlHeightXS",
@@ -905,9 +940,9 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "SplitterColumnOverlap",
                                           "type":  "Thickness",
-                                          "raw":  "0,0,-6,0",
-                                          "css":  "0 -6px 0 0",
-                                          "note":  "A vertical splitter lies over the edge between two columns: SplitterSize less the scroll bar margin is in the right column."
+                                          "raw":  "-2,0",
+                                          "css":  "0 -2px",
+                                          "note":  "A vertical splitter fills a gap column of SpacingSM: it goes past each side by half of SplitterSize less SpacingSM."
                                       },
                                       {
                                           "name":  "ScrollBarSize",
@@ -1134,11 +1169,67 @@ window.CMIX_TOKENS = {
                                           "note":  "The space above and below a line that parts a menu or a tooltip."
                                       },
                                       {
+                                          "name":  "GapStartSM",
+                                          "type":  "Thickness",
+                                          "raw":  "4,0,0,0",
+                                          "css":  "0 0 0 4px",
+                                          "note":  "A gap that a part takes with it when it hides, or the room of a control that lies over the content."
+                                      },
+                                      {
+                                          "name":  "GapStartMD",
+                                          "type":  "Thickness",
+                                          "raw":  "8,0,0,0",
+                                          "css":  "0 0 0 8px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "GapStartLG",
+                                          "type":  "Thickness",
+                                          "raw":  "12,0,0,0",
+                                          "css":  "0 0 0 12px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "GapStartControl",
+                                          "type":  "Thickness",
+                                          "raw":  "24,0,0,0",
+                                          "css":  "0 0 0 24px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "GapEndMD",
+                                          "type":  "Thickness",
+                                          "raw":  "0,0,8,0",
+                                          "css":  "0 8px 0 0",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "GapEndControl",
+                                          "type":  "Thickness",
+                                          "raw":  "0,0,24,0",
+                                          "css":  "0 24px 0 0",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "MenuBarPadding",
                                           "type":  "Thickness",
                                           "raw":  "2,2,2,4",
                                           "css":  "2px 2px 4px 2px",
                                           "note":  "The space around the main menu bar: SpacingXS, and SpacingSM below it."
+                                      },
+                                      {
+                                          "name":  "PaddingPanels",
+                                          "type":  "Thickness",
+                                          "raw":  "2",
+                                          "css":  "2px",
+                                          "note":  "The space of the window around the side panels: SpacingXS. Two panels are SpacingSM apart."
+                                      },
+                                      {
+                                          "name":  "PanelSideOutlineThickness",
+                                          "type":  "Thickness",
+                                          "raw":  "1",
+                                          "css":  "1px",
+                                          "note":  ""
                                       },
                                       {
                                           "name":  "IconCellMargin",
@@ -1274,25 +1365,11 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "MarginItem",
-                                          "type":  "Thickness",
-                                          "raw":  "0,0,0,1",
-                                          "css":  "0 0 1px 0",
-                                          "note":  "SpacingItem under a card in a stack, such as ExpanderIndented."
-                                      },
-                                      {
                                           "name":  "RowContentMargin",
                                           "type":  "Thickness",
                                           "raw":  "0,0,4,0",
                                           "css":  "0 4px 0 0",
                                           "note":  "The last icon of a row ends SpacingIcons before the end of the row."
-                                      },
-                                      {
-                                          "name":  "RowIconMargin",
-                                          "type":  "Thickness",
-                                          "raw":  "5,0",
-                                          "css":  "0 5px",
-                                          "note":  ""
                                       },
                                       {
                                           "name":  "RowNamePadding",
@@ -1307,13 +1384,6 @@ window.CMIX_TOKENS = {
                                           "raw":  "0,0,6,0",
                                           "css":  "0 6px 0 0",
                                           "note":  "A name box after the icon cell: the box has its own SpacingSM before the text."
-                                      },
-                                      {
-                                          "name":  "RowLeftBorderWidth",
-                                          "type":  "Double",
-                                          "raw":  "3",
-                                          "css":  "3px",
-                                          "note":  "The kind colour line at the left of a hovered or selected row."
                                       },
                                       {
                                           "name":  "ListTreeIndent",
@@ -1337,6 +1407,13 @@ window.CMIX_TOKENS = {
                                           "note":  "The space inside the toolbar: SpacingSM."
                                       },
                                       {
+                                          "name":  "ListTreeToolbarPaddingSides",
+                                          "type":  "Thickness",
+                                          "raw":  "4,0",
+                                          "css":  "0 4px",
+                                          "note":  "The space at the two sides of the toolbar of the tree. The toolbar is one row of ControlHeightMD."
+                                      },
+                                      {
                                           "name":  "ListTreeDropOutlineThickness",
                                           "type":  "Double",
                                           "raw":  "1.5",
@@ -1345,16 +1422,16 @@ window.CMIX_TOKENS = {
                                       },
                                       {
                                           "name":  "ListTreeToggleSize",
-                                          "type":  "Double",
-                                          "raw":  "14",
-                                          "css":  "14px",
-                                          "note":  "ControlHeightXS, SpacingIcons, and the two of them for two toggles. A test keeps them in step."
+                                          "type":  "StaticResource",
+                                          "raw":  "ControlHeightXS",
+                                          "css":  "var(--ControlHeightXS)",
+                                          "note":  "The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step."
                                       },
                                       {
                                           "name":  "ListTreeToggleGap",
-                                          "type":  "Double",
-                                          "raw":  "4",
-                                          "css":  "4px",
+                                          "type":  "StaticResource",
+                                          "raw":  "SpacingIcons",
+                                          "css":  "var(--SpacingIcons)",
                                           "note":  ""
                                       },
                                       {
@@ -1377,13 +1454,6 @@ window.CMIX_TOKENS = {
                                           "raw":  "18",
                                           "css":  "18px",
                                           "note":  "The largest scroll of one step of the timer."
-                                      },
-                                      {
-                                          "name":  "DragThreshold",
-                                          "type":  "Double",
-                                          "raw":  "4",
-                                          "css":  "4px",
-                                          "note":  "The distance that a press moves before a drag starts."
                                       },
                                       {
                                           "name":  "CursorFrameThickness",

@@ -266,7 +266,7 @@ body {
 /* The demo of AppIcon and of CategoryPalette. */
 .g-icons { display: grid; grid-template-columns: repeat(6, 160px); gap: 8px 16px; }
 .g-icon { display: flex; gap: 8px; align-items: center; font: 400 12px/16px var(--c-mono); color: var(--c-text); }
-.g-palette { display: grid; grid-template-columns: 170px repeat(6, 84px); gap: 4px 6px; align-items: center; font: 400 12px/16px var(--c-mono); color: var(--c-text); }
+.g-palette { display: grid; grid-template-columns: 170px repeat(9, 84px); gap: 4px 6px; align-items: center; font: 400 12px/16px var(--c-mono); color: var(--c-text); }
 .g-palette > i { display: flex; align-items: center; justify-content: center; height: 26px; border-radius: 2px; font: 600 10px/1 var(--c-mono); font-style: normal; color: #FFFFFF; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 .g-palette > b { font: 700 11px/16px var(--c-sans); letter-spacing: 0.06em; color: var(--c-mute); }
 .g-palette > span { white-space: nowrap; }

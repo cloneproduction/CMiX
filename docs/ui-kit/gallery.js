@@ -88,7 +88,7 @@
 
         function block(title, lines) {
             var d = el('div', 'g-readblock');
-            d.appendChild(el('h3', '', title));
+            if (title) d.appendChild(el('h3', '', title));
             lines.forEach(function (line) {
                 var p = el('p');
                 line.split('`').forEach(function (part, i) { p.appendChild(i % 2 ? el('code', '', part) : document.createTextNode(part)); });
@@ -98,37 +98,10 @@
         }
 
         b.appendChild(el('h1', 'g-readtitle', 'CMiX UI kit'));
-        b.appendChild(el('p', 'g-readlead', 'A copy in HTML of the controls of the application CMiX. Use it to look at the user interface and to discuss a design. It is not the application: it looks the same, but it does no real work.'));
-
-        block('How it is organised', [
-            'Part A, CMiX.UI: the general controls. Board 0 holds the tokens (the colors, the sizes, the fonts and the timing that all controls use). Boards 1 to 10 hold the controls.',
-            'Part B, CMiX.Studio.Avalonia: the blocks of the application, made from the controls of Part A. Boards 20 to 27. The numbers 11 to 19 are kept free for Part A.',
-            'A board is a category: `1 Boolean`. A card on a board is an entry: `1.1 Button`. A line in a card is a variant with a letter: `1.1.b ButtonStraight`.'
-        ]);
-        block('How to refer to something', [
-            'Give the number. Write "look at `1.1.b`". For one state, add the name of the column: "`1.1.b`, Hover". For a color or a size, give the name of the token: `Grey500`.',
-            'Example of a request: "In `2.1.a`, Hover: make the fill `Grey700`."',
-            'A number and a letter never change, and a number is never used again. The address of an item is `gallery.html#1.1.b`. A click on a number copies its reference.'
-        ]);
-        block('How to read a card', [
-            'The name in fixed-width type is the exact name in the code of CMiX (the key of a theme, or the name of a control class). Text after a comma is not a name of the code: it says which case the line shows.',
-            'The grey line "Source" is the file of CMiX that defines the item, from the root of the repository.',
-            'A column is a state that the page forces, so that all states show side by side. `–` means that the variant has no such state.',
-            'A block with the mark `LIVE` forces nothing: use the mouse on it. The cell in the column Idle also reacts to the pointer.'
-        ]);
-        block('Words', [
-            'Token: a named value of the theme. A Color is a plain color. A Brush is the use of a color for one purpose. The value `#FF111113` has the opacity first (FF is opaque).',
-            'On: a toggle that is checked. Selected: the row that is chosen in a list. Highlighted: the row that the arrow keys or the search point at. Keyboard cursor: the frame of the row that the arrow keys move.',
-            'Kind: the type of an item of the project tree (Composable, Entity, Camera, Light, Texture, Filter, Modifier, Modulator). Each kind has one color, see `21.10`.',
-            'Removed: the entry left the code. Its number stays. Not built: the entry is in the code and is not copied here yet.'
-        ]);
-        block('How to move', [
-            'Wheel: scroll. Ctrl + wheel: zoom at the pointer. Drag the background, or hold Space and drag, or use the middle button: move. Shift + 1: show all.',
-            'The list at the left goes to a board or an entry. The field Find takes a number or a part of a name.'
-        ]);
-        block('How to use it in a mockup', [
-            'A mockup is an HTML file in `docs/ui-kit/mockups/` that links `tokens.css`, `cmix.css`, `icons.js` and `cmix.js`, inside an element with the class `cmix`.',
-            'The class of a control is its name in the code: `<button class="ToggleButtonBox"></button>`, `<div class="DragValue" data-caption="Speed" data-value="0.5"></div>`.'
+        block('', [
+            'A copy of the CMiX controls. It does no real work.',
+            'To refer to one, give its number: `1.1.b`. Add a column name for a state: `1.1.b`, Hover.',
+            'Wheel: scroll. Ctrl + wheel: zoom. Drag or Space + drag: move. Shift + 1: show all.'
         ]);
 
         parent.appendChild(b);
@@ -252,7 +225,7 @@
         if (chart.tones && chart.tones.length) {
             var sec = el('div', 'g-cgroup');
             sec.appendChild(el('h3', 'g-cgrouptitle', 'Tones of a kind'));
-            sec.appendChild(el('p', 'g-cmeaning', 'One hue, mixed over TreeBackground at a strength that tells the state. The same ladder for every kind (CategoryPalette).'));
+            sec.appendChild(el('p', 'g-cmeaning', 'One ladder for every kind.'));
             ['Entity', 'Composable2'].forEach(function (kind) {
                 var ladder = el('div', 'g-cladder');
                 ladder.setAttribute('data-kind', kind);
@@ -307,7 +280,11 @@
         ['editing', 'Editing', ['editing'], 'The user types a value.'],
         ['recording', 'Recording', ['recording'], 'The box waits for a key combination.'],
         ['open', 'Open', ['open'], 'The control is open.'],
-        ['dimmed', 'Dimmed', ['dimmed'], 'A row out of play: it can not take the dragged item (the dragged row too), or it does not match the search.'],
+        ['inspected', 'Inspected', ['inspected'], 'The row that the inspector shows: the tint of its kind.'],
+        ['inspectedhover', 'Inspected + hover', ['inspected', 'pointerover'], 'The inspected row, with the pointer over it.'],
+        ['hiddenrow', 'Hidden row', ['hiddenrow'], 'A hidden row, or a row under a hidden row: a fixed grey.'],
+        ['dragged', 'Dragged', ['dragged'], 'The dragged row, at its landing place.'],
+        ['dimmed', 'Dimmed', ['dimmed'], 'A row out of play: it can not take the dragged item, or it is a parent shown only for a search match.'],
         ['drophint', 'Drop hint', ['drophint'], 'A collapsed row with a possible target deeper: half covered, the chevron left clear.'],
         ['droptarget', 'Drop target', ['droptarget'], 'The row that takes the drop inside it.'],
         ['dropgap', 'Drop gap', ['dropgap'], 'The drop goes after this row: the line is under it.'],
@@ -317,7 +294,10 @@
         ['connected', 'Connected', ['connected'], 'Connected and in sync.'],
         ['unsynced', 'Not in sync', ['connected', 'unsynced'], 'Connected, but the project is different from the shared state.'],
         ['insync', 'In sync', ['insync'], 'In sync.'],
-        ['highlight', 'Modulator hovered', ['highlight'], 'The pointer is over the panel of the modulator that drives this value.']
+        ['highlight', 'Modulator hovered', ['highlight'], 'The pointer is over the panel of the modulator that drives this value.'],
+        ['kind', 'Kind', ['kind'], 'The item has a kind colour: the icon has it.'],
+        ['hidden', 'Hidden', ['hidden'], 'The item is hidden: the name is muted.'],
+        ['kindhidden', 'Kind + hidden', ['kind', 'hidden'], 'A hidden item with a kind colour: the icon is muted too.']
     ];
     var COLUMN_WIDTHS = [128, 192, 256, 320, 400];
     var MAX_COLUMNS = 8;
@@ -467,7 +447,7 @@
         }
         else {
             card.classList.add(entry.removed ? 'g-is-removed' : 'g-is-todo');
-            card.appendChild(el('div', 'g-absent', entry.removed ? entry.removed : 'This entry is in the code of CMiX. It is not copied here yet.'));
+            card.appendChild(el('div', 'g-absent', entry.removed ? entry.removed : 'Not copied here yet.'));
         }
         register(entry.id, card, { kind: 'entry', zoom: 1, path: own.path, board: context.board, card: card, search: entry.id + ' ' + entry.name });
         return card;
@@ -480,7 +460,7 @@
     if (proposals.length) {
         var sandboxLabel = 'Sandbox';
         nav.appendChild(el('div', 'g-part g-part-sandbox', 'Sandbox: waiting for your decision'));
-        var sandboxRow = row('Sandbox', 'proposals that wait for your decision. Nothing here is in CMiX. A proposal goes away when you decide.');
+        var sandboxRow = row('Sandbox', 'waiting for a decision');
         sandboxRow.classList.add('g-sandboxrow');
         proposals.forEach(function (p) {
             var b = el('section', 'g-board g-proposal');
@@ -551,7 +531,7 @@
 
         part.categories.forEach(function (cat) {
             if (cat.id !== '0') return;
-            tokenRow = row(partLabel + ' · 0 Tokens', 'the colors, the sizes, the fonts and the timing that all controls use');
+            tokenRow = row(partLabel + ' · 0 Tokens', 'colors, sizes, fonts, timing');
             readMe(tokenRow);
             colourChart(tokenRow, window.CMIX_COLOUR_CHART || {}, partLabel);
             navLink('0.0', 'Colour system', '', 'the tokens by meaning', true);
@@ -562,7 +542,7 @@
                 b.appendChild(colors ? swatches(group, partLabel) : table(group, partLabel));
                 if (group.id === '0.2' && tokens.skipped.length) {
                     var names = tokens.skipped.map(function (s) { return s.name; }).join(', ');
-                    b.appendChild(el('div', 'g-absent', 'Not read from the theme of CMiX by the tool that makes this page. Written by hand in cmix.css: ' + names + '.'));
+                    b.appendChild(el('div', 'g-absent', 'Written by hand in cmix.css: ' + names + '.'));
                 }
                 navLink(group.id, group.name, String(group.tokens.length), group.tokens.length + ' tokens', true);
             });
@@ -570,7 +550,7 @@
 
         var first = part.categories.filter(function (c) { return c.id !== '0'; });
         var r = row(partLabel + ' · ' + first[0].id + ' to ' + first[first.length - 1].id,
-            part.part === 'A' ? 'the general controls' : 'the blocks of the application, made from the controls of Part A');
+            part.part === 'A' ? 'general controls' : 'application blocks');
         first.forEach(function (cat) {
             var b = board(r, cat.id, cat.name, '', '', partLabel);
             var context = { path: [partLabel, cat.id + ' ' + cat.name], board: cat.id };
@@ -594,9 +574,9 @@
 
     /* The demo of CategoryPalette shows the six tones of every kind, at the depth 0 and at the depth 1 (only the fill at rest gets weaker). */
     Array.prototype.forEach.call(world.querySelectorAll('[data-palette]'), function (holder) {
-        var roles = ['Fill', 'FillHover', 'FillSelected', 'KindTone', 'KindHover', 'KindSelected'];
+        var roles = ['Fill', 'FillHover', 'FillSelected', 'KindTone', 'KindHover', 'KindSelected', 'Inspected', 'InspectedHover', 'DropOutline'];
         holder.appendChild(el('b'));
-        ['Fill', 'FillHover', 'FillSelected', 'Kind', 'KindHover', 'KindSelected'].forEach(function (r) { holder.appendChild(el('b', '', r)); });
+        ['Fill', 'FillHover', 'FillSelected', 'Kind', 'KindHover', 'KindSelected', 'Inspected', 'InspectedHover', 'DropOutline'].forEach(function (r) { holder.appendChild(el('b', '', r)); });
         ['Composable0', 'Composable1', 'Composable2', 'Composable3', 'Composable4', 'Composable5', 'Entity', 'Camera', 'Light', 'Texture', 'Filter', 'Modifier', 'Modulator'].forEach(function (kind) {
             [0, 1].forEach(function (depth) {
                 holder.appendChild(el('span', '', depth ? 'one level deeper' : kind));

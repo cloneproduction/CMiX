@@ -90,6 +90,10 @@ function Read-Dictionary([string]$file) {
             'Double' { if ($key -like '*Opacity*') { $css = $raw } else { $css = ConvertTo-Px $raw } }
             'Int32' { $css = $raw }
             'FontFamily' { $css = $raw }
+            'StaticResource' {
+                $raw = $node.GetAttribute('ResourceKey')
+                if ($raw) { $css = 'var(--' + $raw + ')' }
+            }
         }
         if ($css) {
             [void]$tokens.Add([ordered]@{ name = $key; type = $type; raw = $raw; css = $css; note = $note })

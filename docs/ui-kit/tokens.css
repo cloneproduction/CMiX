@@ -2,6 +2,7 @@
 :root {
     /* 0.1 Colors: CMiX.UI/Themes/Tokens/Colors.axaml */
     --Grey100: #0F0F12;
+    --Grey150: #18181B;
     --Grey200: #212124;
     --Grey300: #2B2B2E;
     --Grey400: #363639;
@@ -10,7 +11,9 @@
     --Grey700: #606063;
     --Grey800: #808083;
     --Grey900: #B0B1B4;
-    --TreeBackground: #0F0F12;
+    --TreeBackground: var(--Grey150);
+    --PanelSideBackground: var(--Grey150);
+    --PanelSideOutline: #FFFFFF0F;
     --AccentPrimary: #5680C2;
     --AccentSecondary: #4D6490;
     --AccentHover: #4B74B6;
@@ -47,10 +50,10 @@
     --RowHover: #FFFFFF17;
     --RowSelected: #FFFFFF1F;
     --RowSelectedHover: #FFFFFF29;
-    --ListTreeRowDragged: #353538;
+    --ListTreeRowDragged: #3D3D3F;
     --ListTreeRowDimmedBand: #FFFFFF05;
     --ListTreeRowCursorFrame: #FFFFFF73;
-    --ListTreeCardDropTarget: #1B1B1E;
+    --ListTreeCardDropTarget: #242426;
     --ShortcutText: #85858C;
     /* 0.2 Brushes: CMiX.UI/Themes/Tokens/Brushes.axaml */
     --Shadow: color-mix(in srgb, #000000 20%, transparent);
@@ -68,7 +71,6 @@
     --CategoryTextureBrush: var(--CategoryTexture);
     --CategoryFilterBrush: var(--CategoryFilter);
     --CategoryModifierBrush: var(--CategoryModifier);
-    --CategoryModulatorBrush: var(--CategoryModulator);
     --PanelBackground: color-mix(in srgb, #000000 30%, transparent);
     --PanelBorderBackground: color-mix(in srgb, #000000 40%, transparent);
     --ListBoxBackground: color-mix(in srgb, #000000 40%, transparent);
@@ -79,7 +81,10 @@
     --PopupCardWarningBrush: var(--PopupCardWarning);
     --PopupCardDangerBrush: var(--PopupCardDanger);
     --TreeBackgroundBrush: var(--TreeBackground);
+    --PanelSideBackgroundBrush: var(--PanelSideBackground);
+    --PanelSideOutlineBrush: var(--PanelSideOutline);
     --Grey100Brush: var(--Grey100);
+    --Grey150Brush: var(--Grey150);
     --Grey200Brush: var(--Grey200);
     --Grey300Brush: var(--Grey300);
     --Grey400Brush: var(--Grey400);
@@ -120,7 +125,7 @@
     --CornerRadiusBottom: 0 0 2px 2px;
     --CornerRadiusLeft: 2px 0 0 2px;
     --CornerRadiusRight: 0 2px 2px 0;
-    --MarginCard: 1px 2px;
+    --CornerRadiusPanelSide: 4px;
     --ControlHeightXS: 14px;
     --ControlHeightMD: 24px;
     --ControlHeightXL: 28px;
@@ -129,7 +134,7 @@
     --SplitterSize: 8px;
     --SplitterIndicatorSize: 2px;
     --SplitterRowOverlap: -4px 0;
-    --SplitterColumnOverlap: 0 -6px 0 0;
+    --SplitterColumnOverlap: 0 -2px;
     --ScrollBarSize: 8px;
     --ScrollBarThickness: 4px;
     --ScrollBarMargin: 0 2px 0 2px;
@@ -162,7 +167,15 @@
     --PaddingTight: 4px;
     --PaddingPopup: 4px;
     --PaddingRule: 4px 0;
+    --GapStartSM: 0 0 0 4px;
+    --GapStartMD: 0 0 0 8px;
+    --GapStartLG: 0 0 0 12px;
+    --GapStartControl: 0 0 0 24px;
+    --GapEndMD: 0 8px 0 0;
+    --GapEndControl: 0 24px 0 0;
     --MenuBarPadding: 2px 2px 4px 2px;
+    --PaddingPanels: 2px;
+    --PanelSideOutlineThickness: 1px;
     --IconCellMargin: 0 5px;
     --PopupCardPadding: 8px 10px;
     --TipMaxWidth: 260px;
@@ -182,22 +195,19 @@
     --TreeToggleWidth: 50px;
     --TreeDimOpacity: 0.6;
     --TreeHintCoverOpacity: 0.3;
-    --MarginItem: 0 0 1px 0;
     --RowContentMargin: 0 4px 0 0;
-    --RowIconMargin: 0 5px;
     --RowNamePadding: 0 6px 0 4px;
     --RowNameBoxPadding: 0 6px 0 0;
-    --RowLeftBorderWidth: 3px;
     --ListTreeIndent: 16px;
     --ListTreeMargin: 8px 0 8px 8px;
     --ListTreeToolbarPadding: 4px;
+    --ListTreeToolbarPaddingSides: 0 4px;
     --ListTreeDropOutlineThickness: 1.5px;
-    --ListTreeToggleSize: 14px;
-    --ListTreeToggleGap: 4px;
+    --ListTreeToggleSize: var(--ControlHeightXS);
+    --ListTreeToggleGap: var(--SpacingIcons);
     --ListTreeToggleColumnWidth: 32px;
     --DragScrollEdge: 28px;
     --DragScrollStep: 18px;
-    --DragThreshold: 4px;
     --CursorFrameThickness: 2px;
     --OpacityDisabled: 0.5;
     --OpacityFlash: 0.55;

@@ -66,11 +66,8 @@
     }
 
     /* ---------------------------------------------------------------- Button.axaml */
-    .Button, .ButtonStraight, .ButtonRounded, .ButtonRoundedRight, .ButtonRoundedRightNoHover,
-    .ButtonInlineCaption, .ButtonInlineRight, .ButtonCaptioned, .ButtonIcon, .ButtonMomentary,
-    .ButtonWindowControl, .ButtonWindowIcon,
-    .ToggleButton, .ToggleButtonRounded, .ToggleButtonRoundedLeft, .ToggleButtonCheck,
-    .ToggleButtonInlineLeft, .ToggleButtonInlineCenter, .ToggleButtonInlineRight {
+    /* Every button has the corners of its PositionedControl.Position: data-position, or its place in a positioned panel. */
+    .Button, .ButtonRoundedRightNoHover, .ButtonCaptioned, .ButtonIcon, .ButtonMomentary, .ToggleButton {
         height: var(--ControlHeightMD);
         background: var(--StateIdleBrush);
         border-radius: var(--Position, var(--CornerRadiusAll));
@@ -79,57 +76,90 @@
         &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
     }
 
-    .ButtonStraight, .ToggleButtonInlineCenter { border-radius: var(--Position, var(--CornerRadiusNone)); }
-    .ButtonRoundedRight, .ButtonRoundedRightNoHover, .ButtonInlineRight, .ToggleButtonInlineRight { border-radius: var(--Position, var(--CornerRadiusRight)); }
-    .ToggleButtonRoundedLeft, .ToggleButtonInlineLeft { border-radius: var(--Position, var(--CornerRadiusLeft)); }
-
     .ButtonRoundedRightNoHover {
+        border-radius: var(--Position, var(--CornerRadiusRight));
         &:hover, &.pointerover, &:active, &.pressed { background: transparent; }
     }
 
-    .ButtonInlineCaption, .ButtonCaptioned {
+    .ButtonCaptioned {
         &:hover, &.pointerover { background: var(--AccentInactiveBrush); }
         &:active, &.pressed { background: var(--AccentBrush); }
     }
 
-    .ButtonInlineRight, .ButtonMomentary {
+    .ButtonMomentary {
         &:active, &.pressed, &.held { background: var(--AccentBrush); }
     }
 
+    /* The one icon button. No class: no fill. The classes filled, quiet, handle and window. */
     .ButtonIcon {
+        flex: none;
         width: var(--ControlHeightMD);
         background: transparent;
-        > .AppIcon { opacity: 0.9; }
+        > .AppIcon { opacity: var(--OpacityIconAction); }
+        &.filled { background: var(--StateIdleBrush); }
+        &.filled:hover, &.filled.pointerover { background: var(--StateHoverBrush); }
+        &.filled:active, &.filled.pressed { background: var(--StatePressedBrush); }
+        &.quiet {
+            > .AppIcon { opacity: var(--OpacityIconIdle); }
+            &:hover, &.pointerover { background: transparent; > .AppIcon { opacity: 1; } }
+            &:active, &.pressed { background: transparent; > .AppIcon { opacity: 1; color: var(--AccentBrush); } }
+        }
+        &.handle {
+            cursor: pointer;
+            &:hover, &.pointerover, &:active, &.pressed { background: transparent; }
+        }
+        &.window {
+            width: var(--ControlHeightXL);
+            height: var(--ControlHeightXL);
+            border-radius: var(--Position, var(--CornerRadiusNone));
+            > .AppIcon { opacity: var(--OpacityIconIdle); }
+            &:hover > .AppIcon, &.pointerover > .AppIcon { opacity: 1; }
+        }
     }
 
-    .ButtonItem {
+    /* ---------------------------------------------------------------- Row.axaml */
+    /* RowItem: the one look of a row of a menu, of a list to pick from and of a search list.
+       ButtonItem, ContentControlRow, ComboBoxItemCMiX, ListBoxItemCMiX and MenuItemContext are based on it. */
+    .RowItem, .ContentControlRow, .ButtonItem {
+        flex: none;
+        display: flex;
+        align-items: center;
         height: var(--ControlHeightMD);
+        padding: var(--PaddingControl);
+        background: transparent;
+        border-radius: var(--CornerRadiusAll);
+        white-space: nowrap;
+        &.highlighted { background: var(--RowHoverBrush); }
+        &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
+    }
+    .ButtonItem {
         justify-content: flex-start;
-        padding-left: 8px;
-        background: transparent;
-        border-radius: var(--CornerRadiusAll);
-        &:hover, &.pointerover, &.highlighted { background: var(--RowHoverBrush); }
-        &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
+        &:hover, &.pointerover { background: var(--RowHoverBrush); }
     }
 
-    .ButtonValidation {
-        background: var(--AccentInactiveBrush);
-        border-bottom: 2px solid var(--Shadow);
-        border-radius: var(--CornerRadiusAll);
-        &:active, &.pressed { background: var(--AccentBrush); }
-        &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
+    /* ---------------------------------------------------------------- StackPanelIcons.axaml */
+    /* Icons next to each other. An icon button in it is a box of ControlHeightXS. */
+    .StackPanelIcons {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--SpacingIcons);
+        > .ButtonIcon, > .ToggleButtonIcon, > .ToggleButtonVisibility, > .ToggleButtonPower { width: var(--ControlHeightXS); height: var(--ControlHeightXS); }
     }
 
-    .ButtonWindowControl, .ButtonWindowIcon {
-        width: var(--ControlHeightXL);
-        height: var(--ControlHeightXL);
-    }
-
-    .ButtonWindowIcon {
-        background: transparent;
-        border-radius: 0;
-        > .AppIcon { opacity: 0.75; }
-        &:hover > .AppIcon, &.pointerover > .AppIcon, &:active > .AppIcon, &.pressed > .AppIcon { opacity: 1; }
+    /* ---------------------------------------------------------------- Rows/RowContent.axaml */
+    /* The content of a row: the disclosure cell and the kind icon in one icon cell, the name box with its Suffix, the Toggles at the right. */
+    .RowContent {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        height: 100%;
+        padding: var(--RowContentMargin);
+        > .PART_Icons { padding: var(--IconCellMargin); }
+        > .PART_Icons > .PART_Disclosure { display: flex; width: var(--IconSize); height: var(--IconSize); }
+        > .TextBoxEditable { flex: 1; min-width: 0; padding: var(--RowNameBoxPadding); }
+        > .PART_Toggles { margin-left: auto; }
+        > .PART_Suffix { flex: none; display: flex; align-items: center; }
     }
 
     /* The left half shows the color without its alpha. The right half shows the color over the checkerboard.
@@ -144,88 +174,47 @@
         &:disabled, &.disabled { pointer-events: none; .solid, .alpha { opacity: var(--OpacityDisabled); } }
     }
 
-    /* ---------------------------------------------------------------- IconButton.axaml */
-    .ButtonIconClose {
-        width: var(--ControlHeightMD);
-        padding: 6px;
-        background: transparent;
-        overflow: visible;
-        > .AppIcon { opacity: var(--OpacityIconIdle); }
-        &:hover > .AppIcon, &.pointerover > .AppIcon, &:active > .AppIcon, &.pressed > .AppIcon { opacity: 1; }
-    }
-
-    .ButtonDragHandle {
-        width: var(--ControlHeightMD);
-        height: var(--ControlHeightMD);
-        padding: 4px;
-        background: transparent;
-        cursor: pointer;
-    }
-
     /* ---------------------------------------------------------------- ToggleButton.axaml */
     /* The styles of the toggle come after the pressed style of the Button, so a press shows no color of its own. */
-    .ToggleButton, .ToggleButtonRounded, .ToggleButtonRoundedLeft, .ToggleButtonCheck,
-    .ToggleButtonInlineLeft, .ToggleButtonInlineCenter, .ToggleButtonInlineRight {
+    .ToggleButton {
         &:active, &.pressed { background: var(--StateHoverBrush); }
         &.checked { background: var(--AccentInactiveBrush); }
         &.checked:hover, &.checked.pointerover { background: var(--StateOnHoverBrush); }
     }
 
-    .ToggleButtonCheck {
-        > .AppIcon { display: none; margin: 2px; opacity: 0.75; }
-        &.checked > .AppIcon { display: block; }
-    }
-
-    .ToggleButtonCheckBox {
-        padding: 4px;
-        background: var(--StateIdleBrush);
-        border-radius: var(--CornerRadiusAll);
-        > .AppIcon { opacity: 0; }
-        &:hover, &.pointerover { background: var(--StateHoverBrush); }
-        &.checked { background: var(--AccentInactiveBrush); > .AppIcon { opacity: 1; } }
-        &.checked:hover, &.checked.pointerover { background: var(--StateOnHoverBrush); }
-        &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
-    }
-
-    .ToggleButtonIcon, .ToggleButtonVisibility, .ToggleButtonPower, .ToggleButtonUpdate {
+    .ToggleButtonIcon, .ToggleButtonVisibility, .ToggleButtonPower {
         width: var(--ControlHeightXS);
         height: var(--ControlHeightXS);
-        padding: 1px;
         background: transparent;
         overflow: visible;
         opacity: var(--OpacityIconIdle);
         &:hover, &.pointerover { opacity: 1; }
     }
 
-    .ToggleButtonVisibility, .ToggleButtonPlayPause {
+    .ToggleButtonVisibility {
         > .AppIcon:nth-child(2) { display: none; }
         &.checked > .AppIcon:nth-child(1) { display: none; }
         &.checked > .AppIcon:nth-child(2) { display: block; }
     }
 
-    .ToggleButtonPower, .ToggleButtonUpdate {
+    .ToggleButtonPower {
         &.checked { opacity: 1; }
     }
 
-    .ToggleButtonPlayPause {
-        padding: 1px;
-        background: transparent;
-        opacity: var(--OpacityIconIdle);
-    }
-
+    /* The icon Add at the left, the text in the middle. */
     .ToggleButtonPopup {
         position: relative;
         height: var(--ControlHeightMD);
         background: var(--StateIdleBrush);
-        border-radius: var(--CornerRadiusLeft);
-        .plus { position: absolute; left: 0; padding: 4px 4px 4px 8px; }
-        .content { padding: 4px 4px 4px 8px; }
+        border-radius: var(--CornerRadiusAll);
+        > .AppIcon { position: absolute; left: 0; margin: var(--PaddingControl); opacity: var(--OpacityIconAction); }
+        > .content { padding: var(--PaddingControl); }
         &:hover, &.pointerover { background: var(--StateHoverBrush); }
         &.checked { background: var(--AccentBrush); }
     }
 
-    /* The box alone, and the box with its Caption. The box is in the value column: 40% is empty at the left. */
-    .ToggleButtonBox, .ToggleButtonCaptioned > .box {
+    /* CheckMark: the one check box. ToggleButtonBox is a CheckMark alone. ToggleButtonCaptioned has it in the value column: 40% is empty at the left. */
+    .CheckMark, .ToggleButtonBox, .ToggleButtonCaptioned > .box {
         flex: none;
         display: flex;
         align-items: center;
@@ -237,7 +226,7 @@
         overflow: visible;
         .AppIcon { opacity: 0; }
     }
-    .ToggleButtonBox {
+    .CheckMark, .ToggleButtonBox {
         &:hover, &.pointerover { background: var(--StateHoverBrush); }
         &.checked { background: var(--AccentInactiveBrush); .AppIcon { opacity: 1; } }
         &.checked:hover, &.checked.pointerover { background: var(--StateOnHoverBrush); }
@@ -248,7 +237,7 @@
         justify-content: flex-start;
         padding-left: 40%;
         overflow: visible;
-        > .caption { padding: 0 4px; }
+        > .caption { padding: var(--PaddingControlTight); }
         > .box:hover, &.pointerover > .box { background: var(--StateHoverBrush); }
         &.checked > .box { background: var(--AccentInactiveBrush); .AppIcon { opacity: 1; } }
         &.checked > .box:hover, &.checked.pointerover > .box { background: var(--StateOnHoverBrush); }
@@ -323,7 +312,7 @@
             width: var(--ControlHeightMD);
             height: 100%;
             background: var(--StateIdleBrush);
-            > .AppIcon { opacity: 0.5; }
+            > .AppIcon { opacity: var(--OpacityIconAction); }
             &:hover { background: var(--StateHoverBrush); }
             &:active { background: var(--StatePressedBrush); }
         }
@@ -340,15 +329,16 @@
             .borderValueDisplay, .SubButton, .AddButton { display: none; }
         }
 
-        &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
+        /* The theme has no disabled style: the text and the buttons dim, the fill stays. */
+        &.disabled { pointer-events: none; > .caption, .valueDisplay, .captionDisplay, .SubButton, .AddButton { opacity: var(--OpacityDisabled); } }
     }
 
     /* The Caption at the left and the value at the right, inside the value. */
     .DragValueInlineCaption {
         display: block;
-        .borderValueDisplay { justify-content: space-between; padding: 0 6px; }
-        .captionDisplay { padding-left: 24px; }
-        .valueDisplay { padding-right: 24px; }
+        .borderValueDisplay { justify-content: space-between; padding: var(--PaddingControlTight); }
+        .captionDisplay { padding: var(--GapStartControl); }
+        .valueDisplay { padding: var(--GapEndControl); }
     }
 
     /* ---------------------------------------------------------------- RangeValue.axaml */
@@ -356,8 +346,8 @@
     .RangeValue {
         display: grid;
         grid-template-columns: 1fr 1fr;
+        column-gap: var(--SpacingItem);
         height: var(--ControlHeightMD);
-        > :nth-child(2) { margin-left: 1px; }
     }
 
     /* ---------------------------------------------------------------- Sliders/Slider.axaml */
@@ -376,8 +366,8 @@
         background: linear-gradient(to right, var(--Decrease) calc(var(--Fraction, 0) * 100%), var(--Increase) 0);
         white-space: nowrap;
 
-        .sliderName { padding: 0 8px; pointer-events: none; }
-        .textDisplay { padding: 0 8px 0 0; pointer-events: none; }
+        .sliderName { padding: var(--PaddingControl); pointer-events: none; }
+        .textDisplay { padding: var(--PaddingControl); pointer-events: none; }
         &:hover, &.pointerover { --Decrease: var(--AccentBrush); --Increase: var(--StateHoverBrush); }
         &:active, &.pressed { --Increase: var(--StatePressedBrush); }
 
@@ -404,24 +394,24 @@
         > :only-child { --Position: var(--CornerRadiusAll); }
     }
 
-    /* ---------------------------------------------------------------- Vector/AxisSelector2.axaml, AxisSelector3.axaml */
-    .AxisSelector2, .AxisSelector3 {
+    /* ---------------------------------------------------------------- Vector/AxisSelector3.axaml */
+    /* Three ToggleButton with the positions Left, None and Right, in a BorderMask with the Position of the selector. */
+    .AxisSelector3 {
         display: grid;
         grid-template-columns: 40% 60%;
         height: var(--ControlHeightMD);
         > .caption { justify-self: end; align-self: center; margin-right: 8px; white-space: nowrap; }
-        > .outerBorder { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; overflow: hidden; border-radius: var(--CornerRadiusAll); }
-        > .outerBorder > :nth-child(2) { margin: 0 1px; }
+        > .outerBorder { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: var(--SpacingItem); overflow: hidden; border-radius: var(--Position, var(--CornerRadiusAll)); }
     }
 
     /* ---------------------------------------------------------------- Chevron.axaml */
-    /* The icon ChevronDown. It points right when closed and down when open. A drop down sets 0 and 180 degrees. */
+    /* The icon Disclosure. It points right when closed and down when open. A drop down sets 0 and 180 degrees. */
     .Chevron {
         display: block;
         flex: none;
         width: var(--IconSize);
         height: var(--IconSize);
-        opacity: 0.5;
+        opacity: var(--OpacityIconIdle);
         pointer-events: none;
         transform: rotate(var(--ClosedAngle, -90deg));
         transition: transform var(--MotionDuration) var(--MotionEasing);
@@ -429,13 +419,22 @@
     }
 
     /* ---------------------------------------------------------------- Windows/Window.axaml: DropShadowWindow */
-    .DropdownFrame, .PopupFrame, .PopupCard { filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.5)); }
+    .PopupSurface, .DropdownFrame, .PopupFrame, .PopupCard { filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.5)); }
+
+    /* ---------------------------------------------------------------- Menu/PopupSurface.axaml */
+    /* The one surface of a popup: the fill of PopupFrame, DropdownFrame and PopupCard. */
+    .PopupSurface, .PopupFrame, .DropdownFrame, .PopupCard {
+        background: var(--PopupBackgroundBrush);
+        border-radius: var(--CornerRadiusAll);
+        padding: var(--PaddingPopup);
+    }
 
     /* ---------------------------------------------------------------- Menu/DropdownFrame.axaml */
-    /* The panel under a toggle or a combo box. It is 2 under its control. */
+    /* The panel under a toggle or a combo box. Its top corners touch the control. */
     .DropdownFrame {
-        padding: 4px 2px 2px;
-        background: var(--PopupBackgroundBrush);
+        display: flex;
+        flex-direction: column;
+        gap: var(--SpacingItem);
         border-radius: var(--CornerRadiusBottom);
     }
 
@@ -449,9 +448,14 @@
 
         > .Popup { display: none; position: absolute; left: 0; top: calc(100% + 2px); z-index: 10; min-width: 100%; }
         &.open > .Popup { display: block; }
-        .items { max-height: calc(var(--ComboBoxVisibleItems) * var(--ControlHeightMD)); overflow: hidden auto; scrollbar-width: none; }
-        .TextBoxSearch { margin: 4px 4px 2px; }
-        &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
+        .items {
+            display: flex;
+            flex-direction: column;
+            gap: var(--SpacingItem);
+            max-height: calc(var(--ComboBoxVisibleItems) * (var(--ControlHeightMD) + var(--SpacingItem)) - var(--SpacingItem));
+            overflow: hidden auto;
+            scrollbar-width: none;
+        }
     }
     .ComboBox {
         > .toggle {
@@ -472,20 +476,30 @@
     }
     .ComboBoxWithButton {
         > .toggle { width: 22px; > .Chevron { --ClosedAngle: 0deg; --OpenAngle: 180deg; } }
-        > .Popup { width: 250px; }
+        > .Popup { width: 266px; }
     }
 
+    /* The picker of a panel: the icon of the choice and the chevron, the corners All also when open. The list is as wide as its widest row. */
+    .ComboBoxIcon {
+        width: max-content;
+        > .toggle { flex: none; gap: var(--SpacingSM); padding: var(--IconCellMargin); border-radius: var(--CornerRadiusAll); }
+        &.open > .toggle { background: var(--AccentInactiveBrush); border-radius: var(--CornerRadiusAll); }
+        > .Popup { min-width: max-content; top: 100%; }
+    }
+
+    /* A row of a drop down: the look of RowItem. */
     .ComboBoxItem, .ComboBoxItemCMiX {
+        flex: none;
         display: flex;
         align-items: center;
-        height: calc(var(--ControlHeightMD) - 1px);
-        margin-bottom: 1px;
-        padding: 0 4px;
+        height: var(--ControlHeightMD);
+        padding: var(--PaddingControl);
         border-radius: var(--CornerRadiusAll);
         white-space: nowrap;
         &:hover, &.pointerover, &.highlighted { background: var(--RowHoverBrush); }
         &.selected { background: var(--AccentInactiveBrush); }
         &.selected:hover, &.selected.pointerover, &.selected.highlighted { background: var(--StateOnHoverBrush); }
+        &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
     }
 
     /* ---------------------------------------------------------------- Enum/ComboBoxCaptioned.axaml */
@@ -496,7 +510,6 @@
         > .caption { justify-self: end; align-self: center; margin-right: 8px; white-space: nowrap; }
         > .ComboBox > .toggle { border-radius: var(--CornerRadiusAll); }
         > .ComboBox.open > .toggle { border-radius: var(--CornerRadiusTop); }
-        &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
     }
 
     /* ---------------------------------------------------------------- Label.axaml */
@@ -508,6 +521,19 @@
     /* ---------------------------------------------------------------- String/TextBlockTrimmed.cs */
     /* One line. The text ends with three dots when it does not fit. */
     .TextBlockTrimmed { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ForegroundBrush); }
+
+    /* ---------------------------------------------------------------- String/TextBlockHighlighted.cs */
+    /* The letters of HighlightText are in AccentHighlightBrush. A mark element holds them. */
+    .TextBlockHighlighted { color: var(--ForegroundBrush); white-space: nowrap; > mark { background: none; color: var(--AccentHighlightBrush); } }
+
+    /* ---------------------------------------------------------------- String/TextOutlined.cs */
+    /* A text with an outline of OutlineBrush: --Outline is the brush. The count of a header icon has it. */
+    .TextOutlined {
+        font-size: var(--BadgeCountFontSize);
+        color: var(--ActiveForegroundBrush);
+        paint-order: stroke fill;
+        -webkit-text-stroke: var(--BadgeCountOutline) var(--Outline, var(--Grey200));
+    }
 
     /* ---------------------------------------------------------------- TextBox.axaml */
     input.TextBox, input.TextBoxNumbersOnly, textarea.TextBox {
@@ -525,28 +551,33 @@
         &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
     }
     input.TextBox, textarea.TextBox {
-        padding: 0 6px;
+        padding: var(--PaddingControlTight);
         border: 1px solid transparent;
         border-radius: var(--CornerRadiusAll);
         &:hover, &.pointerover { border-color: var(--Grey400Brush); }
-        &:focus, &.focus { border-color: var(--Grey600Brush); }
+        &:focus, &.focus { border-color: var(--AccentBrush); }
     }
     input.TextBoxNumbersOnly {
-        border: 1px solid var(--Grey100Brush);
-        &:focus, &.focus { border-color: var(--Grey600Brush); }
+        border: 1px solid transparent;
+        &:focus, &.focus { border-color: var(--AccentBrush); }
     }
 
     /* ---------------------------------------------------------------- Parts/TextBoxSearch.axaml */
-    /* The magnifier is inside the field, at the left. With ShowsClear, a clear button is at the right while the field holds text. */
+    /* A soft fill and a soft outline at rest. The outline is brighter under the pointer and with the focus. The fill is dark with the focus.
+       The magnifier is inside the field, at the left. With ShowsClear, a quiet ButtonIcon clears the field while it holds text.
+       The text always stops before the place of that button. */
     .TextBoxSearch {
         position: relative;
         display: block;
         height: var(--ControlHeightMD);
-        > .TextBox { height: 100%; padding: 0 6px 0 28px; }
-        &.showsclear > .TextBox { padding-right: var(--ControlHeightMD); }
-        > .AppIcon { position: absolute; left: 8px; top: calc(50% - var(--IconSize) / 2); opacity: 0.5; pointer-events: none; }
-        > .ButtonIconClose { position: absolute; right: 0; top: 0; height: 100%; padding: 4px; display: none; }
-        &.showsclear.hastext > .ButtonIconClose { display: flex; }
+        > .TextBox { height: 100%; padding: 0 28px 0 28px; background: var(--Grey200Brush); border-color: var(--Grey500Brush); }
+        > .TextBox:hover, > .TextBox.pointerover { border-color: var(--Grey700Brush); }
+        > .TextBox:focus, > .TextBox.focus { background: var(--Grey100Brush); border-color: var(--Grey700Brush); }
+        > .TextBox:focus::placeholder { color: transparent; }
+        > .AppIcon { position: absolute; left: 8px; top: calc(50% - var(--IconSize) / 2); pointer-events: none; }
+        > .clear { position: absolute; right: 0; top: 0; height: 100%; display: none; }
+        > .clear:active > .AppIcon, > .clear.pressed > .AppIcon { color: var(--ForegroundBrush); }
+        &.showsclear.hastext > .clear { display: flex; }
     }
 
     /* ---------------------------------------------------------------- String/TextBoxEditable.axaml */
@@ -560,17 +591,6 @@
         > .Suffix { margin-left: 4px; }
         > .TextBox { display: none; position: absolute; left: 0; right: 0; top: calc(50% - 10px); height: 20px; padding: 1px 3px; color: var(--ActiveForegroundBrush); caret-color: var(--AccentInactiveBrush); }
         &.editing { > .textDisplay, > .Suffix { visibility: hidden; } > .TextBox { display: block; } }
-    }
-
-    /* ---------------------------------------------------------------- String/EditableValue.axaml */
-    .EditableValue {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: var(--ControlHeightMD);
-        > .TextBox { display: none; position: absolute; inset: 0; height: 100%; padding: 5px; border: 0; background: var(--Grey300Brush); color: var(--ActiveForegroundBrush); caret-color: var(--Grey700Brush); &::selection { background: var(--Grey700Brush); } }
-        &.editing { > .textDisplay { visibility: hidden; } > .TextBox { display: block; } }
     }
 
     /* ---------------------------------------------------------------- String/TextBoxIP.axaml */
@@ -590,7 +610,7 @@
         display: flex;
         align-items: center;
         height: var(--ControlHeightMD);
-        padding: 0 6px;
+        padding: var(--PaddingControlTight);
         background: var(--Grey100Brush);
         border: 1px solid transparent;
         border-radius: var(--CornerRadiusAll);
@@ -650,14 +670,11 @@
 
 .cmix {
     /* ---------------------------------------------------------------- Menu/PopupFrame.axaml */
-    /* The frame of every popup and menu: the popup color, the large corners, 8 of space, and the window shadow. */
+    /* The frame of every popup and menu: a PopupSurface with PaddingPopup, and the window shadow. */
     .PopupFrame {
         display: block;
         width: max-content;
         min-width: var(--PopupMinWidth);
-        padding: 8px;
-        background: var(--PopupBackgroundBrush);
-        border-radius: var(--CornerRadiusLargeAll);
     }
 
     /* ---------------------------------------------------------------- Sliders/ColorPickerWheel.axaml */
@@ -758,14 +775,14 @@
         border-radius: var(--CornerRadiusAll);
         padding: var(--ListScrollMargin);
     }
-    .ListBox > .items, .ListBoxCMiX > .Bd > .items { display: flex; flex-direction: column; gap: var(--ListSpacing); height: 100%; }
+    .ListBox > .items, .ListBoxCMiX > .Bd > .items { display: flex; flex-direction: column; gap: var(--SpacingItem); height: 100%; }
 
     /* ListBoxCMiX: a list with a handle under it that changes its height. It shows ListVisibleItems rows or more. */
     .ListBoxCMiX {
         display: flex;
         flex-direction: column;
         border-radius: var(--CornerRadiusAll);
-        > .Bd { min-height: calc(var(--ListVisibleItems) * var(--ControlHeightMD) + (var(--ListVisibleItems) - 1) * var(--ListSpacing) + 4px); }
+        > .Bd { min-height: calc(var(--ListVisibleItems) * var(--ControlHeightMD) + (var(--ListVisibleItems) - 1) * var(--SpacingItem) + 2 * var(--ListScrollMargin)); }
         > .resizeBorder {
             display: flex;
             align-items: center;
@@ -782,15 +799,14 @@
     .ListBoxEditableList {
         display: flex;
         flex-direction: column;
-        gap: var(--ListSpacing);
+        gap: var(--SpacingItem);
         padding: var(--ListEditablePadding);
         background: var(--ListBoxBackground);
         border-radius: var(--CornerRadiusAll);
     }
 
-    /* A row is transparent, RowHoverBrush under the pointer, and accent when it is selected.
-       The frame of the cursor row lies over the row and takes no room. */
-    .ListBoxItemBasic, .ListBoxItemCMiX, .ListBoxItem {
+    /* ListBoxItemBasic: transparent, RowHoverBrush under the pointer, and accent when it is selected. As high as its content. */
+    .ListBoxItemBasic {
         position: relative;
         display: flex;
         align-items: center;
@@ -798,63 +814,99 @@
         color: var(--ForegroundBrush);
         > * { flex: 1; min-width: 0; }
         &:hover, &.pointerover { background: var(--RowHoverBrush); }
+        &.selected { background: var(--AccentInactiveBrush); color: var(--ActiveForegroundBrush); }
+        &.selected:hover, &.selected.pointerover { background: var(--StateOnHoverBrush); }
+    }
+
+    /* ListBoxItemCMiX: the look of RowItem with the surfaces of a tree row. A disabled row keeps its full opacity. */
+    .ListBoxItemCMiX, .ListBoxItem {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: var(--ControlHeightMD);
+        padding: var(--GapStartMD);
+        background: var(--RowRestBandBrush);
+        border-radius: var(--CornerRadiusAll);
+        color: var(--TreeTextRestBrush);
+        overflow: hidden;
+        > * { flex: 1; min-width: 0; }
+        &:hover, &.pointerover { background: var(--RowHoverBrush); color: var(--ForegroundBrush); }
+        &.selected { background: var(--RowSelectedBrush); color: var(--ActiveForegroundBrush); }
+        &.selected:hover, &.selected.pointerover { background: var(--RowSelectedHoverBrush); }
+    }
+
+    /* ---------------------------------------------------------------- ListBox.axaml: ListBoxInline */
+    /* Joined buttons in one row with the look of a RadioButton. The first has the corners Left, the last the corners Right. */
+    .ListBoxInline {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        column-gap: var(--SpacingXXS);
+        > * { --Position: var(--CornerRadiusNone); }
+        > :first-child { --Position: var(--CornerRadiusLeft); }
+        > :last-child { --Position: var(--CornerRadiusRight); }
+        > :only-child { --Position: var(--CornerRadiusAll); }
+    }
+    .ListBoxItemInline {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: var(--ControlHeightMD);
+        background: var(--StateIdleBrush);
+        border-radius: var(--Position, var(--CornerRadiusAll));
+        color: var(--ForegroundBrush);
+        white-space: nowrap;
+        &:hover, &.pointerover { background: var(--StateHoverBrush); }
         &.selected { background: var(--AccentInactiveBrush); }
         &.selected:hover, &.selected.pointerover { background: var(--StateOnHoverBrush); }
-        &.cursor::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border: var(--CursorFrameInactiveThickness) solid var(--CursorFrameInactiveBrush);
-            border-radius: var(--CornerRadiusAll);
-            pointer-events: none;
-        }
-        &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
+        &:disabled, &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
     }
-    .ListBoxItemCMiX, .ListBoxItem { flex: none; height: var(--ControlHeightMD); padding-left: 2px; }
-
-    /* ---------------------------------------------------------------- CursorRow.axaml */
-    /* The frame of the cursor row while its list has the keyboard focus. */
-    :focus-within > .items > .cursor::after, :focus-within > .cursor::after,
-    .cursor.focus-within::after { border: var(--CursorFrameThickness) solid var(--CursorFrameBrush); }
 
     /* ---------------------------------------------------------------- Collection/ListBoxEditable.axaml */
     /* The list, and at its right two groups of buttons: add and remove, then move up and move down. */
     .ListBoxEditable {
         display: flex;
         align-items: flex-start;
-        > .ListBoxEditableList { flex: 1; min-width: 0; min-height: calc(var(--ListEditableVisibleItems) * var(--ControlHeightMD) + (var(--ListEditableVisibleItems) - 1) * var(--ListSpacing) + 8px); }
-        > .buttons { display: flex; flex-direction: column; gap: 6px; margin-left: 4px; }
-        > .buttons > .StackPanelPositioned > .Button { width: var(--ControlHeightMD); height: var(--ControlHeightMD); }
-        > .buttons .AppIcon { opacity: 0.7; }
-        .ListBoxItemBasic > .ButtonDragHandle { flex: none; }
+        gap: var(--SpacingSM);
+        > .ListBoxEditableList { flex: 1; min-width: 0; min-height: calc(var(--ListEditableVisibleItems) * var(--ControlHeightMD) + (var(--ListEditableVisibleItems) - 1) * var(--SpacingItem) + 2 * var(--ListEditablePadding)); }
+        > .buttons { display: flex; flex-direction: column; gap: var(--SpacingSM); }
+        > .buttons > .StackPanelPositioned { gap: var(--SpacingItem); }
+        .ListBoxItemBasic > .ButtonIcon.handle { flex: none; }
     }
 
     /* ---------------------------------------------------------------- Collection/ListBoxRepository.axaml */
     .ListBoxRepository {
         display: flex;
         flex-direction: column;
-        > .ListBoxCMiX { margin: 8px; }
-        > .DockPanelPositioned { display: flex; margin: 0 8px 8px; }
+        gap: var(--SpacingMD);
+        padding: var(--PaddingPanel);
+        > .DockPanelPositioned { display: flex; gap: var(--SpacingXXS); }
         > .DockPanelPositioned > :first-child { flex: 1; min-width: 0; --Position: var(--CornerRadiusLeft); }
-        > .DockPanelPositioned > .Button:last-child { flex: none; width: var(--ControlHeightMD); margin-left: 1px; --Position: var(--CornerRadiusRight); > .AppIcon { opacity: 0.7; } }
+        > .DockPanelPositioned > .ButtonIcon:last-child { --Position: var(--CornerRadiusRight); }
     }
 
     /* ---------------------------------------------------------------- Collection/ListItemIcon.axaml */
+    /* The states: idle, kind (the icon has the kind colour), hidden (the name is muted, and the icon when it has a kind colour). */
     .ListItemIcon {
         display: flex;
         align-items: center;
-        > .AppIcon { margin: 0 4px; opacity: 0.7; }
+        gap: var(--SpacingSM);
+        padding: var(--PaddingControlTight);
+        > .AppIcon { opacity: var(--OpacityIconIdle); }
         > .TextBoxEditable { flex: 1; min-width: 0; }
-        > .ToggleButtonVisibility { margin: 0 4px; }
+        &.kind > .AppIcon { opacity: 1; color: var(--KindBrush, var(--AccentBrush)); }
+        &.hidden > .TextBoxEditable { color: var(--TextMutedBrush); }
+        &.kind.hidden > .AppIcon { color: var(--TextMutedBrush); }
     }
 
     /* ---------------------------------------------------------------- Collection/ListItemPicker.axaml */
-    /* Rows of ButtonItem. One row is lit: the highlighted row. */
+    /* Rows of ButtonItem, SpacingItem apart. One row is lit: the highlighted row. */
     .ListItemPicker {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        max-height: calc(var(--ComboBoxVisibleItems) * (var(--ControlHeightMD) + 4px) - 4px);
+        gap: var(--SpacingItem);
+        max-height: calc(var(--ComboBoxVisibleItems) * (var(--ControlHeightMD) + var(--SpacingItem)) - var(--SpacingItem));
         overflow: hidden auto;
         scrollbar-width: none;
         > .ButtonItem { flex: none; gap: var(--SpacingMD); }
@@ -865,18 +917,19 @@
     .ListSearchableItemPicker, .ListGroupedSearch {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        > .PART_NoMatch { display: none; margin: 0 0 4px 8px; opacity: 0.5; }
+        gap: var(--SpacingSM);
+        > .PART_NoMatch { display: none; padding: var(--PaddingControl); opacity: 0.5; }
         &.nomatch > .PART_NoMatch { display: block; }
     }
+    /* A row is a ContentControlRow. A header has the chevron SpacingIcon before its text. The text of an item starts under the text of its header. */
     .ListGroupedSearch {
-        > .PART_Rows { display: flex; flex-direction: column; }
-        .row { display: flex; align-items: center; gap: 8px; flex: none; height: var(--ControlHeightMD); padding: 0 8px 0 12px; border-radius: var(--CornerRadiusAll); }
+        > .PART_Rows { display: flex; flex-direction: column; gap: var(--SpacingItem); }
+        .row { display: flex; align-items: center; gap: var(--SpacingMD); flex: none; height: var(--ControlHeightMD); padding: 0 var(--SpacingMD) 0 calc(var(--SpacingMD) + var(--SpacingSM)); border-radius: var(--CornerRadiusAll); }
         .row.highlighted { background: var(--RowHoverBrush); }
         .row.disabled { opacity: 0.4; }
-        .row.header { gap: 6px; padding: 0 6px; color: var(--Grey900Brush); }
+        .row.header { gap: var(--SpacingIcon); padding: var(--PaddingControl); color: var(--Grey900Brush); }
         .row.header.dimmed { opacity: 0.5; }
-        &.collapsible .row:not(.header) { padding-left: 24px; }
+        &.collapsible .row:not(.header) { padding-left: calc(var(--SpacingMD) + var(--IconSize) + var(--SpacingIcon)); }
     }
 
     /* ---------------------------------------------------------------- Expander.axaml */
@@ -887,7 +940,7 @@
         color: var(--ForegroundBrush);
         > .PART_toggle { justify-content: flex-start; flex: none; overflow: visible; }
         > .PART_toggle > .header { flex: 1; min-width: 0; display: flex; align-items: center; }
-        &:not(.collapsed) > .PART_toggle > .Chevron { transform: rotate(0deg); }
+        &:not(.collapsed) > .PART_toggle > .Chevron, &:not(.collapsed) > .PART_toggle > .icons > .Chevron { transform: rotate(0deg); }
         &.collapsed > .content { display: none; }
         &.disabled > .PART_toggle { opacity: var(--OpacityDisabled); pointer-events: none; }
     }
@@ -899,56 +952,61 @@
         > .content { background: var(--PanelBackground); }
     }
 
+    /* The header: ControlHeightMD, PaddingControlTight, the chevron in a column of 19, SpacingSM before the header. */
     .ExpanderItem {
         background: var(--Grey300Brush);
         border: 1px solid transparent;
         border-radius: var(--CornerRadiusAll);
-        > .PART_toggle { height: var(--ControlHeightXL); padding-left: 4px; background: var(--Grey300Brush); }
-        > .PART_toggle > .Chevron { margin: 0 1.5px; }
-        > .PART_toggle > .header { margin-left: 4px; }
+        > .PART_toggle { height: var(--ControlHeightMD); padding: var(--PaddingControlTight); gap: var(--SpacingSM); background: var(--Grey300Brush); }
+        > .PART_toggle > .Chevron { margin: 0 2.5px; }
         &.collapsed > .PART_toggle { background: var(--RowRestBandBrush); }
         &.collapsed > .PART_toggle:hover { background: var(--RowHoverBrush); }
         &:not(.collapsed) > .PART_toggle { border-radius: var(--CornerRadiusTop); }
     }
 
-    /* A card. Its background comes from the number of ExpanderIndented around it: level 1, 2, then 3. */
+    /* A card. The parent sets the gap between two cards. Its background comes from the number of ExpanderIndented around it: level 1, 2, then 3.
+       Closed: the header is a band. Open: the header and the body are one card. */
     .ExpanderIndented {
         --Level: var(--PanelBackgroundLevel1Brush);
-        margin: var(--MarginCard);
         overflow: hidden;
         border-radius: var(--CornerRadiusAll);
-        > .PART_toggle { height: var(--ControlHeightXL); background: var(--Level); }
-        > .PART_toggle > .Chevron { margin: 0 4px; }
-        > .content { background: var(--Level); }
+        > .PART_toggle { height: var(--ControlHeightMD); background: var(--Level); color: var(--ForegroundBrush); border-radius: var(--CornerRadiusTop); }
+        > .PART_toggle > .icons { padding: var(--IconCellMargin); }
+        > .PART_toggle > .icons > .iconCell { position: relative; display: flex; width: var(--IconSize); height: var(--IconSize); }
+        > .PART_toggle > .icons > .iconCell > .TextOutlined { position: absolute; right: 0; bottom: 0; margin: var(--BadgeCountOffset); line-height: 1; --Outline: var(--Level); }
+        > .PART_toggle > .header { padding: var(--RowNamePadding); }
+        &.collapsed > .PART_toggle { background: var(--RowRestBandBrush); color: var(--TreeTextRestBrush); border-radius: var(--CornerRadiusAll); }
+        &.collapsed > .PART_toggle:hover { background: var(--RowHoverBrush); color: var(--ForegroundBrush); }
+        &.collapsed > .PART_toggle > .icons > .iconCell > .TextOutlined { --Outline: var(--RowRestBandBrush); }
+        > .content { padding: var(--PaddingSection); background: var(--Level); }
         .ExpanderIndented { --Level: var(--PanelBackgroundLevel2Brush); }
         .ExpanderIndented .ExpanderIndented { --Level: var(--PanelBackgroundLevel3Brush); }
     }
 
     /* ---------------------------------------------------------------- PanelItem.axaml */
-    /* An ExpanderItem. Its header has the Title, then the eye, the close button and the drag handle. */
+    /* An ExpanderItem. Its header is a RowContent: the kind icon, the Title, then the eye and a quiet close button. */
     .PanelItem {
-        > .PART_toggle > .header > .title { flex: 1; min-width: 0; }
-        > .PART_toggle > .header > .ToggleButtonVisibility { width: var(--ControlHeightMD); }
-        > .PART_toggle > .header > .ButtonDragHandle { margin: 0 2px 0 8px; }
-        > .content { padding: 8px; }
+        > .PART_toggle > .header > .RowContent { flex: 1; }
+        > .content { padding: var(--PaddingSection); }
     }
 
     /* ---------------------------------------------------------------- Collection/ListPanelItem.axaml */
+    /* The cards, SpacingMD apart, then the toggle. The popup touches the toggle. */
     .ListPanelItem {
         position: relative;
         display: flex;
         flex-direction: column;
-        > .ToggleButtonPopup { margin-top: 8px; }
-        > .Popup { display: none; }
-        &.open > .Popup { display: block; margin-top: 2px; }
+        gap: var(--SpacingMD);
+        > .Popup { display: none; margin-top: calc(-1 * var(--SpacingMD)); }
+        &.open > .Popup { display: block; }
     }
 
     /* ---------------------------------------------------------------- ButtonPopup.axaml */
-    /* A ToggleButton. Its popup is a DropdownFrame under it, as wide as the toggle. */
+    /* A ToggleButton. Its popup is a DropdownFrame under it, as wide as the toggle, and touches it. */
     .ButtonPopup {
         position: relative;
         display: block;
-        > .Popup { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 10; }
+        > .Popup { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 10; }
         &.open > .Popup { display: block; }
     }
 
@@ -981,11 +1039,11 @@
         &.selected { color: var(--ActiveForegroundBrush); border-bottom-color: var(--Grey700Brush); }
         &.disabled { pointer-events: none; > * { opacity: var(--OpacityDisabled); } }
     }
-    /* A tab of one icon: the icon is dim at rest, and lit under the pointer and while selected. */
+    /* A tab of one icon, a square of ControlHeightMD: the icon is dim at rest, and lit under the pointer and while selected. */
     .TabItemHorizontal {
         flex: none;
-        width: var(--ControlHeightXL);
-        height: var(--ControlHeightXL);
+        width: var(--ControlHeightMD);
+        height: var(--ControlHeightMD);
         background: var(--Grey200Brush);
         > * { opacity: var(--OpacityIconIdle); }
         &:hover > *, &.pointerover > *, &.selected > * { opacity: 1; }
@@ -1004,7 +1062,7 @@
         &::after { content: ""; background: transparent; }
         &:hover, &.pointerover { background: var(--Grey100Brush); }
         &:hover::after, &.pointerover::after { background: var(--Grey600Brush); }
-        &[data-resize-direction="Columns"] { width: var(--SplitterSize); margin: 0 -4px; cursor: ew-resize; &::after { width: var(--SplitterIndicatorSize); height: 100%; } }
+        &[data-resize-direction="Columns"] { width: var(--SplitterSize); margin: var(--SplitterColumnOverlap); cursor: ew-resize; &::after { width: var(--SplitterIndicatorSize); height: 100%; } }
         &[data-resize-direction="Rows"] { height: var(--SplitterSize); margin: var(--SplitterRowOverlap); cursor: ns-resize; &::after { height: var(--SplitterIndicatorSize); width: 100%; } }
     }
 
@@ -1016,15 +1074,6 @@
     /* ---------------------------------------------------------------- Border.axaml */
     /* A Border with the class BorderMask cuts its content to the corners of its Position. */
     .BorderMask { overflow: hidden; border-radius: var(--Position, var(--CornerRadiusAll)); }
-
-    /* ---------------------------------------------------------------- Parts/RowStripes.cs */
-    /* Bands behind the rows of a list or a tree. One band is one row and the space to the next row.
-       --Brush is the one color. Every second band has it with the opacity 0.8. */
-    .RowStripes {
-        --RowPitch: calc(var(--ControlHeightMD) + var(--TreeRowGap));
-        --Brush: var(--Grey200);
-        background: repeating-linear-gradient(to bottom, var(--Brush) 0 var(--RowPitch), color-mix(in srgb, var(--Brush) 80%, transparent) var(--RowPitch) calc(var(--RowPitch) * 2));
-    }
 }
 
 .cmix {
@@ -1038,13 +1087,15 @@
     /* ---------------------------------------------------------------- Menu/PopupCard.axaml, Parts/PopupTip.cs */
     /* The card of a tooltip or of a panel. The tip is a triangle on one edge: its base is 10 and its height is 5.
        data-edge on the tip is Top, Bottom, Left or Right. --TipOffset is the distance from the start of the edge to the middle of the tip. */
+    /* A PopupSurface. A card of text has PopupCardPadding. A card with the class rows has PaddingPopup. */
     .PopupCard, .ToolTip {
         position: relative;
         display: block;
         width: max-content;
         padding: var(--PopupCardPadding);
         background: var(--PopupBackgroundBrush);
-        border-radius: var(--CornerRadiusLargeAll);
+        border-radius: var(--CornerRadiusAll);
+        &.rows { padding: var(--PaddingPopup); }
     }
     .ToolTip { filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.5)); max-width: calc(var(--TipMaxWidth) + 20px); pointer-events: none; }
     .PopupTip {
@@ -1065,27 +1116,30 @@
         > .TipContent { display: flex; flex-direction: column; gap: var(--SpacingSM); max-width: var(--TipMaxWidth); }
         .line { display: flex; justify-content: space-between; align-items: center; }
         .title { font-weight: 500; color: var(--ActiveForegroundBrush); }
-        .shortcut { margin-left: 12px; white-space: nowrap; }
+        .shortcut { margin: var(--GapStartLG); white-space: nowrap; }
         .description { color: var(--Grey900Brush); }
         .reason { color: var(--PopupCardWarningBrush); }
-        .footer { padding-top: 4px; border-top: 1px solid var(--Grey400Brush); font-family: var(--FontFamilyMono); color: var(--TextMutedBrush); }
+        .footer { padding: var(--PaddingRule); border-top: 1px solid var(--Grey400Brush); font-family: var(--FontFamilyMono); color: var(--TextMutedBrush); }
     }
 
     /* ---------------------------------------------------------------- Menu/ContextMenu.axaml */
     /* MenuPanel, ContextMenuDefault and MenuFlyoutPresenterDefault: a PopupFrame with rows of MenuItemContext.
        The shortcuts and the arrows of the rows of one menu line up. */
-    .ContextMenu, .MenuPanel, .MenuItemContext > .Popup > .PopupFrame {
+    .ContextMenu, .MenuPanel, .MenuItemContext > .Popup > .PopupFrame, .MenuItemTop > .Popup > .PopupFrame {
         display: grid;
         grid-template-columns: 1fr auto auto;
+        row-gap: var(--SpacingItem);
         align-content: start;
         width: max-content;
         min-width: var(--PopupMinWidth);
-        padding: 8px;
+        padding: var(--PaddingPopup);
         background: var(--PopupBackgroundBrush);
-        border-radius: var(--CornerRadiusLargeAll);
+        border-radius: var(--CornerRadiusAll);
         filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.5));
     }
 
+    /* A row of RowItem. The icon cell is IconSize wide with GapEndMD after it, also when the row has no icon.
+       The arrow is the icon Disclosure turned to the right. */
     .MenuItemContext {
         position: relative;
         grid-column: 1 / -1;
@@ -1093,67 +1147,45 @@
         grid-template-columns: subgrid;
         align-items: center;
         height: var(--ControlHeightMD);
-        padding: 4px 8px;
+        padding: var(--PaddingControl);
+        border-radius: var(--CornerRadiusAll);
         white-space: nowrap;
         cursor: default;
         > .head { display: flex; align-items: center; min-width: 0; }
-        > .head > .AppIcon { margin-right: 16px; }
-        > .PART_InputGestureText { margin-left: 24px; }
-        > .PART_InputGestureText:empty { margin-left: 0; }
-        > .PART_Arrow { display: none; margin-left: 8px; opacity: 0.7; }
-        &.opens > .PART_Arrow { display: block; }
-        &:hover, &.pointerover, &.selected { background: var(--RowHoverBrush); }
+        > .head > .PART_IconPresenter { flex: none; display: flex; width: var(--IconSize); height: var(--IconSize); margin: var(--GapEndMD); }
+        > .PART_InputGestureText { margin: var(--GapStartControl); }
+        > .PART_InputGestureText:empty { margin: 0; }
+        > .PART_Arrow { visibility: hidden; margin: var(--GapStartMD); opacity: var(--OpacityIconIdle); transform: rotate(-90deg); }
+        &.opens > .PART_Arrow { visibility: visible; }
+        &:hover, &.pointerover, &.selected, &.highlighted { background: var(--RowHoverBrush); }
         &:hover > .shortcut, &.pointerover > .shortcut, &.selected > .shortcut { color: var(--ShortcutTextHoverBrush); }
-        &.checked { background: var(--AccentInactiveBrush); }
+        &.checked { background: var(--AccentInactiveBrush); > .head { color: var(--ActiveForegroundBrush); } }
         &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
         &.title { opacity: 1; pointer-events: none; background: transparent; > .head { color: var(--TextMutedBrush); font-weight: 500; } }
         &.danger > .head { color: var(--PopupCardDangerBrush); }
-        &.separator { height: var(--SeparatorSize); margin: 4px 0; padding: 0; background: var(--Grey600Brush); pointer-events: none; }
-        > .Popup { display: none; position: absolute; left: 100%; top: -8px; z-index: 11; }
+        &.separator { height: var(--SeparatorSize); margin: var(--PaddingRule); padding: 0; border-radius: 0; background: var(--Grey600Brush); pointer-events: none; }
+        > .Popup { display: none; position: absolute; left: 100%; top: calc(-1 * var(--PaddingPopup)); z-index: 11; }
         &:hover > .Popup, &.open > .Popup { display: block; }
     }
 
     /* ---------------------------------------------------------------- Menu/Menu.axaml */
-    /* MenuDefault is the bar. Its rows are MenuItemTop. The rows of a drop down of the bar are MenuItem. */
+    /* MenuDefault is the bar. Its rows are MenuItemTop. A drop down of the bar is a PopupFrame with rows of MenuItemContext. */
     .MenuDefault { display: flex; align-items: center; color: var(--ForegroundBrush); }
 
     .MenuItemTop {
         position: relative;
         display: flex;
         align-items: center;
+        height: var(--ControlHeightMD);
         white-space: nowrap;
         cursor: default;
         > .head { display: flex; align-items: center; }
-        > .head > .PART_HeaderPresenter { margin: 4px; }
+        > .head > .PART_HeaderPresenter { padding: var(--PaddingControl); }
         &.selected { background: var(--AccentBrush); }
         &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
-        > .Popup { display: none; position: absolute; left: -4px; top: calc(100% + 4px); z-index: 10; }
+        /* The panel starts at the left edge of the row, SpacingSM under it. */
+        > .Popup { display: none; position: absolute; left: 0; top: calc(100% + var(--SpacingSM)); z-index: 10; }
         &.selected > .Popup { display: block; }
-    }
-    .SubMenuBorder {
-        display: grid;
-        grid-template-columns: 32px auto auto;
-        width: max-content;
-        padding: 2px;
-        background: var(--PopupBackgroundBrush);
-        box-shadow: 0 0 8px 0 #000;
-    }
-    .MenuItem {
-        position: relative;
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: subgrid;
-        align-items: center;
-        padding: 8px 32px 8px 0;
-        white-space: nowrap;
-        cursor: default;
-        > .AppIcon { justify-self: center; }
-        > .PART_HeaderPresenter { grid-column: 2; margin-left: 4px; }
-        > .PART_InputGestureText { grid-column: 3; margin-left: 24px; }
-        &:hover, &.pointerover, &.selected { background: var(--RowHoverBrush); }
-        &:hover > .shortcut, &.pointerover > .shortcut, &.selected > .shortcut { color: var(--ShortcutTextHoverBrush); }
-        &.disabled { opacity: var(--OpacityDisabled); pointer-events: none; }
-        &.separator { height: 1px; padding: 0; background: var(--Grey500Brush); pointer-events: none; }
     }
 }
 
@@ -1165,8 +1197,12 @@
        --Kind is the color of the kind. --KindDepth is the number of changes of kind above the row.
        A fill at rest is 18%, times 0.8 for each depth, down to 9%. Under the pointer it is 32% and when selected 55%, at every depth.
        A kind square is 60%, 85% under the pointer and 100% when selected.
-       A composable takes its hue from a wheel of six by its depth of nesting (Composable0 to Composable5); Composable is Composable0. */
+       A composable takes its hue from a wheel of six by its depth of nesting (Composable0 to Composable5); Composable is Composable0.
+       ForListTree: the inspected row is 18%, 25% under the pointer. The outline of a drop target is the kind colour at the alpha 70%. */
     [data-kind] {
+        --Inspected: color-mix(in srgb, var(--Kind) 18%, var(--TreeBackground));
+        --InspectedHover: color-mix(in srgb, var(--Kind) 25%, var(--TreeBackground));
+        --DropOutline: color-mix(in srgb, var(--Kind) 70%, transparent);
         --Level: pow(0.8, var(--KindDepth, 0));
         --Fill: color-mix(in srgb, var(--Kind) calc(max(9, 18 * var(--Level)) * 1%), var(--TreeBackground));
         --FillHover: color-mix(in srgb, var(--Kind) 32%, var(--TreeBackground));
@@ -1205,155 +1241,108 @@
     }
 
     /* ---------------------------------------------------------------- Views/Component/Composable/TogglesComposable.axaml */
-    /* The mask toggle, then the visibility toggle, each on a square. An empty square has no button.
-       No class: the header of the inspector. row: the tree. small: the lists of composables. */
+    /* The mask toggle, then the visibility toggle, each on a transparent square. An empty square has no button.
+       No class: squares of ControlHeightXS, SpacingIcons apart. row: squares of TreeRowHeight, TreeRowSpacing apart (the tree and the inspector). */
     .TogglesComposable {
         display: flex;
         flex: none;
-        gap: var(--SpacingXXS);
-        > .slot { display: flex; align-items: center; justify-content: center; width: var(--ControlHeightMD); height: var(--ControlHeightMD); background: var(--PanelBackgroundLevel2Brush); border-radius: var(--CornerRadiusAll); }
-        > .slot.empty { background: var(--Grey100Brush); }
-        &.row > .slot, &.row > .slot.empty { background: transparent; }
-        &.row > .slot.mask { justify-content: flex-end; }
-        &.small { gap: var(--SpacingSM); }
-        &.small > .slot { width: var(--ControlHeightXS); height: var(--ControlHeightXS); background: transparent; }
+        gap: var(--SpacingIcons);
+        > .slot { display: flex; align-items: center; justify-content: center; width: var(--ControlHeightXS); height: var(--ControlHeightXS); background: transparent; border-radius: var(--CornerRadiusAll); }
+        &.row { gap: var(--TreeRowSpacing); }
+        &.row > .slot { width: var(--TreeRowHeight); height: var(--TreeRowHeight); }
     }
 
     /* ---------------------------------------------------------------- Views/Tree/BadgesKindCount.axaml */
-    /* What a collapsed row holds: a square of TreeKindSquareSize for each kind, in the colour of the kind with the icon of the kind in white,
-       then "+n" for the other kinds. The count is in the tooltip. Then the sign of a missing asset: an amber triangle with a white mark
-       (PopupCardWarningBrush), on the row of the asset and on every collapsed row above it. */
+    /* What a closed card holds: the icon of each kind in KindSelected with no fill, its count a TextOutlined at the bottom right
+       (BadgeCountOffset), the kinds SpacingMD apart. Then "+n" for the other kinds, then the Warning icon of a missing asset in PopupCardWarningBrush. */
     .BadgesKindCount {
         display: flex;
         align-items: center;
-        gap: var(--SpacingXS);
+        gap: var(--SpacingMD);
         white-space: nowrap;
-        > .kindcount, > .MoreKinds { display: flex; align-items: center; justify-content: center; height: var(--TreeKindSquareSize); min-width: var(--TreeKindSquareSize); border-radius: var(--CornerRadiusAll); color: var(--ActiveForegroundBrush); font: 600 10px/1 var(--FontFamily, sans-serif); }
-        > .kindcount { background: var(--KindTone); }
-        > .kindcount > .AppIcon { width: var(--TreeKindSquareSize); height: var(--TreeKindSquareSize); color: var(--ActiveForegroundBrush); opacity: 1; }
-        /* A square does not change under the pointer. On a selected row it has the full colour of the kind. */
-        &.selected > .kindcount { background: var(--KindSelected); }
-        > .MoreKinds { background: var(--Grey600Brush); padding: 0 3px; }
-        > .MissingSign { position: relative; display: flex; align-items: flex-end; justify-content: center; width: var(--TreeKindSquareSize); height: var(--TreeKindSquareSize); color: var(--ActiveForegroundBrush); font: 700 9px/1 var(--FontFamily, sans-serif); padding-bottom: 2px; }
-        > .MissingSign::before { content: ""; position: absolute; inset: 0; background: var(--PopupCardWarningBrush); clip-path: polygon(50% 4%, 98% 96%, 2% 96%); }
-        > .MissingSign > span { position: relative; }
+        > .kinds { display: flex; align-items: center; gap: var(--SpacingMD); }
+        .kindcount { position: relative; display: flex; width: var(--IconSize); height: var(--IconSize); }
+        .kindcount > .AppIcon { color: var(--KindSelected); opacity: 1; }
+        .kindcount > .TextOutlined { position: absolute; right: 0; bottom: 0; margin: var(--BadgeCountOffset); line-height: 1; --Outline: var(--TreeBackgroundBrush); }
+        > .MoreKinds { display: flex; align-items: center; height: var(--TreeKindSquareSize); padding: var(--PaddingControlTight); background: var(--Grey600Brush); border-radius: var(--CornerRadiusAll); color: var(--ActiveForegroundBrush); font-size: var(--BadgeCountFontSize); }
+        > .MissingSign { display: flex; width: var(--TreeKindSquareSize); height: var(--TreeKindSquareSize); }
+        > .MissingSign > .AppIcon { color: var(--PopupCardWarningBrush); opacity: 1; }
     }
 
-    /* ---------------------------------------------------------------- Themes/Styles/ProjectTree.axaml */
-    /* A row of the project tree. The fill shows the kind: 18% at rest, 32% under the pointer, 55% when selected with white text and icon
-       and a shadow (TreeRowShadow). A frame of one pixel in the colour of the kind shows the cursor, white when the row is also selected.
-       The text at rest is TreeTextRest, the chevron Grey800. A drop inside a row is a white frame, a drop between rows a white line of one pixel
-       over the full width. A row out of play (search, drag) is under a cover of TreeDimOpacity 0.6; a collapsed row with a target deeper is
-       under a half cover of TreeHintCoverOpacity 0.3 (drophint). The chevron is at the left of the colored row, after the indent of the level.
-       Under the row is the space TreeRowGap. */
-    .TreeViewItem {
-        display: block;
-        --Indent: calc(var(--TreeIndent) * var(--TreeLevel, 0));
+    /* ---------------------------------------------------------------- Views/ListTree/RowListTree.axaml */
+    /* One row of the tree, ControlHeightMD high. The band starts at the indent (--Level times ListTreeIndent) and holds a RowContent:
+       the disclosure cell and the kind icon in KindSelected, the name, the BadgesKindCount of a closed card, the TogglesRow at the right.
+       The surface of the row is full width. At rest the band is RowRestBand. Hover RowHover, selected RowSelected, both RowSelectedHover.
+       Only the inspected row has the tint of its kind (KindMark Inspected, InspectedHover). The cursor frame is one neutral pixel.
+       A row out of play (drag, search parent) is a readable grey. The dragged row sits at its landing place on ListTreeRowDragged. */
+    .RowListTree {
         position: relative;
-
-        > .RowGrid { display: flex; align-items: stretch; height: var(--TreeRowHeight); }
-        > .RowGrid > .TreeChevronToggle {
-            flex: none;
-            width: var(--TreeIndent);
-            margin-left: var(--Indent);
-            background: transparent;
-            > svg { width: 6px; height: 10px; overflow: visible; fill: none; stroke: var(--Grey800Brush); stroke-width: 1.5; transform-origin: 40% 50%; transition: transform var(--MotionDuration) var(--MotionEasing); }
-        }
-        &.cursor > .RowGrid > .TreeChevronToggle > svg { stroke: var(--ForegroundBrush); }
-        &.selected > .RowGrid > .TreeChevronToggle > svg { stroke: var(--ActiveForegroundBrush); }
-        &.expanded > .RowGrid > .TreeChevronToggle > svg { transform: rotate(90deg); }
-        &.empty > .RowGrid > .TreeChevronToggle { opacity: 0; pointer-events: none; }
-
-        > .RowGrid > .RowBorder {
-            position: relative;
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            align-items: center;
-            padding-left: 2px;
-            background: var(--Fill);
-            border-radius: var(--CornerRadiusAll);
-            color: var(--TreeTextRestBrush);
-            /* The icon of the row has the colour of the kind; it is white on the cursor row and on the selected row (TreeRowBrush, KindIconBrushConverter). */
-            > .AppIcon { margin: 0 4px; color: var(--KindSelected); }
-            > .header { flex: 1; min-width: 0; display: flex; align-items: center; }
-            > .header > .TextBlock { margin: 0 4px; color: inherit; white-space: nowrap; }
-            > .header .textDisplay { color: inherit; }
-            > .TogglesRow { flex: none; display: flex; justify-content: flex-end; width: var(--TreeToggleWidth); }
-            &:hover { background: var(--FillHover); }
-            /* The marks lie over the row and take no room. */
-            &::after { content: ""; position: absolute; inset: 0; border-radius: var(--CornerRadiusAll); pointer-events: none; }
-        }
-        &.pointerover > .RowGrid > .RowBorder { background: var(--FillHover); }
-        &.cursor > .RowGrid > .RowBorder { color: var(--ActiveForegroundBrush); }
-        &.cursor > .RowGrid > .RowBorder > .AppIcon, &.selected > .RowGrid > .RowBorder > .AppIcon { color: var(--ActiveForegroundBrush); }
-        &.selected > .RowGrid > .RowBorder { background: var(--FillSelected); color: var(--ActiveForegroundBrush); box-shadow: 0 0 32px #000000E6; z-index: 1; }
-
-        /* A group row with no children is grey, with its icon and its name in Grey700. */
-        &.group.empty > .RowGrid > .RowBorder { background: var(--Grey300Brush); color: var(--Grey700Brush); }
-        &.group.empty > .RowGrid > .RowBorder > .AppIcon { color: var(--Grey700Brush); }
-        &.group.empty > .RowGrid > .RowBorder:hover, &.group.empty.pointerover > .RowGrid > .RowBorder { background: var(--Grey400Brush); }
-        &.group.empty.selected > .RowGrid > .RowBorder { background: var(--Grey500Brush); }
-
-        /* The covers (DimLayer): out of play, and the half cover of a collapsed row that hides a target. */
-        &.dimmed > .RowGrid > .RowBorder::after { background: color-mix(in srgb, var(--TreeBackground) 60%, transparent); }
-        &.drophint > .RowGrid > .RowBorder::after { background: color-mix(in srgb, var(--TreeBackground) 30%, transparent); }
-        /* The cursor frame (CursorFrame): one pixel in the colour of the kind, with or without the focus; white on the selected row. */
-        &.cursor > .RowGrid > .RowBorder::after { border: 1px solid var(--KindSelected); }
-        &.cursor.selected > .RowGrid > .RowBorder::after { border: 1px solid var(--CursorFrameBrush); }
-        /* The row that takes the drop inside it (DropInsideFrame): the white cursor frame. */
-        &.droptarget > .RowGrid > .RowBorder::after { border: 1px solid var(--CursorFrameBrush); }
-
-        > .GapUnderTheRow { height: var(--TreeRowGap); }
-        &:not(.expanded) > .items, &.empty > .items { display: none; }
-
-        /* The line of a drop between two rows: in the space under the row (dropgap), or at the top of the first row (droptop). */
-        > .DropLine { display: none; position: absolute; left: 0; right: 0; height: 1px; background: var(--CursorFrameBrush); pointer-events: none; }
-        &.dropgap > .DropLine { display: block; top: calc(var(--ControlHeightMD) + (var(--TreeRowGap) - 1px) / 2); }
-        &.droptop > .DropLine { display: block; top: 0; }
+        display: block;
+        height: var(--ControlHeightMD);
+        border-radius: var(--CornerRadiusAll);
+        color: var(--TreeTextRestBrush);
+        font-size: var(--FontSizeMD);
+        --IconBrush: var(--KindSelected);
+        > .band { height: 100%; margin-left: calc(var(--ListTreeIndent) * var(--Depth, 0)); background: var(--RowRestBandBrush); border-radius: var(--CornerRadiusAll); }
+        > .band > .RowContent > .PART_Icons > .AppIcon { color: var(--IconBrush); }
+        > .band > .RowContent > .TextBoxEditable { flex: 0 1 auto; }
+        > .cursorFrame { display: none; position: absolute; inset: 0; border: var(--TreeSelectionThickness) solid var(--ListTreeRowCursorFrameBrush); border-radius: var(--CornerRadiusAll); pointer-events: none; }
+        &:hover, &.pointerover { background: var(--RowHoverBrush); color: var(--ForegroundBrush); }
+        &.selected { background: var(--RowSelectedBrush); color: var(--ActiveForegroundBrush); }
+        &.selected:hover, &.selected.pointerover { background: var(--RowSelectedHoverBrush); }
+        &.cursor > .cursorFrame { display: block; }
+        &.cursor:not(:hover):not(.pointerover):not(.selected):not(.inspected):not(.dimmed) { background: var(--RowRestBandBrush); }
+        &.inspected { background: var(--Inspected); color: var(--ActiveForegroundBrush); }
+        &.inspected:hover, &.inspected.pointerover { background: var(--InspectedHover); }
+        &:hover > .band, &.pointerover > .band, &.selected > .band, &.cursor > .band, &.inspected > .band, &.dragged > .band { background: transparent; }
+        &.dimmed { background: transparent; color: var(--TextMutedBrush); --IconBrush: var(--ListTreeIconDimmedBrush); }
+        &.dimmed > .band { background: var(--ListTreeRowDimmedBandBrush); }
+        &.hiddenrow { color: var(--TextMutedBrush); --IconBrush: var(--TextMutedBrush); }
+        &.dragged { background: var(--ListTreeRowDraggedBrush); color: var(--ActiveForegroundBrush); }
+        &.droptarget { background: var(--ListTreeCardDropTargetBrush); box-shadow: inset 0 0 0 var(--ListTreeDropOutlineThickness) var(--DropOutline); }
+        &.droptarget > .band { background: transparent; }
     }
 
-    /* ---------------------------------------------------------------- Views/Tree/TreeViewProject.axaml */
-    /* The toolbar, then the rows over the stripes. */
-    .TreeViewProject {
+    /* ---------------------------------------------------------------- Views/Tree/TogglesRow.axaml */
+    /* At the right end of a row, TreeToggleWidth wide: the TogglesComposable row of an item, or the eye of a group on a square of TreeRowHeight. */
+    .TogglesRow { flex: none; display: flex; justify-content: flex-end; gap: var(--TreeRowSpacing); width: var(--TreeToggleWidth); }
+    .TogglesRow > .slot { display: flex; align-items: center; justify-content: center; width: var(--TreeRowHeight); height: var(--TreeRowHeight); }
+
+    /* ---------------------------------------------------------------- Views/ListTree/FrameListTreeCard.axaml, FrameListTreeOutline.cs */
+    /* The area of an open card around its rows. It has no fill. As the drop target it has ListTreeCardDropTarget and the outline
+       of FrameListTreeOutline: ListTreeDropOutlineThickness in the kind colour at the alpha 70%. */
+    .FrameListTreeCard {
         display: flex;
         flex-direction: column;
-        background: var(--TreeBackgroundBrush);
-        > .ToolbarProjectTree { background: var(--Grey300Brush); }
-        > .tree { position: relative; flex: 1; min-height: 0; }
-        > .tree > .RowStripes { position: absolute; inset: 0; opacity: 0.6; --Brush: var(--Grey200); background-position: 0 8px; }
-        > .tree > .TreeView { position: relative; padding: 8px 8px 8px 8px; }
-        /* Border#grabFrame: during a grab (Tree.Grab, class grabbing) an AccentBrush frame of CursorFrameThickness goes around the rows. */
-        &.grabbing > .tree::after {
-            content: ""; position: absolute; inset: 0; pointer-events: none;
-            border: var(--CursorFrameThickness) solid var(--AccentBrush);
-        }
+        gap: var(--SpacingItem);
+        border-radius: var(--CornerRadiusAll);
+        &.droptarget { background: var(--ListTreeCardDropTargetBrush); box-shadow: inset 0 0 0 var(--ListTreeDropOutlineThickness) var(--DropOutline); }
+        &.droptarget .RowListTree:not(.dragged) { background: transparent; }
     }
 
-    /* ---------------------------------------------------------------- Views/Tree/TextBoxSearchTree.axaml */
-    /* Class filtering: a search filters the rows and the focus is not in the field. The border of the field has the accent. */
-    .TextBoxSearch.filtering > .TextBox { border-color: var(--AccentBrush); }
+    /* ---------------------------------------------------------------- Views/ListTree/ListTreeProject.axaml, PanelListTreeRows.cs */
+    /* The toolbar, then the rows on ListTreeBackground, SpacingItem apart, in the margin ListTreeMargin. Under the rows: the line
+       No match of a search. Under the view: the dragNote line of a drag and the KeyHintStrip. During a grab an AccentBrush frame
+       of CursorFrameThickness goes around the rows (class grabbing). */
+    .ListTreeProject {
+        display: flex;
+        flex-direction: column;
+        background: var(--ListTreeBackgroundBrush);
+        > .ToolbarProjectTree { background: var(--ListTreeToolbarBackgroundBrush); }
+        > .rows { position: relative; flex: 1; min-height: 0; }
+        > .rows > .PanelListTreeRows { padding: var(--ListTreeMargin); }
+        > .rows > .noMatchLine, > .dragNote { padding: var(--ListTreeToolbarPadding); color: var(--TreeTextRestBrush); font-size: var(--FontSizeMD); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        &.grabbing > .rows::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--CursorFrameThickness) solid var(--AccentBrush); }
+    }
+    .PanelListTreeRows { display: flex; flex-direction: column; gap: var(--SpacingItem); }
 
     /* ---------------------------------------------------------------- Views/Tree/ToolbarProjectTree.axaml */
+    /* Five quiet ButtonIcon, ControlHeightMD high, ListTreeToolbarPaddingSides at the sides. Remove is at the right. */
     .ToolbarProjectTree {
         display: flex;
-        padding: var(--TreeToolbarPadding);
-        > :last-child { margin-left: auto; }
-    }
-
-    /* ---------------------------------------------------------------- Views/Tree/TreeDragGhost.cs */
-    /* The label of the dragged row. It follows the pointer. */
-    .TreeDragGhost {
-        display: inline-flex;
-        align-items: center;
         height: var(--ControlHeightMD);
-        padding: 0 2px;
-        background: var(--Fill);
-        border-radius: var(--CornerRadiusAll);
-        opacity: var(--OpacityDragGhost);
-        white-space: nowrap;
-        pointer-events: none;
-        > .AppIcon, > span { margin: 0 4px; }
+        padding: var(--ListTreeToolbarPaddingSides);
+        > :last-child { margin-left: auto; }
     }
 
     /* ---------------------------------------------------------------- Views/Tree/AddPanel.cs */
@@ -1364,38 +1353,28 @@
         .kind { flex: none; width: 12.8px; height: 12.8px; background: var(--Kind); border-radius: 2px; }
     }
 
-    /* ---------------------------------------------------------------- Views/Tree/BadgeCategory.axaml */
-    /* The icon of an item in the title bar of the inspector. The bar has the color of the kind. */
-    .BadgeCategory {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: var(--ControlHeightMD);
-        height: var(--ControlHeightMD);
-        border-radius: var(--CornerRadiusAll);
-        > .AppIcon { color: var(--ActiveForegroundBrush); }
-    }
-
     /* ---------------------------------------------------------------- Views/Inspector/PanelInspector.axaml */
+    /* The header is a RowContent of ControlHeightMD on the KindMark Inspected of the kind: the kind icon in KindSelected,
+       the name in ActiveForegroundBrush at FontSizeMD, then the TogglesComposable row. */
     .PanelInspector {
         display: flex;
         flex-direction: column;
-        > .header { display: flex; align-items: center; flex: none; height: var(--ControlHeightXL); padding: 0 8px; background: var(--FillSelected); }
-        > .header > .BadgeCategory { margin-right: 8px; }
-        > .header > .name { flex: 1; min-width: 0; }
-        > .placeholder { margin: 8px; text-align: center; opacity: 0.5; }
+        > .header { flex: none; height: var(--ControlHeightMD); background: var(--Inspected); color: var(--ActiveForegroundBrush); font-size: var(--FontSizeMD); }
+        > .header > .RowContent > .PART_Icons > .AppIcon { color: var(--KindSelected); }
+        > .placeholder { padding: var(--PaddingSection); text-align: center; opacity: 0.5; }
     }
 
     /* ---------------------------------------------------------------- Views/Panels/PanelSide.axaml */
-    /* A panel of the window. Its bar has the button that picks what the panel shows, and the tools of the choice at the right. */
+    /* A panel of the window on PanelSideBackground, with an outline of PanelSideOutline and the corners CornerRadiusPanelSide.
+       The bar has no fill: the ComboBoxIcon that picks what the panel shows, and the tools of the choice at the right. */
     .PanelSide {
         display: flex;
         flex-direction: column;
-        > .bar { position: relative; display: flex; align-items: center; justify-content: space-between; flex: none; padding: 4px; background: var(--Grey100Brush); }
-        > .bar > .pickerToggle { width: auto; min-width: var(--ControlHeightMD); padding: 0 10px; gap: var(--SpacingSM); }
-        > .bar > .pickerToggle > .Chevron { --ClosedAngle: 0deg; --OpenAngle: 180deg; }
-        > .bar > .pickerToggle.checked > .Chevron { transform: rotate(180deg); }
+        overflow: hidden;
+        background: var(--PanelSideBackgroundBrush);
+        border: var(--PanelSideOutlineThickness) solid var(--PanelSideOutlineBrush);
+        border-radius: var(--CornerRadiusPanelSide);
+        > .bar { position: relative; display: flex; align-items: center; justify-content: space-between; flex: none; padding: var(--PaddingTight); }
         > .bar > .TextBoxSearch { width: var(--TreeSearchWidth); }
         > .content { flex: 1; min-height: 0; }
     }
@@ -1406,17 +1385,19 @@
         display: flex;
         flex-direction: column;
         > .TabControlMain { flex: 1; min-height: 0; }
-        > .beat { flex: none; padding: 8px; background: var(--Grey300Brush); border: solid var(--Grey100Brush); border-width: 0 2px; }
+        > .beat { flex: none; padding: var(--PaddingPanel); background: var(--Grey300Brush); border: solid var(--Grey100Brush); border-width: 0 2px; }
     }
 
     /* ---------------------------------------------------------------- Views/Controls/SelectorPrefab.axaml */
+    /* The ComboBoxWithButton, then the name and the filled Remove button, SpacingItem apart. */
     .SelectorPrefab {
         display: flex;
+        gap: var(--SpacingItem);
         height: var(--ControlHeightMD);
         > .ComboBoxWithButton { flex: none; }
         > .DockPanelPositioned { flex: 1; display: flex; min-width: 0; }
         > .DockPanelPositioned > .TextBoxEditable { flex: 1; min-width: 0; background: var(--Grey200Brush); border: 0.5px solid var(--Grey300Brush); }
-        > .DockPanelPositioned > .Button { flex: none; width: 22px; --Position: var(--CornerRadiusRight); }
+        > .DockPanelPositioned > .ButtonIcon { --Position: var(--CornerRadiusRight); }
     }
 
     /* ---------------------------------------------------------------- Views/Dialogs/DialogMessage.axaml */
@@ -1425,11 +1406,11 @@
         flex-direction: column;
         gap: var(--SpacingMD);
         min-width: 380px;
-        > .message { display: flex; }
-        > .message > .AppIcon { margin: 8px; opacity: 0.9; }
-        > .message > .text { display: flex; flex-direction: column; justify-content: center; gap: 4px; max-width: 420px; }
+        > .message { display: flex; gap: var(--SpacingIcon); }
+        > .message > .AppIcon { align-self: flex-start; opacity: 0.9; }
+        > .message > .text { display: flex; flex-direction: column; justify-content: center; gap: var(--SpacingSM); max-width: 420px; }
         > .message .titleText { font-weight: 600; }
-        > .buttonRow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--SpacingSM); align-self: flex-end; }
+        > .buttonRow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--SpacingMD); align-self: flex-end; }
         > .buttonRow > .Button { padding: 0 16px; }
     }
 
@@ -1438,21 +1419,24 @@
         display: flex;
         flex-direction: column;
         gap: var(--SpacingMD);
-        padding: 8px;
-        > .resetAllButton { align-self: flex-end; width: auto; padding: 0 8px; }
-        > .scope { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+        > .resetAllButton { align-self: flex-end; width: auto; padding: var(--PaddingControl); }
+        > .scopes { display: flex; flex-direction: column; gap: var(--SpacingLG); }
+        .scope { display: flex; flex-direction: column; gap: var(--SpacingSM); > .scopeHeader { color: var(--ForegroundBrush); } }
         .ContentCaptioned > .value { display: flex; align-items: center; min-width: 0; }
         .ContentCaptioned .TextBoxKeyGesture { flex: 1; min-width: 0; }
-        .conflictMark { flex: none; width: var(--IndicatorSize); height: var(--IndicatorSize); margin-left: 4px; border-radius: 50%; background: var(--WarningMutedBrush); }
+        .conflictMark { flex: none; width: var(--IndicatorSize); height: var(--IndicatorSize); margin: var(--GapStartSM); border-radius: 50%; background: var(--WarningMutedBrush); }
+        > .saveErrorText { color: var(--PopupCardDangerBrush); }
     }
 
     /* ---------------------------------------------------------------- Views/Managers/ListPrefabSlot.axaml */
-    /* A ListBoxCMiX, and under it: the swap toggle, the AddContent, then move down, move up, duplicate and remove. */
+    /* A ListBoxCMiX, SpacingSM above a row of: the swap toggle, the AddContent, then the filled ButtonIcon duplicate, move up,
+       move down and remove, SpacingItem apart. */
     .ListPrefabSlot {
         display: flex;
         flex-direction: column;
-        > .DockPanelPositioned { display: flex; gap: 1px; margin-top: 4px; }
-        > .DockPanelPositioned > .Button, > .DockPanelPositioned > .ToggleButton { flex: none; width: var(--ControlHeightMD); --Position: var(--CornerRadiusNone); > .AppIcon { opacity: 0.7; } }
+        gap: var(--SpacingSM);
+        > .DockPanelPositioned { display: flex; gap: var(--SpacingItem); }
+        > .DockPanelPositioned > .ButtonIcon, > .DockPanelPositioned > .ToggleButton { flex: none; width: var(--ControlHeightMD); --Position: var(--CornerRadiusNone); }
         > .DockPanelPositioned > .AddContent { flex: 1; min-width: 0; height: var(--ControlHeightMD); }
         > .DockPanelPositioned > :first-child { --Position: var(--CornerRadiusLeft); }
         > .DockPanelPositioned > :last-child { --Position: var(--CornerRadiusRight); }
@@ -1478,27 +1462,27 @@
         grid-template-columns: 40% 60%;
         height: var(--ControlHeightMD);
         > .caption { justify-self: end; align-self: center; margin: 0 8px; }
-        > .DockPanelPositioned { display: flex; gap: 1px; min-width: 0; }
+        > .DockPanelPositioned { display: flex; gap: var(--SpacingItem); min-width: 0; }
         .mainBorder { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; background: var(--Grey500Brush); border-radius: var(--CornerRadiusLeft); overflow: hidden; }
         .mainBorder::before { content: ""; position: absolute; inset: 0; background: var(--Grey700Brush); opacity: var(--Beat, 0.4); }
         .mainBorder > span { position: relative; }
-        .Button { flex: none; width: var(--ControlHeightMD); --Position: var(--CornerRadiusNone); }
-        .Button:last-child { --Position: var(--CornerRadiusRight); }
+        .ButtonIcon { --Position: var(--CornerRadiusNone); }
+        .ButtonIcon:last-child { --Position: var(--CornerRadiusRight); }
     }
     .PanelMasterBeat {
         display: flex;
         flex-direction: column;
-        > .DragValue { margin-bottom: 8px; }
-        > .row { display: flex; height: var(--ControlHeightMD); padding-left: 40%; }
-        > .row > .DockPanelPositioned { flex: 1; display: flex; gap: 1px; min-width: 0; }
+        gap: var(--SpacingMD);
+        > .row { display: flex; gap: var(--SpacingSM); height: var(--ControlHeightMD); padding-left: 40%; }
+        > .row > .DockPanelPositioned { flex: 1; display: flex; gap: var(--SpacingItem); min-width: 0; }
         > .row > .DockPanelPositioned > * { flex: none; width: var(--ControlHeightMD); --Position: var(--CornerRadiusNone); }
         > .row > .DockPanelPositioned > :first-child { --Position: var(--CornerRadiusLeft); background: transparent; }
         > .row > .DockPanelPositioned > :first-child.checked { background: var(--AccentInactiveBrush); }
         > .row > .DockPanelPositioned > :last-child { --Position: var(--CornerRadiusRight); }
         > .row > .DockPanelPositioned > .tap { position: relative; flex: 1; width: auto; }
         > .row > .DockPanelPositioned > .tap::before { content: ""; position: absolute; inset: 0; background: var(--Grey600Brush); opacity: var(--Beat, 0.5); }
-        > .row > .DockPanelPositioned > .tap > .ButtonStraight { position: relative; height: 100%; background: transparent; }
-        > .row > .reset { flex: none; width: var(--ControlHeightMD); margin-left: 4px; }
+        > .row > .DockPanelPositioned > .tap > .Button { position: relative; height: 100%; background: transparent; }
+        > .row > .reset { flex: none; }
     }
 
     /* ---------------------------------------------------------------- Views/Modulation/ButtonModulatorAssign.axaml */
@@ -1533,21 +1517,24 @@
     .EditorFloatRange { display: grid; grid-template-columns: 40% 60%; height: var(--ControlHeightMD); > .caption { justify-self: end; align-self: center; margin-right: 8px; white-space: nowrap; } }
 
     /* PanelModulatable: the content, then the ModifierManager that adds a modulator. */
-    .PanelModulatable { display: flex; flex-direction: column; > .ListPanelItem { margin-top: 8px; } }
+    .PanelModulatable { display: flex; flex-direction: column; gap: var(--SpacingMD); }
+
+    /* ---------------------------------------------------------------- Views/Texturing/Filter/PanelFilter.axaml */
+    /* The content, SpacingSM, then the ModifierManager and the Blend ExpanderIndented, SpacingMD apart. */
+    .PanelFilter { display: flex; flex-direction: column; gap: var(--SpacingSM); > .header { display: flex; flex-direction: column; gap: var(--SpacingMD); } }
+    .ExpanderHeaderToggle { display: flex; align-items: center; gap: var(--SpacingMD); }
+
+    /* ---------------------------------------------------------------- CMiX.UI ExpanderIndented: IconBrush and Indentation */
+    /* data-kind gives the icon of the header the colour of the kind. data-indentation="4" moves the header SpacingSM to the right. */
+    .ExpanderIndented[data-kind] > .PART_toggle > .icons > .iconCell > .AppIcon { color: var(--KindSelected); }
+    .ExpanderIndented[data-indentation="4"] > .PART_toggle { margin-left: var(--SpacingSM); }
+    .ExpanderIndented[data-padding="0"] > .content { padding: 0; }
 
     /* ---------------------------------------------------------------- Views/Component/Composable/RowComposable.axaml, ToolbarComposable.axaml */
-    .RowComposable {
-        display: flex;
-        align-items: center;
-        min-height: var(--ControlHeightMD);
-        > .TextBoxEditable { flex: 1; min-width: 0; margin-left: 3px; }
-        > .TogglesComposable { margin: 0 4px; }
-    }
+    /* RowComposable is a RowContent with no fill: the kind icon when it has one, the name, the TogglesComposable with no class. */
+    .RowComposable { height: var(--ControlHeightMD); }
     .ToolbarComposable {
         display: flex;
-        > .ButtonRounded { flex: none; width: var(--ControlHeightMD); background: transparent; > .AppIcon { opacity: 0.9; } }
-        > .ButtonRounded:hover { background: var(--StateHoverBrush); }
-        > .ButtonRounded:active { background: var(--StatePressedBrush); }
         > :last-child { margin-left: auto; }
     }
 
@@ -1563,6 +1550,13 @@
     /* ---------------------------------------------------------------- Views/Modifiers/ModifierManager.axaml */
     /* A ListPanelItem. Each PanelItem has 4 of space above and below. */
     .ModifierManager > .PanelItem { margin: 4px 0; }
+
+    /* ---------------------------------------------------------------- Themes/Styles/PanelItemComposable.axaml */
+    /* The card of a layer or a composition in the inspector: a PanelItem whose header is a RowContent with an editable name,
+       the TogglesComposable with no class and no close button. The body has PaddingSection. */
+    .PanelItemComposable > .PART_toggle > .header > .RowContent { flex: 1; }
+    .PanelItemComposable[data-kind] > .PART_toggle > .header > .RowContent > .PART_Icons > .AppIcon { color: var(--KindSelected); }
+    .PanelItemComposable > .content { padding: var(--PaddingSection); }
 
     /* ---------------------------------------------------------------- Themes/Styles/FrameMeshShape.axaml */
     .FrameMeshShape {
@@ -1589,12 +1583,6 @@
 }
 
 .cmix {
-    /* The square of the eye of a group row, and the count squares of a row under the pointer or selected. */
-    .TogglesRow > .slot { display: flex; align-items: center; justify-content: center; width: var(--ControlHeightMD); height: var(--ControlHeightMD); }
-    .TreeViewItem.selected > .RowGrid .kindcount { background: var(--KindSelected); }
-    .RowBorder .TextBoxEditable { flex: none; }
-    .RowBorder > .header > .BadgesKindCount { margin-left: 4px; }
-
     /* The corners of a ButtonPopup go to its toggle. */
     .ButtonPopup { border-radius: var(--Position, var(--CornerRadiusAll)); > .ToggleButton { border-radius: inherit; } }
 }
@@ -1603,8 +1591,7 @@
     /* ---------------------------------------------------------------- TextBlock.axaml, ListBox.axaml, ContextMenu.axaml: the text on the accent */
     /* The text of a control that is on, or of a row that is selected, is ActiveForegroundBrush.
        The fill is AccentInactiveBrush at rest and StateOnHoverBrush under the pointer. */
-    .ToggleButton.checked, .ToggleButtonRounded.checked, .ToggleButtonRoundedLeft.checked,
-    .ToggleButtonInlineLeft.checked, .ToggleButtonInlineCenter.checked, .ToggleButtonInlineRight.checked,
+    .ToggleButton.checked,
     .RadioButton.checked,
     .ListBoxItem.selected, .ListBoxItemCMiX.selected, .ListBoxItemBasic.selected,
     .ComboBoxItem.selected, .ComboBoxItemCMiX.selected,

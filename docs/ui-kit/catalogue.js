@@ -11,10 +11,11 @@ window.CMIX_CATALOGUE = [
                     { id: '1.2', name: 'ButtonCaptioned', source: 'CMiX.UI/Controls/Boolean/ButtonCaptioned.cs' },
                     { id: '1.3', name: 'ButtonIcon', source: 'CMiX.UI/Controls/Boolean/ButtonIcon.cs' },
                     { id: '1.4', name: 'ButtonMomentary', source: 'CMiX.UI/Controls/Boolean/ButtonMomentary.cs' },
-                    { id: '1.5', name: 'IconButton', source: 'CMiX.UI/Themes/Styles/IconButton.axaml' },
+                    { id: '1.5', name: 'IconButton', source: 'CMiX.UI/Themes/Styles/IconButton.axaml', removed: 'IconButton.axaml is gone. The close button and the drag handle are ButtonIcon with the classes quiet and handle. See 1.3.' },
                     { id: '1.6', name: 'ToggleButtonCMiX', source: 'CMiX.UI/Controls/Boolean/ToggleButtonCMiX.cs' },
                     { id: '1.7', name: 'ToggleButtonCaptioned', source: 'CMiX.UI/Controls/Boolean/ToggleButtonCaptioned.cs' },
-                    { id: '1.8', name: 'RadioButton', source: 'CMiX.UI/Themes/Styles/RadioButton.axaml' }
+                    { id: '1.8', name: 'RadioButton', source: 'CMiX.UI/Themes/Styles/RadioButton.axaml' },
+                    { id: '1.9', name: 'CheckMark', source: 'CMiX.UI/Controls/Boolean/CheckMark.cs' }
                 ]
             },
             {
@@ -31,8 +32,8 @@ window.CMIX_CATALOGUE = [
                     { id: '3.1', name: 'Vector2', source: 'CMiX.UI/Controls/Vector/Vector2.axaml' },
                     { id: '3.2', name: 'Vector3', source: 'CMiX.UI/Controls/Vector/Vector3.axaml' },
                     { id: '3.3', name: 'Integer2', source: 'CMiX.UI/Controls/Vector/Integer2.axaml' },
-                    { id: '3.4', name: 'Integer3', source: 'CMiX.UI/Controls/Vector/Integer3.axaml' },
-                    { id: '3.5', name: 'AxisSelector2', source: 'CMiX.UI/Controls/Vector/AxisSelector2.axaml' },
+                    { id: '3.4', name: 'Integer3', source: 'CMiX.UI/Controls/Vector/Integer3.axaml', removed: 'The control is gone from CMiX.UI.' },
+                    { id: '3.5', name: 'AxisSelector2', source: 'CMiX.UI/Controls/Vector/AxisSelector2.axaml', removed: 'The control is gone from CMiX.UI. See 3.6.' },
                     { id: '3.6', name: 'AxisSelector3', source: 'CMiX.UI/Controls/Vector/AxisSelector3.axaml' }
                 ]
             },
@@ -40,7 +41,8 @@ window.CMIX_CATALOGUE = [
                 id: '4', name: 'Enum', entries: [
                     { id: '4.1', name: 'ComboBox', source: 'CMiX.UI/Themes/Styles/ComboBox.axaml' },
                     { id: '4.2', name: 'ComboBoxCaptioned', source: 'CMiX.UI/Controls/Enum/ComboBoxCaptioned.axaml' },
-                    { id: '4.3', name: 'ComboBoxSearch', source: 'CMiX.UI/Controls/Parts/ComboBoxSearch.cs' }
+                    { id: '4.3', name: 'ComboBoxSearch', source: 'CMiX.UI/Controls/Parts/ComboBoxSearch.cs' },
+                    { id: '4.4', name: 'ListBoxInline', source: 'CMiX.UI/Themes/Styles/ListBox.axaml' }
                 ]
             },
             {
@@ -50,12 +52,14 @@ window.CMIX_CATALOGUE = [
                     { id: '5.3', name: 'Label', source: 'CMiX.UI/Themes/Styles/Label.axaml' },
                     { id: '5.4', name: 'TextBox', source: 'CMiX.UI/Themes/Styles/TextBox.axaml' },
                     { id: '5.5', name: 'TextBoxEditable', source: 'CMiX.UI/Controls/String/TextBoxEditable.axaml' },
-                    { id: '5.6', name: 'EditableValue', source: 'CMiX.UI/Controls/String/EditableValue.axaml' },
+                    { id: '5.6', name: 'EditableValue', source: 'CMiX.UI/Controls/String/EditableValue.axaml', removed: 'The control is gone from CMiX.UI. See 5.5.' },
                     { id: '5.7', name: 'TextBoxSearch', source: 'CMiX.UI/Controls/Parts/TextBoxSearch.axaml' },
                     { id: '5.8', name: 'TextBoxIP', source: 'CMiX.UI/Controls/String/TextBoxIP.axaml' },
                     { id: '5.9', name: 'TextBoxKeyGesture', source: 'CMiX.UI/Controls/String/TextBoxKeyGesture.axaml' },
                     { id: '5.10', name: 'ContentControlKeyCap', source: 'CMiX.UI/Themes/Styles/KeyCap.axaml' },
-                    { id: '5.11', name: 'KeyHintStrip', source: 'CMiX.UI/Controls/Parts/KeyHintStrip.cs' }
+                    { id: '5.11', name: 'KeyHintStrip', source: 'CMiX.UI/Controls/Parts/KeyHintStrip.cs' },
+                    { id: '5.12', name: 'TextBlockHighlighted', source: 'CMiX.UI/Controls/String/TextBlockHighlighted.cs' },
+                    { id: '5.13', name: 'TextOutlined', source: 'CMiX.UI/Controls/String/TextOutlined.cs' }
                 ]
             },
             {
@@ -96,7 +100,8 @@ window.CMIX_CATALOGUE = [
                     { id: '9.8', name: 'PopupFlyout', source: 'CMiX.UI/Themes/Styles/Menu/PopupFlyout.axaml' },
                     { id: '9.9', name: 'ButtonPopup', source: 'CMiX.UI/Controls/ButtonPopup.axaml' },
                     { id: '9.10', name: 'ToolTipCard', source: 'CMiX.UI/Controls/Parts/ToolTipCard.cs' },
-                    { id: '9.11', name: 'PopupTip', source: 'CMiX.UI/Controls/Parts/PopupTip.cs' }
+                    { id: '9.11', name: 'PopupTip', source: 'CMiX.UI/Controls/Parts/PopupTip.cs' },
+                    { id: '9.12', name: 'PopupSurface', source: 'CMiX.UI/Controls/Parts/PopupSurface.cs' }
                 ]
             },
             {
@@ -110,10 +115,12 @@ window.CMIX_CATALOGUE = [
                     { id: '10.7', name: 'ScrollViewer', source: 'CMiX.UI/Themes/Styles/ScrollViewer.axaml' },
                     { id: '10.8', name: 'Border', source: 'CMiX.UI/Themes/Styles/Border.axaml' },
                     { id: '10.9', name: 'ContentCaptioned', source: 'CMiX.UI/Controls/Parts/ContentCaptioned.cs' },
-                    { id: '10.10', name: 'CursorRow', source: 'CMiX.UI/Themes/Styles/CursorRow.axaml' },
-                    { id: '10.11', name: 'RowStripes', source: 'CMiX.UI/Controls/Parts/RowStripes.cs' },
+                    { id: '10.10', name: 'CursorRow', source: 'CMiX.UI/Themes/Styles/CursorRow.axaml', removed: 'CursorRow.axaml and the cursor frame tokens are gone.' },
+                    { id: '10.11', name: 'RowStripes', source: 'CMiX.UI/Controls/Parts/RowStripes.cs', removed: 'The control is gone from CMiX.UI.' },
                     { id: '10.12', name: 'PanelFocus', source: 'CMiX.UI/Themes/Styles/PanelFocus.axaml' },
-                    { id: '10.13', name: 'AppIcon', source: 'CMiX.UI/Controls/AppIcon.axaml' }
+                    { id: '10.13', name: 'AppIcon', source: 'CMiX.UI/Controls/AppIcon.axaml' },
+                    { id: '10.14', name: 'RowItem', source: 'CMiX.UI/Themes/Styles/Row.axaml' },
+                    { id: '10.15', name: 'RowContent', source: 'CMiX.UI/Rows/RowContent.cs' }
                 ]
             }
         ]
@@ -133,16 +140,18 @@ window.CMIX_CATALOGUE = [
             },
             {
                 id: '21', name: 'Tree', entries: [
-                    { id: '21.1', name: 'ProjectTree', source: 'CMiX.Studio.Avalonia/Themes/Styles/ProjectTree.axaml' },
+                    { id: '21.1', name: 'RowListTree', source: 'CMiX.Studio.Avalonia/Views/ListTree/RowListTree.axaml' },
                     { id: '21.2', name: 'ToolbarProjectTree', source: 'CMiX.Studio.Avalonia/Views/Tree/ToolbarProjectTree.axaml' },
                     { id: '21.3', name: 'TextBoxSearchTree', source: 'CMiX.Studio.Avalonia/Views/Tree/TextBoxSearchTree.axaml' },
                     { id: '21.4', name: 'TogglesRow', source: 'CMiX.Studio.Avalonia/Views/Tree/TogglesRow.axaml' },
-                    { id: '21.5', name: 'BadgeCategory', source: 'CMiX.Studio.Avalonia/Views/Tree/BadgeCategory.axaml' },
+                    { id: '21.5', name: 'BadgeCategory', source: 'CMiX.Studio.Avalonia/Views/Tree/BadgeCategory.axaml', removed: 'The view is gone. The header of the inspector is a RowContent with the kind icon. See 20.4.' },
                     { id: '21.6', name: 'BadgesKindCount', source: 'CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml' },
                     { id: '21.7', name: 'AddPanel', source: 'CMiX.Studio.Avalonia/Views/Tree/AddPanel.cs' },
-                    { id: '21.8', name: 'TreeDragGhost', source: 'CMiX.Studio.Avalonia/Views/Tree/TreeDragGhost.cs' },
-                    { id: '21.9', name: 'TreeDropMarker', source: 'CMiX.Studio.Avalonia/Views/Tree/TreeDropMarker.cs' },
-                    { id: '21.10', name: 'CategoryPalette', source: 'CMiX.Studio.Avalonia/Themes/CategoryPalette.cs' }
+                    { id: '21.8', name: 'TreeDragGhost', source: 'CMiX.Studio.Avalonia/Views/Tree/TreeDragGhost.cs', removed: 'The class is gone. The dragged row sits at its landing place. See 21.1.d and 21.11.b.' },
+                    { id: '21.9', name: 'TreeDropMarker', source: 'CMiX.Studio.Avalonia/Views/Tree/TreeDropMarker.cs', removed: 'The class is gone. The drop target is the surface and the outline of FrameListTreeCard. See 21.12.' },
+                    { id: '21.10', name: 'CategoryPalette', source: 'CMiX.Studio.Avalonia/Themes/CategoryPalette.cs' },
+                    { id: '21.11', name: 'ListTreeProject', source: 'CMiX.Studio.Avalonia/Views/ListTree/ListTreeProject.axaml' },
+                    { id: '21.12', name: 'FrameListTreeCard', source: 'CMiX.Studio.Avalonia/Views/ListTree/FrameListTreeCard.axaml' }
                 ]
             },
             {
@@ -189,12 +198,13 @@ window.CMIX_CATALOGUE = [
                     { id: '26.1', name: 'RowComposable', source: 'CMiX.Studio.Avalonia/Views/Component/Composable/RowComposable.axaml' },
                     { id: '26.2', name: 'ToolbarComposable', source: 'CMiX.Studio.Avalonia/Views/Component/Composable/ToolbarComposable.axaml' },
                     { id: '26.3', name: 'TogglesComposable', source: 'CMiX.Studio.Avalonia/Views/Component/Composable/TogglesComposable.axaml' },
-                    { id: '26.4', name: 'ComposableListBox', source: 'CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml' }
+                    { id: '26.4', name: 'ComposableListBox', source: 'CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml' },
+                    { id: '26.5', name: 'PanelItemComposable', source: 'CMiX.Studio.Avalonia/Themes/Styles/PanelItemComposable.axaml' }
                 ]
             },
             {
                 id: '27', name: 'Panels', entries: [
-                    { id: '27.1', name: 'Parameter panel', source: 'CMiX.Studio.Avalonia/Views/Modifiers, Views/Texturing, Views/Component' },
+                    { id: '27.1', name: 'Parameter panel', source: 'CMiX.Studio.Avalonia/Views/Modulation/PanelModulatable.axaml' },
                     { id: '27.2', name: 'ModifierEntry', source: 'CMiX.Studio.Avalonia/Views/Modifiers/ModifierEntry.cs', removed: 'It is a data class with no look of its own. See 27.8.' },
                     { id: '27.3', name: 'ModifierModeSelector', source: 'CMiX.Studio.Avalonia/Views/Modifiers/ModifierModeSelector.axaml' },
                     { id: '27.4', name: 'SectionEntityModifiers', source: 'CMiX.Studio.Avalonia/Themes/Styles/SectionEntityModifiers.axaml' },

@@ -91,11 +91,11 @@
 
     /* data-caption, and data-checked with the letters of the axes that are on, for example "XZ". */
     function axisSelector(axes) {
-        var themes = ['ToggleButtonInlineLeft', 'ToggleButtonInlineCenter', 'ToggleButtonInlineRight'];
+        var positions = ['Left', 'None', 'Right'];
         return function (element) {
             var checked = (element.getAttribute('data-checked') || '').toUpperCase();
             return captioned(element, '<span class="outerBorder">' + axes.map(function (axis, i) {
-                return '<button class="' + themes[i] + (checked.indexOf(axis) >= 0 ? ' checked' : '') + '">' + axis + '</button>';
+                return '<button class="ToggleButton' + (checked.indexOf(axis) >= 0 ? ' checked' : '') + '" data-position="' + positions[i] + '">' + axis + '</button>';
             }).join('') + '</span>');
         };
     }
@@ -105,9 +105,11 @@
         var items = Array.prototype.filter.call(element.children, function (c) { return c.classList.contains('ComboBoxItem'); });
         var index = number(element, 'data-selected-index', 0);
         items.forEach(function (item, i) { item.classList.toggle('selected', i === index); });
-        var head = element.classList.contains('ComboBoxWithButton')
-            ? '<button class="ToggleButtonRoundedLeft toggle"><i class="Chevron"></i></button>'
-            : '<span class="toggle"><i class="Chevron"></i></span><span class="contentPresenter">' + (items[index] ? items[index].innerHTML : '') + '</span>';
+        var selection = items[index] ? items[index].innerHTML : '';
+        var head = '<span class="toggle"><i class="Chevron"></i></span><span class="contentPresenter">' + selection + '</span>';
+        if (element.classList.contains('ComboBoxWithButton')) head = '<button class="ToggleButton toggle" data-position="Left"><i class="Chevron"></i></button>';
+        /* ComboBoxIcon: the class ComboBox ComboBoxIcon. The box shows the icon of the choice, then the chevron. */
+        if (element.classList.contains('ComboBoxIcon')) head = '<span class="toggle">' + selection + '<i class="Chevron"></i></span>';
         return head + '<div class="Popup"><div class="DropdownFrame">'
             + (element.hasAttribute('data-is-searchable') ? '<div class="TextBoxSearch"></div>' : '')
             + '<div class="items">' + items.map(function (i) { return i.outerHTML; }).join('') + '</div></div></div>';
@@ -130,7 +132,7 @@
         var text = attribute(element, 'data-text');
         if (text) element.classList.add('hastext');
         return '<input class="TextBox" type="text" spellcheck="false" placeholder="' + attribute(element, 'data-watermark') + '" value="' + text + '">'
-            + icon('Search') + '<button class="ButtonIconClose"></button>';
+            + icon('Search') + '<button class="ButtonIcon quiet clear" data-icon-key="Close"></button>';
     }
 
     /* data-text, data-suffix. A double click on the text starts the edit. */
@@ -224,19 +226,19 @@
     function listBoxEditable(element) {
         if (element.hasAttribute('data-reorder')) {
             Array.prototype.forEach.call(element.children, function (row) {
-                row.insertAdjacentHTML('beforeend', '<button class="ButtonDragHandle">' + icon('DragHandle') + '</button>');
+                row.insertAdjacentHTML('beforeend', '<button class="ButtonIcon handle" data-icon-key="DragHandle"></button>');
             });
         }
         return '<div class="ListBoxEditableList">' + element.innerHTML + '</div>'
-            + '<div class="buttons"><div class="StackPanelPositioned"><button class="Button">+</button><button class="Button">-</button></div>'
-            + '<div class="StackPanelPositioned"><button class="Button">' + icon('ArrowUp') + '</button><button class="Button">' + icon('ArrowDown') + '</button></div></div>';
+            + '<div class="buttons"><div class="StackPanelPositioned"><button class="ButtonIcon filled" data-icon-key="Add"></button><button class="ButtonIcon filled" data-icon-key="Remove"></button></div>'
+            + '<div class="StackPanelPositioned"><button class="ButtonIcon filled" data-icon-key="ArrowUp"></button><button class="ButtonIcon filled" data-icon-key="ArrowDown"></button></div></div>';
     }
 
     /* The rows are the children. The child with data-slot="add" is the AddContent, at the left of the remove button. */
     function listBoxRepository(element) {
         var add = slot(element, 'add');
         return '<div class="ListBoxCMiX">' + element.innerHTML + '</div>'
-            + '<div class="DockPanelPositioned">' + (add || '<span></span>') + '<button class="Button">' + icon('Remove') + '</button></div>';
+            + '<div class="DockPanelPositioned">' + (add || '<span></span>') + '<button class="ButtonIcon filled" data-icon-key="Remove"></button></div>';
     }
 
     /* data-icon-key, data-title. The class checked is the eye that is off. */
@@ -246,18 +248,45 @@
     }
 
     /* data-header, or a child with data-slot="header". The rest is the content. The class collapsed closes it. */
+    /* ExpanderIndented: data-icon-key is the IconKey, data-count the Count on the icon (shown above 0). */
     function expander(element) {
         var header = slot(element, 'header') || attribute(element, 'data-header');
-        return '<div class="PART_toggle"><i class="Chevron"></i><span class="header">' + header + '</span></div><div class="content">' + element.innerHTML + '</div>';
+        var chevron = '<i class="Chevron"></i>';
+        if (element.classList.contains('ExpanderIndented')) {
+            var key = element.getAttribute('data-icon-key');
+            var count = number(element, 'data-count', 0);
+            chevron = '<span class="icons StackPanelIcons">' + chevron + (key ? '<span class="iconCell">' + icon(key)
+                + (count > 0 ? '<span class="TextOutlined">' + count + '</span>' : '') + '</span>' : '') + '</span>';
+        }
+        return '<div class="PART_toggle">' + chevron + '<span class="header">' + header + '</span></div><div class="content">' + element.innerHTML + '</div>';
     }
 
-    /* data-title. The content is the body. The class checked is the eye that is off. */
+    /* data-title, data-icon-key. The content is the body. The class checked is the eye that is off.
+       The header is a RowContent: the kind icon, the name, then the eye and the close button. */
     function panelItem(element) {
         element.classList.add('ExpanderItem');
-        return '<div class="PART_toggle"><i class="Chevron"></i><span class="header"><span class="title">' + attribute(element, 'data-title') + '</span>'
+        var key = element.getAttribute('data-icon-key');
+        return '<div class="PART_toggle"><i class="Chevron"></i><span class="header"><div class="RowContent"'
+            + (key ? ' data-icon-key="' + escapeHtml(key) + '"' : '') + ' data-text="' + attribute(element, 'data-title') + '">'
             + '<button class="ToggleButtonVisibility' + (element.classList.contains('checked') ? ' checked' : '') + '"></button>'
-            + '<button class="ButtonIconClose"></button><button class="ButtonDragHandle">' + icon('DragHandle') + '</button></span></div>'
+            + '<button class="ButtonIcon quiet" data-icon-key="Close"></button></div></span></div>'
             + '<div class="content">' + element.innerHTML + '</div>';
+    }
+
+    /* data-icon-key, data-text, data-suffix. data-disclosure gives the disclosure cell; the class open opens its chevron,
+       data-can-open shows the chevron. A child with data-slot="suffix" follows the name. The other children are the Toggles at the right end. */
+    function rowContent(element) {
+        var key = element.getAttribute('data-icon-key');
+        var suffix = element.getAttribute('data-suffix');
+        var suffixContent = slot(element, 'suffix');
+        var disclosure = element.hasAttribute('data-disclosure')
+            ? '<span class="PART_Disclosure">' + (element.hasAttribute('data-can-open') ? '<i class="Chevron' + (element.classList.contains('open') ? ' open' : '') + '"></i>' : '') + '</span>'
+            : '';
+        var icons = disclosure + (key ? icon(key) : '');
+        return (icons ? '<span class="PART_Icons StackPanelIcons">' + icons + '</span>' : '')
+            + '<div class="TextBoxEditable" data-text="' + attribute(element, 'data-text') + '"' + (suffix ? ' data-suffix="' + escapeHtml(suffix) + '"' : '') + '></div>'
+            + (suffixContent ? '<span class="PART_Suffix">' + suffixContent + '</span>' : '')
+            + (element.children.length ? '<span class="PART_Toggles StackPanelIcons">' + element.innerHTML + '</span>' : '');
     }
 
     /* The children are the items. data-add-caption. The child with data-slot="add" is the content of the popup. */
@@ -298,20 +327,23 @@
     function contentCaptioned(element) { return captioned(element, element.innerHTML); }
 
     /* A row of a menu. The content is the header. data-icon-key, data-input-gesture.
-       A child with the class items holds the rows of a submenu. The class separator is a line. */
-    function menuItem(frame) {
-        return function (element) {
-            if (element.classList.contains('separator')) return '';
-            var items = element.querySelector(':scope > .items');
-            var sub = '';
-            if (items) { items.remove(); sub = '<div class="Popup"><div class="' + frame + '">' + items.innerHTML + '</div></div>'; element.classList.add('opens'); }
-            var key = element.getAttribute('data-icon-key');
-            var header = '<span class="PART_HeaderPresenter">' + element.innerHTML.trim() + '</span>';
-            var gesture = '<span class="shortcut PART_InputGestureText">' + attribute(element, 'data-input-gesture') + '</span>';
-            if (element.classList.contains('MenuItem')) return (key ? icon(key) : '') + header + gesture;
-            return '<span class="head">' + (key ? icon(key) : '') + header + '</span>'
-                + (element.classList.contains('MenuItemTop') ? '' : gesture + '<i class="AppIcon PART_Arrow" data-icon-key="ChevronRight"></i>') + sub;
-        };
+       A child with the class items holds the rows of a submenu, in a PopupFrame. The class separator is a line.
+       A row of MenuItemContext always has its icon cell, with or without an icon. */
+    function menuItem(element) {
+        if (element.classList.contains('separator')) return '';
+        var items = element.querySelector(':scope > .items');
+        var sub = '';
+        if (items) {
+            items.remove();
+            sub = '<div class="Popup"><div class="PopupFrame">' + items.innerHTML + '</div></div>';
+            if (!element.classList.contains('MenuItemTop')) element.classList.add('opens');
+        }
+        var key = element.getAttribute('data-icon-key');
+        var header = '<span class="PART_HeaderPresenter">' + element.innerHTML.trim() + '</span>';
+        if (element.classList.contains('MenuItemTop')) return '<span class="head">' + (key ? icon(key) : '') + header + '</span>' + sub;
+        var gesture = '<span class="shortcut PART_InputGestureText">' + attribute(element, 'data-input-gesture') + '</span>';
+        return '<span class="head"><span class="PART_IconPresenter">' + (key ? icon(key) : '') + '</span>' + header + '</span>'
+            + gesture + '<i class="AppIcon PART_Arrow" data-icon-key="Disclosure"></i>' + sub;
     }
 
     /* data-tip is a plain text. Or data-title, data-shortcut, data-description, data-reason, data-footer: a TipContent.
@@ -337,50 +369,54 @@
             + (hasItem ? '<button class="ToggleButtonVisibility' + (element.hasAttribute('data-hidden') ? ' checked' : '') + '"></button>' : '') + '</span>';
     }
 
-    /* data-counts is a list such as "Entity:3,Camera:1": a square with the icon of the kind for each; the count is the tooltip.
-       data-more is the number of the other kinds. data-missing is the number of missing assets: the amber sign. */
+    /* data-counts is a list such as "Entity:3,Camera:1": the icon of each kind in its colour, with the count at its bottom right.
+       data-more is the number of the other kinds. data-missing is the number of missing assets: the Warning icon. */
     var KIND_ICONS = { Composable: 'Composition', Light: 'MeshLight' };
     function kindCountBadges(element) {
-        var html = (element.getAttribute('data-counts') || '').split(',').filter(Boolean).map(function (pair) {
+        var html = '<span class="kinds">' + (element.getAttribute('data-counts') || '').split(',').filter(Boolean).map(function (pair) {
             var parts = pair.split(':');
             var kind = parts[0].trim();
             var base = kind.replace(/\d+$/, '');
-            return '<span class="kindcount" data-kind="' + escapeHtml(kind) + '" data-tooltip="' + escapeHtml((parts[1] || '').trim()) + ' ' + escapeHtml(kind) + '">' + icon(KIND_ICONS[base] || base) + '</span>';
-        }).join('');
+            var count = escapeHtml((parts[1] || '').trim());
+            return '<span class="kindcount" data-kind="' + escapeHtml(kind) + '" data-tooltip="' + count + ' ' + escapeHtml(kind) + '">' + icon(KIND_ICONS[base] || base)
+                + '<span class="TextOutlined">' + count + '</span></span>';
+        }).join('') + '</span>';
         if (element.hasAttribute('data-more')) html += '<span class="MoreKinds">+' + attribute(element, 'data-more') + '</span>';
-        if (element.hasAttribute('data-missing')) html += '<span class="MissingSign" data-tooltip="' + attribute(element, 'data-missing') + ' missing asset(s)"><span>!</span></span>';
+        if (element.hasAttribute('data-missing')) html += '<span class="MissingSign" data-tooltip="' + attribute(element, 'data-missing') + ' missing asset(s)">' + icon('Warning') + '</span>';
         return html;
     }
 
-    /* A row of the project tree. The children with the class TreeViewItem are the rows under it.
-       data-kind is the kind (Composable, Entity, Camera, Light, Texture, Filter, Modifier, Modulator), data-kind-depth its depth.
-       data-icon-key is the icon. data-name is the name of an item. The class group and data-header make a group row.
-       data-counts, data-more and data-missing are the squares of a collapsed row. data-mask and data-hidden are the toggles.
-       The classes: expanded, selected, cursor, dimmed, drophint, droptarget, dropgap, droptop. */
-    function treeViewItem(element) {
-        var level = 0;
-        for (var p = element.parentElement; p; p = p.parentElement) { if (p.classList && p.classList.contains('TreeViewItem')) level++; }
-        element.style.setProperty('--TreeLevel', String(level));
-        if (element.hasAttribute('data-kind-depth')) element.style.setProperty('--KindDepth', element.getAttribute('data-kind-depth'));
-        if (!element.querySelector(':scope > .TreeViewItem')) element.classList.add('empty');
-
-        var group = element.classList.contains('group');
+    /* A row of the list tree (RowListTree). The rows of a tree are flat; data-depth is the indent of the band.
+       data-kind is the kind (Composable0 to Composable5, Entity, Camera, Light, Texture, Filter, Modifier, Modulator).
+       data-icon-key is the icon. data-name is the name; data-read-only makes it a group name. data-can-open shows the chevron,
+       the class open opens it. data-counts, data-more and data-missing are the BadgesKindCount of a closed card.
+       data-mask gives the mask toggle, data-hidden turns the eye off, data-group gives the eye of a group, data-no-toggles none.
+       The classes: selected, cursor, inspected, dimmed, hiddenrow, dragged, droptarget. */
+    function rowListTree(element) {
+        if (element.hasAttribute('data-depth')) element.style.setProperty('--Depth', element.getAttribute('data-depth'));
+        var hidden = element.hasAttribute('data-hidden');
         var badges = element.hasAttribute('data-counts') || element.hasAttribute('data-missing')
-            ? '<span class="BadgesKindCount" data-counts="' + attribute(element, 'data-counts') + '"'
+            ? '<span class="BadgesKindCount" data-slot="suffix" data-counts="' + attribute(element, 'data-counts') + '"'
                 + (element.hasAttribute('data-more') ? ' data-more="' + attribute(element, 'data-more') + '"' : '')
                 + (element.hasAttribute('data-missing') ? ' data-missing="' + attribute(element, 'data-missing') + '"' : '') + '></span>'
             : '';
-        var hidden = element.hasAttribute('data-hidden');
-        var header = group
-            ? '<span class="TextBlock">' + attribute(element, 'data-header') + '</span>' + badges
-            : '<div class="TextBoxEditable" data-text="' + attribute(element, 'data-name') + '"></div>' + badges;
-        var toggles = group
-            ? '<span class="slot"><button class="ToggleButtonVisibility' + (hidden ? ' checked' : '') + '"></button></span>'
-            : '<span class="TogglesComposable row"' + (element.hasAttribute('data-mask') ? ' data-mask="' + attribute(element, 'data-mask') + '"' : '') + (hidden ? ' data-hidden' : '') + '></span>';
-        return '<div class="RowGrid"><button class="TreeChevronToggle"><svg viewBox="-1 -1 6 10"><path d="M 0 0 L 4 4 L 0 8"/></svg></button>'
-            + '<div class="RowBorder">' + icon(attribute(element, 'data-icon-key')) + '<span class="header">' + header + '</span>'
-            + '<span class="TogglesRow">' + toggles + '</span></div></div>'
-            + '<div class="GapUnderTheRow"></div><div class="DropLine"></div><div class="items">' + element.innerHTML + '</div>';
+        var toggles = '';
+        if (element.hasAttribute('data-group')) toggles = '<span class="slot"><button class="ToggleButtonVisibility' + (hidden ? ' checked' : '') + '"></button></span>';
+        else if (!element.hasAttribute('data-no-toggles')) toggles = '<span class="TogglesComposable row"' + (element.hasAttribute('data-mask') ? ' data-mask="' + attribute(element, 'data-mask') + '"' : '') + (hidden ? ' data-hidden' : '') + '></span>';
+        return '<div class="band"><div class="RowContent' + (element.classList.contains('open') ? ' open' : '') + '" data-disclosure'
+            + (element.hasAttribute('data-can-open') ? ' data-can-open' : '')
+            + ' data-icon-key="' + attribute(element, 'data-icon-key') + '" data-text="' + attribute(element, 'data-name') + '">'
+            + badges + '<span class="TogglesRow">' + toggles + '</span></div></div><span class="cursorFrame"></span>';
+    }
+
+    /* The card of a layer or a composition: data-title, data-icon-key, data-mask, data-hidden. The content is the body. */
+    function panelItemComposable(element) {
+        element.classList.add('ExpanderItem');
+        var key = element.getAttribute('data-icon-key');
+        return '<div class="PART_toggle"><i class="Chevron"></i><span class="header"><div class="RowContent"'
+            + (key ? ' data-icon-key="' + escapeHtml(key) + '"' : '') + ' data-text="' + attribute(element, 'data-title') + '">'
+            + '<span class="TogglesComposable" data-mask="' + (attribute(element, 'data-mask') || 'off') + '"' + (element.hasAttribute('data-hidden') ? ' data-hidden' : '') + '></span>'
+            + '</div></span></div><div class="content">' + element.innerHTML + '</div>';
     }
 
     /* data-modulator is Internal or External: the kind of the modulator of the value. No data-modulator: none. */
@@ -428,17 +464,12 @@
     var templates = {
         ButtonCaptioned: '{caption}',
         ButtonIcon: icon('{icon}'),
-        ButtonWindowIcon: icon('{icon}'),
-        ButtonIconClose: icon('Close'),
         ToggleButtonColor: '<span class="solid"></span><span class="alpha"></span>',
-        ToggleButtonCheckBox: icon('IsChecked'),
-        ToggleButtonCheck: icon('IsChecked'),
         ToggleButtonIcon: icon('{icon}'),
         ToggleButtonVisibility: icon('Visible') + icon('NotVisible'),
         ToggleButtonPower: icon('Power'),
-        ToggleButtonUpdate: icon('Update'),
-        ToggleButtonPlayPause: icon('Play') + icon('Stop'),
-        ToggleButtonPopup: '<span class="plus">+</span><span class="content">{content}</span>',
+        ToggleButtonPopup: icon('Add') + '<span class="content">{content}</span>',
+        CheckMark: icon('IsChecked'),
         ToggleButtonBox: icon('IsChecked'),
         ToggleButtonCaptioned: '<span class="box">' + icon('IsChecked') + '</span><span class="caption">{caption}</span>',
         DragValue: dragValue,
@@ -449,17 +480,15 @@
         Vector2: vector(['X', 'Y'], 'DragValue'),
         Vector3: vector(['X', 'Y', 'Z'], 'DragValue'),
         Integer2: vector(['X', 'Y'], 'DragValueInteger'),
-        Integer3: vector(['X', 'Y', 'Z'], 'DragValueInteger'),
-        AxisSelector2: axisSelector(['X', 'Y']),
         AxisSelector3: axisSelector(['X', 'Y', 'Z']),
-        Chevron: icon('ChevronDown'),
+        Chevron: icon('Disclosure'),
+        RowContent: rowContent,
         ComboBox: comboBox,
         ComboBoxWithButton: comboBox,
         ComboBoxCaptioned: comboBoxCaptioned,
         ComboBoxPath: pathSelector,
         TextBoxSearch: searchBox,
         TextBoxEditable: textBoxEditable,
-        EditableValue: textBoxEditable,
         TextBoxIP: ipBox,
         ColorPickerWheel: colorWheel,
         ColorPickerSliders: colorSliders,
@@ -482,15 +511,14 @@
         TabControlMain: tabs('TabItemHorizontal'),
         TabControlVertical: tabs('TabItemHorizontal'),
         ContentCaptioned: contentCaptioned,
-        MenuItemContext: menuItem('PopupFrame'),
-        MenuItemTop: menuItem('SubMenuBorder'),
-        MenuItem: menuItem('SubMenuBorder'),
+        MenuItemContext: menuItem,
+        MenuItemTop: menuItem,
         ToolTip: toolTip,
         ToggleButtonMask: icon('MaskOff') + icon('Mask'),
         TogglesComposable: composableToggles,
         BadgesKindCount: kindCountBadges,
-        TreeViewItem: treeViewItem,
-        BadgeCategory: icon('{icon}'),
+        RowListTree: rowListTree,
+        PanelItemComposable: panelItemComposable,
         DragValueModulatable: valueModulatable('DragValue'),
         DragValueIntegerModulatable: valueModulatable('DragValueInteger'),
         Vector2Modulatable: vector(['X', 'Y'], 'DragValueModulatable'),
@@ -593,7 +621,7 @@
             return;
         }
 
-        var clear = e.target.closest('.TextBoxSearch > .ButtonIconClose');
+        var clear = e.target.closest('.TextBoxSearch > .clear');
         if (clear) {
             var field = clear.parentElement.querySelector('.TextBox');
             field.value = '';
@@ -602,15 +630,24 @@
             return;
         }
 
-        /* The chevron of a row of the tree opens and closes the row. A click on the row selects it. */
-        var chevron = e.target.closest('.TreeChevronToggle');
-        if (chevron) { chevron.closest('.TreeViewItem').classList.toggle('expanded'); return; }
-        var treeRow = e.target.closest('.RowBorder');
-        if (treeRow && !e.target.closest('.RowBorder button')) {
-            var item = treeRow.closest('.TreeViewItem');
-            var scope = item.closest('.TreeView') || item.closest('.cmix');
-            Array.prototype.forEach.call(scope.querySelectorAll('.TreeViewItem.selected'), function (r) { if (!r.hasAttribute('data-keep-state')) r.classList.remove('selected'); });
-            if (!item.hasAttribute('data-keep-state')) item.classList.add('selected');
+        /* The disclosure cell of a row of the tree opens and closes the row: the deeper rows under it hide. A click on the row selects it. */
+        var treeRow = e.target.closest('.RowListTree');
+        if (treeRow && !treeRow.hasAttribute('data-keep-state')) {
+            var cell = e.target.closest('.PART_Disclosure');
+            var chevron = cell && cell.querySelector('.Chevron');
+            if (chevron) {
+                var open = chevron.classList.toggle('open');
+                var depth = Number(treeRow.getAttribute('data-depth') || 0);
+                for (var next = treeRow.nextElementSibling; next && next.classList.contains('RowListTree') && Number(next.getAttribute('data-depth') || 0) > depth; next = next.nextElementSibling) {
+                    next.style.display = open ? '' : 'none';
+                }
+                return;
+            }
+            if (!e.target.closest('button')) {
+                var scope = treeRow.closest('.PanelListTreeRows') || treeRow.closest('.cmix');
+                Array.prototype.forEach.call(scope.querySelectorAll('.RowListTree.selected'), function (r) { if (!r.hasAttribute('data-keep-state')) r.classList.remove('selected'); });
+                treeRow.classList.add('selected');
+            }
         }
 
         /* A row of the menu bar opens its drop down. A click on another place closes it. */
@@ -619,7 +656,7 @@
             if (open !== top && !open.hasAttribute('data-keep-open')) open.classList.remove('selected');
         });
         if (top && !isDisabled(top) && !top.hasAttribute('data-keep-open')) {
-            if (e.target.closest('.MenuItem')) top.classList.remove('selected');
+            if (e.target.closest('.MenuItemContext')) top.classList.remove('selected');
             else top.classList.toggle('selected');
             return;
         }
@@ -643,7 +680,7 @@
         }
 
         /* A click on a row of a list selects it. */
-        var row = e.target.closest('.ListBoxItem, .ListBoxItemCMiX, .ListBoxItemBasic');
+        var row = e.target.closest('.ListBoxItem, .ListBoxItemCMiX, .ListBoxItemBasic, .ListBoxItemInline');
         if (row && !target && !isDisabled(row)) {
             Array.prototype.forEach.call(row.parentElement.children, function (r) { r.classList.toggle('selected', r === row); });
         }
@@ -708,7 +745,7 @@
         });
     });
 
-    /* A double click on the text of a TextBoxEditable or an EditableValue starts the edit.
+    /* A double click on the text of a TextBoxEditable starts the edit.
        Enter or a click outside keeps the text. Escape keeps the old text. An empty text is not a name. */
     function endEdit(host, keep) {
         var input = host.querySelector(':scope > .TextBox');
@@ -717,7 +754,7 @@
         host.classList.remove('editing');
     }
     document.addEventListener('dblclick', function (e) {
-        var display = e.target.closest ? e.target.closest('.cmix .TextBoxEditable > .textDisplay, .cmix .EditableValue > .textDisplay') : null;
+        var display = e.target.closest ? e.target.closest('.cmix .TextBoxEditable > .textDisplay') : null;
         if (!display) return;
         var host = display.parentElement;
         var input = host.querySelector(':scope > .TextBox');
@@ -727,13 +764,13 @@
         input.select();
     });
     document.addEventListener('keydown', function (e) {
-        var host = e.target.closest ? e.target.closest('.cmix .TextBoxEditable.editing, .cmix .EditableValue.editing') : null;
+        var host = e.target.closest ? e.target.closest('.cmix .TextBoxEditable.editing') : null;
         if (!host) return;
         if (e.key === 'Enter') endEdit(host, true);
         else if (e.key === 'Escape') endEdit(host, false);
     });
     document.addEventListener('focusout', function (e) {
-        var host = e.target.closest ? e.target.closest('.cmix .TextBoxEditable.editing, .cmix .EditableValue.editing') : null;
+        var host = e.target.closest ? e.target.closest('.cmix .TextBoxEditable.editing') : null;
         if (host && !host.hasAttribute('data-keep-editing')) endEdit(host, true);
     });
 
