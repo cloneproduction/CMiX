@@ -150,6 +150,7 @@ namespace CMiX.Studio.Avalonia.Views
             title.Height = rowHeight;
             list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 200);
             list.KindBrush = kind => BrushOf(scope, kind);
+            list.KindIconKey = IconKeyOf;
             list.Groups = groups.Select(ToPicker).ToList();
             return true;
         }
@@ -206,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private static PickerGroup ToPicker(TreeAddGroup group) =>
-            new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item, item.Category)).ToList(), group.Category);
+            new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item)).ToList(), group.Category);
 
         private static IReadOnlyList<TreeAddGroup> Available(IReadOnlyList<TreeAddGroup> groups) =>
             groups.Select(group => group with { Items = group.Items.Where(item => item.Enabled).ToList() })
@@ -214,6 +215,14 @@ namespace CMiX.Studio.Avalonia.Views
                   .ToList();
 
         // The same palette as the kind squares of a collapsed row, so the two never drift apart.
+        private static string? IconKeyOf(object? kind)
+        {
+            if (kind is not TreeCategory category)
+                return null;
+
+            return TreeIcons.OfCategory(category);
+        }
+
         private IBrush? BrushOf(Control scope, object? kind)
         {
             if (kind is not TreeCategory category)
@@ -221,7 +230,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             if (!brushes.TryGetValue(category, out var brush))
             {
-                brush = tone.Convert(new KindCount(category, 0), typeof(IBrush), nameof(ToneRole.Kind), System.Globalization.CultureInfo.InvariantCulture) as IBrush;
+                brush = tone.Convert(new KindCount(category, 0), typeof(IBrush), nameof(ToneRole.KindSelected), System.Globalization.CultureInfo.InvariantCulture) as IBrush;
                 brushes[category] = brush;
             }
 

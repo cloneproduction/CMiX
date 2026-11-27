@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Search;
 using CMiX.UI.Themes;
@@ -23,7 +24,7 @@ namespace CMiX.UI.Controls.Collection
         private sealed record RowRef(PickerGroup Group, PickerItem? Item, ContentControl Visual);
 
         // The tokens of the rows, read once per rebuild.
-        private sealed record RowLook(ControlTheme? Theme, double Spacing, double IconSpacing, double IconSize, double ItemIndent, CornerRadius Corner)
+        private sealed record RowLook(ControlTheme? Theme, double IconSpacing, double ItemIndent)
         {
             // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
             public static RowLook Read(ListGroupedSearch list)
@@ -36,11 +37,8 @@ namespace CMiX.UI.Controls.Collection
 
                 return new RowLook(
                     ThemeResource.Find<ControlTheme>(list, "ContentControlRow"),
-                    ThemeResource.Get(list, "SpacingMD", 8.0),
                     iconSpacing,
-                    iconSize,
-                    itemIndent,
-                    ThemeResource.Get(list, "CornerRadiusAll", new CornerRadius(2)));
+                    itemIndent);
             }
         }
 
@@ -112,8 +110,11 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(VisibleRowsProperty, value);
         }
 
-        // The color of the icon of a row, from the Kind of the row. Without it, or when it gives null, the icon has the color of the text.
+        // The color of the category icon of a header, from the Kind of the group. A header shows no icon when it gives null.
         public Func<object?, IBrush?>? KindBrush { get; set; }
+
+        // The key of the category icon of a header, from the Kind of the group. A header shows no icon when it gives null.
+        public Func<object?, string?>? KindIconKey { get; set; }
 
         public event EventHandler<PickerPickedEventArgs>? Picked;
 
@@ -228,30 +229,27 @@ namespace CMiX.UI.Controls.Collection
             if (Collapsible)
                 panel.Children.Add(new Chevron { IsOpen = IsOpen(group), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
+            var brush = KindBrush?.Invoke(group.Kind);
+            var iconKey = KindIconKey?.Invoke(group.Kind);
+            if (brush != null && iconKey != null)
+                panel.Children.Add(new AppIcon { IconKey = iconKey, CategoryBrush = brush, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+
             panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
             var row = Row(panel, look);
             row.Classes.Add("header");
             if (!group.HasEnabledItems)
+            {
                 row.Classes.Add("dimmed");
+                IconState.SetIsMuted(row, true);
+            }
 
             return row;
         }
 
-        // A row shows a small square in the color of its kind, when the list has a color for the kind.
         private ContentControl ItemRow(PickerItem item, RowLook look)
         {
-            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = look.Spacing, Margin = new Thickness(look.ItemIndent, 0, 0, 0) };
-            if (KindBrush?.Invoke(item.Kind) is { } brush)
-            {
-                var size = look.IconSize * 0.8;
-                panel.Children.Add(new Border
-                {
-                    Width = size, Height = size, Background = brush,
-                    CornerRadius = look.Corner, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                });
-            }
-
+            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Margin = new Thickness(look.ItemIndent, 0, 0, 0) };
             panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
             var row = Row(panel, look);

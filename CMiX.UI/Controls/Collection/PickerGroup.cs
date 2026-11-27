@@ -7,12 +7,11 @@ using System.Linq;
 
 namespace CMiX.UI.Controls.Collection
 {
-    // One row that can be picked in a ListGroupedSearch. Value is what the owner gets back. Kind is any object that the list
-    // gives to its KindBrush function, to color the square of the row. It is null for a row with no color.
+    // One row that can be picked in a ListGroupedSearch. Value is what the owner gets back.
     // A row that is not enabled shows greyed. It cannot be picked, and the keys skip it.
-    public sealed record PickerItem(string Text, object? Value = null, object? Kind = null, bool IsEnabled = true);
+    public sealed record PickerItem(string Text, object? Value = null, bool IsEnabled = true);
 
-    // A group of rows under one header. Kind is the same as the kind of a row.
+    // A group of rows under one header. The list gives Kind to KindBrush and KindIconKey for the icon of the header.
     public sealed record PickerGroup(string Header, IReadOnlyList<PickerItem> Items, object? Kind = null)
     {
         // True when at least one row of the group can be picked. A group with none starts closed and its header is greyed.

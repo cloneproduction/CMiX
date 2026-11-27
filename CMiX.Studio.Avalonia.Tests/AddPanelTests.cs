@@ -208,19 +208,21 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheRows_HaveASquareInTheColorOfTheirKind()
+        public void Open_TheHeaderOfAGroup_ShowsTheIconOfItsCategoryInKindSelected()
         {
-            
             var setup = Show();
 
             Open(setup, PopupSide.Right);
 
             var texts = setup.Panel.List.VisibleTexts;
-            var row = setup.Panel.List.RowVisuals.Where((visual, index) => !visual.Classes.Contains("header") && texts[index] == "Entity").First();
-            var square = ((StackPanel)row.Content!).Children.OfType<Border>().Single();
-            var entity = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication().For(CMiX.Studio.Avalonia.ViewModels.Tree.TreeCategory.Entity).Kind;
-            Assert.Empty(((StackPanel)row.Content!).Children.OfType<CMiX.UI.Controls.AppIcon>());
-            Assert.Equal(entity, ((ISolidColorBrush)square.Background!).Color);
+            var filterHeader = CMiX.Studio.Avalonia.ViewModels.Tree.TreeCategories.Label(CMiX.Studio.Avalonia.ViewModels.Tree.TreeCategory.Filter, 1);
+            var header = setup.Panel.List.RowVisuals.Where((visual, index) => visual.Classes.Contains("header") && texts[index] == filterHeader).First();
+            var icon = ((StackPanel)header.Content!).Children.OfType<CMiX.UI.Controls.AppIcon>().Single();
+            var filter = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication().For(CMiX.Studio.Avalonia.ViewModels.Tree.TreeCategory.Filter).KindSelected;
+
+            Assert.Equal(CMiX.Studio.Avalonia.ViewModels.Tree.TreeIcons.OfCategory(CMiX.Studio.Avalonia.ViewModels.Tree.TreeCategory.Filter), icon.IconKey);
+            Assert.Equal(filter, ((ISolidColorBrush)icon.Foreground!).Color);
+            Assert.All(setup.Panel.List.RowVisuals.Where(visual => !visual.Classes.Contains("header")), row => Assert.Single(((StackPanel)row.Content!).Children));
         }
 
         [AvaloniaFact]

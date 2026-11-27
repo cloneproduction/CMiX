@@ -27,7 +27,7 @@ namespace CMiX.UI.Tests
             { "Orbit", "Target", "Zoom", "Alpha", "Color", "Visibility", "Flip", "Grid", "Rotation", "Scale" };
 
         private static PickerGroup Group(string header, string[] names, string kind) =>
-            new(header, names.Select(name => new PickerItem(name, name, kind)).ToList(), kind);
+            new(header, names.Select(name => new PickerItem(name, name)).ToList(), kind);
 
         private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) Show()
         {
@@ -41,6 +41,7 @@ namespace CMiX.UI.Tests
                     "filter" => Brushes.Green,
                     _ => null,
                 },
+                KindIconKey = _ => "Add",
                 Width = 240,
             };
             list.Picked += (_, e) => picks.Add(e);
@@ -127,16 +128,44 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithAColoredKind_ShowsASquareInThatColorAndNoIcon()
+        public void Show_AHeaderWithAColoredKind_ShowsOneCategoryIconInThatColorAndTheRowsShowOnlyText()
         {
             var (_, list, _) = Show();
 
-            var entity = list.RowVisuals[1];
-            var children = ((StackPanel)entity.Content!).Children;
-            var square = children.OfType<Border>().Single();
+            var header = (StackPanel)list.RowVisuals[0].Content!;
+            var icon = header.Children.OfType<AppIcon>().Single();
 
-            Assert.Empty(children.OfType<AppIcon>());
-            Assert.Equal(Colors.Red, ((ISolidColorBrush)square.Background!).Color);
+            Assert.Equal(1, header.Children.IndexOf(icon));
+            Assert.Equal(Colors.Red, ((ISolidColorBrush)icon.Foreground!).Color);
+            Assert.Single(((StackPanel)list.RowVisuals[1].Content!).Children);
+        }
+
+        [AvaloniaFact]
+        public void Show_AHeaderWithoutAColor_ShowsNoIcon()
+        {
+            var (_, list, _) = Show();
+
+            var modifier = list.RowVisuals.First(row => row.Classes.Contains("header") && ((StackPanel)row.Content!).Children.OfType<TextBlock>().Single().Text == "Modifier");
+
+            Assert.Empty(((StackPanel)modifier.Content!).Children.OfType<AppIcon>());
+        }
+
+        [AvaloniaFact]
+        public void Show_ADimmedHeader_ShowsItsIconInIconMutedBrush()
+        {
+            var list = new ListGroupedSearch
+            {
+                Groups = new[] { new PickerGroup("Nothing", new[] { new PickerItem("Never", IsEnabled: false) }, "content") },
+                KindBrush = _ => Brushes.Red,
+                KindIconKey = _ => "Add",
+                Width = 240,
+            };
+            TestWindow.Show(list, 400, 600);
+
+            var icon = ((StackPanel)list.RowVisuals[0].Content!).Children.OfType<AppIcon>().Single();
+
+            Assert.Contains("dimmed", list.RowVisuals[0].Classes);
+            Assert.Equal(Tokens.Color("IconMutedBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
         }
 
         [AvaloniaFact]
