@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.IO;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Notices;
@@ -37,6 +38,9 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<ProjectTree>();
             services.AddSingleton<PanelFocusCycle>();
             services.AddSingleton(_ => new StudioSettingsFile(settingsPath));
+            // The theme file is in the folder of the settings file.
+            var themePath = Path.Combine(Path.GetDirectoryName(settingsPath) ?? string.Empty, ThemeSettings.FileName);
+            services.AddSingleton(_ => new ThemeSettingsFile(themePath));
             services.AddSingleton<ICredentialStore, WindowsCredentialStore>();
             services.AddSingleton(provider =>
             {
