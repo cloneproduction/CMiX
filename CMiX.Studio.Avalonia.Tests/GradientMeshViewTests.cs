@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(source.ModulatorManager, assign.ModulatorManager);
             var borderContent = time.GetVisualDescendants().OfType<Border>().First(b => b.Name == "borderContent");
             Assert.Contains(mainBorder, borderContent.GetVisualDescendants());
-            Assert.Same(borderContent.GetVisualParent(), assign.GetVisualParent()!.GetVisualParent());
+            Assert.Same(borderContent.GetVisualParent(), assign.GetVisualParent()!.GetVisualParent()!.GetVisualParent());
             double Left(Control c) => c.TranslatePoint(new Point(0, 0), view)!.Value.X;
             Assert.True(Left(assign) >= Left(mainBorder) + mainBorder.Bounds.Width - 1);
         }

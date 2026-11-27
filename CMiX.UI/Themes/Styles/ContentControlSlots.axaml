@@ -3,23 +3,33 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- A slot shows only with a content, so an empty slot leaves no gap. The content draws its own background. -->
+    <!-- A slot is a square cell of ControlHeightMD with its content centered, and touches the field. An empty slot hides. -->
     <ControlTheme x:Key="{x:Type ui:ContentControlSlots}" TargetType="ui:ContentControlSlots">
         <Setter Property="Template">
             <ControlTemplate>
-                <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+                <DockPanel HorizontalSpacing="{DynamicResource SpacingStitched}">
 
-                    <ContentPresenter
-                        Name="presenterLeading"
-                        Content="{TemplateBinding LeadingContent}"
+                    <Panel
+                        Name="cellLeading"
+                        Width="{DynamicResource ControlHeightMD}"
                         DockPanel.Dock="Left"
-                        IsVisible="{TemplateBinding LeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        IsVisible="{TemplateBinding LeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <ContentPresenter
+                            Name="presenterLeading"
+                            HorizontalAlignment="Center"
+                            Content="{TemplateBinding LeadingContent}" />
+                    </Panel>
 
-                    <ContentPresenter
-                        Name="presenterTrailing"
-                        Content="{TemplateBinding TrailingContent}"
+                    <Panel
+                        Name="cellTrailing"
+                        Width="{DynamicResource ControlHeightMD}"
                         DockPanel.Dock="Right"
-                        IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <ContentPresenter
+                            Name="presenterTrailing"
+                            HorizontalAlignment="Center"
+                            Content="{TemplateBinding TrailingContent}" />
+                    </Panel>
 
                     <Border
                         Name="borderContent"
