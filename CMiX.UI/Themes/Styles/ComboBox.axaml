@@ -7,15 +7,26 @@
         <Setter Property="ClickMode" Value="Press" />
         <Setter Property="Focusable" Value="True" />
         <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
                     Name="border"
                     Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
                     VerticalAlignment="{TemplateBinding VerticalAlignment}" />
             </ControlTemplate>
         </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
+        </Style>
+        <!-- An open combo box keeps its outline under the pointer. -->
+        <Style Selector="^:checked">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+        </Style>
         <Style Selector="^:pointerover /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>

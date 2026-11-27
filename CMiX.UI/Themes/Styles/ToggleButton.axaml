@@ -9,6 +9,10 @@
 
     <ControlTheme x:Key="{x:Type ToggleButton}" BasedOn="{StaticResource {x:Type Button}}" TargetType="ToggleButton">
         <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
+        <!-- A toggle that is on keeps its outline under the pointer. -->
+        <Style Selector="^:checked">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+        </Style>
         <Style Selector="^:checked /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         </Style>
@@ -116,6 +120,8 @@
                     Height="{DynamicResource ControlHeightXS}"
                     Padding="{DynamicResource PaddingTight}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource OutlineWidgetBrush}"
+                    BorderThickness="{DynamicResource OutlineThickness}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ui:AppIcon
                         Name="icon"
@@ -130,9 +136,11 @@
         </Style>
         <Style Selector="^:pointerover /template/ Border#box">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Border#box">
             <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         </Style>
         <Style Selector="^:checked /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="1" />

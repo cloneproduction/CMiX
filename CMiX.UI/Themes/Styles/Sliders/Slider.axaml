@@ -44,6 +44,8 @@
                             <Border
                                 Name="sliderBorder"
                                 Background="Transparent"
+                                BorderBrush="{DynamicResource OutlineInputBrush}"
+                                BorderThickness="{DynamicResource OutlineThickness}"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
                                 <Track
                                     Name="PART_Track"
@@ -115,6 +117,12 @@
         </Style>
         <Style Selector="^ /template/ Border#mainBorder:pointerover RepeatButton#PART_IncreaseButton">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+        </Style>
+        <Style Selector="^ /template/ Border#mainBorder:pointerover Border#sliderBorder">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#sliderBorder">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
 
         <Style Selector="^ /template/ Border#mainBorder:disabled">

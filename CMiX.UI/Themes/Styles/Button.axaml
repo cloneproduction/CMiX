@@ -10,6 +10,8 @@
     <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -25,6 +27,8 @@
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
                     VerticalAlignment="{TemplateBinding VerticalAlignment}"
                     Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}">
 
                     <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
@@ -36,6 +40,12 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+
+        <!-- The outline and the text lighten on the control, not on the Border: a theme that holds a button can set them. -->
+        <Style Selector="^:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextHoverBrush}" />
+        </Style>
 
         <Style Selector="^:pointerover /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
@@ -55,6 +65,10 @@
         BasedOn="{StaticResource {x:Type Button}}"
         TargetType="Button">
         <Setter Property="(ui:PositionedControl.Position)" Value="Right" />
+        <Style Selector="^:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
         <Style Selector="^:pointerover /template/ Border#border">
             <Setter Property="Background" Value="Transparent" />
         </Style>
@@ -71,13 +85,20 @@
         <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="IconSize" Value="{DynamicResource IconSize}" />
         <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconAction}" />
 
-        <!-- The class filled gives the fill of a button: an icon button that is a part of a group of controls, such as the
+        <!-- The icon keeps its color under the pointer: the lighter text of a button is for a text. -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
+
+        <!-- The class filled gives the fill and the outline of a button: an icon button that is a part of a group of controls, such as the
              buttons under a list. Without the class, the button has no fill: a toolbar button. -->
         <Style Selector="^.filled">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         </Style>
 
         <!-- The class quiet: no fill at all, also under the pointer. The icon is dim at rest and lit under the pointer.

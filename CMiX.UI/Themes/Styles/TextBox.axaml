@@ -7,8 +7,8 @@
 
     <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ui:SelectOnFocus.IsEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -95,7 +95,7 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="BorderBrush" Value="{DynamicResource Grey400Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <!-- The focus has the accent, as the focus line of a panel. The style is after the hover style, so the focus wins under the pointer. -->
         <Style Selector="^:focus /template/ Border#border">

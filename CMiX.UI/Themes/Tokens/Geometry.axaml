@@ -104,6 +104,8 @@
     <!-- The space of the window around the side panels: SpacingXS. Two panels are SpacingSM apart. -->
     <Thickness x:Key="PaddingPanels">2</Thickness>
     <Thickness x:Key="PanelSideOutlineThickness">1</Thickness>
+    <!-- The one pixel line around a widget: a button, a toggle, a combo box, a text box, a value or a slider. -->
+    <Thickness x:Key="OutlineThickness">1</Thickness>
     <!-- The space at the two sides of an icon in its cell. -->
     <Thickness x:Key="IconCellMargin">5,0</Thickness>
 

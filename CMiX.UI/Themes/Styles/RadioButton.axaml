@@ -13,6 +13,8 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="(ui:PositionedControl.Position)" Value="All" />
         <Setter Property="Template">
@@ -20,6 +22,8 @@
                 <Border
                     Name="radioButtonBorder"
                     Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
@@ -33,6 +37,10 @@
 
         <Style Selector="^:disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+        </Style>
+
+        <Style Selector="^:unchecked:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
 
         <Style Selector="^:unchecked:pointerover /template/ Border#radioButtonBorder">

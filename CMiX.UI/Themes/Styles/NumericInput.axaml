@@ -10,10 +10,10 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="{DynamicResource Grey100Brush}">
+                    <!-- The text box draws the outline of its theme: the input outline at rest, lighter under the pointer, the accent with the focus. -->
                     <TextBox
                         Name="PART_TextBox"
                         Background="Transparent"
-                        BorderThickness="0"
                         CaretBrush="{DynamicResource ForegroundBrush}"
                         Foreground="{DynamicResource ForegroundBrush}"
                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"

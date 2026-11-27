@@ -34,6 +34,8 @@
 
                                         <Border
                                             Name="borderValueDisplay"
+                                            BorderBrush="{DynamicResource OutlineInputBrush}"
+                                            BorderThickness="{DynamicResource OutlineThickness}"
                                             VerticalAlignment="Stretch"
                                             IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
 
@@ -84,9 +86,19 @@
         <Style Selector="^ /template/ Border#borderValueDisplay:pointerover">
             <Setter Property="Cursor" Value="SizeWestEast" />
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ Border#borderValueDisplay">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
+        </Style>
+
+        <!-- The two buttons have the outline of the value, not the outline of a button. -->
+        <Style Selector="^ /template/ ui|ButtonIcon#SubButton, ^ /template/ ui|ButtonIcon#AddButton">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
+        </Style>
+        <Style Selector="^ /template/ ui|ButtonIcon#SubButton:pointerover, ^ /template/ ui|ButtonIcon#AddButton:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
 
         <!-- The two buttons show under the pointer, and stay while the value is pressed: the cursor of a drag goes where it
@@ -106,10 +118,12 @@
         <Style Selector="^:pressed /template/ ui|ButtonIcon#SubButton">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ ui|ButtonIcon#AddButton">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
 
         <Style Selector="^ /template/ TextBlock#valueDisplay">
@@ -150,6 +164,8 @@
 
                                     <Border
                                         Name="borderValueDisplay"
+                                        BorderBrush="{DynamicResource OutlineInputBrush}"
+                                        BorderThickness="{DynamicResource OutlineThickness}"
                                         VerticalAlignment="Stretch"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
 
