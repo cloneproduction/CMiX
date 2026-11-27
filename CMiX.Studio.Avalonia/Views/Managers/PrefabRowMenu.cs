@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private bool _inert;
         private MenuItem? _addItem;
         private ContextMenu? _menu;
-        private DispatcherTimer? _openTimer;
+        private AddPanelHover? _hover;
 
         private PrefabRowMenu(Control row, Func<TextBoxEditable?> nameBox, Func<(PrefabManager Manager, IControl Item)?> target,
                               IReadOnlyList<RowMenuAdd> adds, Func<string>? title, AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
@@ -148,12 +148,13 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
             ShowShortcut(_addItem, "Tree.Add");
+            _hover = new AddPanelHover(_addRow!.Panel, _addItem, PanelDelay, OpenAddPanel);
             _addItem.Click += (_, _) => OpenAddPanel();
-            _addItem.PointerEntered += (_, _) => ScheduleAddPanel();
+            _addItem.PointerEntered += (_, _) => _hover?.Schedule();
             _addItem.PointerExited += (_, _) =>
             {
                 if (_addRow?.Panel.IsOpen != true)
-                    StopTimer();
+                    _hover?.Stop();
             };
             _addItem.KeyDown += (_, e) =>
             {
@@ -165,56 +166,19 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             };
         }
 
-        private void ScheduleAddPanel()
-        {
-            if (_openTimer == null)
-            {
-                _openTimer = new DispatcherTimer { Interval = PanelDelay };
-                _openTimer.Tick += (_, _) =>
-                {
-                    StopTimer();
-                    OpenAddPanel();
-                };
-            }
-
-            _openTimer.Stop();
-            _openTimer.Start();
-        }
-
-        private void StopTimer() => _openTimer?.Stop();
-
-        private void CloseAddPanel()
-        {
-            StopTimer();
-            _addRow?.Panel.Close();
-        }
-
-        // Opens the panel on the right of the menu, with its search field on the Add row. The panel keeps away from the card of the menu,
-        // not from the row, because the row is inside the padding of the card.
+        // Opens the panel on the right of the menu, with its search field on the Add row.
         private void OpenAddPanel()
         {
-            StopTimer();
-            if (_addRow == null || _addItem == null || _menu is not { IsOpen: true } || _addRow.Panel.IsOpen)
+            _hover?.Stop();
+            if (_addRow == null || _hover == null || _menu is not { IsOpen: true } || _addRow.Panel.IsOpen)
                 return;
 
             var groups = _addRow.Groups();
             if (groups.Count == 0)
                 return;
 
-            _addRow.Panel.Open(_addItem, PopupSide.Right, groups, null, CardEdgeRect(_addItem), _addItem.FindAncestorOfType<PopupFrame>());
+            _hover.Open(groups);
             ContextMenuPointerAway.SetCompanion(_menu, _addRow.Panel.Card);
-        }
-
-        // The rectangle of the row, made wider up to the right edge of the visible card of the menu.
-        private static Rect CardEdgeRect(Control row)
-        {
-            var rect = PopupAnchoring.RectOf(row);
-            if (row.FindAncestorOfType<PopupFrame>() is not { } frame || TopLevel.GetTopLevel(row) is not { } top
-                || frame.TranslatePoint(new Point(frame.Bounds.Width, 0), top) is not { } corner)
-                return rect;
-
-            var edge = corner.X - PopupFrame.ShadowMargin.Right;
-            return new Rect(rect.X, rect.Y, Math.Max(rect.Width, edge - rect.X), rect.Height);
         }
 
         // The shortcut of a command, on the right of its row. Only a menu that is given the gestures shows them (the menus of the tree).
@@ -272,7 +236,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             foreach (var item in menu.ItemsSource?.OfType<MenuItem>() ?? Enumerable.Empty<MenuItem>())
             {
                 if (!ReferenceEquals(item, _addItem))
-                    item.PointerEntered += (_, _) => CloseAddPanel();
+                    item.PointerEntered += (_, _) => _hover?.Close();
             }
 
             menu.Opened += (_, _) =>
@@ -282,13 +246,14 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
                 // The Add row can open under the pointer (see MenuAnchor), and then no enter comes.
                 if (_addItem != null && MenuAnchor.GetIsAnchor(_addItem))
-                    ScheduleAddPanel();
+                    _hover?.Schedule();
             };
             menu.Closed += (_, _) =>
             {
                 panel.Picked -= closeMenu;
                 panel.Dismissed -= closeMenu;
-                CloseAddPanel();
+                _hover?.Close();
+                _hover?.Dispose();
                 ContextMenuPointerAway.SetCompanion(menu, null);
             };
         }

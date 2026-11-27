@@ -1,0 +1,84 @@
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests
+{
+    // The hover of the Add row: the panel opens after the delay, and not when the hover stops or goes before it.
+    public class AddPanelHoverTests : IDisposable
+    {
+        private static readonly TimeSpan Delay = TimeSpan.FromMilliseconds(20);
+
+        private readonly Window window;
+        private readonly AddPanel panel = new();
+        private readonly AddPanelHover hover;
+
+        public AddPanelHoverTests()
+        {
+            var scene = TreeFixtures.CreateScene([2]);
+            var item = new Button
+            {
+                Content = "Add", Width = 80, Height = 24,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, 100, 0, 0),
+            };
+            window = new Window { Content = new Panel { Children = { item } }, Width = 900, Height = 600 };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            hover = new AddPanelHover(panel, item, Delay, () => hover!.Open(scene.Tree.GetAddGroups(scene.LayerNode)));
+        }
+
+        public void Dispose()
+        {
+            hover.Dispose();
+            panel.Close();
+            window.Close();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // The headless dispatcher fires a timer at a Settle once the timer is due.
+        private void WaitPastTheDelay()
+        {
+            Thread.Sleep(Delay * 5);
+            window.Settle();
+        }
+
+        [AvaloniaFact]
+        public void Schedule_AfterTheDelay_OpensThePanel()
+        {
+            hover.Schedule();
+            WaitPastTheDelay();
+
+            Assert.True(panel.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Stop_BeforeTheDelay_OpensNothing()
+        {
+            hover.Schedule();
+            hover.Stop();
+            WaitPastTheDelay();
+
+            Assert.False(panel.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Dispose_AfterSchedule_OpensNothing()
+        {
+            hover.Schedule();
+            hover.Dispose();
+            WaitPastTheDelay();
+
+            Assert.False(panel.IsOpen);
+        }
+    }
+}
