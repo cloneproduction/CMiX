@@ -7,7 +7,7 @@
     <Border
         Padding="{DynamicResource MenuBarPadding}"
         Background="Transparent"
-        BorderBrush="{DynamicResource Grey100Brush}"
+        BorderBrush="{DynamicResource SurfaceWindowBrush}"
         DockPanel.Dock="Top">
         <Menu
             HorizontalAlignment="Left"

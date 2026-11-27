@@ -11,14 +11,14 @@
     <!-- The field has a soft fill and a soft outline at rest. The outline is brighter under the pointer and with the focus. The fill is dark with the focus. No accent. -->
     <UserControl.Styles>
         <Style Selector="TextBox#PART_Search">
-            <Setter Property="Background" Value="{DynamicResource Grey200Brush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Grey500Brush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
         </Style>
         <Style Selector="TextBox#PART_Search:pointerover /template/ Border#border">
             <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
         </Style>
         <Style Selector="TextBox#PART_Search:focus">
-            <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
         </Style>
         <Style Selector="TextBox#PART_Search:focus /template/ Border#border">
             <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />

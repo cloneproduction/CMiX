@@ -26,7 +26,7 @@
           </Views:ModifierManager>
           
           <ui:ExpanderIndented
-            Background="{DynamicResource Grey300Brush}">
+            Background="{DynamicResource SurfaceCardBrush}">
 
             <ui:ExpanderIndented.Header>
 

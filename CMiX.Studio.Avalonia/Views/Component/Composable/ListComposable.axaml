@@ -12,12 +12,12 @@
         <DockPanel >
 
             <Views:ToolbarComposable 
-                Background="{DynamicResource Grey300Brush}"
+                Background="{DynamicResource SurfaceCardBrush}"
                 DockPanel.Dock="Bottom" 
                 Padding="{DynamicResource PaddingTight}"/>
 
             <Border DockPanel.Dock="Bottom"
-                    Background="{DynamicResource Grey200Brush}"
+                    Background="{DynamicResource SurfacePanelBrush}"
                     Padding="{DynamicResource PaddingSection}"
                     IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}">
                 <Views:SettingsComposable DataContext="{Binding SelectedItem}" />

@@ -10,7 +10,7 @@
 
         <Border
             Height="{DynamicResource TextAreaHeight2}"
-            BorderBrush="{StaticResource Grey600Brush}"
+            BorderBrush="{StaticResource OutlineWidgetBrush}"
             BorderThickness="0.5"
             CornerRadius="{DynamicResource CornerRadiusAll}">
             <!-- Avalonia updates the Text binding on every keystroke, so UpdateSourceTrigger is not needed. -->

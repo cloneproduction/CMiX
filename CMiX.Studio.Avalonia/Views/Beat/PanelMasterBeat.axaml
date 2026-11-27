@@ -48,7 +48,7 @@
 
                     <Panel>
                         <Border
-                            Background="{DynamicResource Grey600Brush}"
+                            Background="{DynamicResource SurfaceRaisedBrush}"
                             Opacity="{Binding AnimatedDouble.AnimationPosition}" />
                         <Button
                             HorizontalAlignment="Stretch"

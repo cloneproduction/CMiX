@@ -159,8 +159,8 @@
         <Border
             Grid.Row="1"
             Padding="{DynamicResource PaddingPanel}"
-            Background="{DynamicResource Grey300Brush}"
-            BorderBrush="{DynamicResource Grey100Brush}"
+            Background="{DynamicResource SurfaceCardBrush}"
+            BorderBrush="{DynamicResource SurfaceWindowBrush}"
             BorderThickness="2,0">
 
             <Views:PanelMasterBeat DataContext="{Binding Project.MasterBeat}" />

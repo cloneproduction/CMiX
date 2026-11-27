@@ -27,7 +27,7 @@
         <ToggleButton
             x:Name="addToggle"
             Grid.Row="1"
-            Background="{DynamicResource Grey600Brush}"
+            Background="{DynamicResource SurfaceRaisedBrush}"
             Content="{Binding AddCaption, ElementName=listPanelItem}"
             IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
             Theme="{StaticResource ToggleButtonPopup}" />
@@ -35,7 +35,7 @@
         <Button
             x:Name="addButton"
             Grid.Row="1"
-            Background="{DynamicResource Grey600Brush}"
+            Background="{DynamicResource SurfaceRaisedBrush}"
             Command="{Binding AddCommand, ElementName=listPanelItem}"
             CommandParameter="{Binding AddCommandParameter, ElementName=listPanelItem}"
             Content="{Binding AddCaption, ElementName=listPanelItem}"

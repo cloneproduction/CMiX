@@ -19,7 +19,7 @@
     <Border
         x:Name="frame"
         Height="{DynamicResource ControlHeightMD}"
-        Background="{DynamicResource Grey100Brush}"
+        Background="{DynamicResource SurfaceInputBrush}"
         BorderThickness="1"
         CornerRadius="{DynamicResource CornerRadiusAll}">
         <TextBlock

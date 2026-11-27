@@ -50,7 +50,7 @@
             Height="{DynamicResource TreeKindSquareSize}"
             MinWidth="{DynamicResource TreeKindSquareSize}"
             VerticalAlignment="Center"
-            Background="{DynamicResource Grey600Brush}"
+            Background="{DynamicResource SurfaceRaisedBrush}"
             CornerRadius="{DynamicResource CornerRadiusAll}"
             Padding="{DynamicResource PaddingControlTight}"
             IsVisible="{Binding HasMoreKinds}"

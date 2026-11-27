@@ -90,7 +90,7 @@
 
                     <DataTemplate DataType="{x:Type Compositing:Composition}">
                         <StackPanel>
-                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource Grey200Brush}">
+                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource SurfacePanelBrush}">
                                 <Views:SettingsComposable />
                             </Border>
                             <Views:Composition />
@@ -99,7 +99,7 @@
 
                     <DataTemplate DataType="{x:Type Compositing:Layer}">
                         <StackPanel>
-                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource Grey200Brush}">
+                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource SurfacePanelBrush}">
                                 <Views:SettingsComposable />
                             </Border>
                             <Views:TabLayerPostFX />

@@ -43,7 +43,7 @@
                         BorderBrush="{DynamicResource Grey300Brush}"
                         BorderThickness="0.5">
                         <ui:TextBoxEditable
-                            Background="{DynamicResource Grey200Brush}"
+                            Background="{DynamicResource SurfacePanelBrush}"
                             Focusable="False"
                             Foreground="{DynamicResource ForegroundBrush}"
                             Text="{Binding SelectedItem.PrefabService.Name.Value, Mode=TwoWay}" />

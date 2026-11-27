@@ -31,7 +31,7 @@
                 Theme="{DynamicResource TextBoxNumbersOnly}" />
             <Label
                 Grid.Column="1"
-                Background="{StaticResource Grey100Brush}"
+                Background="{StaticResource SurfaceInputBrush}"
                 Content="."
                 Foreground="{StaticResource ForegroundBrush}" />
             <TextBox
@@ -48,7 +48,7 @@
                 Grid.Column="3"
                 HorizontalContentAlignment="Center"
                 VerticalContentAlignment="Center"
-                Background="{StaticResource Grey100Brush}"
+                Background="{StaticResource SurfaceInputBrush}"
                 BorderThickness="0"
                 Content="."
                 Foreground="{StaticResource ForegroundBrush}" />
@@ -66,7 +66,7 @@
                 Grid.Column="5"
                 HorizontalContentAlignment="Center"
                 VerticalContentAlignment="Center"
-                Background="{StaticResource Grey100Brush}"
+                Background="{StaticResource SurfaceInputBrush}"
                 BorderThickness="0"
                 Content="."
                 Foreground="{StaticResource ForegroundBrush}" />

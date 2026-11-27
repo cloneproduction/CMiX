@@ -18,7 +18,7 @@
       <Border
           Grid.Row="1"
           Background="Transparent"
-          BorderBrush="{DynamicResource Grey100Brush}"
+          BorderBrush="{DynamicResource SurfaceWindowBrush}"
           BorderThickness="0,2"
           IsVisible="{Binding Project.CompositionManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
         <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">

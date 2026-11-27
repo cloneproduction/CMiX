@@ -17,7 +17,7 @@
     Title="CMiX"
     Width="908"
     Height="1000"
-    Background="{DynamicResource Grey100Brush}"
+    Background="{DynamicResource SurfaceWindowBrush}"
     ExtendClientAreaChromeHints="NoChrome"
     ExtendClientAreaTitleBarHeightHint="-1"
     ExtendClientAreaToDecorationsHint="True"
@@ -67,11 +67,11 @@
         <KeyBinding Command="{Binding ProjectTree.GrabTargetCommand}" Gesture="{Binding Shortcuts[Tree.Grab]}" />
     </Window.KeyBindings>
 
-    <DockPanel Background="{DynamicResource Grey100Brush}" LastChildFill="True">
+    <DockPanel Background="{DynamicResource SurfaceWindowBrush}" LastChildFill="True">
 
         <Border
             x:Name="titleBar"
-            Background="{DynamicResource Grey100Brush}"
+            Background="{DynamicResource SurfaceWindowBrush}"
             DockPanel.Dock="Top"
             PointerPressed="TitleBar_PointerPressed">
 
@@ -96,8 +96,8 @@
 
         <Border
             Height="{DynamicResource ControlHeightXL}"
-            Background="{DynamicResource Grey100Brush}"
-            BorderBrush="{DynamicResource Grey100Brush}"
+            Background="{DynamicResource SurfaceWindowBrush}"
+            BorderBrush="{DynamicResource SurfaceWindowBrush}"
             BorderThickness="2,0,2,2"
             Padding="{DynamicResource PaddingControl}"
             DockPanel.Dock="Bottom">
