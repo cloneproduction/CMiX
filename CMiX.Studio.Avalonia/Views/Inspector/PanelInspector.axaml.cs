@@ -24,12 +24,6 @@ namespace CMiX.Studio.Avalonia.Views
             };
         }
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            ListTreeToggleSizes.Of(this).Write(header.Resources);
-        }
-
         // The number of editor views that the data templates built. A budget test reads it.
         internal int EditorViewsBuilt { get; private set; }
     }

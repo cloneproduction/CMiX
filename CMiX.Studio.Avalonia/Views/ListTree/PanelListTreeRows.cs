@@ -91,7 +91,6 @@ namespace CMiX.Studio.Avalonia.Views
             scroller = this.FindAncestorOfType<ScrollViewer>();
             if (scroller != null)
                 scroller.ScrollChanged += OnScrollChanged;
-            ListTreeToggleSizes.Of(this).Write(Resources);
             watch.Changed += OnTreeChanged;
             watch.HiddenChanged += OnHiddenChanged;
             Rebuild();
