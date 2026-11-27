@@ -55,7 +55,7 @@ namespace CMiX.UI.Controls.Parts
 
         // ItemsSource and SelectedItem bind independently through ElementName, with no ordering
         // guarantee. If ItemsSource is empty (or momentarily empty - see below) when SelectedItem
-        // is set, the inner ComboBox cannot find the item and clears its own selection. The XAML
+        // is set, the inner control cannot find the item and clears its own selection. The XAML
         // binding on the inner control is one-way (wrapper -> inner only, see OnInnerSelectionChanged
         // below for why), so that spurious clear cannot echo back into the bound view model on its
         // own - but nothing re-tries the selection once the item is findable again either, so that
@@ -120,7 +120,7 @@ namespace CMiX.UI.Controls.Parts
             _inner.SelectedItem = selected;
         }
 
-        // The inner ComboBox's SelectedItem binding is intentionally one-way. A plain TwoWay
+        // The inner control's SelectedItem binding is intentionally one-way. A plain TwoWay
         // binding echoes every internal reset - including the spurious "item not found in an
         // as-yet-empty ItemsSource" clear described above - straight back up into the bound view
         // model, silently wiping out the real selection. Only a genuine pick (AddedItems non-empty)
@@ -131,7 +131,7 @@ namespace CMiX.UI.Controls.Parts
                 SelectedItem = e.AddedItems[0];
         }
 
-        // The inner ComboBox gets its items through a binding. It can get them after the selection
+        // The inner control gets its items through a binding. It can get them after the selection
         // was set on it, and then it shows nothing. So the selection is set again when its items change.
         private void OnInnerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -147,7 +147,7 @@ namespace CMiX.UI.Controls.Parts
             set => SetValue(ItemsSourceProperty, value);
         }
 
-        // Optional; when unset the inner ComboBox falls back to its default item rendering
+        // Optional; when unset the inner control falls back to its default item rendering
         // (ToString()), which is fine for enum items but does not react to a bound property
         // changing after the item is rendered. Set this when items carry an editable display
         // value (e.g. a Name) so the dropdown stays live.
