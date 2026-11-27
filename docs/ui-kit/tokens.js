@@ -77,20 +77,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "TreeBackground",
-                                          "type":  "StaticResource",
-                                          "raw":  "Grey150",
-                                          "css":  "var(--Grey150)",
-                                          "note":  "The color under the rows of the project tree: the surface of a side panel (Grey150). The palette of the rows mixes against it."
-                                      },
-                                      {
-                                          "name":  "PanelSideBackground",
-                                          "type":  "StaticResource",
-                                          "raw":  "Grey150",
-                                          "css":  "var(--Grey150)",
-                                          "note":  "A side panel of the window: a surface one half step over the window (Grey100), which shows as the gap between two panels."
-                                      },
-                                      {
                                           "name":  "PanelSideOutline",
                                           "type":  "Color",
                                           "raw":  "#0FFFFFFF",
@@ -98,46 +84,11 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "AccentPrimary",
-                                          "type":  "Color",
-                                          "raw":  "#FF5680C2",
-                                          "css":  "#5680C2",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "AccentSecondary",
-                                          "type":  "Color",
-                                          "raw":  "#FF4d6490",
-                                          "css":  "#4D6490",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "AccentHover",
-                                          "type":  "Color",
-                                          "raw":  "#FF4B74B6",
-                                          "css":  "#4B74B6",
-                                          "note":  "The fill of a control that is on, or of a row that is selected, under the pointer. It is between AccentSecondary and AccentPrimary: white text has a contrast of 4.70:1 on it. AccentPrimary is for lines, such as the focus line and the drop line."
-                                      },
-                                      {
-                                          "name":  "Active",
-                                          "type":  "Color",
-                                          "raw":  "#FF5680C2",
-                                          "css":  "#5680C2",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "AccentHighlight",
-                                          "type":  "Color",
-                                          "raw":  "#FF91ACD7",
-                                          "css":  "#91ACD7",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "ModulatorUnassigned",
                                           "type":  "Color",
                                           "raw":  "#FF606063",
                                           "css":  "#606063",
-                                          "note":  "The colors of the modulator assign button, one pair for each ModulatorCategory. The name is Modulator + category + (Highlight when the modulator is hovered). A new category needs two colors here and two brushes in Brushes.axaml. An internal modulator has the color of the modulator kind (CategoryModulator), not the accent: the accent means on or selected."
+                                          "note":  "The colors of the modulator assign button, one for each ModulatorCategory. The name is Modulator + category. ThemeBrushes derives Modulator + category + Highlight for a hovered modulator. A new category needs one color here, one brush in Brushes.axaml and its name in ThemeBrushes. An internal modulator has the color of the modulator kind (CategoryModulator), not the accent: the accent means on or selected."
                                       },
                                       {
                                           "name":  "ModulatorInternal",
@@ -147,24 +98,10 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ModulatorInternalHighlight",
-                                          "type":  "Color",
-                                          "raw":  "#FFCEC0FF",
-                                          "css":  "#CEC0FF",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "ModulatorExternal",
                                           "type":  "Color",
                                           "raw":  "#FFDF8605",
                                           "css":  "#DF8605",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ModulatorExternalHighlight",
-                                          "type":  "Color",
-                                          "raw":  "#FFF1B77E",
-                                          "css":  "#F1B77E",
                                           "note":  ""
                                       },
                                       {
@@ -270,48 +207,13 @@ window.CMIX_TOKENS = {
                                           "type":  "Color",
                                           "raw":  "#FFB4685C",
                                           "css":  "#B4685C",
-                                          "note":  "A muted warning tone, not a full red: the frame of a target that refuses a drop, the mark of a conflict. It is not PopupCardWarning, the line of a tooltip."
-                                      },
-                                      {
-                                          "name":  "PopupCardBackground",
-                                          "type":  "Color",
-                                          "raw":  "#FF18181B",
-                                          "css":  "#18181B",
-                                          "note":  "The background of every popup: the card of a tooltip, the Add panel, a menu, a flyout and a drop down. It has no outline."
-                                      },
-                                      {
-                                          "name":  "PopupCardWarning",
-                                          "type":  "Color",
-                                          "raw":  "#FFE2A355",
-                                          "css":  "#E2A355",
-                                          "note":  "The line of a tooltip that says why a control is disabled."
-                                      },
-                                      {
-                                          "name":  "PopupCardDanger",
-                                          "type":  "Color",
-                                          "raw":  "#FFE97871",
-                                          "css":  "#E97871",
-                                          "note":  "The text of a row of a menu that takes something away, such as Delete."
-                                      },
-                                      {
-                                          "name":  "StatusSuccess",
-                                          "type":  "Color",
-                                          "raw":  "#FF6FC082",
-                                          "css":  "#6FC082",
-                                          "note":  "A good status, such as a connection that is up. With PopupCardDanger (a bad status) and PopupCardWarning (a status that needs attention), it is one of the three status colors. It has a contrast of 3:1 or more on every panel."
-                                      },
-                                      {
-                                          "name":  "TreeTextRest",
-                                          "type":  "Color",
-                                          "raw":  "#FFC9C9CE",
-                                          "css":  "#C9C9CE",
-                                          "note":  "The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out."
+                                          "note":  "A muted warning tone, not a full red: the frame of a target that refuses a drop, the mark of a conflict. It is not StatusWarning, the line of a tooltip."
                                       },
                                       {
                                           "name":  "Text",
                                           "type":  "Color",
-                                          "raw":  "#FFE0E0E0",
-                                          "css":  "#E0E0E0",
+                                          "raw":  "#FFE6E6E6",
+                                          "css":  "#E6E6E6",
                                           "note":  ""
                                       },
                                       {
@@ -354,7 +256,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Color",
                                           "raw":  "#FF3D3D3F",
                                           "css":  "#3D3D3F",
-                                          "note":  "The new list tree. An opaque surface is white at a strength over TreeBackground. A band is white with alpha over what is under it."
+                                          "note":  "The new list tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it."
                                       },
                                       {
                                           "name":  "ListTreeRowDimmedBand",
@@ -378,11 +280,158 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ShortcutText",
+                                          "name":  "SurfaceWindow",
                                           "type":  "Color",
-                                          "raw":  "#FF85858C",
-                                          "css":  "#85858C",
-                                          "note":  "The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.74:1 on PopupCardBackground (WCAG AA)."
+                                          "raw":  "#FF161616",
+                                          "css":  "#161616",
+                                          "note":  "The values of Blender Dark Pro: editor_border, space.back, panel_back, wcol_tool.inner, wcol_text.inner, wcol_menu_back.inner, wcol_regular.outline, wcol_num.outline, wcol_menu_back.outline, panel_outline, panel_sub_back, wcol_regular.text, wcol_numslider.item."
+                                      },
+                                      {
+                                          "name":  "SurfaceSide",
+                                          "type":  "Color",
+                                          "raw":  "#FF1E1E1E",
+                                          "css":  "#1E1E1E",
+                                          "note":  "The surface of a side panel and of the project tree. The palette of the rows mixes against it."
+                                      },
+                                      {
+                                          "name":  "SurfacePanel",
+                                          "type":  "Color",
+                                          "raw":  "#FF1E1E1E",
+                                          "css":  "#1E1E1E",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceCard",
+                                          "type":  "Color",
+                                          "raw":  "#FF282828",
+                                          "css":  "#282828",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceRaised",
+                                          "type":  "Color",
+                                          "raw":  "#FF303030",
+                                          "css":  "#303030",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceInput",
+                                          "type":  "Color",
+                                          "raw":  "#FF1D1D1D",
+                                          "css":  "#1D1D1D",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfacePopup",
+                                          "type":  "Color",
+                                          "raw":  "#FF181818",
+                                          "css":  "#181818",
+                                          "note":  "The background of every popup: the card of a tooltip, the Add panel, a menu, a flyout and a drop down. Its outline is OutlinePopup."
+                                      },
+                                      {
+                                          "name":  "SurfaceSubBand",
+                                          "type":  "Color",
+                                          "raw":  "#18000000",
+                                          "css":  "#00000018",
+                                          "note":  "The band of a panel inside a panel: the body of an expander and the fill of a list, a black with alpha over the surface."
+                                      },
+                                      {
+                                          "name":  "OutlineWidget",
+                                          "type":  "Color",
+                                          "raw":  "#FF3D3D3D",
+                                          "css":  "#3D3D3D",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlineInput",
+                                          "type":  "Color",
+                                          "raw":  "#FF353535",
+                                          "css":  "#353535",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlinePopup",
+                                          "type":  "Color",
+                                          "raw":  "#FF3A3A3A",
+                                          "css":  "#3A3A3A",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlineTooltip",
+                                          "type":  "Color",
+                                          "raw":  "#FF242424",
+                                          "css":  "#242424",
+                                          "note":  "The outline of the card of a tooltip (Blender wcol_tooltip.outline)."
+                                      },
+                                      {
+                                          "name":  "OutlinePanel",
+                                          "type":  "Color",
+                                          "raw":  "#11FFFFFF",
+                                          "css":  "#FFFFFF11",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "TextQuiet",
+                                          "type":  "Color",
+                                          "raw":  "#FFCCCCCC",
+                                          "css":  "#CCCCCC",
+                                          "note":  "The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out."
+                                      },
+                                      {
+                                          "name":  "TextMuted",
+                                          "type":  "Color",
+                                          "raw":  "#FF989898",
+                                          "css":  "#989898",
+                                          "note":  "The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.5:1 or more on SurfacePopup (WCAG AA)."
+                                      },
+                                      {
+                                          "name":  "TextOn",
+                                          "type":  "StaticResource",
+                                          "raw":  "ActiveText",
+                                          "css":  "var(--ActiveText)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "Accent",
+                                          "type":  "Color",
+                                          "raw":  "#FF5680C2",
+                                          "css":  "#5680C2",
+                                          "note":  "The one accent: the lines, such as the focus line and the drop line."
+                                      },
+                                      {
+                                          "name":  "AccentMuted",
+                                          "type":  "Color",
+                                          "raw":  "#FF4d6490",
+                                          "css":  "#4D6490",
+                                          "note":  "The fill of a control that is on, or of a row that is selected, at rest."
+                                      },
+                                      {
+                                          "name":  "StatusDanger",
+                                          "type":  "Color",
+                                          "raw":  "#FFE97871",
+                                          "css":  "#E97871",
+                                          "note":  "The text of a row of a menu that takes something away, such as Delete."
+                                      },
+                                      {
+                                          "name":  "StatusWarning",
+                                          "type":  "Color",
+                                          "raw":  "#FFE2A355",
+                                          "css":  "#E2A355",
+                                          "note":  "The line of a tooltip that says why a control is disabled."
+                                      },
+                                      {
+                                          "name":  "StatusSuccess",
+                                          "type":  "Color",
+                                          "raw":  "#FF6FC082",
+                                          "css":  "#6FC082",
+                                          "note":  "A good status, such as a connection that is up. With StatusDanger (a bad status) and StatusWarning (a status that needs attention), it is one of the three status colors. It has a contrast of 3:1 or more on every panel."
+                                      },
+                                      {
+                                          "name":  "SliderFill",
+                                          "type":  "Color",
+                                          "raw":  "#FF555555",
+                                          "css":  "#555555",
+                                          "note":  ""
                                       }
                                   ]
                    },
@@ -401,22 +450,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "AccentBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource AccentPrimary}",
-                                          "css":  "var(--AccentPrimary)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "AccentInactiveBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource AccentSecondary}",
-                                          "css":  "var(--AccentSecondary)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "AccentHighlightBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource AccentHighlight}",
-                                          "css":  "var(--AccentHighlight)",
+                                          "raw":  "{DynamicResource Accent}",
+                                          "css":  "var(--Accent)",
                                           "note":  ""
                                       },
                                       {
@@ -424,7 +459,7 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource ModulatorUnassigned}",
                                           "css":  "var(--ModulatorUnassigned)",
-                                          "note":  "The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush."
+                                          "note":  "The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush. ThemeBrushes derives the Highlight brushes."
                                       },
                                       {
                                           "name":  "ModulatorInternalBrush",
@@ -434,24 +469,10 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ModulatorInternalHighlightBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ModulatorInternalHighlight}",
-                                          "css":  "var(--ModulatorInternalHighlight)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "ModulatorExternalBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource ModulatorExternal}",
                                           "css":  "var(--ModulatorExternal)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ModulatorExternalHighlightBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ModulatorExternalHighlight}",
-                                          "css":  "var(--ModulatorExternalHighlight)",
                                           "note":  ""
                                       },
                                       {
@@ -497,27 +518,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "PanelBackground",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "Black, Opacity 0.3",
-                                          "css":  "color-mix(in srgb, #000000 30%, transparent)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "PanelBorderBackground",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "Black, Opacity 0.4",
-                                          "css":  "color-mix(in srgb, #000000 40%, transparent)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListBoxBackground",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "Black, Opacity 0.4",
-                                          "css":  "color-mix(in srgb, #000000 40%, transparent)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "PanelBackgroundLevel1Brush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey200}",
@@ -539,41 +539,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "PopupBackgroundBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource PopupCardBackground}",
-                                          "css":  "var(--PopupCardBackground)",
-                                          "note":  "The background of every popup, flyout, drop down and context menu. PopupFrame and DropdownFrame read it."
-                                      },
-                                      {
-                                          "name":  "PopupCardWarningBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource PopupCardWarning}",
-                                          "css":  "var(--PopupCardWarning)",
-                                          "note":  "The line of a tooltip that says why a control is disabled, and the colors of a menu row that takes something away."
-                                      },
-                                      {
-                                          "name":  "PopupCardDangerBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource PopupCardDanger}",
-                                          "css":  "var(--PopupCardDanger)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "TreeBackgroundBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource TreeBackground}",
-                                          "css":  "var(--TreeBackground)",
-                                          "note":  "The background of the project tree and the layer that dims a row."
-                                      },
-                                      {
-                                          "name":  "PanelSideBackgroundBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource PanelSideBackground}",
-                                          "css":  "var(--PanelSideBackground)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "PanelSideOutlineBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource PanelSideOutline}",
@@ -585,13 +550,6 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey100}",
                                           "css":  "var(--Grey100)",
-                                          "note":  "The indent guides of the project tree: a quiet line at each level, and a stronger line on the branch of the cursor row."
-                                      },
-                                      {
-                                          "name":  "Grey150Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey150}",
-                                          "css":  "var(--Grey150)",
                                           "note":  ""
                                       },
                                       {
@@ -651,13 +609,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "TreeTextRestBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource TreeTextRest}",
-                                          "css":  "var(--TreeTextRest)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "RowRestBandBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource RowRestBand}",
@@ -679,18 +630,11 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeBackgroundBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource TreeBackground}",
-                                          "css":  "var(--TreeBackground)",
-                                          "note":  "The new list tree. The dimmed icon is Grey800."
-                                      },
-                                      {
                                           "name":  "ListTreeToolbarBackgroundBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey300}",
                                           "css":  "var(--Grey300)",
-                                          "note":  ""
+                                          "note":  "The new list tree. The dimmed icon is Grey800."
                                       },
                                       {
                                           "name":  "ListTreeRowDraggedBrush",
@@ -728,39 +672,11 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "StateIdleBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey600}",
-                                          "css":  "var(--Grey600)",
-                                          "note":  "The states of the controls. Every theme reads these brushes, so a grey changes in one place. Surface controls (buttons, toggles, combo boxes, values, sliders): idle, then one step up under the pointer, then one step under idle while pressed (a press makes the control darker). The pressed grey is not the grey of a surface (Grey100 to Grey400), so a pressed control shows on the window and on every panel. The on state is accent-inactive, and accent under the pointer. Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha."
-                                      },
-                                      {
-                                          "name":  "StateHoverBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey700}",
-                                          "css":  "var(--Grey700)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "StatePressedBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey500}",
-                                          "css":  "var(--Grey500)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "RowHoverBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource RowHover}",
                                           "css":  "var(--RowHover)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "StateOnHoverBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource AccentHover}",
-                                          "css":  "var(--AccentHover)",
-                                          "note":  "A control that is on, or a row that is selected, under the pointer. At rest it has AccentInactiveBrush. The text on the two fills is ActiveForegroundBrush."
+                                          "note":  "The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest, SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. A value, a slider and a text box read SurfaceInputBrush and its Hover and Pressed brushes in the same way. ThemeBrushes derives the hover and pressed brushes of every role with HoverRules. The on state is AccentMutedBrush, under the pointer too, with ActiveForegroundBrush text. Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha."
                                       },
                                       {
                                           "name":  "WarningMutedBrush",
@@ -784,20 +700,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "TextMutedBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ShortcutText}",
-                                          "css":  "var(--ShortcutText)",
-                                          "note":  "Quiet text on a popup: the title of a menu, the last line of a tooltip. It is the color of a shortcut, the darkest text that has a contrast of 4.5:1 on PopupCardBackground."
-                                      },
-                                      {
-                                          "name":  "ShortcutTextBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ShortcutText}",
-                                          "css":  "var(--ShortcutText)",
-                                          "note":  "The text of a shortcut (the class shortcut of a TextBlock), and the frame of a key cap (ContentControlKeyCap)."
-                                      },
-                                      {
                                           "name":  "ShortcutTextHoverBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey900}",
@@ -816,13 +718,160 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Grey200}",
                                           "css":  "var(--Grey200)",
-                                          "note":  "A hint strip (KeyHintStrip): a quiet fill, and the words in the grey of a shortcut."
+                                          "note":  "A hint strip (KeyHintStrip): a quiet fill, and the words in TextMutedBrush."
                                       },
                                       {
-                                          "name":  "HintStripTextBrush",
+                                          "name":  "SurfaceWindowBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ShortcutText}",
-                                          "css":  "var(--ShortcutText)",
+                                          "raw":  "{DynamicResource SurfaceWindow}",
+                                          "css":  "var(--SurfaceWindow)",
+                                          "note":  "The roles of the theme. A style and a view read a role, never a grey."
+                                      },
+                                      {
+                                          "name":  "SurfaceSideBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceSide}",
+                                          "css":  "var(--SurfaceSide)",
+                                          "note":  "The surface of a side panel, the background of the project tree and the outline of a count."
+                                      },
+                                      {
+                                          "name":  "SurfacePanelBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfacePanel}",
+                                          "css":  "var(--SurfacePanel)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceCardBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceCard}",
+                                          "css":  "var(--SurfaceCard)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceRaisedBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceRaised}",
+                                          "css":  "var(--SurfaceRaised)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceInputBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceInput}",
+                                          "css":  "var(--SurfaceInput)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfacePopupBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfacePopup}",
+                                          "css":  "var(--SurfacePopup)",
+                                          "note":  "The background of every popup, flyout, drop down and context menu. PopupFrame and DropdownFrame read it."
+                                      },
+                                      {
+                                          "name":  "SurfaceSubBandBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceSubBand}",
+                                          "css":  "var(--SurfaceSubBand)",
+                                          "note":  "The band of a panel inside a panel: the body of an expander and the fill of a list."
+                                      },
+                                      {
+                                          "name":  "OutlineWidgetBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource OutlineWidget}",
+                                          "css":  "var(--OutlineWidget)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlineInputBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource OutlineInput}",
+                                          "css":  "var(--OutlineInput)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlinePopupBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource OutlinePopup}",
+                                          "css":  "var(--OutlinePopup)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlineTooltipBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource OutlineTooltip}",
+                                          "css":  "var(--OutlineTooltip)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlinePanelBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource OutlinePanel}",
+                                          "css":  "var(--OutlinePanel)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "TextBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource Text}",
+                                          "css":  "var(--Text)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "TextQuietBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource TextQuiet}",
+                                          "css":  "var(--TextQuiet)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "TextMutedBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource TextMuted}",
+                                          "css":  "var(--TextMuted)",
+                                          "note":  "The text of a shortcut, the words of a hint strip and quiet text on a popup, such as the title of a menu."
+                                      },
+                                      {
+                                          "name":  "TextOnBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource TextOn}",
+                                          "css":  "var(--TextOn)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "AccentMutedBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource AccentMuted}",
+                                          "css":  "var(--AccentMuted)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "StatusDangerBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource StatusDanger}",
+                                          "css":  "var(--StatusDanger)",
+                                          "note":  "The text of a menu row that takes something away, and the line of a tooltip that says why a control is disabled."
+                                      },
+                                      {
+                                          "name":  "StatusWarningBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource StatusWarning}",
+                                          "css":  "var(--StatusWarning)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "StatusSuccessBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource StatusSuccess}",
+                                          "css":  "var(--StatusSuccess)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SliderFillBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SliderFill}",
+                                          "css":  "var(--SliderFill)",
                                           "note":  ""
                                       }
                                   ]
@@ -1113,6 +1162,13 @@ window.CMIX_TOKENS = {
                                           "note":  "The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls."
                                       },
                                       {
+                                          "name":  "SpacingStitched",
+                                          "type":  "Double",
+                                          "raw":  "0",
+                                          "css":  "0",
+                                          "note":  "No gap: the fields of a group that is one value (a vector, a range) share one line."
+                                      },
+                                      {
                                           "name":  "SpacingIcons",
                                           "type":  "Double",
                                           "raw":  "4",
@@ -1230,6 +1286,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "1",
                                           "css":  "1px",
                                           "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlineThickness",
+                                          "type":  "Thickness",
+                                          "raw":  "1",
+                                          "css":  "1px",
+                                          "note":  "The one pixel line around a widget: a button, a toggle, a combo box, a text box, a value or a slider."
                                       },
                                       {
                                           "name":  "IconCellMargin",
