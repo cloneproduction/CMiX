@@ -57,6 +57,25 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Show_TheRemoveButtonOfTheRepository_IsRaised()
+        {
+            var manager = CreateManager();
+            var view = new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
+            Show(view);
+
+            Assert.Equal(ButtonSurface.Raised, ButtonLook.GetSurface(RemoveButtonIn(view)));
+        }
+
+        [AvaloniaFact]
+        public void Show_TheRemoveButtonOfASlot_IsFlat()
+        {
+            var view = new ListPrefabSlot { DataContext = CreateManager() };
+            Show(view);
+
+            Assert.Equal(ButtonSurface.Flat, ButtonLook.GetSurface(RemoveButtonIn(view)));
+        }
+
+        [AvaloniaFact]
         public void Show_TheRemoveButtonOfTheToolbar_HasTheTrashCan()
         {
             var view = new Views.ToolbarComposable { DataContext = CreateManager() };

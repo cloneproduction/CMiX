@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Collection;
@@ -31,9 +32,20 @@ namespace CMiX.UI.Tests
         private static AppIcon IconOf(Control control) => control.GetVisualDescendants().OfType<AppIcon>().First();
 
         [AvaloniaFact]
-        public void Show_AButtonIcon_HasTheActionOpacity()
+        public void Show_AFlatButtonIcon_HasTheIdleOpacity()
         {
             var button = ShowAtTheLeft(new ButtonIcon { IconKey = "Add" });
+
+            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOf(button).Opacity);
+        }
+
+        [AvaloniaFact]
+        public void Show_ARaisedButtonIcon_HasTheActionOpacity()
+        {
+            var button = new ButtonIcon { IconKey = "Add" };
+            var container = new StackPanel { Children = { button } };
+            ButtonLook.SetSurface(container, ButtonSurface.Raised);
+            ShowAtTheLeft(container);
 
             Assert.Equal(Tokens.Get<double>("OpacityIconAction"), IconOf(button).Opacity);
         }
@@ -130,14 +142,6 @@ namespace CMiX.UI.Tests
             var idle = tabs.GetVisualDescendants().OfType<TabItem>().ToList()[1];
 
             Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), Parts.Find<ContentPresenter>(idle, "PART_ContentPresenter").Opacity);
-        }
-
-        [AvaloniaFact]
-        public void QuietButtonIcon_AtRest_HasTheIdleIconOpacity()
-        {
-            var button = Show(new CMiX.UI.Controls.Boolean.ButtonIcon { IconKey = "Close", Classes = { "quiet" } });
-
-            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), button.GetVisualDescendants().OfType<CMiX.UI.Controls.AppIcon>().Single().Opacity);
         }
 
         [AvaloniaFact]

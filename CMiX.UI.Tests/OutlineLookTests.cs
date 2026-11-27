@@ -8,7 +8,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -102,7 +104,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AButtonIcon_HasNoFillUnderThePointer()
         {
-            foreach (var look in new[] { "", "quiet", "handle" })
+            foreach (var look in new[] { "", "handle" })
             {
                 var button = new ButtonIcon { IconKey = "Add" };
                 if (look.Length > 0)
@@ -122,7 +124,6 @@ namespace CMiX.UI.Tests
         {
             var looks = new[]
             {
-                ("filled", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush"),
                 ("input", "SurfaceInputHoverBrush", "SurfaceInputPressedBrush"),
                 ("window", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush"),
             };
@@ -138,6 +139,65 @@ namespace CMiX.UI.Tests
                 PseudoClassInput.Force(button, ":pressed");
                 Assert.Equal(Tokens.Color(pressed), Fill(border));
             }
+        }
+
+        private static void AssertFlat(ButtonIcon button)
+        {
+            var border = Parts.Find<Border>(button, "border");
+            Assert.Equal(Colors.Transparent, Fill(border));
+            Assert.Equal(default, border.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void Show_AListToolbar_IsFlat()
+        {
+            var list = new ListBoxEditable
+            {
+                AddCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(() => { }),
+                RemoveCommand = new CommunityToolkit.Mvvm.Input.RelayCommand(() => { }),
+                Width = 200,
+            };
+            TestWindow.Show(list, 300, 200);
+            var buttons = list.GetVisualDescendants().OfType<ButtonIcon>().Where(button => button.IsVisible).ToList();
+
+            Assert.NotEmpty(buttons);
+            foreach (var button in buttons)
+                AssertFlat(button);
+        }
+
+        [AvaloniaFact]
+        public void Show_ARaisedContainer_GivesItsButtonsTheWidgetOutline()
+        {
+            var button = new ButtonIcon { IconKey = "Add" };
+            var container = new StackPanel { Children = { button } };
+            ButtonLook.SetSurface(container, ButtonSurface.Raised);
+            TestWindow.Show(container, 300, 100);
+            var border = Parts.Find<Border>(button, "border");
+
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Fill(border));
+            AssertOutline(border, "OutlineWidgetBrush");
+
+            PseudoClassInput.Force(button, ":pointerover");
+            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), Fill(border));
+
+            PseudoClassInput.Force(button, ":pressed");
+            Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Fill(border));
+        }
+
+        [AvaloniaFact]
+        public void Show_AClassInARaisedContainer_WinsOverTheSurface()
+        {
+            var input = new ButtonIcon { IconKey = "Add", Classes = { "input" } };
+            var handle = new ButtonIcon { IconKey = "DragHandle", Classes = { "handle" } };
+            var window = new ButtonIcon { IconKey = "Close", Classes = { "window" } };
+            var container = new StackPanel { Children = { input, handle, window } };
+            ButtonLook.SetSurface(container, ButtonSurface.Raised);
+            TestWindow.Show(container, 300, 200);
+
+            Assert.Equal(Tokens.Color("SurfaceInputBrush"), Fill(Parts.Find<Border>(input, "border")));
+            Assert.Equal(default, Parts.Find<Border>(input, "border").BorderThickness);
+            AssertFlat(handle);
+            AssertFlat(window);
         }
 
         private static bool HasNoOutline(Visual root) =>

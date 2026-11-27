@@ -29,14 +29,13 @@
 
             <Border>
                 <!-- NullToVisibility returns a bool in this project; the Collapsed converter parameter is gone. -->
-                <ui:DockPanelPositioned IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}">
+                <ui:DockPanelPositioned IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}" ui:ButtonLook.Surface="Raised">
 
                     <ui:ButtonIcon
                         x:Name="deleteItemButton"
                         Command="{Binding ClearSelectionCommand}"
                         CommandParameter="{Binding SelectedItem}"
                         DockPanel.Dock="Right"
-                        Classes="filled"
                         IconKey="Remove" />
 
                     <Border

@@ -67,7 +67,7 @@ namespace CMiX.UI.Controls.Parts
             }
         }
 
-        // The button is a quiet icon button: it has no fill. It takes no focus, and is disabled while the field is read only.
+        // The button is a flat icon button: it has no fill. It takes no focus, and is disabled while the field is read only.
         private Button CreateClear()
         {
             var button = new Boolean.ButtonIcon
@@ -78,7 +78,6 @@ namespace CMiX.UI.Controls.Parts
                 VerticalAlignment = VerticalAlignment.Center,
                 Focusable = false,
             };
-            button.Classes.Add("quiet");
             ToolTip.SetTip(button, "Clear");
             button.Click += OnClearClick;
             PART_Panel.Children.Add(button);

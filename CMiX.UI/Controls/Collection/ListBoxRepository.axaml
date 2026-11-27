@@ -14,14 +14,13 @@
             ItemsSource="{Binding ItemsSource, ElementName=listBoxRepository}"
             SelectedItem="{Binding SelectedItem, ElementName=listBoxRepository, Mode=TwoWay}" />
 
-        <ui:DockPanelPositioned>
+        <ui:DockPanelPositioned ui:ButtonLook.Surface="Raised">
 
             <ui:ButtonIcon
                 x:Name="removeButton"
                 Command="{Binding DeleteCommand, ElementName=listBoxRepository}"
                 CommandParameter="{Binding SelectedItem, ElementName=listBoxRepository}"
                 DockPanel.Dock="Right"
-                Classes="filled"
                 IconKey="Remove" />
 
             <ContentControl Content="{Binding AddContent, ElementName=listBoxRepository}" />

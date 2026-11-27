@@ -9,7 +9,7 @@
          With ShowsClear, a clear button with no background is inside the field, at its right, while the field holds text. The text always
          stops before the place of that button, so the text does not move when the button shows (see TextBoxSearch.axaml.cs). -->
     <UserControl.Styles>
-        <Style Selector="ui|ButtonIcon.quiet:pressed">
+        <Style Selector="ui|ButtonIcon:pressed">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
     </UserControl.Styles>

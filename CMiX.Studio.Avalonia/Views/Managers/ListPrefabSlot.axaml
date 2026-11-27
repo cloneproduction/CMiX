@@ -30,7 +30,6 @@
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
-                Classes="filled"
                 IconKey="Remove" />
 
             <ui:ButtonIcon
@@ -39,7 +38,6 @@
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
-                Classes="filled"
                 IconKey="ArrowDown" />
 
             <ui:ButtonIcon
@@ -48,7 +46,6 @@
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
-                Classes="filled"
                 IconKey="ArrowUp" />
 
             <ui:ButtonIcon
@@ -57,7 +54,6 @@
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
                 IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
-                Classes="filled"
                 IconKey="Duplicate" />
 
             <Panel x:Name="swapHost" DockPanel.Dock="Left">

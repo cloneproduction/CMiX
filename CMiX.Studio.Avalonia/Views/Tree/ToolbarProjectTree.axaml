@@ -10,16 +10,14 @@
 
         <ui:ButtonIcon
             x:Name="addButton"
-            Classes="quiet"
-            Click="OnAddClick"
+Click="OnAddClick"
             IconKey="Add"
             Tip="Add"
             TipShortcut="{Binding Shortcuts[Tree.Add], Converter={StaticResource KeyGestureText}}" />
 
         <ui:ButtonIcon
             x:Name="duplicateButton"
-            Classes="quiet"
-            Command="{Binding DuplicateItemCommand}"
+Command="{Binding DuplicateItemCommand}"
             IconKey="Duplicate"
             DisabledReason="Select a row to duplicate."
             Tip="Duplicate"
@@ -27,8 +25,7 @@
 
         <ui:ButtonIcon
             x:Name="moveUpButton"
-            Classes="quiet"
-            Command="{Binding MoveItemUpCommand}"
+Command="{Binding MoveItemUpCommand}"
             IconKey="ArrowUp"
             DisabledReason="Select a row that can move up."
             Tip="Move up"
@@ -36,8 +33,7 @@
 
         <ui:ButtonIcon
             x:Name="moveDownButton"
-            Classes="quiet"
-            Command="{Binding MoveItemDownCommand}"
+Command="{Binding MoveItemDownCommand}"
             IconKey="ArrowDown"
             DisabledReason="Select a row that can move down."
             Tip="Move down"
@@ -45,8 +41,7 @@
 
         <ui:ButtonIcon
             x:Name="removeButton"
-            Classes="quiet"
-            Command="{Binding RemoveItemCommand}"
+Command="{Binding RemoveItemCommand}"
             DockPanel.Dock="Right"
             IconKey="Remove"
             DisabledReason="Select a row to remove."

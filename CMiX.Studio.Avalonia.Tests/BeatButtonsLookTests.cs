@@ -41,5 +41,19 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData("+", ControlPosition.Right)]
         public void PanelMasterBeat_Buttons_TakeTheirCorners(string content, ControlPosition expected) =>
             Assert.Equal(expected, PositionOfButton(new PanelMasterBeat(), content));
+
+        [AvaloniaFact]
+        public void Show_TheBeatPanels_RaiseTheirIconButtons()
+        {
+            foreach (var view in new Control[] { new PanelBeat(), new PanelMasterBeat() })
+            {
+                windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
+                Dispatcher.UIThread.RunJobs();
+                var buttons = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ButtonIcon>().Where(button => button.Name is null).ToList();
+
+                Assert.NotEmpty(buttons);
+                Assert.All(buttons, button => Assert.Equal(ButtonSurface.Raised, ButtonLook.GetSurface(button)));
+            }
+        }
     }
 }

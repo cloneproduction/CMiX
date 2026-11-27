@@ -17,12 +17,11 @@
 
         <ui:ContentCaptioned>
 
-            <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}" VerticalAlignment="Center">
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}" VerticalAlignment="Center" ui:ButtonLook.Surface="Raised">
 
                 <ui:ButtonIcon
                     Command="{Binding Resync.ClickCommand}"
                     DockPanel.Dock="Right"
-                    Classes="filled"
                     IconKey="Reset" />
 
                 <ui:DockPanelPositioned HorizontalSpacing="{DynamicResource SpacingItem}">
@@ -37,13 +36,11 @@
                     <ui:ButtonIcon
                         Command="{Binding MultiplyCommand}"
                         DockPanel.Dock="Right"
-                        Classes="filled"
                         IconKey="Add" />
 
                     <ui:ButtonIcon
                         Command="{Binding DivideCommand}"
                         DockPanel.Dock="Right"
-                        Classes="filled"
                         IconKey="Sub" />
 
                     <Panel>

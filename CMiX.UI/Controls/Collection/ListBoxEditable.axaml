@@ -23,14 +23,12 @@
                     x:Name="addButton"
                     Command="{Binding AddCommand, ElementName=listBoxEditable}"
                     CommandParameter="{Binding AddCommandParameter, ElementName=listBoxEditable}"
-                    Classes="filled"
                     IconKey="Add" />
 
                 <ui:ButtonIcon
                     x:Name="removeButton"
                     Command="{Binding RemoveCommand, ElementName=listBoxEditable}"
                     CommandParameter="{Binding SelectedItem, ElementName=listBoxEditable}"
-                    Classes="filled"
                     IconKey="Remove" />
 
             </StackPanel>
@@ -41,14 +39,12 @@
                     x:Name="moveUpButton"
                     Command="{Binding MoveUpCommand, ElementName=listBoxEditable}"
                     CommandParameter="{Binding SelectedItem, ElementName=listBoxEditable}"
-                    Classes="filled"
                     IconKey="ArrowUp" />
 
                 <ui:ButtonIcon
                     x:Name="moveDownButton"
                     Command="{Binding MoveDownCommand, ElementName=listBoxEditable}"
                     CommandParameter="{Binding SelectedItem, ElementName=listBoxEditable}"
-                    Classes="filled"
                     IconKey="ArrowDown" />
 
             </StackPanel>

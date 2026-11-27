@@ -38,7 +38,6 @@
                                         Theme="{DynamicResource ToggleButtonVisibility}" />
 
                                     <ui:ButtonIcon
-                                        Classes="quiet"
                                         Command="{TemplateBinding CloseCommand}"
                                         CommandParameter="{TemplateBinding CloseCommandParameter}"
                                         IconKey="Close" />
