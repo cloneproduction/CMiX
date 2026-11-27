@@ -86,6 +86,22 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Show_ATextBoxNumbersOnly_HasTheLookOfTextBoxInput()
+        {
+            var textBox = new TextBox { Text = "192", Width = 160, Theme = Tokens.Theme("TextBoxNumbersOnly") };
+            TestWindow.Show(textBox, 300, 100);
+            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputBrush");
+
+            PseudoClassInput.Force(textBox, ":pointerover");
+            AssertLook(textBox, "SurfacePanelBrush", "Grey700Brush");
+
+            PseudoClassInput.Set(textBox, ":pointerover", false);
+            Focus(textBox);
+            Assert.True(textBox.IsFocused);
+            AssertLook(textBox, "SurfaceInputBrush", "Grey700Brush");
+        }
+
+        [AvaloniaFact]
         public void Show_TheFieldOfATextBoxSearch_HasTheLookOfTextBoxInput()
         {
             var search = ShowSearchField();

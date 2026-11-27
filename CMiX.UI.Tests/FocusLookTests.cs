@@ -10,39 +10,9 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The marks of the keyboard focus: the accent border of a TextBoxNumbersOnly and the focus line of a panel.
+    // The mark of the keyboard focus: the focus line of a panel.
     public class FocusLookTests
     {
-        // A TextBoxNumbersOnly that has the keyboard focus has an accent border, the color of the focus line of a panel.
-
-        private static (TextBox Box, Border Border) ShowTextBox(string? themeKey)
-        {
-            var box = new TextBox { Text = "Text", Width = 120, Height = 24 };
-            if (themeKey != null)
-                box.Theme = Tokens.Theme(themeKey);
-
-            // The button takes the focus first, so the text box starts without it.
-            var other = new Button { Content = "Other" };
-            TestWindow.Show(new StackPanel { Children = { other, box } }, 300, 200);
-            other.Focus();
-            Dispatcher.UIThread.RunJobs();
-            return (box, Parts.Find<Border>(box, "border"));
-        }
-
-        [AvaloniaTheory]
-        [InlineData("TextBoxNumbersOnly")]
-        public void Focus_ATextBox_GivesItTheAccentBorder(string? themeKey)
-        {
-            var (box, border) = ShowTextBox(themeKey);
-            Assert.NotEqual(Tokens.Color("AccentBrush"), ((ISolidColorBrush)border.BorderBrush!).Color);
-
-            box.Focus();
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.True(box.IsFocused);
-            Assert.Equal(Tokens.Color("AccentBrush"), ((ISolidColorBrush)border.BorderBrush!).Color);
-        }
-
         // CMiXTheme has the panel focus line: a Border.focusline in a .focuspanel shows only while the panel has the keyboard focus.
 
         private static (Border Line, TextBox Inside, Button Outside) ShowPanel()
