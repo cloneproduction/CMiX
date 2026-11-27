@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections;
 using System.Windows.Input;
 using Avalonia;
@@ -127,6 +128,9 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(AddPointerAwayDistanceProperty, value);
         }
 
+        // Tells the application that the card of an item is made, so that it can attach a menu to it.
+        public event EventHandler<Control>? CardPrepared;
+
         // Only a card of this list selects its item. A card in the body of a card is not one.
         private void OnHeaderClicked(RoutedEventArgs e)
         {
@@ -146,6 +150,8 @@ namespace CMiX.UI.Controls.Collection
         {
             e.Container.ApplyTemplate();
             UpdateSelectedCard(e.Container);
+            if (e.Container is ContentPresenter { Child: PanelItem card })
+                CardPrepared?.Invoke(this, card);
         }
 
         private void UpdateSelectedCards()

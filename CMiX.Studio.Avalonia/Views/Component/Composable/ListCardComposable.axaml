@@ -8,36 +8,34 @@
     d:DesignWidth="400"
     d:DesignHeight="450">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:ListPanelItem
+        x:Name="cards"
+        ReorderService="{Binding ManagerReorderService}"
+        AddCaption="{Binding $parent[Views:ListCardComposable].AddCaption}"
+        AddCommand="{Binding AddItemCommand}"
+        AddCommandParameter="{Binding $parent[Views:ListCardComposable].ItemType}"
+        ItemsSource="{Binding ManagerData.Items}"
+        SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
-        <ItemsControl
-            ui:ListBoxReorder.Service="{Binding ManagerReorderService}"
-            ItemsSource="{Binding ManagerData.Items}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="{DynamicResource SpacingMD}" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <HeaderedContentControl Theme="{StaticResource HeaderedContentControlCard}">
-                        <HeaderedContentControl.Header>
-                            <Views:RowComposable
-                                DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}"
-                                IconKey="{Binding $parent[Views:ListCardComposable].IconKey}"
-                                IconBrush="{Binding $parent[Views:ListCardComposable].IconBrush}" />
-                        </HeaderedContentControl.Header>
-                        <Views:SettingsComposable />
-                    </HeaderedContentControl>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <ui:ListPanelItem.ItemTemplate>
+            <DataTemplate>
 
-        <Button
-            x:Name="addButton"
-            Command="{Binding AddItemCommand}"
-            CommandParameter="{Binding $parent[Views:ListCardComposable].ItemType}"
-            Content="{Binding $parent[Views:ListCardComposable].AddCaption}" />
+                <!-- A layer has no saved open state, so the card is open each time the list shows it. -->
+                <ui:PanelItem
+                    Theme="{StaticResource PanelItemComposable}"
+                    Title="{Binding PrefabService.Name.Value, Mode=TwoWay}"
+                    IsExpanded="True"
+                    IconKey="{Binding $parent[Views:ListCardComposable].IconKey}"
+                    IconBrush="{Binding $parent[Views:ListCardComposable].IconBrush}"
+                    DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}">
 
-    </StackPanel>
+                    <Views:SettingsComposable />
+
+                </ui:PanelItem>
+
+            </DataTemplate>
+        </ui:ListPanelItem.ItemTemplate>
+
+    </ui:ListPanelItem>
+
 </UserControl>

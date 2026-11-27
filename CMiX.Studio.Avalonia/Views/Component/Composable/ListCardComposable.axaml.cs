@@ -5,6 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using CMiX.Studio.Avalonia.Views.Managers;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -50,6 +51,7 @@ namespace CMiX.Studio.Avalonia.Views
         public ListCardComposable()
         {
             InitializeComponent();
+            cards.CardPrepared += (_, card) => PrefabRowMenu.AttachTo(card, RowMenuKind.Composable);
         }
     }
 }

@@ -66,6 +66,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void CardPrepared_ANewItem_IsRaisedWithItsCard()
+        {
+            var source = new ObservableCollection<string> { "one" };
+            var (_, list) = Show(NewList(source));
+            var prepared = new List<Control>();
+            list.CardPrepared += (_, card) => prepared.Add(card);
+
+            source.Add("two");
+            Dispatcher.UIThread.RunJobs();
+
+            var card = Assert.Single(prepared);
+            Assert.Same(list.GetVisualDescendants().OfType<PanelItem>().Single(p => p.Title == "two"), card);
+        }
+
+        [AvaloniaFact]
         public void TheAddButton_ShowsTheAddCaption_UnderTheItems()
         {
             var (_, list) = Show(NewList());

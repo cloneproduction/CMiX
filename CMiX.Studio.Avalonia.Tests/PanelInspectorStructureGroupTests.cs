@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
+using CMiX.UI.Controls.Collection;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
@@ -27,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Dispose() => windows.Dispose();
 
         private static int CardCount(ListCardComposable list) =>
-            list.GetVisualDescendants().OfType<HeaderedContentControl>().Count();
+            list.GetVisualDescendants().OfType<PanelItem>().Count();
 
         private static Button AddButton(ListCardComposable list) =>
             list.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "addButton");
@@ -66,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var button = AddButton(list);
             button.Command!.Execute(button.CommandParameter);
             TestServiceProviderFactory.Pump();
-            var cards = list.GetVisualDescendants().OfType<HeaderedContentControl>().ToList();
+            var cards = list.GetVisualDescendants().OfType<PanelItem>().ToList();
             Assert.Equal(2, cards.Count);
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             var first = cards[0].TranslatePoint(new Point(0, cards[0].Bounds.Height), screen.Inspector)!.Value;
