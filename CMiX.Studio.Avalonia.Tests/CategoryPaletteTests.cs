@@ -219,9 +219,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void ModulatorInternalBrush_TheModulatorDot_EqualsTheModulatorColourOfThePalette()
+        public void ModulatorBrush_TheModulatorDot_EqualsTheModulatorColourOfThePalette()
         {
-            var brush = (ISolidColorBrush)Application.Current!.FindResource("ModulatorInternalBrush")!;
+            var brush = (ISolidColorBrush)Application.Current!.FindResource("ModulatorBrush")!;
 
             Assert.Equal(brush.Color, CategoryPalette.FromApplication().For(TreeCategory.Modulator, 0).KindSelected);
         }

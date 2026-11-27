@@ -15,7 +15,7 @@ namespace CMiX.UI.Themes
     {
         private static readonly string[] FillRoles = { "SurfaceRaised", "SurfaceInput", "Accent", "SliderFill" };
         private static readonly string[] OutlineRoles = { "OutlineWidget", "OutlineInput" };
-        private static readonly string[] HighlightRoles = { "ModulatorInternal", "ModulatorExternal" };
+        private static readonly string[] HighlightRoles = { "Modulator" };
 
         // The keys that Derive writes, the Color and the Brush of each: for a test that scans the AXAML for definitions.
         public static IEnumerable<string> Keys()

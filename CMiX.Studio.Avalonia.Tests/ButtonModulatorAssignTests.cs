@@ -65,39 +65,26 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Token("ModulatorUnassignedBrush"), DotColor(button));
         }
 
-        [AvaloniaFact]
-        public void Dot_WithAnInternalModulator_IsInternalAndLightsOnHover()
+        [AvaloniaTheory]
+        [InlineData(typeof(RandomModulator))]
+        [InlineData(typeof(RedisFloatModulator))]
+        public void Dot_WithAnInternalOrExternalModulator_IsTheModulatorColorAndLightsOnHover(Type modulatorType)
         {
-            var (blur, button) = Show(typeof(RandomModulator));
-            var modulator = Bind(blur, typeof(RandomModulator));
+            var (blur, button) = Show(modulatorType);
+            var modulator = Bind(blur, modulatorType);
 
-            Assert.Equal(Token("ModulatorInternalBrush"), DotColor(button));
+            Assert.Equal(Token("ModulatorBrush"), DotColor(button));
 
             modulator.IsHovered = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Token("ModulatorInternalHighlightBrush"), DotColor(button));
+            Assert.Equal(Token("ModulatorHighlightBrush"), DotColor(button));
         }
 
         [AvaloniaFact]
-        public void Dot_WithAnExternalModulator_IsExternalAndLightsOnHover()
+        public void Dot_HoveredModulator_DiffersFromTheRest()
         {
-            var (blur, button) = Show(typeof(RedisFloatModulator));
-            var modulator = Bind(blur, typeof(RedisFloatModulator));
-
-            Assert.Equal(Token("ModulatorExternalBrush"), DotColor(button));
-
-            modulator.IsHovered = true;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(Token("ModulatorExternalHighlightBrush"), DotColor(button));
-        }
-
-        [AvaloniaFact]
-        public void Dot_OfTheTwoCategories_HaveDifferentColors()
-        {
-            Assert.NotEqual(Token("ModulatorInternalBrush"), Token("ModulatorExternalBrush"));
-            Assert.NotEqual(Token("ModulatorInternalHighlightBrush"), Token("ModulatorExternalHighlightBrush"));
+            Assert.NotEqual(Token("ModulatorBrush"), Token("ModulatorHighlightBrush"));
         }
 
         [AvaloniaFact]

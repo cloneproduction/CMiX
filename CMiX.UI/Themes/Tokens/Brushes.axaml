@@ -6,11 +6,9 @@
 
     <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource Accent}" />
 
-    <!-- The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush.
-         ThemeBrushes derives the Highlight brushes. -->
+    <!-- The dot of the modulator assign button. ThemeBrushes derives ModulatorHighlightBrush. -->
     <SolidColorBrush x:Key="ModulatorUnassignedBrush" Color="{DynamicResource ModulatorUnassigned}" />
-    <SolidColorBrush x:Key="ModulatorInternalBrush" Color="{DynamicResource ModulatorInternal}" />
-    <SolidColorBrush x:Key="ModulatorExternalBrush" Color="{DynamicResource ModulatorExternal}" />
+    <SolidColorBrush x:Key="ModulatorBrush" Color="{DynamicResource CategoryModulator}" />
 
     <!-- The kind colours of the list groups and the selected cards of the inspector. -->
     <SolidColorBrush x:Key="CategoryEntityBrush" Color="{DynamicResource CategoryEntity}" />

@@ -15,14 +15,8 @@
 
     <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
-    <!-- The colors of the modulator assign button, one for each ModulatorCategory.
-         The name is Modulator + category. ThemeBrushes derives Modulator + category + Highlight for a hovered modulator.
-         A new category needs one color here, one brush in Brushes.axaml and its name in ThemeBrushes.
-         An internal modulator has the color of the modulator kind (CategoryModulator), not the accent: the accent
-         means on or selected. -->
+    <!-- The dot of the modulator assign button when no modulator is bound. A bound modulator has the color Modulator, below. -->
     <Color x:Key="ModulatorUnassigned">#FF606063</Color>
-    <Color x:Key="ModulatorInternal">#FFAD8DFD</Color>
-    <Color x:Key="ModulatorExternal">#FFDF8605</Color>
 
     <!-- The colors of the kinds of row in the project tree, one for each TreeCategory.
          A composable takes a hue by its depth of nesting from a wheel of six (CategoryComposable0 to 5, 60 degrees apart), so a container
@@ -43,6 +37,8 @@
     <Color x:Key="CategoryFilter">#FF2DC5A6</Color>
     <Color x:Key="CategoryModifier">#FF22B5E1</Color>
     <Color x:Key="CategoryModulator">#FFAD8DFD</Color>
+    <!-- The dot of a bound modulator. ThemeBrushes derives ModulatorHighlight from it. -->
+    <StaticResource x:Key="Modulator" ResourceKey="CategoryModulator" />
 
     <!-- A muted warning tone, not a full red: the frame of a target that refuses a drop, the mark of a conflict.
          It is not StatusWarning, the line of a tooltip. -->

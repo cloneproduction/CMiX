@@ -10,8 +10,7 @@ using CMiX.Core.Modulation.Modulators;
 
 namespace CMiX.Studio.Avalonia.Converters
 {
-    // Gives the brush of the assign button. The brush is found by name in the theme tokens:
-    // Modulator + category + (Highlight when hovered) + Brush. No modulator gives ModulatorUnassignedBrush.
+    // Gives the brush of the assign button: ModulatorBrush, ModulatorHighlightBrush when hovered, ModulatorUnassignedBrush when no modulator is bound.
     // The binding values are the bound modulator and its IsHovered, so the brush follows both.
     public sealed class ModulatorStateToBrushConverter : IMultiValueConverter
     {
@@ -20,9 +19,13 @@ namespace CMiX.Studio.Avalonia.Converters
             if (values.Count < 1)
                 return AvaloniaProperty.UnsetValue;
 
-            var key = values[0] is IModulator modulator
-                ? $"Modulator{modulator.Category}{(modulator.IsHovered ? "Highlight" : "")}Brush"
-                : "ModulatorUnassignedBrush";
+            var key = "ModulatorUnassignedBrush";
+            if (values[0] is IModulator modulator)
+            {
+                key = "ModulatorBrush";
+                if (modulator.IsHovered)
+                    key = "ModulatorHighlightBrush";
+            }
 
             var application = Application.Current;
             if (application != null && application.TryGetResource(key, application.ActualThemeVariant, out var brush))

@@ -13,7 +13,7 @@ namespace CMiX.UI.Tests
     {
         private static readonly string[] Roles =
         {
-            "SurfaceRaised", "SurfaceInput", "Accent", "SliderFill", "OutlineWidget", "OutlineInput", "Text", "ModulatorInternal", "ModulatorExternal",
+            "SurfaceRaised", "SurfaceInput", "Accent", "SliderFill", "OutlineWidget", "OutlineInput", "Text", "Modulator",
         };
 
         private static string HoverKeyOf(string role)
