@@ -3,8 +3,8 @@
 
 namespace CMiX.UI.Rows
 {
-    // The part of the header of a row that a press is on. Empty is the area after the name or the badges.
-    public enum RowHeaderPart
+    // The part of a row that a press is on. Empty is the area after the name or the badges.
+    public enum RowPart
     {
         Disclosure,
         KindIcon,

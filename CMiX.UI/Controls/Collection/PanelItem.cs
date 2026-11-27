@@ -27,7 +27,7 @@ namespace CMiX.UI.Controls.Collection
         private Control? _header;
         private Control? _title;
         private Control? _toggles;
-        private RowHeaderPart? _pressedPart;
+        private RowPart? _pressedPart;
 
         static PanelItem()
         {
@@ -189,7 +189,7 @@ namespace CMiX.UI.Controls.Collection
                 return;
 
             SetCurrentValue(DragHandleIsPressedProperty, false);
-            var selectsOnly = part == RowHeaderPart.Name;
+            var selectsOnly = part == RowPart.Name;
             if (!selectsOnly || e.Handled)
                 return;
 
@@ -202,18 +202,18 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // The title has no background, so its bounds and not the hit test find it. The triangle is the part of the header before the title.
-        private RowHeaderPart HeaderPartOf(Visual source, PointerEventArgs e)
+        private RowPart HeaderPartOf(Visual source, PointerEventArgs e)
         {
             if (_toggles != null && VisualContainment.Contains(_toggles, source))
-                return RowHeaderPart.Toggle;
+                return RowPart.Toggle;
 
             if (_title != null && new Rect(_title.Bounds.Size).Contains(e.GetPosition(_title)))
-                return RowHeaderPart.Name;
+                return RowPart.Name;
 
             if (_header != null && e.GetPosition(_header).X < 0)
-                return RowHeaderPart.Disclosure;
+                return RowPart.Disclosure;
 
-            return RowHeaderPart.Empty;
+            return RowPart.Empty;
         }
 
         private bool IsHeaderToggle(object? source) =>

@@ -217,19 +217,19 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void ActionOf_APlainPressOnARow_Selects()
         {
-            Assert.Equal(ListTreeRowPressRule.Action.Select, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), RowHeaderPart.Empty));
+            Assert.Equal(ListTreeRowPressRule.Action.Select, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), RowPart.Empty));
         }
 
         [Fact]
         public void ActionOf_APlainPressOnTheName_Selects()
         {
-            Assert.Equal(ListTreeRowPressRule.Action.Select, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), RowHeaderPart.Name));
+            Assert.Equal(ListTreeRowPressRule.Action.Select, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), RowPart.Name));
         }
 
         [Fact]
         public void ActionOf_APressOnTheChevronOfACard_PassesOn()
         {
-            Assert.Equal(ListTreeRowPressRule.Action.PassOn, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), RowHeaderPart.Disclosure));
+            Assert.Equal(ListTreeRowPressRule.Action.PassOn, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), RowPart.Disclosure));
         }
 
         [Theory]
@@ -237,13 +237,13 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData(true)]
         public void ActionOf_APressOnTheIconOfACard_PassesOn(bool isShiftDown)
         {
-            Assert.Equal(ListTreeRowPressRule.Action.PassOn, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, isShiftDown), RowHeaderPart.KindIcon));
+            Assert.Equal(ListTreeRowPressRule.Action.PassOn, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, isShiftDown), RowPart.KindIcon));
         }
 
         [Fact]
         public void ActionOf_ACtrlPressOnTheIconOfACard_Stops()
         {
-            Assert.Equal(ListTreeRowPressRule.Action.Stop, ListTreeRowPressRule.ActionOf(new(IsControlDown: true, IsShiftDown: false), RowHeaderPart.KindIcon));
+            Assert.Equal(ListTreeRowPressRule.Action.Stop, ListTreeRowPressRule.ActionOf(new(IsControlDown: true, IsShiftDown: false), RowPart.KindIcon));
         }
 
         [Theory]
@@ -251,13 +251,13 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData(true)]
         public void ActionOf_ACtrlPressOnARow_AddsOrRemoves(bool isShiftDown)
         {
-            Assert.Equal(ListTreeRowPressRule.Action.AddOrRemove, ListTreeRowPressRule.ActionOf(new(IsControlDown: true, isShiftDown), RowHeaderPart.Empty));
+            Assert.Equal(ListTreeRowPressRule.Action.AddOrRemove, ListTreeRowPressRule.ActionOf(new(IsControlDown: true, isShiftDown), RowPart.Empty));
         }
 
         [Fact]
         public void ActionOf_AShiftPressOnARow_SelectsARange()
         {
-            Assert.Equal(ListTreeRowPressRule.Action.SelectRange, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: true), RowHeaderPart.Empty));
+            Assert.Equal(ListTreeRowPressRule.Action.SelectRange, ListTreeRowPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: true), RowPart.Empty));
         }
     }
 }

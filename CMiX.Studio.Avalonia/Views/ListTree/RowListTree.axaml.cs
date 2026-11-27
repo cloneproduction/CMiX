@@ -157,33 +157,33 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void StopFlash() => PseudoClasses.Set(FlashClass, false);
 
-        internal RowHeaderPart PressPartOf(object? source)
+        internal RowPart PressPartOf(object? source)
         {
             if (source is not Visual visual)
-                return RowHeaderPart.Empty;
+                return RowPart.Empty;
 
             if (VisualContainment.Contains(toggles, visual))
-                return RowHeaderPart.Toggle;
+                return RowPart.Toggle;
 
             if (VisualContainment.Contains(iconsHit, visual))
                 return IconPartOf(visual);
 
             if (ReferenceEquals(visual, groupName) || nameBox.IsOnText(visual))
-                return RowHeaderPart.Name;
+                return RowPart.Name;
 
-            return RowHeaderPart.Empty;
+            return RowPart.Empty;
         }
 
         // An item has nothing to open, so its icons are a part of the empty area.
-        private RowHeaderPart IconPartOf(Visual visual)
+        private RowPart IconPartOf(Visual visual)
         {
             if (Place is not { CanToggle: true })
-                return RowHeaderPart.Empty;
+                return RowPart.Empty;
 
             if (VisualContainment.Contains(chevronCell, visual))
-                return RowHeaderPart.Disclosure;
+                return RowPart.Disclosure;
 
-            return RowHeaderPart.KindIcon;
+            return RowPart.KindIcon;
         }
 
         // Avalonia sends the second click of a double click as a double tap, so the row takes both. A Ctrl or Shift click on the empty area only changes the selection.
@@ -193,7 +193,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (!RowPressRules.ClickOpensAndCloses(part))
                 return;
 
-            if (part == RowHeaderPart.Empty && ListTreeRowDrag.ChangesTheSelection(e.KeyModifiers))
+            if (part == RowPart.Empty && ListTreeRowDrag.ChangesTheSelection(e.KeyModifiers))
                 return;
 
             ToggleCard();

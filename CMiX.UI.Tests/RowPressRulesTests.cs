@@ -9,34 +9,34 @@ namespace CMiX.UI.Tests
     public class RowPressRulesTests
     {
         [Theory]
-        [InlineData(RowHeaderPart.Disclosure, true)]
-        [InlineData(RowHeaderPart.KindIcon, true)]
-        [InlineData(RowHeaderPart.Name, false)]
-        [InlineData(RowHeaderPart.Empty, true)]
-        [InlineData(RowHeaderPart.Toggle, false)]
-        public void ClickOpensAndCloses_EachPart_OpensAndClosesOnTheDisclosureTheIconAndTheEmptyArea(RowHeaderPart part, bool opensAndCloses)
+        [InlineData(RowPart.Disclosure, true)]
+        [InlineData(RowPart.KindIcon, true)]
+        [InlineData(RowPart.Name, false)]
+        [InlineData(RowPart.Empty, true)]
+        [InlineData(RowPart.Toggle, false)]
+        public void ClickOpensAndCloses_EachPart_OpensAndClosesOnTheDisclosureTheIconAndTheEmptyArea(RowPart part, bool opensAndCloses)
         {
             Assert.Equal(opensAndCloses, RowPressRules.ClickOpensAndCloses(part));
         }
 
         [Theory]
-        [InlineData(RowHeaderPart.Disclosure, false)]
-        [InlineData(RowHeaderPart.KindIcon, false)]
-        [InlineData(RowHeaderPart.Name, true)]
-        [InlineData(RowHeaderPart.Empty, true)]
-        [InlineData(RowHeaderPart.Toggle, false)]
-        public void ClickSelects_EachPart_SelectsOnTheNameAndTheEmptyArea(RowHeaderPart part, bool selects)
+        [InlineData(RowPart.Disclosure, false)]
+        [InlineData(RowPart.KindIcon, false)]
+        [InlineData(RowPart.Name, true)]
+        [InlineData(RowPart.Empty, true)]
+        [InlineData(RowPart.Toggle, false)]
+        public void ClickSelects_EachPart_SelectsOnTheNameAndTheEmptyArea(RowPart part, bool selects)
         {
             Assert.Equal(selects, RowPressRules.ClickSelects(part));
         }
 
         [Theory]
-        [InlineData(RowHeaderPart.Disclosure, false)]
-        [InlineData(RowHeaderPart.KindIcon, false)]
-        [InlineData(RowHeaderPart.Name, true)]
-        [InlineData(RowHeaderPart.Empty, true)]
-        [InlineData(RowHeaderPart.Toggle, false)]
-        public void DragMoves_EachPart_MovesFromTheNameAndTheEmptyArea(RowHeaderPart part, bool moves)
+        [InlineData(RowPart.Disclosure, false)]
+        [InlineData(RowPart.KindIcon, false)]
+        [InlineData(RowPart.Name, true)]
+        [InlineData(RowPart.Empty, true)]
+        [InlineData(RowPart.Toggle, false)]
+        public void DragMoves_EachPart_MovesFromTheNameAndTheEmptyArea(RowPart part, bool moves)
         {
             Assert.Equal(moves, RowPressRules.DragMoves(part));
         }
