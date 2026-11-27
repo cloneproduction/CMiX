@@ -7,7 +7,7 @@
 
     <DockPanel Height="{DynamicResource ControlHeightMD}" HorizontalSpacing="{DynamicResource SpacingItem}">
 
-        <ComboBox
+        <ui:ComboBoxCMiX
             x:Name="comboBox"
             Focusable="False"
             HorizontalAlignment="Stretch"
@@ -15,12 +15,12 @@
             SelectedItem="{Binding SelectedItem, Mode=OneWay}"
             SelectionChanged="ComboBox_SelectionChanged"
             Theme="{StaticResource ComboBoxWithButton}">
-            <ComboBox.ItemTemplate>
+            <ui:ComboBoxCMiX.ItemTemplate>
                 <DataTemplate>
                     <ui:TextBlockTrimmed Text="{Binding PrefabService.Name.Value}" />
                 </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
+            </ui:ComboBoxCMiX.ItemTemplate>
+        </ui:ComboBoxCMiX>
 
         <Panel>
 

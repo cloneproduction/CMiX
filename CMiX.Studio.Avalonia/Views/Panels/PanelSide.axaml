@@ -29,27 +29,27 @@
                 Padding="{DynamicResource PaddingTight}">
                 <DockPanel>
 
-                    <ComboBox
+                    <ui:ComboBoxCMiX
                         Name="picker"
                         Theme="{StaticResource ComboBoxIcon}"
                         DockPanel.Dock="Left"
                         ItemsSource="{Binding Choices, ElementName=panelSide}"
                         SelectedItem="{Binding Choice, ElementName=panelSide, Mode=TwoWay}"
                         ToolTip.Tip="{Binding Choice.Name, ElementName=panelSide}">
-                        <ComboBox.SelectionBoxItemTemplate>
+                        <ui:ComboBoxCMiX.SelectionBoxItemTemplate>
                             <DataTemplate DataType="StudioViewModels:PanelChoice">
                                 <ui:AppIcon IconKey="{Binding IconKey}" Size="{DynamicResource IconSize}" />
                             </DataTemplate>
-                        </ComboBox.SelectionBoxItemTemplate>
-                        <ComboBox.ItemTemplate>
+                        </ui:ComboBoxCMiX.SelectionBoxItemTemplate>
+                        <ui:ComboBoxCMiX.ItemTemplate>
                             <DataTemplate DataType="StudioViewModels:PanelChoice">
                                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
                                     <ui:AppIcon IconKey="{Binding IconKey}" Size="{DynamicResource IconSize}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
+                        </ui:ComboBoxCMiX.ItemTemplate>
+                    </ui:ComboBoxCMiX>
 
                     <!-- The rest of the bar holds the tools of the choice, at the right: the search of the tree. The other choices have none. -->
                     <ContentControl

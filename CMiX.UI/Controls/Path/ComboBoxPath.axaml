@@ -19,22 +19,22 @@
                 Background="{DynamicResource Grey500Brush}"
                 BorderBrush="Transparent"
                 Classes="BorderMask">
-                <ComboBox
+                <ui:ComboBoxCMiX
                     x:Name="pathComboBox"
                     ui:PositionedControl.Position="Left"
                     ItemsSource="{Binding ItemsSource, ElementName=comboBoxPath}"
                     SelectedItem="{Binding SelectedItem, ElementName=comboBoxPath}">
-                    <ComboBox.ItemTemplate>
+                    <ui:ComboBoxCMiX.ItemTemplate>
                         <DataTemplate>
                             <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
                         </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                    <ComboBox.ItemsPanel>
+                    </ui:ComboBoxCMiX.ItemTemplate>
+                    <ui:ComboBoxCMiX.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Spacing="{DynamicResource SpacingItem}" />
                         </ItemsPanelTemplate>
-                    </ComboBox.ItemsPanel>
-                </ComboBox>
+                    </ui:ComboBoxCMiX.ItemsPanel>
+                </ui:ComboBoxCMiX>
             </Border>
         </ui:DockPanelPositioned>
     </ui:ContentCaptioned>
