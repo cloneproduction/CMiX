@@ -354,7 +354,7 @@ namespace CMiX.UI.Tests
             {
                 var rows = box.GetVisualDescendants().OfType<ListBoxItem>().ToList();
                 Assert.Equal(3, rows.Count);
-                Assert.All(rows, row => Assert.Equal(box.IndexFromContainer(row) + 1, ListBoxEditable.GetRowNumber(row)));
+                Assert.All(rows, row => Assert.Equal(box.IndexFromContainer(row) + 1, RowNumber.GetValue(row)));
             }
 
             AssertNumbers();

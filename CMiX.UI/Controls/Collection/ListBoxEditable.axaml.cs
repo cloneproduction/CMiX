@@ -32,9 +32,6 @@ namespace CMiX.UI.Controls.Collection
         {
             InitializeComponent();
             UpdateButtons();
-
-            itemsList.ContainerPrepared += (s, e) => SetRowNumber(e.Container, e.Index + 1);
-            itemsList.ContainerIndexChanged += (s, e) => SetRowNumber(e.Container, e.NewIndex + 1);
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -57,15 +54,6 @@ namespace CMiX.UI.Controls.Collection
             var rows = MinItemCount > 0 ? MinItemCount : tokenRows;
             itemsList.MinHeight = rows * rowHeight + Math.Max(0, rows - 1) * space + margin.Top + margin.Bottom;
         }
-
-        // The place of a row in the list, from 1. It is set on the container of the row, so the
-        // template of the item can use it as a caption, for example Step 1. It follows the moves.
-        public static readonly AttachedProperty<int> RowNumberProperty =
-            AvaloniaProperty.RegisterAttached<ListBoxEditable, Control, int>("RowNumber");
-
-        public static int GetRowNumber(Control control) => control.GetValue(RowNumberProperty);
-
-        private static void SetRowNumber(Control container, int number) => container.SetValue(RowNumberProperty, number);
 
         private void UpdateButtons()
         {

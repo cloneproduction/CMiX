@@ -59,6 +59,7 @@
             x:Name="itemsList"
             VerticalAlignment="Top"
             ui:ListBoxReorder.Service="{Binding ReorderService, ElementName=listBoxEditable}"
+            ui:RowNumber.Track="True"
             ItemsSource="{Binding ItemsSource, ElementName=listBoxEditable}"
             SelectedItem="{Binding SelectedItem, ElementName=listBoxEditable, Mode=TwoWay}"
             Theme="{StaticResource ListBoxEditableList}">
