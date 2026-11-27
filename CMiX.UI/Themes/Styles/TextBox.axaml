@@ -96,7 +96,7 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <Style Selector="^:focus /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />

@@ -94,7 +94,17 @@ namespace CMiX.UI.Tests
             AssertOutline(border, "OutlineInputBrush");
 
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertOutline(border, "Grey700Brush");
+            AssertOutline(border, "OutlineInputHoverBrush");
+        }
+
+        [AvaloniaFact]
+        public void Show_ATextBoxInputUnderThePointer_HasTheInputHoverOutline()
+        {
+            var textBox = new TextBox { Text = "Text", Width = 120, Theme = Tokens.Theme("TextBoxInput") };
+            var border = Show(textBox, "border");
+
+            PseudoClassInput.Force(textBox, ":pointerover");
+            AssertOutline(border, "OutlineInputHoverBrush");
         }
 
         [AvaloniaFact]

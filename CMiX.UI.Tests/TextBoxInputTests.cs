@@ -58,7 +58,7 @@ namespace CMiX.UI.Tests
         {
             var textBox = ShowInput();
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertLook(textBox, "SurfacePanelBrush", "Grey700Brush");
+            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputHoverBrush");
         }
 
         [AvaloniaFact]
@@ -78,7 +78,7 @@ namespace CMiX.UI.Tests
             AssertLook(textBox, "SurfacePanelBrush", "OutlineInputBrush");
 
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertLook(textBox, "SurfacePanelBrush", "Grey700Brush");
+            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputHoverBrush");
 
             PseudoClassInput.Set(textBox, ":pointerover", false);
             Focus(textBox);
@@ -96,7 +96,7 @@ namespace CMiX.UI.Tests
             AssertLook(textBox, "SurfacePanelBrush", "OutlineInputBrush");
 
             PseudoClassInput.Force(textBox, ":pointerover");
-            AssertLook(textBox, "SurfacePanelBrush", "Grey700Brush");
+            AssertLook(textBox, "SurfacePanelBrush", "OutlineInputHoverBrush");
 
             PseudoClassInput.Set(textBox, ":pointerover", false);
             Focus(textBox);
@@ -111,7 +111,7 @@ namespace CMiX.UI.Tests
             AssertLook(search, "SurfacePanelBrush", "OutlineInputBrush");
 
             PseudoClassInput.Force(search, ":pointerover");
-            AssertLook(search, "SurfacePanelBrush", "Grey700Brush");
+            AssertLook(search, "SurfacePanelBrush", "OutlineInputHoverBrush");
 
             PseudoClassInput.Set(search, ":pointerover", false);
             Focus(search);

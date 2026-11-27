@@ -65,9 +65,6 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-        <!--<Style Selector="^:pointerover /template/ Border#outerBorder">
-            <Setter Property="BorderBrush" Value="{DynamicResource Grey600Brush}" />
-        </Style>-->
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">

@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Prefabs;
@@ -39,6 +40,22 @@ namespace CMiX.Studio.Avalonia.Tests
             var control = view.GetVisualDescendants().OfType<Views.TogglesTextStyle>().Single();
             var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
             Assert.True(bold.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheTextField_HasTheInputOutline()
+        {
+            StudioIcons.Register();
+            var provider = TestServiceProviderFactory.Create();
+            var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
+            var view = new Views.TypeWriter { DataContext = source };
+            windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var field = (Border)view.GetVisualDescendants().OfType<TextBox>().First().GetVisualParent()!;
+            var outline = (ISolidColorBrush)global::Avalonia.Application.Current!.FindResource("OutlineInputBrush")!;
+            Assert.Equal(global::Avalonia.Application.Current!.FindResource("OutlineThickness"), field.BorderThickness);
+            Assert.Equal(outline.Color, ((ISolidColorBrush)field.BorderBrush!).Color);
         }
     }
 }
