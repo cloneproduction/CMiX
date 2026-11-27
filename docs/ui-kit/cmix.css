@@ -906,6 +906,9 @@
         > .PART_toggle { height: var(--ControlHeightXL); padding-left: 4px; background: var(--Grey300Brush); }
         > .PART_toggle > .Chevron { margin: 0 1.5px; }
         > .PART_toggle > .header { margin-left: 4px; }
+        &.collapsed > .PART_toggle { background: var(--RowRestBandBrush); }
+        &.collapsed > .PART_toggle:hover { background: var(--RowHoverBrush); }
+        &:not(.collapsed) > .PART_toggle { border-radius: var(--CornerRadiusTop); }
     }
 
     /* A card. Its background comes from the number of ExpanderIndented around it: level 1, 2, then 3. */

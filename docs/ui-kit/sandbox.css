@@ -2,11 +2,6 @@
    Nothing here applies outside the sandbox. When the owner decides, remove the block of the proposal.
    When the answer is yes, the change goes into CMiX first, and then into cmix.css as a copy. */
 
-/* S5: the item header takes the states of the card header. The third card stands for a closed header under the pointer. */
-.sb-S5 .s5-open .s5-head { border-radius: var(--CornerRadiusTop) !important; }
-.sb-S5 .s5-closed .s5-head { background: var(--RowRestBandBrush) !important; }
-.sb-S5 .s5-hover .s5-head { background: var(--RowHoverBrush) !important; }
-
 /* S2: every status has a shape and a word. */
 .sb-S2 .s2-word { display: inline !important; }
 .sb-S2 .s2-dot { width: 10px !important; height: 10px !important; box-sizing: border-box; }
