@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using CMiX.UI.Mathematics;
 using CMiX.UI.Themes;
@@ -12,7 +13,7 @@ namespace CMiX.UI.Tests
 {
     public class ThemeColorsTests
     {
-        [Fact]
+        [AvaloniaFact]
         public void Apply_OneRole_WritesTheColorTheBrushAndTheHoverKeys()
         {
             var resources = new ResourceDictionary();

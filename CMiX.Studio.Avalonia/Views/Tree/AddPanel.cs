@@ -186,11 +186,13 @@ namespace CMiX.Studio.Avalonia.Views
         private static Thickness PaddingOf(Control scope) =>
             TreeResources.Read(scope, "PaddingPopup", new Thickness(4));
 
+        // The outline of the card sits above its padding, so the search field is one line further down.
         private double SearchCenter(Control scope, double rowHeight)
         {
             var padding = PaddingOf(scope);
+            var outline = TreeResources.Read(scope, "OutlineThickness", new Thickness(1));
             var header = title.IsVisible ? rowHeight + HeaderToListSpacing : 0;
-            return padding.Top + header + rowHeight / 2;
+            return outline.Top + padding.Top + header + rowHeight / 2;
         }
 
         private void OnPicked(object? sender, PickerPickedEventArgs e)

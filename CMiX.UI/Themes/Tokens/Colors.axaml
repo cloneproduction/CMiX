@@ -58,10 +58,10 @@
     <Color x:Key="RowSelectedHover">#29FFFFFF</Color>
 
     <!-- The new list tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it. -->
-    <Color x:Key="ListTreeRowDragged">#FF3D3D3F</Color>
+    <Color x:Key="ListTreeRowDragged">#FF424242</Color>
     <Color x:Key="ListTreeRowDimmedBand">#05FFFFFF</Color>
     <Color x:Key="ListTreeRowCursorFrame">#73FFFFFF</Color>
-    <Color x:Key="ListTreeCardDropTarget">#FF242426</Color>
+    <Color x:Key="ListTreeCardDropTarget">#FF292929</Color>
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->
     <!-- The values of Blender Dark Pro: editor_border, space.back, panel_back, wcol_tool.inner, wcol_text.inner, wcol_menu_back.inner,

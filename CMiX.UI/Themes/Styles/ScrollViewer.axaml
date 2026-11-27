@@ -124,8 +124,9 @@
         </Style>
 
         <!--  ScrollBar Thumb, the part that can be dragged up/down or left/right  -->
+        <!-- The thumb has the grey of a widget outline, as the scroll bar of Blender (wcol_scroll.item). -->
         <Style Selector="^ /template/ Thumb#thumb">
-            <Setter Property="Background" Value="{DynamicResource Grey500Brush}" />
+            <Setter Property="Background" Value="{DynamicResource OutlineWidgetBrush}" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border
@@ -135,11 +136,11 @@
             </Setter>
         </Style>
         <Style Selector="^ /template/ Thumb#thumb:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
-        <!-- A thumb that is dragged stays lit. Its idle grey is the pressed grey of a control, so the pressed token would show nothing. -->
+        <!-- A thumb that is dragged stays lit. -->
         <Style Selector="^ /template/ Thumb#thumb:pressed">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
 
         <!--  ScrollBar page repeat buttons, the long area between the buttons, not the thumb  -->

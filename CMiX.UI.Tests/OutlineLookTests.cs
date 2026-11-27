@@ -47,7 +47,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AToggleButton_HasTheWidgetOutline_AndKeepsItWhileOn()
+        public void Show_AToggleButton_HasTheWidgetOutlineOffAndOn()
         {
             var toggle = new ToggleButton { Content = "Toggle", Width = 100 };
             var border = Show(toggle, "border");

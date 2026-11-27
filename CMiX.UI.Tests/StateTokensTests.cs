@@ -107,7 +107,7 @@ namespace CMiX.UI.Tests
             PseudoClassInput.Set(thumb, ":pressed");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("SurfaceRaisedHoverBrush"), ((ISolidColorBrush)thumb.Background!).Color);
+            Assert.Equal(Tokens.Color("OutlineWidgetHoverBrush"), ((ISolidColorBrush)thumb.Background!).Color);
             Assert.NotEqual(idle, ((ISolidColorBrush)thumb.Background!).Color);
         }
 

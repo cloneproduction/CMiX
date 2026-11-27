@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheThumbOfTheBar_UsesADarkerThemeColor()
+        public void Show_TheThumbOfTheBar_UsesTheWidgetOutlineGrey()
         {
             var list = new ListBox { Width = 200, Height = 96 };
             for (var i = 0; i < 20; i++)
@@ -112,11 +112,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var thumb = list.GetVisualDescendants().OfType<Thumb>().First(t => t.Name == "thumb");
             var idle = Assert.IsAssignableFrom<global::Avalonia.Media.ISolidColorBrush>(thumb.Background).Color;
-            var grey500 = Assert.IsAssignableFrom<global::Avalonia.Media.ISolidColorBrush>(Application.Current!.FindResource("Grey500Brush")).Color;
-            var before = Assert.IsAssignableFrom<global::Avalonia.Media.ISolidColorBrush>(Application.Current!.FindResource("SurfaceRaisedBrush")).Color;
+            var outline = Assert.IsAssignableFrom<global::Avalonia.Media.ISolidColorBrush>(Application.Current!.FindResource("OutlineWidgetBrush")).Color;
 
-            Assert.Equal(grey500, idle);
-            Assert.True(idle.R + idle.G + idle.B < before.R + before.G + before.B, "The thumb is not darker than before.");
+            Assert.Equal(outline, idle);
             window.Close();
         }
 
