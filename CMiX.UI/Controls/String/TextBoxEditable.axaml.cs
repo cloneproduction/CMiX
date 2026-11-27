@@ -8,12 +8,11 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Popups;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.String
 {
-    public partial class TextBoxEditable : UserControl
+    public partial class TextBoxEditable : UserControl, IModeTemporary
     {
         public static readonly StyledProperty<bool> IsEditingProperty =
             AvaloniaProperty.Register<TextBoxEditable, bool>(nameof(IsEditing));
@@ -65,7 +64,8 @@ namespace CMiX.UI.Controls.String
             set => SetValue(IsReadOnlyProperty, value);
         }
 
-        private WindowPress? _press;
+        private PressEndsMode? _modePress;
+        private TopLevel? _topLevel;
         private readonly ContextMenuGuard _contextMenuGuard;
 
         static TextBoxEditable()
@@ -168,7 +168,14 @@ namespace CMiX.UI.Controls.String
         }
 
         // True while a handler of the top level is hooked. For the tests.
-        internal bool HasTopLevelHandlers => _press != null;
+        internal bool HasTopLevelHandlers => _topLevel != null;
+
+        // A double click starts the edit without IsEditing, so the shown input tells.
+        bool IModeTemporary.IsInMode => inputValue.IsVisible;
+
+        void IModeTemporary.CommitMode() => OnSwitchToNormalMode();
+
+        void IModeTemporary.CancelMode() => CancelEdit();
 
         protected override void OnLostFocus(RoutedEventArgs e)
         {
@@ -200,43 +207,30 @@ namespace CMiX.UI.Controls.String
         private void HookTopLevelEvents()
         {
             UnhookTopLevelEvents();
-            _press = WindowPress.Hook(this, RoutingStrategies.Tunnel, ParentTopLevel_PointerPressed);
-            if (_press != null)
-            {
-                _press.TopLevel.AddHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged, RoutingStrategies.Bubble, true);
-                _press.TopLevel.SizeChanged += ParentTopLevel_SizeChanged;
-            }
+            _topLevel = TopLevel.GetTopLevel(this);
+            if (_topLevel == null)
+                return;
+
+            _modePress = PressEndsMode.Start(inputValue, this);
+            _topLevel.AddHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged, RoutingStrategies.Bubble, true);
+            _topLevel.SizeChanged += ParentTopLevel_SizeChanged;
         }
 
         private void UnhookTopLevelEvents()
         {
-            if (_press != null)
+            _modePress?.Dispose();
+            _modePress = null;
+            if (_topLevel != null)
             {
-                _press.TopLevel.RemoveHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged);
-                _press.TopLevel.SizeChanged -= ParentTopLevel_SizeChanged;
-                _press.Dispose();
-                _press = null;
+                _topLevel.RemoveHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged);
+                _topLevel.SizeChanged -= ParentTopLevel_SizeChanged;
+                _topLevel = null;
             }
         }
 
         private void ParentTopLevel_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
         {
             OnSwitchToNormalMode();
-        }
-
-        // A right click cancels the edit, also over the input, and does nothing else: the old name stays, and no menu opens
-        // when the button is released. A left click outside the input ends the edit with the typed name, and the click goes on.
-        private void ParentTopLevel_PointerPressed(object? sender, PointerPressedEventArgs e)
-        {
-            if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
-            {
-                CancelEdit();
-                OutsideClick.Take(e);
-                return;
-            }
-
-            if (!inputValue.IsPointerOver)
-                OnSwitchToNormalMode();
         }
 
         private void ParentTopLevel_SizeChanged(object? sender, SizeChangedEventArgs e)

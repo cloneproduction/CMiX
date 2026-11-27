@@ -89,7 +89,7 @@ namespace CMiX.UI.Popups
             pressScaling = root.RenderScaling;
         }
 
-        // The controls have seen the press, so a control that ends an edit on a right press has done it. Then the menu opens.
+        // The controls have seen the press. A control that ended its mode on the right press took it, so no menu opens.
         private static void OnPressedAfterControls(TopLevel root, PointerPressedEventArgs e)
         {
             if (pointerId != e.Pointer.Id || !e.GetCurrentPoint(root).Properties.IsRightButtonPressed || e.Source is not Control source)

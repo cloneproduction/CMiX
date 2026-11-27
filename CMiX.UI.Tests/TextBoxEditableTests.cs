@@ -4,11 +4,15 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -338,6 +342,76 @@ namespace CMiX.UI.Tests
             ContextMenuInput.Request(shown.Input);
 
             Assert.True(row.ContextMenu!.IsOpen);
+        }
+
+        // A press ends the edit as PressEndsMode says: a right press cancels and is taken, a left press outside the input commits.
+
+        private static Point Middle(Window window, Control control) =>
+            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+        [AvaloniaFact]
+        public void RightPress_OutsideWhileEditing_CancelsAndOpensNoMenuOnTheControlUnderIt()
+        {
+            var shown = Show("Layer.001");
+            var requests = 0;
+            shown.Other.ContextRequested += (_, e) => { requests++; e.Handled = true; };
+            StartEdit(shown, "Floor");
+
+            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Other), MouseButton.Right);
+
+            Assert.Equal("Layer.001", shown.Box.Text);
+            Assert.False(shown.Input.IsVisible);
+            Assert.Equal(0, requests);
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_OutsideWhileEditing_CommitsAndThePressGoesOn()
+        {
+            var shown = Show("Layer.001");
+            var clicks = 0;
+            shown.Other.Click += (_, _) => clicks++;
+            StartEdit(shown, "Floor");
+
+            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Other));
+
+            Assert.Equal("Floor", shown.Box.Text);
+            Assert.False(shown.Input.IsVisible);
+            Assert.Equal(1, clicks);
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_InTheInputWhileEditing_KeepsTheEdit()
+        {
+            var shown = Show("Layer.001");
+            StartEdit(shown, "Floor");
+
+            PointerInput.Click(shown.Window, shown.Input, MouseButton.Left);
+
+            Assert.True(shown.Input.IsVisible);
+            Assert.Equal("Floor", shown.Input.Text);
+            Assert.Equal("Layer.001", shown.Box.Text);
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_OutsideAPopupWithARename_CommitsTheTypedName()
+        {
+            var box = new TextBoxEditable { Text = "Layer.001", Width = 200 };
+            var toggle = new ToggleButton { Content = "Open", Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
+            var popup = new Popup { Child = new Border { Background = Brushes.Gray, Padding = new Thickness(10), Child = box } };
+            TogglePopup.SetToggle(popup, toggle);
+            TogglePopup.SetClosesOnPointerAway(popup, false);
+            var below = new Button { Content = "Below", Width = 200, Height = 40, Margin = new Thickness(600, 300, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+            var window = TestWindow.Show(new StackPanel { Children = { toggle, popup, below } }, 1200, 800);
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            box.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            box.FindControl<TextBox>("inputValue")!.Text = "Floor";
+
+            PointerInput.Click(window, Middle(window, below));
+
+            Assert.Equal("Floor", box.Text);
+            Assert.False(box.IsEditing);
         }
 
         // The layout: the text is as wide as its text and does not move when the edit starts. The suffix follows the text.
