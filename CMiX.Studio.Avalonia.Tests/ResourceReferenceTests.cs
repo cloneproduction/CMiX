@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using CMiX.UI.Themes;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -14,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Scan_EveryResourceReferenceInTheAxaml_HasADefinition()
         {
-            var defined = new HashSet<string>();
+            var defined = new HashSet<string>(ThemeBrushes.Keys());
             var references = new Dictionary<string, List<string>>();
 
             foreach (var file in SourceTree.AxamlFiles())

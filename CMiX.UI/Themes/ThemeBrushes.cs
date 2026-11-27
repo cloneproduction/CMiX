@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.UI.Mathematics;
@@ -14,6 +16,16 @@ namespace CMiX.UI.Themes
         private static readonly string[] FillRoles = { "SurfaceRaised", "SurfaceInput", "Accent", "SliderFill" };
         private static readonly string[] OutlineRoles = { "OutlineWidget", "OutlineInput" };
         private static readonly string[] HighlightRoles = { "ModulatorInternal", "ModulatorExternal" };
+
+        // The keys that Derive writes, the Color and the Brush of each: for a test that scans the AXAML for definitions.
+        public static IEnumerable<string> Keys()
+        {
+            var colors = FillRoles.SelectMany(role => new[] { role + "Hover", role + "Pressed" })
+                .Concat(OutlineRoles.Select(role => role + "Hover"))
+                .Append("TextHover")
+                .Concat(HighlightRoles.Select(role => role + "Highlight"));
+            return colors.SelectMany(key => new[] { key, key + "Brush" });
+        }
 
         public static void Derive(IResourceDictionary resources)
         {
