@@ -1,0 +1,87 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Tests.Support;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // TextBoxInput is the look of every text field: a soft fill and outline at rest, a brighter outline under the pointer and
+    // with the focus, a dark fill with the focus, no accent. The field of TextBoxSearch has this look.
+    public class TextBoxInputTests
+    {
+        private static TextBox ShowInput()
+        {
+            var textBox = new TextBox { Text = "Text", Width = 160, Theme = Tokens.Theme("TextBoxInput") };
+            TestWindow.Show(textBox, 300, 100);
+            return textBox;
+        }
+
+        private static TextBox ShowSearchField()
+        {
+            var box = new TextBoxSearch { Width = 160 };
+            TestWindow.Show(box, 300, 100);
+            return box.GetVisualDescendants().OfType<TextBox>().First();
+        }
+
+        private static Color Fill(TextBox textBox) => ((ISolidColorBrush)Parts.Find<Border>(textBox, "border").Background!).Color;
+
+        private static Color Outline(TextBox textBox) => ((ISolidColorBrush)Parts.Find<Border>(textBox, "border").BorderBrush!).Color;
+
+        private static void Focus(TextBox textBox)
+        {
+            textBox.Focus();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void AssertLook(TextBox textBox, string fill, string outline)
+        {
+            Assert.Equal(Tokens.Color(fill), Fill(textBox));
+            Assert.Equal(Tokens.Color(outline), Outline(textBox));
+        }
+
+        [AvaloniaFact]
+        public void Show_AtRest_HasTheSoftFillAndOutline()
+        {
+            AssertLook(ShowInput(), "SurfacePanelBrush", "OutlineInputBrush");
+        }
+
+        [AvaloniaFact]
+        public void Show_UnderThePointer_HasTheBrightOutline()
+        {
+            var textBox = ShowInput();
+            PseudoClassInput.Force(textBox, ":pointerover");
+            AssertLook(textBox, "SurfacePanelBrush", "Grey700Brush");
+        }
+
+        [AvaloniaFact]
+        public void Show_WithTheFocus_HasTheDarkFillAndTheBrightOutline()
+        {
+            var textBox = ShowInput();
+            Focus(textBox);
+            Assert.True(textBox.IsFocused);
+            AssertLook(textBox, "SurfaceInputBrush", "Grey700Brush");
+        }
+
+        [AvaloniaFact]
+        public void Show_TheFieldOfATextBoxSearch_HasTheLookOfTextBoxInput()
+        {
+            var search = ShowSearchField();
+            AssertLook(search, "SurfacePanelBrush", "OutlineInputBrush");
+
+            PseudoClassInput.Force(search, ":pointerover");
+            AssertLook(search, "SurfacePanelBrush", "Grey700Brush");
+
+            PseudoClassInput.Set(search, ":pointerover", false);
+            Focus(search);
+            Assert.True(search.IsFocused);
+            AssertLook(search, "SurfaceInputBrush", "Grey700Brush");
+        }
+    }
+}

@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Prefabs;
@@ -13,12 +14,13 @@ using CMiX.Studio.Avalonia.Themes;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // TextEntity view: the horizontal alignment is a row of icon buttons.
+    // TextEntity view: the horizontal alignment is a row of icon buttons. The text field has the look of a search field.
     public class TextEntityViewTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -75,6 +77,53 @@ namespace CMiX.Studio.Avalonia.Tests
             var control = view.GetVisualDescendants().OfType<Views.TogglesTextStyle>().Single();
             var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
             Assert.True(bold.IsChecked);
+        }
+
+        private static (Color Fill, Color Outline) Look(TextBox textBox)
+        {
+            var border = textBox.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
+            return (((ISolidColorBrush)border.Background!).Color, ((ISolidColorBrush)border.BorderBrush!).Color);
+        }
+
+        private static void SetPointerOver(TextBox textBox, bool on)
+        {
+            foreach (var part in textBox.GetSelfAndVisualDescendants().OfType<Control>())
+                ((IPseudoClasses)part.Classes).Set(":pointerover", on);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void Focus(TextBox textBox)
+        {
+            textBox.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(textBox.IsFocused);
+        }
+
+        [AvaloniaFact]
+        public void Show_TextField_HasTheLookOfATextBoxSearchFieldInEveryState()
+        {
+            StudioIcons.Register();
+            var provider = TestServiceProviderFactory.Create();
+            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Compositing.TextEntity));
+            var view = new Views.TextEntity { DataContext = source };
+            windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+            var search = new TextBoxSearch { Width = 160 };
+            windows.Add(new Window { Content = search, Width = 300, Height = 100 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var text = view.GetVisualDescendants().OfType<TextBox>().First(textBox => textBox.AcceptsReturn);
+            var field = search.GetVisualDescendants().OfType<TextBox>().First();
+            Assert.Equal(Look(field), Look(text));
+
+            SetPointerOver(text, true);
+            SetPointerOver(field, true);
+            Assert.Equal(Look(field), Look(text));
+
+            SetPointerOver(text, false);
+            SetPointerOver(field, false);
+            Focus(text);
+            var focusedText = Look(text);
+            Focus(field);
+            Assert.Equal(Look(field), focusedText);
         }
     }
 }

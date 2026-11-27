@@ -38,7 +38,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia/Views/Texturing/Filter/PanelFilter.axaml", "PanelBackground=\"{DynamicResource Grey400Brush}\"", "the fill of the modulator list, no surface role has this grey yet, phase 3"),
             ("CMiX.UI/Controls/Enum/ComboBoxCaptioned.axaml", "Background=\"{DynamicResource Grey500Brush}\"", "the fill of the combo box, no surface role has this grey yet, phase 3"),
             ("CMiX.UI/Controls/Path/ComboBoxPath.axaml", "Background=\"{DynamicResource Grey500Brush}\"", "the fill of the combo box, no surface role has this grey yet, phase 3"),
-            ("CMiX.UI/Controls/Parts/TextBoxSearch.axaml", "Property=\"BorderBrush\" Value=\"{DynamicResource Grey700Brush}\"", "no role yet, phase 3"),
             ("CMiX.UI/Controls/Collection/ListGroupedSearch.axaml", "Property=\"Foreground\" Value=\"{DynamicResource Grey900Brush}\"", "no role yet, phase 3"),
         };
 
