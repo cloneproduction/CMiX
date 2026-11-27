@@ -52,10 +52,12 @@ namespace CMiX.Studio.Avalonia.Tests
             windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            var field = (Border)view.GetVisualDescendants().OfType<TextBox>().First().GetVisualParent()!;
+            var field = view.GetVisualDescendants().OfType<TextBox>().First();
             var outline = (ISolidColorBrush)global::Avalonia.Application.Current!.FindResource("OutlineInputBrush")!;
             Assert.Equal(global::Avalonia.Application.Current!.FindResource("OutlineThickness"), field.BorderThickness);
             Assert.Equal(outline.Color, ((ISolidColorBrush)field.BorderBrush!).Color);
+            Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("TextAreaHeight2")!, field.Height);
+            Assert.IsNotType<Border>(field.GetVisualParent());
         }
     }
 }

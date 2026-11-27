@@ -8,16 +8,11 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <Border
+        <!-- Avalonia updates the Text binding on every keystroke, so UpdateSourceTrigger is not needed. -->
+        <TextBox
             Height="{DynamicResource TextAreaHeight2}"
-            BorderBrush="{DynamicResource OutlineInputBrush}"
-            BorderThickness="{DynamicResource OutlineThickness}"
-            CornerRadius="{DynamicResource CornerRadiusAll}">
-            <!-- Avalonia updates the Text binding on every keystroke, so UpdateSourceTrigger is not needed. -->
-            <TextBox
-                Text="{Binding StringControl.Value}"
-                Theme="{StaticResource TextBoxTypeWriter}" />
-        </Border>
+            Text="{Binding StringControl.Value}"
+            Theme="{StaticResource TextBoxTypeWriter}" />
 
         <ui:StackPanelPositioned>
 
