@@ -201,27 +201,27 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(scene.LayerNodeOfA(0));
 
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(Named<Border>(row, "band").Background));
-            Assert.Equal(Token("TreeTextRestBrush"), ColorOf(Named<TextBoxEditable>(row, "nameBox").Foreground));
+            Assert.Equal(Token("TreeTextRestBrush"), ColorOf(Named<TextBoxEditable>(row, "PART_Name").Foreground));
         }
 
         [AvaloniaFact]
         public void Show_TheIconOfARow_HasTheKindColourAndTheIconSize()
         {
             var node = scene.NodeA;
-            var icon = Named<AppIcon>(RowOf(node), "kindIcon");
+            var icon = Named<AppIcon>(RowOf(node), "PART_KindIcon");
             var expected = CategoryPalette.FromApplication().For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(ToneRole.KindSelected);
 
             Assert.Equal(expected, ColorOf(icon.Foreground));
             Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
-            Assert.Equal(TokenThickness("IconCellMargin").Left + icon.Size + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "iconsHit"))!.Value.X);
+            Assert.Equal(TokenThickness("IconCellMargin").Left + icon.Size + (double)icon.FindResource("SpacingIcons")!, icon.TranslatePoint(new Point(0, 0), Named<Border>(RowOf(node), "PART_Icons"))!.Value.X);
         }
 
         [AvaloniaFact]
         public void Row_TheKindIcon_IsSpacingIconsAfterTheChevronCellAndIconCellMarginBeforeTheEndOfItsCell()
         {
             var row = RowOf(scene.LayerNodeOfA(0));
-            var icon = Named<AppIcon>(row, "kindIcon");
-            var cell = Named<Border>(row, "iconsHit");
+            var icon = Named<AppIcon>(row, "PART_KindIcon");
+            var cell = Named<Border>(row, "PART_Icons");
             var origin = icon.TranslatePoint(new Point(0, 0), row)!.Value;
             var chevronRight = row.ChevronHit.TranslatePoint(new Point(row.ChevronHit.Bounds.Width, 0), row)!.Value.X;
 
@@ -263,7 +263,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.False(ChevronOf(itemRow).IsVisible);
             Assert.Equal(cardRow.ChevronHit.Bounds.Width, itemRow.ChevronHit.Bounds.Width);
-            Assert.Equal(LeftIn(Named<AppIcon>(cardRow, "kindIcon"), cardRow) - card.Indent, LeftIn(Named<AppIcon>(itemRow, "kindIcon"), itemRow) - item.Indent);
+            Assert.Equal(LeftIn(Named<AppIcon>(cardRow, "PART_KindIcon"), cardRow) - card.Indent, LeftIn(Named<AppIcon>(itemRow, "PART_KindIcon"), itemRow) - item.Indent);
             Assert.Equal(LeftIn(cardRow.NameText, cardRow) - card.Indent, LeftIn(itemRow.NameText, itemRow) - item.Indent);
         }
 
@@ -339,7 +339,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Row_TheName_StartsSpacingSMAfterTheIconCell()
         {
             var row = RowOf(scene.LayerNodeOfA(0));
-            var cell = Named<Border>(row, "iconsHit");
+            var cell = Named<Border>(row, "PART_Icons");
             var text = Named<TextBlockHighlighted>(row, "textDisplay");
             var cellRight = cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X;
             var textStart = text.TranslatePoint(new Point(0, 0), row)!.Value.X + text.Padding.Left;
@@ -451,9 +451,9 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_TheNameOfACardAndOfAnItem_IsTwelvePixelsNormal()
         {
-            var cardName = Named<TextBoxEditable>(RowOf(scene.NodeA), "nameBox");
+            var cardName = Named<TextBoxEditable>(RowOf(scene.NodeA), "PART_Name");
             var itemPlace = Panel.Layout.Places.First(place => !place.CanToggle);
-            var itemName = Named<TextBoxEditable>(RowOf(itemPlace), "nameBox");
+            var itemName = Named<TextBoxEditable>(RowOf(itemPlace), "PART_Name");
 
             Assert.Equal(12, cardName.FontSize);
             Assert.Equal(FontWeight.Normal, cardName.FontWeight);
@@ -469,7 +469,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Text_TheNameBoxOfALayer_ShowsAndWritesTheNameOfTheLayer()
         {
-            var nameBox = Named<TextBoxEditable>(RowOf(scene.LayerNodeOfA(0)), "nameBox");
+            var nameBox = Named<TextBoxEditable>(RowOf(scene.LayerNodeOfA(0)), "PART_Name");
 
             Assert.Equal(scene.Layer.PrefabService.Name.Value, nameBox.Text);
             nameBox.Text = "Renamed";

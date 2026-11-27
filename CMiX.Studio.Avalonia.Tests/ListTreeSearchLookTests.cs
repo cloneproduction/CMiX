@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Search(group.Header.Substring(1, 3));
             var name = ShownNameOf(RowOf(group));
 
-            Assert.Equal("groupName", name.Name);
+            Assert.Equal("textDisplay", name.Name);
             Assert.Equal(group.Header.Substring(1, 3), RunTextsOf(name)[1]);
             Assert.Equal(Token("AccentHighlightBrush"), ColorOf(HighlightOf(name).Foreground));
         }
@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void DoubleClick_TheHighlightedLettersOfAMatch_RenamesItAndHighlightsTheNewName()
         {
             Search("Tra");
-            var box = RowOf(Match).GetVisualDescendants().OfType<TextBoxEditable>().First(edit => edit.Name == "nameBox");
+            var box = RowOf(Match).GetVisualDescendants().OfType<TextBoxEditable>().First(edit => edit.Name == "PART_Name");
 
             window.DoubleClick(box.TranslatePoint(new Point(10, box.Bounds.Height / 2), window)!.Value);
             var input = box.GetVisualDescendants().OfType<TextBox>().Single(edit => edit.IsVisible);

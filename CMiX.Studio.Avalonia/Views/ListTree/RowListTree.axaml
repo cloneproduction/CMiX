@@ -18,20 +18,20 @@
     </UserControl.Resources>
 
     <UserControl.Styles>
-        <Style Selector="ui|TextBoxEditable#nameBox, TextBlock#groupName">
+        <Style Selector="ui|RowContent#content">
             <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeMD}" />
             <Setter Property="TextElement.FontWeight" Value="Normal" />
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource TreeTextRestBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
         </Style>
-        <Style Selector="Views|RowListTree:pointerover ui|TextBoxEditable#nameBox, Views|RowListTree:pointerover TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ForegroundBrush}" />
+        <Style Selector="Views|RowListTree:pointerover ui|RowContent#content">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="Views|RowListTree:selected ui|TextBoxEditable#nameBox, Views|RowListTree:selected TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+        <Style Selector="Views|RowListTree:selected ui|RowContent#content">
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-        <Style Selector="Views|RowListTree.inspected ui|TextBoxEditable#nameBox, Views|RowListTree.inspected TextBlock#groupName,
+        <Style Selector="Views|RowListTree.inspected ui|RowContent#content,
                          Views|RowListTree.inspected Views|TogglesRow ToggleButton">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
         <Style Selector="Views|RowListTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
@@ -68,13 +68,6 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
-        <Style Selector="ui|Chevron#chevron">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="Views|RowListTree:card ui|Chevron#chevron">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-
         <!-- The cursor frame: one neutral pixel at full width, also on a selected row. It hides during a drag. -->
         <Style Selector="Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
@@ -99,28 +92,28 @@
         <Style Selector="Views|RowListTree:dimmed Border#band">
             <Setter Property="Background" Value="{DynamicResource ListTreeRowDimmedBandBrush}" />
         </Style>
-        <Style Selector="Views|RowListTree:dimmed ui|TextBoxEditable#nameBox, Views|RowListTree:dimmed TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Style Selector="Views|RowListTree:dimmed ui|RowContent#content">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:dimmed">
             <Setter Property="IconForeground" Value="{DynamicResource ListTreeIconDimmedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:dimmed Views|TogglesRow ToggleButton">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree.searchparent:not(:selected):not(.inspected)">
             <Setter Property="IconForeground" Value="{DynamicResource ListTreeIconDimmedBrush}" />
             <Style Selector="^ Border#band">
                 <Setter Property="Background" Value="{DynamicResource ListTreeRowDimmedBandBrush}" />
             </Style>
-            <Style Selector="^ ui|TextBoxEditable#nameBox, ^ TextBlock#groupName, ^ Views|TogglesRow ToggleButton">
-                <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Style Selector="^ ui|RowContent#content, ^ Views|TogglesRow ToggleButton">
+                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             </Style>
         </Style>
 
         <!-- A hidden row and every row under a hidden row have a fixed grey, never an opacity. -->
-        <Style Selector="Views|RowListTree:hiddenrow ui|TextBoxEditable#nameBox, Views|RowListTree:hiddenrow TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Style Selector="Views|RowListTree:hiddenrow ui|RowContent#content">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:hiddenrow">
             <Setter Property="IconForeground" Value="{DynamicResource TextMutedBrush}" />
@@ -133,8 +126,8 @@
         <Style Selector="Views|RowListTree:dragged Border#band">
             <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="Views|RowListTree:dragged ui|TextBoxEditable#nameBox, Views|RowListTree:dragged TextBlock#groupName">
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+        <Style Selector="Views|RowListTree:dragged ui|RowContent#content">
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
         <!-- After a drop: the accent colour over the surface of the row fades out once. -->
@@ -165,68 +158,27 @@
             Margin="{Binding IndentMargin, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             CornerRadius="{DynamicResource CornerRadiusAll}"
             ToolTip.Tip="{Binding DropBlockReason}">
-            <DockPanel Margin="{DynamicResource RowContentMargin}">
-
-                <Views:TogglesRow
-                    x:Name="toggles"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right" />
-
-                <!-- Each click on the chevron, the icon or the empty area of a card opens or closes the card, also the second click of a double click. -->
-                <Border
-                    x:Name="iconsHit"
-                    Padding="{DynamicResource IconCellMargin}"
-                    VerticalAlignment="Center"
-                    Background="Transparent"
-                    DockPanel.Dock="Left">
-                    <ui:StackPanelIcons>
-                        <!-- The chevron of a card shows its open state. An item has the empty cell, so the icons line up. -->
-                        <Panel x:Name="chevronCell" Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}">
-                            <ui:Chevron x:Name="chevron" IsOpen="{Binding IsExpanded}" />
-                        </Panel>
-                        <ui:AppIcon
-                            x:Name="kindIcon"
-                            IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
-                            Foreground="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
-                            Size="{DynamicResource IconSize}" />
-                    </ui:StackPanelIcons>
-                </Border>
-
-                <!-- The name: a box for an item, a text for a group, each with the badges of a closed card.
-                     During a search, the matched letters of the name have the highlight colour. -->
-                <Panel VerticalAlignment="Center">
-                    <ui:TextBoxEditable
-                        x:Name="nameBox"
-                        Padding="{DynamicResource RowNameBoxPadding}"
-                        HighlightText="{Binding SearchHighlight}"
-                        IsVisible="{Binding Item, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        Text="{Binding Item.PrefabService.Name.Value, Mode=TwoWay}">
-                        <ui:TextBoxEditable.Suffix>
-                            <Views:BadgesKindCount
-                                IsVisible="{Binding ShowsBadges}"
-                                IsHovered="{Binding $parent[Views:RowListTree].IsPointerOver}"
-                                IsSelected="{Binding $parent[Views:RowListTree].IsSelected}" />
-                        </ui:TextBoxEditable.Suffix>
-                    </ui:TextBoxEditable>
-
-                    <StackPanel
-                        VerticalAlignment="Center"
-                        IsVisible="{Binding Item, Converter={x:Static ObjectConverters.IsNull}}"
-                        Orientation="Horizontal">
-                        <ui:TextBlockHighlighted
-                            x:Name="groupName"
-                            Padding="{DynamicResource RowNamePadding}"
-                            VerticalAlignment="Center"
-                            HighlightText="{Binding SearchHighlight}"
-                            Text="{Binding Header}" />
-                        <Views:BadgesKindCount
-                            IsVisible="{Binding ShowsBadges}"
-                            IsHovered="{Binding $parent[Views:RowListTree].IsPointerOver}"
-                            IsSelected="{Binding $parent[Views:RowListTree].IsSelected}" />
-                    </StackPanel>
-                </Panel>
-
-            </DockPanel>
+            <ui:RowContent
+                x:Name="content"
+                IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
+                IconBrush="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
+                HasDisclosureCell="True"
+                CanOpen="{Binding Place.CanToggle, RelativeSource={RelativeSource AncestorType=Views:RowListTree}, FallbackValue=False}"
+                IsOpen="{Binding IsExpanded}"
+                IsReadOnly="{Binding Item, Converter={x:Static ObjectConverters.IsNull}}"
+                HighlightText="{Binding SearchHighlight}"
+                Text="{Binding Header, Mode=TwoWay}">
+                <!-- The badges of a closed card follow the name. During a search, the matched letters of the name have the highlight colour. -->
+                <ui:RowContent.Suffix>
+                    <Views:BadgesKindCount
+                        IsVisible="{Binding ShowsBadges}"
+                        IsHovered="{Binding $parent[Views:RowListTree].IsPointerOver}"
+                        IsSelected="{Binding $parent[Views:RowListTree].IsSelected}" />
+                </ui:RowContent.Suffix>
+                <ui:RowContent.Toggles>
+                    <Views:TogglesRow x:Name="toggles" />
+                </ui:RowContent.Toggles>
+            </ui:RowContent>
         </Border>
 
         <Border

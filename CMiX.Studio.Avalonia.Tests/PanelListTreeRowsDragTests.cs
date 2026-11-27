@@ -70,9 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static Color Token(string key) => ColorOf((IBrush)Application.Current!.FindResource(key)!);
 
-        private static Color TextOf(RowListTree row) =>
-            ColorOf(row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(box => box.IsVisible)?.Foreground
-                ?? row.GetVisualDescendants().OfType<TextBlock>().First(text => text.Name == "groupName").Foreground);
+        private static Color TextOf(RowListTree row) => ColorOf(row.NameText.Foreground);
 
         [AvaloniaFact]
         public void ShowDrag_ACandidate_PlacesEveryRowAtItsPlaceInTheCandidate()

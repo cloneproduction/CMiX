@@ -13,7 +13,6 @@ using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Rows;
 using CMiX.UI.Themes;
-using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -91,9 +90,10 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(IconForegroundProperty, value);
         }
 
-        internal Control IconHit => kindIcon;
+        // The parts of the content exist after the first layout.
+        internal Control IconHit => content.KindIcon!;
 
-        internal Control ChevronHit => chevronCell;
+        internal Control ChevronHit => content.DisclosureCell!;
 
         internal TogglesRow Toggles => toggles;
 
@@ -101,10 +101,9 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal Border FlashSurface => flash;
 
-        // The name box of an item, the text of a group.
-        internal Control NameText =>nameBox.IsVisible ? nameBox : groupName;
+        internal Control NameText => content.NameBox!;
 
-        internal void StartRename() => nameBox.IsEditing = true;
+        internal void StartRename() => content.StartRename();
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
@@ -126,13 +125,7 @@ namespace CMiX.Studio.Avalonia.Views
             PseudoClasses.Set(CardClass, place?.CanToggle == true);
         }
 
-        // A control that takes another row does not turn its chevron from the state of the row before.
-        private void ShowOpenStateAtOnce()
-        {
-            var turn = chevron.Transitions;
-            chevron.Transitions = null;
-            chevron.Transitions = turn;
-        }
+        private void ShowOpenStateAtOnce() => content.ShowOpenStateAtOnce();
 
         public void ShowMarks(ListTreeMarks marks)
         {
@@ -157,34 +150,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void StopFlash() => PseudoClasses.Set(FlashClass, false);
 
-        internal RowPart PressPartOf(object? source)
-        {
-            if (source is not Visual visual)
-                return RowPart.Empty;
-
-            if (VisualContainment.Contains(toggles, visual))
-                return RowPart.Toggle;
-
-            if (VisualContainment.Contains(iconsHit, visual))
-                return IconPartOf(visual);
-
-            if (ReferenceEquals(visual, groupName) || nameBox.IsOnText(visual))
-                return RowPart.Name;
-
-            return RowPart.Empty;
-        }
-
-        // An item has nothing to open, so its icons are a part of the empty area.
-        private RowPart IconPartOf(Visual visual)
-        {
-            if (Place is not { CanToggle: true })
-                return RowPart.Empty;
-
-            if (VisualContainment.Contains(chevronCell, visual))
-                return RowPart.Disclosure;
-
-            return RowPart.KindIcon;
-        }
+        internal RowPart PressPartOf(object? source) => content.PartOf(source);
 
         // Avalonia sends the second click of a double click as a double tap, so the row takes both. A Ctrl or Shift click on the empty area only changes the selection.
         private void OnRowTapped(object? sender, TappedEventArgs e)

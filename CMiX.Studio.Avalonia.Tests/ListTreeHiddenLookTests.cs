@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(node));
 
-        private static AppIcon IconOf(RowListTree row) => row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon");
+        private static AppIcon IconOf(RowListTree row) => row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
 
         private double OpacityOf(Visual visual)
         {

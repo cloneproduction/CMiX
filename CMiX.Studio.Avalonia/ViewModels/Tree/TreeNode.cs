@@ -269,7 +269,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             SearchHighlight = null;
         }
 
-        partial void OnHeaderChanged(string value) => host.RefreshSearch();
+        // The name box of a row writes Header. An item takes the new name, a group keeps its header.
+        partial void OnHeaderChanged(string value)
+        {
+            if (Item is IPrefab prefab && prefab.PrefabService.Name.Value != value)
+                prefab.PrefabService.Name.Value = value;
+
+            host.RefreshSearch();
+        }
 
         partial void OnIsExpandedChanged(bool value) => host.RowExpandedChanged(this);
 

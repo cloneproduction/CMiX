@@ -19,9 +19,9 @@
 
     <UserControl.Styles>
         <!-- The name of the title bar is the name of a selected card of the tree. -->
-        <Style Selector="ui|TextBoxEditable#nameEditor, TextBlock#title">
-            <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeMD}" />
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+        <Style Selector="ui|RowContent#headerContent">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <!-- The toggles of the title bar are the toggles of the inspected row of the tree: white on the tint. -->
         <Style Selector="Views|TogglesComposable#headerToggles ToggleButton">
@@ -56,38 +56,20 @@
             IsVisible="{Binding InspectedNode, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
             <!-- The name of an item can be edited here, as in the tree. A group has a name that can not be changed, and no toggle.
                  The toggles have the cells of the tree row (see ListTreeToggleSizes). -->
-            <Grid Margin="{DynamicResource RowContentMargin}" ColumnDefinitions="Auto,*,Auto">
-                <ui:AppIcon
-                    Name="headerIcon"
-                    Grid.Column="0"
-                    Margin="{DynamicResource IconCellMargin}"
-                    VerticalAlignment="Center"
-                    IconKey="{Binding InspectedNode.RowIconKey}"
-                    Foreground="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
-                    Size="{DynamicResource IconSize}" />
-
-                <Panel Grid.Column="1" VerticalAlignment="Center">
-                    <ui:TextBoxEditable
-                        Name="nameEditor"
-                        Padding="{DynamicResource RowNameBoxPadding}"
-                        Text="{Binding InspectedNode.Item.PrefabService.Name.Value, Mode=TwoWay}"
-                        IsVisible="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock
-                        Name="title"
-                        Padding="{DynamicResource RowNamePadding}"
-                        VerticalAlignment="Center"
-                        Text="{Binding InspectedNode.Header}"
-                        IsVisible="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}" />
-                </Panel>
-
-                <Views:TogglesComposable
-                    Name="headerToggles"
-                    Grid.Column="2"
-                    VerticalAlignment="Center"
-                    Classes="row"
-                    DataContext="{Binding InspectedNode.Item}"
-                    IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            </Grid>
+            <ui:RowContent
+                Name="headerContent"
+                IconKey="{Binding InspectedNode.RowIconKey}"
+                IconBrush="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
+                IsReadOnly="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}"
+                Text="{Binding InspectedNode.Header, Mode=TwoWay}">
+                <ui:RowContent.Toggles>
+                    <Views:TogglesComposable
+                        Name="headerToggles"
+                        Classes="row"
+                        DataContext="{Binding InspectedNode.Item}"
+                        IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </ui:RowContent.Toggles>
+            </ui:RowContent>
         </Border>
 
         <TextBlock

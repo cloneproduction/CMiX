@@ -31,14 +31,11 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static Thickness TokenThickness(string key) => (Thickness)Application.Current!.FindResource(key)!;
 
         public static Color IconOf(RowListTree row) =>
-            ColorOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon").Foreground);
+            ColorOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon").Foreground);
 
-        public static Control NameOf(RowListTree row) =>
-            (Control?)row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(box => box.IsVisible)
-            ?? row.GetVisualDescendants().OfType<TextBlock>().First(text => text.Name == "groupName");
+        public static Control NameOf(RowListTree row) => row.NameText;
 
-        public static Color TextOf(RowListTree row) =>
-            NameOf(row) is TextBoxEditable box ? ColorOf(box.Foreground) : ColorOf(((TextBlock)NameOf(row)).Foreground);
+        public static Color TextOf(RowListTree row) => ColorOf(row.NameText.Foreground);
 
         public static ListTreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
     }

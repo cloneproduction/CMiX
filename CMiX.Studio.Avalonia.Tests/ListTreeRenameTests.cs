@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(node));
 
-        private static TextBoxEditable NameBoxOf(RowListTree row) => row.GetVisualDescendants().OfType<TextBoxEditable>().First(box => box.Name == "nameBox");
+        private static TextBoxEditable NameBoxOf(RowListTree row) => row.GetVisualDescendants().OfType<TextBoxEditable>().First(box => box.Name == "PART_Name");
 
         private static TextBox? InputOf(RowListTree row) => NameBoxOf(row).GetVisualDescendants().OfType<TextBox>().FirstOrDefault(input => input.IsVisible);
 

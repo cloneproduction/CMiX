@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
-            Assert.NotEqual(Token("ActiveForegroundBrush"), FillOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "kindIcon").Foreground));
+            Assert.NotEqual(Token("ActiveForegroundBrush"), FillOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon").Foreground));
         }
 
         [AvaloniaFact]
