@@ -49,11 +49,10 @@
                         ItemsSource="{x:Static Resources:EnumProviders.SortedFontsCollection}"
                         ResetCommand="{Binding FontFamily.ResetCommand}"
                         SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
-                    <ui:ComboBoxCaptioned
+                    <Views:TogglesTextStyle
                         Caption="Style"
-                        ItemsSource="{x:Static Resources:EnumProviders.FontStyle}"
-                        ResetCommand="{Binding Style.ResetCommand}"
-                        SelectedItem="{Binding Style.Value}" />
+                        Value="{Binding Style.Value}"
+                        ResetCommand="{Binding Style.ResetCommand}" />
                 </ui:StackPanelPositioned>
 
                 <ui:StackPanelPositioned>

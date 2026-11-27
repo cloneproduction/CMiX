@@ -1,0 +1,44 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Themes;
+using CMiX.UI.Controls.Boolean;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests
+{
+    // TypeWriter view: the style is a pair of Bold and Italic toggles.
+    public class TypeWriterViewTests : IDisposable
+    {
+        private readonly TestWindows windows = new();
+
+        public void Dispose() => windows.Dispose();
+
+        [AvaloniaFact]
+        public void Show_Style_IsTogglesTextStyleBoundToStyle()
+        {
+            StudioIcons.Register();
+            var provider = TestServiceProviderFactory.Create();
+            var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
+            var view = new Views.TypeWriter { DataContext = source };
+            var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            source.Style.Value = TextStyle.Bold;
+            Dispatcher.UIThread.RunJobs();
+
+            var control = view.GetVisualDescendants().OfType<Views.TogglesTextStyle>().Single();
+            var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
+            Assert.True(bold.IsChecked);
+        }
+    }
+}
