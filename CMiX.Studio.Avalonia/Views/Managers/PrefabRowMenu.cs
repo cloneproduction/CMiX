@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -16,7 +15,6 @@ using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.String;
-using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views.Managers
 {

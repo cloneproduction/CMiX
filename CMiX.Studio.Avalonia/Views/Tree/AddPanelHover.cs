@@ -47,7 +47,6 @@ namespace CMiX.Studio.Avalonia.Views
         // The panel keeps away from the card of the menu, not from the row, because the row is inside the padding of the card.
         public void Open(IReadOnlyList<TreeAddGroup> groups)
         {
-            Stop();
             _panel.Open(_item, PopupSide.Right, groups, null, CardEdgeRect(_item), _item.FindAncestorOfType<PopupFrame>());
         }
 
