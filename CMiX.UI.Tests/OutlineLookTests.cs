@@ -62,6 +62,20 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Show_AToggleButtonPopup_HasTheWidgetOutline()
+        {
+            var toggle = new ToggleButton { Theme = Tokens.Theme("ToggleButtonPopup"), Content = "Add", Width = 100 };
+            var border = Show(toggle, "border");
+            AssertOutline(border, "OutlineWidgetBrush");
+
+            PseudoClassInput.Force(toggle, ":pointerover");
+            AssertOutline(border, "OutlineWidgetHoverBrush");
+
+            toggle.IsChecked = true;
+            AssertOutline(border, "OutlineWidgetBrush");
+        }
+
+        [AvaloniaFact]
         public void Show_AComboBox_HasTheWidgetOutlineOnItsToggle()
         {
             var combo = new ComboBox { ItemsSource = new[] { "One", "Two" }, SelectedIndex = 0, Width = 120 };

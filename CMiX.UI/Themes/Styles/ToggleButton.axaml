@@ -93,6 +93,8 @@
                 <Border
                     Name="border"
                     Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource OutlineWidgetBrush}"
+                    BorderThickness="{DynamicResource OutlineThickness}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <Grid>
                         <ui:AppIcon Name="icon" Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" />
@@ -112,10 +114,12 @@
 
         <Style Selector="^:pointerover /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
 
         <Style Selector="^:checked /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         </Style>
     </ControlTheme>
 
