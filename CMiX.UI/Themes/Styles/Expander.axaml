@@ -77,92 +77,6 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>    </ControlTheme>
 
-    <ControlTheme x:Key="ExpanderItemHeader" TargetType="ToggleButton">
-        <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border
-                    Name="mainBorder"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{DynamicResource Grey100Brush}"
-                    BorderThickness="0,0,0,0"
-                    Height="{DynamicResource ControlHeightMD}"
-                    Padding="{DynamicResource PaddingControlTight}">
-                    <Grid
-                        ColumnDefinitions="19,*"
-                        ColumnSpacing="{DynamicResource SpacingSM}">
-                        <ui:Chevron
-                            Name="arrow"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
-                        <ContentPresenter
-                            Name="PART_ContentPresenter"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            Grid.Column="1"
-                            HorizontalAlignment="Stretch"
-                            RecognizesAccessKey="True"
-                            VerticalAlignment="Center" />
-                    </Grid>
-                </Border>
-            </ControlTemplate>
-        </Setter>
-
-        <Style Selector="^:checked /template/ Border#mainBorder">
-            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusNone}" />
-        </Style>
-        <Style Selector="^:unchecked /template/ Border#mainBorder">
-            <Setter Property="BorderBrush" Value="Transparent" />
-        </Style>
-    </ControlTheme>
-
-    <ControlTheme x:Key="ExpanderItem" TargetType="Expander">
-        <Setter Property="IsExpanded" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
-        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="VerticalContentAlignment" Value="Stretch" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border
-                    Name="border"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="Transparent"
-                    BorderThickness="1"
-                    CornerRadius="{DynamicResource CornerRadiusAll}">
-                    <DockPanel>
-                        <ToggleButton
-                            Name="PART_toggle"
-                            Background="{TemplateBinding Background}"
-                            Content="{TemplateBinding Header}"
-                            DockPanel.Dock="Top"
-                            Foreground="{DynamicResource ForegroundBrush}"
-                            HorizontalContentAlignment="Left"
-                            IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
-                            Theme="{StaticResource ExpanderItemHeader}"
-                            VerticalContentAlignment="Center" />
-                        <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
-                            <ContentPresenter
-                                Name="PART_ContentPresenter"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                Focusable="False"
-                                ui:EditCycle.IsLoop="True"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                Margin="{TemplateBinding Padding}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                        </ui:PanelCollapse>
-                    </DockPanel>
-                </Border>
-            </ControlTemplate>
-        </Setter>
-
-
-        <Style Selector="^:disabled /template/ ToggleButton#PART_toggle">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
-        </Style>    </ControlTheme>
-
       <ControlTheme x:Key="ExpanderIndentedHeader" TargetType="ToggleButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Background" Value="{DynamicResource PanelBackgroundLevel1Brush}" />
@@ -252,6 +166,87 @@
         </Style>
 
       </ControlTheme>
+
+    <!-- The states come from the card header: a band when closed, top corners when open. -->
+    <ControlTheme x:Key="ExpanderItemHeader" TargetType="ToggleButton" BasedOn="{StaticResource ExpanderIndentedHeader}">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="mainBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{DynamicResource Grey100Brush}"
+                    BorderThickness="0,0,0,0"
+                    Height="{DynamicResource ControlHeightMD}"
+                    Padding="{DynamicResource PaddingControlTight}">
+                    <Grid
+                        ColumnDefinitions="19,*"
+                        ColumnSpacing="{DynamicResource SpacingSM}">
+                        <ui:Chevron
+                            Name="arrow"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            RecognizesAccessKey="True"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="ExpanderItem" TargetType="Expander">
+        <Setter Property="IsExpanded" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="border"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="Transparent"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource CornerRadiusAll}">
+                    <DockPanel>
+                        <ToggleButton
+                            Name="PART_toggle"
+                            Background="{TemplateBinding Background}"
+                            Content="{TemplateBinding Header}"
+                            DockPanel.Dock="Top"
+                            Foreground="{DynamicResource ForegroundBrush}"
+                            HorizontalContentAlignment="Left"
+                            IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
+                            Theme="{StaticResource ExpanderItemHeader}"
+                            VerticalContentAlignment="Center" />
+                        <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Focusable="False"
+                                ui:EditCycle.IsLoop="True"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                Margin="{TemplateBinding Padding}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </ui:PanelCollapse>
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+
+        <Style Selector="^:disabled /template/ ToggleButton#PART_toggle">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+        </Style>    </ControlTheme>
 
   <ControlTheme x:Key="{x:Type ui:ExpanderIndented}" TargetType="ui:ExpanderIndented">
     <!-- Open by default, as Expander is. A section that starts closed sets IsExpanded to False itself. -->

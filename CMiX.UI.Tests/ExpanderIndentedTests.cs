@@ -425,6 +425,21 @@ namespace CMiX.UI.Tests
 
         public static TheoryData<string> Kinds => new() { "default", "ExpanderItem", "indented" };
 
+        [AvaloniaFact]
+        public void IsExpanded_ItemClosedAndOpen_GivesTheHeaderTheBandAndTheTopCorners()
+        {
+            var expander = (Expander)ShowExpander("ExpanderItem");
+            var header = expander.GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
+
+            expander.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Color("RowRestBandBrush"), ((ISolidColorBrush)header.Background!).Color);
+
+            expander.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusTop"), header.CornerRadius);
+        }
+
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
         public void Show_AnExpanderOfEachTheme_HasOnePanelCollapse(string kind)
