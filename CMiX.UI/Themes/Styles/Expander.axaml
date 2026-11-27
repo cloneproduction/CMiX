@@ -208,7 +208,7 @@
                     Name="border"
                     Background="{TemplateBinding Background}"
                     BorderBrush="Transparent"
-                    BorderThickness="1"
+                    BorderThickness="{DynamicResource OutlineThickness}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <DockPanel>
                         <ToggleButton

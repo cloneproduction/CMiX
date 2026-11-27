@@ -9,7 +9,7 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
     // A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth or a MaxWidth in the AXAML fails this test,
-    // unless it is in the list below with its reason. A number written as a Margin, a Padding or a Spacing fails too.
+    // unless it is in the list below with its reason. A number written as a Margin, a Padding, a Spacing or a BorderThickness fails too.
     // A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
     public class SizeLiteralTests
     {
@@ -19,8 +19,8 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex SizeAttribute = new(@"\b(Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth)\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
         private static readonly Regex SizeSetter = new(@"Property\s*=\s*""(Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth)""\s+Value\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
-        private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
-        private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
+        private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing|BorderThickness)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
+        private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing|BorderThickness)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
 
         // A file (the end of its path), the text, and why it stays a number. Take an entry out when the number
         // becomes a token. The test fails for an entry that no longer matches anything.
@@ -45,6 +45,11 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "BorderThickness=\"1\"", "the black frame of the brightness slider must show on every hue"),
+            ("CMiX.UI/Themes/Styles/Tab.axaml", "Property=\"BorderThickness\" Value=\"0,0,0,3\"", "the underline of the selected tab, the tabs do not change in the Dark Pro plan"),
+            ("CMiX.UI/Themes/Styles/Tab.axaml", "BorderThickness=\"0,0,0,1\"", "the line under the tab strip, a separator line without a token yet"),
+            ("CMiX.UI/Themes/Styles/Expander.axaml", "BorderThickness=\"0,1,0,0\"", "the separator line above the footer of the expander, a line without a token yet"),
+            ("CMiX.UI/Themes/Styles/ToolTip.axaml", "BorderThickness=\"0,1,0,0\"", "the separator line above the footer of the tooltip, a line without a token yet"),
         };
 
         private static bool IsZero(Match match) =>
