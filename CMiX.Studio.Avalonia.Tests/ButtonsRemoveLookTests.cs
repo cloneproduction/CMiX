@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static string? IconOf(Button button) => (button.Content as AppIcon)?.IconKey;
+        private static string? IconOf(Button button) => (button as CMiX.UI.Controls.Boolean.ButtonIcon)?.IconKey;
 
         private static Button RemoveButtonIn(Control view) =>
             view.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "removeButton");

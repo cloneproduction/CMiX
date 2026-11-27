@@ -87,11 +87,38 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="IconSize" Value="{DynamicResource IconSize}" />
-        <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconAction}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="border"
+                    Width="{TemplateBinding Width}"
+                    Height="{TemplateBinding Height}"
+                    HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+                    VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}">
+                    <ui:AppIcon
+                        Name="icon"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                        IconKey="{TemplateBinding IconKey}"
+                        Size="{TemplateBinding IconSize}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
 
         <!-- The icon keeps its color under the pointer: the lighter text of a button is for a text. -->
         <Style Selector="^:pointerover">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
+
+        <Style Selector="^ /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+        <Style Selector="^:pointerover /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="1" />
         </Style>
 
         <!-- The class filled gives the fill and the outline of a button: an icon button that is a part of a group of controls, such as the
@@ -120,11 +147,11 @@
 
         <!-- The class quiet: no fill at all, also under the pointer. The icon is dim at rest and lit under the pointer.
              The close button of a panel and the clear button of a search field have it. -->
-        <Style Selector="^.quiet">
-            <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconIdle}" />
+        <Style Selector="^.quiet /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
         </Style>
-        <Style Selector="^.quiet:pointerover">
-            <Setter Property="IconOpacity" Value="1" />
+        <Style Selector="^.quiet:pointerover /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="^.quiet:pointerover /template/ Border#border">
             <Setter Property="Background" Value="Transparent" />
@@ -152,10 +179,12 @@
             <Setter Property="Width" Value="{DynamicResource ControlHeightXL}" />
             <Setter Property="Height" Value="{DynamicResource ControlHeightXL}" />
             <Setter Property="(ui:PositionedControl.Position)" Value="None" />
-            <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconIdle}" />
         </Style>
-        <Style Selector="^.window:pointerover">
-            <Setter Property="IconOpacity" Value="1" />
+        <Style Selector="^.window /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
+        </Style>
+        <Style Selector="^.window:pointerover /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="1" />
         </Style>
     </ControlTheme>
 

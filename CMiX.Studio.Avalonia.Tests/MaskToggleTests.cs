@@ -47,23 +47,23 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheToggleOff_HasADimIcon()
+        public void Show_TheToggleOff_RestsAtTheActionOpacity()
         {
             var toggle = Show();
 
-            Assert.Equal(0.6, Box(toggle).Opacity);
+            Assert.Equal(0.9, Icon(toggle).Opacity);
             Assert.Equal(BrushColor("ForegroundBrush"), ((ISolidColorBrush)Icon(toggle).Foreground!).Color);
         }
 
         [AvaloniaFact]
-        public void WhileOn_TheIconIsLit_InTheSameColor()
+        public void WhileOn_TheIconRestsAtTheActionOpacity_InTheSameColor()
         {
             var toggle = Show();
 
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(1, Box(toggle).Opacity);
+            Assert.Equal(0.9, Icon(toggle).Opacity);
             Assert.Equal(BrushColor("ForegroundBrush"), ((ISolidColorBrush)Icon(toggle).Foreground!).Color);
         }
     }

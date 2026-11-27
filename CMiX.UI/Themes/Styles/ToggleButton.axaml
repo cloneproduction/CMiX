@@ -26,7 +26,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- A toggle that is only an icon. The icon is dim at rest and lit under the pointer. A theme based on
+    <!-- A toggle that is only an icon. The icon rests at OpacityIconAction and is lit under the pointer. A theme based on
          this one sets the icon with IconKey in a style, and a second icon for the on state with the same style
          under :checked. The opacities are styles, not local values. A local value would block the states. -->
     <ControlTheme x:Key="ToggleButtonIcon" TargetType="ToggleButton">
@@ -48,12 +48,12 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^ /template/ Border#border">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
+        <Style Selector="^ /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
         </Style>
 
-        <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="Opacity" Value="1.0" />
+        <Style Selector="^:pointerover /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="1" />
         </Style>
     </ControlTheme>
 
@@ -93,12 +93,20 @@
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <Grid>
-                        <ui:AppIcon Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" Opacity="{DynamicResource OpacityIconAction}" />
+                        <ui:AppIcon Name="icon" Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" />
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Padding="{DynamicResource PaddingControl}" Text="{TemplateBinding Content}" />
                     </Grid>
                 </Border>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^ /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
 
         <Style Selector="^:pointerover /template/ Border#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />

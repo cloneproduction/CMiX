@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -24,6 +25,19 @@ namespace CMiX.UI.Tests
 
             button.IconKey = "Remove";
             Assert.Equal("Remove", icon.IconKey);
+        }
+
+        [AvaloniaFact]
+        public void Hover_AButtonIcon_LightsTheIcon()
+        {
+            var button = new ButtonIcon { IconKey = "Add" };
+            var window = TestWindow.Show(button, 100, 100);
+            var icon = button.GetVisualDescendants().OfType<AppIcon>().Single();
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), icon.Opacity);
+
+            PointerInput.Move(window, button.TranslatePoint(new Point(4, 4), window)!.Value);
+
+            Assert.Equal(1, icon.Opacity);
         }
 
         [AvaloniaFact]

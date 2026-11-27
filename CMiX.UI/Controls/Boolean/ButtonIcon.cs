@@ -7,7 +7,7 @@ using CMiX.UI.Popups;
 
 namespace CMiX.UI.Controls.Boolean
 {
-    // A Button whose content is one icon. IconKey names the icon. Tip is the tooltip. An empty Tip gives no tooltip.
+    // A Button that shows one icon. IconKey names the icon. Tip is the tooltip. An empty Tip gives no tooltip.
     // TipShortcut and TipDescription add lines to the tooltip (see TipContent). DisabledReason is the line that explains why the button does
     // nothing: it shows in the tooltip while the button is disabled, and the tooltip shows on a disabled button then.
     // The theme sets IconSize to the token IconSize.
@@ -66,25 +66,6 @@ namespace CMiX.UI.Controls.Boolean
         {
             get => GetValue(IconSizeProperty);
             set => SetValue(IconSizeProperty, value);
-        }
-
-        // The opacity of the icon. The theme sets it: OpacityIconAction, or another value for a class and a state.
-        public static readonly StyledProperty<double> IconOpacityProperty =
-            AvaloniaProperty.Register<ButtonIcon, double>(nameof(IconOpacity), 1);
-
-        public double IconOpacity
-        {
-            get => GetValue(IconOpacityProperty);
-            set => SetValue(IconOpacityProperty, value);
-        }
-
-        public ButtonIcon()
-        {
-            var icon = new AppIcon();
-            icon.Bind(OpacityProperty, this.GetObservable(IconOpacityProperty));
-            icon.Bind(AppIcon.IconKeyProperty, this.GetObservable(IconKeyProperty));
-            icon.Bind(AppIcon.SizeProperty, this.GetObservable(IconSizeProperty));
-            Content = icon;
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

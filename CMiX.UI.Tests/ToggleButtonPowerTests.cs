@@ -51,24 +51,24 @@ namespace CMiX.UI.Tests
         [InlineData("ToggleButtonIcon")]
         [InlineData("ToggleButtonPower")]
         [InlineData("ToggleButtonVisibility")]
-        public void Show_AnIconToggleThatIsOff_DimsTheIcon(string theme)
+        public void Show_AnIconToggleThatIsOff_RestsAtTheActionOpacity(string theme)
         {
             var (_, toggle) = Show(theme);
 
-            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), Box(toggle).Opacity);
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), Icon(toggle).Opacity);
             Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)Icon(toggle).Foreground!).Color);
         }
 
         [AvaloniaTheory]
         [InlineData("ToggleButtonPower")]
-        public void WhileOn_TheIconIsLit_InTheSameColorAsWhileOff(string theme)
+        public void WhileOn_TheIconRestsAtTheActionOpacity_InTheSameColorAsWhileOff(string theme)
         {
             var (_, toggle) = Show(theme);
 
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(1, Box(toggle).Opacity);
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), Icon(toggle).Opacity);
             Assert.Equal(Tokens.Color("ForegroundBrush"), ((ISolidColorBrush)Icon(toggle).Foreground!).Color);
         }
 
@@ -81,13 +81,13 @@ namespace CMiX.UI.Tests
         {
             var (_, toggle) = Show(theme);
 
-            toggle.Styles.Add(new Style(x => x.OfType<ToggleButton>().Template().OfType<Border>().Name("border"))
+            toggle.Styles.Add(new Style(x => x.OfType<ToggleButton>().Template().OfType<AppIcon>().Name("icon"))
             {
                 Setters = { new Setter(Visual.OpacityProperty, 0.123) }
             });
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(0.123, Box(toggle).Opacity);
+            Assert.Equal(0.123, Icon(toggle).Opacity);
         }
 
         [AvaloniaFact]
@@ -97,7 +97,7 @@ namespace CMiX.UI.Tests
 
             PointerInput.Move(window, Box(toggle).TranslatePoint(new Point(4, 4), window)!.Value);
 
-            Assert.Equal(1, Box(toggle).Opacity);
+            Assert.Equal(1, Icon(toggle).Opacity);
         }
 
         [AvaloniaFact]

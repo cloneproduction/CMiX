@@ -50,11 +50,11 @@ namespace CMiX.UI.Tests
 
         private static IEnumerable<Button> ArrowButtons(ListBoxEditable list) =>
             list.GetVisualDescendants().OfType<Button>()
-                .Where(b => b.Content is AppIcon { IconKey: "ArrowUp" or "ArrowDown" });
+                .Where(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "ArrowUp" or "ArrowDown" });
 
         private static IEnumerable<Button> DragHandles(ListBoxEditable list) =>
             list.GetVisualDescendants().OfType<Button>()
-                .Where(b => b.Content is AppIcon { IconKey: "DragHandle" });
+                .Where(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "DragHandle" });
 
         private static Point Position(Visual visual, Visual relativeTo) =>
             visual.TranslatePoint(new Point(0, 0), relativeTo)!.Value;
@@ -156,8 +156,8 @@ namespace CMiX.UI.Tests
 
             var add = ButtonWith(list, "+");
             var remove = ButtonWith(list, "-");
-            var up = ArrowButtons(list).First(b => ((AppIcon)b.Content!).IconKey == "ArrowUp");
-            var down = ArrowButtons(list).First(b => ((AppIcon)b.Content!).IconKey == "ArrowDown");
+            var up = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "ArrowUp" });
+            var down = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "ArrowDown" });
 
             Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(add));
             Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(remove));

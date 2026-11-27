@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static double LeftOf(Control control, Control view) => control.TranslatePoint(new Point(0, 0), view)!.Value.X;
 
-        private static string? IconOf(Button button) => (button.Content as AppIcon)?.IconKey;
+        private static string? IconOf(Button button) => (button as CMiX.UI.Controls.Boolean.ButtonIcon)?.IconKey;
 
         [AvaloniaFact]
         public void ToolbarDuplicateButton_ShowsTheDuplicateIcon_AndIsDisabledWithoutItems()
@@ -60,9 +60,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = new Views.ToolbarComposable { DataContext = manager };
             Show(view);
 
-            var add = view.GetVisualDescendants().OfType<Button>().First(button => (button.Content as AppIcon)?.IconKey == "Add");
+            var add = view.GetVisualDescendants().OfType<Button>().First(button => IconOf(button) == "Add");
             var duplicate = ButtonIn(view, "duplicateButton");
-            var moveUp = view.GetVisualDescendants().OfType<Button>().First(button => (button.Content as AppIcon)?.IconKey == "ArrowUp");
+            var moveUp = view.GetVisualDescendants().OfType<Button>().First(button => IconOf(button) == "ArrowUp");
 
             Assert.True(LeftOf(add, view) < LeftOf(duplicate, view));
             Assert.True(LeftOf(duplicate, view) < LeftOf(moveUp, view));
