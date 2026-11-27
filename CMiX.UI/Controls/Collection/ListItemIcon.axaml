@@ -10,10 +10,6 @@
     <UserControl.Styles>
         <Style Selector="ui|ListItemIcon">
             <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemIconBrush, FallbackValue={x:Null}}" />
-            <Setter Property="IconOpacity" Value="{DynamicResource OpacityIconIdle}" />
-        </Style>
-        <Style Selector="ui|ListItemIcon:kind">
-            <Setter Property="IconOpacity" Value="1" />
         </Style>
         <Style Selector="ui|ListItemIcon:hidden">
             <Setter Property="ui:IconState.IsMuted" Value="True" />
@@ -29,7 +25,6 @@
         <ui:AppIcon
             x:Name="icon"
             CategoryBrush="{Binding IconBrush, ElementName=listItemIcon}"
-            Opacity="{Binding IconOpacity, ElementName=listItemIcon}"
             IconKey="{Binding Icon, ElementName=listItemIcon}" />
 
         <ui:StackPanelIcons DockPanel.Dock="Right">

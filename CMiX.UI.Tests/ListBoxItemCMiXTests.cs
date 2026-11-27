@@ -248,12 +248,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheIconOfAListWithNoBrush_HasTheTextColourOfTheRowAndTheIdleOpacity()
+        public void Show_TheIconOfAListWithNoBrush_HasTheTextColourOfTheRowAndIsBright()
         {
             var icon = IconOf(ContainerAt(ShowList(null, Rows()), 0));
 
             Assert.Equal(Tokens.Color("TextQuietBrush"), ColorOf(icon.Foreground));
-            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), icon.Opacity);
+            Assert.Equal(1, icon.Opacity);
         }
 
         [AvaloniaFact]

@@ -83,11 +83,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AListItemIcon_HasTheIdleOpacity()
+        public void Show_AListItemIcon_IsBright()
         {
             var item = ShowAtTheLeft(new ListItemIcon { Icon = "Folder", Title = "Item" });
 
-            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOf(item).Opacity);
+            Assert.Equal(1, IconOf(item).Opacity);
         }
 
         [AvaloniaFact]

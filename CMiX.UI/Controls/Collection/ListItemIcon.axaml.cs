@@ -14,7 +14,6 @@ namespace CMiX.UI.Controls.Collection
     {
         static ListItemIcon()
         {
-            IconBrushProperty.Changed.AddClassHandler<ListItemIcon>((item, _) => item.UpdatePseudoClasses());
             IsCheckedProperty.Changed.AddClassHandler<ListItemIcon>((item, _) => item.UpdatePseudoClasses());
         }
 
@@ -25,7 +24,6 @@ namespace CMiX.UI.Controls.Collection
 
         private void UpdatePseudoClasses()
         {
-            PseudoClasses.Set(":kind", IconBrush != null);
             PseudoClasses.Set(":hidden", IsChecked);
         }
 
@@ -66,16 +64,6 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(IconBrushProperty);
             set => SetValue(IconBrushProperty, value);
-        }
-
-        public static readonly StyledProperty<double> IconOpacityProperty =
-            AvaloniaProperty.Register<ListItemIcon, double>(nameof(IconOpacity), 1);
-
-        // The opacity of the icon. The styles of ListItemIcon set it from the state of the item.
-        public double IconOpacity
-        {
-            get => GetValue(IconOpacityProperty);
-            set => SetValue(IconOpacityProperty, value);
         }
     }
 }
