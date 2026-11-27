@@ -57,8 +57,9 @@
                 </ui:StackPanelPositioned>
 
                 <ui:StackPanelPositioned>
-                    <ui:ComboBoxCaptioned
+                    <ui:ListBoxCaptioned
                         Caption="Horizontal Alignment"
+                        ItemTemplate="{StaticResource DataTemplateValueIcon}"
                         ItemsSource="{x:Static Resources:EnumProviders.TextHorizontalAlignment}"
                         ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
                         SelectedItem="{Binding HorizontalAlignment.Value}" />

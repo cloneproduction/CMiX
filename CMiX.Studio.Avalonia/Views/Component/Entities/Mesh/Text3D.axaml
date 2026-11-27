@@ -34,14 +34,16 @@
             ResetCommand="{Binding ResetCommand}" />
 
         <ui:StackPanelPositioned>
-            <ui:ComboBoxCaptioned
+            <ui:ListBoxCaptioned
                 Caption="Text Alignment"
+                ItemTemplate="{StaticResource DataTemplateValueIcon}"
                 ItemsSource="{x:Static Resources:EnumProviders.HorizontalAlignment}"
                 ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
                 SelectedItem="{Binding HorizontalAlignment.Value}" />
 
-            <ui:ComboBoxCaptioned
+            <ui:ListBoxCaptioned
                 Caption="Paragraph Alignment"
+                ItemTemplate="{StaticResource DataTemplateValueIcon}"
                 ItemsSource="{x:Static Resources:EnumProviders.ParagraphAlignment}"
                 ResetCommand="{Binding ParagraphAlignment.ResetCommand}"
                 SelectedItem="{Binding ParagraphAlignment.Value}" />
