@@ -8,17 +8,16 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Number
 {
     [TemplatePart("PART_TextBox", typeof(TextBox))]
-    public class NumericInput : TemplatedControl
+    public class NumericInput : TemplatedControl, IModeTemporary
     {
         private TextBox? _textBox;
-        private WindowPress? _press;
+        private PressEndsMode? _modePress;
 
         public static readonly StyledProperty<double> ValueProperty =
             AvaloniaProperty.Register<NumericInput, double>(nameof(Value), 0.0, defaultBindingMode: BindingMode.TwoWay);
@@ -71,8 +70,6 @@ namespace CMiX.UI.Controls.Number
             if (_textBox != null)
             {
                 _textBox.KeyDown -= TextBox_KeyDown;
-                _textBox.PointerExited -= TextBox_PointerExited;
-                _textBox.PointerEntered -= TextBox_PointerEntered;
                 _textBox.DoubleTapped -= TextBox_DoubleTapped;
             }
 
@@ -80,8 +77,6 @@ namespace CMiX.UI.Controls.Number
             if (_textBox != null)
             {
                 _textBox.KeyDown += TextBox_KeyDown;
-                _textBox.PointerExited += TextBox_PointerExited;
-                _textBox.PointerEntered += TextBox_PointerEntered;
                 _textBox.DoubleTapped += TextBox_DoubleTapped;
             }
         }
@@ -115,7 +110,8 @@ namespace CMiX.UI.Controls.Number
                 _textBox.Text = ValueText.FormatDisplayInteger(Value);
             else
                 _textBox.Text = ValueText.FormatDisplay(Value);
-            AddParentWindowHandlers();
+            _modePress?.Dispose();
+            _modePress = PressEndsMode.Start(this, this);
             Dispatcher.UIThread.Post(() =>
             {
                 _textBox.Focus();
@@ -126,7 +122,8 @@ namespace CMiX.UI.Controls.Number
         private void ExitEditMode()
         {
             IsVisible = false;
-            RemoveParentWindowHandlers();
+            _modePress?.Dispose();
+            _modePress = null;
             var topLevel = TopLevel.GetTopLevel(this);
             topLevel?.Focus();
         }
@@ -147,6 +144,12 @@ namespace CMiX.UI.Controls.Number
         {
             IsEditing = false;
         }
+
+        bool IModeTemporary.IsInMode => IsEditing;
+
+        void IModeTemporary.CommitMode() => Commit();
+
+        void IModeTemporary.CancelMode() => Cancel();
 
         private void TextBox_KeyDown(object? sender, KeyEventArgs e)
         {
@@ -170,49 +173,11 @@ namespace CMiX.UI.Controls.Number
             (next as Control)?.BringIntoView();
         }
 
-        private void TextBox_PointerExited(object? sender, PointerEventArgs e)
-        {
-            if (IsEditing)
-                AddParentWindowHandlers();
-        }
-
-        private void TextBox_PointerEntered(object? sender, PointerEventArgs e)
-        {
-            RemoveParentWindowHandlers();
-        }
-
-        private void AddParentWindowHandlers()
-        {
-            _press?.Dispose();
-            // The bubble phase comes after the tunnel handler of a popup, which looks at the edit before it ends.
-            _press = WindowPress.HookHandledToo(this, RoutingStrategies.Bubble, ParentWindow_OnPointerPressed);
-        }
-
-        private void RemoveParentWindowHandlers()
-        {
-            _press?.Dispose();
-            _press = null;
-        }
-
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             if (IsEditing)
                 Cancel();
             base.OnDetachedFromVisualTree(e);
-        }
-
-        // This only commits or cancels this field's own stale edit - it must not mark the
-        // event Handled, or a click meant for a different control (opening its context menu,
-        // starting its own edit) never reaches it, since this handler runs on the whole window.
-        private void ParentWindow_OnPointerPressed(object? sender, PointerPressedEventArgs e)
-        {
-            RemoveParentWindowHandlers();
-            if (!IsEditing) return;
-
-            if (e.GetCurrentPoint(sender as Visual).Properties.IsRightButtonPressed)
-                Cancel();
-            else
-                Commit();
         }
     }
 }

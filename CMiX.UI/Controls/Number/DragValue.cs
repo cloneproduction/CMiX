@@ -163,11 +163,7 @@ namespace CMiX.UI.Controls.Number
 
         private void Control_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            var rightPressed = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
-            _contextMenuGuard.PointerPressed(rightPressed);
-
-            if (rightPressed)
-                IsEditing = false;
+            _contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed);
         }
 
         // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.

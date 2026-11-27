@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
@@ -74,6 +76,76 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new object?[] { "Reset" }, box.ContextMenu!.Items.OfType<MenuItem>().Where(i => i.Header is string h && h.StartsWith("Reset")).Select(i => i.Header).ToList());
+        }
+
+        // A right press ends the edit with a cancel and opens no menu. A left press outside the edit box commits.
+
+        private static DragValue NewEditedDragValue(Control other, out Window window)
+        {
+            var drag = new DragValue { Width = 200, Height = 30, Value = 4, ResetCommand = new RelayCommand(() => { }) };
+            window = TestWindow.ShowWithoutClips(new StackPanel { Children = { drag, other } }, 300, 200);
+            drag.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            Parts.Find<TextBox>(drag, "PART_TextBox").Text = "7";
+            return drag;
+        }
+
+        [AvaloniaFact]
+        public void RightPress_OutsideInEditMode_CancelsTheTextAndOpensNoMenu()
+        {
+            var other = new Border
+            {
+                Width = 100,
+                Height = 30,
+                Background = Brushes.Gray,
+                ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Other" } } },
+            };
+            var drag = NewEditedDragValue(other, out var window);
+
+            PointerInput.Click(window, other, MouseButton.Right);
+
+            Assert.False(drag.IsEditing);
+            Assert.Equal(4, drag.Value);
+            Assert.False(other.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_OnItInEditMode_CancelsAndOpensNoResetMenu()
+        {
+            var drag = NewEditedDragValue(new Border(), out var window);
+
+            PointerInput.Click(window, drag, MouseButton.Right);
+
+            Assert.False(drag.IsEditing);
+            Assert.Equal(4, drag.Value);
+            Assert.False(drag.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_OnItNotEditing_OpensTheResetMenu()
+        {
+            var drag = new DragValue { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
+            var window = TestWindow.ShowWithoutClips(drag, 300, 200);
+
+            PointerInput.Click(window, drag, MouseButton.Right);
+
+            Assert.True(drag.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_OnTheTrailingButtonInEditMode_CommitsTheText()
+        {
+            var button = new Button { Content = "Assign" };
+            var drag = new DragValue { Width = 200, Height = 30, Value = 4, TrailingContent = button };
+            TestWindow.ShowWithoutClips(drag, 300, 200);
+            drag.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            Parts.Find<TextBox>(drag, "PART_TextBox").Text = "7";
+
+            PointerInput.Click((Window)TopLevel.GetTopLevel(drag)!, button, MouseButton.Left);
+
+            Assert.False(drag.IsEditing);
+            Assert.Equal(7, drag.Value);
         }
 
         // The drag steps have one source. Shift must stay slower than the normal drag.

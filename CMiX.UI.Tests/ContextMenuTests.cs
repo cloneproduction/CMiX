@@ -61,7 +61,7 @@ namespace CMiX.UI.Tests
 
             var requests = RightClick(window, slider);
 
-            Assert.True(requests > 0, "The right-click raised no context request.");
+            Assert.Equal(0, requests);
             Assert.False(slider.IsEditing);
             Assert.False(slider.ContextMenu!.IsOpen);
         }

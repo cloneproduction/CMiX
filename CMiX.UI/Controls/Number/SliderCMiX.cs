@@ -152,16 +152,6 @@ namespace CMiX.UI.Controls.Number
             var properties = e.GetCurrentPoint(this).Properties;
             _contextMenuGuard.PointerPressed(properties.IsRightButtonPressed);
 
-            if (properties.IsRightButtonPressed)
-            {
-                if (IsEditing == false)
-                    return;
-
-                IsEditing = false;
-                e.Handled = true;
-                return;
-            }
-
             if (!properties.IsLeftButtonPressed || IsEditing || Border == null)
                 return;
 
