@@ -248,11 +248,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheIconOfAListWithNoBrush_KeepsTheIdleGrey()
+        public void Show_TheIconOfAListWithNoBrush_HasTheTextColourOfTheRowAndTheIdleOpacity()
         {
             var icon = IconOf(ContainerAt(ShowList(null, Rows()), 0));
 
-            Assert.Equal(Tokens.Color("ForegroundBrush"), ColorOf(icon.Foreground));
+            Assert.Equal(Tokens.Color("TextQuietBrush"), ColorOf(icon.Foreground));
             Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), icon.Opacity);
         }
 
@@ -264,7 +264,7 @@ namespace CMiX.UI.Tests
             var row = ContainerAt(ShowList(Kind, rows), 0);
 
             Assert.Equal(Tokens.Color("TextMutedBrush"), TextOf(row));
-            Assert.Equal(Tokens.Color("TextMutedBrush"), ColorOf(IconOf(row).Foreground));
+            Assert.Equal(Tokens.Color("IconMutedBrush"), ColorOf(IconOf(row).Foreground));
         }
 
         [AvaloniaFact]
