@@ -29,7 +29,17 @@
             Grid.Row="1"
             Background="{DynamicResource Grey600Brush}"
             Content="{Binding AddCaption, ElementName=listPanelItem}"
+            IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
             Theme="{StaticResource ToggleButtonPopup}" />
+
+        <Button
+            x:Name="addButton"
+            Grid.Row="1"
+            Background="{DynamicResource Grey600Brush}"
+            Command="{Binding AddCommand, ElementName=listPanelItem}"
+            CommandParameter="{Binding AddCommandParameter, ElementName=listPanelItem}"
+            Content="{Binding AddCaption, ElementName=listPanelItem}"
+            IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
         <Popup
             Grid.Row="1"

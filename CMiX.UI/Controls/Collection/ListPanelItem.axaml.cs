@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -76,6 +77,25 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(AddCaptionProperty);
             set => SetValue(AddCaptionProperty, value);
+        }
+
+        // A list that adds one kind sets AddCommand and shows a button instead of the popup.
+        public static readonly StyledProperty<ICommand?> AddCommandProperty =
+            AvaloniaProperty.Register<ListPanelItem, ICommand?>(nameof(AddCommand));
+
+        public ICommand? AddCommand
+        {
+            get => GetValue(AddCommandProperty);
+            set => SetValue(AddCommandProperty, value);
+        }
+
+        public static readonly StyledProperty<object?> AddCommandParameterProperty =
+            AvaloniaProperty.Register<ListPanelItem, object?>(nameof(AddCommandParameter));
+
+        public object? AddCommandParameter
+        {
+            get => GetValue(AddCommandParameterProperty);
+            set => SetValue(AddCommandParameterProperty, value);
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =

@@ -11,6 +11,7 @@ using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
 namespace CMiX.UI.Tests
@@ -91,6 +92,37 @@ namespace CMiX.UI.Tests
 
             Assert.True(popup.IsOpen);
             Assert.Same(panel, ((ContentControl)((ContentControl)popup.Child!).Content!).Content);
+        }
+
+        [AvaloniaFact]
+        public void AddCommand_Set_ShowsAButtonThatRunsItAndHidesTheToggle()
+        {
+            object? received = null;
+            var list = NewList();
+            list.AddCommand = new RelayCommand<object?>(parameter => received = parameter);
+            list.AddCommandParameter = "the kind";
+            var (window, _) = Show(list);
+            var button = list.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
+            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "addToggle");
+            Assert.True(button.IsVisible);
+            Assert.Equal("Add", button.Content);
+            Assert.False(toggle.IsVisible);
+
+            PointerInput.Click(window, button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);
+
+            Assert.Equal("the kind", received);
+        }
+
+        [AvaloniaFact]
+        public void AddCommand_NotSet_ShowsTheToggleAndNoButton()
+        {
+            var (_, list) = Show(NewList());
+
+            var button = list.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
+            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "addToggle");
+
+            Assert.True(toggle.IsVisible);
+            Assert.False(button.IsVisible);
         }
 
         [AvaloniaFact]
