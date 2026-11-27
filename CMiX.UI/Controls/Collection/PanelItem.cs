@@ -57,12 +57,31 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<string> TitleProperty =
-            AvaloniaProperty.Register<PanelItem, string>(nameof(Title), string.Empty);
+            AvaloniaProperty.Register<PanelItem, string>(nameof(Title), string.Empty, defaultBindingMode: BindingMode.TwoWay);
 
         public string Title
         {
             get => GetValue(TitleProperty);
             set => SetValue(TitleProperty, value);
+        }
+
+        // The kind icon before the title. No key hides the icon cell.
+        public static readonly StyledProperty<string?> IconKeyProperty =
+            AvaloniaProperty.Register<PanelItem, string?>(nameof(IconKey));
+
+        public string? IconKey
+        {
+            get => GetValue(IconKeyProperty);
+            set => SetValue(IconKeyProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> IconBrushProperty =
+            AvaloniaProperty.Register<PanelItem, IBrush?>(nameof(IconBrush));
+
+        public IBrush? IconBrush
+        {
+            get => GetValue(IconBrushProperty);
+            set => SetValue(IconBrushProperty, value);
         }
 
         // The toggle in the header. The theme gives it a face and a meaning, for example visible or on.

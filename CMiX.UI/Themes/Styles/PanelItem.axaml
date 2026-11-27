@@ -23,7 +23,12 @@
                     </Expander.Styles>
 
                     <Expander.Header>
-                        <ui:RowContent Name="PART_Header" IsReadOnly="True" Text="{TemplateBinding Title}">
+                        <ui:RowContent
+                            Name="PART_Header"
+                            IconKey="{TemplateBinding IconKey}"
+                            IconBrush="{TemplateBinding IconBrush}"
+                            IsReadOnly="True"
+                            Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                             <ui:RowContent.Toggles>
                                 <ui:StackPanelIcons Name="PART_Toggles">
 

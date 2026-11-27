@@ -150,6 +150,38 @@ namespace CMiX.UI.Tests
             Assert.Equal(lefts.Count, lefts.Distinct().Count());
         }
 
+        [AvaloniaFact]
+        public void IconKey_Set_ShowsTheIconWithTheBrushInTheHeader()
+        {
+            var item = new PanelItem { Title = "Grid", IconKey = "Close", IconBrush = Brushes.Crimson };
+            Show(item);
+            var icon = Parts.Find<AppIcon>(HeaderOf(item), "PART_KindIcon");
+
+            Assert.True(icon.IsEffectivelyVisible);
+            Assert.Equal("Close", icon.IconKey);
+            Assert.Same(Brushes.Crimson, icon.Foreground);
+        }
+
+        [AvaloniaFact]
+        public void Show_NoIconKey_HidesTheIconCell()
+        {
+            var (_, item) = Show();
+
+            Assert.False(Parts.Find<Border>(HeaderOf(item), "PART_Icons").IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Title_AnEditInTheNameBox_WritesTheTitle()
+        {
+            var (_, item) = Show();
+            var header = Parts.Find<RowContent>(item, "PART_Header");
+
+            header.NameBox!.Text = "Renamed";
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Renamed", item.Title);
+        }
+
         private static (Window window, PanelItem selected, PanelItem other) ShowTwo()
         {
             var selected = new PanelItem { Title = "Blur", IsSelected = true };
