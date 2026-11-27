@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -16,7 +17,7 @@ namespace CMiX.UI.Popups
 {
     // A press outside the open popups (a panel, a dropdown, a menu, a flyout) only ends them, and does nothing else: the control
     // under the pointer gets neither the press nor its release, so a click does not select a row and a right click opens no menu.
-    // When a popup that the press is outside of has a value in edit mode, the press ends the edit and the popup stays open. Else
+    // When a popup that the press is outside of has a control in a mode, the press ends the mode and the popup stays open. Else
     // the press closes every popup that it is outside of. A popup that holds the point stays open, and so do the popups that were
     // open before it: a press in a menu closes the panel that opened beside the menu, not the menu. A tooltip is not a popup here.
     // Install it once for the application. It listens on every top level, the windows and the popups.
@@ -78,9 +79,12 @@ namespace CMiX.UI.Popups
             if (outside.Count == 0)
                 return;
 
-            // The editors end their edit, so the text is kept, and the popup stays open until the next press outside: the pointer
-            // going away does not close it any more.
-            var editing = outside.Where(popup => PointerAwayCloser.EndEdits(popup.Child)).ToList();
+            // A left press commits the modes and a right press cancels them. The popup stays open until the next press outside: the
+            // pointer going away does not close it any more.
+            Func<Control?, bool> endModes = PointerAwayCloser.CommitModes;
+            if (e.GetCurrentPoint(root).Properties.IsRightButtonPressed)
+                endModes = PointerAwayCloser.CancelModes;
+            var editing = outside.Where(popup => endModes(popup.Child)).ToList();
             foreach (var behavior in editing.SelectMany(popup => global::Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(popup).OfType<ClosePopupBehavior>()))
                 behavior.EditEndedOutside();
 

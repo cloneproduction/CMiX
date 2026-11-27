@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Popups
 {
@@ -102,16 +103,31 @@ namespace CMiX.UI.Popups
             return pos.X >= -far && pos.Y >= -far && pos.X <= size.Width + far && pos.Y <= size.Height + far;
         }
 
-        public static bool IsEditing(Control? content) =>
-            content != null && content.GetVisualDescendants().OfType<IEditableValue>().Any(editor => editor.IsEditing);
+        public static bool IsEditing(Control? content) => ModesOf(content).Count > 0;
 
-        // Ends every edit of the content and says whether there was one. The editors of a popup cannot do it
+        // Commits every mode of the content and says whether there was one. The controls of a popup cannot do it
         // themselves: a popup is a window of its own, and a press in the main window does not reach it.
-        public static bool EndEdits(Control? content)
+        public static bool CommitModes(Control? content)
         {
-            var editing = content?.GetVisualDescendants().OfType<IEditableValue>().Where(editor => editor.IsEditing).ToList();
-            editing?.ForEach(editor => editor.EndEdit());
-            return editing?.Count > 0;
+            var modes = ModesOf(content);
+            modes.ForEach(mode => mode.CommitMode());
+            return modes.Count > 0;
+        }
+
+        // Cancels every mode of the content and says whether there was one.
+        public static bool CancelModes(Control? content)
+        {
+            var modes = ModesOf(content);
+            modes.ForEach(mode => mode.CancelMode());
+            return modes.Count > 0;
+        }
+
+        private static List<IModeTemporary> ModesOf(Control? content)
+        {
+            if (content == null)
+                return new List<IModeTemporary>();
+
+            return content.GetVisualDescendants().OfType<IModeTemporary>().Where(mode => mode.IsInMode).ToList();
         }
 
         // Some popups focus a text box when they open, so the focus alone does not mean typing.

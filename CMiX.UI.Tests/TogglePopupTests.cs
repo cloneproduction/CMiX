@@ -323,6 +323,35 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void RightPressOutside_WhileADragValueIsEdited_CancelsTheTextAndOpensNoMenu()
+        {
+            var other = new Border
+            {
+                Width = 100,
+                Height = 30,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Background = Avalonia.Media.Brushes.Gray,
+                ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Other" } } },
+            };
+            var drag = new DragValue { Minimum = 0, Maximum = 10, Value = 1, Width = 200, Height = 25 };
+            var toggle = new ToggleButton { Content = "Open", Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
+            var popup = new Popup { Child = new Border { Child = drag } };
+            TogglePopup.SetToggle(popup, toggle);
+            var window = ShowInPanel(other, toggle, popup);
+            Open(window, toggle);
+            drag.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            TextBoxOf(drag).Text = "7";
+
+            PointerInput.Click(window, other, MouseButton.Right);
+
+            Assert.False(drag.IsEditing);
+            Assert.Equal(1, drag.Value, 3);
+            Assert.True(popup.IsOpen);
+            Assert.False(other.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
         public void PointerAway_AfterAnEdit_ClosesOnlyOnAPressOutside()
         {
             var (window, toggle, popup, _) = ShowEditing();
