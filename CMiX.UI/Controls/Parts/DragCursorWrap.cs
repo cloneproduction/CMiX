@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -8,12 +9,13 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Parts
 {
     // Keeps a drag going when the real cursor reaches the edge of the window, like the continuous grab of Blender.
-    // The cursor is hidden during the drag. At the edge it is placed near the opposite edge, and the jump is
-    // taken out of the positions that this class returns, so the control sees one continuous movement.
+    // The cursor of the captured element hides from the press to Dispose, also when the mouse leaves the control.
+    // At the edge the cursor is placed near the opposite edge, and the jump is taken out of the positions that this
+    // class returns, so the control sees one continuous movement.
     // The cursor stays over the window, and so does the release. Over another window, the release can go to that
     // window and the drag never ends. The window is cut to its screen, because the cursor cannot leave the screen.
     // One instance for each drag.
-    internal sealed class DragCursorWrap
+    internal sealed class DragCursorWrap : IDisposable
     {
         // The cursor is moved when it is this close to an edge of its screen, in pixels.
         private const int TriggerDistance = 1;
@@ -28,6 +30,8 @@ namespace CMiX.UI.Controls.Parts
         private const int MovesToWait = 8;
 
         private readonly Visual visual;
+        private readonly InputElement captured;
+        private readonly Cursor? cursorBefore;
         private global::Avalonia.Vector shift;
         private global::Avalonia.Vector pendingJump;
         private PixelPoint? arrival;
@@ -36,11 +40,18 @@ namespace CMiX.UI.Controls.Parts
         private PixelRect? region;
         private Point last;
 
-        public DragCursorWrap(Visual visual, Point start)
+        // The positions are in the units of the visual. The captured element holds the pointer and shows the cursor.
+        public DragCursorWrap(Visual visual, Point start, InputElement captured)
         {
             this.visual = visual;
+            this.captured = captured;
             last = start;
+            cursorBefore = captured.Cursor;
+            captured.Cursor = new Cursor(StandardCursorType.None);
         }
+
+        // The cursor comes back as it was before the press.
+        public void Dispose() => captured.Cursor = cursorBefore;
 
         // The position of the pointer in the units of the visual, as if the cursor had never been moved by a wrap.
         public Point Position(PointerEventArgs e)

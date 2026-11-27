@@ -129,9 +129,9 @@ namespace CMiX.UI.Controls.Number
         {
             isDragging = false;
             _dragStarted = false;
+            _wrap?.Dispose();
             _wrap = null;
             PseudoClasses.Set(":pressed", false);
-            Cursor = Cursor.Default;
         }
 
         // The thumb follows the cursor: one pixel of mouse move is one pixel of the track.
@@ -174,11 +174,10 @@ namespace CMiX.UI.Controls.Number
             _dragStarted = false;
             _lastPoint = e.GetPosition(Border);
             _mouseDownPoint = _lastPoint;
-            _wrap = new DragCursorWrap(Border, _lastPoint);
+            _wrap = new DragCursorWrap(Border, _lastPoint, this);
             e.Pointer.Capture(this);
             _interaction = InteractionHost.BeginDrag(DataContext);
             Focus();
-            Cursor = new Cursor(StandardCursorType.None);
             PseudoClasses.Set(":pressed", true);
             e.Handled = true;
         }
@@ -268,10 +267,7 @@ namespace CMiX.UI.Controls.Number
             DragEditHelper.PlaceCursorAt(InsideTheTrack(pointToScreen));
             e.Pointer.Capture(null);
             _interaction?.Dispose();
-
-            isDragging = false;
-            PseudoClasses.Set(":pressed", false);
-            Cursor = Cursor.Default;
+            EndDrag();
         }
     }
 }

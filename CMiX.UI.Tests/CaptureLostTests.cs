@@ -149,6 +149,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Press_ADragValue_HidesTheCursorBeforeTheFirstMove()
+        {
+            var (_, window, border, center) = ShowDragValue();
+
+            window.MouseMove(center);
+            window.MouseDown(center, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(StandardCursorType.None.ToString(), border.Cursor?.ToString());
+
+            window.MouseUp(center, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(StandardCursorType.None.ToString(), border.Cursor?.ToString());
+        }
+
+        [AvaloniaFact]
         public void Click_ADragValueWithoutAMove_StartsTheEdit()
         {
             var (drag, window, _, center) = ShowDragValue();

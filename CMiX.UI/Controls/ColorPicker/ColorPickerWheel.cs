@@ -19,7 +19,6 @@ namespace CMiX.UI.Controls.ColorPicker
 
         private Ellipse? _cursorEllipse;
         private bool _isDragging;
-        private Cursor? _cursorBeforeDrag;
 
         // The pointer of the last event, and how far the point that sets the color is from the pointer. The point
         // follows the pointer exactly, until Shift slows it down: then it moves only a fraction of the mouse, and the
@@ -59,7 +58,7 @@ namespace CMiX.UI.Controls.ColorPicker
                 BeginDrag();
 
                 _lastPointer = e.GetPosition(this);
-                _wrap = new DragCursorWrap(this, _lastPointer);
+                _wrap = new DragCursorWrap(this, _lastPointer, this);
                 _offset = default;
                 SetColor(_lastPointer);
                 e.Pointer.Capture(this);
@@ -97,15 +96,11 @@ namespace CMiX.UI.Controls.ColorPicker
             }
         }
 
-        // The cursor is hidden for the whole drag, also when the mouse is outside the wheel, and comes back at the end.
-        // This is set here and not by a style on the state of the mouse, because that state ends when the pointer
-        // leaves the wheel, while the drag goes on.
+        // The wrap hides the cursor for the whole drag, also when the mouse is outside the wheel.
         private void BeginDrag()
         {
             _isDragging = true;
             PseudoClasses.Set(":dragging", true);
-            _cursorBeforeDrag = Cursor;
-            Cursor = new Cursor(StandardCursorType.None);
         }
 
         private void EndDrag()
@@ -114,9 +109,9 @@ namespace CMiX.UI.Controls.ColorPicker
                 return;
 
             _isDragging = false;
+            _wrap?.Dispose();
             _wrap = null;
             PseudoClasses.Set(":dragging", false);
-            Cursor = _cursorBeforeDrag;
         }
 
         // The cursor goes back on the indicator of the color, as the cursor of a slider goes back on its thumb.

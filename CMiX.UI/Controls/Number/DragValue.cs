@@ -94,7 +94,7 @@ namespace CMiX.UI.Controls.Number
 
             _mouseDownPos = e.GetPosition(_borderValueDisplay);
             _cursorDownScreenPos = DragEditHelper.GetMousePosition();
-            _wrap = new DragCursorWrap(_borderValueDisplay, _mouseDownPos.Value);
+            _wrap = new DragCursorWrap(_borderValueDisplay, _mouseDownPos.Value, _borderValueDisplay);
             _dragging = false;
 
             e.Pointer.Capture(_borderValueDisplay);
@@ -120,7 +120,6 @@ namespace CMiX.UI.Controls.Number
                     return;
 
                 _dragging = true;
-                _borderValueDisplay.Cursor = new Cursor(StandardCursorType.None);
                 _lastPosition = current;
                 return;
             }
@@ -154,8 +153,8 @@ namespace CMiX.UI.Controls.Number
         private void EndDrag()
         {
             PseudoClasses.Set(":pressed", false);
-            _borderValueDisplay?.ClearValue(CursorProperty);
             _mouseDownPos = null;
+            _wrap?.Dispose();
             _wrap = null;
             _cursorDownScreenPos = null;
             _dragging = false;
