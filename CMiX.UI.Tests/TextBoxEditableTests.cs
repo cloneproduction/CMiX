@@ -114,6 +114,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void DoubleTap_OnTheTextOfAReadOnlyBox_LeavesTheTapToTheRowAndStartsNoEdit()
+        {
+            var shown = Show();
+            shown.Box.IsReadOnly = true;
+
+            var handled = DoubleTap(shown.Window, shown.Text);
+            shown.Box.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(shown.Input.IsVisible);
+            Assert.False(handled);
+            Assert.False(shown.Box.IsEditing);
+        }
+
+        [AvaloniaFact]
         public void DoubleTap_AwayFromTheText_LeavesTheTapToTheRow()
         {
             var shown = Show();

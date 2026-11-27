@@ -1,0 +1,65 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The content of a row: the chevron cell and the kind icon in one icon cell, the name box with its suffix, the toggles at the right end.
+         The geometry is the one of a row of the tree. The host draws the surface, the indent and the state around it. -->
+    <ControlTheme x:Key="{x:Type ui:RowContent}" TargetType="ui:RowContent">
+        <Setter Property="Padding" Value="{DynamicResource RowContentMargin}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="root"
+                    Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}">
+                    <DockPanel>
+
+                        <ContentPresenter
+                            Name="PART_Toggles"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Toggles}"
+                            DockPanel.Dock="Right" />
+
+                        <Border
+                            Name="PART_Icons"
+                            Padding="{DynamicResource IconCellMargin}"
+                            VerticalAlignment="Center"
+                            Background="Transparent"
+                            DockPanel.Dock="Left">
+                            <ui:StackPanelIcons>
+                                <Panel
+                                    Name="PART_Disclosure"
+                                    Width="{DynamicResource IconSize}"
+                                    Height="{DynamicResource IconSize}"
+                                    IsVisible="{TemplateBinding HasDisclosureCell}">
+                                    <ui:Chevron
+                                        Name="PART_Chevron"
+                                        IsOpen="{TemplateBinding IsOpen}"
+                                        IsVisible="{TemplateBinding CanOpen}" />
+                                </Panel>
+                                <ui:AppIcon
+                                    Name="PART_KindIcon"
+                                    IconKey="{TemplateBinding IconKey}"
+                                    Foreground="{TemplateBinding IconBrush}"
+                                    Size="{DynamicResource IconSize}"
+                                    IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </ui:StackPanelIcons>
+                        </Border>
+
+                        <ui:TextBoxEditable
+                            Name="PART_Name"
+                            Padding="{DynamicResource RowNameBoxPadding}"
+                            VerticalAlignment="Center"
+                            HighlightText="{TemplateBinding HighlightText}"
+                            IsReadOnly="{TemplateBinding IsReadOnly}"
+                            Suffix="{TemplateBinding Suffix}"
+                            Text="{TemplateBinding Text, Mode=TwoWay}" />
+
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

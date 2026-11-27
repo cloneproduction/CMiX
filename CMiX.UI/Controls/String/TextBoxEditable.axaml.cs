@@ -56,6 +56,15 @@ namespace CMiX.UI.Controls.String
             set => SetValue(HighlightTextProperty, value);
         }
 
+        // A read only box shows the text and never starts an edit: the name of a group or the title of a card.
+        public static readonly StyledProperty<bool> IsReadOnlyProperty =
+            AvaloniaProperty.Register<TextBoxEditable, bool>(nameof(IsReadOnly));
+        public bool IsReadOnly
+        {
+            get => GetValue(IsReadOnlyProperty);
+            set => SetValue(IsReadOnlyProperty, value);
+        }
+
         private TopLevel? _parentTopLevel;
         private readonly ContextMenuGuard _contextMenuGuard;
 
@@ -64,6 +73,12 @@ namespace CMiX.UI.Controls.String
             IsEditingProperty.Changed.AddClassHandler<TextBoxEditable>((textbox, e) =>
             {
                 if (!e.GetNewValue<bool>()) return;
+
+                if (textbox.IsReadOnly)
+                {
+                    textbox.SetCurrentValue(IsEditingProperty, false);
+                    return;
+                }
 
                 textbox.OnSwitchToEditingMode();
                 textbox.inputValue.Focus();
@@ -103,6 +118,9 @@ namespace CMiX.UI.Controls.String
         // (to select a word), is taken here, so the row does not see it.
         private void TextBoxEditable_DoubleTapped(object? sender, TappedEventArgs e)
         {
+            if (IsReadOnly)
+                return;
+
             if (ReferenceEquals(e.Source, textDisplay))
             {
                 OnSwitchToEditingMode();
