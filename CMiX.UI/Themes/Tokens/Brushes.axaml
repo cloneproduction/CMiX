@@ -58,15 +58,13 @@
     <!-- The states of the controls. Every theme reads these brushes, so a grey changes in one place.
          Surface controls (buttons, toggles, combo boxes, values, sliders): idle, then one step up under the pointer,
          then one step under idle while pressed (a press makes the control darker). The pressed grey is not the grey of a
-         surface (Grey100 to Grey400), so a pressed control shows on the window and on every panel. The on state is accent-inactive, and accent under the pointer.
+         surface (Grey100 to Grey400), so a pressed control shows on the window and on every panel. The on state is AccentMutedBrush,
+         under the pointer too, with ActiveForegroundBrush text.
          Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha. -->
     <SolidColorBrush x:Key="StateIdleBrush" Color="{DynamicResource Grey600}" />
     <SolidColorBrush x:Key="StateHoverBrush" Color="{DynamicResource Grey700}" />
     <SolidColorBrush x:Key="StatePressedBrush" Color="{DynamicResource Grey500}" />
     <SolidColorBrush x:Key="RowHoverBrush" Color="{DynamicResource RowHover}" />
-    <!-- A control that is on, or a row that is selected, under the pointer. At rest it has AccentMutedBrush. The text on the two
-         fills is ActiveForegroundBrush. -->
-    <SolidColorBrush x:Key="StateOnHoverBrush" Color="{DynamicResource AccentHover}" />
 
     <!-- A muted warning: the frame of a target that refuses a drop, the mark of a conflict. -->
     <SolidColorBrush x:Key="WarningMutedBrush" Color="{DynamicResource WarningMuted}" />

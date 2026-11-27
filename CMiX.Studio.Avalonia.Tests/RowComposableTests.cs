@@ -84,14 +84,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Pointer_OverASelectedRow_MakesItBlue()
+        public void Pointer_OverASelectedRow_KeepsTheMutedAccent()
         {
             var row = FirstRow();
 
             row.IsSelected = true;
             Pointer(row, true);
 
-            Assert.Equal(Brush("StateOnHoverBrush"), Background(row));
+            Assert.Equal(Brush("AccentMutedBrush"), Background(row));
         }
 
         private (Window Window, TextBoxEditable Name) ShowName()

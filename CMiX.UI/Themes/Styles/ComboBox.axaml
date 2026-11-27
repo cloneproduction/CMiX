@@ -132,18 +132,11 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-        <Style Selector="^:selected:not(:pointerover) /template/ Border#root">
+        <Style Selector="^:selected /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
-        </Style>
-        <Style Selector="^:selected:pointerover /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource StateOnHoverBrush}" />
         </Style>
         <Style Selector="^:pointerover:not(:selected) /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-        </Style>
-        <!-- The row that the arrow keys moved to while the search field has the focus (see ComboBoxSearch). A selected row looks like a selected row under the pointer. -->
-        <Style Selector="^.highlighted:selected /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource StateOnHoverBrush}" />
         </Style>
     </ControlTheme>
 

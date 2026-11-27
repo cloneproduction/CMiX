@@ -354,8 +354,8 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 
 | Kind | Controls | Idle | Under the pointer | Pressed | On |
 |---|---|---|---|---|---|
-| Surface | button, toggle, combo box, drag value, slider, scroll bar, radio button | `StateIdleBrush` | `StateHoverBrush` | `StatePressedBrush` | accent-inactive, accent under the pointer |
-| Row | list item, combo item, menu item, composable item | transparent | `RowHoverBrush` | – | selected: accent-inactive, accent under the pointer |
+| Surface | button, toggle, combo box, drag value, slider, scroll bar, radio button | `StateIdleBrush` | `StateHoverBrush` | `StatePressedBrush` | `AccentMutedBrush`, under the pointer too |
+| Row | list item, combo item, menu item, composable item | transparent | `RowHoverBrush` | – | selected: `AccentMutedBrush`, under the pointer too |
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | – | opacity 1 |
 | Row of the tree | row of `ListTreeProject` | `RowRestBandBrush`, a band from the indent | `RowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `RowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
 

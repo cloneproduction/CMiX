@@ -196,8 +196,8 @@ namespace CMiX.UI.Tests
             Assert.Equal(pressed, ((ISolidColorBrush)increase.Background!).Color);
         }
 
-        // A control that is on and a row that is selected lie on the accent: AccentMutedBrush at rest, StateOnHoverBrush under the pointer.
-        // Their text is ActiveForegroundBrush, so it can be read on the two fills.
+        // A control that is on and a row that is selected lie on AccentMutedBrush, under the pointer too.
+        // Their text is ActiveForegroundBrush, so it can be read on the fill.
 
         private static Color TextColorOf(Control control) =>
             ((ISolidColorBrush)control.GetVisualDescendants().OfType<TextBlock>().First().Foreground!).Color;
@@ -205,12 +205,10 @@ namespace CMiX.UI.Tests
         private static Color FillOf(Control control, string part) =>
             ((ISolidColorBrush)control.GetVisualDescendants().OfType<Border>().First(border => border.Name == part).Background!).Color;
 
-        [AvaloniaTheory]
-        [InlineData("AccentMutedBrush")]
-        [InlineData("StateOnHoverBrush")]
-        public void TheActiveText_OnTheFillOfAnOnState_CanBeRead(string fill)
+        [AvaloniaFact]
+        public void TheActiveText_OnTheFillOfAnOnState_CanBeRead()
         {
-            Assert.True(ColorMix.Contrast(Tokens.Color("ActiveForegroundBrush"), Tokens.Color(fill)) >= 4.5);
+            Assert.True(ColorMix.Contrast(Tokens.Color("ActiveForegroundBrush"), Tokens.Color("AccentMutedBrush")) >= 4.5);
         }
 
         [AvaloniaFact]
@@ -228,14 +226,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Hover_AToggleButtonThatIsOn_HasTheOnHoverFill()
+        public void Hover_AnOnToggle_KeepsTheMutedAccent()
         {
             var toggle = new ToggleButton { Content = "Toggle", Width = 100, IsChecked = true };
             TestWindow.Show(toggle, 300, 200);
 
             PseudoClassInput.Force(toggle, ":pointerover");
 
-            Assert.Equal(Tokens.Color("StateOnHoverBrush"), FillOf(toggle, "border"));
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), FillOf(toggle, "border"));
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(toggle));
         }
 
@@ -251,7 +249,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(radio));
 
             PseudoClassInput.Force(radio, ":pointerover");
-            Assert.Equal(Tokens.Color("StateOnHoverBrush"), FillOf(radio, "radioButtonBorder"));
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), FillOf(radio, "radioButtonBorder"));
         }
 
         [AvaloniaFact]
@@ -282,7 +280,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(item));
 
             PseudoClassInput.Force(item, ":pointerover");
-            Assert.Equal(Tokens.Color("StateOnHoverBrush"), FillOf(item, "root"));
+            Assert.Equal(Tokens.Color("AccentMutedBrush"), FillOf(item, "root"));
         }
 
         // The header of an expander is a toggle that is checked while the expander is open. It is not on the accent: its text does not change.
