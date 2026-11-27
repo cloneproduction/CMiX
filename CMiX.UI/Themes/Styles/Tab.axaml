@@ -121,9 +121,13 @@
             </ControlTemplate>
         </Setter>
 
-        <!-- A tab of icons is a row of icon toggles: the icon is dim at rest, and lit under the pointer and while selected. -->
+        <!-- A tab of icons is a row of icon toggles: the icon is dim at rest, as a toggle that is on while selected, and full under the pointer. -->
         <Style Selector="^:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
+        </Style>
+
+        <Style Selector="^:selected:not(:pointerover) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
         </Style>
 
         <Style Selector="^:not(:selected):pointerover /template/ ContentPresenter#PART_ContentPresenter">

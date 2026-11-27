@@ -36,7 +36,7 @@ namespace CMiX.UI.Tests
         {
             var (first, second) = Show();
 
-            Assert.Equal(1.0, IconOpacity(first));
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), IconOpacity(first));
             Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOpacity(second));
         }
 
