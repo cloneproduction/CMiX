@@ -21,7 +21,9 @@
           BorderBrush="{DynamicResource Grey100Brush}"
           BorderThickness="0,2"
           IsVisible="{Binding Project.CompositionManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
-        <Views:Composition DataContext="{Binding Project.CompositionManager.SelectedItem}" />
+        <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
+          <Views:Composition DataContext="{Binding Project.CompositionManager.SelectedItem}" />
+        </ScrollViewer>
       </Border>
 
       <Views:ListComposable

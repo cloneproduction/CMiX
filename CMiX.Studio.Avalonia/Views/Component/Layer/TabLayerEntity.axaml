@@ -15,10 +15,9 @@
     d:DesignWidth="400"
     d:DesignHeight="600">
 
-    <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
-        <DockPanel>
+    <DockPanel>
 
-            <Border Padding="{DynamicResource PaddingSection}" DockPanel.Dock="Top">
+        <Border Padding="{DynamicResource PaddingSection}" DockPanel.Dock="Top">
             <Managers:ListPrefabSlot
                 MinItemCount="3"
                 ItemIconBrush="{DynamicResource CategoryEntityBrush}"
@@ -39,33 +38,31 @@
                 </Managers:ListPrefabSlot.AddContent>
 
             </Managers:ListPrefabSlot>
-            </Border>
+        </Border>
 
-            <Border IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
-                <ContentControl Content="{Binding}" DataContext="{Binding ModelEntityManager.SelectedItem}">
-                    <ContentControl.DataTemplates>
+        <Border IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+            <ContentControl Content="{Binding}" DataContext="{Binding ModelEntityManager.SelectedItem}">
+                <ContentControl.DataTemplates>
 
-                        <DataTemplate DataType="{x:Type Compositing:Entity}">
-                            <Views:ModelEntity />
-                        </DataTemplate>
+                    <DataTemplate DataType="{x:Type Compositing:Entity}">
+                        <Views:ModelEntity />
+                    </DataTemplate>
 
-                        <DataTemplate DataType="{x:Type Cameras:Camera}">
-                            <Views:Camera />
-                        </DataTemplate>
+                    <DataTemplate DataType="{x:Type Cameras:Camera}">
+                        <Views:Camera />
+                    </DataTemplate>
 
-                        <DataTemplate DataType="{x:Type Lights:LightEntity}">
-                            <Views:LightEntity />
-                        </DataTemplate>
+                    <DataTemplate DataType="{x:Type Lights:LightEntity}">
+                        <Views:LightEntity />
+                    </DataTemplate>
 
-                        <DataTemplate DataType="{x:Type Compositing:TextEntity}">
-                            <Views:TextEntity />
-                        </DataTemplate>
+                    <DataTemplate DataType="{x:Type Compositing:TextEntity}">
+                        <Views:TextEntity />
+                    </DataTemplate>
 
-                    </ContentControl.DataTemplates>
-                </ContentControl>
-            </Border>
-        </DockPanel>
-
-    </ScrollViewer>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </Border>
+    </DockPanel>
 
 </UserControl>

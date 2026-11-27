@@ -5,8 +5,10 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using CompositionView = CMiX.Studio.Avalonia.Views.Composition;
@@ -40,9 +42,8 @@ namespace CMiX.Studio.Avalonia.Tests
                 "Inspector" => new PanelInspector { DataContext = viewModel.ProjectTree },
                 "Settings" => new TabSettings { DataContext = viewModel },
                 "Entities" => new TabEntities { DataContext = viewModel },
-                "Composition" => new CompositionView { DataContext = composition },
-                "LayerPostFX" => new TabLayerPostFX { DataContext = layer },
-                "LayerLight" => new TabLayerLight { DataContext = layer },
+                "Composition" => new TabComposition { DataContext = viewModel },
+                "LayerPostFX" or "LayerLight" => new Views.Layer { DataContext = layer },
                 _ => throw new ArgumentOutOfRangeException(nameof(name)),
             };
             if (panel is PanelInspector)
@@ -51,10 +52,53 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = new Window { Content = panel, Width = 300, Height = 60 };
             window.Show();
             TestServiceProviderFactory.Pump();
+            if (panel is Views.Layer)
+            {
+                panel.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = name == "LayerPostFX" ? 3 : 2;
+                TestServiceProviderFactory.Pump();
+            }
             window.UpdateLayout();
 
-            var viewer = panel is PanelInspector inspector ? inspector.FindControl<ScrollViewer>("scroller")! : (ScrollViewer)panel.Content!;
-            return (window, viewer);
+            return (window, ViewerOf(panel));
+        }
+
+        private static ScrollViewer ViewerOf(UserControl panel)
+        {
+            if (panel is PanelInspector inspector)
+                return inspector.FindControl<ScrollViewer>("scroller")!;
+            if (panel is TabComposition)
+                return panel.GetVisualDescendants().OfType<CompositionView>().Single().FindAncestorOfType<ScrollViewer>()!;
+            if (panel is Views.Layer)
+            {
+                var tabControl = panel.GetVisualDescendants().OfType<TabControl>().First();
+                return tabControl.GetVisualDescendants().OfType<ScrollViewer>().First(v => v.TemplatedParent == tabControl);
+            }
+            return (ScrollViewer)panel.Content!;
+        }
+
+        public static TheoryData<string> TabViews => new() { "Composition", "LayerEntity", "LayerCamera", "LayerLight", "LayerPostFX" };
+
+        // A tab view does not scroll. The box that shows it scrolls. The scroll viewers of a template, as in a ListBox, do not count.
+        [AvaloniaTheory]
+        [MemberData(nameof(TabViews))]
+        public void Show_TheFiveTabViews_HaveNoScrollViewerOfTheirOwn(string name)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var factory = provider.GetRequiredService<ControlFactory>();
+            var layer = (Layer)factory.Create(typeof(Layer));
+            UserControl view = name switch
+            {
+                "Composition" => new CompositionView { DataContext = factory.Create(typeof(Composition)) },
+                "LayerEntity" => new TabLayerEntity { DataContext = layer },
+                "LayerCamera" => new TabLayerCamera { DataContext = layer },
+                "LayerLight" => new TabLayerLight { DataContext = layer },
+                "LayerPostFX" => new TabLayerPostFX { DataContext = layer },
+                _ => throw new ArgumentOutOfRangeException(nameof(name)),
+            };
+            windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
+            TestServiceProviderFactory.Pump();
+
+            Assert.DoesNotContain(view.GetVisualDescendants().OfType<ScrollViewer>(), v => v.TemplatedParent == null);
         }
 
         [AvaloniaTheory]

@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(screen.Layer, screen.Tree.SelectedNode!.Item);
         }
 
-        // The layer view is also a tab with its own scroll viewer. In the inspector that viewer is off, so only the inspector scrolls.
+        // The layer view is also a tab. It has no scroll viewer of its own, so only the inspector scrolls.
         [AvaloniaFact]
         public void HostedView_Show_DoesNotScrollOnItsOwn()
         {
@@ -182,13 +182,9 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.UpdateLayout();
 
             var view = screen.Find<TabLayerPostFX>()!;
-            var inner = (ScrollViewer)view.Content!;
-            var innerPresenter = inner.GetVisualDescendants().OfType<global::Avalonia.Controls.Presenters.ScrollContentPresenter>().First(p => p.TemplatedParent == inner);
 
-            Assert.Contains("hosted", view.Classes);
-            Assert.Equal(ScrollBarVisibility.Disabled, inner.VerticalScrollBarVisibility);
-            Assert.Equal(inner.Viewport.Height, inner.Extent.Height, 1);
-            Assert.Equal(inner.Bounds.Width, innerPresenter.Bounds.Width, 1);
+            Assert.DoesNotContain(view.GetVisualDescendants().OfType<ScrollViewer>(), v => v.TemplatedParent == null);
+            Assert.Same(screen.Scroller, view.FindAncestorOfType<ScrollViewer>());
 
             Assert.True(screen.Scroller.Extent.Height > screen.Scroller.Viewport.Height, "The inspector has nothing to scroll, so the test proves nothing.");
             screen.Scroller.Offset = new Vector(0, 50);

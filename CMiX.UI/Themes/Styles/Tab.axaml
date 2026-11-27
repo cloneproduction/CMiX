@@ -167,13 +167,16 @@
                         Name="ContentPanel"
                         Background="Transparent"
                         Grid.Column="1">
-                        <ContentPresenter
-                            Name="PART_SelectedContentHost"
-                            Content="{TemplateBinding SelectedContent}"
-                            ContentTemplate="{TemplateBinding SelectedContentTemplate}"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                            ui:EditCycle.IsLoop="True" />
+                        <!-- The content of the selected tab scrolls. The views of the tabs do not scroll. -->
+                        <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
+                            <ContentPresenter
+                                Name="PART_SelectedContentHost"
+                                Content="{TemplateBinding SelectedContent}"
+                                ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                ui:EditCycle.IsLoop="True" />
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </ControlTemplate>

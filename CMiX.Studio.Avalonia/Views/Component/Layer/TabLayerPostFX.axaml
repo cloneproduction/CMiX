@@ -8,46 +8,43 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers">
 
-    <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
+        <ui:ExpanderIndented
+            Header="Texture Filters"
+            IconKey="Filter"
+            IconBrush="{DynamicResource CategoryFilterBrush}"
+            Count="{Binding TextureModifierManager.ManagerData.Items.Count}">
+            <Views:ModifierManager
+                Caption="Add Filter"
+                DataContext="{Binding TextureModifierManager}">
 
-        <StackPanel Spacing="{DynamicResource SpacingItem}">
-            <ui:ExpanderIndented
-                Header="Texture Filters"
-                IconKey="Filter"
-                IconBrush="{DynamicResource CategoryFilterBrush}"
-                Count="{Binding TextureModifierManager.ManagerData.Items.Count}">
-                <Views:ModifierManager
-                    Caption="Add Filter"
-                    DataContext="{Binding TextureModifierManager}">
+                <Views:ModifierManager.AddContent>
+                    <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
+                </Views:ModifierManager.AddContent>
 
-                    <Views:ModifierManager.AddContent>
-                        <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                    </Views:ModifierManager.AddContent>
+            </Views:ModifierManager>
+        </ui:ExpanderIndented>
 
-                </Views:ModifierManager>
-            </ui:ExpanderIndented>
+        <ui:ExpanderIndented
+            Header="Modifiers"
+            IconKey="Modifier"
+            IconBrush="{DynamicResource CategoryModifierBrush}"
+            Count="{Binding ModifierManager.ManagerData.Items.Count}">
+            <Views:ModifierManager
+                Caption="Add Modifier"
+                DataContext="{Binding ModifierManager}">
 
-            <ui:ExpanderIndented
-                Header="Modifiers"
-                IconKey="Modifier"
-                IconBrush="{DynamicResource CategoryModifierBrush}"
-                Count="{Binding ModifierManager.ManagerData.Items.Count}">
-                <Views:ModifierManager
-                    Caption="Add Modifier"
-                    DataContext="{Binding ModifierManager}">
+                <Views:ModifierManager.AddContent>
+                    <Managers:PanelAddTypes PanelOwner="{x:Type Compositing:Layer}" />
+                </Views:ModifierManager.AddContent>
 
-                    <Views:ModifierManager.AddContent>
-                        <Managers:PanelAddTypes PanelOwner="{x:Type Compositing:Layer}" />
-                    </Views:ModifierManager.AddContent>
+            </Views:ModifierManager>
+        </ui:ExpanderIndented>
 
-                </Views:ModifierManager>
-            </ui:ExpanderIndented>
+        <Views:AmbientOcclusion DataContext="{Binding AmbientOcclusion}" />
 
-            <Views:AmbientOcclusion DataContext="{Binding AmbientOcclusion}" />
+        <Views:LocalReflection DataContext="{Binding LocalReflection}" IsVisible="False" />
 
-            <Views:LocalReflection DataContext="{Binding LocalReflection}" IsVisible="False" />
-
-        </StackPanel>
-    </ScrollViewer>
+    </StackPanel>
 
 </UserControl>

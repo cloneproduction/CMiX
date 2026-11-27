@@ -36,12 +36,8 @@
             <Setter Property="IconBrush" Value="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
         </Style>
 
-        <!-- A tab view in the inspector does not scroll. The inspector scrolls it. The view has no gutter: the inspector has one. -->
-        <Style Selector=".hosted > ScrollViewer">
-            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
-        </Style>
         <!-- The inspector scrolls with the wheel and shows no bar, so it keeps no gutter. -->
-        <Style Selector=".hosted > ScrollViewer /template/ ScrollContentPresenter#PART_ContentPresenter, ScrollViewer#scroller /template/ ScrollContentPresenter#PART_ContentPresenter">
+        <Style Selector="ScrollViewer#scroller /template/ ScrollContentPresenter#PART_ContentPresenter">
             <Setter Property="Margin" Value="0" />
         </Style>
     </UserControl.Styles>
@@ -97,7 +93,7 @@
                             <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource Grey200Brush}">
                                 <Views:SettingsComposable />
                             </Border>
-                            <Views:Composition Classes="hosted" />
+                            <Views:Composition />
                         </StackPanel>
                     </DataTemplate>
 
@@ -106,22 +102,22 @@
                             <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource Grey200Brush}">
                                 <Views:SettingsComposable />
                             </Border>
-                            <Views:TabLayerPostFX Classes="hosted" />
+                            <Views:TabLayerPostFX />
                         </StackPanel>
                     </DataTemplate>
 
                     <!-- A group row of a layer shows the panel of the old tab for that kind: the list of the items and the editor of the
                          one that is chosen in it. The panels take the layer as their DataContext. -->
                     <DataTemplate DataType="{x:Type Tree:EntitiesGroup}">
-                        <Views:TabLayerEntity Classes="hosted" DataContext="{Binding Layer}" />
+                        <Views:TabLayerEntity DataContext="{Binding Layer}" />
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Tree:CamerasGroup}">
-                        <Views:TabLayerCamera Classes="hosted" DataContext="{Binding Layer}" />
+                        <Views:TabLayerCamera DataContext="{Binding Layer}" />
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Tree:LightsGroup}">
-                        <Views:TabLayerLight Classes="hosted" DataContext="{Binding Layer}" />
+                        <Views:TabLayerLight DataContext="{Binding Layer}" />
                     </DataTemplate>
 
                     <!-- The groups of any item: the same panels as in the editors, for the list of the group. The panel that adds an item lists
