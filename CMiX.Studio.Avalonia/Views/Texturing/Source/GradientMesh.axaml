@@ -44,7 +44,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:ComboBoxCaptioned
+        <ui:ListBoxCaptioned
             Caption="Type"
             ItemsSource="{x:Static Resources:EnumProviders.GradientMeshType}"
             ResetCommand="{Binding GradientType.ResetCommand}"

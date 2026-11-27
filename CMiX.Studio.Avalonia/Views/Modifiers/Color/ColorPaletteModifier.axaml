@@ -19,7 +19,7 @@
             </Managers:ListPrefabSlot.AddContent>
         </Managers:ListPrefabSlot>
 
-        <ui:ComboBoxCaptioned
+        <ui:ListBoxCaptioned
             Caption="Resample"
             ItemsSource="{x:Static Resources:EnumProviders.ResamplingMethod}"
             ResetCommand="{Binding Resample.ResetCommand}"

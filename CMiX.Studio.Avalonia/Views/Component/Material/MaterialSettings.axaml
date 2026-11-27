@@ -18,13 +18,13 @@
 
         <ui:StackPanelPositioned>
 
-            <ui:ComboBoxCaptioned
+            <ui:ListBoxCaptioned
                 Caption="Cull Mode"
                 ItemsSource="{x:Static Resources:EnumProviders.CullModeType}"
                 ResetCommand="{Binding CullMode.ResetCommand}"
                 SelectedItem="{Binding CullMode.Value}" />
 
-            <ui:ComboBoxCaptioned
+            <ui:ListBoxCaptioned
                 Caption="Transparency"
                 ItemsSource="{x:Static Resources:EnumProviders.TransparencyType}"
                 ResetCommand="{Binding Transparency.ResetCommand}"
@@ -37,7 +37,7 @@
             IsChecked="{Binding IsShadowCaster.Value}"
             ResetCommand="{Binding IsShadowCaster.ResetCommand}" />
 
-        <ui:ComboBoxCaptioned
+        <ui:ListBoxCaptioned
             Caption="Pipeline"
             ItemsSource="{x:Static Resources:EnumProviders.PipelineType}"
             ResetCommand="{Binding Pipeline.ResetCommand}"

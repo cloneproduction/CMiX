@@ -86,7 +86,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, view) = Show();
 
-            var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Type");
+            var combo = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Type");
 
             Assert.Equal(new object[] { GradientMeshType.Linear, GradientMeshType.Spectral }, combo.ItemsSource!.Cast<object>());
             Assert.Equal(GradientMeshType.Linear, combo.SelectedItem);

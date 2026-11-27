@@ -9,7 +9,7 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <ui:ComboBoxCaptioned
+        <ui:ListBoxCaptioned
             Caption="Mask Mode"
             ItemsSource="{x:Static Resources:EnumProviders.MaskMode}"
             ResetCommand="{Binding Mask.MaskMode.ResetCommand}"

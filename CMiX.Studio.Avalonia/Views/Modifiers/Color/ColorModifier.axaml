@@ -16,15 +16,15 @@
             DataContext="{Binding ModifierModeSelector}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=colorModifier}" />
 
-        <ui:ComboBoxCaptioned
+        <ui:ListBoxCaptioned
             Caption="Color Mode"
             ItemsSource="{x:Static Resources:EnumProviders.ColorMode}"
             ResetCommand="{Binding ColorMode.ResetCommand}"
             SelectedItem="{Binding ColorMode.Value}">
-          <ui:ComboBoxCaptioned.TrailingContent>
+          <ui:ListBoxCaptioned.TrailingContent>
             <Border Width="{DynamicResource ControlHeightMD}" />
-          </ui:ComboBoxCaptioned.TrailingContent>
-        </ui:ComboBoxCaptioned>
+          </ui:ListBoxCaptioned.TrailingContent>
+        </ui:ListBoxCaptioned>
 
         <ui:StackPanelPositioned>
 

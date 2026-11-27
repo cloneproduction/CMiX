@@ -12,15 +12,15 @@
 
     <ui:StackPanelPositioned>
 
-        <ui:ComboBoxCaptioned
+        <ui:ListBoxCaptioned
             Caption="Type"
             ItemsSource="{x:Static Resources:EnumProviders.ModifierMode}"
             ResetCommand="{Binding Mode.ResetCommand}"
             SelectedItem="{Binding Mode.Value}">
-          <ui:ComboBoxCaptioned.TrailingContent>
+          <ui:ListBoxCaptioned.TrailingContent>
             <Border Width="{DynamicResource ControlHeightMD}" />
-          </ui:ComboBoxCaptioned.TrailingContent>
-        </ui:ComboBoxCaptioned>
+          </ui:ListBoxCaptioned.TrailingContent>
+        </ui:ListBoxCaptioned>
             
         <Modulation:DragValueIntegerModulatable
             Caption="Count"

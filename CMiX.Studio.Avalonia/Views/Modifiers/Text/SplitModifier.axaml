@@ -7,7 +7,7 @@
     xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources">
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <ui:ComboBoxCaptioned
+        <ui:ListBoxCaptioned
             Caption="Type"
             ItemsSource="{x:Static Resources:EnumProviders.SplitType}"
             ResetCommand="{Binding Type.ResetCommand}"
