@@ -111,7 +111,22 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var after = LookOf(RowOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
             Assert.True(Layer.IsUnderHiddenParent);
-            Assert.True(after < before);
+            Assert.Equal((double)Application.Current!.FindResource("OpacityIconAction")!, before);
+            Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, after);
+        }
+
+        [AvaloniaFact]
+        public void Hover_TheEyeUnderAHiddenParent_KeepsTheDisabledOpacity()
+        {
+            scene.A.PrefabService.Visibility.Value = true;
+            window.Settle();
+            var eye = ToggleNamed(RowOf(Layer).Toggles, "visibilityToggle");
+
+            window.MouseMove(eye.TranslatePoint(new Point(4, 4), window)!.Value);
+            window.Settle();
+
+            Assert.True(eye.IsPointerOver);
+            Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, LookOf(eye, RowOf(Layer).Toggles).Opacity);
         }
 
         [AvaloniaFact]

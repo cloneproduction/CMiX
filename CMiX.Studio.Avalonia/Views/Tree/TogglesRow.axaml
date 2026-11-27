@@ -14,10 +14,8 @@
         <Style Selector="ToggleButton">
             <Setter Property="Views:TreeRowBrush.Role" Value="Text" />
         </Style>
-        <Style Selector="ToggleButton /template/ Border#border, ToggleButton:pointerover /template/ Border#border">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
-        </Style>
-        <Style Selector="StackPanel.hiddenabove ToggleButton#visibilityToggle, StackPanel.hiddenabove ToggleButton#groupHideToggle">
+        <!-- The class makes this a state style: it wins over the state styles of the theme, also under the pointer. -->
+        <Style Selector="StackPanel.hiddenabove ToggleButton#visibilityToggle /template/ ui|AppIcon#icon, StackPanel.hiddenabove ToggleButton#groupHideToggle /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
     </UserControl.Styles>

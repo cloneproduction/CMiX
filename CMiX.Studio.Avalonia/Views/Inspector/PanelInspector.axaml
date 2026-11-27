@@ -27,9 +27,6 @@
         <Style Selector="Views|TogglesComposable#headerToggles ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-        <Style Selector="Views|TogglesComposable#headerToggles ToggleButton /template/ Border#border, Views|TogglesComposable#headerToggles ToggleButton:pointerover /template/ Border#border">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
-        </Style>
 
         <!-- The icon of a card of a structure group has the tone of the inspected row. -->
         <Style Selector="Views|ListCardComposable">
