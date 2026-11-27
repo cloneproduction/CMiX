@@ -1,11 +1,14 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Data;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.ColorPicker
@@ -40,6 +43,36 @@ namespace CMiX.UI.Controls.ColorPicker
             if (Color.TryParse(text?.Trim(), out var color))
                 SelectedColor = color;
         }
+
+        // Ctrl and the wheel step the HSV value by this part of the range.
+        public const double WheelValueStep = 0.05;
+
+        // The last HSV of a wheel step. It keeps the hue and the saturation when the value goes through black.
+        private Hsv _wheelHsv;
+        private Color _wheelColor;
+
+        // Ctrl and the wheel over the swatch make the color brighter or darker. The popup sends its wheel up to this control, so a wheel from the popup is ignored.
+        protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+        {
+            base.OnPointerWheelChanged(e);
+            if (e.Handled || !WheelStepRules.IsStep(e) || !IsEffectivelyEnabled)
+                return;
+
+            if (e.Source is not Visual source || !this.IsVisualAncestorOf(source))
+                return;
+
+            var color = SelectedColor;
+            if (color != _wheelColor)
+                _wheelHsv = ColorSpace.RgbToHsv(new Rgb(color.R / 255.0, color.G / 255.0, color.B / 255.0));
+
+            _wheelHsv = _wheelHsv with { V = Math.Clamp(_wheelHsv.V + WheelStepRules.SignedStep(e, WheelValueStep), 0, 1) };
+            var rgb = ColorSpace.HsvToRgb(_wheelHsv);
+            _wheelColor = Color.FromArgb(color.A, ToByte(rgb.R), ToByte(rgb.G), ToByte(rgb.B));
+            SelectedColor = _wheelColor;
+            e.Handled = true;
+        }
+
+        private static byte ToByte(double channel) => (byte)Math.Round(channel * 255);
 
         public static readonly StyledProperty<Color> SelectedColorProperty =
             AvaloniaProperty.Register<SelectorColor, Color>(nameof(SelectedColor), Colors.Yellow, defaultBindingMode: BindingMode.TwoWay);
