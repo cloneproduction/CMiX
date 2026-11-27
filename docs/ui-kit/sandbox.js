@@ -3,13 +3,29 @@
    It changes nothing in CMiX and nothing in cmix.css: the After look is in sandbox.css, under the class of the proposal.
    When the owner decides, remove the proposal from this file and its block from sandbox.css.
    The number of a proposal (S1, S2 ...) is only for the discussion. It is not a fixed number of the catalogue.
-   Do not use the number of an earlier proposal again. The last number used is S4.
+   Do not use the number of an earlier proposal again. The last number used is S5.
 
    id: the number. title: what it is about. question: the decision to make, as one question.
    why: the problem of today. effect: what changes in CMiX when the answer is yes.
    before, after: one line under each side. facts: measured values, as [label, before, after].
    sample: the markup of the controls, the same for the two sides. The After side has the class "sb-" + id around it. */
 window.CMIX_SANDBOX = [
+{
+    id: 'S5',
+    title: 'One header state block for the item and the card',
+    question: 'Does a closed ExpanderItem header take the band and the hover of the card header?',
+    why: 'Expander.axaml has two header state blocks. ExpanderItemHeader sets a border brush on a border of thickness 0 and a corner radius of none that is already none: both setters change nothing. ExpanderIndentedHeader gives a closed header the rest band, a hover, and joins an open header to its body with top corners. A layer card is an ExpanderItem, so a closed layer looks flat next to a closed section.',
+    effect: 'ExpanderItemHeader is BasedOn ExpanderIndentedHeader and keeps only its own template. One state block for both headers. The inspector cards and the node graph change together, as the cards are nodes.',
+    before: 'A closed item header keeps the card brush and does not react to the pointer. An open header has four round corners.',
+    after: 'A closed item header has the rest band and lights up under the pointer. An open header has top corners and joins the body.',
+    facts: [
+        ['Closed header', 'Grey300, the card brush', 'RowRestBand'],
+        ['Closed header, pointer over', 'no change', 'RowHover'],
+        ['Open header corners', 'all four', 'top two'],
+        ['Header state blocks in Expander.axaml', '2, with 2 setters that change nothing', '1']
+    ],
+    sample: "<div style=\"display:flex;flex-direction:column;gap:4px;width:240px;padding:8px;background:var(--Grey200);color:var(--ForegroundBrush);font:12px/24px sans-serif\"><div class=\"s5-open\" style=\"background:var(--Grey300Brush);border-radius:var(--CornerRadiusAll)\"><div class=\"s5-head\" style=\"display:flex;align-items:center;gap:4px;height:24px;padding:0 4px;border-radius:var(--CornerRadiusAll);background:var(--Grey300Brush)\"><span style=\"width:19px;display:flex;justify-content:center\"><i style=\"width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:0.6\"></i></span>Layer A</div><div style=\"height:44px\"></div></div><div class=\"s5-closed\" style=\"background:var(--Grey300Brush);border-radius:var(--CornerRadiusAll)\"><div class=\"s5-head\" style=\"display:flex;align-items:center;gap:4px;height:24px;padding:0 4px;border-radius:var(--CornerRadiusAll);background:var(--Grey300Brush)\"><span style=\"width:19px;display:flex;justify-content:center\"><i style=\"width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateX(-2px) rotate(-45deg);opacity:0.6\"></i></span>Layer B</div></div><div class=\"s5-hover\" style=\"background:var(--Grey300Brush);border-radius:var(--CornerRadiusAll)\"><div class=\"s5-head\" style=\"display:flex;align-items:center;gap:4px;height:24px;padding:0 4px;border-radius:var(--CornerRadiusAll);background:var(--Grey300Brush)\"><span style=\"width:19px;display:flex;justify-content:center\"><i style=\"width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateX(-2px) rotate(-45deg);opacity:0.6\"></i></span>Layer C</div></div></div>"
+},
 {
     id: 'S2',
     title: 'Status with a shape and a word',
