@@ -4,15 +4,15 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {
     // The grab of a row (Tree.Grab): the keys step through the candidates, a pointer move past MouseTakeOver takes the mark.
-    internal sealed class ListTreeGrab : ListTreeBehavior
+    internal sealed class ListTreeGrab : ListTreeBehavior, IModeTemporary
     {
         // The distance in pixels that the pointer moves before it takes the mark from the keys.
         public const double MouseTakeOver = 14;
@@ -25,12 +25,11 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
         private ListTreePoint keyMovePoint = new(0, 0);
         private ListTreePoint lastPointer = new(0, 0);
 
-        // A right click asks for a menu on the release.
-        private bool menuBlocked;
-
         public event EventHandler? GrabbingChanged;
 
         public bool IsGrabbing => HoldsTheInput && Session.IsRunning;
+
+        public bool IsInMode => IsGrabbing;
 
         internal ListTreeDrag? Drag => IsGrabbing ? Session.Drag : null;
 
@@ -38,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 
         private ListTreeGrabInput Input => Part<ListTreeGrabInput>();
 
-        // Until the release of the last grab click, no press starts a pointer drag.
+        // While the grab holds the input, no press starts a pointer drag.
         private bool HoldsTheInput => Context.InputOwner == ListTreeInputOwner.Grab;
 
         private PanelListTreeRows Rows => Context.Rows;
@@ -56,13 +55,6 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             tree = null;
         }
 
-        public bool TakeMenuBlock()
-        {
-            var blocked = menuBlocked || IsGrabbing;
-            menuBlocked = false;
-            return blocked;
-        }
-
         public void Start(TreeNode node)
         {
             if (Context.InputOwner != ListTreeInputOwner.None || Session.IsRunning || tree is not { } project || !project.CanDrag(node)
@@ -77,7 +69,6 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             isMarkFromKey = true;
             keyMovePoint = pointer;
             lastPointer = pointer;
-            menuBlocked = false;
             Input.AttachToWindow(window);
             ShowAt(Session.Drag is { } drag ? ListTreeGrabSteps.StartIndexOf(drag) : -1);
             ShowGrabbing();
@@ -117,15 +108,14 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
                 Cancel();
         }
 
-        // The rows can move between the last move and the click, so the drop reads the shown place.
-        public void Click(PointerPointProperties properties)
+        // The rows can move between the last move and the click, so the drop reads the shown place. With no drop place the grab goes on.
+        public void CommitMode()
         {
-            menuBlocked = true;
-            if (properties.IsRightButtonPressed)
-                Cancel();
-            else if (properties.IsLeftButtonPressed && Session.HasDropPlace)
+            if (Session.HasDropPlace)
                 Session.Drop();
         }
+
+        public void CancelMode() => Cancel();
 
         public void TrackPointer(Point inScroller)
         {
@@ -173,7 +163,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 
             isMarkFromKey = false;
             ShowGrabbing();
-            Input.DetachFromWindowAfterRelease();
+            Input.DetachFromWindow();
         }
 
         private void ShowGrabbing()

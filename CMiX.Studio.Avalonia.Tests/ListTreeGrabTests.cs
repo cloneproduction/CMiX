@@ -307,6 +307,65 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.NotEqual(true, View.Menu?.IsOpen);
         }
 
+        // A point of the window to the right of the tree, with a menu on the window.
+        private Point OutsideTheTree(Screen screen)
+        {
+            screen.Window.ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Outside" } } };
+            var right = View.TranslatePoint(new Point(View.Bounds.Width, View.Bounds.Height / 2), screen.Window)!.Value;
+            return right + new Vector(40, 0);
+        }
+
+        [AvaloniaFact]
+        public void RightClick_OutsideTheTreeDuringTheGrab_EndsItAndOpensNoMenu()
+        {
+            var screen = ShowNewTree();
+            var before = screen.Layers;
+            GrabFirstLayer(screen);
+            var outside = OutsideTheTree(screen);
+
+            screen.Window.RightClick(outside);
+
+            Assert.False(View.Grab.IsGrabbing);
+            Assert.Equal(before, screen.Layers);
+            Assert.False(screen.Window.ContextMenu!.IsOpen);
+            screen.Window.RightClick(outside);
+            Assert.True(screen.Window.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightClick_OnARowAfterAGrabEndedOutside_OpensTheMenuOfTheRow()
+        {
+            var screen = ShowNewTree();
+            GrabFirstLayer(screen);
+            screen.Window.RightClick(OutsideTheTree(screen));
+            screen.Window.ContextMenu = null;
+
+            screen.Window.RightClick(On(screen, screen.LayerNode(2)));
+
+            Assert.True(View.Menu?.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Click_DuringTheGrab_DropsAndDoesNotSelectTheRowUnderThePointer()
+        {
+            var screen = ShowNewTree();
+            var grabbed = screen.LayerNode(0).Item;
+            var under = screen.LayerNode(2).Item;
+            GrabFirstLayer(screen);
+            var target = On(screen, screen.LayerNode(2));
+            screen.Window.MouseMove(target);
+            Settle(screen.Window);
+
+            screen.Window.MouseDown(target, MouseButton.Left);
+            screen.Window.MouseUp(target, MouseButton.Left);
+            Settle(screen.Window);
+
+            Assert.False(View.Grab.IsGrabbing);
+            Assert.Equal(1, screen.UndoSteps);
+            Assert.Same(grabbed, screen.Tree.SelectedNode!.Item);
+            Assert.DoesNotContain(screen.Tree.SelectedNodes, node => ReferenceEquals(node.Item, under));
+        }
+
         [AvaloniaFact]
         public void ContextRequested_DuringTheGrab_OpensNoMenuAndTheGrabGoesOn()
         {

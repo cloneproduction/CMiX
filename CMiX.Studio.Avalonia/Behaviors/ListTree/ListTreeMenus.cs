@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
         // A menu set during the event does not open on that event, so it opens here.
         private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
         {
-            if (Part<ListTreeGrab>().TakeMenuBlock())
+            if (Part<ListTreeGrab>().IsGrabbing)
             {
                 e.Handled = true;
                 return;

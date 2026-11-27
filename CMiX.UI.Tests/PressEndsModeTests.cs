@@ -154,6 +154,37 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void StartTakingClick_LeftPressInsideAndOutside_CommitsAndTheButtonGetsNoPress()
+        {
+            var scene = new Scene();
+            var mode = new FakeMode();
+            var reached = 0;
+            scene.Button.AddHandler(InputElement.PointerPressedEvent, (_, _) => reached++, RoutingStrategies.Tunnel);
+            using var ends = PressEndsMode.StartTakingClick(scene.Owner, mode);
+
+            Click(scene.Window, (Control)scene.Owner.Child!, MouseButton.Left);
+            Click(scene.Window, scene.Button, MouseButton.Left);
+
+            Assert.Equal(2, mode.Commits);
+            Assert.Equal(0, mode.Cancels);
+            Assert.Equal(0, reached);
+        }
+
+        [AvaloniaFact]
+        public void StartTakingClick_RightPress_CancelsAndOpensNoMenu()
+        {
+            var scene = new Scene();
+            var mode = new FakeMode();
+            using var ends = PressEndsMode.StartTakingClick(scene.Owner, mode);
+
+            Click(scene.Window, scene.Menu, MouseButton.Right);
+
+            Assert.Equal(1, mode.Cancels);
+            Assert.Equal(0, mode.Commits);
+            Assert.False(scene.Menu.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
         public void Start_NotInMode_PressDoesNothing()
         {
             var scene = new Scene();

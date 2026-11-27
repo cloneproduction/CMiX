@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {
@@ -15,9 +16,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
     internal sealed class ListTreeGrabInput : ListTreeBehavior
     {
         private TopLevel? top;
-
-        // The release of a grab click must not reach a row.
-        private bool releasePending;
+        private PressEndsMode? press;
 
         private ListTreeGrab Grab => Part<ListTreeGrab>();
 
@@ -31,20 +30,13 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             Context.InputOwner = ListTreeInputOwner.Grab;
             window.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
             window.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
-            window.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
-            window.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
+            press = PressEndsMode.StartTakingClick(Context.Owner, Grab);
             window.AddHandler(InputElement.PointerWheelChangedEvent, OnPointerWheel, RoutingStrategies.Tunnel);
             window.AddHandler(InputElement.GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
             if (window is WindowBase windowBase)
                 windowBase.Deactivated += OnDeactivated;
             if (window is Window closable)
                 closable.Closed += OnDeactivated;
-        }
-
-        public void DetachFromWindowAfterRelease()
-        {
-            if (!releasePending)
-                DetachFromWindow();
         }
 
         public void DetachFromWindow()
@@ -54,8 +46,8 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 
             window.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
             window.RemoveHandler(InputElement.PointerMovedEvent, OnPointerMoved);
-            window.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressed);
-            window.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
+            press?.Dispose();
+            press = null;
             window.RemoveHandler(InputElement.PointerWheelChangedEvent, OnPointerWheel);
             window.RemoveHandler(InputElement.GotFocusEvent, OnGotFocus);
             if (window is WindowBase windowBase)
@@ -63,7 +55,6 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             if (window is Window closable)
                 closable.Closed -= OnDeactivated;
             top = null;
-            releasePending = false;
             Context.InputOwner = ListTreeInputOwner.None;
         }
 
@@ -104,27 +95,6 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
         {
             if (Grab.IsGrabbing)
                 Grab.TrackPointer(e.GetPosition(Context.Scroller));
-        }
-
-        private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
-        {
-            if (!Grab.IsGrabbing)
-                return;
-
-            e.Handled = true;
-            releasePending = true;
-            Grab.Click(e.GetCurrentPoint(Context.Rows).Properties);
-        }
-
-        private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
-        {
-            if (!releasePending)
-                return;
-
-            e.Handled = true;
-            releasePending = false;
-            if (!Grab.IsGrabbing)
-                DetachFromWindow();
         }
 
         private void OnPointerWheel(object? sender, PointerWheelEventArgs e)
