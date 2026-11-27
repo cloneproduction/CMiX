@@ -15,7 +15,7 @@ namespace CMiX.UI.Behaviors
     {
         public static readonly StyledProperty<ColorState> ColorStateProperty =
             AvaloniaProperty.Register<ColorSliderBehavior, ColorState>(
-                nameof(ColorState), new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0, 0));
+                nameof(ColorState), new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0));
         public ColorState ColorState
         {
             get => GetValue(ColorStateProperty);

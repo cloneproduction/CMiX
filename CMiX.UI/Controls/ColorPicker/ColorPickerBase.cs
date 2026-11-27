@@ -12,7 +12,7 @@ namespace CMiX.UI.Controls.ColorPicker
     {
         public static readonly StyledProperty<ColorState> ColorStateProperty =
             AvaloniaProperty.Register<ColorPickerBase, ColorState>(nameof(ColorState),
-                new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0, 0));
+                new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0));
 
         public static readonly StyledProperty<global::Avalonia.Media.Color> SelectedColorProperty =
             AvaloniaProperty.Register<ColorPickerBase, global::Avalonia.Media.Color>(nameof(SelectedColor),

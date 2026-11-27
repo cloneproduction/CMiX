@@ -3,6 +3,6 @@
 
 namespace CMiX.UI.Controls.ColorPicker
 {
-    /// <summary>A color in red, green and blue, each 0 to 1.</summary>
+    // Red, green and blue, each 0 to 1.
     public readonly record struct Rgb(double R, double G, double B);
 }

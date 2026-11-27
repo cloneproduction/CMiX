@@ -1,101 +1,50 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-// Conversions between the color spaces of the color picker.
-
 using System;
 
 namespace CMiX.UI.Controls.ColorPicker
 {
+    // H is null when the colour has no hue. S is null for black, and HsvToHsl also gives a null S for white.
     public static class ColorSpace
     {
-        /// <summary>Converts RGB to HSV. H and S are null for a grey or black.</summary>
         public static Hsv RgbToHsv(Rgb rgb)
         {
-            double r = rgb.R, g = rgb.G, b = rgb.B;
-            double min, max, delta;
-            double h, s, v;
+            double min = Math.Min(rgb.R, Math.Min(rgb.G, rgb.B)), max = Math.Max(rgb.R, Math.Max(rgb.G, rgb.B));
+            if (max == 0)
+                return new Hsv(null, null, 0);
 
-            min = Math.Min(r, Math.Min(g, b));
-            max = Math.Max(r, Math.Max(g, b));
-            v = max;
-            delta = max - min;
-            if (max != 0)
-                s = delta / max;
-            else
-            {
-                //pure black
-                return new Hsv(null, null, v);
-            }
-            if (r == max)
-                h = (g - b) / delta;       // between yellow & magenta
-            else if (g == max)
-                h = 2 + (b - r) / delta;   // between cyan & yellow
-            else
-                h = 4 + (r - g) / delta;   // between magenta & cyan
-            h *= 60;
-            if (h < 0)
-                h += 360;
-            if (Double.IsNaN(h)) //delta == 0, case of pure gray
-                return new Hsv(null, s, v);
-
-            return new Hsv(h, s, v);
+            double delta = max - min;
+            return new Hsv(Hue(rgb, max, delta), delta / max, max);
         }
 
-        /// <summary>Converts RGB to HSL. H and S are null for a grey or black.</summary>
         public static Hsl RgbToHsl(Rgb rgb)
         {
-            double r = rgb.R, g = rgb.G, b = rgb.B;
-            double h, s, l;
-
-            double min = Math.Min(Math.Min(r, g), b);
-            double max = Math.Max(Math.Max(r, g), b);
-            double delta = max - min;
-            l = (max + min) / 2;
-
+            double min = Math.Min(rgb.R, Math.Min(rgb.G, rgb.B)), max = Math.Max(rgb.R, Math.Max(rgb.G, rgb.B));
             if (max == 0)
-            {
-                //pure black
                 return new Hsl(null, null, 0);
-            }
 
+            double delta = max - min;
+            double l = (max + min) / 2;
             if (delta == 0)
-            {
-                //gray
                 return new Hsl(null, 0, l);
-            }
 
-            //magic
-            s = l <= 0.5 ? delta / (max + min) : delta / (2 - max - min);
-
-            if (r == max)
-                h = (g - b) / 6 / delta;
-            else if (g == max)
-                h = 1.0f / 3 + (b - r) / 6 / delta;
+            double s;
+            if (l <= 0.5)
+                s = delta / (max + min);
             else
-                h = 2.0f / 3 + (r - g) / 6 / delta;
+                s = delta / (2 - max - min);
 
-            if (h < 0)
-                h += 1;
-            if (h > 1)
-                h -= 1;
-
-            h *= 360;
-
-            return new Hsl(h, s, l);
+            return new Hsl(Hue(rgb, max, delta), s, l);
         }
 
-        /// <summary>Converts HSV to RGB. A null H or S counts as 0.</summary>
+        // A null H or S counts as 0.
         public static Rgb HsvToRgb(Hsv hsv)
         {
-            double h = hsv.H ?? 0, s = hsv.S ?? 0, v = hsv.V;
+            double h = NormalizeHue(hsv.H ?? 0), s = hsv.S ?? 0, v = hsv.V;
             if (s == 0)
-            {
-                // achromatic (grey)
                 return new Rgb(v, v, v);
-            }
-            if (h >= 360.0)
-                h = 0;
+
             h /= 60;
             int i = (int)h;
             double f = h - i;
@@ -114,7 +63,6 @@ namespace CMiX.UI.Controls.ColorPicker
             };
         }
 
-        /// <summary>Converts HSV to HSL. H stays the same. S is null for black or white.</summary>
         public static Hsl HsvToHsl(Hsv hsv)
         {
             double s = hsv.S ?? 0, v = hsv.V;
@@ -125,31 +73,8 @@ namespace CMiX.UI.Controls.ColorPicker
             return new Hsl(hsv.H, hsl_s, hsl_l);
         }
 
-        /// <summary>Converts HSL to RGB. A null H or S counts as 0.</summary>
-        public static Rgb HslToRgb(Hsl hsl)
-        {
-            double h = hsl.H ?? 0, s = hsl.S ?? 0, l = hsl.L;
-            if (h >= 360.0)
-                h = 0;
-            int hueCircleSegment = (int)(h / 60);
-            double circleSegmentFraction = (h - (60 * hueCircleSegment)) / 60;
+        public static Rgb HslToRgb(Hsl hsl) => HsvToRgb(HslToHsv(hsl));
 
-            double maxRGB = l < 0.5 ? l * (1 + s) : l + s - l * s;
-            double minRGB = 2 * l - maxRGB;
-            double delta = maxRGB - minRGB;
-
-            switch (hueCircleSegment)
-            {
-                case 0: return new Rgb(maxRGB, delta * circleSegmentFraction + minRGB, minRGB); //red-yellow
-                case 1: return new Rgb(delta * (1 - circleSegmentFraction) + minRGB, maxRGB, minRGB); //yellow-green
-                case 2: return new Rgb(minRGB, maxRGB, delta * circleSegmentFraction + minRGB); //green-cyan
-                case 3: return new Rgb(minRGB, delta * (1 - circleSegmentFraction) + minRGB, maxRGB); //cyan-blue
-                case 4: return new Rgb(delta * circleSegmentFraction + minRGB, minRGB, maxRGB); //blue-purple
-                default: return new Rgb(maxRGB, minRGB, delta * (1 - circleSegmentFraction) + minRGB); //purple-red and invalid values
-            }
-        }
-
-        /// <summary>Converts HSL to HSV. H stays the same. S is null for black.</summary>
         public static Hsv HslToHsv(Hsl hsl)
         {
             double s = hsl.S ?? 0, l = hsl.L;
@@ -159,5 +84,24 @@ namespace CMiX.UI.Controls.ColorPicker
             double hsv_s = 2 * (1 - l / hsv_v);
             return new Hsv(hsl.H, hsv_s, hsv_v);
         }
+
+        // The hexcone hue in degrees 0 to 360.
+        private static double? Hue(Rgb rgb, double max, double delta)
+        {
+            if (delta == 0)
+                return null;
+
+            double h;
+            if (rgb.R == max)
+                h = (rgb.G - rgb.B) / delta;
+            else if (rgb.G == max)
+                h = 2 + (rgb.B - rgb.R) / delta;
+            else
+                h = 4 + (rgb.R - rgb.G) / delta;
+
+            return NormalizeHue(h * 60);
+        }
+
+        private static double NormalizeHue(double h) => ((h % 360) + 360) % 360;
     }
 }

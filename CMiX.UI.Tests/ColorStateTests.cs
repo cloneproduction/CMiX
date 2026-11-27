@@ -11,7 +11,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void RGB_R_OnAGrey_KeepsTheHueAndUpdatesTheValue()
         {
-            var state = new ColorState(0.5, 0.5, 0.5, 1, 120, 0, 0.2, 120, 0, 0.2);
+            var state = new ColorState(0.5, 0.5, 0.5, 1, 120, 0, 0.2, 0, 0.2);
 
             state.RGB_R = 0.5;
 
@@ -24,7 +24,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void HSV_H_SetToGreen_UpdatesRgb()
         {
-            var state = new ColorState(1, 0, 0, 1, 0, 1, 1, 0, 1, 0.5);
+            var state = new ColorState(1, 0, 0, 1, 0, 1, 1, 1, 0.5);
 
             state.HSV_H = 120;
 
@@ -35,9 +35,9 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Constructor_TenValues_StoresEveryValue()
+        public void Constructor_NineValues_StoresEveryValue()
         {
-            var state = new ColorState(0.1, 0.2, 0.3, 0.4, 50, 0.6, 0.7, 80, 0.9, 0.35);
+            var state = new ColorState(0.1, 0.2, 0.3, 0.4, 50, 0.6, 0.7, 0.9, 0.35);
 
             Assert.Equal(0.1, state.RGB_R);
             Assert.Equal(0.2, state.RGB_G);
@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(50, state.HSV_H);
             Assert.Equal(0.6, state.HSV_S);
             Assert.Equal(0.7, state.HSV_V);
-            Assert.Equal(80, state.HSL_H);
+            Assert.Equal(50, state.HSL_H);
             Assert.Equal(0.9, state.HSL_S);
             Assert.Equal(0.35, state.HSL_L);
         }

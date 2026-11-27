@@ -3,6 +3,6 @@
 
 namespace CMiX.UI.Controls.ColorPicker
 {
-    /// <summary>A color in hue 0 to 360, saturation and lightness 0 to 1. A null H or S means a grey.</summary>
+    // Hue 0 to 360, saturation and lightness 0 to 1.
     public readonly record struct Hsl(double? H, double? S, double L);
 }

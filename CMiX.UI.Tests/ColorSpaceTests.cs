@@ -47,7 +47,6 @@ namespace CMiX.UI.Tests
             Assert.Equal(hue, hsv.H.Value, 6);
         }
 
-        // RgbToHsl computes a third with a float literal, so the hue is exact to 4 places only.
         [Theory]
         [InlineData(0)]
         [InlineData(60)]
@@ -60,7 +59,7 @@ namespace CMiX.UI.Tests
             var hsl = ColorSpace.RgbToHsl(ColorSpace.HslToRgb(new Hsl(hue, 1, 0.5)));
 
             Assert.NotNull(hsl.H);
-            Assert.Equal(hue, hsl.H.Value, 4);
+            Assert.Equal(hue, hsl.H.Value, 6);
         }
 
         [Fact]
