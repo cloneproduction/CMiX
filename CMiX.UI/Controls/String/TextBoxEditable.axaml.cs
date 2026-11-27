@@ -199,6 +199,7 @@ namespace CMiX.UI.Controls.String
 
         private void HookTopLevelEvents()
         {
+            UnhookTopLevelEvents();
             _press = WindowPress.Hook(this, RoutingStrategies.Tunnel, ParentTopLevel_PointerPressed);
             if (_press != null)
             {
