@@ -65,7 +65,7 @@ namespace CMiX.UI.Controls.String
             set => SetValue(IsReadOnlyProperty, value);
         }
 
-        private TopLevel? _parentTopLevel;
+        private WindowPress? _press;
         private readonly ContextMenuGuard _contextMenuGuard;
 
         static TextBoxEditable()
@@ -168,7 +168,7 @@ namespace CMiX.UI.Controls.String
         }
 
         // True while a handler of the top level is hooked. For the tests.
-        internal bool HasTopLevelHandlers => _parentTopLevel != null;
+        internal bool HasTopLevelHandlers => _press != null;
 
         protected override void OnLostFocus(RoutedEventArgs e)
         {
@@ -199,23 +199,22 @@ namespace CMiX.UI.Controls.String
 
         private void HookTopLevelEvents()
         {
-            _parentTopLevel = TopLevel.GetTopLevel(this);
-            if (_parentTopLevel != null)
+            _press = WindowPress.Hook(this, RoutingStrategies.Tunnel, ParentTopLevel_PointerPressed);
+            if (_press != null)
             {
-                _parentTopLevel.AddHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged, RoutingStrategies.Bubble, true);
-                _parentTopLevel.AddHandler(PointerPressedEvent, ParentTopLevel_PointerPressed, RoutingStrategies.Tunnel);
-                _parentTopLevel.SizeChanged += ParentTopLevel_SizeChanged;
+                _press.TopLevel.AddHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged, RoutingStrategies.Bubble, true);
+                _press.TopLevel.SizeChanged += ParentTopLevel_SizeChanged;
             }
         }
 
         private void UnhookTopLevelEvents()
         {
-            if (_parentTopLevel != null)
+            if (_press != null)
             {
-                _parentTopLevel.RemoveHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged);
-                _parentTopLevel.RemoveHandler(PointerPressedEvent, ParentTopLevel_PointerPressed);
-                _parentTopLevel.SizeChanged -= ParentTopLevel_SizeChanged;
-                _parentTopLevel = null;
+                _press.TopLevel.RemoveHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged);
+                _press.TopLevel.SizeChanged -= ParentTopLevel_SizeChanged;
+                _press.Dispose();
+                _press = null;
             }
         }
 

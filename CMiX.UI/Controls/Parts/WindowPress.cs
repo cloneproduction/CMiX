@@ -1,0 +1,48 @@
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+
+namespace CMiX.UI.Controls.Parts
+{
+    // The TopLevel is kept because after a detach GetTopLevel gives null and the handler would stay on the window.
+    internal sealed class WindowPress : IDisposable
+    {
+        private readonly EventHandler<PointerPressedEventArgs> _handler;
+
+        private WindowPress(TopLevel topLevel, EventHandler<PointerPressedEventArgs> handler)
+        {
+            TopLevel = topLevel;
+            _handler = handler;
+        }
+
+        public TopLevel TopLevel { get; }
+
+        public static WindowPress? Hook(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler)
+        {
+            var topLevel = TopLevel.GetTopLevel(owner);
+            if (topLevel == null) return null;
+
+            topLevel.AddHandler(InputElement.PointerPressedEvent, handler, phase);
+            return new WindowPress(topLevel, handler);
+        }
+
+        public static WindowPress? HookHandledToo(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler)
+        {
+            var topLevel = TopLevel.GetTopLevel(owner);
+            if (topLevel == null) return null;
+
+            topLevel.AddHandler(InputElement.PointerPressedEvent, handler, phase, handledEventsToo: true);
+            return new WindowPress(topLevel, handler);
+        }
+
+        public void Dispose()
+        {
+            TopLevel.RemoveHandler(InputElement.PointerPressedEvent, _handler);
+        }
+    }
+}

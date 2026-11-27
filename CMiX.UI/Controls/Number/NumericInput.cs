@@ -18,7 +18,7 @@ namespace CMiX.UI.Controls.Number
     public class NumericInput : TemplatedControl
     {
         private TextBox? _textBox;
-        private TopLevel? _hookedTopLevel;
+        private WindowPress? _press;
 
         public static readonly StyledProperty<double> ValueProperty =
             AvaloniaProperty.Register<NumericInput, double>(nameof(Value), 0.0, defaultBindingMode: BindingMode.TwoWay);
@@ -183,20 +183,15 @@ namespace CMiX.UI.Controls.Number
 
         private void AddParentWindowHandlers()
         {
-            var topLevel = TopLevel.GetTopLevel(this);
-            if (topLevel != null)
-            {
-                RemoveParentWindowHandlers();
-                // The bubble phase comes after the tunnel handler of a popup, which looks at the edit before it ends.
-                topLevel.AddHandler(InputElement.PointerPressedEvent, ParentWindow_OnPointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
-                _hookedTopLevel = topLevel;
-            }
+            _press?.Dispose();
+            // The bubble phase comes after the tunnel handler of a popup, which looks at the edit before it ends.
+            _press = WindowPress.HookHandledToo(this, RoutingStrategies.Bubble, ParentWindow_OnPointerPressed);
         }
 
         private void RemoveParentWindowHandlers()
         {
-            _hookedTopLevel?.RemoveHandler(InputElement.PointerPressedEvent, ParentWindow_OnPointerPressed);
-            _hookedTopLevel = null;
+            _press?.Dispose();
+            _press = null;
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
