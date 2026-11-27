@@ -144,7 +144,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
             Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
-            Assert.False(viewModel.IsShortcutsSectionRequested);
+            Assert.False(viewModel.ShortcutSettings.IsSectionOpen);
         }
 
         [AvaloniaTheory]
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
             Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
-            Assert.False(viewModel.IsShortcutsSectionRequested);
+            Assert.True(viewModel.ShortcutSettings.IsSectionOpen);
         }
     }
 }

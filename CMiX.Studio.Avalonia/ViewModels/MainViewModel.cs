@@ -142,20 +142,12 @@ namespace CMiX.Studio.Avalonia.ViewModels
         // The same as ShowSettingsCommand, and the Shortcuts section opens and comes into view.
         public IRelayCommand ShowShortcutsCommand { get; }
 
-        // True until a TabSettings opens its Shortcuts section (see TabSettings).
-        private bool _isShortcutsSectionRequested;
-        public bool IsShortcutsSectionRequested
-        {
-            get => _isShortcutsSectionRequested;
-            set => SetProperty(ref _isShortcutsSectionRequested, value);
-        }
-
         private void ShowSettings() => ShowChoice(PanelChoice.Settings);
 
         private void ShowShortcuts()
         {
             ShowChoice(PanelChoice.Settings);
-            IsShortcutsSectionRequested = true;
+            ShortcutSettings.IsSectionOpen = true;
         }
 
         // A side that shows the choice keeps it. Else the right side shows it from now on.

@@ -26,7 +26,10 @@
                     IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
             </ui:ExpanderIndented>
 
-            <ui:ExpanderIndented x:Name="shortcutsExpander" Header="Shortcuts" IsExpanded="False">
+            <ui:ExpanderIndented
+                Header="Shortcuts"
+                IsExpanded="{Binding ShortcutSettings.IsSectionOpen, Mode=TwoWay}"
+                ui:BringIntoView.When="{Binding ShortcutSettings.IsSectionOpen}">
                 <Views:SettingsShortcut DataContext="{Binding ShortcutSettings}" />
             </ui:ExpanderIndented>
 

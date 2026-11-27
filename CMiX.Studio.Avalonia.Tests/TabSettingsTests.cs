@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -83,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             return window.FindControl<PanelSide>(panelName)!
                 .GetVisualDescendants().OfType<TabSettings>().Single()
-                .FindControl<ExpanderIndented>("shortcutsExpander")!;
+                .GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Shortcuts"));
         }
 
         [AvaloniaFact]
@@ -111,7 +112,23 @@ namespace CMiX.Studio.Avalonia.Tests
             var scroller = expander.FindAncestorOfType<ScrollViewer>()!;
             var top = expander.TranslatePoint(new Point(0, 0), scroller)!.Value.Y;
             Assert.InRange(top, 0, scroller.Viewport.Height);
-            Assert.False(viewModel.IsShortcutsSectionRequested);
+            Assert.True(viewModel.ShortcutSettings.IsSectionOpen);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheHeaderOfAnOpenSection_ClosesTheState()
+        {
+            (_, var window, var viewModel) = windows.ShowMainWindow();
+            viewModel.ShowShortcutsCommand.Execute(null);
+            TestServiceProviderFactory.Pump();
+            var expander = ShortcutsOf(window, PanelSidePosition.Right);
+            var header = expander.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "PART_toggle");
+
+            window.Click(header);
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(viewModel.ShortcutSettings.IsSectionOpen);
+            Assert.False(expander.IsExpanded);
         }
 
         [AvaloniaFact]

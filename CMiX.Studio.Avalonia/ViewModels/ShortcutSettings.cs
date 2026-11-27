@@ -75,6 +75,15 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public IRelayCommand ResetAllCommand { get; }
 
+        private bool isSectionOpen;
+
+        // The Shortcuts section of the Settings panel is open.
+        public bool IsSectionOpen
+        {
+            get => isSectionOpen;
+            set => SetProperty(ref isSectionOpen, value);
+        }
+
         private string? saveError;
 
         // The message of the last save that failed. Null when the last save worked.
