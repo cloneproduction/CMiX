@@ -356,8 +356,8 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Kind | Controls | Idle | Under the pointer | Pressed | On |
 |---|---|---|---|---|---|
 | Surface | button, toggle, combo box, drag value, slider, scroll bar, radio button | `SurfaceRaisedBrush` | `SurfaceRaisedHoverBrush` | `SurfaceRaisedPressedBrush` | `AccentMutedBrush`, under the pointer too |
-| Row | list item, combo item, menu item, composable item | transparent | `RowHoverBrush` | – | selected: `AccentMutedBrush`, under the pointer too |
-| Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | – | opacity 1 |
+| Row | list item, combo item, menu item, composable item | transparent | `RowHoverBrush` | none | selected: `AccentMutedBrush`, under the pointer too |
+| Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | opacity 1 |
 | Row of the tree | row of `ListTreeProject` | `RowRestBandBrush`, a band from the indent | `RowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `RowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
 Every row of CMiX shares one look, from the `Row...` tokens: `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (`ListBoxItemCMiX`, based on `RowItem`), the menu rows, the headers of `ExpanderIndented` and the headers of `PanelItem` use them.
