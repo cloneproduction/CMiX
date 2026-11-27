@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var doSeek = DoSeekButton(view);
 
             Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(play));
-            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(loop));
+            Assert.Equal(ControlPosition.Middle, PositionedControl.GetPosition(loop));
             Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(doSeek));
 
             double Y(Control c) => c.TranslatePoint(new Point(0, 0), view)!.Value.Y;

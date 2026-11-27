@@ -24,7 +24,8 @@ namespace CMiX.UI.Panels
                 return first;
             if (index == count - 1)
                 return last;
-            return ControlPosition.None;
+            // A middle control of a vertical stack is Middle, of a horizontal row None: the outline keeps different edges.
+            return first == ControlPosition.Top ? ControlPosition.Middle : ControlPosition.None;
         }
     }
 }

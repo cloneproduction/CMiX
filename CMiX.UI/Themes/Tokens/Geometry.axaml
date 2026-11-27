@@ -74,6 +74,8 @@
     <x:Double x:Key="SpacingIcon">8</x:Double>
     <!-- The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls. -->
     <x:Double x:Key="SpacingItem">1</x:Double>
+    <!-- No gap: the fields of a group that is one value (a vector, a range) share one line. -->
+    <x:Double x:Key="SpacingStitched">0</x:Double>
     <!-- The gap between two icon buttons at the end of a row. Each button is a box of ControlHeightXS. -->
     <x:Double x:Key="SpacingIcons">4</x:Double>
 

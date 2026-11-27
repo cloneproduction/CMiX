@@ -35,7 +35,7 @@
                                         <Border
                                             Name="borderValueDisplay"
                                             BorderBrush="{DynamicResource OutlineInputBrush}"
-                                            BorderThickness="{DynamicResource OutlineThickness}"
+                                            BorderThickness="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}"
                                             VerticalAlignment="Stretch"
                                             IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
 
@@ -50,7 +50,8 @@
 
                                     <DockPanel
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                        LastChildFill="False">
+                                        LastChildFill="False"
+                                        Margin="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}">
 
                                         <ui:ButtonIcon
                                             Name="SubButton"
@@ -157,7 +158,7 @@
                                     <Border
                                         Name="borderValueDisplay"
                                         BorderBrush="{DynamicResource OutlineInputBrush}"
-                                        BorderThickness="{DynamicResource OutlineThickness}"
+                                        BorderThickness="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}"
                                         VerticalAlignment="Stretch"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
 
@@ -182,7 +183,8 @@
 
                                 <DockPanel
                                     IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
-                                    LastChildFill="False">
+                                    LastChildFill="False"
+                                    Margin="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToBorderThickness}}">
 
                                     <ui:ButtonIcon
                                         Name="SubButton"

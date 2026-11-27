@@ -21,5 +21,6 @@
     <ui:ValueToIconKeyConverter x:Key="ValueToIconKey" />
 
     <ui:ControlPositionToCornerRadiusConverter x:Key="PositionToCornerRadius" />
+    <ui:ControlPositionToBorderThicknessConverter x:Key="PositionToBorderThickness" />
 
 </ResourceDictionary>

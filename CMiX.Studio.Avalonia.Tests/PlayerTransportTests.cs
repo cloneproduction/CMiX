@@ -37,12 +37,12 @@ namespace CMiX.Studio.Avalonia.Tests
                 .Children.Select(PositionedControl.GetPosition).ToList();
 
         [AvaloniaFact]
-        public void Show_WithLoop_HasThreeRowsTopNoneBottom()
+        public void Show_WithLoop_HasThreeRowsTopMiddleBottom()
         {
             var transport = Show(typeof(SequencePlayer), hasLoop: true);
 
             Assert.Equal(
-                new[] { ControlPosition.Top, ControlPosition.None, ControlPosition.Bottom },
+                new[] { ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom },
                 RowPositions(transport));
             Assert.Single(transport.GetVisualDescendants().OfType<ToggleButtonModulatable>(), t => t.Caption == "Loop");
         }
