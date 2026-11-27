@@ -166,5 +166,20 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Null(settings.SaveError);
         }
+
+        [Fact]
+        public void SaveError_WhenThePathHasAnInvalidCharacter_KeepsTheChangeAndSetsTheError()
+        {
+            var path = temp.PathOf("bad\0name.json");
+            Assert.Throws<ArgumentException>(() => File.WriteAllText(path, string.Empty));
+            var map = new ShortcutMap(path);
+            var settings = new ShortcutSettings(map);
+            var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Alt);
+
+            Row(settings, "Tree.Rename").Gesture = gesture;
+
+            Assert.Equal(gesture, map["Tree.Rename"]);
+            Assert.False(string.IsNullOrEmpty(settings.SaveError));
+        }
     }
 }

@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.Settings;
@@ -137,7 +136,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 map.Save();
                 SaveError = null;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ShortcutMap.IsFileError(ex))
             {
                 SaveError = $"The shortcuts are not saved: {ex.Message}";
             }
