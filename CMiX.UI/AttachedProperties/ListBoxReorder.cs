@@ -8,12 +8,12 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.AttachedProperties
 {
     public static class ListBoxReorder
     {
-        private const double DragThreshold = 4.0;
         private static readonly Cursor MoveCursor = new(StandardCursorType.DragMove);
 
         public static readonly AttachedProperty<IReorderService> ServiceProperty =
@@ -142,9 +142,7 @@ namespace CMiX.UI.AttachedProperties
                 return;
 
             var current = e.GetPosition(listBox);
-            var dx = current.X - pressPoint.Value.X;
-            var dy = current.Y - pressPoint.Value.Y;
-            if (Math.Sqrt(dx * dx + dy * dy) < DragThreshold)
+            if (!DragStartRules.IsDrag(pressPoint.Value, current))
                 return;
 
             listBox.SetValue(PressPointProperty, null);

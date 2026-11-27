@@ -77,8 +77,6 @@ namespace CMiX.UI.Controls.Parts
             return new PixelRect(topLeft, bottomRight);
         };
 
-        public const double ClickThreshold = 3.0;
-
         // How much of the mouse movement counts while Shift is held, for the fine adjustment of a slider or a color wheel.
         public const double FineSpeed = 0.01;
     }

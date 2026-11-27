@@ -84,13 +84,6 @@ namespace CMiX.UI.Controls.Number
         // The number box of the template holds the typed text.
         void IEditableValue.EndEdit() => this.GetVisualDescendants().OfType<NumericInput>().FirstOrDefault(input => input.IsEditing)?.Commit();
 
-        private static double Distance(Point a, Point b)
-        {
-            double dx = a.X - b.X;
-            double dy = a.Y - b.Y;
-            return Math.Sqrt(dx * dx + dy * dy);
-        }
-
         private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
             if (_borderValueDisplay == null || !e.GetCurrentPoint(_borderValueDisplay).Properties.IsLeftButtonPressed)
@@ -123,7 +116,7 @@ namespace CMiX.UI.Controls.Number
 
             if (!_dragging)
             {
-                if (Distance(current, _mouseDownPos.Value) < DragEditHelper.ClickThreshold)
+                if (!DragStartRules.IsDrag(_mouseDownPos.Value, current))
                     return;
 
                 _dragging = true;
@@ -145,7 +138,7 @@ namespace CMiX.UI.Controls.Number
             {
                 var up = e.GetPosition(_borderValueDisplay);
 
-                if (!_dragging && Distance(up, _mouseDownPos.Value) < DragEditHelper.ClickThreshold)
+                if (!_dragging && !DragStartRules.IsDrag(_mouseDownPos.Value, up))
                     IsEditing = true;
 
                 if (_dragging && _cursorDownScreenPos != null)

@@ -146,8 +146,6 @@ namespace CMiX.UI.Controls.Number
         private Point _mouseDownPoint;
         private IDisposable? _interaction;
 
-        private static double Length(Point p) => Math.Sqrt(p.X * p.X + p.Y * p.Y);
-
         private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
         {
             var properties = e.GetCurrentPoint(this).Properties;
@@ -261,8 +259,7 @@ namespace CMiX.UI.Controls.Number
             var pointToScreen = this.PointToScreen(pointFromValue);
 
             var upPoint = e.GetPosition(Border);
-            var moved = new Point(upPoint.X - _mouseDownPoint.X, upPoint.Y - _mouseDownPoint.Y);
-            if (Length(moved) < DragEditHelper.ClickThreshold && IsEditable)
+            if (!DragStartRules.IsDrag(_mouseDownPoint, upPoint) && IsEditable)
             {
                 pointToScreen = this.PointToScreen(_mouseDownPoint);
                 IsEditing = true;
