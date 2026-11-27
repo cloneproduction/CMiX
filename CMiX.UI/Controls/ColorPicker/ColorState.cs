@@ -48,8 +48,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _RGB_R = value;
-                RecalculateHSVFromRGB();
-                RecalculateHSLFromRGB();
+                FromRgb();
             }
         }
 
@@ -59,8 +58,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _RGB_G = value;
-                RecalculateHSVFromRGB();
-                RecalculateHSLFromRGB();
+                FromRgb();
             }
         }
 
@@ -70,8 +68,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _RGB_B = value;
-                RecalculateHSVFromRGB();
-                RecalculateHSLFromRGB();
+                FromRgb();
             }
         }
 
@@ -81,8 +78,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _HSV_H = value;
-                RecalculateRGBFromHSV();
-                RecalculateHSLFromHSV();
+                FromHsv();
             }
         }
 
@@ -92,8 +88,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _HSV_S = value;
-                RecalculateRGBFromHSV();
-                RecalculateHSLFromHSV();
+                FromHsv();
             }
         }
 
@@ -103,8 +98,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _HSV_V = value;
-                RecalculateRGBFromHSV();
-                RecalculateHSLFromHSV();
+                FromHsv();
             }
         }
         public double HSL_H
@@ -113,8 +107,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _HSL_H = value;
-                RecalculateRGBFromHSL();
-                RecalculateHSVFromHSL();
+                FromHsl();
             }
         }
 
@@ -124,8 +117,7 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _HSL_S = value;
-                RecalculateRGBFromHSL();
-                RecalculateHSVFromHSL();
+                FromHsl();
             }
         }
 
@@ -135,67 +127,47 @@ namespace CMiX.UI.Controls.ColorPicker
             set
             {
                 _HSL_L = value;
-                RecalculateRGBFromHSL();
-                RecalculateHSVFromHSL();
+                FromHsl();
             }
         }
 
-        private void RecalculateHSLFromRGB()
+        private void FromRgb()
         {
-            var hsltuple = ColorSpaceHelper.RgbToHsl(_RGB_R, _RGB_G, _RGB_B);
-            double h = hsltuple.Item1, s = hsltuple.Item2, l = hsltuple.Item3;
-            if (h != -1)
-                _HSL_H = h;
-            if (s != -1)
-                _HSL_S = s;
-            _HSL_L = l;
+            var rgb = new Rgb(_RGB_R, _RGB_G, _RGB_B);
+            var hsv = ColorSpace.RgbToHsv(rgb);
+            _HSV_H = hsv.H ?? _HSV_H;
+            _HSV_S = hsv.S ?? _HSV_S;
+            _HSV_V = hsv.V;
+            var hsl = ColorSpace.RgbToHsl(rgb);
+            _HSL_H = hsl.H ?? _HSL_H;
+            _HSL_S = hsl.S ?? _HSL_S;
+            _HSL_L = hsl.L;
         }
 
-        private void RecalculateHSLFromHSV()
+        private void FromHsv()
         {
-            var hsltuple = ColorSpaceHelper.HsvToHsl(_HSV_H, _HSV_S, _HSV_V);
-            double h = hsltuple.Item1, s = hsltuple.Item2, l = hsltuple.Item3;
-            _HSL_H = h;
-            if (s != -1)
-                _HSL_S = s;
-            _HSL_L = l;
+            var hsv = new Hsv(_HSV_H, _HSV_S, _HSV_V);
+            var rgb = ColorSpace.HsvToRgb(hsv);
+            _RGB_R = rgb.R;
+            _RGB_G = rgb.G;
+            _RGB_B = rgb.B;
+            var hsl = ColorSpace.HsvToHsl(hsv);
+            _HSL_H = hsl.H ?? _HSL_H;
+            _HSL_S = hsl.S ?? _HSL_S;
+            _HSL_L = hsl.L;
         }
 
-        private void RecalculateHSVFromRGB()
+        private void FromHsl()
         {
-            var hsvtuple = ColorSpaceHelper.RgbToHsv(_RGB_R, _RGB_G, _RGB_B);
-            double h = hsvtuple.Item1, s = hsvtuple.Item2, v = hsvtuple.Item3;
-            if (h != -1)
-                _HSV_H = h;
-            if (s != -1)
-                _HSV_S = s;
-            _HSV_V = v;
-        }
-
-        private void RecalculateHSVFromHSL()
-        {
-            var hsvtuple = ColorSpaceHelper.HslToHsv(_HSL_H, _HSL_S, _HSL_L);
-            double h = hsvtuple.Item1, s = hsvtuple.Item2, v = hsvtuple.Item3;
-            _HSV_H = h;
-            if (s != -1)
-                _HSV_S = s;
-            _HSV_V = v;
-        }
-
-        private void RecalculateRGBFromHSL()
-        {
-            var rgbtuple = ColorSpaceHelper.HslToRgb(_HSL_H, _HSL_S, _HSL_L);
-            _RGB_R = rgbtuple.Item1;
-            _RGB_G = rgbtuple.Item2;
-            _RGB_B = rgbtuple.Item3;
-        }
-
-        private void RecalculateRGBFromHSV()
-        {
-            var rgbtuple = ColorSpaceHelper.HsvToRgb(_HSV_H, _HSV_S, _HSV_V);
-            _RGB_R = rgbtuple.Item1;
-            _RGB_G = rgbtuple.Item2;
-            _RGB_B = rgbtuple.Item3;
+            var hsl = new Hsl(_HSL_H, _HSL_S, _HSL_L);
+            var rgb = ColorSpace.HslToRgb(hsl);
+            _RGB_R = rgb.R;
+            _RGB_G = rgb.G;
+            _RGB_B = rgb.B;
+            var hsv = ColorSpace.HslToHsv(hsl);
+            _HSV_H = hsv.H ?? _HSV_H;
+            _HSV_S = hsv.S ?? _HSV_S;
+            _HSV_V = hsv.V;
         }
     }
 }
