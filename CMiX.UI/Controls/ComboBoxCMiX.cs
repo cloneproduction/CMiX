@@ -25,9 +25,7 @@ namespace CMiX.UI.Controls
             if (!WheelStepRules.IsStep(e))
                 return;
 
-            e.Handled = true;
-            if (ItemCount > 0)
-                SelectedIndex = WheelStepRules.Next(SelectedIndex, ItemCount, e.Delta.Y);
+            SelectingItemsControlWheel.Step(this, e);
         }
     }
 }
