@@ -31,10 +31,22 @@ namespace CMiX.Studio.Avalonia.Resources
             Enum.GetValues<CMiX.Core.Text.Modifiers.SplitType>();
 
         public static CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment[] HorizontalAlignment { get; } =
-            Enum.GetValues<CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment>();
+            new[]
+            {
+                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Leading,
+                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Center,
+                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Trailing,
+                CMiX.Core.Assets.Mesh.Text3DHorizontalAlignment.Justified,
+            };
 
         public static CMiX.Core.Assets.Mesh.ParagraphAlignment[] ParagraphAlignment { get; } =
-            Enum.GetValues<CMiX.Core.Assets.Mesh.ParagraphAlignment>();
+            new[]
+            {
+                CMiX.Core.Assets.Mesh.ParagraphAlignment.Leading,
+                CMiX.Core.Assets.Mesh.ParagraphAlignment.Center,
+                CMiX.Core.Assets.Mesh.ParagraphAlignment.Trailing,
+                CMiX.Core.Assets.Mesh.ParagraphAlignment.Justified,
+            };
 
         public static CMiX.Core.Layering.Modifiers.EntityType[] EntityType { get; } =
             Enum.GetValues<CMiX.Core.Layering.Modifiers.EntityType>();

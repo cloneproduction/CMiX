@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == caption);
 
             var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
-            Assert.Equal(new[] { "AlignLeft", "AlignRight", "AlignCenter", "AlignJustify" }, keys);
+            Assert.Equal(new[] { "AlignLeft", "AlignCenter", "AlignRight", "AlignJustify" }, keys);
         }
     }
 }
