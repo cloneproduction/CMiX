@@ -367,6 +367,28 @@ The row of the tree has three more states. Selected: the selected surface and a 
 A new control takes its colors from these tokens, in the same three steps. The project `CMiX.UI.Gallery` shows every
 control in every state, and its four lists of greys change the tokens while it runs.
 
+### The theme file
+
+The Studio reads `theme.json` from the directory of its executable, next to `studio-settings.json`. The shape is
+`ThemeSettings` and the reader is `ThemeSettingsFile`, both in `CMiX.Studio.Avalonia/Settings`. Each value is a color as
+Avalonia parses it, `#RRGGBB` or `#AARRGGBB`. Each key is one role of `Themes/Tokens/Colors.axaml`:
+
+```json
+{
+  "Surface": { "Window": "#161616", "Side": "#1E1E1E", "Panel": "#1E1E1E", "Card": "#282828", "Raised": "#303030", "Input": "#1D1D1D", "Popup": "#181818", "SubBand": "#18000000" },
+  "Outline": { "Widget": "#3D3D3D", "Input": "#353535", "Popup": "#3A3A3A", "Tooltip": "#242424", "Panel": "#11FFFFFF" },
+  "Text": { "Normal": "#E6E6E6", "Quiet": "#CCCCCC", "Muted": "#989898", "On": "#FFFFFF" },
+  "Accent": { "On": "#5680C2", "Muted": "#4D6490" },
+  "Slider": { "Fill": "#555555" }
+}
+```
+
+`Text.Normal` is the role `Text`, `Accent.On` is `Accent`. Every other key is the object name and the key name, for example
+`Surface.Card` is `SurfaceCard`. At startup `App` calls `ThemeColors.Apply` with the roles of the file. It writes the Color and
+the Brush of each role into `Application.Resources`, which shadows the theme. A key that the file does not name keeps the
+value of the theme. The hover and pressed keys of a changed role follow by `HoverRules`. A value that is not a color is
+skipped. A missing file changes nothing.
+
 ### Toggle buttons
 
 A toggle shows that it is on in the way that fits its look. There are two families.

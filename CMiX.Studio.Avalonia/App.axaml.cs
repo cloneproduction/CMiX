@@ -21,6 +21,7 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Interaction;
+using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Studio.Avalonia
@@ -76,6 +77,9 @@ namespace CMiX.Studio.Avalonia
                 serviceProvider.GetRequiredService<SyncPeer>().StartAsStudio(
                     serviceProvider.GetRequiredService<ControlMessenger>(),
                     a => Dispatcher.UIThread.Post(a), settingsFile.Current.Resolve(credentialStore).Options);
+
+                // The roles of theme.json shadow the theme. A key the file does not name keeps the value of the theme.
+                ThemeColors.Apply(Resources, serviceProvider.GetRequiredService<ThemeSettingsFile>().Load().Roles());
 
                 var masterBeat = serviceProvider.GetRequiredService<MasterBeat>();
                 // The master beat holds the controller through its handlers, so no field keeps it.

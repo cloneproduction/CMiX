@@ -67,6 +67,8 @@ The window has a left and a right side panel. Each panel has one picker, the ico
 
 The Studio keeps the choices and the width of the panels in `studio-settings.json`, in the object `Interface`: `ShowKeyHints`, `LeftPanel`, `RightPanel` and `LeftColumnShare` (the part of the width that the left panel takes, from 0 to 1). A save of one of them keeps the other keys of the file. A name of a choice that the Studio does not know gives the Tree on the left and the Inspector on the right.
 
+The Studio reads the colors of its theme from `theme.json`, next to `studio-settings.json`. A key that the file does not name keeps the color of the theme. The section "The theme file" of `docs/DEVELOPMENT.md` lists the keys.
+
 ## Project tree
 
 The side panel shows the tree in its entry Tree. The view is `ListTreeProject`, a flat list of rows. `CMiX.Studio.Avalonia/ViewModels/ListTree/README.md` describes the view and its drag.
