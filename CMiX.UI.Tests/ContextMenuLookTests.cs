@@ -217,9 +217,8 @@ namespace CMiX.UI.Tests
         {
             var (_, rows) = OpenFull();
 
-            Assert.True(Parts.Find<AppIcon>(rows["More"], "PART_Arrow").IsEffectivelyVisible);
-            Assert.Equal("Disclosure", Parts.Find<AppIcon>(rows["More"], "PART_Arrow").IconKey);
-            Assert.False(Parts.Find<AppIcon>(rows["Rename"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.True(Parts.Find<Chevron>(rows["More"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.False(Parts.Find<Chevron>(rows["Rename"], "PART_Arrow").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -227,7 +226,7 @@ namespace CMiX.UI.Tests
         {
             var (_, rows) = OpenFull();
 
-            Assert.True(Parts.Find<AppIcon>(rows["Add"], "PART_Arrow").IsEffectivelyVisible);
+            Assert.True(Parts.Find<Chevron>(rows["Add"], "PART_Arrow").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]

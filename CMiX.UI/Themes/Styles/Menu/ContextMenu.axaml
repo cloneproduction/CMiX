@@ -60,14 +60,11 @@
                             Classes="shortcut"
                             IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}"
                             Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureText}}" />
-                        <ui:AppIcon
+                        <ui:Chevron
                             Name="PART_Arrow"
                             Grid.Column="3"
                             Margin="{DynamicResource GapStartMD}"
-                            VerticalAlignment="Center"
-                            IconKey="Disclosure"
-                            Opacity="{DynamicResource OpacityIconIdle}"
-                            RenderTransform="rotate(-90deg)" />
+                            VerticalAlignment="Center" />
 
                         <Popup
                             Name="PART_Popup"
@@ -114,10 +111,10 @@
         </Style>
 
         <!-- The arrow shows on a row that has a submenu, and on a row with the class opens (a row that opens a panel beside the menu). -->
-        <Style Selector="^:empty /template/ ui|AppIcon#PART_Arrow">
+        <Style Selector="^:empty /template/ ui|Chevron#PART_Arrow">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.opens /template/ ui|AppIcon#PART_Arrow">
+        <Style Selector="^.opens /template/ ui|Chevron#PART_Arrow">
             <Setter Property="IsVisible" Value="True" />
         </Style>
 
