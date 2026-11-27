@@ -70,7 +70,7 @@
 
         <TextBlock
             x:Name="saveErrorText"
-            Foreground="{DynamicResource PopupCardDangerBrush}"
+            Foreground="{DynamicResource StatusDangerBrush}"
             TextWrapping="Wrap"
             Text="{Binding SaveError}"
             IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />

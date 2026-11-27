@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Themes
             this.background = background;
         }
 
-        // The palette of the running application: the colors of the theme over the background of the tree (TreeBackground).
+        // The palette of the running application: the colors of the theme over the background of the tree (SurfaceSide).
         public static CategoryPalette FromApplication()
         {
             var resources = Application.Current!;
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Themes
                 ? color
                 : throw new InvalidOperationException($"The theme has no color named {key}.");
 
-            return new CategoryPalette(Find, Find("TreeBackground"));
+            return new CategoryPalette(Find, Find("SurfaceSide"));
         }
 
         // The name of the color of a kind in the theme. The depth is the number of composables around a composable: the composables

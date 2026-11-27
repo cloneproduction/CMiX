@@ -15,7 +15,7 @@
          The views of the choices get their data from the Context (the MainViewModel). The window sets it. -->
     <Border
         Name="surface"
-        Background="{DynamicResource PanelSideBackgroundBrush}"
+        Background="{DynamicResource SurfaceSideBrush}"
         BorderBrush="{DynamicResource PanelSideOutlineBrush}"
         BorderThickness="{DynamicResource PanelSideOutlineThickness}"
         ClipToBounds="True"

@@ -13,11 +13,6 @@
     <Color x:Key="Grey800">#FF808083</Color>
     <Color x:Key="Grey900">#FFB0B1B4</Color>
 
-    <!-- The color under the rows of the project tree: the surface of a side panel (Grey150). The palette of the rows mixes against it. -->
-    <StaticResource x:Key="TreeBackground" ResourceKey="Grey150" />
-
-    <!-- A side panel of the window: a surface one half step over the window (Grey100), which shows as the gap between two panels. -->
-    <StaticResource x:Key="PanelSideBackground" ResourceKey="Grey150" />
     <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
     <Color x:Key="AccentPrimary">#FF5680C2</Color>
@@ -25,7 +20,6 @@
     <!-- The fill of a control that is on, or of a row that is selected, under the pointer. It is between AccentSecondary and
          AccentPrimary: white text has a contrast of 4.70:1 on it. AccentPrimary is for lines, such as the focus line and the drop line. -->
     <Color x:Key="AccentHover">#FF4B74B6</Color>
-    <Color x:Key="Active">#FF5680C2</Color>
 
     <Color x:Key="AccentHighlight">#FF91ACD7</Color>
 
@@ -61,21 +55,9 @@
     <Color x:Key="CategoryModulator">#FFAD8DFD</Color>
 
     <!-- A muted warning tone, not a full red: the frame of a target that refuses a drop, the mark of a conflict.
-         It is not PopupCardWarning, the line of a tooltip. -->
+         It is not StatusWarning, the line of a tooltip. -->
     <Color x:Key="WarningMuted">#FFB4685C</Color>
 
-    <!-- The background of every popup: the card of a tooltip, the Add panel, a menu, a flyout and a drop down. It has no outline. -->
-    <Color x:Key="PopupCardBackground">#FF18181B</Color>
-    <!-- The line of a tooltip that says why a control is disabled. -->
-    <Color x:Key="PopupCardWarning">#FFE2A355</Color>
-    <!-- The text of a row of a menu that takes something away, such as Delete. -->
-    <Color x:Key="PopupCardDanger">#FFE97871</Color>
-    <!-- A good status, such as a connection that is up. With PopupCardDanger (a bad status) and PopupCardWarning (a status that needs
-         attention), it is one of the three status colors. It has a contrast of 3:1 or more on every panel. -->
-    <Color x:Key="StatusSuccess">#FF6FC082</Color>
-
-    <!-- The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out. -->
-    <Color x:Key="TreeTextRest">#FFC9C9CE</Color>
     <Color x:Key="Text">#FFE0E0E0</Color>
     <Color x:Key="ActiveText">#FFFFFFFF</Color>
 
@@ -85,34 +67,40 @@
     <Color x:Key="RowSelected">#1FFFFFFF</Color>
     <Color x:Key="RowSelectedHover">#29FFFFFF</Color>
 
-    <!-- The new list tree. An opaque surface is white at a strength over TreeBackground. A band is white with alpha over what is under it. -->
+    <!-- The new list tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it. -->
     <Color x:Key="ListTreeRowDragged">#FF3D3D3F</Color>
     <Color x:Key="ListTreeRowDimmedBand">#05FFFFFF</Color>
     <Color x:Key="ListTreeRowCursorFrame">#73FFFFFF</Color>
     <Color x:Key="ListTreeCardDropTarget">#FF242426</Color>
 
-    <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.74:1 on PopupCardBackground (WCAG AA). -->
-    <Color x:Key="ShortcutText">#FF85858C</Color>
-
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->
     <StaticResource x:Key="SurfaceWindow" ResourceKey="Grey100" />
+    <!-- The surface of a side panel and of the project tree. The palette of the rows mixes against it. -->
     <StaticResource x:Key="SurfaceSide" ResourceKey="Grey150" />
     <StaticResource x:Key="SurfacePanel" ResourceKey="Grey200" />
     <StaticResource x:Key="SurfaceCard" ResourceKey="Grey300" />
     <StaticResource x:Key="SurfaceRaised" ResourceKey="Grey600" />
     <StaticResource x:Key="SurfaceInput" ResourceKey="Grey100" />
-    <StaticResource x:Key="SurfacePopup" ResourceKey="PopupCardBackground" />
+    <!-- The background of every popup: the card of a tooltip, the Add panel, a menu, a flyout and a drop down. It has no outline. -->
+    <Color x:Key="SurfacePopup">#FF18181B</Color>
     <StaticResource x:Key="OutlineWidget" ResourceKey="Grey600" />
     <StaticResource x:Key="OutlineInput" ResourceKey="Grey500" />
     <StaticResource x:Key="OutlinePopup" ResourceKey="Grey400" />
     <StaticResource x:Key="OutlinePanel" ResourceKey="PanelSideOutline" />
-    <StaticResource x:Key="TextQuiet" ResourceKey="TreeTextRest" />
-    <StaticResource x:Key="TextMuted" ResourceKey="ShortcutText" />
+    <!-- The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out. -->
+    <Color x:Key="TextQuiet">#FFC9C9CE</Color>
+    <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.74:1 on SurfacePopup (WCAG AA). -->
+    <Color x:Key="TextMuted">#FF85858C</Color>
     <StaticResource x:Key="TextOn" ResourceKey="ActiveText" />
     <StaticResource x:Key="Accent" ResourceKey="AccentPrimary" />
     <StaticResource x:Key="AccentMuted" ResourceKey="AccentSecondary" />
-    <StaticResource x:Key="StatusDanger" ResourceKey="PopupCardDanger" />
-    <StaticResource x:Key="StatusWarning" ResourceKey="PopupCardWarning" />
+    <!-- The text of a row of a menu that takes something away, such as Delete. -->
+    <Color x:Key="StatusDanger">#FFE97871</Color>
+    <!-- The line of a tooltip that says why a control is disabled. -->
+    <Color x:Key="StatusWarning">#FFE2A355</Color>
+    <!-- A good status, such as a connection that is up. With StatusDanger (a bad status) and StatusWarning (a status that needs
+         attention), it is one of the three status colors. It has a contrast of 3:1 or more on every panel. -->
+    <Color x:Key="StatusSuccess">#FF6FC082</Color>
     <StaticResource x:Key="SliderFill" ResourceKey="AccentSecondary" />
 
 </ResourceDictionary>

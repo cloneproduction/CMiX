@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.DoesNotContain("searchparent", row.Classes);
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(Named(row, "band").Background));
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(row));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(row));
             Assert.NotEqual(Token("ListTreeIconDimmedBrush"), IconOf(row));
         }
 

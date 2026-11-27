@@ -12,7 +12,7 @@
          It is a style and not a control theme, because a style wins over the TextBlock style above. -->
     <Style Selector="TextBlock.shortcut">
         <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMono}" />
-        <Setter Property="Foreground" Value="{DynamicResource ShortcutTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
 
     <!-- On the hover fill of a menu row, the shortcut is lighter, so it stays readable. -->

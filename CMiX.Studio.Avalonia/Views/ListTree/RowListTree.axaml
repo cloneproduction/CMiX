@@ -21,7 +21,7 @@
         <Style Selector="ui|RowContent#content">
             <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeMD}" />
             <Setter Property="TextElement.FontWeight" Value="Normal" />
-            <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
         <Style Selector="Views|RowListTree:pointerover ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />

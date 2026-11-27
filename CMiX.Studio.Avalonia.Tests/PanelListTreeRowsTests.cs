@@ -201,7 +201,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(scene.LayerNodeOfA(0));
 
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(Named<Border>(row, "band").Background));
-            Assert.Equal(Token("TreeTextRestBrush"), ColorOf(Named<TextBoxEditable>(row, "PART_Name").Foreground));
+            Assert.Equal(Token("TextQuietBrush"), ColorOf(Named<TextBoxEditable>(row, "PART_Name").Foreground));
         }
 
         [AvaloniaFact]

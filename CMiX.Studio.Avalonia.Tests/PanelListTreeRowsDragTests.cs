@@ -160,7 +160,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(ListTreeRowLight.Rest, look.LightOf(ListTreeKeys.Of(Entity(1))));
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(sibling.Band.Background));
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(sibling));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(sibling));
         }
 
         [AvaloniaFact]

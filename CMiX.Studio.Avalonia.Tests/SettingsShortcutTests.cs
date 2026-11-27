@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.NotNull(settings.SaveError);
             Assert.True(text.IsVisible);
             Assert.Equal(settings.SaveError, text.Text);
-            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("PopupCardDangerBrush")!).Color, ((ISolidColorBrush)text.Foreground!).Color);
+            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("StatusDangerBrush")!).Color, ((ISolidColorBrush)text.Foreground!).Color);
         }
     }
 }

@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
 
             var kind = (ISolidColorBrush)new TreeToneConverter().Convert(Entity, typeof(IBrush), "KindSelected", System.Globalization.CultureInfo.InvariantCulture)!;
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entity)));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(Entity)));
             Assert.Equal(kind.Color, ColorOf(IconOf(RowOf(Entity)).Foreground));
         }
 
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             HideTheLayer();
 
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(scene.LayerNodeOfA(1))));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(scene.LayerNodeOfA(1))));
         }
     }
 }

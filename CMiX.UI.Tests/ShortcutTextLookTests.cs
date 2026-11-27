@@ -11,20 +11,20 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A shortcut has one look in a tooltip, in a context menu, in the main menu and in a key cap: the mono font and ShortcutTextBrush.
+    // A shortcut has one look in a tooltip, in a context menu, in the main menu and in a key cap: the mono font and TextMutedBrush.
     // The menus test their shortcut in ContextMenuLookTests and MenuLookTests, the tooltip in ToolTipTests.
     public class ShortcutTextLookTests
     {
         private static void AssertShortcutLook(TextBlock text)
         {
             Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), text.FontFamily);
-            Assert.Equal(Tokens.Get<Color>("ShortcutText"), ((ISolidColorBrush)text.Foreground!).Color);
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)text.Foreground!).Color);
         }
 
         [AvaloniaFact]
         public void ContrastRatio_ShortcutTextOnThePopupCard_ReachesWcagAA()
         {
-            Assert.True(ColorMix.Contrast(Tokens.Get<Color>("ShortcutText"), Tokens.Get<Color>("PopupCardBackground")) >= 4.5);
+            Assert.True(ColorMix.Contrast(Tokens.Get<Color>("TextMuted"), Tokens.Get<Color>("SurfacePopup")) >= 4.5);
         }
 
         [AvaloniaFact]

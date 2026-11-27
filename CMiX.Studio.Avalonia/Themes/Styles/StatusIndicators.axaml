@@ -4,9 +4,9 @@
 
     <!-- The colors of the sync dots. Change a color here, in one place. They are colors of the theme (Colors.axaml), so a dot has the
          red and the orange of every danger and warning of the application, and can be seen on every panel. -->
-    <SolidColorBrush x:Key="StatusDisconnectedBrush" Color="{DynamicResource PopupCardDanger}" />
+    <SolidColorBrush x:Key="StatusDisconnectedBrush" Color="{DynamicResource StatusDanger}" />
     <SolidColorBrush x:Key="StatusConnectedBrush" Color="{DynamicResource StatusSuccess}" />
-    <SolidColorBrush x:Key="StatusUnsyncedBrush" Color="{DynamicResource PopupCardWarning}" />
+    <SolidColorBrush x:Key="StatusUnsyncedBrush" Color="{DynamicResource StatusWarning}" />
     <SolidColorBrush x:Key="StatusPendingBrush" Color="{DynamicResource Grey800}" />
     <SolidColorBrush x:Key="StatusSyncedBrush" Color="{DynamicResource AccentPrimary}" />
 

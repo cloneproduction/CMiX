@@ -77,7 +77,7 @@ namespace CMiX.UI.Controls.Parts
         private static TextBlock Words(string text)
         {
             var words = new TextBlock { Text = text };
-            words.Bind(TextBlock.ForegroundProperty, words.GetResourceObservable("HintStripTextBrush"));
+            words.Bind(TextBlock.ForegroundProperty, words.GetResourceObservable("TextMutedBrush"));
             return words;
         }
     }

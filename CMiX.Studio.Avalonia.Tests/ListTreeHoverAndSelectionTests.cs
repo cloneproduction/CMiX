@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
             Assert.Equal(Token("RowRestBandBrush"), FillOf(Named(row, "band").Background));
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(row));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(row));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         }
 
@@ -122,7 +122,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Token("ForegroundBrush"), TextOf(row));
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entity)));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(Entity)));
         }
 
         [AvaloniaFact]
@@ -145,8 +145,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entities)));
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(Entity)));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(Entities)));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(Entity)));
             Assert.Equal(Colors.Transparent, FillOf(RowOf(Entity).Background));
         }
 

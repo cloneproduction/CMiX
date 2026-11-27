@@ -187,11 +187,11 @@
                     Background="{TemplateBinding Background}"
                     ClipToBounds="True"
                     CornerRadius="{TemplateBinding CornerRadius}"
-                    TextElement.Foreground="{DynamicResource TreeTextRestBrush}">
+                    TextElement.Foreground="{DynamicResource TextQuietBrush}">
                     <!-- A TextBlock in the row has the text colours of the row. These styles are nearer than the TextBlock style, so they win. -->
                     <Border.Styles>
                         <Style Selector="TextBlock">
-                            <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
                         </Style>
                         <Style Selector="ListBoxItem:pointerover TextBlock">
                             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />

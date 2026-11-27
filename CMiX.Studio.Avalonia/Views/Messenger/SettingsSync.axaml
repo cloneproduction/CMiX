@@ -35,7 +35,7 @@
              visible right away, and stays visible until the peer clears ErrorMessage. -->
         <TextBlock
 
-            Foreground="{DynamicResource PopupCardDangerBrush}"
+            Foreground="{DynamicResource StatusDangerBrush}"
             TextWrapping="Wrap"
             Text="{Binding Peer.ErrorMessage}"
             IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
@@ -169,7 +169,7 @@
                             x:Name="errorText"
                             MinHeight="40"
                             Text="{Binding ErrorText}"
-                            Foreground="{DynamicResource PopupCardDangerBrush}"
+                            Foreground="{DynamicResource StatusDangerBrush}"
                             TextWrapping="Wrap" />
 
                         <UniformGrid ColumnSpacing="{DynamicResource SpacingMD}" Columns="2">

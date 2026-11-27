@@ -208,7 +208,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var colors = Application.Current!;
             var kind = (Color)colors.FindResource("CategoryLight")!;
-            var background = (Color)colors.FindResource("TreeBackground")!;
+            var background = (Color)colors.FindResource("SurfaceSide")!;
 
             var tone = CategoryPalette.FromApplication().For(TreeCategory.Light);
 

@@ -51,7 +51,7 @@
     </UserControl.KeyBindings>
 
     <!-- The project tree. The DataContext is the ProjectTree. -->
-    <DockPanel Background="{DynamicResource ListTreeBackgroundBrush}">
+    <DockPanel Background="{DynamicResource SurfaceSideBrush}">
 
         <Views:ToolbarProjectTree
             Background="{DynamicResource ListTreeToolbarBackgroundBrush}"
@@ -69,7 +69,7 @@
             x:Name="dragNote"
             DockPanel.Dock="Bottom"
             FontSize="{DynamicResource FontSizeMD}"
-            Foreground="{DynamicResource TreeTextRestBrush}"
+            Foreground="{DynamicResource TextQuietBrush}"
             IsVisible="False"
             Padding="{DynamicResource ListTreeToolbarPadding}"
             TextTrimming="CharacterEllipsis" />
@@ -99,7 +99,7 @@
             <TextBlock
                 x:Name="noMatchLine"
                 FontSize="{DynamicResource FontSizeMD}"
-                Foreground="{DynamicResource TreeTextRestBrush}"
+                Foreground="{DynamicResource TextQuietBrush}"
                 IsVisible="{Binding HasNoSearchMatch}"
                 Padding="{DynamicResource ListTreeToolbarPadding}"
                 Text="No match" />

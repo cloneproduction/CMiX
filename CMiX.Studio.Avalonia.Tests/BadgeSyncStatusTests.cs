@@ -112,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void ConnectionDot_NoConnection_IsRed()
         {
-            Assert.Equal(Token("PopupCardDanger"), ColorOf(Dot("EllipseSyncConnection")));
+            Assert.Equal(Token("StatusDanger"), ColorOf(Dot("EllipseSyncConnection")));
         }
 
         [AvaloniaFact]
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests
             dot.Classes.Add("connected");
             dot.Classes.Add("unsynced");
 
-            Assert.Equal(Token("PopupCardWarning"), ColorOf(dot));
+            Assert.Equal(Token("StatusWarning"), ColorOf(dot));
         }
 
         [AvaloniaFact]
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var dot = Dot("EllipseSyncConnection");
             dot.Classes.Add("unsynced");
 
-            Assert.Equal(Token("PopupCardDanger"), ColorOf(dot));
+            Assert.Equal(Token("StatusDanger"), ColorOf(dot));
         }
 
         [AvaloniaFact]

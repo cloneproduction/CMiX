@@ -89,7 +89,7 @@ namespace CMiX.UI.Tests
 
         // The hover band of a row is white with alpha: the eye sees it over the card of the popup.
         private static Color OverTheCard(Color band) =>
-            ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("PopupCardBackground"), band.A / 255.0);
+            ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("SurfacePopup"), band.A / 255.0);
 
         private static bool HasHoverFill(MenuItem row) =>
             FillOf(row) is ISolidColorBrush brush && brush.Color == Tokens.Color("RowHoverBrush");
@@ -121,7 +121,7 @@ namespace CMiX.UI.Tests
             var frame = menu.GetVisualDescendants().OfType<PopupFrame>().First();
             var card = frame.GetVisualDescendants().OfType<Border>().First(border => border.CornerRadius != default && border.Background is ISolidColorBrush);
 
-            Assert.Equal(Tokens.Color("PopupBackgroundBrush"), ((ISolidColorBrush)card.Background!).Color);
+            Assert.Equal(Tokens.Color("SurfacePopupBrush"), ((ISolidColorBrush)card.Background!).Color);
             Assert.Equal(new Thickness(0), card.BorderThickness);
             Assert.Equal(1, card.Opacity);
         }
@@ -190,7 +190,7 @@ namespace CMiX.UI.Tests
 
             Assert.Equal("Ctrl+D", gesture.Text);
             Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), gesture.FontFamily);
-            Assert.Equal(Tokens.Get<Color>("ShortcutText"), ((ISolidColorBrush)gesture.Foreground!).Color);
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)gesture.Foreground!).Color);
         }
 
         [AvaloniaFact]
@@ -276,7 +276,7 @@ namespace CMiX.UI.Tests
 
             var header = Parts.Find<ContentPresenter>(rows["Delete"], "PART_HeaderPresenter");
 
-            Assert.Equal(Tokens.Color("PopupCardDangerBrush"), ((ISolidColorBrush)header.Foreground!).Color);
+            Assert.Equal(Tokens.Color("StatusDangerBrush"), ((ISolidColorBrush)header.Foreground!).Color);
         }
 
         [AvaloniaFact]
@@ -360,8 +360,8 @@ namespace CMiX.UI.Tests
             Assert.True(first.IsSelected);
             Assert.Equal(Tokens.Get<Color>("Grey900"), ShortcutOf(first));
             Assert.True(ColorMix.Contrast(ShortcutOf(first), OverTheCard(((ISolidColorBrush)FillOf(first)!).Color)) >= 4.5);
-            Assert.Equal(Tokens.Get<Color>("ShortcutText"), ShortcutOf(second));
-            Assert.True(ColorMix.Contrast(ShortcutOf(second), Tokens.Get<Color>("PopupCardBackground")) >= 4.5);
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ShortcutOf(second));
+            Assert.True(ColorMix.Contrast(ShortcutOf(second), Tokens.Get<Color>("SurfacePopup")) >= 4.5);
         }
 
         // The submenu: its panel is a PopupFrame and its rows have the theme of the rows of the menu.

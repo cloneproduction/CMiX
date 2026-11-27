@@ -25,7 +25,7 @@ namespace CMiX.UI.Controls.Parts
 
         // The fill of the tooltips of a control and of everything under it: a row of a tree gives its tooltips its own colour. The value
         // is inherited, so it crosses the popup of the tooltip, which a style of the control would not (a popup takes the styles of the
-        // application only). Null keeps the fill of the theme (PopupBackgroundBrush).
+        // application only). Null keeps the fill of the theme (SurfacePopupBrush).
         public static readonly AttachedProperty<IBrush?> FillProperty =
             AvaloniaProperty.RegisterAttached<ToolTipCard, Control, IBrush?>("Fill", inherits: true);
 

@@ -39,7 +39,7 @@
                             IconKey="{Binding IconKey}"
                             Size="{DynamicResource IconSize}"
                             Foreground="{Binding Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
-                        <ui:TextOutlined Theme="{StaticResource TextOutlinedCount}" OutlineBrush="{DynamicResource TreeBackgroundBrush}" Text="{Binding Count}" />
+                        <ui:TextOutlined Theme="{StaticResource TextOutlinedCount}" OutlineBrush="{DynamicResource SurfaceSideBrush}" Text="{Binding Count}" />
                     </Panel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -68,7 +68,7 @@
              itself always shows it. -->
         <Border
             Name="MissingSign"
-            ui:ToolTipCard.Fill="{DynamicResource PopupCardWarningBrush}"
+            ui:ToolTipCard.Fill="{DynamicResource StatusWarningBrush}"
             Width="{DynamicResource TreeKindSquareSize}"
             Height="{DynamicResource TreeKindSquareSize}"
             VerticalAlignment="Center"
@@ -82,7 +82,7 @@
                 Size="{DynamicResource IconSize}">
                 <!-- A local value: AppIcon has a style of its own for its Foreground. -->
                 <ui:AppIcon.Foreground>
-                    <DynamicResourceExtension ResourceKey="PopupCardWarningBrush" />
+                    <DynamicResourceExtension ResourceKey="StatusWarningBrush" />
                 </ui:AppIcon.Foreground>
             </ui:AppIcon>
         </Border>

@@ -166,7 +166,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(Tokens.Color("RowRestBandBrush"), Header(first));
-            Assert.Equal(Tokens.Color("TreeTextRestBrush"), ((ISolidColorBrush)HeaderToggle(first).Foreground!).Color);
+            Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)HeaderToggle(first).Foreground!).Color);
         }
 
         [AvaloniaFact]
@@ -268,7 +268,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(HeaderBorder(expander).Bounds.Width, right);
             Assert.Equal(Tokens.Get<double>("FontSizeMD"), summary.FontSize);
             Assert.Equal(FontWeight.Normal, summary.FontWeight);
-            Assert.Equal(Tokens.Color("TreeTextRestBrush"), ((ISolidColorBrush)summary.Foreground!).Color);
+            Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)summary.Foreground!).Color);
             Assert.Equal(Tokens.Get<Thickness>("RowNamePadding").Right, summary.Padding.Right);
         }
 

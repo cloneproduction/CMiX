@@ -186,7 +186,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(side == PopupSide.Right ? PopupSide.Left : PopupSide.Right, card.TipEdge);
         }
 
-        // A tooltip is a card: the color of the token PopupBackgroundBrush, with no outline. A string shows as a title, and a
+        // A tooltip is a card: the color of the token SurfacePopupBrush, with no outline. A string shows as a title, and a
         // TipContent shows its lines.
 
         private static ToolTip ShowTip(object content)
@@ -206,7 +206,7 @@ namespace CMiX.UI.Tests
 
             var card = tip.GetVisualDescendants().OfType<Border>().First(part => part.Name == "PART_Surface");
 
-            var fill = Tokens.Color("PopupBackgroundBrush");
+            var fill = Tokens.Color("SurfacePopupBrush");
             Assert.Equal(fill, ((ISolidColorBrush)card.Background!).Color);
             Assert.Equal(new Thickness(0), card.BorderThickness);
         }
@@ -243,7 +243,7 @@ namespace CMiX.UI.Tests
             var tip = ShowTip(new TipContent("Remove", Reason: "Select a row first."));
 
             var reason = tip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Select a row first.");
-            var warning = Tokens.Color("PopupCardWarningBrush");
+            var warning = Tokens.Color("StatusWarningBrush");
             Assert.Equal(warning, ((ISolidColorBrush)reason.Foreground!).Color);
         }
 
@@ -267,7 +267,7 @@ namespace CMiX.UI.Tests
             var text = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Shift+A");
 
             Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), text.FontFamily);
-            Assert.Equal(Tokens.Get<Color>("ShortcutText"), ((ISolidColorBrush)text.Foreground!).Color);
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)text.Foreground!).Color);
         }
 
         [AvaloniaFact]
@@ -277,7 +277,7 @@ namespace CMiX.UI.Tests
 
             var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Tree.Add");
             var muted = Tokens.Color("TextMutedBrush");
-            var card = Tokens.Color("PopupBackgroundBrush");
+            var card = Tokens.Color("SurfacePopupBrush");
 
             Assert.Equal(muted, ((ISolidColorBrush)footer.Foreground!).Color);
             Assert.True(CMiX.UI.Mathematics.ColorMix.Contrast(muted, card) >= 4.5);

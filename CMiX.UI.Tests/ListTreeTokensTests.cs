@@ -15,7 +15,7 @@ namespace CMiX.UI.Tests
         private static Color BrushColor(string key) => Tokens.Get<ISolidColorBrush>(key).Color;
 
         private static Color WhiteOverTheTreeBackground(double strength) =>
-            ColorMix.Over(Colors.White, Tokens.Get<Color>("TreeBackground"), strength);
+            ColorMix.Over(Colors.White, Tokens.Get<Color>("SurfaceSide"), strength);
 
         [AvaloniaTheory]
         [InlineData("ListTreeIndent", 16)]
@@ -70,7 +70,7 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData("ListTreeIconDimmedBrush", "Grey800")]
-        [InlineData("ListTreeBackgroundBrush", "TreeBackground")]
+        [InlineData("SurfaceSideBrush", "SurfaceSide")]
         [InlineData("ListTreeToolbarBackgroundBrush", "Grey300")]
         public void Brush_EachSharedKey_IsTheColourOfTheTree(string key, string colour)
         {

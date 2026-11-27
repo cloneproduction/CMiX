@@ -80,7 +80,7 @@
       <ControlTheme x:Key="ExpanderIndentedHeader" TargetType="ToggleButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Background" Value="{DynamicResource PanelBackgroundLevel1Brush}" />
-        <Setter Property="Foreground" Value="{DynamicResource TreeTextRestBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
         <Setter Property="Template">
           <ControlTemplate>
@@ -121,7 +121,7 @@
                     Padding="{DynamicResource RowNamePadding}"
                     VerticalAlignment="Center"
                     FontSize="{DynamicResource FontSizeMD}"
-                    Foreground="{DynamicResource TreeTextRestBrush}"
+                    Foreground="{DynamicResource TextQuietBrush}"
                     Text="{Binding $parent[ui:ExpanderIndented].Summary}">
                   <TextBlock.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">

@@ -31,24 +31,9 @@
     <SolidColorBrush x:Key="PanelBackgroundLevel2Brush" Color="{DynamicResource Grey300}" />
     <SolidColorBrush x:Key="PanelBackgroundLevel3Brush" Color="{DynamicResource Grey400}" />
 
-    <!-- The background of every popup, flyout, drop down and context menu. PopupFrame and DropdownFrame read it. -->
-    <SolidColorBrush x:Key="PopupBackgroundBrush" Color="{DynamicResource PopupCardBackground}" />
-
-    <!-- The line of a tooltip that says why a control is disabled, and the colors of a menu row that takes something away. -->
-    <SolidColorBrush x:Key="PopupCardWarningBrush" Color="{DynamicResource PopupCardWarning}" />
-    <SolidColorBrush x:Key="PopupCardDangerBrush" Color="{DynamicResource PopupCardDanger}" />
-
-    <!-- The background of the project tree and the layer that dims a row. -->
-    <SolidColorBrush x:Key="TreeBackgroundBrush" Color="{DynamicResource TreeBackground}" />
-
-    <SolidColorBrush x:Key="PanelSideBackgroundBrush" Color="{DynamicResource PanelSideBackground}" />
     <SolidColorBrush x:Key="PanelSideOutlineBrush" Color="{DynamicResource PanelSideOutline}" />
 
-    <!-- The indent guides of the project tree: a quiet line at each level, and a stronger line on the branch of the cursor row. -->
-
-
     <SolidColorBrush x:Key="Grey100Brush" Color="{DynamicResource Grey100}" />
-    <SolidColorBrush x:Key="Grey150Brush" Color="{DynamicResource Grey150}" />
     <SolidColorBrush x:Key="Grey200Brush" Color="{DynamicResource Grey200}" />
     <SolidColorBrush x:Key="Grey300Brush" Color="{DynamicResource Grey300}" />
     <SolidColorBrush x:Key="Grey400Brush" Color="{DynamicResource Grey400}" />
@@ -57,7 +42,6 @@
     <SolidColorBrush x:Key="Grey700Brush" Color="{DynamicResource Grey700}" />
     <SolidColorBrush x:Key="Grey800Brush" Color="{DynamicResource Grey800}" />
     <SolidColorBrush x:Key="Grey900Brush" Color="{DynamicResource Grey900}" />
-    <SolidColorBrush x:Key="TreeTextRestBrush" Color="{DynamicResource TreeTextRest}" />
 
     <!-- The rows of the tree, the lists, the menus and the cards. RowHoverBrush is with the state brushes. -->
     <SolidColorBrush x:Key="RowRestBandBrush" Color="{DynamicResource RowRestBand}" />
@@ -65,7 +49,6 @@
     <SolidColorBrush x:Key="RowSelectedHoverBrush" Color="{DynamicResource RowSelectedHover}" />
 
     <!-- The new list tree. The dimmed icon is Grey800. -->
-    <SolidColorBrush x:Key="ListTreeBackgroundBrush" Color="{DynamicResource TreeBackground}" />
     <SolidColorBrush x:Key="ListTreeToolbarBackgroundBrush" Color="{DynamicResource Grey300}" />
     <SolidColorBrush x:Key="ListTreeRowDraggedBrush" Color="{DynamicResource ListTreeRowDragged}" />
     <SolidColorBrush x:Key="ListTreeRowDimmedBandBrush" Color="{DynamicResource ListTreeRowDimmedBand}" />
@@ -91,9 +74,6 @@
 
     <SolidColorBrush x:Key="ForegroundBrush" Color="{DynamicResource Text}" />
     <SolidColorBrush x:Key="ActiveForegroundBrush" Color="{DynamicResource ActiveText}" />
-    <!-- Quiet text on a popup: the title of a menu, the last line of a tooltip. It is the color of a shortcut, the darkest text that
-         has a contrast of 4.5:1 on PopupCardBackground. -->
-    <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource ShortcutText}" />
 
     <DrawingBrush x:Key="CheckerboardBrush" TileMode="Tile" DestinationRect="0,0,16,16">
         <DrawingBrush.Drawing>
@@ -115,22 +95,21 @@
         </DrawingBrush.Drawing>
     </DrawingBrush>
 
-    <!-- The text of a shortcut (the class shortcut of a TextBlock), and the frame of a key cap (ContentControlKeyCap). -->
-    <SolidColorBrush x:Key="ShortcutTextBrush" Color="{DynamicResource ShortcutText}" />
     <!-- The text of a shortcut on a hovered or selected menu row (RowHoverBrush). -->
     <SolidColorBrush x:Key="ShortcutTextHoverBrush" Color="{DynamicResource Grey900}" />
     <SolidColorBrush x:Key="KeyCapBorderBrush" Color="{DynamicResource Grey600}" />
-    <!-- A hint strip (KeyHintStrip): a quiet fill, and the words in the grey of a shortcut. -->
+    <!-- A hint strip (KeyHintStrip): a quiet fill, and the words in TextMutedBrush. -->
     <SolidColorBrush x:Key="HintStripBackgroundBrush" Color="{DynamicResource Grey200}" />
-    <SolidColorBrush x:Key="HintStripTextBrush" Color="{DynamicResource ShortcutText}" />
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->
     <SolidColorBrush x:Key="SurfaceWindowBrush" Color="{DynamicResource SurfaceWindow}" />
+    <!-- The surface of a side panel, the background of the project tree and the outline of a count. -->
     <SolidColorBrush x:Key="SurfaceSideBrush" Color="{DynamicResource SurfaceSide}" />
     <SolidColorBrush x:Key="SurfacePanelBrush" Color="{DynamicResource SurfacePanel}" />
     <SolidColorBrush x:Key="SurfaceCardBrush" Color="{DynamicResource SurfaceCard}" />
     <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{DynamicResource SurfaceRaised}" />
     <SolidColorBrush x:Key="SurfaceInputBrush" Color="{DynamicResource SurfaceInput}" />
+    <!-- The background of every popup, flyout, drop down and context menu. PopupFrame and DropdownFrame read it. -->
     <SolidColorBrush x:Key="SurfacePopupBrush" Color="{DynamicResource SurfacePopup}" />
     <SolidColorBrush x:Key="OutlineWidgetBrush" Color="{DynamicResource OutlineWidget}" />
     <SolidColorBrush x:Key="OutlineInputBrush" Color="{DynamicResource OutlineInput}" />
@@ -138,8 +117,11 @@
     <SolidColorBrush x:Key="OutlinePanelBrush" Color="{DynamicResource OutlinePanel}" />
     <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource Text}" />
     <SolidColorBrush x:Key="TextQuietBrush" Color="{DynamicResource TextQuiet}" />
+    <!-- The text of a shortcut, the words of a hint strip and quiet text on a popup, such as the title of a menu. -->
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource TextMuted}" />
     <SolidColorBrush x:Key="TextOnBrush" Color="{DynamicResource TextOn}" />
     <SolidColorBrush x:Key="AccentMutedBrush" Color="{DynamicResource AccentMuted}" />
+    <!-- The text of a menu row that takes something away, and the line of a tooltip that says why a control is disabled. -->
     <SolidColorBrush x:Key="StatusDangerBrush" Color="{DynamicResource StatusDanger}" />
     <SolidColorBrush x:Key="StatusWarningBrush" Color="{DynamicResource StatusWarning}" />
     <SolidColorBrush x:Key="StatusSuccessBrush" Color="{DynamicResource StatusSuccess}" />

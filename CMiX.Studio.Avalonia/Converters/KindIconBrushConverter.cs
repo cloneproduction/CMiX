@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Converters
 {
     // The brush of the icon of a row of the tree. The values are the node, IsCursor of the node and IsSelected of the item.
     // A selected row and the cursor row show the icon white. Any other row shows it in the colour of its kind. With the parameter
-    // Text the brush is for the name of the row: white on the same rows, a step dimmer (TreeTextRest) on the others. The fourth
+    // Text the brush is for the name of the row: white on the same rows, a step dimmer (TextQuiet) on the others. The fourth
     // value is the count of items of the row: a group with nothing inside looks dead, icon and name in grey, like its fill. The colour is a
     // local value: the name (TextBoxEditable) and the icon (AppIcon) have styles of their own that a style of the tree can not beat. The colour is a local value of the icon: AppIcon has a style of
     // its own for its Foreground, which a style of the tree can not beat.
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Converters
             if (isEmptyGroup)
                 return Resource("Grey700Brush");
             if (parameter is "Text")
-                return Resource("TreeTextRestBrush");
+                return Resource("TextQuietBrush");
             return tone.Convert(values[0], targetType, nameof(ToneRole.KindSelected), culture);
         }
 

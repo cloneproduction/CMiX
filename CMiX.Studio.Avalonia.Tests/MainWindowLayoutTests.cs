@@ -329,7 +329,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             var card = window.GetVisualDescendants().OfType<ExpanderIndented>().First();
-            var sidePanel = Brightness((IBrush)Application.Current!.FindResource("PanelSideBackgroundBrush")!);
+            var sidePanel = Brightness((IBrush)Application.Current!.FindResource("SurfaceSideBrush")!);
 
             foreach (var ancestor in card.GetVisualAncestors())
             {

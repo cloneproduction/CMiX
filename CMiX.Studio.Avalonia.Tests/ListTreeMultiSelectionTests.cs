@@ -172,7 +172,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(EntityOfLayer2, Tree.SelectedNode);
             Assert.Equal(Token("RowSelectedBrush"), FillOf(RowOf(Layer).Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
-            Assert.Equal(Token("TreeTextRestBrush"), TextOf(RowOf(EntityAt(0))));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(EntityAt(0))));
         }
 
         [AvaloniaFact]

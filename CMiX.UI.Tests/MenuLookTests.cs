@@ -77,7 +77,7 @@ namespace CMiX.UI.Tests
 
         // The hover band of a row is white with alpha: the eye sees it over the card of the popup.
         private static Color OverTheCard(Color band) =>
-            ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("PopupCardBackground"), band.A / 255.0);
+            ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("SurfacePopup"), band.A / 255.0);
 
         private static Color HoverFill => Tokens.Color("RowHoverBrush");
 
@@ -140,7 +140,7 @@ namespace CMiX.UI.Tests
 
             Assert.IsType<PopupFrame>(Parts.Find<Popup>(file, "PART_Popup").Child);
             Assert.IsType<PopupFrame>(Parts.Find<Popup>(nested, "PART_Popup").Child);
-            var card = Tokens.Get<Color>("PopupCardBackground");
+            var card = Tokens.Get<Color>("SurfacePopup");
             Assert.Equal(card, BackgroundOf(file));
             Assert.Equal(card, BackgroundOf(nested));
         }
@@ -181,8 +181,8 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(Tokens.Get<Color>("Grey900"), ShortcutOf(open));
             Assert.True(ColorMix.Contrast(ShortcutOf(open), OverTheCard(FillOf(open)!.Value)) >= 4.5);
-            Assert.Equal(Tokens.Get<Color>("ShortcutText"), ShortcutOf(save));
-            Assert.True(ColorMix.Contrast(ShortcutOf(save), Tokens.Get<Color>("PopupCardBackground")) >= 4.5);
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ShortcutOf(save));
+            Assert.True(ColorMix.Contrast(ShortcutOf(save), Tokens.Get<Color>("SurfacePopup")) >= 4.5);
         }
 
         [AvaloniaFact]
@@ -196,7 +196,7 @@ namespace CMiX.UI.Tests
             Assert.True(GestureOf(undo).IsEffectivelyVisible);
             Assert.Equal("Ctrl+Z", GestureOf(undo).Text);
             Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), GestureOf(undo).FontFamily);
-            Assert.Equal(Tokens.Get<Color>("ShortcutText"), ShortcutOf(undo));
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ShortcutOf(undo));
             Assert.False(GestureOf(plain).IsEffectivelyVisible);
         }
 
@@ -205,7 +205,7 @@ namespace CMiX.UI.Tests
         {
             var file = OpenTop("File", new MenuItem { Header = "Open" });
 
-            Assert.True(ColorMix.Contrast(Tokens.Get<Color>("ShortcutText"), BackgroundOf(file)) >= 4.5);
+            Assert.True(ColorMix.Contrast(Tokens.Get<Color>("TextMuted"), BackgroundOf(file)) >= 4.5);
         }
 
         [AvaloniaFact]

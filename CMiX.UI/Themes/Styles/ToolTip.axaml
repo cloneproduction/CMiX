@@ -51,7 +51,7 @@
                                         Text="{Binding Description}"
                                         TextWrapping="Wrap" />
                                     <TextBlock
-                                        Foreground="{DynamicResource PopupCardWarningBrush}"
+                                        Foreground="{DynamicResource StatusWarningBrush}"
                                         IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}"
                                         Text="{Binding Reason}"
                                         TextWrapping="Wrap" />

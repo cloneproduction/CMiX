@@ -384,7 +384,7 @@ namespace CMiX.UI.Gallery
         // Menus and tooltips lie on the popup card.
         private static Control OnCard(Control content) => new Border
         {
-            Background = Brush("PopupBackgroundBrush"),
+            Background = Brush("SurfacePopupBrush"),
             CornerRadius = new CornerRadius(4),
             HorizontalAlignment = HorizontalAlignment.Left,
             Child = content,

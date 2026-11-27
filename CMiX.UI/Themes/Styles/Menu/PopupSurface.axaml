@@ -5,7 +5,7 @@
 
     <!-- The one surface of a popup. The outer padding is the room of the shadow. -->
     <ControlTheme x:Key="{x:Type ui:PopupSurface}" TargetType="ui:PopupSurface">
-        <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="Template">
             <ControlTemplate>

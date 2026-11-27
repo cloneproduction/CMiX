@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var application = global::Avalonia.Application.Current!;
             Assert.Equal("Ctrl+Z", gesture.Text);
             Assert.Equal((FontFamily)application.FindResource("FontFamilyMono")!, gesture.FontFamily);
-            Assert.Equal(((ISolidColorBrush)application.FindResource("ShortcutTextBrush")!).Color, ((ISolidColorBrush)gesture.Foreground!).Color);
+            Assert.Equal(((ISolidColorBrush)application.FindResource("TextMutedBrush")!).Color, ((ISolidColorBrush)gesture.Foreground!).Color);
         }
     }
 }

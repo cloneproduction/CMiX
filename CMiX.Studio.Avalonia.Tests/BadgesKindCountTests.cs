@@ -266,7 +266,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(9, count.FontSize);
             Assert.Equal(FontWeight.Normal, count.FontWeight);
             Assert.Equal(2.5, count.OutlineThickness);
-            Assert.Equal(Token("TreeBackgroundBrush"), ColorOf(count.OutlineBrush));
+            Assert.Equal(Token("SurfaceSideBrush"), ColorOf(count.OutlineBrush));
         }
 
         [AvaloniaFact]
@@ -416,7 +416,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var icon = sign.GetVisualDescendants().OfType<AppIcon>().Single();
 
             Assert.Equal("Warning", icon.IconKey);
-            Assert.Equal(Token("PopupCardWarningBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
+            Assert.Equal(Token("StatusWarningBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
             Assert.Empty(sign.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>());
         }
 

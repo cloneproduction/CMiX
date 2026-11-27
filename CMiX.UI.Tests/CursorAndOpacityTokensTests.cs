@@ -23,7 +23,7 @@ namespace CMiX.UI.Tests
         public void WarningMutedBrush_Token_IsNotThePopupCardWarning()
         {
             Assert.Equal(Color.Parse("#FFB4685C"), BrushColor("WarningMutedBrush"));
-            Assert.NotEqual(BrushColor("PopupCardWarningBrush"), BrushColor("WarningMutedBrush"));
+            Assert.NotEqual(BrushColor("StatusWarningBrush"), BrushColor("WarningMutedBrush"));
         }
     }
 }

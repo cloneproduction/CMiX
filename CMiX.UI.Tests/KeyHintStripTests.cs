@@ -76,7 +76,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Get<double>("HintStripSpacing"), strip.Line.Spacing);
             Assert.Equal(Tokens.Get<Color>("Grey200"), ((ISolidColorBrush)strip.Background!).Color);
             Assert.All(Words(strip).Select(word => strip.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == word)),
-                text => Assert.Equal(Tokens.Get<Color>("ShortcutText"), ((ISolidColorBrush)text.Foreground!).Color));
+                text => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)text.Foreground!).Color));
             Assert.All(strip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "PART_KeyText"),
                 text => Assert.Equal(Tokens.Get<FontFamily>("FontFamilyMono"), text.FontFamily));
         }

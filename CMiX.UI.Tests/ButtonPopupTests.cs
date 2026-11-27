@@ -125,7 +125,7 @@ namespace CMiX.UI.Tests
         {
             var shown = ShowOpen();
 
-            Assert.Equal(Tokens.Color("PopupBackgroundBrush"), ((ISolidColorBrush)PanelOf(shown.Popup).Background!).Color);
+            Assert.Equal(Tokens.Color("SurfacePopupBrush"), ((ISolidColorBrush)PanelOf(shown.Popup).Background!).Color);
         }
 
         [AvaloniaFact]

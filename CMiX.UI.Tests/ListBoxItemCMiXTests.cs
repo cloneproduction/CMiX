@@ -73,7 +73,7 @@ namespace CMiX.UI.Tests
             var row = ContainerAt(ShowList(Kind, Rows()), 0);
 
             Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(row, "root").Background));
-            Assert.Equal(Tokens.Color("TreeTextRestBrush"), TextOf(row));
+            Assert.Equal(Tokens.Color("TextQuietBrush"), TextOf(row));
         }
 
         [AvaloniaFact]
@@ -158,7 +158,7 @@ namespace CMiX.UI.Tests
         {
             var row = ContainerAt(ShowAssetList(), 0);
 
-            Assert.Equal(Tokens.Color("TreeTextRestBrush"), TextBlockOf(row));
+            Assert.Equal(Tokens.Color("TextQuietBrush"), TextBlockOf(row));
         }
 
         [AvaloniaFact]
