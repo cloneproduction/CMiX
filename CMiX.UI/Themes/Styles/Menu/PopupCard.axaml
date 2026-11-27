@@ -3,10 +3,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The surface is a PopupSurface. The tip lies on it, inside the room of the shadow. -->
+    <!-- The surface is a PopupSurface. The tip lies on it, in the room around the fill. -->
     <ControlTheme x:Key="{x:Type ui:PopupCard}" TargetType="ui:PopupCard">
         <!-- The fill of the card and of its tip. A tooltip of a row of the tree takes the colour of the row (see RowListTree). -->
         <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlinePopupBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Padding" Value="{DynamicResource PopupCardPadding}" />
         <!-- A card that holds rows, such as the Add panel, has the space of every popup of rows. A card of text keeps PopupCardPadding. -->
         <Style Selector="^.rows">
@@ -14,7 +16,11 @@
         </Style>
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:PopupSurface Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                <ui:PopupSurface
+                    Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Content}"
@@ -23,6 +29,7 @@
                         <ui:PopupTip
                             Name="PART_Tip"
                             Fill="{TemplateBinding Background}"
+                            Stroke="{TemplateBinding BorderBrush}"
                             IsVisible="{Binding ShowsTip, RelativeSource={RelativeSource AncestorType=ui:PopupCard}}" />
                     </ui:PopupSurface.Overlay>
                 </ui:PopupSurface>
@@ -30,7 +37,7 @@
         </Setter>
     </ControlTheme>
 
-    <!-- A FlyoutPresenter for a flyout whose content is a PopupCard. The card has its own frame, shadow and tip, so the presenter adds none. -->
+    <!-- A FlyoutPresenter for a flyout whose content is a PopupCard. The card has its own frame, outline and tip, so the presenter adds none. -->
     <ControlTheme x:Key="FlyoutPresenterCard" TargetType="FlyoutPresenter">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">

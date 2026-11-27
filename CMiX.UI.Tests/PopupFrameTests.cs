@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The three frames: the PopupFrame template and its shadow, the DropdownFrame of a combo box, the FlyoutPresenterPanel,
+    // The three frames: the PopupFrame template, the DropdownFrame of a combo box, the FlyoutPresenterPanel,
     // and the least width of a menu.
     public class PopupFrameTests
     {
@@ -33,7 +33,7 @@ namespace CMiX.UI.Tests
             frame.ApplyTemplate();
 
             var surface = Assert.IsType<PopupSurface>(frame.GetVisualChildren().Single());
-            Assert.NotNull(Assert.IsType<Border>(surface.GetVisualChildren().Single()).Effect);
+            Assert.IsType<Border>(surface.GetVisualChildren().Single());
             var presenter = frame.GetVisualDescendants().OfType<ContentPresenter>()
                 .Single(p => p.Name == "PART_ContentPresenter" && p.TemplatedParent == frame);
             Assert.Same(text, presenter.Content);

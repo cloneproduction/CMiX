@@ -122,7 +122,7 @@ namespace CMiX.UI.Tests
             var card = frame.GetVisualDescendants().OfType<Border>().First(border => border.CornerRadius != default && border.Background is ISolidColorBrush);
 
             Assert.Equal(Tokens.Color("SurfacePopupBrush"), ((ISolidColorBrush)card.Background!).Color);
-            Assert.Equal(new Thickness(0), card.BorderThickness);
+            Assert.Equal(Tokens.Get<Thickness>("OutlineThickness"), card.BorderThickness);
             Assert.Equal(1, card.Opacity);
         }
 

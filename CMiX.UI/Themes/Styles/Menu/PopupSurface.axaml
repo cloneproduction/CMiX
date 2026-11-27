@@ -3,21 +3,24 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The one surface of a popup. The outer padding is the room of the shadow. -->
+    <!-- The one surface of a popup: an outline and no shadow. The outer padding is the room around the fill, for the tip of a card. -->
     <ControlTheme x:Key="{x:Type ui:PopupSurface}" TargetType="ui:PopupSurface">
         <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlinePopupBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
                     Background="Transparent"
-                    Effect="{DynamicResource DropShadowWindow}"
                     Padding="{TemplateBinding ShadowMargin}">
                     <Panel>
                         <Border
                             Name="PART_Surface"
                             MinWidth="{TemplateBinding SurfaceMinWidth}"
                             Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
                             Padding="{TemplateBinding Padding}">
                             <ContentPresenter

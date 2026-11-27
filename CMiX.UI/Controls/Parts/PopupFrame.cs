@@ -11,10 +11,10 @@ using CMiX.UI.AttachedProperties;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // The frame of every popup and menu: shadow, rounded translucent panel and padding.
+    // The frame of every popup and menu: an outlined rounded panel with padding, in a room of ShadowMargin.
     public class PopupFrame : ContentControl
     {
-        // The room around the visible panel, for the shadow. The popup is this much larger than the panel on every side.
+        // The room around the visible panel, for the tip of a card. The popup is this much larger than the panel on every side.
         // A popup that is placed by hand adds it to its offsets to place the panel, not the popup.
         public static readonly Thickness ShadowMargin = new(8);
 

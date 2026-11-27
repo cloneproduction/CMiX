@@ -186,8 +186,8 @@ namespace CMiX.UI.Tests
             Assert.Equal(side == PopupSide.Right ? PopupSide.Left : PopupSide.Right, card.TipEdge);
         }
 
-        // A tooltip is a card: the color of the token SurfacePopupBrush, with no outline. A string shows as a title, and a
-        // TipContent shows its lines.
+        // A tooltip is a card: the color of the token SurfacePopupBrush, with the outline OutlineTooltip (see PopupLookTests).
+        // A string shows as a title, and a TipContent shows its lines.
 
         private static ToolTip ShowTip(object content)
         {
@@ -208,7 +208,7 @@ namespace CMiX.UI.Tests
 
             var fill = Tokens.Color("SurfacePopupBrush");
             Assert.Equal(fill, ((ISolidColorBrush)card.Background!).Color);
-            Assert.Equal(new Thickness(0), card.BorderThickness);
+            Assert.Equal(Tokens.Get<Thickness>("OutlineThickness"), card.BorderThickness);
         }
 
         [AvaloniaFact]

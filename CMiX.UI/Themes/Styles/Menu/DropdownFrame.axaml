@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The Padding is the room of the shadow. See DropdownFrame. -->
+    <!-- The Padding is the room around the fill. See DropdownFrame. -->
     <ControlTheme x:Key="{x:Type ui:DropdownFrame}" TargetType="ui:DropdownFrame">
         <Setter Property="Padding" Value="8" />
         <Setter Property="Template">

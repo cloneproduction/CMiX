@@ -43,7 +43,7 @@ namespace CMiX.UI.Tests
             var (_, box, _) = Show();
 
             Assert.Equal(Tokens.Color("SurfacePopupBrush"), ((ISolidColorBrush)box.Background!).Color);
-            Assert.Equal(new Thickness(0), box.BorderThickness);
+            Assert.Equal(Tokens.Get<Thickness>("OutlineThickness"), box.BorderThickness);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), box.CornerRadius);
         }
 

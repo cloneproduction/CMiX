@@ -129,13 +129,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheFrame_CastsTheWindowShadow()
+        public void Open_TheFrame_HasThePopupOutlineAndNoShadow()
         {
             var shown = ShowOpen();
 
-            var shadowed = shown.Popup.Child!.GetVisualDescendants().OfType<Border>().Where(border => border.Effect != null).ToList();
-            Assert.Single(shadowed);
-            Assert.Same(Tokens.Get<object>("DropShadowWindow"), shadowed[0].Effect);
+            Assert.Equal(Tokens.Get<Thickness>("OutlineThickness"), PanelOf(shown.Popup).BorderThickness);
+            Assert.Equal(Tokens.Color("OutlinePopupBrush"), ((ISolidColorBrush)PanelOf(shown.Popup).BorderBrush!).Color);
+            Assert.DoesNotContain(shown.Popup.Child!.GetVisualDescendants().OfType<Border>(), border => border.Effect != null);
         }
 
         [AvaloniaFact]

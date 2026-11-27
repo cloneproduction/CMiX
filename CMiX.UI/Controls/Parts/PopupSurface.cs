@@ -6,12 +6,12 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // The surface of every popup of CMiX: the shadow, the room of the shadow, the fill and the corners.
+    // The surface of every popup of CMiX: the room around the fill, the fill, its outline and the corners.
     // PopupFrame, PopupCard and DropdownFrame show it. Each of them keeps its own placement.
     // Padding is the room around the content. CornerRadius is the corners of the fill.
     public class PopupSurface : ContentControl
     {
-        // The room of the shadow around the fill.
+        // The room around the fill: the tip of a card lies in it.
         public static readonly StyledProperty<Thickness> ShadowMarginProperty =
             AvaloniaProperty.Register<PopupSurface, Thickness>(nameof(ShadowMargin), PopupFrame.ShadowMargin);
 

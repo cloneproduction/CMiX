@@ -73,13 +73,15 @@
     <Color x:Key="SurfaceCard">#FF282828</Color>
     <Color x:Key="SurfaceRaised">#FF303030</Color>
     <Color x:Key="SurfaceInput">#FF1D1D1D</Color>
-    <!-- The background of every popup: the card of a tooltip, the Add panel, a menu, a flyout and a drop down. It has no outline. -->
+    <!-- The background of every popup: the card of a tooltip, the Add panel, a menu, a flyout and a drop down. Its outline is OutlinePopup. -->
     <Color x:Key="SurfacePopup">#FF181818</Color>
     <!-- The band of a panel inside a panel: the body of an expander and the fill of a list, a black with alpha over the surface. -->
     <Color x:Key="SurfaceSubBand">#18000000</Color>
     <Color x:Key="OutlineWidget">#FF3D3D3D</Color>
     <Color x:Key="OutlineInput">#FF353535</Color>
     <Color x:Key="OutlinePopup">#FF3A3A3A</Color>
+    <!-- The outline of the card of a tooltip (Blender wcol_tooltip.outline). -->
+    <Color x:Key="OutlineTooltip">#FF242424</Color>
     <Color x:Key="OutlinePanel">#11FFFFFF</Color>
     <!-- The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out. -->
     <Color x:Key="TextQuiet">#FFCCCCCC</Color>
