@@ -158,6 +158,8 @@ namespace CMiX.UI.Controls.ColorPicker
         /// <returns>Values (0 to 1) in order: R, G, B</returns>
         public static Tuple<double, double, double> HslToRgb(double h, double s, double l)
         {
+            if (h >= 360.0)
+                h = 0;
             int hueCircleSegment = (int)(h / 60);
             double circleSegmentFraction = (h - (60 * hueCircleSegment)) / 60;
 
