@@ -98,6 +98,12 @@ namespace CMiX.UI.Tests
             Assert.Equal(1, IconOf(box).Opacity);
         }
 
+        [AvaloniaFact]
+        public void OpacityIconLow_IsTheQuarterOfAnIcon()
+        {
+            Assert.Equal(0.25, Tokens.Get<double>("OpacityIconLow"));
+        }
+
         // The styles take their opacities from the tokens: a disabled control has OpacityDisabled, a dim icon has OpacityIconIdle.
 
         private static T Show<T>(T control) where T : Control

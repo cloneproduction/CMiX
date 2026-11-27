@@ -35,13 +35,15 @@
             </TextBox.Styles>
         </TextBox>
 
-        <ui:AppIcon
-            x:Name="PART_SearchIcon"
-            Margin="8,0,0,0"
+        <Border
+            Padding="{DynamicResource PaddingControl}"
             HorizontalAlignment="Left"
-            VerticalAlignment="Center"
-            IconKey="Search"
-            IsHitTestVisible="False" />
+            VerticalAlignment="Center">
+            <ui:AppIcon
+                x:Name="PART_SearchIcon"
+                IconKey="Search"
+                IsHitTestVisible="False" />
+        </Border>
 
     </Panel>
 

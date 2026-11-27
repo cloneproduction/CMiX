@@ -38,7 +38,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/Menu/PopupFlyout.axaml", "Property=\"Width\" Value=\"300\"", "the width of a popup flyout, to put on the scale"),
             ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "MaxWidth=\"420\"", "the line length of a message, to put on the scale"),
             ("CMiX.UI/Controls/Parts/TextBoxSearch.axaml", "Padding=\"28,0,6,0\"", "room for the search icon at the left of the text, TextBoxSearch.axaml.cs holds the same numbers"),
-            ("CMiX.UI/Controls/Parts/TextBoxSearch.axaml", "Margin=\"8,0,0,0\"", "the search icon lies over the text box, in the room of its padding"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
             ("CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml", "Property=\"Padding\" Value=\"1,0,0,0\"", "the item padding that puts the name of a row at the place of the name in the tree"),
