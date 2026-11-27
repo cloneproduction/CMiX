@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -18,6 +19,21 @@ namespace CMiX.UI.Tests
             TestWindow.Show(panel, 200, 200);
 
             Assert.Equal(Tokens.Get<double>("SpacingItem"), panel.Spacing);
+        }
+
+        [AvaloniaFact]
+        public void Position_AChildThatShowsOrHides_GivesThePositionsAgain()
+        {
+            var top = new Border();
+            var bottom = new Border();
+            var panel = new StackPanelPositioned { Children = { top, bottom } };
+
+            bottom.IsVisible = false;
+            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(top));
+
+            bottom.IsVisible = true;
+            Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(top));
+            Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(bottom));
         }
     }
 }

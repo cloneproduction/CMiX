@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -7,6 +9,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls.String;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -54,6 +57,54 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(0, row.HorizontalSpacing);
             Assert.Equal(comboBox.Bounds.Right, name.Bounds.Left);
             Assert.Equal(name.Bounds.Right, clear.Bounds.Left);
+        }
+
+        private static Thickness Line => (Thickness)Application.Current!.FindResource("OutlineThickness")!;
+
+        private static PrefabManager CompositionsWithOne()
+        {
+            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            compositions.AddItem(typeof(Composition));
+            return compositions;
+        }
+
+        private SelectorPrefab ShowSelector(PrefabManager compositions, Control addContent)
+        {
+            var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items, AddContent = addContent };
+            windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            return outliner;
+        }
+
+        [AvaloniaFact]
+        public void Show_NothingSelected_GivesTheAddContentTheRightEndOfTheRow()
+        {
+            var add = new Button { Content = "New Control Texture" };
+            var compositions = CompositionsWithOne();
+            compositions.ClearSelection();
+            var outliner = ShowSelector(compositions, add);
+
+            var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
+            var border = add.GetVisualDescendants().OfType<Border>().Single(part => part.Name == "border");
+
+            Assert.Null(((PrefabManager)outliner.DataContext!).SelectedItem);
+            Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(comboBox));
+            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(add));
+            Assert.Equal(new Thickness(0, Line.Top, Line.Right, Line.Bottom), border.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void Show_APrefabSelected_TheNameBoxHasTheInputOutline()
+        {
+            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
+
+            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+            var presenter = name.GetVisualDescendants().OfType<ContentPresenter>().First();
+
+            Assert.True(name.IsVisible);
+            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(name));
+            Assert.Equal(new Thickness(0, Line.Top, Line.Right, Line.Bottom), presenter.BorderThickness);
+            Assert.Same(Application.Current!.FindResource("OutlineInputBrush"), presenter.BorderBrush);
         }
     }
 }

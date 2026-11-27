@@ -91,5 +91,35 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(ControlPosition.Right, PositionOf(fill));
         }
+
+        [AvaloniaFact]
+        public void Position_AHiddenChild_IsNotPartOfTheRow()
+        {
+            var panel = new DockPanelPositioned();
+            var left = Docked(Dock.Left);
+            var hidden = Docked(Dock.Right);
+            hidden.IsVisible = false;
+            panel.Children.Add(hidden);
+            panel.Children.Add(left);
+
+            Assert.Equal(ControlPosition.All, PositionOf(left));
+        }
+
+        [AvaloniaFact]
+        public void Position_AChildThatShowsOrHides_GivesThePositionsAgain()
+        {
+            var panel = new DockPanelPositioned();
+            var left = Docked(Dock.Left);
+            var right = Docked(Dock.Right);
+            panel.Children.Add(right);
+            panel.Children.Add(left);
+
+            right.IsVisible = false;
+            Assert.Equal(ControlPosition.All, PositionOf(left));
+
+            right.IsVisible = true;
+            Assert.Equal(ControlPosition.Left, PositionOf(left));
+            Assert.Equal(ControlPosition.Right, PositionOf(right));
+        }
     }
 }

@@ -43,6 +43,22 @@ namespace CMiX.Studio.Avalonia.Tests
         public void PanelMasterBeat_Buttons_TakeTheirCorners(string content, ControlPosition expected) =>
             Assert.Equal(expected, PositionOfButton(new PanelMasterBeat(), content));
 
+        // The BPM value is the first field of the stitched row: it draws the full input outline, so Sub has its left line.
+        [AvaloniaFact]
+        public void Show_PanelBeat_TheBpmValueHasTheInputOutline()
+        {
+            var view = new PanelBeat();
+            windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var value = view.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "mainBorder");
+            var line = (global::Avalonia.Thickness)global::Avalonia.Application.Current!.FindResource("OutlineThickness")!;
+
+            Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(value));
+            Assert.Equal(line, value.BorderThickness);
+            Assert.Same(global::Avalonia.Application.Current.FindResource("OutlineInputBrush"), value.BorderBrush);
+        }
+
         [AvaloniaFact]
         public void Show_TheBeatPanels_RaiseTheirIconButtons()
         {

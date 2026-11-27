@@ -152,6 +152,30 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(0, Line, Line, Line), Parts.Find<Border>(right, "border").BorderThickness);
         }
 
+        [AvaloniaTheory]
+        [InlineData("ContentControl")]
+        [InlineData("Panel")]
+        public void Show_AButtonInASlotOfAStitchedRow_TakesThePositionOfTheSlot(string slotKind)
+        {
+            var left = new Button { Content = "A", Width = 40 };
+            var added = new Button { Content = "B" };
+            Control slot = slotKind == "Panel" ? new Panel { Children = { added } } : new ContentControl();
+            var row = new DockPanelPositioned { Width = 200, Children = { left, slot } };
+            // The content of a slot can have its logical parent outside the row, as the AddContent of a view.
+            var owner = new StackPanel { Children = { row } };
+            if (slot is ContentControl contentControl)
+            {
+                ((ISetLogicalParent)added).SetParent(owner);
+                contentControl.Content = added;
+            }
+            TestWindow.Show(owner, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(added));
+            Assert.True(PositionedControl.GetStitched(added));
+            Assert.Equal(new Thickness(0, Line, Line, Line), Parts.Find<Border>(added, "border").BorderThickness);
+        }
+
         [AvaloniaFact]
         public void Show_AFlatButtonIconInAStitchedRow_HasNoOutline()
         {

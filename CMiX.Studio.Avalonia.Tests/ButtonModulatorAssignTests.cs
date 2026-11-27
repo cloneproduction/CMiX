@@ -212,5 +212,24 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.False(button.Flyout.IsOpen);
         }
+
+        // The assign button is flat, as the decorator of Blender: no fill and no outline, also under the pointer.
+        [AvaloniaTheory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Show_TheAssignButton_HasNoFillAndNoOutline(bool pointerOver)
+        {
+            var (_, assign) = Show(typeof(RandomModulator));
+            var button = assign.FindControl<Button>("assignButton")!;
+            foreach (var part in button.GetSelfAndVisualDescendants().OfType<Control>())
+                ((global::Avalonia.Controls.IPseudoClasses)part.Classes).Set(":pointerover", pointerOver);
+            Dispatcher.UIThread.RunJobs();
+
+            var border = button.GetVisualDescendants().OfType<Border>().Single(part => part.Name == "border");
+
+            Assert.True(button.IsEnabled);
+            Assert.Equal(0, (border.Background as ISolidColorBrush)?.Color.A ?? 0);
+            Assert.Equal(0, (border.BorderBrush as ISolidColorBrush)?.Color.A ?? 0);
+        }
     }
 }

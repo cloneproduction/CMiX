@@ -21,8 +21,8 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The button that adds an item sits in the middle of the row of its slot: the swap toggle is on its left and the
-    // arrows are on its right. So it has no rounded corner, whatever the kind of control that the caller gives to the slot.
+    // The button that adds an item is the right end of a stitched pair: the swap toggle is on its left. So it has the right
+    // corners and no left edge, whatever the kind of control that the caller gives to the slot.
     public class SlotAddContentLookTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -41,45 +41,48 @@ namespace CMiX.Studio.Avalonia.Tests
                 ? selectionPanel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "popupToggle")
                 : selectionPanel;
 
-        private static void AssertSquare(ListPrefabSlot slot)
+        private static void AssertRightEnd(ListPrefabSlot slot)
         {
             var cornered = Cornered(slot.AddContent!);
-            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(cornered));
-            Assert.Equal(default, cornered.GetVisualDescendants().OfType<Border>().First().CornerRadius);
+            var line = (Thickness)Application.Current!.FindResource("OutlineThickness")!;
+            var border = cornered.GetVisualDescendants().OfType<Border>().First();
+            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(cornered));
+            Assert.Equal(Application.Current.FindResource("CornerRadiusRight"), border.CornerRadius);
+            Assert.Equal(new Thickness(0, line.Top, line.Right, line.Bottom), border.BorderThickness);
         }
 
         private static PrefabManager Manager() => TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
 
         [AvaloniaFact]
-        public void APlainButton_AsTheAddContent_IsSquare()
+        public void Show_APlainButtonAsTheAddContent_IsTheRightEnd()
         {
             var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new Button { Content = "New Camera" } };
             Show(slot);
 
-            AssertSquare(slot);
+            AssertRightEnd(slot);
         }
 
         [AvaloniaFact]
-        public void AButtonPopup_AsTheAddContent_IsSquare()
+        public void Show_AButtonPopupAsTheAddContent_IsTheRightEnd()
         {
             var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new ButtonPopup { Caption = "Add Entity" } };
             Show(slot);
 
-            AssertSquare(slot);
+            AssertRightEnd(slot);
         }
 
         [AvaloniaFact]
-        public void AButtonThatChoosesItsOwnTheme_AsTheAddContent_IsSquareToo()
+        public void Show_AButtonWithItsOwnThemeAsTheAddContent_IsTheRightEnd()
         {
             var theme = (ControlTheme)Application.Current!.FindResource("ButtonRoundedRightNoHover")!;
             var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new Button { Content = "New Color", Theme = theme } };
             Show(slot);
 
-            AssertSquare(slot);
+            AssertRightEnd(slot);
         }
 
         [AvaloniaFact]
-        public void Show_AnAddContentThatIsReplaced_IsSquareToo()
+        public void Show_AnAddContentThatIsReplaced_IsTheRightEnd()
         {
             var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new Button { Content = "First" } };
             Show(slot);
@@ -87,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
             slot.AddContent = new Button { Content = "Second" };
             Dispatcher.UIThread.RunJobs();
 
-            AssertSquare(slot);
+            AssertRightEnd(slot);
         }
 
         [AvaloniaFact]
@@ -121,13 +124,13 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [MemberData(nameof(RealSlots))]
-        public void TheAddButton_OfEveryRealSlot_IsSquare(RealSlot kind)
+        public void Show_TheAddButtonOfEveryRealSlot_IsTheRightEnd(RealSlot kind)
         {
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
             var view = RealView(kind, factory);
             Show(view);
 
-            AssertSquare(view.GetVisualDescendants().OfType<ListPrefabSlot>().First());
+            AssertRightEnd(view.GetVisualDescendants().OfType<ListPrefabSlot>().First());
         }
     }
 }

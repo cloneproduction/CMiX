@@ -24,7 +24,14 @@
                 x:Name="mainBorder"
                 Height="{DynamicResource ControlHeightMD}"
                 Background="{DynamicResource Grey500Brush}"
+                BorderBrush="{DynamicResource OutlineInputBrush}"
                 CornerRadius="{DynamicResource CornerRadiusLeft}">
+                <Border.BorderThickness>
+                    <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                        <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
+                        <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
+                    </MultiBinding>
+                </Border.BorderThickness>
                 <Panel>
                     <Border
                         Background="{DynamicResource Grey700Brush}"

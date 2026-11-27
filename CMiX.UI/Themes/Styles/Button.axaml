@@ -64,13 +64,15 @@
         </Style>
     </ControlTheme>
 
-    <!-- A button at the right end of a control that shows no hover and no press: the modulator button of a value. -->
+    <!-- A flat button after a value: no fill and no outline in every state. The modulator button of a value. -->
     <ControlTheme x:Key="ButtonRoundedRightNoHover"
         BasedOn="{StaticResource {x:Type Button}}"
         TargetType="Button">
         <Setter Property="(ui:PositionedControl.Position)" Value="Right" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Style Selector="^:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#border">

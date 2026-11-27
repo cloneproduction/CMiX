@@ -5,24 +5,12 @@ using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Panels;
 
 namespace CMiX.Studio.Avalonia.Views.Managers
 {
     public partial class ListPrefabSlot : UserControl
     {
-        static ListPrefabSlot()
-        {
-            // The selection panel is the middle of the row: the swap toggle is on its left, the arrows on its right.
-            AddContentProperty.Changed.AddClassHandler<ListPrefabSlot>((_, e) =>
-            {
-                if (e.NewValue is Control panel)
-                    PositionedControl.SetPosition(panel, ControlPosition.None);
-            });
-        }
-
         public ListPrefabSlot()
         {
             InitializeComponent();

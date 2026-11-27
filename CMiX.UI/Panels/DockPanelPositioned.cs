@@ -3,15 +3,22 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace CMiX.UI.Panels
 {
     // A horizontal DockPanel. The controls take their positions in the order that they show on screen:
-    // left side, then the control that fills, then the right side. A Popup is not part of the row.
+    // left side, then the control that fills, then the right side. A Popup and a hidden control are not part of the row.
     public class DockPanelPositioned : DockPanel
     {
+        static DockPanelPositioned()
+        {
+            IsVisibleProperty.Changed.AddClassHandler<Control>((child, _) => (child.GetVisualParent() as DockPanelPositioned)?.UpdateChildPositions());
+        }
+
         public DockPanelPositioned()
         {
             // Avalonia panels have no OnVisualChildrenChanged; the children collection raises changes instead.
