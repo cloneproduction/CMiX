@@ -20,8 +20,7 @@
                 <ui:AppIcon
                     x:Name="messageIcon"
                     VerticalAlignment="Top"
-                    DockPanel.Dock="Left"
-                    Opacity="{DynamicResource OpacityIconAction}" />
+                    DockPanel.Dock="Left" />
                 <StackPanel VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}">
                     <TextBlock
                         x:Name="titleText"

@@ -14,7 +14,6 @@
             <Button.Content>
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
                     <ui:AppIcon
-                        Opacity="{DynamicResource OpacityIconIdle}"
                         IconKey="Geometry" />
                     <TextBlock Text="Entity" />
                 </StackPanel>
@@ -28,7 +27,6 @@
         <Button.Content>
           <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
             <ui:AppIcon
-                Opacity="{DynamicResource OpacityIconIdle}"
                 IconKey="FullscreenQuad" />
             <TextBlock Text="FullscreenQuad" />
           </StackPanel>
@@ -42,7 +40,6 @@
           <Button.Content>
               <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
                   <ui:AppIcon
-                      Opacity="{DynamicResource OpacityIconIdle}"
                       IconKey="TextIcon" />
                   <TextBlock Text="Text" />
               </StackPanel>
