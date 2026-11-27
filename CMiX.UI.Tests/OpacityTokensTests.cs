@@ -99,7 +99,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void OpacityIconLow_IsTheQuarterOfAnIcon()
+        public void OpacityIconLow_Token_IsAQuarter()
         {
             Assert.Equal(0.25, Tokens.Get<double>("OpacityIconLow"));
         }
