@@ -66,7 +66,7 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void FormatDisplay_Int_GivesTheWholeNumber()
+        public void FormatDisplayInteger_Fraction_GivesTheWholeNumber()
         {
             WithCulture(CultureInfo.InvariantCulture, () => Assert.Equal("-42", ValueText.FormatDisplayInteger(-42.4)));
         }
