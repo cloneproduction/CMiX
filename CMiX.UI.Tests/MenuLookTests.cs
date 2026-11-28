@@ -102,7 +102,7 @@ namespace CMiX.UI.Tests
             OpenTop("File", open);
             var root = Parts.Find<Border>(open, "root");
 
-            Assert.Equal(Tokens.Get<Thickness>("PaddingControl"), root.Padding);
+            Assert.Equal(Tokens.Get<Thickness>("GapEndMD"), root.Padding);
             Assert.Equal(open.Bounds.Height, root.Bounds.Height - root.Padding.Top - root.Padding.Bottom);
         }
 

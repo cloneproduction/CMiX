@@ -290,14 +290,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ARowOfAMenu_StartsItsContentAtEight()
+        public void Show_ARowOfAMenu_StartsItsIconCellAtTheEdge()
         {
             var row = new MenuItem { Header = "Duplicate", Theme = Tokens.Theme("MenuItemContext"), Width = 140 };
             TestWindow.Show(row, 300, 200);
 
             var root = Parts.Find<Border>(row, "root");
 
-            Assert.Equal(8, root.Padding.Left);
+            Assert.Equal(0, root.Padding.Left);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), root.CornerRadius);
         }
 

@@ -1,10 +1,15 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls;
+using CMiX.UI.Rows;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -69,6 +74,27 @@ namespace CMiX.UI.Tests
             PseudoClassInput.Set(row, ":pointerover");
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(Tokens.Color("RowHoverBrush"), ((ISolidColorBrush)Parts.Find<Border>(row, "root").Background!).Color);
+        }
+
+        private static double LeftIn(Visual row, Visual part) => part.TranslatePoint(new Point(0, 0), row)!.Value.X;
+
+        private static double TextLeftIn(Visual row, TextBlock text) => LeftIn(row, text) + text.Padding.Left;
+
+        [AvaloniaFact]
+        public void Show_AMenuRowAndATreeRowWithAnIcon_PutTheIconAndTheTextAtTheSameX()
+        {
+            var size = Tokens.Get<double>("IconSize");
+            var menuRow = new MenuItem { Theme = Tokens.Theme("MenuItemContext"), Header = "Row", Icon = new AppIcon { IconKey = "Close", Size = size }, Width = 200 };
+            var treeRow = new RowContent { IconKey = "Close", Text = "Row", Width = 200 };
+            TestWindow.Show(menuRow, 300, 100);
+            TestWindow.Show(treeRow, 300, 100);
+
+            var menuIcon = Parts.Find<ContentControl>(menuRow, "PART_IconPresenter");
+            var menuText = menuRow.GetVisualDescendants().OfType<AccessText>().Single();
+            var treeText = Parts.Find<TextBlock>(treeRow, "textDisplay");
+
+            Assert.Equal(LeftIn(treeRow, treeRow.KindIcon!), LeftIn(menuRow, menuIcon), 0.5);
+            Assert.Equal(TextLeftIn(treeRow, treeText), TextLeftIn(menuRow, menuText), 0.5);
         }
     }
 }

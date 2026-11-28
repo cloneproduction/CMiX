@@ -9,6 +9,8 @@
     <ControlTheme x:Key="MenuItemContext" TargetType="MenuItem" BasedOn="{StaticResource RowItem}">
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
+        <!-- The icon cell starts at the left edge, as in a row of the tree. -->
+        <Setter Property="Padding" Value="{DynamicResource GapEndMD}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
@@ -31,7 +33,7 @@
                             Grid.Column="0"
                             Width="{DynamicResource IconSize}"
                             Height="{DynamicResource IconSize}"
-                            Margin="{DynamicResource GapEndMD}"
+                            Margin="{DynamicResource IconCellMargin}"
                             Padding="0"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
@@ -39,6 +41,7 @@
                         <ContentPresenter
                             Name="PART_HeaderPresenter"
                             Grid.Column="1"
+                            Padding="{DynamicResource RowNamePadding}"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Header}"
                             ContentTemplate="{TemplateBinding HeaderTemplate}">
