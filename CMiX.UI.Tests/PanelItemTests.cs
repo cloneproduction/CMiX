@@ -216,6 +216,30 @@ namespace CMiX.UI.Tests
             Assert.Equal(Eye(other), Eye(selected));
         }
 
+        private static Color HeaderFill(PanelItem item) =>
+            Assert.IsAssignableFrom<ISolidColorBrush>(
+                HeaderOf(item).GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "mainBorder").Background).Color;
+
+        [AvaloniaFact]
+        public void IsSelected_AClosedCard_FillsTheHeaderWithTheSelectedFill()
+        {
+            var (_, selected, other) = ShowTwo();
+
+            Assert.Equal(Tokens.Color("RowSelectedBrush"), HeaderFill(selected));
+            Assert.Equal(Colors.Transparent, HeaderFill(other));
+        }
+
+        [AvaloniaFact]
+        public void IsSelected_AnOpenCard_FillsOnlyTheHeader()
+        {
+            var (_, selected, _) = ShowTwo();
+            selected.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Color("RowSelectedBrush"), HeaderFill(selected));
+            Assert.Single(selected.GetVisualDescendants().OfType<BorderPositioned>(), part => part.Name == "mainBorder" && part.Background is ISolidColorBrush { Color: var color } && color == Tokens.Color("RowSelectedBrush"));
+        }
+
         private static List<object?> HeaderClicks(params PanelItem[] items)
         {
             var sources = new List<object?>();

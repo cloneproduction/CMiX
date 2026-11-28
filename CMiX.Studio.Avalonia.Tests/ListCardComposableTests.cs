@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.String;
 using Microsoft.Extensions.DependencyInjection;
@@ -154,6 +155,26 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(layers.ManagerData.Items[1], layers.SelectedItem);
             Assert.Contains(":selected", card.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheHeaderOfACard_FillsItsHeaderWithTheSelectedFill()
+        {
+            var (_, view) = Show(2, out var window);
+            var cards = Cards(view);
+            var name = cards[1].GetVisualDescendants().OfType<TextBoxEditable>().First();
+            var point = name.TranslatePoint(new Point(2, 2), window)!.Value;
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            window.MouseMove(new Point(395, 595));
+            Dispatcher.UIThread.RunJobs();
+
+            Color Fill(PanelItem card) => Assert.IsAssignableFrom<ISolidColorBrush>(
+                card.GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "mainBorder").Background).Color;
+
+            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("RowSelectedBrush")!).Color, Fill(cards[1]));
+            Assert.Equal(Colors.Transparent, Fill(cards[0]));
         }
 
         [AvaloniaFact]

@@ -208,6 +208,12 @@
         <Style Selector="^:pointerover /template/ ui|BorderPositioned#mainBorder">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
         </Style>
+        <Style Selector="^.selected /template/ ui|BorderPositioned#mainBorder">
+            <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
+        </Style>
+        <Style Selector="^.selected:pointerover /template/ ui|BorderPositioned#mainBorder">
+            <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
+        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="ExpanderItem" TargetType="Expander">
@@ -227,6 +233,7 @@
                         <DockPanel>
                             <ToggleButton
                                 Name="PART_toggle"
+                                Classes.selected="{Binding $parent[ui:PanelItem].IsSelected}"
                                 Content="{TemplateBinding Header}"
                                 DockPanel.Dock="Top"
                                 HorizontalContentAlignment="Left"
