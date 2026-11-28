@@ -4,14 +4,73 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Media;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Shared "Modifiers" expander + PanelAddTypes wiring every entity type used to hand-roll.
-    // An entity that needs an extra PanelAddTypes (e.g. TextEntity, which also shows the
-    // generic Entity modifiers) can project it in through Content.
+    // The section that lists the modifiers or the filters of an item and adds one from PanelAddTypes.
+    // The theme binds Manager to ModifierManager and IsExpanded to ModifierManagerIsExpanded of the DataContext.
+    // Content shows an extra PanelAddTypes below the first, for example the generic Entity modifiers of TextEntity.
     public class SectionEntityModifiers : ContentControl
     {
+        public static readonly StyledProperty<string> HeaderProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Header), "Modifiers");
+
+        public string Header
+        {
+            get => GetValue(HeaderProperty);
+            set => SetValue(HeaderProperty, value);
+        }
+
+        public static readonly StyledProperty<string> IconKeyProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(IconKey), "Modifier");
+
+        public string IconKey
+        {
+            get => GetValue(IconKeyProperty);
+            set => SetValue(IconKeyProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush> IconBrushProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, IBrush>(nameof(IconBrush));
+
+        public IBrush IconBrush
+        {
+            get => GetValue(IconBrushProperty);
+            set => SetValue(IconBrushProperty, value);
+        }
+
+        // The text of the add button.
+        public static readonly StyledProperty<string> CaptionProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Caption), "Add Modifier");
+
+        public string Caption
+        {
+            get => GetValue(CaptionProperty);
+            set => SetValue(CaptionProperty, value);
+        }
+
+        // The ModifierManager that the section lists.
+        public static readonly StyledProperty<object> ManagerProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, object>(nameof(Manager));
+
+        public object Manager
+        {
+            get => GetValue(ManagerProperty);
+            set => SetValue(ManagerProperty, value);
+        }
+
+        public static readonly StyledProperty<bool> IsExpandedProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, bool>(nameof(IsExpanded), true, defaultBindingMode: BindingMode.TwoWay);
+
+        public bool IsExpanded
+        {
+            get => GetValue(IsExpandedProperty);
+            set => SetValue(IsExpandedProperty, value);
+        }
+
+        // PanelAddTypes lists the types that fit this owner.
         public static readonly StyledProperty<Type> PanelOwnerProperty =
             AvaloniaProperty.Register<SectionEntityModifiers, Type>(nameof(PanelOwner));
 
@@ -19,6 +78,16 @@ namespace CMiX.Studio.Avalonia.Views
         {
             get => GetValue(PanelOwnerProperty);
             set => SetValue(PanelOwnerProperty, value);
+        }
+
+        // PanelAddTypes lists the types that implement this interface, when PanelOwner is not set.
+        public static readonly StyledProperty<Type> InterfaceProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, Type>(nameof(Interface));
+
+        public Type Interface
+        {
+            get => GetValue(InterfaceProperty);
+            set => SetValue(InterfaceProperty, value);
         }
     }
 }

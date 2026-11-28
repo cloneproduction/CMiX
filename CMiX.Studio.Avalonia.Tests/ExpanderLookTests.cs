@@ -116,7 +116,10 @@ namespace CMiX.Studio.Avalonia.Tests
             var filters = ExpanderWith(view, "Texture Filters");
             var modifiers = ExpanderWith(view, "Modifiers");
 
-            Assert.Equal((double)view.FindResource("SpacingItem")!, modifiers.Bounds.Top - filters.Bounds.Bottom);
+            var filtersBottom = filters.TranslatePoint(new Point(0, filters.Bounds.Height), view)!.Value.Y;
+            var modifiersTop = modifiers.TranslatePoint(new Point(0, 0), view)!.Value.Y;
+
+            Assert.Equal((double)view.FindResource("SpacingItem")!, modifiersTop - filtersBottom);
         }
 
         [AvaloniaFact]

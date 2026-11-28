@@ -6,37 +6,23 @@
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <StackPanel Spacing="{DynamicResource SpacingItem}">
 
-        <ui:ExpanderIndented
+        <Views:SectionEntityModifiers
             Header="Filters"
             IconKey="Filter"
             IconBrush="{DynamicResource CategoryFilterBrush}"
-            Count="{Binding TextureModifierManager.ManagerData.Items.Count}"
-            IsExpanded="{Binding TextureModifierIsExpanded}">
-            <Views:ModifierManager Caption="Add Filter" DataContext="{Binding TextureModifierManager}">
-                <Views:ModifierManager.AddContent>
-                    <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                </Views:ModifierManager.AddContent>
-            </Views:ModifierManager>
-        </ui:ExpanderIndented>
+            Caption="Add Filter"
+            Manager="{Binding TextureModifierManager}"
+            IsExpanded="{Binding TextureModifierIsExpanded}"
+            Interface="{x:Type Filters:ITextureFilter}" />
 
-        <ui:ExpanderIndented
-            Header="Modifiers"
-            IconKey="Modifier"
-            IconBrush="{DynamicResource CategoryModifierBrush}"
-            Count="{Binding ModifierManager.ManagerData.Items.Count}"
-            IsExpanded="{Binding ModifierIsExpanded}">
-            <Views:ModifierManager Caption="Add Modifier" DataContext="{Binding ModifierManager}">
-                <Views:ModifierManager.AddContent>
-                    <Managers:PanelAddTypes PanelOwner="{x:Type Compositing:Composition}" />
-                </Views:ModifierManager.AddContent>
-            </Views:ModifierManager>
-        </ui:ExpanderIndented>
+        <Views:SectionEntityModifiers
+            IsExpanded="{Binding ModifierIsExpanded}"
+            PanelOwner="{x:Type Compositing:Composition}" />
 
         <ui:ExpanderIndented
             Header="Settings"
