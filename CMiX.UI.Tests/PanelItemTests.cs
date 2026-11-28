@@ -382,7 +382,7 @@ namespace CMiX.UI.Tests
         public void PanelBackground_NotSet_ShowsTheThemeBackground()
         {
             var (_, item) = Show();
-            var theme = Tokens.Color("Grey300Brush");
+            var theme = Tokens.Color("RowRestBandBrush");
 
             Assert.Equal(theme, ((ISolidColorBrush)ExpanderOf(item).Background!).Color);
         }

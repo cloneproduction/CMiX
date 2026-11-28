@@ -161,10 +161,10 @@
 
       </ControlTheme>
 
-    <!-- The states come from the card header: a band when closed, top corners when open. -->
+    <!-- The header shows the fill of the card, open or closed. It has top corners when open. -->
     <ControlTheme x:Key="ExpanderItemHeader" TargetType="ToggleButton" BasedOn="{StaticResource ExpanderIndentedHeader}">
         <Setter Property="Focusable" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
@@ -196,11 +196,17 @@
         <Style Selector="^:checked /template/ Border#mainBorder">
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
         </Style>
+        <Style Selector="^:unchecked /template/ Border#mainBorder">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#mainBorder">
+            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="ExpanderItem" TargetType="Expander">
         <Setter Property="IsExpanded" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
+        <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -209,13 +215,12 @@
                 <Border
                     Name="border"
                     Background="{TemplateBinding Background}"
-                    BorderBrush="Transparent"
+                    BorderBrush="{DynamicResource OutlineWidgetBrush}"
                     BorderThickness="{DynamicResource OutlineThickness}"
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <DockPanel>
                         <ToggleButton
                             Name="PART_toggle"
-                            Background="{TemplateBinding Background}"
                             Content="{TemplateBinding Header}"
                             DockPanel.Dock="Top"
                             Foreground="{DynamicResource ForegroundBrush}"
