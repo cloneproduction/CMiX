@@ -82,8 +82,6 @@
                         InheritsTransform="True"
                         IsLightDismissEnabled="True"
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        MaxWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}"
-                        MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}"
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="{DynamicResource SpacingStitched}">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
@@ -114,8 +112,11 @@
             </ControlTemplate>
         </Setter>
 
+        <!-- The width of the list follows the box, so a derived theme can set its own width. -->
         <Style Selector="^ /template/ Popup#PART_Popup">
             <Setter Property="Placement" Value="Bottom" />
+            <Setter Property="MinWidth" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}" />
+            <Setter Property="MaxWidth" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}" />
         </Style>
         <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
             <Setter Property="IsVisible" Value="False" />
