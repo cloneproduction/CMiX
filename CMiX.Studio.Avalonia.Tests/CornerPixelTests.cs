@@ -424,7 +424,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static void MovePointerOntoHeader(Window window, Control card) =>
-            MovePointerOnto(window, ((ExpanderIndented)card).GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "PART_toggle"));
+            MovePointerOnto(window, card.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "PART_toggle"));
 
         // A card of ExpanderIndented, open or closed, has the corners of a plain Border with CornerRadiusAll.
         [AvaloniaTheory]
@@ -441,6 +441,83 @@ namespace CMiX.Studio.Avalonia.Tests
                 .Select(corner => $"ExpanderIndented {cardName} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}")
                 .ToList();
             Assert.True(wrong.Count == 0, "These corners differ from a plain Border:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
+        // The target is the card, or its header when only the header has the shape to measure.
+        private sealed record ItemCardCase(string Name, Func<Expander> Create, Func<Expander, Control> FindTarget, Action<Window, Control> Prepare, Func<Size, Border> Expected);
+
+        private static readonly ItemCardCase[] ItemCards =
+        [
+            new("closed", ClosedItemCard, card => card, (_, _) => { }, PlainCard),
+            new("open", OpenItemCard, card => card, (_, _) => { }, PlainCard),
+            new("open header pointerover", () => WithOpaqueHoverBand(OpenItemCard()), HeaderOf, MovePointerOnto, PlainHeader),
+            new("closed header pointerover", () => WithOpaqueHoverBand(ClosedItemCard()), card => card, MovePointerOntoHeader, PlainCard),
+        ];
+
+        public static TheoryData<string> ItemCardNames()
+        {
+            var names = new TheoryData<string>();
+            foreach (var card in ItemCards)
+                names.Add(card.Name);
+            return names;
+        }
+
+        // The fill of the card is almost transparent, so the test paints it opaque to see its shape.
+        private static Expander OpenItemCard() => new()
+        {
+            Theme = Theme("ExpanderItem"),
+            Width = Wide,
+            Header = "Card",
+            Content = new Border { Height = 40 },
+            Background = Brushes.Gray,
+        };
+
+        private static Expander ClosedItemCard()
+        {
+            var card = OpenItemCard();
+            card.IsExpanded = false;
+            return card;
+        }
+
+        // The hover band lies over the fill of the card, so the test clears the fill and paints the band opaque to see the shape of the band.
+        private static Expander WithOpaqueHoverBand(Expander card)
+        {
+            card.Background = Brushes.Transparent;
+            card.Styles.Add(new Style(x => x.OfType<ToggleButton>().Class(":pointerover").Template().Is<Border>().Name("mainBorder"))
+            {
+                Setters = { new Setter(Border.BackgroundProperty, Brushes.Gray) },
+            });
+            return card;
+        }
+
+        private static Control HeaderOf(Expander card) =>
+            card.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "PART_toggle");
+
+        // A card of ExpanderItem, open or closed, has the corners of a plain Border with CornerRadiusAll. The hover band of the header has the corners of its place.
+        [AvaloniaTheory]
+        [MemberData(nameof(ItemCardNames))]
+        public void Render_ExpanderItem_MatchesTheCornersOfABorder(string cardName)
+        {
+            var card = ItemCards.Single(c => c.Name == cardName);
+            var root = card.Create();
+
+            var measured = Measure(root, () => card.FindTarget(root), () => [], card.Prepare);
+            var expected = Measure(card.Expected(measured.Size), Place.All, (_, _) => { });
+
+            var wrong = Enum.GetValues<Corner>()
+                .Where(corner => !Matches(measured.Blocks[corner], expected.Blocks[corner]))
+                .Select(corner => $"ExpanderItem {cardName} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}")
+                .ToList();
+            Assert.True(wrong.Count == 0, "These corners differ from a plain Border:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
+        // The header of an open card is the Top of the card: round at the top, square at the bottom.
+        private static Border PlainHeader(Size size)
+        {
+            var radius = ((CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!).TopLeft;
+            var header = PlainCard(size);
+            header.CornerRadius = new CornerRadius(radius, radius, 0, 0);
+            return header;
         }
 
         private static Border PlainCard(Size size) => new()

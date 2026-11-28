@@ -173,10 +173,11 @@
                         Name="hitArea"
                         Background="Transparent"
                         Margin="{DynamicResource MarginGapHalfOut}" />
-                    <Border
+                    <!-- The band takes the place of the header: Top when open, from ExpanderIndentedHeader, and All when closed. -->
+                    <ui:BorderPositioned
                         Name="mainBorder"
                         Background="{TemplateBinding Background}"
-                        CornerRadius="{DynamicResource CornerRadiusAll}"
+                        BorderThickness="0"
                         Height="{DynamicResource ControlHeightMD}">
                         <ContentPresenter
                             Name="PART_ContentPresenter"
@@ -185,7 +186,7 @@
                             HorizontalAlignment="Stretch"
                             RecognizesAccessKey="True"
                             VerticalAlignment="Center" />
-                    </Border>
+                    </ui:BorderPositioned>
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -201,13 +202,10 @@
         <Style Selector="^:pointerover">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="^:checked /template/ Border#mainBorder">
-            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
-        </Style>
-        <Style Selector="^:unchecked /template/ Border#mainBorder">
+        <Style Selector="^:unchecked /template/ ui|BorderPositioned#mainBorder">
             <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#mainBorder">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#mainBorder">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
         </Style>
     </ControlTheme>
@@ -222,10 +220,10 @@
             <ControlTemplate>
                 <!-- The outline lies over the card, as on a row of the tree, so the header content starts at the same X. -->
                 <Panel>
-                    <Border
+                    <ui:BorderPositioned
                         Name="border"
                         Background="{TemplateBinding Background}"
-                        CornerRadius="{DynamicResource CornerRadiusAll}">
+                        BorderThickness="0">
                         <DockPanel>
                             <ToggleButton
                                 Name="PART_toggle"
@@ -247,12 +245,10 @@
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             </ui:PanelCollapse>
                         </DockPanel>
-                    </Border>
-                    <Border
+                    </ui:BorderPositioned>
+                    <ui:BorderPositioned
                         Name="outline"
                         BorderBrush="{DynamicResource OutlineWidgetBrush}"
-                        BorderThickness="{DynamicResource OutlineThickness}"
-                        CornerRadius="{DynamicResource CornerRadiusAll}"
                         IsHitTestVisible="False" />
                 </Panel>
             </ControlTemplate>
