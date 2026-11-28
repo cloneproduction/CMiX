@@ -16,13 +16,12 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <Modulation:EditorFloatRange Caption="Bass" DataContext="{Binding BassRange}" />
-
-        <Modulation:EditorFloatRange Caption="Lower Mid" DataContext="{Binding LowerMidRange}" />
-
-        <Modulation:EditorFloatRange Caption="Higher Mid" DataContext="{Binding HigherMidRange}" />
-
-        <Modulation:EditorFloatRange Caption="High" DataContext="{Binding HighRange}" />
+        <ui:StackPanelPositioned>
+            <Modulation:EditorFloatRange Caption="Bass" DataContext="{Binding BassRange}" />
+            <Modulation:EditorFloatRange Caption="Lower Mid" DataContext="{Binding LowerMidRange}" />
+            <Modulation:EditorFloatRange Caption="Higher Mid" DataContext="{Binding HigherMidRange}" />
+            <Modulation:EditorFloatRange Caption="High" DataContext="{Binding HighRange}" />
+        </ui:StackPanelPositioned>
 
     </StackPanel>
 

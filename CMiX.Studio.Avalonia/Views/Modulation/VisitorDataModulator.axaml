@@ -9,17 +9,14 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <Modulation:EditorFloatRange Caption="Heart Rate" DataContext="{Binding HeartRateRange}" />
-
-        <Modulation:EditorFloatRange Caption="Temperature" DataContext="{Binding TemperatureRange}" />
-
-        <Modulation:EditorFloatRange Caption="Conductivity" DataContext="{Binding ConductivityRange}" />
-
-        <Modulation:EditorFloatRange Caption="ETemp" DataContext="{Binding ETempRange}" />
-
-        <Modulation:EditorFloatRange Caption="BlueIOT Pos X" DataContext="{Binding BlueIOTPosXRange}" />
-
-        <Modulation:EditorFloatRange Caption="BlueIOT Pos Y" DataContext="{Binding BlueIOTPosYRange}" />
+        <ui:StackPanelPositioned>
+            <Modulation:EditorFloatRange Caption="Heart Rate" DataContext="{Binding HeartRateRange}" />
+            <Modulation:EditorFloatRange Caption="Temperature" DataContext="{Binding TemperatureRange}" />
+            <Modulation:EditorFloatRange Caption="Conductivity" DataContext="{Binding ConductivityRange}" />
+            <Modulation:EditorFloatRange Caption="ETemp" DataContext="{Binding ETempRange}" />
+            <Modulation:EditorFloatRange Caption="BlueIOT Pos X" DataContext="{Binding BlueIOTPosXRange}" />
+            <Modulation:EditorFloatRange Caption="BlueIOT Pos Y" DataContext="{Binding BlueIOTPosYRange}" />
+        </ui:StackPanelPositioned>
 
         <ui:ContentCaptioned Caption="Count" />
 

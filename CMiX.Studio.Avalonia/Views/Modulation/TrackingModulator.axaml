@@ -9,9 +9,10 @@
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-        <Modulation:EditorFloatRange Caption="X" DataContext="{Binding XRange}" />
-
-        <Modulation:EditorFloatRange Caption="Y" DataContext="{Binding YRange}" />
+        <ui:StackPanelPositioned>
+            <Modulation:EditorFloatRange Caption="X" DataContext="{Binding XRange}" />
+            <Modulation:EditorFloatRange Caption="Y" DataContext="{Binding YRange}" />
+        </ui:StackPanelPositioned>
 
         <ui:ContentCaptioned Caption="Count" />
 
