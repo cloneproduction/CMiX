@@ -14,7 +14,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // The outline of a value has the corners of its place: all corners alone, the left corners first in a joined row.
-    public class OutlineRoundedTests
+    public class OutlineCornersTests
     {
         private static CornerRadius Radius(string key) => Tokens.Get<CornerRadius>(key);
 

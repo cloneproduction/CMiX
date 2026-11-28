@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Selector based styles for non templated elements. -->
-    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/Border.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/TextBlock.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/TopLevel.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ScrollViewer.Stability.axaml" />

@@ -440,7 +440,7 @@ styles and `CMiXTheme`. `PointerInput` is in `CMiX.UI.Tests/Support` and is link
 into the Studio tests.
 
 The headless renderer cannot hit-test through a geometry clip, such as the rounded
-clip of a `BorderMask`. A test that presses an editor with the mouse clears the clips
+clip of a `RoundedClip`. A test that presses an editor with the mouse clears the clips
 first. See `InteractionHostTests`.
 
 ## Menus and popups
