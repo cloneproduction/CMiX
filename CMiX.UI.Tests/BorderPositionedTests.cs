@@ -1,0 +1,185 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Converters;
+using CMiX.UI.Panels;
+using CMiX.UI.Tests.Support;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // BorderPositioned takes the corners and the edges of its place from ControlPositionRules and the live tokens.
+    public class BorderPositionedTests
+    {
+        private static double Radius => Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft;
+
+        private static double Line => Tokens.Get<Thickness>("OutlineThickness").Top;
+
+        private static BorderPositioned Field() => new() { Height = 20 };
+
+        private static DockPanelPositioned Row(BorderPositioned first, BorderPositioned last)
+        {
+            DockPanel.SetDock(first, Dock.Left);
+            return new DockPanelPositioned { Children = { first, last } };
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ControlPosition.All)]
+        [InlineData(ControlPosition.Top)]
+        [InlineData(ControlPosition.Bottom)]
+        [InlineData(ControlPosition.Left)]
+        [InlineData(ControlPosition.Right)]
+        [InlineData(ControlPosition.None)]
+        public void Show_APlaceAlone_HasTheCornersAndEdgesOfThatPlace(ControlPosition position)
+        {
+            var border = Field();
+            PositionedControl.SetPosition(border, position);
+            TestWindow.Show(border);
+
+            Assert.Equal(ControlPositionRules.CornersOf(position, false, ControlPosition.All, Radius), border.CornerRadius);
+            Assert.Equal(ControlPositionRules.EdgesOf(position, false, ControlPosition.All, Line), border.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void Show_AStitchedColumn_HasTheOuterCornersAndSharesTheLines()
+        {
+            var top = Field();
+            var middle = Field();
+            var bottom = Field();
+            var column = new StackPanelPositioned { Orientation = Orientation.Vertical, Children = { top, middle, bottom } };
+            PositionedControl.SetStitched(column, true);
+            TestWindow.Show(column);
+
+            Assert.Equal(new CornerRadius(Radius, Radius, 0, 0), top.CornerRadius);
+            Assert.Equal(new CornerRadius(0), middle.CornerRadius);
+            Assert.Equal(new CornerRadius(0, 0, Radius, Radius), bottom.CornerRadius);
+            Assert.Equal(new Thickness(Line), top.BorderThickness);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), middle.BorderThickness);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), bottom.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void Show_AStitchedRow_HasTheOuterCornersAndSharesTheLine()
+        {
+            var left = Field();
+            var right = Field();
+            var row = Row(left, right);
+            PositionedControl.SetStitched(row, true);
+            TestWindow.Show(row);
+
+            Assert.Equal(new CornerRadius(Radius, 0, 0, Radius), left.CornerRadius);
+            Assert.Equal(new CornerRadius(0, Radius, Radius, 0), right.CornerRadius);
+            Assert.Equal(new Thickness(Line), left.BorderThickness);
+            Assert.Equal(new Thickness(0, Line, Line, Line), right.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void Show_RowsInAStitchedColumn_TakeThePlaceOfTheirRow()
+        {
+            var topLeft = Field();
+            var topRight = Field();
+            var bottomLeft = Field();
+            var bottomRight = Field();
+            var column = new StackPanelPositioned
+            {
+                Orientation = Orientation.Vertical,
+                Children = { Row(topLeft, topRight), Row(bottomLeft, bottomRight) },
+            };
+            PositionedControl.SetStitched(column, true);
+            TestWindow.Show(column);
+
+            Assert.Equal(ControlPosition.Bottom, PositionedControl.GetColumnPosition(bottomRight));
+            Assert.Equal(new CornerRadius(Radius, 0, 0, 0), topLeft.CornerRadius);
+            Assert.Equal(new CornerRadius(0, 0, Radius, 0), bottomRight.CornerRadius);
+            Assert.Equal(new Thickness(Line), topLeft.BorderThickness);
+            Assert.Equal(new Thickness(0, 0, Line, Line), bottomRight.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void ChangePosition_AfterShow_UpdatesTheCornersAndEdges()
+        {
+            var border = Field();
+            TestWindow.Show(border);
+
+            PositionedControl.SetStitched(border, true);
+            PositionedControl.SetPosition(border, ControlPosition.Right);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new CornerRadius(0, Radius, Radius, 0), border.CornerRadius);
+            Assert.Equal(new Thickness(0, Line, Line, Line), border.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void ChangeCornerRadiusAll_AtRunTime_UpdatesTheCorners()
+        {
+            var resources = Application.Current!.Resources;
+            var hadOwnValue = resources.TryGetValue("CornerRadiusAll", out var ownValue);
+            var border = Field();
+            PositionedControl.SetPosition(border, ControlPosition.Left);
+            TestWindow.Show(border);
+
+            try
+            {
+                resources["CornerRadiusAll"] = new CornerRadius(7);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Equal(new CornerRadius(7, 0, 0, 7), border.CornerRadius);
+            }
+            finally
+            {
+                if (hadOwnValue)
+                    resources["CornerRadiusAll"] = ownValue;
+                else
+                    resources.Remove("CornerRadiusAll");
+            }
+        }
+
+        [AvaloniaFact]
+        public void Show_ALocalBorderThickness_KeepsTheLocalValue()
+        {
+            var border = new BorderPositioned { Height = 20, BorderThickness = new Thickness(0) };
+            TestWindow.Show(border);
+
+            PositionedControl.SetPosition(border, ControlPosition.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new Thickness(0), border.BorderThickness);
+            Assert.Equal(new CornerRadius(Radius, 0, 0, Radius), border.CornerRadius);
+        }
+
+        [AvaloniaFact]
+        public void Show_ClipsContent_ClipsToTheSameCorners()
+        {
+            var border = new BorderPositioned { Height = 20, ClipsContent = true };
+            PositionedControl.SetPosition(border, ControlPosition.Left);
+            TestWindow.Show(border);
+
+            Assert.True(border.ClipToBounds);
+            Assert.Equal(border.CornerRadius, ClipRadius(border));
+            Assert.Equal(new CornerRadius(Radius, 0, 0, Radius), ClipRadius(border));
+        }
+
+        [AvaloniaFact]
+        public void Show_NoClipsContent_DoesNotClip()
+        {
+            var border = Field();
+            TestWindow.Show(border);
+
+            Assert.False(border.ClipToBounds);
+        }
+
+        // The renderer clips a visual with ClipToBounds to the radius of its round rect clip interface.
+        private static CornerRadius ClipRadius(Border border)
+        {
+            var clip = typeof(Border).GetInterfaces().Single(type => type.Name == "IVisualWithRoundRectClip");
+            return (CornerRadius)clip.GetProperty("ClipToBoundsRadius")!.GetValue(border)!;
+        }
+    }
+}
