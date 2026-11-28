@@ -98,11 +98,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Hover_TheFirstPixelUnderARow_LightsTheNextRow()
+        public void Hover_TheLowerHalfOfTheGapUnderARow_LightsTheNextRow()
         {
             var row = RowOf(Entity);
-            var next = view.Rows.Layout.Places.Single(place => place.Y == row.Place!.Y + row.Place.RowHeight);
-            var below = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height + 0.5), window)!.Value;
+            var next = view.Rows.Layout.Places.Single(place => place.Y == row.Place!.Y + view.Rows.Sizes.Pitch);
+            var below = row.Box.TranslatePoint(new Point(row.Box.Bounds.Width - 100, row.Box.Bounds.Height + view.Rows.RowGap - 0.5), window)!.Value;
 
             window.Hover(below);
 

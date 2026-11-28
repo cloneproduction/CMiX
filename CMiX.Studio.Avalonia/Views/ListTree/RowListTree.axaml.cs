@@ -11,9 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Behaviors.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.String;
-using CMiX.UI.Panels;
 using CMiX.UI.Rows;
 using CMiX.UI.Themes;
 
@@ -28,7 +26,6 @@ namespace CMiX.Studio.Avalonia.Views
         public const string DimmedClass = ":dimmed";
         public const string DraggedClass = ":dragged";
         public const string FlashClass = ":flash";
-        public const string OutlineThicknessKey = "OutlineThickness";
 
         public static RowListTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<RowListTree>(includeSelf: true);
 
@@ -50,12 +47,6 @@ namespace CMiX.Studio.Avalonia.Views
 
         public static readonly StyledProperty<IBrush?> IconForegroundProperty =
             AvaloniaProperty.Register<RowListTree, IBrush?>(nameof(IconForeground));
-
-        public static readonly StyledProperty<Thickness> LineAboveMarginProperty =
-            AvaloniaProperty.Register<RowListTree, Thickness>(nameof(LineAboveMargin));
-
-        public static readonly StyledProperty<Thickness> OutlineEdgesProperty =
-            AvaloniaProperty.Register<RowListTree, Thickness>(nameof(OutlineEdges));
 
         public RowListTree()
         {
@@ -100,20 +91,6 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(IconForegroundProperty, value);
         }
 
-        // A row with no top edge shares the line of the row above: its frames go up over that line.
-        public Thickness LineAboveMargin
-        {
-            get => GetValue(LineAboveMarginProperty);
-            private set => SetValue(LineAboveMarginProperty, value);
-        }
-
-        // The rows do not overlap: a row after the first has no top edge and shares the line of the row above.
-        public Thickness OutlineEdges
-        {
-            get => GetValue(OutlineEdgesProperty);
-            private set => SetValue(OutlineEdgesProperty, value);
-        }
-
         // The parts of the content exist after the first layout.
         internal Control IconHit => content.KindIcon!;
 
@@ -122,6 +99,9 @@ namespace CMiX.Studio.Avalonia.Views
         internal TogglesRow Toggles => toggles;
 
         internal Border Band => band;
+
+        // The box of the row, inside the half gaps above and below it.
+        internal Panel Box => box;
 
         internal Control IndentedContent => content;
 
@@ -143,33 +123,6 @@ namespace CMiX.Studio.Avalonia.Views
             }
             else if (change.Property == IsSelectedProperty)
                 PseudoClasses.Set(SelectedClass, IsSelected);
-            else if (change.Property == PositionedControl.PositionProperty)
-                ShowPosition(PositionedControl.GetPosition(this));
-        }
-
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            ShowPosition(PositionedControl.GetPosition(this));
-        }
-
-        private void ShowPosition(ControlPosition position)
-        {
-            var line = Line();
-            LineAboveMargin = default;
-            OutlineEdges = new Thickness(line);
-            if (position is ControlPosition.Middle or ControlPosition.Bottom)
-            {
-                LineAboveMargin = new Thickness(0, -line, 0, 0);
-                OutlineEdges = new Thickness(line, 0, line, line);
-            }
-        }
-
-        private static double Line()
-        {
-            if (Application.Current?.TryFindResource(OutlineThicknessKey, out var value) != true || value is not Thickness outline)
-                return 0;
-            return outline.Top;
         }
 
         private void ShowPlace(ListTreePlace? place)

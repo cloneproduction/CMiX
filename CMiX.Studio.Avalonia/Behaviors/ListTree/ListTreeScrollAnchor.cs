@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
                 return null;
 
             var top = TopInView(row);
-            return top >= 0 && top + row.Bounds.Height <= Scroller.Viewport.Height ? new AnchoredRow(node, top) : null;
+            return top >= 0 && top + row.Box.Bounds.Height <= Scroller.Viewport.Height ? new AnchoredRow(node, top) : null;
         }
 
         // The first row with its top in view.

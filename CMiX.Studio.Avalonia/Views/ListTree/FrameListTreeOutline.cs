@@ -19,15 +19,12 @@ namespace CMiX.Studio.Avalonia.Views
 
         private readonly ListTreeKindBrushConverter kindBrush = new();
 
-        private double lineAbove;
-
         public ListTreePlace? Place { get; private set; }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
             BorderThickness = new Thickness(Read(ThicknessKey));
-            lineAbove = this.TryFindResource(RowListTree.OutlineThicknessKey, out var line) && line is Thickness outline ? outline.Top : 0;
             CornerRadius = this.TryFindResource(CornerKey, out var corner) && corner is CornerRadius radius ? radius : default;
         }
 
@@ -45,11 +42,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return default;
 
             var height = place.CanToggle ? place.AreaHeight : place.RowHeight;
-            // A target under the first row has no top edge: the frame goes up over the line of the row above.
-            if (place.Y <= 0)
-                return new Rect(0, place.Y, width, height);
-
-            return new Rect(0, place.Y - lineAbove, width, height + lineAbove);
+            return new Rect(0, place.Y, width, height);
         }
 
         private double Read(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;

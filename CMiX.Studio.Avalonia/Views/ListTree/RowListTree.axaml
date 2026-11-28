@@ -10,11 +10,24 @@
     Classes.cursor="{Binding IsCursor}"
     Classes.inspected="{Binding IsInspected}"
     Classes.searchparent="{Binding IsSearchParent}"
-    CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource Self}, Converter={StaticResource PositionToCornerRadius}}"
+    CornerRadius="{DynamicResource CornerRadiusAll}"
     Focusable="True">
 
     <!-- One row of the tree, on the tree node. The band spans the full width, its content starts at the indent, the toggles stay at the right edge.
          The Background is the surface of the row, full width, for an item and for a card header. -->
+    <!-- The parent sets the Padding: half of the gap above and below the box. The strips are transparent and take the press. -->
+    <UserControl.Template>
+        <ControlTemplate>
+            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                <ContentPresenter
+                    Name="PART_ContentPresenter"
+                    Background="{TemplateBinding Background}"
+                    Content="{TemplateBinding Content}"
+                    CornerRadius="{TemplateBinding CornerRadius}" />
+            </Border>
+        </ControlTemplate>
+    </UserControl.Template>
+
     <UserControl.Resources>
         <StudioConverters:TreeToneConverter x:Key="RowTone" />
     </UserControl.Resources>
@@ -154,7 +167,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Panel>
+    <Panel x:Name="box">
         <Border
             x:Name="flash"
             Background="{DynamicResource AccentBrush}"
@@ -190,18 +203,16 @@
             </ui:RowContent>
         </Border>
 
-        <!-- The rows of the tree are one stitched column: a row shares its top line with the row above. -->
+        <!-- Each row is its own box with four edges. -->
         <Border
             x:Name="outline"
-            ui:PositionedControl.Stitched="True"
             BorderBrush="{DynamicResource OutlineWidgetBrush}"
-            BorderThickness="{Binding OutlineEdges, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
+            BorderThickness="{DynamicResource OutlineThickness}"
             CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             IsHitTestVisible="False" />
 
         <Border
             x:Name="cursorFrame"
-            Margin="{Binding LineAboveMargin, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             BorderThickness="{DynamicResource TreeSelectionThickness}"
             CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             IsHitTestVisible="False" />

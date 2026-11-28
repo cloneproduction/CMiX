@@ -191,15 +191,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void ShowDrag_ATargetUnderTheFirstRow_DrawsTheOutlineOverTheLineOfTheRowAbove()
+        public void ShowDrag_ATargetUnderTheFirstRow_FramesTheBoxNotTheGap()
         {
             Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var outline = Panel.Surfaces.Outline;
             var place = outline.Place!;
-            var line = TokenThickness("OutlineThickness").Top;
 
             Assert.True(place.Y > 0);
-            Assert.Equal(place.Y - line, outline.Bounds.Y);
+            Assert.Equal(place.Y, outline.Bounds.Y);
             Assert.Equal(place.Y + place.AreaHeight, outline.Bounds.Bottom);
             Assert.Equal(outline.BorderThickness.Left, outline.BorderThickness.Top);
             Assert.True(outline.ZIndex > ListTreeLayers.CursorRow);

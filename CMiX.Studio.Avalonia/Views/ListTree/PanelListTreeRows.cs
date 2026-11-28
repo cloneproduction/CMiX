@@ -188,20 +188,31 @@ namespace CMiX.Studio.Avalonia.Views
         protected override Size ArrangeOverride(Size finalSize)
         {
             foreach (var child in Children)
-                child.Arrange(child is FrameListTreeOutline outline ? outline.RectIn(finalSize.Width) : new Rect(0, TopOf(child), finalSize.Width, HeightOf(child)));
+                child.Arrange(child is FrameListTreeOutline outline ? outline.RectIn(finalSize.Width) : new Rect(0, ArrangeTopOf(child), finalSize.Width, HeightOf(child)));
 
             return finalSize;
         }
 
         private static double TopOf(Control child) => child is FrameListTreeCard { Place: { } place } ? place.Y : GetTop(child);
 
+        // A row takes half of the gap above its box and half below it.
+        private double ArrangeTopOf(Control child) => child is RowListTree ? TopOf(child) - RowGap / 2 : TopOf(child);
+
         // A row made outside a layout pass gets its bounds at once.
         internal void PlaceRowNow(RowListTree row)
         {
-            row.Measure(new Size(Bounds.Width, RowHeight));
-            row.Arrange(new Rect(0, TopOf(row), Bounds.Width, RowHeight));
+            row.Measure(new Size(Bounds.Width, HeightOf(row)));
+            row.Arrange(new Rect(0, ArrangeTopOf(row), Bounds.Width, HeightOf(row)));
         }
 
-        private double HeightOf(Control child) => child is FrameListTreeCard { Place: { } place } ? place.AreaHeight : RowHeight;
+        private double HeightOf(Control child)
+        {
+            if (child is FrameListTreeCard { Place: { } place })
+                return place.AreaHeight;
+            if (child is RowListTree)
+                return RowHeight + RowGap;
+
+            return RowHeight;
+        }
     }
 }

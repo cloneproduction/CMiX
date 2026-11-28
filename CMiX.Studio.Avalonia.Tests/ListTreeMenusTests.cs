@@ -70,12 +70,12 @@ namespace CMiX.Studio.Avalonia.Tests
             return cursor;
         }
 
-        // The left edge of the name and the bottom of the row, in the window.
+        // The left edge of the name and the bottom of the box of the row, in the window.
         private static Point BelowNameOf(Screen screen, TreeNode node)
         {
             var row = screen.RowOf(node);
             var name = row.GetVisualDescendants().OfType<TextBoxEditable>().First();
-            return new Point(name.TranslatePoint(default, screen.Window)!.Value.X, row.TranslatePoint(new Point(0, row.Bounds.Height), screen.Window)!.Value.Y);
+            return new Point(name.TranslatePoint(default, screen.Window)!.Value.X, row.Box.TranslatePoint(new Point(0, row.Box.Bounds.Height), screen.Window)!.Value.Y);
         }
 
         // The visible panel of the menu, without the margin of the shadow.

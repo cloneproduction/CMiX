@@ -17,7 +17,7 @@ The modulators are not in the tree. The inspector of their owner shows and adds 
 The core has no Avalonia type. Most of it is records and static classes of pure functions.
 
 - Snapshot. `ListTreeSnapshot.Of(roots)` copies the live `TreeNode` rows into `ListTreeRow` records: key, node, depth, card, group, open, children. A row is identified by its `ListTreeRowKey`: the model it shows (the item, or the list of a group row) and the key of its parent row. The `TreeNode` is not the identity, because a move to another list builds new nodes, and one item can show under several layers.
-- Layout. `ListTreeLayout.Of(snapshot, sizes)` gives a `ListTreePlace` for each visible row: the top, the row height, the height of its card area, the depth and the indent. A row is full width, so a place has no x. `ListTreeSizes.Default` is a row of 26, a gap of 3 (a pitch of 29) and an indent of 16 per level.
+- Layout. `ListTreeLayout.Of(snapshot, sizes)` gives a `ListTreePlace` for each visible row: the top, the row height, the height of its card area, the depth and the indent. A row is full width, so a place has no x. `ListTreeSizes.Default` is a row of 24, a gap of 2 (a pitch of 26) and an indent of 16 per level. Each row takes half of the gap above and below its box, so a press in the gap goes to the nearest row.
 - Option E. A group row with no item is not in the snapshot. A drop Inside a card can still go to its empty list: the slot then targets the hidden group, and `ListTreeSlot.ShownTarget` is the key of the visible card that gets the outline.
 
 ## The drag
@@ -46,7 +46,7 @@ The states of a row, from the tokens `Row...` and `ListTree...` in `CMiX.UI/Them
 
 - Rest: a faint band from the indent. Only the icon has the kind colour.
 - Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.
-- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`ListTreeRowCursorFrameBrush`), also on a selected row. Under the first row, the frame and the drop outline cover the line of the row above (`LineAboveMargin`). The frame hides while the view has the class `dragging`.
+- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`ListTreeRowCursorFrameBrush`), also on a selected row. The frame and the drop outline frame the box of the row, not the gap. The frame hides while the view has the class `dragging`.
 - Selected: the selected surface, a 3 px left mark in the full kind colour, and a white name.
 - Inspected (`TreeNode.IsInspected`): the kind colour at 18 % as the surface, 25 % on hover, and white text and toggles. A selected inspected row keeps its left mark. The header of `PanelInspector` has the same tint.
 - Search parent (`TreeNode.IsSearchParent`): a parent that the search shows only for a match below it has the dimmed look of a drag. A selected or inspected parent keeps its own look.

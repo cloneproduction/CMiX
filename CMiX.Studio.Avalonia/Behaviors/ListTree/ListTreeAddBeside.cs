@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
             if (tree?.CursorNode is not { } node || Context.Rows.RowOf(node) is not { } row || TopLevel.GetTopLevel(row) is not { } window)
                 return;
 
-            var anchor = row.TranslatePoint(default, window) is { } topLeft ? new Rect(topLeft, row.Bounds.Size) : (Rect?)null;
+            var anchor = row.Box.TranslatePoint(default, window) is { } topLeft ? new Rect(topLeft, row.Box.Bounds.Size) : (Rect?)null;
             addPanel.OpenWithTip(row, PopupSide.Right, tree.GetAddGroups(node), AddTitle, anchor);
             openedBesideTheCursor = addPanel.IsOpen;
         }

@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var top = Panel.Bounds.Y + PanelListTreeRows.GetTop(row) - Scroller.Offset.Y;
             Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.ModelEntityManager.ManagerData.Items);
             Assert.True(Scroller.Offset.Y > 0);
-            Assert.InRange(top, 0, Scroller.Viewport.Height - row.Bounds.Height);
+            Assert.InRange(top, 0, Scroller.Viewport.Height - row.Box.Bounds.Height);
         }
     }
 }

@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = Assert.IsType<RowListTree>(Panel.RowOf(LastPlace.Key));
 
             Assert.Same(row, Panel.RealizedRowOf(LastPlace.Key));
-            Assert.Equal(LastPlace.Y, row.Bounds.Y);
+            Assert.Equal(LastPlace.Y, row.Box.TranslatePoint(default, Panel)!.Value.Y);
             Assert.Equal(LastPlace, row.Place);
         }
 

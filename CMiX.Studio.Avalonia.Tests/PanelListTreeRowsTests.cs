@@ -49,6 +49,10 @@ namespace CMiX.Studio.Avalonia.Tests
         private static T Named<T>(Control root, string name) where T : Control =>
             root.GetVisualDescendants().OfType<T>().First(control => control.Name == name);
 
+        private Rect BoxOf(RowListTree row) => new(row.Box.TranslatePoint(new Point(0, 0), Panel)!.Value, row.Box.Bounds.Size);
+
+        private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
+
         [AvaloniaFact]
         public void Arrange_VisibleRows_PutsEachRowAtItsIndexTimesThePitch()
         {
@@ -56,18 +60,18 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(places.Count > 3);
             for (var index = 0; index < places.Count; index++)
-                Assert.Equal(index * ListTreeSizes.Default.Pitch, RowOf(places[index]).Bounds.Y);
+                Assert.Equal(index * ListTreeSizes.Default.Pitch, BoxOf(RowOf(places[index])).Y);
         }
 
         [AvaloniaFact]
-        public void Arrange_EveryRow_IsOneRowHighAndAsWideAsThePanel()
+        public void Arrange_EveryRow_HasABoxOneRowHighAndAsWideAsThePanel()
         {
             Assert.All(Panel.Layout.Places, place =>
             {
-                var bounds = RowOf(place).Bounds;
-                Assert.Equal(ListTreeSizes.Default.RowHeight, bounds.Height);
-                Assert.Equal(0, bounds.X);
-                Assert.Equal(Panel.Bounds.Width, bounds.Width);
+                var box = BoxOf(RowOf(place));
+                Assert.Equal(ListTreeSizes.Default.RowHeight, box.Height);
+                Assert.Equal(0, box.X);
+                Assert.Equal(Panel.Bounds.Width, box.Width);
             });
         }
 
@@ -83,13 +87,36 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Arrange_TwoRows_HaveNoGap()
+        public void Arrange_TwoRows_AreSpacingXSApartBetweenTheirBoxes()
         {
             var places = Panel.Layout.Places;
 
-            Assert.Equal(0, Panel.RowGap);
+            Assert.Equal(TokenSize("SpacingXS"), Panel.RowGap);
             for (var index = 1; index < places.Count; index++)
+            {
+                Assert.Equal(BoxOf(RowOf(places[index - 1])).Bottom + TokenSize("SpacingXS"), BoxOf(RowOf(places[index])).Y);
                 Assert.Equal(RowOf(places[index - 1]).Bounds.Bottom, RowOf(places[index]).Bounds.Y);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Press_HalfAPixelAboveTheLowerBox_SelectsTheLowerRow()
+        {
+            var lower = RowOf(Panel.Layout.Places[2]);
+
+            window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(lower).Y - 0.5));
+
+            Assert.Same(lower.DataContext, scene.Tree.SelectedNode);
+        }
+
+        [AvaloniaFact]
+        public void Press_HalfAPixelBelowTheUpperBox_SelectsTheUpperRow()
+        {
+            var upper = RowOf(Panel.Layout.Places[1]);
+
+            window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(upper).Bottom + 0.5));
+
+            Assert.Same(upper.DataContext, scene.Tree.SelectedNode);
         }
 
         [AvaloniaTheory]
@@ -107,48 +134,44 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Arrange_TheRows_DrawOneStitchedOutline()
+        public void Arrange_EveryRow_DrawsFourEdgesOfOutlineThicknessAndAllCorners()
         {
-            var places = Panel.Layout.Places;
-            var line = TokenThickness("OutlineThickness").Top;
-            var first = Named<Border>(RowOf(places[0]), "outline");
-            var next = Named<Border>(RowOf(places[1]), "outline");
-            var last = Named<Border>(RowOf(places[^1]), "outline");
+            Assert.All(Panel.Layout.Places, place =>
+            {
+                var row = RowOf(place);
+                var outline = Named<Border>(row, "outline");
 
-            Assert.Equal(Token("OutlineWidgetBrush"), ColorOf(first.BorderBrush));
-            Assert.Equal(new Thickness(line), first.BorderThickness);
-            Assert.Equal(new Thickness(line, 0, line, line), next.BorderThickness);
-            Assert.Equal(new Thickness(line, 0, line, line), last.BorderThickness);
-            Assert.Equal(TokenCorner("CornerRadiusTop"), first.CornerRadius);
-            Assert.Equal(TokenCorner("CornerRadiusNone"), next.CornerRadius);
-            Assert.Equal(TokenCorner("CornerRadiusBottom"), last.CornerRadius);
-            Assert.Equal(TokenCorner("CornerRadiusTop"), RowOf(places[0]).CornerRadius);
+                Assert.Equal(Token("OutlineWidgetBrush"), ColorOf(outline.BorderBrush));
+                Assert.Equal(TokenThickness("OutlineThickness"), outline.BorderThickness);
+                Assert.Equal(BoxOf(row), new Rect(outline.TranslatePoint(new Point(0, 0), Panel)!.Value, outline.Bounds.Size));
+                Assert.Equal(TokenCorner("CornerRadiusAll"), outline.CornerRadius);
+                Assert.Equal(TokenCorner("CornerRadiusAll"), row.CornerRadius);
+            });
         }
 
         private static CornerRadius TokenCorner(string key) => (CornerRadius)Application.Current!.FindResource(key)!;
 
         [AvaloniaFact]
-        public void CursorFrame_AMiddleRow_CoversTheLineOfTheRowAboveAtTheWidthOfItsOtherEdges()
+        public void CursorFrame_AMiddleRow_FramesTheBoxOfTheRow()
         {
             var places = Panel.Layout.Places;
             var above = RowOf(places[1]);
             var row = RowOf(places[2]);
-            var line = TokenThickness("OutlineThickness").Top;
             scene.Tree.CursorNode = (TreeNode)row.DataContext!;
             window.Settle();
 
             var frame = Named<Border>(row, "cursorFrame");
 
             Assert.True(frame.IsEffectivelyVisible);
-            Assert.Equal(above.Bounds.Bottom - line, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
-            Assert.Equal(row.Bounds.Height + line, frame.Bounds.Height);
+            Assert.Equal(places[2].Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
+            Assert.Equal(places[2].RowHeight, frame.Bounds.Height);
             Assert.Equal(frame.BorderThickness.Left, frame.BorderThickness.Top);
             Assert.True(row.ZIndex > above.ZIndex);
             Assert.All(frame.GetVisualAncestors().TakeWhile(visual => visual != Panel), visual => Assert.False(visual.ClipToBounds, visual.GetType().Name));
         }
 
         [AvaloniaFact]
-        public void CursorFrame_TheFirstRow_StaysInsideTheRow()
+        public void CursorFrame_TheFirstRow_StaysInsideTheBox()
         {
             var row = RowOf(Panel.Layout.Places[0]);
             scene.Tree.CursorNode = (TreeNode)row.DataContext!;
@@ -156,8 +179,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var frame = Named<Border>(row, "cursorFrame");
 
-            Assert.Equal(row.Bounds.Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
-            Assert.Equal(row.Bounds.Height, frame.Bounds.Height);
+            Assert.Equal(BoxOf(row).Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
+            Assert.Equal(BoxOf(row).Height, frame.Bounds.Height);
         }
 
         [AvaloniaFact]
@@ -170,15 +193,15 @@ namespace CMiX.Studio.Avalonia.Tests
         public void IsExpanded_AClosedCard_HidesItsRowsAndMovesTheNextRowsUp()
         {
             var layer = scene.LayerNodeOfA(0);
-            var topOfB = RowOf(scene.NodeB).Bounds.Y;
+            var topOfB = BoxOf(RowOf(scene.NodeB)).Y;
 
             scene.NodeA.IsExpanded = false;
             window.Settle();
 
             Assert.Null(Panel.RowOf(ListTreeKeys.Of(layer)));
             var indexOfB = Panel.Layout.Places.ToList().FindIndex(place => place.Key == ListTreeKeys.Of(scene.NodeB));
-            Assert.True(RowOf(scene.NodeB).Bounds.Y < topOfB);
-            Assert.Equal(indexOfB * ListTreeSizes.Default.Pitch, RowOf(scene.NodeB).Bounds.Y);
+            Assert.True(BoxOf(RowOf(scene.NodeB)).Y < topOfB);
+            Assert.Equal(indexOfB * ListTreeSizes.Default.Pitch, BoxOf(RowOf(scene.NodeB)).Y);
         }
 
         [AvaloniaFact]
@@ -299,14 +322,14 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(scene.LayerNodeOfA(0));
             var icon = Named<AppIcon>(row, "PART_KindIcon");
             var cell = Named<Border>(row, "PART_Icons");
-            var origin = icon.TranslatePoint(new Point(0, 0), row)!.Value;
-            var chevronRight = row.ChevronHit.TranslatePoint(new Point(row.ChevronHit.Bounds.Width, 0), row)!.Value.X;
+            var origin = icon.TranslatePoint(new Point(0, 0), row.Box)!.Value;
+            var chevronRight = row.ChevronHit.TranslatePoint(new Point(row.ChevronHit.Bounds.Width, 0), row.Box)!.Value.X;
 
-            Assert.Equal((double)row.FindResource("ControlHeightMD")!, row.Bounds.Height);
+            Assert.Equal((double)row.FindResource("ControlHeightMD")!, row.Box.Bounds.Height);
             Assert.Equal((double)row.FindResource("SpacingIcons")!, origin.X - chevronRight, 0.5);
-            Assert.Equal(TokenThickness("IconCellMargin").Right, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
+            Assert.Equal(TokenThickness("IconCellMargin").Right, cell.TranslatePoint(new Point(cell.Bounds.Width, 0), row.Box)!.Value.X - (origin.X + icon.Bounds.Width), 0.5);
             Assert.Equal(5, origin.Y, 0.5);
-            Assert.Equal(5, row.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
+            Assert.Equal(5, row.Box.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
         }
 
         private static Chevron ChevronOf(RowListTree row) => row.GetVisualDescendants().OfType<Chevron>().Single();
