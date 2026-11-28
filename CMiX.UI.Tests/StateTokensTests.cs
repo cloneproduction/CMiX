@@ -189,12 +189,12 @@ namespace CMiX.UI.Tests
             TestWindow.Show(slider, 300, 100);
             PseudoClassInput.Set(slider, ":pressed");
             Dispatcher.UIThread.RunJobs();
-            var increase = slider.GetVisualDescendants().OfType<RepeatButton>().First(part => part.Name == "PART_IncreaseButton");
+            var surface = slider.GetVisualDescendants().OfType<Border>().First(part => part.Name == "sliderSurface");
 
             var pressed = Tokens.Color("SurfaceInputPressedBrush");
             Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Background(buttonBorder));
             Assert.Equal(pressed, Background(dragBorder));
-            Assert.Equal(pressed, ((ISolidColorBrush)increase.Background!).Color);
+            Assert.Equal(pressed, Background(surface));
         }
 
         // A control that is on lies on SurfaceOnBrush and a row that is selected on SurfaceSelectedBrush, under the pointer too.

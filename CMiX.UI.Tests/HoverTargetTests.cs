@@ -36,6 +36,8 @@ namespace CMiX.UI.Tests
 
         private static Color ColorOf(RepeatButton button) => ((ISolidColorBrush)button.Background!).Color;
 
+        private static Color ColorOf(Border border) => ((ISolidColorBrush)border.Background!).Color;
+
         // The test pointer does not reach the body of the slider, so the hover state is set by hand,
         // on the body and on the control, as a real pointer over the body would do.
         private static void SetHover(Control control, bool on) => PseudoClassInput.Set(control, ":pointerover", on);
@@ -46,13 +48,13 @@ namespace CMiX.UI.Tests
             var trailing = Content(Colors.Red);
             var slider = new SliderCMiX { Minimum = 0, Maximum = 10, Value = 5, TrailingContent = trailing };
             var window = Host(slider);
-            var resting = (ColorOf(Parts.Find<RepeatButton>(slider, "PART_DecreaseButton")), ColorOf(Parts.Find<RepeatButton>(slider, "PART_IncreaseButton")));
+            var resting = (ColorOf(Parts.Find<RepeatButton>(slider, "PART_DecreaseButton")), ColorOf(Parts.Find<Border>(slider, "sliderSurface")));
 
             HoverOn(window, trailing);
 
             Assert.True(slider.IsPointerOver);
             Assert.Equal(resting.Item1, ColorOf(Parts.Find<RepeatButton>(slider, "PART_DecreaseButton")));
-            Assert.Equal(resting.Item2, ColorOf(Parts.Find<RepeatButton>(slider, "PART_IncreaseButton")));
+            Assert.Equal(resting.Item2, ColorOf(Parts.Find<Border>(slider, "sliderSurface")));
         }
 
         [AvaloniaFact]
@@ -66,7 +68,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(Tokens.Color("SliderFillHoverBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_DecreaseButton")));
-            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(Parts.Find<RepeatButton>(slider, "PART_IncreaseButton")));
+            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(Parts.Find<Border>(slider, "sliderSurface")));
         }
 
         [AvaloniaFact]

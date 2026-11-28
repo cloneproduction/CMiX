@@ -9,13 +9,16 @@
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}" />
+                <ui:BorderPositioned
+                    ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource AncestorType=ui:SliderCMiX}}"
+                    Background="{TemplateBinding Background}"
+                    Corners="{Binding FillCorners, RelativeSource={RelativeSource AncestorType=ui:SliderCMiX}}" />
             </ControlTemplate>
         </Setter>
     </ControlTheme>
 
     <ControlTheme x:Key="RepeatButtonIncrease" TargetType="RepeatButton">
-        <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
@@ -41,42 +44,42 @@
                         IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                         <Panel>
 
-                            <Border
+                            <ui:BorderPositioned
+                                Name="sliderSurface"
+                                ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                                Background="{DynamicResource SurfaceInputBrush}"
+                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                            <Track
+                                Name="PART_Track"
+                                IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
+                                Orientation="Horizontal">
+                                <Track.DecreaseButton>
+                                    <RepeatButton
+                                        Name="PART_DecreaseButton"
+                                        Theme="{StaticResource RepeatButtonDecrease}" />
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton
+                                        Name="PART_IncreaseButton"
+                                        Theme="{StaticResource RepeatButtonIncrease}" />
+                                </Track.IncreaseButton>
+                                <Thumb Name="thumb" Width="0">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Border />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track>
+
+                            <ui:BorderPositioned
                                 Name="sliderBorder"
-                                Classes="OutlineRounded"
+                                ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                 Background="Transparent"
                                 BorderBrush="{DynamicResource OutlineInputBrush}"
-                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
-                                <Border.BorderThickness>
-                                    <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                                        <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                        <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                        <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                    </MultiBinding>
-                                </Border.BorderThickness>
-                                <Track
-                                    Name="PART_Track"
-                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
-                                    Orientation="Horizontal">
-                                    <Track.DecreaseButton>
-                                        <RepeatButton
-                                            Name="PART_DecreaseButton"
-                                            Theme="{StaticResource RepeatButtonDecrease}" />
-                                    </Track.DecreaseButton>
-                                    <Track.IncreaseButton>
-                                        <RepeatButton
-                                            Name="PART_IncreaseButton"
-                                            Theme="{StaticResource RepeatButtonIncrease}" />
-                                    </Track.IncreaseButton>
-                                    <Thumb Name="thumb" Width="0">
-                                        <Thumb.Template>
-                                            <ControlTemplate>
-                                                <Border />
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track>
-                            </Border>
+                                IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}" />
 
                             <TextBlock
                                 Name="sliderName"
@@ -123,13 +126,13 @@
         <Style Selector="^ /template/ Border#mainBorder:pointerover RepeatButton#PART_DecreaseButton">
             <Setter Property="Background" Value="{DynamicResource SliderFillHoverBrush}" />
         </Style>
-        <Style Selector="^ /template/ Border#mainBorder:pointerover RepeatButton#PART_IncreaseButton">
+        <Style Selector="^ /template/ Border#mainBorder:pointerover ui|BorderPositioned#sliderSurface">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
         </Style>
-        <Style Selector="^ /template/ Border#mainBorder:pointerover Border#sliderBorder">
+        <Style Selector="^ /template/ Border#mainBorder:pointerover ui|BorderPositioned#sliderBorder">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
-        <Style Selector="^:pressed /template/ Border#sliderBorder">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#sliderBorder">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
 
@@ -140,7 +143,7 @@
         <Style Selector="^:pressed /template/ RepeatButton#PART_DecreaseButton">
             <Setter Property="Background" Value="{DynamicResource SliderFillPressedBrush}" />
         </Style>
-        <Style Selector="^:pressed /template/ RepeatButton#PART_IncreaseButton">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#sliderSurface">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
 

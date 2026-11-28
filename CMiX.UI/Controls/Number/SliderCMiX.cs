@@ -12,7 +12,9 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
+using CMiX.UI.Converters;
 using CMiX.UI.Mathematics;
+using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Number
 {
@@ -70,6 +72,24 @@ namespace CMiX.UI.Controls.Number
         }
 
 
+        public static readonly DirectProperty<SliderCMiX, CornerSide> FillCornersProperty =
+            AvaloniaProperty.RegisterDirect<SliderCMiX, CornerSide>(nameof(FillCorners), slider => slider.FillCorners);
+
+        private CornerSide fillCorners = CornerSide.Start;
+
+        // The corners of the fill: the start side, or every corner of the place when the rest of the field is narrower than the radius.
+        public CornerSide FillCorners
+        {
+            get => fillCorners;
+            private set => SetAndRaise(FillCornersProperty, ref fillCorners, value);
+        }
+
+        private static readonly StyledProperty<CornerRadius> RadiusTokenProperty =
+            AvaloniaProperty.Register<SliderCMiX, CornerRadius>("RadiusToken");
+
+        private IDisposable? radiusBinding;
+        private RepeatButton? increaseButton;
+
         bool IValueText.CanCopyValueText() => true;
 
         string IValueText.CopyValueText() => ValueText.Format(Value);
@@ -103,6 +123,49 @@ namespace CMiX.UI.Controls.Number
         {
             base.OnApplyTemplate(e);
             Border = e.NameScope.Find<Border>("sliderBorder");
+
+            if (increaseButton != null)
+                increaseButton.PropertyChanged -= OnIncreaseButtonPropertyChanged;
+            increaseButton = e.NameScope.Find<RepeatButton>("PART_IncreaseButton");
+            if (increaseButton != null)
+                increaseButton.PropertyChanged += OnIncreaseButtonPropertyChanged;
+            UpdateFillCorners();
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            radiusBinding = this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            radiusBinding?.Dispose();
+            radiusBinding = null;
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == RadiusTokenProperty || change.Property == IsDirectionReversedProperty)
+                UpdateFillCorners();
+        }
+
+        private void OnIncreaseButtonPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == BoundsProperty)
+                UpdateFillCorners();
+        }
+
+        private void UpdateFillCorners()
+        {
+            var side = CornerSide.Start;
+            if (IsDirectionReversed)
+                side = CornerSide.End;
+
+            var restWidth = increaseButton?.Bounds.Width ?? 0;
+            FillCorners = ControlPositionRules.SideNearEnd(side, restWidth, GetValue(RadiusTokenProperty).TopLeft);
         }
 
         bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;

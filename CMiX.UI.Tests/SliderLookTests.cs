@@ -17,13 +17,15 @@ namespace CMiX.UI.Tests
     {
         private static Color ColorOf(RepeatButton part) => ((ISolidColorBrush)part.Background!).Color;
 
+        private static Color ColorOf(Border part) => ((ISolidColorBrush)part.Background!).Color;
+
         [AvaloniaFact]
         public void Show_TheSliderFill_IsGreyNotAccent()
         {
             var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.4, Width = 160 };
             TestWindow.Show(slider, 300, 100);
             var fill = Parts.Find<RepeatButton>(slider, "PART_DecreaseButton");
-            var track = Parts.Find<RepeatButton>(slider, "PART_IncreaseButton");
+            var track = Parts.Find<Border>(slider, "sliderSurface");
 
             Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(fill));
             Assert.Equal(Tokens.Color("SurfaceInputBrush"), ColorOf(track));
