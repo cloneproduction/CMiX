@@ -76,7 +76,6 @@ namespace CMiX.UI.Gallery
             sections.Children.Add(KeyboardStates());
             sections.Children.Add(PanelFocus());
             sections.Children.Add(KeyCaps());
-            sections.Children.Add(Notifications());
             sections.Children.Add(HintStrips());
         }
 
@@ -444,15 +443,6 @@ namespace CMiX.UI.Gallery
             row.Children.Add(Pair("Menu row, resting", OnCard(MenuRowSample()), "Ctrl+D"));
             row.Children.Add(Pair("Menu row, hovered", OnCard(hovered), "Ctrl+D"));
             return Frame("Key caps and shortcut text", "keycaps", row);
-        }
-
-        // The notification of a window (Notification in a PanelNotification), with and without the undo key cap.
-        private Control Notifications()
-        {
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Margin = new Thickness(8) };
-            row.Children.Add(new Notification { Text = "Removed Layer 1", UndoGesture = "Ctrl+Z" });
-            row.Children.Add(new Notification { Text = "Hidden: Layer 1" });
-            return Frame("Notification", "notification", row);
         }
 
         // The hint strip (KeyHintStrip) under a panel, with the hints of the tree: idle, search, menu and grab.

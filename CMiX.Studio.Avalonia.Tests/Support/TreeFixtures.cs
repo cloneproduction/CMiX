@@ -87,7 +87,6 @@ namespace CMiX.Studio.Avalonia.Tests.Support
                 provider.GetRequiredService<IMoveBlockedNotice>(),
                 provider.GetRequiredService<ShortcutMap>(),
                 provider.GetRequiredService<PathDropRules>(),
-                provider.GetRequiredService<IStatusNotice>(),
                 provider.GetRequiredService<InterfaceState>());
 
         // Adds two entities, one filter and three modifiers to the layer.

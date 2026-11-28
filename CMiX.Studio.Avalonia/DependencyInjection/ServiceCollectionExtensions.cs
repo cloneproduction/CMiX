@@ -32,8 +32,6 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
             services.AddSingleton<IMoveBlockedNotice, MoveBlockedNotice>();
             services.AddSingleton<IMessageNotice, MessageNotice>();
-            services.AddSingleton<StatusNotice>();
-            services.AddSingleton<IStatusNotice>(provider => provider.GetRequiredService<StatusNotice>());
             services.AddSingleton<PathDropRules>();
             services.AddSingleton<ProjectTree>();
             services.AddSingleton<PanelFocusCycle>();

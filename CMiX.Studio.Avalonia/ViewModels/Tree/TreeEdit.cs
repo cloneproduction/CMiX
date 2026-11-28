@@ -4,20 +4,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Notices;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
     public sealed class TreeEdit
     {
         private readonly UndoManager undoManager;
-        private readonly IStatusNotice notifications;
 
-        public TreeEdit(UndoManager undoManager, IStatusNotice notifications)
-        {
-            this.undoManager = undoManager;
-            this.notifications = notifications;
-        }
+        public TreeEdit(UndoManager undoManager) => this.undoManager = undoManager;
 
         public bool CanMoveUp(TargetPlace place) => place.Index > 0;
 
@@ -29,11 +23,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public void MoveDown(TargetPlace place) => place.List.MoveItemTo(place.Item, place.Index + 1);
 
-        public void Remove(TargetPlace place, string name)
-        {
-            place.List.RemoveItem(place.Item);
-            notifications.ShowWithUndo($"Removed {name}");
-        }
+        public void Remove(TargetPlace place) => place.List.RemoveItem(place.Item);
 
         public void ToggleHide(TreeNode target)
         {
@@ -41,7 +31,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 return;
 
             value.Value = !value.Value;
-            notifications.ShowWithUndo(value.Value ? $"Hidden: {target.Header}" : $"Shown: {target.Header}");
         }
 
         public void ShowAll(IEnumerable<TreeNode> roots)
@@ -55,8 +44,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 foreach (var value in hidden)
                     value!.Value = false;
             }
-
-            notifications.ShowWithUndo("All rows shown");
         }
     }
 }

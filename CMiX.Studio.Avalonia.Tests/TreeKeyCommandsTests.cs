@@ -16,7 +16,6 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Popups;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
@@ -29,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // The Tree commands of the main window, with their key bindings and the text box gate.
     // Tree.Hide (H) hides or shows the target row as a click on its eye does. Tree.ShowAll (Alt+H) shows every hidden row as one
-    // undo step. Both show a notification with the undo key.
+    // undo step.
     // Tree.ExpandBranch (Shift+E), Tree.CloseLevel (Q), Tree.OpenLevel (Shift+Q) and Tree.CollapseAll (Shift+Alt+E) change the open
     // state of the rows only.
     // Tree.Add (Shift+A), Tree.Menu (W) and Tree.Expand (E) act on the target row when the pointer or the focus is in the tree.
@@ -39,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed record HideScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel, ListTreeProject View, PanelNotification Host)
+        private sealed record HideScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel, ListTreeProject View)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public UndoManager Undo => Provider.GetRequiredService<UndoManager>();
@@ -53,8 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private HideScreen ShowHide()
         {
             var main = ListTreeMainScreen.Show(windows);
-            var host = main.Window.GetVisualDescendants().OfType<PanelNotification>().Single();
-            var screen = new HideScreen(main.Provider, main.Window, main.ViewModel, main.View, host);
+            var screen = new HideScreen(main.Provider, main.Window, main.ViewModel, main.View);
             screen.Tree.SelectedNode = screen.LayerNode(0);
             Settle(main.Window);
             screen.Undo.Clear();
@@ -152,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Press_HTwice_ShowsHiddenThenShownWithTheUndoKey()
+        public void Press_HTwice_HidesThenShowsTheRow()
         {
             var screen = ShowHide();
             var node = screen.LayerNode(1);
@@ -160,15 +158,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
             screen.Window.Press(PhysicalKey.H);
 
-            Assert.True(screen.Host.IsShowing);
-            Assert.Equal($"Hidden: {node.Header}", screen.Host.Notification.Text);
-            Assert.Equal("Ctrl+Z", screen.Host.Notification.UndoGesture);
+            Assert.True(node.IsHidden);
 
             screen.Window.Press(PhysicalKey.H);
 
             Assert.False(node.IsHidden);
-            Assert.Equal($"Shown: {node.Header}", screen.Host.Notification.Text);
-            Assert.Equal("Ctrl+Z", screen.Host.Notification.UndoGesture);
         }
 
         // ---------------------------------------------------------------- Tree.ShowAll
@@ -193,8 +187,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(screen.LayerNode(1).IsHidden);
             Assert.False(screen.LayerNode(2).IsHidden);
             Assert.Equal(before + 1, screen.UndoSteps);
-            Assert.Equal("All rows shown", screen.Host.Notification.Text);
-            Assert.Equal("Ctrl+Z", screen.Host.Notification.UndoGesture);
 
             screen.Undo.Undo();
 
@@ -204,7 +196,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Press_AltHWithNothingHidden_AddsNoUndoStepAndNoNotification()
+        public void Press_AltHWithNothingHidden_AddsNoUndoStep()
         {
             var screen = ShowHide();
             Focus(screen, screen.LayerNode(1));
@@ -212,12 +204,10 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.Press(PhysicalKey.H, RawInputModifiers.Alt);
 
             Assert.Equal(0, screen.UndoSteps);
-            Assert.False(screen.Host.IsShowing);
 
             screen.Tree.ShowAll();
 
             Assert.Equal(0, screen.UndoSteps);
-            Assert.False(screen.Host.IsShowing);
         }
 
         // ---------------------------------------------------------------- gate and bindings

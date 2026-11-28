@@ -11,7 +11,6 @@ using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using CMiX.UI.Behaviors;
 using Avalonia.LogicalTree;
-using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
 
@@ -37,12 +36,10 @@ namespace CMiX.Studio.Avalonia.Views
         private void OnKeyDownAfterTextBox(KeyEventArgs e) => textGuard.RunPausedBinding(e);
 
         private readonly PanelFocusCycle? panelFocus;
-        private readonly StatusNotice? notifications;
 
-        public MainWindow(PanelFocusCycle panelFocus, StatusNotice notifications, StudioSettingsFile settingsFile) : this()
+        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile) : this()
         {
             this.panelFocus = panelFocus;
-            this.notifications = notifications;
             Closed += (_, _) => settingsFile.SaveCurrent();
         }
 
@@ -64,7 +61,6 @@ namespace CMiX.Studio.Avalonia.Views
         protected override void OnOpened(EventArgs e)
         {
             panelFocus?.Attach(this);
-            notifications?.Attach(panelNotification);
             if (DockOnOpen)
                 WindowDock.DockRight(this);
             base.OnOpened(e);

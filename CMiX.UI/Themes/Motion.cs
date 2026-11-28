@@ -18,9 +18,6 @@ namespace CMiX.UI.Themes
         // The flash of a row after a drop, and the timer that ends it.
         public static readonly TimeSpan FlashDuration = TimeSpan.FromSeconds(0.7);
 
-        // The time that a notification (see PanelNotification) shows before it hides itself.
-        public static readonly TimeSpan NotificationDuration = TimeSpan.FromSeconds(3);
-
         public static Easing Easing => new CubicEaseOut();
     }
 }

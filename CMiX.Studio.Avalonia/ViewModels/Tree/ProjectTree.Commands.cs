@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void RemoveItem()
         {
             if (PlaceOfTarget() is { } place)
-                edit.Remove(place, TargetNode!.Header);
+                edit.Remove(place);
         }
 
         private bool HasTargetPlace() => PlaceOfTarget() != null;

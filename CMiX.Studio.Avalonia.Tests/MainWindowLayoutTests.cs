@@ -19,9 +19,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using CMiX.UI.Panels;
 using Avalonia.Controls.Primitives;
-using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Settings;
-using CMiX.UI.Popups;
 using Microsoft.Extensions.DependencyInjection;
 using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
 
@@ -32,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The two side panels are SpacingSM apart. The splitter lies in the middle of the gap
     // and shows the same bar as the splitters of the rows (GridSplitterCMiX).
     // The cards stand out from the surface behind them. That surface is the color of the main window.
-    // The open window takes the panel keys and shows the notifications.
+    // The open window takes the panel keys.
     public class MainWindowLayoutTests : IDisposable
     {
         [AvaloniaFact]
@@ -414,9 +412,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheMainWindow_AttachesThePanelFocusAndTheNotification()
+        public void Show_TheMainWindow_AttachesThePanelFocus()
         {
-            var (provider, shown, viewModel) = windows.ShowMainWindow();
+            var (_, shown, viewModel) = windows.ShowMainWindow();
             window = shown;
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
@@ -438,10 +436,8 @@ namespace CMiX.Studio.Avalonia.Tests
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             Settle(window);
-            provider.GetRequiredService<StatusNotice>().Show("Opened");
 
             Assert.Same(layerItem, window.FocusManager!.GetFocusedElement());
-            Assert.Equal("Opened", window.FindControl<PanelNotification>("panelNotification")!.Notification.Text);
         }
     }
 }
