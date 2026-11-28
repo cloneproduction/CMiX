@@ -85,7 +85,7 @@
                         MaxWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}"
                         MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}"
                         PlacementTarget="{TemplateBinding}"
-                        VerticalOffset="{DynamicResource DropdownOffset}">
+                        VerticalOffset="{DynamicResource SpacingStitched}">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
                             <DockPanel HorizontalAlignment="Stretch" VerticalSpacing="{DynamicResource SpacingItem}">
                                 <!-- The search field shows when the ComboBox is searchable (see ComboBoxSearch). -->
@@ -177,7 +177,7 @@
                         IsLightDismissEnabled="True"
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         PlacementTarget="{TemplateBinding}"
-                        VerticalOffset="{DynamicResource DropdownOffset}"
+                        VerticalOffset="{DynamicResource SpacingStitched}"
                         Width="266">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
                             <Grid HorizontalAlignment="Stretch">

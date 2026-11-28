@@ -23,7 +23,7 @@ namespace CMiX.UI.Tests
     {
         private const double ShadowRoom = 8;
         // The offset of an attached dropdown from the bottom of its toggle.
-        private static double DropdownOffset => (double)Application.Current!.FindResource("DropdownOffset")!;
+        private static double SpacingStitched => (double)Application.Current!.FindResource("SpacingStitched")!;
 
         private sealed record Shown(Window Window, ButtonPopup Button, ToggleButton Toggle, Popup Popup);
 
@@ -146,7 +146,7 @@ namespace CMiX.UI.Tests
             var shown = ShowOpen();
 
             Assert.Equal(0, shown.Popup.HorizontalOffset);
-            Assert.Equal(DropdownOffset - ShadowRoom, shown.Popup.VerticalOffset);
+            Assert.Equal(SpacingStitched - ShadowRoom, shown.Popup.VerticalOffset);
             Assert.Equal(300, PanelOf(shown.Popup).Bounds.Width);
         }
 
@@ -160,7 +160,7 @@ namespace CMiX.UI.Tests
             Open(shown.Toggle);
 
             Assert.Equal(0, shown.Popup.HorizontalOffset);
-            Assert.Equal(DropdownOffset - ShadowRoom, shown.Popup.VerticalOffset);
+            Assert.Equal(SpacingStitched - ShadowRoom, shown.Popup.VerticalOffset);
         }
 
         [AvaloniaFact]
@@ -169,7 +169,7 @@ namespace CMiX.UI.Tests
             var shown = ShowOpen();
 
             var target = OnScreen(shown.Toggle);
-            Assert.Equal(target.Top + shown.Toggle.Bounds.Height + DropdownOffset, OnScreen(PanelOf(shown.Popup)).Top);
+            Assert.Equal(target.Top + shown.Toggle.Bounds.Height + SpacingStitched, OnScreen(PanelOf(shown.Popup)).Top);
         }
 
         [AvaloniaFact]

@@ -104,7 +104,7 @@ namespace CMiX.UI.Tests
             var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
 
             Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, popup.Placement);
-            Assert.Equal((double)Application.Current!.FindResource("DropdownOffset")!, popup.VerticalOffset);
+            Assert.Equal((double)Application.Current!.FindResource("SpacingStitched")!, popup.VerticalOffset);
         }
 
         [AvaloniaFact]
