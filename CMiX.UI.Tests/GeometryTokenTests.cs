@@ -65,6 +65,18 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(0, Size("SpacingSM")), Space("PaddingRule"));        }
 
         [AvaloniaFact]
+        public void PaddingGapHalf_Token_IsHalfOfSpacingItemAboveAndBelow()
+        {
+            Assert.Equal(new Thickness(0, Size("SpacingItem") / 2), Space("PaddingGapHalf"));
+        }
+
+        [AvaloniaFact]
+        public void ListTreeRowGap_Token_IsSpacingItem()
+        {
+            Assert.Equal(Size("SpacingItem"), Size("ListTreeRowGap"));
+        }
+
+        [AvaloniaFact]
         public void Gaps_EachToken_IsAStepOfTheSpacingScaleOrAControlHeight()
         {
             Assert.Equal(new Thickness(Size("SpacingSM"), 0, 0, 0), Space("GapStartSM"));

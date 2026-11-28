@@ -186,7 +186,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var panel = ShowInWindow(typeof(IThreeAddables));
 
-            Assert.Equal("400, 400|Three Addable A=0, 0, 400, 24|Three Addable B=0, 24, 400, 24|Three Addable C=0, 48, 400, 24", BoundsOf(panel));
+            Assert.Equal("400, 400|Three Addable A=0, 0, 400, 24|Three Addable B=0, 26, 400, 24|Three Addable C=0, 52, 400, 24", BoundsOf(panel));
         }
 
         [AvaloniaFact]
@@ -194,7 +194,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var panel = ShowInWindow(typeof(IFiveAddables));
 
-            Assert.Equal("400, 400|Five Addable A=0, 0, 200, 24|Five Addable B=0, 24, 200, 24|Five Addable C=0, 48, 200, 24|Five Addable D=200, 0, 200, 24|Five Addable E=200, 24, 200, 24", BoundsOf(panel));
+            Assert.Equal("400, 400|Five Addable A=0, 0, 200, 24|Five Addable B=0, 26, 200, 24|Five Addable C=0, 52, 200, 24|Five Addable D=200, 0, 200, 24|Five Addable E=200, 26, 200, 24", BoundsOf(panel));
         }
 
         [AvaloniaFact]
@@ -202,7 +202,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var panel = ShowInWindow(typeof(ITenAddables));
 
-            Assert.Equal("400, 400|Ten Addable A=0, 0, 134, 24|Ten Addable B=0, 24, 134, 24|Ten Addable C=0, 48, 134, 24|Ten Addable D=0, 72, 134, 24|Ten Addable E=134, 0, 133, 24|Ten Addable F=134, 24, 133, 24|Ten Addable G=134, 48, 133, 24|Ten Addable H=134, 72, 133, 24|Ten Addable I=267, 0, 133, 24|Ten Addable J=267, 24, 133, 24", BoundsOf(panel));
+            Assert.Equal("400, 400|Ten Addable A=0, 0, 134, 24|Ten Addable B=0, 26, 134, 24|Ten Addable C=0, 52, 134, 24|Ten Addable D=0, 78, 134, 24|Ten Addable E=134, 0, 133, 24|Ten Addable F=134, 26, 133, 24|Ten Addable G=134, 52, 133, 24|Ten Addable H=134, 78, 133, 24|Ten Addable I=267, 0, 133, 24|Ten Addable J=267, 26, 133, 24", BoundsOf(panel));
         }
 
         [AvaloniaFact]
@@ -210,7 +210,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var panel = ShowInARow(typeof(IThreeAddables));
 
-            Assert.Equal("105, 400|Three Addable A=0, 0, 105, 24|Three Addable B=0, 24, 105, 24|Three Addable C=0, 48, 105, 24", BoundsOf(panel));
+            Assert.Equal("105, 400|Three Addable A=0, 0, 105, 24|Three Addable B=0, 26, 105, 24|Three Addable C=0, 52, 105, 24", BoundsOf(panel));
         }
 
         [AvaloniaFact]
@@ -218,7 +218,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var panel = ShowInARow(typeof(IFiveAddables));
 
-            Assert.Equal("192, 400|Five Addable A=0, 0, 96, 24|Five Addable B=0, 24, 96, 24|Five Addable C=0, 48, 96, 24|Five Addable D=96, 0, 96, 24|Five Addable E=96, 24, 96, 24", BoundsOf(panel));
+            Assert.Equal("192, 400|Five Addable A=0, 0, 96, 24|Five Addable B=0, 26, 96, 24|Five Addable C=0, 52, 96, 24|Five Addable D=96, 0, 96, 24|Five Addable E=96, 26, 96, 24", BoundsOf(panel));
         }
 
         [AvaloniaFact]
@@ -226,7 +226,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var panel = ShowInARow(typeof(ITenAddables));
 
-            Assert.Equal("278, 400|Ten Addable A=0, 0, 94, 24|Ten Addable B=0, 24, 94, 24|Ten Addable C=0, 48, 94, 24|Ten Addable D=0, 72, 94, 24|Ten Addable E=94, 0, 94, 24|Ten Addable F=94, 24, 94, 24|Ten Addable G=94, 48, 94, 24|Ten Addable H=94, 72, 94, 24|Ten Addable I=188, 0, 90, 24|Ten Addable J=188, 24, 90, 24", BoundsOf(panel));
+            Assert.Equal("278, 400|Ten Addable A=0, 0, 94, 24|Ten Addable B=0, 26, 94, 24|Ten Addable C=0, 52, 94, 24|Ten Addable D=0, 78, 94, 24|Ten Addable E=94, 0, 94, 24|Ten Addable F=94, 26, 94, 24|Ten Addable G=94, 52, 94, 24|Ten Addable H=94, 78, 94, 24|Ten Addable I=188, 0, 90, 24|Ten Addable J=188, 26, 90, 24", BoundsOf(panel));
         }
 
         private static List<object?> Offered(PanelAddTypes panel) =>

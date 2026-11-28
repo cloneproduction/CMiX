@@ -68,6 +68,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             for (int col = 0; col < columns.Count; col++)
             {
                 var stack = new StackPanel();
+                stack[!StackPanel.SpacingProperty] = new DynamicResourceExtension("SpacingItem");
                 AvaloniaGrid.SetColumn(stack, col);
 
                 foreach (var entry in columns[col])

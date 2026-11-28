@@ -67,7 +67,7 @@
     <!-- The gap between an icon and the text after it. -->
     <x:Double x:Key="SpacingIcon">8</x:Double>
     <!-- The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls. -->
-    <x:Double x:Key="SpacingItem">1</x:Double>
+    <x:Double x:Key="SpacingItem">2</x:Double>
     <!-- Minus OutlineThickness: the fields of a group that is one value (a vector, a range) overlap by one line, so they share it.
          An attached dropdown lies on the bottom line of its toggle by the same value. -->
     <x:Double x:Key="SpacingStitched">-1</x:Double>
@@ -89,7 +89,7 @@
     <Thickness x:Key="PaddingPopup">4</Thickness>
     <!-- The space above and below a line that parts a menu or a tooltip. -->
     <Thickness x:Key="PaddingRule">0,4</Thickness>
-    <!-- Half of SpacingXS above and below an item, so the gap takes the press. -->
+    <!-- Half of SpacingItem above and below an item, so the gap takes the press. -->
     <Thickness x:Key="PaddingGapHalf">0,1</Thickness>
     <!-- The hit area of a header goes into the half gap above and below it. The box does not move. -->
     <Thickness x:Key="MarginGapHalfOut">0,-1</Thickness>
@@ -166,8 +166,8 @@
 
     <!-- The new list tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
     <x:Double x:Key="ListTreeIndent">16</x:Double>
-    <!-- SpacingXS between two rows of the tree. Each row takes half of the gap above and below its box. -->
-    <x:Double x:Key="ListTreeRowGap">2</x:Double>
+    <!-- An alias of SpacingItem between two rows of the tree. Each row takes half of the gap above and below its box. -->
+    <StaticResource x:Key="ListTreeRowGap" ResourceKey="SpacingItem" />
     <!-- The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
     <Thickness x:Key="ListTreeMargin">8,8,0,8</Thickness>
     <!-- The space inside the toolbar: SpacingSM. -->

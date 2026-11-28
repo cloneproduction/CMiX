@@ -33,6 +33,7 @@
     <ControlTheme x:Key="ListBoxComposable" TargetType="ListBox">
         <Setter Property="Background" Value="{DynamicResource SurfaceWindowBrush}" />
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemComposable}" />
+        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <Setter Property="Template">
             <ControlTemplate>
               <Border Background="{TemplateBinding Background}">
