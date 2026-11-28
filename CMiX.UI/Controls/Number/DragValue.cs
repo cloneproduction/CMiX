@@ -6,6 +6,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -314,6 +315,15 @@ namespace CMiX.UI.Controls.Number
         {
             get => GetValue(TrailingContentProperty);
             set => SetValue(TrailingContentProperty, value);
+        }
+
+        // Draws the value inside the value area. The data of the template is the value as text.
+        public static readonly StyledProperty<IDataTemplate?> DisplayTemplateProperty =
+            AvaloniaProperty.Register<DragValue, IDataTemplate?>(nameof(DisplayTemplate));
+        public IDataTemplate? DisplayTemplate
+        {
+            get => GetValue(DisplayTemplateProperty);
+            set => SetValue(DisplayTemplateProperty, value);
         }
 
         public static readonly StyledProperty<ICommand> ResetCommandProperty =

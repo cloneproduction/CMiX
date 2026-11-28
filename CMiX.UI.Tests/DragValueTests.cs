@@ -168,5 +168,37 @@ namespace CMiX.UI.Tests
             Assert.Equal(DragValue.DefaultLargeChange, range.LargeChange);
             Assert.Equal(DragValue.DefaultSmallChange, range.SmallChange);
         }
+
+        // The two themes share one template. Each draws the value with its own DisplayTemplate.
+
+        [AvaloniaFact]
+        public void DisplayTemplate_Default_ShowsTheValueWithThreeDecimals()
+        {
+            var drag = new DragValue { Value = 1.5 };
+            TestWindow.Show(drag, 300, 100);
+
+            Assert.Equal(1.5.ToString("N3"), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+        }
+
+        [AvaloniaFact]
+        public void DisplayTemplate_Integer_ShowsAWholeNumber()
+        {
+            var drag = new DragValue { Value = 7, IsInteger = true };
+            TestWindow.Show(drag, 300, 100);
+
+            Assert.Equal(7.0.ToString("N0"), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+        }
+
+        [AvaloniaFact]
+        public void DisplayTemplate_InlineCaption_ShowsTheCaptionInsideAndNoCaptionColumn()
+        {
+            var drag = new DragValue { Value = 2, Caption = "Size", Theme = Tokens.Theme("DragValueInlineCaption") };
+            TestWindow.Show(drag, 300, 100);
+
+            var area = Parts.Find<Border>(drag, "borderValueDisplay");
+            Assert.Equal("Size", Parts.Find<TextBlock>(area, "captionDisplay").Text);
+            Assert.Equal(2.0.ToString("N3"), Parts.Find<TextBlock>(area, "valueDisplay").Text);
+            Assert.Equal(drag.Bounds.Width, area.Bounds.Width);
+        }
     }
 }
