@@ -149,5 +149,5 @@ In code, rule 2 and 3 become: `ButtonIcon` with no class is flat (today `quiet`)
 ## 5. Questions for the owner, one at a time
 
 1. DECIDED 2026-11-27: a toolbar that acts on a list (Add, Duplicate, Up, Down, Remove) is flat everywhere, like the tree toolbar.
-2. DECIDED 2026-11-27: a text entry in edit mode has a darker fill and keeps its outline, like Blender. Mockup `docs/ui-kit/mockups/text-focus.html`, look B.
+2. DECIDED 2026-11-27: a text entry in edit mode has a darker fill and keeps its outline, like Blender.
 3. DECIDED 2026-11-27: the separator role is `SeparatorBrush`, the family of `SeparatorSize`.
