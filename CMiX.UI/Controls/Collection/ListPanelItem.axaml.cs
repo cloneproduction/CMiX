@@ -129,7 +129,23 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // Tells the application that the card of an item is made, so that it can attach a menu to it.
-        public event EventHandler<Control>? CardPrepared;
+        public event EventHandler<PanelItem>? CardPrepared;
+
+        // Does what a click on the add button does: runs AddCommand, else opens the add popup.
+        public void PressAddButton()
+        {
+            if (AddCommand == null)
+            {
+                addToggle.Open();
+                return;
+            }
+
+            if (AddCommand.CanExecute(AddCommandParameter))
+                AddCommand.Execute(AddCommandParameter);
+        }
+
+        // True while a card of this list is dragged to a new place.
+        public bool IsDragging => ListBoxReorder.IsDragging(items);
 
         // Only a card of this list selects its item. A card in the body of a card is not one.
         private void OnHeaderClicked(RoutedEventArgs e)

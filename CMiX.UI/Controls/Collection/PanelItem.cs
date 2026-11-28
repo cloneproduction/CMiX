@@ -257,6 +257,9 @@ namespace CMiX.UI.Controls.Collection
             return _header.PartOf(source);
         }
 
+        // True when the source is in the header of this item, and not in its body or in an item of its body.
+        public bool IsInHeader(object? source) => HeaderToggleOf(source) != null;
+
         private bool IsHeaderToggle(object? source) =>
             _expander != null && source is ToggleButton toggle && ReferenceEquals(toggle.TemplatedParent, _expander);
 

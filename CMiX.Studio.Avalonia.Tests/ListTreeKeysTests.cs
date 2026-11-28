@@ -306,6 +306,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Press_DeleteWithTheFocusInTheNewView_RemovesTheSelectedRow()
+        {
+            var screen = ShowMainWindow();
+            var first = screen.Layers[0];
+
+            screen.Window.Press(PhysicalKey.Delete);
+
+            Assert.Equal(2, screen.Layers.Count);
+            Assert.DoesNotContain(first, screen.Layers);
+        }
+
+        [AvaloniaFact]
         public void Press_AltDownWithTheFocusInTheNewView_MovesTheRowAndKeepsTheFocusOnIt()
         {
             var screen = ShowMainWindow();

@@ -151,6 +151,34 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void PressAddButton_WithoutAddCommand_OpensThePopup()
+        {
+            var list = NewList();
+            list.AddContent = new Button { Content = "the panel" };
+            Show(list);
+            var popup = list.GetVisualDescendants().OfType<Popup>().Single();
+
+            list.PressAddButton();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(popup.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void PressAddButton_WithAddCommand_RunsItWithItsParameter()
+        {
+            object? received = null;
+            var list = NewList();
+            list.AddCommand = new RelayCommand<object?>(parameter => received = parameter);
+            list.AddCommandParameter = "the kind";
+            Show(list);
+
+            list.PressAddButton();
+
+            Assert.Equal("the kind", received);
+        }
+
+        [AvaloniaFact]
         public void AddCommand_NotSet_ShowsTheToggleAndNoButton()
         {
             var (_, list) = Show(NewList());

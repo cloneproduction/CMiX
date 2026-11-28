@@ -27,6 +27,8 @@ namespace CMiX.UI.AttachedProperties
             ServiceProperty.Changed.AddClassHandler<ItemsControl>(OnServiceChanged);
         }
 
+        public static bool IsDragging(ItemsControl element) => element.GetValue(DragProperty) != null;
+
         private static void OnServiceChanged(ItemsControl listBox, AvaloniaPropertyChangedEventArgs e)
         {
             if (e.NewValue != null)

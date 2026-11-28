@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Views
         public ModifierManager()
         {
             InitializeComponent();
-            cards.CardPrepared += (_, card) => PrefabRowMenu.AttachTo(card, RowMenuKind.Slot);
+            cards.CardPrepared += (_, card) => PrefabRowMenu.AttachToCard(card, RowMenuKind.Slot);
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =

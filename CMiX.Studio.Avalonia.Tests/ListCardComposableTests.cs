@@ -14,6 +14,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Collection;
@@ -272,6 +273,80 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(order, layers.ManagerData.Items);
             Assert.Equal(steps, undo.StepCount);
             Assert.All(Cards(view), card => Assert.NotEqual(true, card.ContextMenu?.IsOpen));
+        }
+
+        // The layers in a window with the shortcuts of the Studio.
+        private (PrefabManager Layers, ListCardComposable View) ShowWithKeys(int count, out Window window)
+        {
+            var (layers, view) = Show(count, out window);
+            window.DataContext = TestServiceProviderFactory.Create().GetRequiredService<MainViewModel>();
+            Dispatcher.UIThread.RunJobs();
+            return (layers, view);
+        }
+
+        // A click on the name of the card gives its header the focus.
+        private static void FocusCard(Window window, PanelItem card)
+        {
+            var point = card.GetVisualDescendants().OfType<TextBoxEditable>().First().TranslatePoint(new Point(2, 2), window)!.Value;
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void CtrlR_OnAFocusedLayerCard_StartsItsRename()
+        {
+            var (_, view) = ShowWithKeys(2, out var window);
+            var card = Cards(view)[1];
+            FocusCard(window, card);
+
+            window.Press(PhysicalKey.R, RawInputModifiers.Control);
+
+            Assert.True(card.GetVisualDescendants().OfType<TextBoxEditable>().First().IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void Delete_DuringTheRenameOfALayerCard_RemovesNothing()
+        {
+            var (layers, view) = ShowWithKeys(2, out var window);
+            var card = Cards(view)[0];
+            FocusCard(window, card);
+            window.Press(PhysicalKey.R, RawInputModifiers.Control);
+            Assert.True(card.GetVisualDescendants().OfType<TextBoxEditable>().First().IsEditing);
+
+            window.Press(PhysicalKey.Delete);
+
+            Assert.Equal(2, layers.ManagerData.Items.Count);
+        }
+
+        [AvaloniaFact]
+        public void Delete_DuringACardDrag_RemovesNothing()
+        {
+            var (layers, view) = ShowWithKeys(3, out var window);
+            var order = layers.ManagerData.Items.ToList();
+
+            var under = DragFirstCardUnderLast(window, view);
+            window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(3, layers.ManagerData.Items.Count);
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.LeftMouseButton);
+            window.MouseUp(under, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(order, layers.ManagerData.Items);
+        }
+
+        [AvaloniaFact]
+        public void ShiftA_OnAFocusedLayerCard_AddsALayer()
+        {
+            var (layers, view) = ShowWithKeys(1, out var window);
+            FocusCard(window, Cards(view)[0]);
+
+            window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+
+            Assert.Equal(2, layers.ManagerData.Items.Count);
+            Assert.IsType<Layer>(layers.ManagerData.Items[1]);
         }
     }
 }

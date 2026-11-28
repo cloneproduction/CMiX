@@ -62,5 +62,7 @@ namespace CMiX.UI.Controls
             get => GetValue(PointerAwayDistanceProperty);
             set => SetValue(PointerAwayDistanceProperty, value);
         }
+
+        public void Open() => popupToggle.IsChecked = true;
     }
 }

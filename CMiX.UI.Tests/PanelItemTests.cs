@@ -133,6 +133,21 @@ namespace CMiX.UI.Tests
             item.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == item.Title);
 
         [AvaloniaFact]
+        public void IsInHeader_TheNameTheEyeAndTheBody_IsTrueOnlyInTheHeader()
+        {
+            var (_, item) = Show();
+            item.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+            var body = item.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "body");
+
+            Assert.True(item.IsInHeader(HeaderOf(item)));
+            Assert.True(item.IsInHeader(NameOf(item)));
+            Assert.True(item.IsInHeader(EyeOf(item)));
+            Assert.False(item.IsInHeader(body));
+            Assert.False(item.IsInHeader(item));
+        }
+
+        [AvaloniaFact]
         public void TheHeader_IsARowContent_ChevronTitleEyeClose()
         {
             var (_, item) = Show();

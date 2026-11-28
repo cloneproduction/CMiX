@@ -11,8 +11,12 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Behaviors.ListTree;
+using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.String;
 
@@ -44,6 +48,8 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private readonly List<MenuItem> _towardsTheStart = new();
         private readonly List<MenuItem> _towardsTheEnd = new();
         private readonly List<MenuItem> _inertRows = new();
+        private readonly List<(MenuItem Row, string Command)> _shortcutRows = new();
+        private readonly Dictionary<MenuItem, Action> _runs = new();
         private bool _inert;
         private MenuItem? _addItem;
         private MenuItem? _renameRow;
@@ -79,6 +85,57 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             else
                 row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new PrefabRowMenu(row, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
         }
+
+        // Gives a card of a ListPanelItem the menu of the kind of the list, with the shortcuts of the window.
+        // A key on the header of the card runs the row of the menu with that gesture. List.Add presses the add button of the list.
+        public static void AttachToCard(PanelItem card, RowMenuKind kind)
+        {
+            if (kind == RowMenuKind.None || card.ContextMenu != null) return;
+
+            var builder = new PrefabRowMenu(card, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
+                                            Array.Empty<RowMenuAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
+            if (card.IsAttachedToVisualTree())
+                card.ContextMenu = builder.BuildFor(kind);
+            else
+                card.AttachedToVisualTree += (_, _) => card.ContextMenu ??= builder.BuildFor(kind);
+
+            card.KeyDown += (_, e) => builder.RunRowOfKey(card, e);
+        }
+
+        // The shortcut map of the main window.
+        private static ShortcutMap? ShortcutsOf(Control row) => (TopLevel.GetTopLevel(row)?.DataContext as MainViewModel)?.Shortcuts;
+
+        // Only a key on the header runs a row. A key in a text box, or while a mode of the card or of its list runs, does nothing.
+        private void RunRowOfKey(PanelItem card, KeyEventArgs e)
+        {
+            if (e.Handled || _menu == null || !card.IsInHeader(e.Source) || ListTreeFocus.IsInTextBox(e.Source) || IsInMode(card))
+                return;
+
+            if (_gestureOf?.Invoke("List.Add")?.Matches(e) == true && card.FindAncestorOfType<ListPanelItem>() is { } list)
+            {
+                list.PressAddButton();
+                e.Handled = true;
+                return;
+            }
+
+            foreach (var (row, command) in _shortcutRows)
+            {
+                if (_gestureOf?.Invoke(command)?.Matches(e) != true)
+                    continue;
+
+                RefreshRows();
+                if (row.IsEnabled && _runs.TryGetValue(row, out var run))
+                {
+                    run();
+                    e.Handled = true;
+                }
+                return;
+            }
+        }
+
+        private static bool IsInMode(PanelItem card) =>
+            card.FindAncestorOfType<ListPanelItem>() is { IsDragging: true }
+            || card.GetVisualDescendants().OfType<IModeTemporary>().Any(mode => mode.IsInMode);
 
         // Makes the menu of a row that is not in a list box, such as a row of the project tree. The target says which item
         // the menu acts on, and in which list it is. The adds are the rows at the top. The title is the first line of the menu.
@@ -180,13 +237,24 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             ContextMenuPointerAway.SetCompanion(_menu, _addRow.Panel.Card);
         }
 
-        // The shortcut of a command, on the right of its row. Only a menu that is given the gestures shows them (the menus of the tree).
+        // The shortcut of a command, on the right of its row. Only a menu that is given the gestures shows them (the menus of the tree and of the cards).
         private MenuItem ShowShortcut(MenuItem row, string command)
         {
+            _shortcutRows.Add((row, command));
             if (_gestureOf?.Invoke(command) is { } gesture)
                 row.InputGesture = gesture;
 
             return row;
+        }
+
+        // A card keeps its menu, so the menu shows the gestures of the map at each opening.
+        private void RefreshShortcuts()
+        {
+            if (_gestureOf == null)
+                return;
+
+            foreach (var (row, command) in _shortcutRows)
+                row.InputGesture = _gestureOf(command);
         }
         private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", (manager, item) => manager.DuplicateItem(item)), "List.Duplicate");
 
@@ -257,13 +325,18 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             };
         }
 
-        private MenuItem Row(string id, string header, string icon, Action<PrefabManager, IControl> action) =>
-            Iconed(_builder.Action(id, header, () =>
+        private MenuItem Row(string id, string header, string icon, Action<PrefabManager, IControl> action)
+        {
+            Action run = () =>
             {
                 if (Target() is not { } target) return;
                 // Posted so the popup closes before the bound list changes.
                 Dispatcher.UIThread.Post(() => action(target.Manager, target.Item));
-            }), icon);
+            };
+            var row = Iconed(_builder.Action(id, header, run), icon);
+            _runs[row] = run;
+            return row;
+        }
 
         // The icon of a row, at the size of the icons of the menus.
         private MenuItem Iconed(MenuItem row, string icon)
@@ -292,6 +365,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         {
             RefreshMoveRows();
             RefreshRenameRow();
+            RefreshShortcuts();
         }
 
         // The Rename row is disabled when the name box of the row is read only, as on a modifier card.

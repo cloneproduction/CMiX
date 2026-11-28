@@ -15,12 +15,16 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
+using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.String;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -517,6 +521,187 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
             Assert.Same(item, manager.ManagerData.Items[0]);
             Assert.False(undo.CanUndo);
+        }
+
+        // Modifiers of a layer in a window with the shortcuts of the Studio.
+        private sealed record KeyScreen(PrefabManager Manager, Views.ModifierManager View, Window Window, UndoManager Undo, ShortcutMap Shortcuts)
+        {
+            public PanelItem Card(int index) => Items(View)[index];
+
+            // A click on the title of the card gives its header the focus.
+            public void Focus(int index)
+            {
+                var point = TitleOf(Window, Card(index));
+                Window.MouseMove(point);
+                Window.MouseDown(point, MouseButton.Left);
+                Window.MouseUp(point, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+            }
+        }
+
+        private KeyScreen ShowModifiersWithKeys(int count)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var manager = ((Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer))).ModifierManager;
+            for (var i = 0; i < count; i++)
+                manager.AddItem(typeof(ScaleModifier));
+            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
+            var window = windows.Add(new Window { Content = view, Width = 400, Height = 600, DataContext = provider.GetRequiredService<MainViewModel>() });
+            var screen = new KeyScreen(manager, view, window, provider.GetRequiredService<UndoManager>(), provider.GetRequiredService<ShortcutMap>());
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            screen.Undo.Clear();
+            return screen;
+        }
+
+        [AvaloniaFact]
+        public void Click_TheTitleOfACard_GivesItsHeaderTheKeyboardFocus()
+        {
+            var screen = ShowModifiersWithKeys(2);
+
+            screen.Focus(1);
+
+            Assert.Same(HeaderOf(screen.Card(1)), screen.Window.FocusManager!.GetFocusedElement());
+        }
+
+        [AvaloniaFact]
+        public void Delete_OnAFocusedModifierCard_RemovesItAsOneUndoStep()
+        {
+            var screen = ShowModifiersWithKeys(2);
+            var item = screen.Manager.ManagerData.Items[0];
+            screen.Focus(0);
+            var steps = screen.Undo.StepCount;
+
+            screen.Window.Press(PhysicalKey.Delete);
+
+            Assert.DoesNotContain(item, screen.Manager.ManagerData.Items);
+            Assert.Equal(steps + 1, screen.Undo.StepCount);
+            screen.Undo.Undo();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(item, screen.Manager.ManagerData.Items[0]);
+        }
+
+        // The tree keys of the main window wait while the focus is in the inspector, so the card gets the key and the layer of the cursor stays.
+        [AvaloniaFact]
+        public void Delete_OnAModifierCardInTheInspector_RemovesOnlyThatModifier()
+        {
+            var screen = PanelInspectorScreen.Show(windows);
+            screen.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
+            screen.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
+            TestServiceProviderFactory.Pump();
+            screen.Select(screen.Group<ModifiersGroup>());
+            screen.Tree.CursorNode = screen.LayerNode;
+            var view = screen.Find<Views.ModifierManager>()!;
+            var item = screen.Layer.ModifierManager.ManagerData.Items[0];
+            var point = TitleOf(screen.Window, Items(view)[0]);
+            screen.Window.MouseMove(point);
+            screen.Window.MouseDown(point, MouseButton.Left);
+            screen.Window.MouseUp(point, MouseButton.Left);
+            screen.Window.Settle();
+
+            screen.Window.Press(PhysicalKey.Delete);
+
+            Assert.DoesNotContain(item, screen.Layer.ModifierManager.ManagerData.Items);
+            Assert.Single(screen.Layer.ModifierManager.ManagerData.Items);
+            Assert.Contains(screen.Layer, ((Composition)screen.CompositionNode.Item!).LayerManager.ManagerData.Items);
+        }
+
+        [AvaloniaFact]
+        public void ShiftD_OnAFocusedModifierCard_DuplicatesItAfterItself()
+        {
+            var screen = ShowModifiersWithKeys(2);
+            var first = screen.Manager.ManagerData.Items[0];
+            var second = screen.Manager.ManagerData.Items[1];
+            screen.Focus(0);
+
+            screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
+
+            Assert.Equal(3, screen.Manager.ManagerData.Items.Count);
+            Assert.Same(first, screen.Manager.ManagerData.Items[0]);
+            Assert.IsType<ScaleModifier>(screen.Manager.ManagerData.Items[1]);
+            Assert.Same(second, screen.Manager.ManagerData.Items[2]);
+        }
+
+        [AvaloniaFact]
+        public void AltUpAndAltDown_OnAFocusedModifierCard_MoveItAndStopAtTheEnds()
+        {
+            var screen = ShowModifiersWithKeys(2);
+            var first = screen.Manager.ManagerData.Items[0];
+
+            screen.Focus(0);
+            var steps = screen.Undo.StepCount;
+            screen.Window.Press(PhysicalKey.ArrowUp, RawInputModifiers.Alt);
+            Assert.Same(first, screen.Manager.ManagerData.Items[0]);
+            Assert.Equal(steps, screen.Undo.StepCount);
+
+            screen.Window.Press(PhysicalKey.ArrowDown, RawInputModifiers.Alt);
+            Assert.Same(first, screen.Manager.ManagerData.Items[1]);
+
+            screen.Focus(1);
+            screen.Window.Press(PhysicalKey.ArrowDown, RawInputModifiers.Alt);
+            Assert.Same(first, screen.Manager.ManagerData.Items[1]);
+
+            screen.Window.Press(PhysicalKey.ArrowUp, RawInputModifiers.Alt);
+            Assert.Same(first, screen.Manager.ManagerData.Items[0]);
+        }
+
+        [AvaloniaFact]
+        public void CtrlR_OnAFocusedModifierCard_DoesNothing()
+        {
+            var screen = ShowModifiersWithKeys(1);
+            screen.Focus(0);
+            var steps = screen.Undo.StepCount;
+
+            screen.Window.Press(PhysicalKey.R, RawInputModifiers.Control);
+
+            Assert.All(screen.Card(0).GetVisualDescendants().OfType<TextBoxEditable>(), box => Assert.False(box.IsEditing));
+            Assert.Equal(steps, screen.Undo.StepCount);
+        }
+
+        [AvaloniaFact]
+        public void Delete_InAValueBoxOfACard_DoesNotRemoveTheCard()
+        {
+            var screen = ShowModifiersWithKeys(1);
+            var card = screen.Card(0);
+            card.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+            var value = card.GetVisualDescendants().OfType<NumericInput>().First(input => input.IsEffectivelyEnabled);
+            value.IsEditing = true;
+            screen.Window.Settle();
+            var box = value.GetVisualDescendants().OfType<TextBox>().First();
+            box.Focus();
+            Assert.True(box.IsFocused);
+
+            screen.Window.Press(PhysicalKey.Delete);
+
+            Assert.Single(screen.Manager.ManagerData.Items);
+        }
+
+        [AvaloniaFact]
+        public void ShiftA_OnAFocusedModifierCard_OpensTheAddPopupOfTheList()
+        {
+            var screen = ShowModifiersWithKeys(1);
+            var add = screen.View.FindControl<ListPanelItem>("cards")!.FindControl<ButtonPopup>("addToggle")!;
+            var popup = add.GetVisualDescendants().OfType<Popup>().Single();
+            screen.Focus(0);
+
+            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+
+            Assert.True(popup.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RightClick_AModifierCard_ShowsTheShortcutsOfTheMapInItsMenu()
+        {
+            var screen = ShowModifiersWithKeys(2);
+
+            var rows = OpenRowMenu(screen.Card(0));
+
+            MenuItem Row(string header) => rows.Single(row => Equals(row.Header, header));
+            Assert.Equal(screen.Shortcuts["List.Remove"], Row("Remove").InputGesture);
+            Assert.Equal(screen.Shortcuts["List.Duplicate"], Row("Duplicate").InputGesture);
+            Assert.Equal(screen.Shortcuts["List.MoveDown"], Row("Move Down").InputGesture);
+            Assert.NotNull(Row("Remove").InputGesture);
         }
     }
 }
