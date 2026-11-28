@@ -387,6 +387,30 @@ namespace CMiX.UI.Tests
             Assert.Same(Tokens.Theme("MenuItemContext"), row.Theme);
         }
 
+        // Avalonia gives the theme of a row to the TemplatedControls of its template. The size of the row stays on the row.
+        [AvaloniaFact]
+        public void Open_ASubmenu_KeepsTheSizeOfTheRowOffItsParts()
+        {
+            var height = Tokens.Get<double>("ControlHeightMD");
+            var padding = Tokens.Get<Thickness>("PaddingControl");
+            var submenu = OpenSubmenu(new MenuItem { Header = "One" });
+            submenu.Items.Add(new MenuItem { Header = "Two" });
+            submenu.Items.Add(new MenuItem { Header = "Three" });
+            Dispatcher.UIThread.RunJobs();
+
+            var frame = (PopupFrame)submenu.GetVisualDescendants().OfType<Popup>().First(p => p.Name == "PART_Popup").Child!;
+            var scroll = frame.GetVisualDescendants().OfType<ScrollViewer>().First();
+            var arrow = Parts.Find<Chevron>(submenu, "PART_Arrow");
+
+            Assert.Equal(height, submenu.Height);
+            Assert.All(new TemplatedControl[] { frame, scroll, arrow }, part =>
+            {
+                Assert.NotEqual(height, part.Height);
+                Assert.NotEqual(padding, part.Padding);
+            });
+            Assert.True(frame.Bounds.Height > 3 * height);
+        }
+
         private static MenuItem OpenSubmenu(MenuItem row)
         {
             var submenu = new MenuItem { Header = "Add" };

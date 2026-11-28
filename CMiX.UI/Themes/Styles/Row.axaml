@@ -3,12 +3,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- The one look of a row: a menu row, a row of a list to pick from, a row of a search list. A template names its root Border#root. -->
+    <!-- RowItem has no setters: Avalonia gives them to every TemplatedControl in the template of the row. Each row theme sets its size. -->
     <ControlTheme x:Key="RowItem" TargetType="TemplatedControl">
-        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
-        <Setter Property="Background" Value="Transparent" />
-
         <!-- The row that Enter picks while the keyboard focus is elsewhere. It looks like a hovered row. -->
         <Style Selector="^.highlighted /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
@@ -29,6 +25,10 @@
 
     <!-- The one template of a row that shows content: ButtonItem, ComboBoxItemCMiX and ContentControlRow. -->
     <ControlTheme x:Key="RowItemContent" TargetType="ContentControl" BasedOn="{StaticResource RowItem}">
+        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
