@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -83,14 +84,29 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void TheAddButton_ShowsTheAddCaption_UnderTheItems()
+        public void AddButton_Show_SitsUnderTheItems()
         {
             var (_, list) = Show(NewList());
 
-            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(t.Content, "Add"));
+            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(ToolTip.GetTip(t), "Add"));
             var lastItem = list.GetVisualDescendants().OfType<PanelItem>().Last();
 
             Assert.True(toggle.TranslatePoint(new Point(0, 0), list)!.Value.Y >= lastItem.TranslatePoint(new Point(0, lastItem.Bounds.Height), list)!.Value.Y);
+        }
+
+        [AvaloniaFact]
+        public void AddButton_Show_HasACentredPlusAndTheCaptionAsTooltip()
+        {
+            var (_, list) = Show(NewList());
+
+            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "addToggle");
+            var icon = toggle.GetVisualDescendants().OfType<AppIcon>().Single();
+            var iconCentre = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), toggle)!.Value;
+
+            Assert.Equal("Add", ToolTip.GetTip(toggle));
+            Assert.Empty(toggle.GetVisualDescendants().OfType<TextBlock>());
+            Assert.Equal(toggle.Bounds.Width / 2, iconCentre.X, 1);
+            Assert.Equal(toggle.Bounds.Height / 2, iconCentre.Y, 1);
         }
 
         [AvaloniaFact]
@@ -100,7 +116,7 @@ namespace CMiX.UI.Tests
             var list = NewList();
             list.AddContent = panel;
             Show(list);
-            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(t.Content, "Add"));
+            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(ToolTip.GetTip(t), "Add"));
             var popup = list.GetVisualDescendants().OfType<Popup>().Single();
             Assert.False(popup.IsOpen);
 
@@ -122,7 +138,8 @@ namespace CMiX.UI.Tests
             var button = list.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
             var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "addToggle");
             Assert.True(button.IsVisible);
-            Assert.Equal("Add", button.Content);
+            Assert.Equal("Add", ToolTip.GetTip(button));
+            Assert.IsType<AppIcon>(button.Content);
             Assert.False(toggle.IsVisible);
 
             PointerInput.Click(window, button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);

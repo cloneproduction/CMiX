@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
             expander.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
 
-            var add = section.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(t.Content, "Add Modifier"));
+            var add = section.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(ToolTip.GetTip(t), "Add Modifier"));
             var popup = section.GetVisualDescendants().OfType<Popup>().Single();
             return (entity, section, add, popup);
         }

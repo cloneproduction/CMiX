@@ -130,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (layers, view) = Show(1);
             var button = AddButton(view);
 
-            Assert.Equal("Add Layer", button.Content);
+            Assert.Equal("Add Layer", ToolTip.GetTip(button));
             button.Command!.Execute(button.CommandParameter);
             Dispatcher.UIThread.RunJobs();
 

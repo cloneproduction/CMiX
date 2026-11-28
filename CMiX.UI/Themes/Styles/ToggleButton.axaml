@@ -115,10 +115,7 @@
                     ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     BorderBrush="{DynamicResource OutlineWidgetBrush}">
-                    <Grid>
-                        <ui:AppIcon Name="icon" Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" />
-                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Padding="{DynamicResource PaddingControl}" Text="{TemplateBinding Content}" />
-                    </Grid>
+                    <ui:AppIcon Name="icon" HorizontalAlignment="Center" VerticalAlignment="Center" IconKey="Add" />
                 </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>

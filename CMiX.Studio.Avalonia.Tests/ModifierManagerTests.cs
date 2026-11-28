@@ -394,7 +394,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var toggle = view.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(t.Content, "Add Modulator"));
+            var toggle = view.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(ToolTip.GetTip(t), "Add Modulator"));
             var popup = view.GetVisualDescendants().OfType<Popup>().Single();
             Assert.False(popup.IsOpen);
 

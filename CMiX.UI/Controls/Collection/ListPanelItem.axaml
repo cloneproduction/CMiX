@@ -35,9 +35,9 @@
             x:Name="addToggle"
             Grid.Row="1"
             Background="{DynamicResource SurfaceRaisedBrush}"
-            Content="{Binding AddCaption, ElementName=listPanelItem}"
             IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
-            Theme="{StaticResource ToggleButtonPopup}" />
+            Theme="{StaticResource ToggleButtonPopup}"
+            ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}" />
 
         <Button
             x:Name="addButton"
@@ -45,8 +45,10 @@
             Background="{DynamicResource SurfaceRaisedBrush}"
             Command="{Binding AddCommand, ElementName=listPanelItem}"
             CommandParameter="{Binding AddCommandParameter, ElementName=listPanelItem}"
-            Content="{Binding AddCaption, ElementName=listPanelItem}"
-            IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNotNull}}"
+            ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}">
+            <ui:AppIcon IconKey="Add" />
+        </Button>
 
         <Popup
             Grid.Row="1"
