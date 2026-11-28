@@ -167,21 +167,33 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
-                    Name="mainBorder"
-                    Background="{TemplateBinding Background}"
-                    CornerRadius="{DynamicResource CornerRadiusAll}"
-                    Height="{DynamicResource ControlHeightMD}">
-                    <ContentPresenter
-                        Name="PART_ContentPresenter"
-                        Content="{TemplateBinding Content}"
-                        ContentTemplate="{TemplateBinding ContentTemplate}"
-                        HorizontalAlignment="Stretch"
-                        RecognizesAccessKey="True"
-                        VerticalAlignment="Center" />
-                </Border>
+                <Panel>
+                    <!-- The hit area goes into the half gaps around the card. It draws nothing. -->
+                    <Border
+                        Name="hitArea"
+                        Background="Transparent"
+                        Margin="{DynamicResource MarginGapHalfOut}" />
+                    <Border
+                        Name="mainBorder"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{DynamicResource CornerRadiusAll}"
+                        Height="{DynamicResource ControlHeightMD}">
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="Stretch"
+                            RecognizesAccessKey="True"
+                            VerticalAlignment="Center" />
+                    </Border>
+                </Panel>
             </ControlTemplate>
         </Setter>
+
+        <!-- Open: the body is under the header, so the hit area goes only into the gap above. -->
+        <Style Selector="^:checked /template/ Border#hitArea">
+            <Setter Property="Margin" Value="{DynamicResource MarginGapHalfOutTop}" />
+        </Style>
 
         <Style Selector="^:checked">
             <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />

@@ -4,7 +4,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
@@ -253,6 +255,72 @@ namespace CMiX.UI.Tests
 
             Assert.Equal("other", list.SelectedItem);
             Assert.Empty(SelectedTitles(list));
+        }
+
+        private static Rect BoxOf(Window window, Control control) =>
+            new(control.TranslatePoint(new Point(0, 0), window)!.Value, control.Bounds.Size);
+
+        private static Border HeaderBoxOf(PanelItem card) =>
+            card.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder" && b.TemplatedParent is ToggleButton);
+
+        private static void PressAndRelease(Window window, Point point, Action whilePressed)
+        {
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            whilePressed();
+            window.MouseUp(point, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Cards_TwoCards_AreSpacingXSApart()
+        {
+            var (window, list) = Show(NewList());
+
+            var upper = BoxOf(window, CardOf(list, "one"));
+            var lower = BoxOf(window, CardOf(list, "two"));
+
+            Assert.Equal(Tokens.Get<double>("SpacingXS"), lower.Top - upper.Bottom, 3);
+        }
+
+        [AvaloniaFact]
+        public void Cards_TheHeaderBox_KeepsTheTopAndTheHeightOfTheCard()
+        {
+            var (window, list) = Show(NewList());
+            var card = CardOf(list, "two");
+
+            var header = BoxOf(window, HeaderBoxOf(card));
+            var box = BoxOf(window, card);
+
+            Assert.Equal(box.Top, header.Top, 3);
+            Assert.Equal(Tokens.RowHeight, header.Height, 3);
+            Assert.Equal(Tokens.RowHeight, box.Height, 3);
+        }
+
+        [AvaloniaFact]
+        public void Press_InTheGapAboveACard_SelectsItAndSetsDragHandleIsPressed()
+        {
+            var (window, list) = Show(NewList());
+            var card = CardOf(list, "two");
+            var box = BoxOf(window, card);
+            var pressed = false;
+
+            PressAndRelease(window, new Point(box.Center.X, box.Top - 0.5), () => pressed = card.DragHandleIsPressed);
+
+            Assert.True(pressed);
+            Assert.Equal("two", list.SelectedItem);
+        }
+
+        [AvaloniaFact]
+        public void Press_InTheGapBelowAClosedCard_SelectsIt()
+        {
+            var (window, list) = Show(NewList());
+            var box = BoxOf(window, CardOf(list, "one"));
+
+            PressAndRelease(window, new Point(box.Center.X, box.Bottom + 0.5), () => { });
+
+            Assert.Equal("one", list.SelectedItem);
         }
 
         private sealed class SelectionHolder : ObservableObject

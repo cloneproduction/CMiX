@@ -17,9 +17,16 @@
             ui:ListBoxReorder.Service="{Binding ReorderService, ElementName=listPanelItem}"
             ItemTemplate="{Binding ItemTemplate, ElementName=listPanelItem}"
             ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}">
+            <!-- Each card takes half of the gap above and below it, so a press in the gap goes to the nearest card. -->
+            <ItemsControl.ItemContainerTheme>
+                <ControlTheme TargetType="ContentPresenter">
+                    <Setter Property="Padding" Value="{DynamicResource PaddingGapHalf}" />
+                    <Setter Property="Background" Value="Transparent" />
+                </ControlTheme>
+            </ItemsControl.ItemContainerTheme>
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <StackPanel Spacing="{DynamicResource SpacingMD}" />
+                    <StackPanel />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
         </ItemsControl>

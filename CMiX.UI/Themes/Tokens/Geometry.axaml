@@ -94,6 +94,12 @@
     <x:Double x:Key="DropdownOffset">-1</x:Double>
     <!-- The space above and below a line that parts a menu or a tooltip. -->
     <Thickness x:Key="PaddingRule">0,4</Thickness>
+    <!-- Half of SpacingXS above and below an item, so the gap takes the press. -->
+    <Thickness x:Key="PaddingGapHalf">0,1</Thickness>
+    <!-- The hit area of a header goes into the half gap above and below it. The box does not move. -->
+    <Thickness x:Key="MarginGapHalfOut">0,-1</Thickness>
+    <!-- The hit area of the header of an open card goes into the half gap above it only. -->
+    <Thickness x:Key="MarginGapHalfOutTop">0,-1,0,0</Thickness>
     <!-- A gap that a part takes with it when it hides, or the room of a control that lies over the content. -->
     <Thickness x:Key="GapStartSM">4,0,0,0</Thickness>
     <Thickness x:Key="GapStartMD">8,0,0,0</Thickness>
