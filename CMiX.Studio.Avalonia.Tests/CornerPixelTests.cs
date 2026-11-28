@@ -1,0 +1,379 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls;
+using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Path;
+using CMiX.UI.Controls.String;
+using CMiX.UI.Panels;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests
+{
+    // Renders each positioned control with Skia at each place and compares the pixels at its four corners with a Button at the same place.
+    // The coverage of a pixel is the share of the control in it. Two renders on two backgrounds give it, whatever the color of the control.
+    public class CornerPixelTests
+    {
+        private const double Wide = 120;
+        private const double FillerWidth = 60;
+        private const double Inset = 8;
+        private const int Block = 3;
+        private const double Tolerance = 0.1;
+        // At a square joint Avalonia leaves about 19% background in the outer pixel. Two pixels above this share are both covered.
+        private const double Covered = 0.8;
+        private static readonly Color BackgroundOne = Color.FromRgb(255, 0, 255);
+        private static readonly Color BackgroundTwo = Color.FromRgb(0, 255, 0);
+        private static readonly string[] Items = ["A", "B", "C"];
+
+        private enum Place { All, ColumnFirst, ColumnLast, RowFirst, RowLast }
+
+        private enum Corner { TopLeft, TopRight, BottomRight, BottomLeft }
+
+        private sealed record PlaceCheck(Place Target, Place Reference);
+
+        private sealed record Case(string Name, Func<Control> Create, Action<Window, Control> Prepare, PlaceCheck[] Places);
+
+        private sealed record Measured(Size Size, Dictionary<Corner, double[]> Blocks);
+
+        private sealed class ColorValue
+        {
+            public string Value { get; set; } = "#FFFF8000";
+        }
+
+        // The corners that fail today, with the step of docs/plans/corner-radius.md that fixes them. A listed corner that passes fails the test.
+        private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
+        {
+            ("DragValue", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValue", Place.ColumnFirst, "TopLeft TopRight", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValue", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValue", Place.RowFirst, "TopLeft BottomLeft", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValue", Place.RowLast, "TopRight BottomRight", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValue pointerover", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.1: the square fill of mainBorder and the Sub and Add buttons under the round outline"),
+            ("DragValue pointerover", Place.ColumnFirst, "TopLeft TopRight", "Step 2.1: the square fill of mainBorder and the Sub and Add buttons under the round outline"),
+            ("DragValue pointerover", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.1: the square fill of mainBorder and the Sub and Add buttons under the round outline"),
+            ("DragValue pointerover", Place.RowFirst, "TopLeft BottomLeft", "Step 2.1: the square fill of mainBorder and the Sub and Add buttons under the round outline"),
+            ("DragValue pointerover", Place.RowLast, "TopRight BottomRight", "Step 2.1: the square fill of mainBorder and the Sub and Add buttons under the round outline"),
+            ("DragValueInlineCaption", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValueInlineCaption", Place.ColumnFirst, "TopLeft TopRight", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValueInlineCaption", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValueInlineCaption", Place.RowFirst, "TopLeft BottomLeft", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("DragValueInlineCaption", Place.RowLast, "TopRight BottomRight", "Step 2.1: the square fill of mainBorder under the round outline"),
+            ("RangeValue", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.1: the corners of its two DragValues"),
+            ("RangeValue", Place.ColumnFirst, "TopLeft TopRight", "Step 2.1: the corners of its two DragValues"),
+            ("RangeValue", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.1: the corners of its two DragValues"),
+            ("RangeValue", Place.RowFirst, "TopLeft BottomLeft", "Step 2.1: the corners of its two DragValues"),
+            ("RangeValue", Place.RowLast, "TopRight BottomRight", "Step 2.1: the corners of its two DragValues"),
+            ("SliderCMiX", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.2: the square RepeatButton fills under the round outline"),
+            ("SliderCMiX", Place.ColumnFirst, "TopLeft TopRight", "Step 2.2: the square RepeatButton fills under the round outline"),
+            ("SliderCMiX", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.2: the square RepeatButton fills under the round outline"),
+            ("SliderCMiX", Place.RowFirst, "TopLeft BottomLeft", "Step 2.2: the square RepeatButton fills under the round outline"),
+            ("SliderCMiX", Place.RowLast, "TopRight BottomRight", "Step 2.2: the square RepeatButton fills under the round outline"),
+            ("ToggleButtonColor", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
+            ("ToggleButtonColor", Place.ColumnFirst, "TopLeft TopRight", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
+            ("ToggleButtonColor", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
+            ("ToggleButtonColor", Place.RowFirst, "TopLeft BottomLeft", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
+            ("ToggleButtonColor", Place.RowLast, "TopRight BottomRight", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
+            ("SelectorColor", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.3: the corners of its ToggleButtonColor"),
+            ("SelectorColor", Place.ColumnFirst, "TopLeft TopRight", "Step 2.3: the corners of its ToggleButtonColor"),
+            ("SelectorColor", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.3: the corners of its ToggleButtonColor"),
+            ("SelectorColor", Place.RowFirst, "TopLeft BottomLeft", "Step 2.3: the corners of its ToggleButtonColor"),
+            ("SelectorColor", Place.RowLast, "TopRight BottomRight", "Step 2.3: the corners of its ToggleButtonColor"),
+            ("RadioButton", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.3: the outline keeps all four edges in a stitched group"),
+            ("RadioButton", Place.RowLast, "TopRight BottomRight", "Step 2.3: the outline keeps all four edges in a stitched group"),
+            ("ComboBoxPath", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
+            ("ComboBoxPath", Place.ColumnFirst, "TopLeft TopRight", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
+            ("ComboBoxPath", Place.ColumnLast, "BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
+            ("ComboBoxPath", Place.RowFirst, "TopLeft TopRight BottomRight BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
+            ("ComboBoxPath", Place.RowLast, "TopLeft BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
+            ("ComboBox", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBox", Place.ColumnFirst, "TopLeft TopRight", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBox", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBox", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBox", Place.RowLast, "TopRight BottomRight", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBoxCMiX", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBoxCMiX", Place.ColumnFirst, "TopLeft TopRight", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBoxCMiX", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBoxCMiX", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBoxCMiX", Place.RowLast, "TopRight BottomRight", "Step 3.1: the toggle has no corners of its place"),
+            ("ComboBoxCaptioned", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
+            ("ComboBoxCaptioned", Place.ColumnFirst, "TopLeft TopRight", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
+            ("ComboBoxCaptioned", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
+            ("ComboBoxCaptioned", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
+            ("ComboBoxCaptioned", Place.RowLast, "TopRight BottomRight", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
+            ("ComboBoxIcon", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.1: the toggle has CornerRadiusAll at every place"),
+            ("ComboBoxIcon", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has CornerRadiusAll at every place"),
+            ("ComboBoxIcon", Place.RowFirst, "TopRight BottomRight", "Step 3.1: the toggle has CornerRadiusAll at every place"),
+            ("ComboBoxIcon", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has CornerRadiusAll at every place"),
+            ("ComboBoxWithButton", Place.All, "TopRight BottomRight", "Step 3.1: the toggle is always Left"),
+            ("ComboBoxWithButton", Place.ColumnFirst, "TopRight", "Step 3.1: the toggle is always Left"),
+            ("ComboBoxWithButton", Place.ColumnLast, "BottomRight", "Step 3.1: the toggle is always Left"),
+            ("ComboBoxWithButton", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle is always Left"),
+            ("ToggleButtonPopup", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("ToggleButtonPopup", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("ToggleButtonPopup", Place.RowFirst, "TopRight BottomRight", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("ToggleButtonPopup", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("TextBoxKeyGesture", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("TextBoxKeyGesture", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("TextBoxKeyGesture", Place.RowFirst, "TopRight BottomRight", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("TextBoxKeyGesture", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
+            ("TextBoxIP", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
+            ("TextBoxIP", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
+            ("TextBoxIP", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the inner TextBox does not get the place"),
+            ("TextBoxIP", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
+            ("ListBoxCaptioned", Place.All, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("ListBoxCaptioned", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("ListBoxCaptioned", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("ListBoxCaptioned", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("RangeValue", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the two DragValues are always Left and Right"),
+            ("RangeValue", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the two DragValues are always Left and Right"),
+        };
+
+        private static readonly PlaceCheck[] EveryPlace = Enum.GetValues<Place>().Select(place => new PlaceCheck(place, place)).ToArray();
+
+        private static readonly Case[] Cases =
+        [
+            AtRest("Button", () => new Button { Width = Wide }),
+            AtRest("ButtonCaptioned", () => new ButtonCaptioned { Width = Wide }),
+            AtRest("ButtonMomentary", () => new ButtonMomentary { Width = Wide }),
+            AtRest("ButtonIcon Raised", () => Raised(new ButtonIcon { IconKey = "Add" })),
+            AtRest("ButtonPopup", () => new ButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
+            AtRest("BorderPositioned", () => new BorderPositioned { Width = Wide, Height = 24, Background = Brushes.Gray, BorderBrush = Brushes.White }),
+            AtRest("ToggleButton", () => new ToggleButton { Width = Wide }),
+            AtRest("ToggleButtonSwap", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonSwap") }),
+            AtRest("ToggleButtonPause", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPause") }),
+            AtRest("ToggleButtonPopup", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add" }),
+            AtRest("ToggleButtonColor", () => new ToggleButton { Width = Wide, Height = 24, Theme = Theme("ToggleButtonColor"), Background = Brushes.Orange }),
+            AtRest("RadioButton", () => new RadioButton { Width = Wide, Content = "A" }),
+            AtRest("TextBox", () => new TextBox { Width = Wide }),
+            Editing("TextBoxEditable editing", () => new TextBoxEditable { Width = Wide, Text = "Name" }),
+            AtRest("TextBoxKeyGesture", () => new TextBoxKeyGesture { Width = Wide, Gesture = new KeyGesture(Key.S, KeyModifiers.Control) }),
+            AtRest("TextBoxIP", () => new TextBoxIP { Width = Wide, Caption = string.Empty }),
+            AtRest("DragValue", () => new DragValue { Width = Wide }),
+            AtRest("DragValueInlineCaption", () => new DragValue { Width = Wide, Theme = Theme("DragValueInlineCaption") }),
+            Hovered("DragValue pointerover", () => new DragValue { Width = Wide }),
+            AtRest("RangeValue", () => new RangeValue { Width = Wide }),
+            AtRest("SliderCMiX", () => new SliderCMiX { Width = Wide, Minimum = 0, Maximum = 1, Value = 0.5 }),
+            AtRest("ComboBox", () => new ComboBox { Width = Wide, ItemsSource = Items, SelectedIndex = 0 }),
+            Opened("ComboBox open", () => new ComboBox { Width = Wide, ItemsSource = Items, SelectedIndex = 0 }),
+            AtRest("ComboBoxCMiX", () => new ComboBoxCMiX { Width = Wide, ItemsSource = Items, SelectedIndex = 0 }),
+            AtRest("ComboBoxCaptioned", () => new ComboBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
+            AtRest("ComboBoxIcon", () => new ComboBox { Theme = Theme("ComboBoxIcon"), ItemsSource = Items, SelectedIndex = 0 }),
+            AtRest("ComboBoxWithButton", () => new ComboBox { Theme = Theme("ComboBoxWithButton"), ItemsSource = Items, SelectedIndex = 0 }),
+            AtRest("ComboBoxPath", () => new ComboBoxPath { Width = Wide, Caption = string.Empty }),
+            AtRest("ListBoxCaptioned", () => new ListBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
+            AtRest("SelectorColor", () => new SelectorColor { Width = Wide, DataContext = new ColorValue() }),
+        ];
+
+        public static TheoryData<string> CaseNames()
+        {
+            var names = new TheoryData<string>();
+            foreach (var test in Cases)
+                names.Add(test.Name);
+            return names;
+        }
+
+        private static Case AtRest(string name, Func<Control> create) => new(name, create, (_, _) => { }, EveryPlace);
+
+        private static Case Hovered(string name, Func<Control> create) => new(name, create, MovePointerOnto, EveryPlace);
+
+        // In the display mode the box paints only its text, so the edit mode shows the field.
+        private static Case Editing(string name, Func<Control> create) =>
+            new(name, create, (_, control) => ((TextBoxEditable)control).IsEditing = true, EveryPlace);
+
+        // An open combo box keeps the top corners of its place and loses the bottom ones, as the first Button of a column.
+        // The table has no Button place for an open combo box in a row or at the end of a column.
+        private static Case Opened(string name, Func<Control> create) =>
+            new(name, create, (_, control) => ((ComboBox)control).IsDropDownOpen = true,
+                [new PlaceCheck(Place.All, Place.ColumnFirst), new PlaceCheck(Place.ColumnFirst, Place.ColumnFirst)]);
+
+        private static ControlTheme Theme(string key) => (ControlTheme)Application.Current!.FindResource(key)!;
+
+        private static ButtonIcon Raised(ButtonIcon button)
+        {
+            ButtonLook.SetSurface(button, ButtonSurface.Raised);
+            return button;
+        }
+
+        private static void MovePointerOnto(Window window, Control control)
+        {
+            var origin = control.TranslatePoint(new Point(0, 0), window)!.Value;
+            window.MouseMove(new Point(origin.X + control.Bounds.Width / 2, origin.Y + control.Bounds.Height / 2));
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(control.IsPointerOver, "The headless pointer did not reach the control.");
+        }
+
+        private static Button ColumnFiller() => new Button();
+
+        private static Button RowFiller() => new Button { Width = FillerWidth };
+
+        private static Control Arrange(Place place, Control target) => place switch
+        {
+            Place.ColumnFirst => new StackPanelPositioned { Children = { target, ColumnFiller() } },
+            Place.ColumnLast => new StackPanelPositioned { Children = { ColumnFiller(), target } },
+            Place.RowFirst => Row(target, RowFiller()),
+            Place.RowLast => Row(RowFiller(), target),
+            _ => target,
+        };
+
+        // The first control docks at the left, the last one fills the rest.
+        private static DockPanelPositioned Row(Control first, Control last)
+        {
+            DockPanel.SetDock(first, Dock.Left);
+            return new DockPanelPositioned { Children = { first, last } };
+        }
+
+        private static Measured Measure(Control target, Place place, Action<Window, Control> prepare)
+        {
+            var root = Arrange(place, target);
+            Canvas.SetLeft(root, Inset);
+            Canvas.SetTop(root, Inset);
+            var window = new Window { Width = 320, Height = 160, Content = new Canvas { Children = { root } } };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            prepare(window, target);
+            Dispatcher.UIThread.RunJobs();
+
+            var origin = target.TranslatePoint(new Point(0, 0), window)!.Value;
+            var bounds = new PixelRect((int)Math.Round(origin.X), (int)Math.Round(origin.Y), (int)Math.Round(target.Bounds.Width), (int)Math.Round(target.Bounds.Height));
+            var one = Capture(window, BackgroundOne);
+            var two = Capture(window, BackgroundTwo);
+            window.Close();
+
+            var field = FieldOf(one, two, bounds);
+            var blocks = Enum.GetValues<Corner>().ToDictionary(corner => corner, corner => CornerBlock(one, two, field, corner));
+            return new Measured(new Size(field.Width, field.Height), blocks);
+        }
+
+        // The field is the part of the control that paints. A caption column without a caption paints nothing.
+        // The middle row and the middle column of the field reach its edges, also when the corners are round.
+        private static PixelRect FieldOf(Frame one, Frame two, PixelRect bounds)
+        {
+            var middleY = bounds.Y + bounds.Height / 2;
+            var row = Enumerable.Range(bounds.X, bounds.Width).Where(x => Coverage(one, two, x, middleY) >= 0.5).ToList();
+            if (row.Count == 0)
+                return bounds;
+
+            var middleX = (row.First() + row.Last()) / 2;
+            var column = Enumerable.Range(bounds.Y, bounds.Height).Where(y => Coverage(one, two, middleX, y) >= 0.5).ToList();
+            return new PixelRect(row.First(), column.First(), row.Last() - row.First() + 1, column.Last() - column.First() + 1);
+        }
+
+        private static Measured MeasureButton(Size size, Place place) =>
+            Measure(new Button { Width = size.Width, Height = size.Height }, place, (_, _) => { });
+
+        private sealed record Frame(byte[] Pixels, int RowBytes);
+
+        private static Frame Capture(Window window, Color background)
+        {
+            window.Background = new SolidColorBrush(background);
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
+            using var locked = frame.Lock();
+            var pixels = new byte[locked.RowBytes * locked.Size.Height];
+            Marshal.Copy(locked.Address, pixels, 0, pixels.Length);
+            return new Frame(pixels, locked.RowBytes);
+        }
+
+        // The block starts at the corner pixel and goes into the control, row by row.
+        private static double[] CornerBlock(Frame one, Frame two, PixelRect bounds, Corner corner)
+        {
+            var right = corner is Corner.TopRight or Corner.BottomRight;
+            var bottom = corner is Corner.BottomRight or Corner.BottomLeft;
+            var block = new double[Block * Block];
+            for (var row = 0; row < Block; row++)
+            {
+                for (var column = 0; column < Block; column++)
+                {
+                    var x = right ? bounds.Right - 1 - column : bounds.X + column;
+                    var y = bottom ? bounds.Bottom - 1 - row : bounds.Y + row;
+                    block[row * Block + column] = Coverage(one, two, x, y);
+                }
+            }
+
+            return block;
+        }
+
+        // A pixel that shows the background changes with it. A pixel that the control covers does not.
+        private static double Coverage(Frame one, Frame two, int x, int y)
+        {
+            var offset = y * one.RowBytes + x * 4;
+            var change = 0;
+            for (var channel = 0; channel < 3; channel++)
+                change += Math.Abs(one.Pixels[offset + channel] - two.Pixels[offset + channel]);
+            return 1 - change / (3.0 * 255);
+        }
+
+        private static bool Matches(double[] measured, double[] expected) =>
+            measured.Zip(expected).All(pair => IsSamePixel(pair.First, pair.Second));
+
+        private static bool IsSamePixel(double measured, double expected)
+        {
+            if (measured >= Covered && expected >= Covered)
+                return true;
+            return Math.Abs(measured - expected) <= Tolerance;
+        }
+
+        private static string Short(double[] block) =>
+            string.Join("/", block.Chunk(Block).Select(row => string.Join(" ", row.Select(value => ((int)Math.Round(value * 100)).ToString()))));
+
+        private static bool IsAllowed(string control, Place place, Corner corner) =>
+            Allowed.Any(a => a.Control == control && a.Place == place && a.Corners.Split(' ').Contains(corner.ToString()));
+
+        [AvaloniaTheory]
+        [MemberData(nameof(CaseNames))]
+        public void Render_EachPlace_MatchesTheCornersOfAButton(string name)
+        {
+            var test = Cases.Single(c => c.Name == name);
+            var wrong = new List<string>();
+            var stale = new List<string>();
+            foreach (var check in test.Places)
+            {
+                var measured = Measure(test.Create(), check.Target, test.Prepare);
+                var expected = MeasureButton(measured.Size, check.Reference);
+                foreach (var corner in Enum.GetValues<Corner>())
+                {
+                    var matches = Matches(measured.Blocks[corner], expected.Blocks[corner]);
+                    var line = $"{name} {check.Target} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}";
+                    if (!matches && !IsAllowed(name, check.Target, corner))
+                        wrong.Add(line);
+                    if (matches && IsAllowed(name, check.Target, corner))
+                        stale.Add(line);
+                }
+            }
+
+            Assert.True(wrong.Count == 0, "These corners differ from a Button. Fix the template, or add a line to Allowed with the step that fixes it:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+            Assert.True(stale.Count == 0, "These corners match a Button now. Take them out of Allowed:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
+        }
+
+        [Fact]
+        public void Allowed_EveryEntry_NamesAControlAndACornerOfTheTable()
+        {
+            var corners = Enum.GetNames<Corner>();
+            var unknown = Allowed
+                .Where(a => !Cases.Any(c => c.Name == a.Control) || a.Corners.Split(' ').Any(corner => !corners.Contains(corner)))
+                .Select(a => $"{a.Control} {a.Place} {a.Corners}")
+                .ToList();
+
+            Assert.True(unknown.Count == 0, "These lines of Allowed name no control or no corner of the table:" + Environment.NewLine + string.Join(Environment.NewLine, unknown));
+        }
+    }
+}
