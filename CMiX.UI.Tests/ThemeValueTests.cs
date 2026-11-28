@@ -37,6 +37,8 @@ namespace CMiX.UI.Tests
         [InlineData("SurfaceRaised")]
         [InlineData("SurfaceInput")]
         [InlineData("SurfacePopup")]
+        [InlineData("SurfaceOn")]
+        [InlineData("SurfaceOpen")]
         public void Text_OnEverySurface_HasAContrastOfFourAndAHalf(string surface)
         {
             Assert.True(ColorMix.Contrast(Tokens.Get<Color>("Text"), Tokens.Get<Color>(surface)) >= 4.5);
@@ -49,6 +51,24 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(grey500, Tokens.Get<Color>("Separator"));
             Assert.Equal(grey500, Tokens.Color("SeparatorBrush"));
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SurfaceOn", "#FF555555")]
+        [InlineData("SurfaceOpen", "#FF555555")]
+        [InlineData("SurfaceSelected", "#1FFFFFFF")]
+        public void OnStates_EveryRoleAndItsBrush_HaveTheValueOfCMiX(string role, string value)
+        {
+            var color = Color.Parse(value);
+
+            Assert.Equal(color, Tokens.Get<Color>(role));
+            Assert.Equal(color, Tokens.Color(role + "Brush"));
+        }
+
+        [AvaloniaFact]
+        public void SurfaceSelected_TheRole_IsTheBandOfASelectedRow()
+        {
+            Assert.Equal(Tokens.Get<Color>("RowSelected"), Tokens.Get<Color>("SurfaceSelected"));
         }
 
         [AvaloniaTheory]

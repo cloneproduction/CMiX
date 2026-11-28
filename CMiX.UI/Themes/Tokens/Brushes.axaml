@@ -102,6 +102,10 @@
     <SolidColorBrush x:Key="SurfacePopupBrush" Color="{DynamicResource SurfacePopup}" />
     <!-- The band of a panel inside a panel: the body of an expander and the fill of a list. -->
     <SolidColorBrush x:Key="SurfaceSubBandBrush" Color="{DynamicResource SurfaceSubBand}" />
+    <!-- The on states. An on control keeps its fill under the pointer, so these roles have no hover brush. -->
+    <SolidColorBrush x:Key="SurfaceOnBrush" Color="{DynamicResource SurfaceOn}" />
+    <SolidColorBrush x:Key="SurfaceOpenBrush" Color="{DynamicResource SurfaceOpen}" />
+    <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="{DynamicResource SurfaceSelected}" />
     <SolidColorBrush x:Key="OutlineWidgetBrush" Color="{DynamicResource OutlineWidget}" />
     <SolidColorBrush x:Key="OutlineInputBrush" Color="{DynamicResource OutlineInput}" />
     <SolidColorBrush x:Key="OutlinePopupBrush" Color="{DynamicResource OutlinePopup}" />

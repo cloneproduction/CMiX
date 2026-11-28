@@ -24,6 +24,12 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public string? SubBand { get; set; }
 
+        public string? On { get; set; }
+
+        public string? Open { get; set; }
+
+        public string? Selected { get; set; }
+
         public IEnumerable<KeyValuePair<string, string>> Roles()
         {
             if (!string.IsNullOrEmpty(Window)) yield return new("SurfaceWindow", Window);
@@ -34,6 +40,9 @@ namespace CMiX.Studio.Avalonia.Settings
             if (!string.IsNullOrEmpty(Input)) yield return new("SurfaceInput", Input);
             if (!string.IsNullOrEmpty(Popup)) yield return new("SurfacePopup", Popup);
             if (!string.IsNullOrEmpty(SubBand)) yield return new("SurfaceSubBand", SubBand);
+            if (!string.IsNullOrEmpty(On)) yield return new("SurfaceOn", On);
+            if (!string.IsNullOrEmpty(Open)) yield return new("SurfaceOpen", Open);
+            if (!string.IsNullOrEmpty(Selected)) yield return new("SurfaceSelected", Selected);
         }
     }
 }

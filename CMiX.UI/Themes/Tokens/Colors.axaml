@@ -73,6 +73,12 @@
     <Color x:Key="SurfacePopup">#FF181818</Color>
     <!-- The band of a panel inside a panel: the body of an expander and the fill of a list, a black with alpha over the surface. -->
     <Color x:Key="SurfaceSubBand">#18000000</Color>
+    <!-- The fill of a control that is on: a toggle, a checked button, a checked radio, a selected joined choice of a list. -->
+    <Color x:Key="SurfaceOn">#FF555555</Color>
+    <!-- The fill of an open drop down and of an open menu title. -->
+    <Color x:Key="SurfaceOpen">#FF555555</Color>
+    <!-- The fill of a selected row of a list: the band of a selected row. -->
+    <StaticResource x:Key="SurfaceSelected" ResourceKey="RowSelected" />
     <Color x:Key="OutlineWidget">#FF3D3D3D</Color>
     <Color x:Key="OutlineInput">#FF353535</Color>
     <Color x:Key="OutlinePopup">#FF3A3A3A</Color>

@@ -15,6 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly string[] Roles =
         {
             "SurfaceWindow", "SurfaceSide", "SurfacePanel", "SurfaceCard", "SurfaceRaised", "SurfaceInput", "SurfacePopup",
+            "SurfaceOn", "SurfaceOpen", "SurfaceSelected",
             "OutlineWidget", "OutlineInput", "OutlinePopup", "OutlineTooltip", "OutlinePanel",
             "Separator",
             "Text", "TextQuiet", "TextMuted", "TextOn",
