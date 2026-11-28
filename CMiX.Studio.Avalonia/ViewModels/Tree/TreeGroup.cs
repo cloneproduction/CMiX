@@ -75,6 +75,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
     public abstract class StructureGroup : TreeGroup
     {
         protected StructureGroup(IControl owner, PrefabManager manager) : base(owner, manager) { }
+
+        // The text of the button that adds an item to the group.
+        public abstract string AddCaption { get; }
     }
 
     public sealed class CompositionsGroup : StructureGroup
@@ -86,6 +89,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public override string Header => Title;
         public override string IconKey => TreeIcons.CompositionKey;
+        public override string AddCaption => "Add Composition";
         public override TreeCategory Category => TreeCategory.Composable;
         public override IReadOnlyList<Type> AddableTypes => addable;
     }
@@ -99,6 +103,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public override string Header => Title;
         public override string IconKey => TreeIcons.LayerKey;
+        public override string AddCaption => "Add Layer";
         public override TreeCategory Category => TreeCategory.Composable;
         public override IReadOnlyList<Type> AddableTypes => addable;
     }

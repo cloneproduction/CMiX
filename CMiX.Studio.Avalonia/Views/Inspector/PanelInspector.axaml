@@ -140,21 +140,11 @@
                     </DataTemplate>
 
                     <!-- The structure groups show a card per item. -->
-                    <DataTemplate DataType="{x:Type Tree:LayersGroup}">
+                    <DataTemplate DataType="{x:Type Tree:StructureGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
                             <Views:ListCardComposable
-                                AddCaption="Add Layer"
-                                ItemType="{x:Type Compositing:Layer}"
-                                IconKey="{Binding $parent.DataContext.IconKey}"
-                                DataContext="{Binding Manager}" />
-                        </Border>
-                    </DataTemplate>
-
-                    <DataTemplate DataType="{x:Type Tree:CompositionsGroup}">
-                        <Border Padding="{DynamicResource PaddingSection}">
-                            <Views:ListCardComposable
-                                AddCaption="Add Composition"
-                                ItemType="{x:Type Compositing:Composition}"
+                                AddCaption="{Binding $parent.DataContext.AddCaption}"
+                                ItemType="{Binding $parent.DataContext.AddableTypes[0]}"
                                 IconKey="{Binding $parent.DataContext.IconKey}"
                                 DataContext="{Binding Manager}" />
                         </Border>
