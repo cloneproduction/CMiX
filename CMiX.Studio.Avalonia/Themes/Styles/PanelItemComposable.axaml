@@ -10,46 +10,12 @@
         BasedOn="{StaticResource {x:Type ui:PanelItem}}"
         TargetType="ui:PanelItem">
 
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Expander
-                    Name="PART_Expander"
-                    IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                    Theme="{StaticResource ExpanderItem}">
+        <Setter Property="IsNameEditable" Value="True" />
 
-                    <!-- The parts inside the panel do not clip. -->
-                    <Expander.Styles>
-                        <Style Selector=":is(ContentControl)">
-                            <Setter Property="ClipToBounds" Value="False" />
-                        </Style>
-                    </Expander.Styles>
-
-                    <Expander.Header>
-                        <ui:RowContent
-                            Name="PART_Header"
-                            HasDisclosureCell="True"
-                            CanOpen="True"
-                            IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                            IconKey="{TemplateBinding IconKey}"
-                            IconBrush="{TemplateBinding IconBrush}"
-                            ui:RowState.IsHidden="{TemplateBinding IsChecked}"
-                            IsReadOnly="False"
-                            Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-                            <ui:RowContent.Toggles>
-                                <Views:TogglesComposable />
-                            </ui:RowContent.Toggles>
-                        </ui:RowContent>
-                    </Expander.Header>
-
-                    <!-- Tab and Shift+Tab in an edit box go from value to value inside the body. -->
-                    <ContentPresenter
-                        Padding="{DynamicResource PaddingSection}"
-                        Content="{TemplateBinding Content}"
-                        ContentTemplate="{TemplateBinding ContentTemplate}"
-                        ui:EditCycle.IsLoop="True" />
-
-                </Expander>
-            </ControlTemplate>
+        <Setter Property="Toggles">
+            <Template>
+                <Views:TogglesComposable />
+            </Template>
         </Setter>
     </ControlTheme>
 

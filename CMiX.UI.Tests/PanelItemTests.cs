@@ -219,6 +219,32 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void IsNameEditable_False_KeepsTheNameReadOnly()
+        {
+            var (_, item) = Show();
+            var header = Parts.Find<RowContent>(item, "PART_Header");
+
+            header.StartRename();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(header.IsReadOnly);
+            Assert.False(header.NameBox!.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void IsNameEditable_True_LetsTheNameRename()
+        {
+            var (_, item) = Show(new PanelItem { Title = "Grid", IsNameEditable = true });
+            var header = Parts.Find<RowContent>(item, "PART_Header");
+
+            header.StartRename();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(header.IsReadOnly);
+            Assert.True(header.NameBox!.IsEditing);
+        }
+
+        [AvaloniaFact]
         public void Title_AnEditInTheNameBox_WritesTheTitle()
         {
             var (_, item) = Show();
@@ -406,7 +432,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Press_TheTriangleTheEyeOrTheClose_LeavesDragHandleIsPressedOff()
         {
-            var item = new PanelItem { Title = "Grid" };
+            var item = new PanelItem { Title = "Grid", CloseCommand = new RelayCommand(() => { }) };
             var (window, _) = Show(item);
 
             foreach (var point in new[] { OnTheTriangle(window, item), CenterIn(window, EyeOf(item)), CenterIn(window, ButtonWithIcon(item, "Close")) })

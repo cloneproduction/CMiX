@@ -19,6 +19,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Rows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -72,6 +73,19 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var theme = (ControlTheme)Application.Current!.FindResource("PanelItemComposable")!;
             Assert.Same(theme, Cards(view).Single().Theme);
+        }
+
+        [AvaloniaFact]
+        public void Show_ACard_ShowsTogglesComposableInTheSlot()
+        {
+            var (layers, view) = Show(1);
+            var card = Cards(view).Single();
+
+            var header = card.GetVisualDescendants().OfType<RowContent>().Single(row => row.Name == "PART_Header");
+            var toggles = Assert.IsType<TogglesComposable>(header.Toggles);
+
+            Assert.True(toggles.IsEffectivelyVisible);
+            Assert.Same(layers.ManagerData.Items.Single(), toggles.DataContext);
         }
 
         [AvaloniaFact]

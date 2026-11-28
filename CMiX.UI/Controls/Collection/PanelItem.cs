@@ -104,6 +104,26 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(IsListHiddenProperty, value);
         }
 
+        // True lets the user rename the item in the name box of the header. False keeps the name read only.
+        public static readonly StyledProperty<bool> IsNameEditableProperty =
+            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsNameEditable), false);
+
+        public bool IsNameEditable
+        {
+            get => GetValue(IsNameEditableProperty);
+            set => SetValue(IsNameEditableProperty, value);
+        }
+
+        // The buttons at the right end of the header. The default theme sets the eye and the close button.
+        public static readonly StyledProperty<object?> TogglesProperty =
+            AvaloniaProperty.Register<PanelItem, object?>(nameof(Toggles));
+
+        public object? Toggles
+        {
+            get => GetValue(TogglesProperty);
+            set => SetValue(TogglesProperty, value);
+        }
+
         public static readonly StyledProperty<bool> IsExpandedProperty =
             AvaloniaProperty.Register<PanelItem, bool>(nameof(IsExpanded), false, defaultBindingMode: BindingMode.TwoWay);
 

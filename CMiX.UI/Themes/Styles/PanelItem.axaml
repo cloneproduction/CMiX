@@ -8,6 +8,24 @@
 
         <Setter Property="ClipToBounds" Value="False" />
 
+        <!-- The setter builds the toggles for each item. They are not in the template of the item, so they bind to it with $parent. -->
+        <Setter Property="Toggles">
+            <Template>
+                <ui:StackPanelIcons Name="PART_Toggles">
+
+                    <ToggleButton
+                        IsChecked="{Binding $parent[ui:PanelItem].IsChecked, Mode=TwoWay}"
+                        Theme="{DynamicResource ToggleButtonVisibility}" />
+
+                    <ui:ButtonIcon
+                        Command="{Binding $parent[ui:PanelItem].CloseCommand}"
+                        CommandParameter="{Binding $parent[ui:PanelItem].CloseCommandParameter}"
+                        IconKey="Close" />
+
+                </ui:StackPanelIcons>
+            </Template>
+        </Setter>
+
         <Setter Property="Template">
             <ControlTemplate>
                 <Expander
@@ -30,28 +48,15 @@
                             IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             IconKey="{TemplateBinding IconKey}"
                             IconBrush="{TemplateBinding IconBrush}"
-                            IsReadOnly="True"
-                            Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            IsReadOnly="{TemplateBinding IsNameEditable, Converter={x:Static BoolConverters.Not}}"
+                            Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                            Toggles="{TemplateBinding Toggles}">
                             <ui:RowState.IsHidden>
                                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                     <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
                                     <Binding Path="IsListHidden" RelativeSource="{RelativeSource TemplatedParent}" />
                                 </MultiBinding>
                             </ui:RowState.IsHidden>
-                            <ui:RowContent.Toggles>
-                                <ui:StackPanelIcons Name="PART_Toggles">
-
-                                    <ToggleButton
-                                        IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                        Theme="{DynamicResource ToggleButtonVisibility}" />
-
-                                    <ui:ButtonIcon
-                                        Command="{TemplateBinding CloseCommand}"
-                                        CommandParameter="{TemplateBinding CloseCommandParameter}"
-                                        IconKey="Close" />
-
-                                </ui:StackPanelIcons>
-                            </ui:RowContent.Toggles>
                         </ui:RowContent>
                     </Expander.Header>
 
