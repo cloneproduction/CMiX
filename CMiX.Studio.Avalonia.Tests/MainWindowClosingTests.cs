@@ -88,6 +88,28 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public async Task Close_AfterAPromptThatFails_AsksAgainAndClosesTheWindow()
+        {
+            var (window, prompt, _) = ShowWithChanges(UnsavedChangesChoice.DontSave);
+            prompt.HeldAnswer = new TaskCompletionSource<UnsavedChangesChoice>();
+            await ClosesWithin(window, TimeSpan.FromMilliseconds(200));
+            prompt.HeldAnswer.SetException(new IOException("The prompt fails."));
+            try
+            {
+                await ClosesWithin(window, () => { }, TimeSpan.FromMilliseconds(200));
+            }
+            catch (IOException)
+            {
+            }
+            prompt.HeldAnswer = null;
+
+            var closed = await ClosesWithin(window, TimeSpan.FromSeconds(2));
+
+            Assert.True(closed);
+            Assert.Equal(2, prompt.TimesAsked);
+        }
+
+        [AvaloniaFact]
         public async Task Close_WithChangesAndDontSave_ClosesTheWindow()
         {
             var (window, prompt, _) = ShowWithChanges(UnsavedChangesChoice.DontSave);

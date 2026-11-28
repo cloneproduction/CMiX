@@ -92,12 +92,18 @@ namespace CMiX.Studio.Avalonia.Views
 
             e.Cancel = true;
 
+            bool discard;
             closing = true;
-            if (!await viewModel.ProjectFile.AskToDiscardAsync())
+            try
+            {
+                discard = await viewModel.ProjectFile.AskToDiscardAsync();
+            }
+            finally
             {
                 closing = false;
-                return;
             }
+            if (!discard)
+                return;
 
             Closing -= OnClosing;
             Close();
