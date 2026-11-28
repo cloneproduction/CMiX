@@ -16,10 +16,10 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Every scrolling panel shows the overlay bar of the tree and the lists. The bar lies in the gutter on the right of the content.
+    // Every scrolling panel but the inspector shows the overlay bar of the tree and the lists. The bar lies in the gutter on the right of the content.
     public class ScrollBarLookTests : IDisposable
     {
-        public static TheoryData<string> Panels => new() { "Inspector", "Settings", "Entities", "Composition", "LayerPostFX", "LayerLight" };
+        public static TheoryData<string> Panels => new() { "Settings", "Entities", "Composition", "LayerPostFX", "LayerLight" };
 
         private readonly TestWindows windows = new();
 
@@ -123,6 +123,23 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(viewerBox.Width - gutter.Right, presenterBox.Width, 1);
             Assert.True(barBox.Left >= presenterBox.Right - 0.5, "The bar is over the content.");
             Assert.True(barBox.Right <= viewerBox.Right + 0.5, "The bar is outside the scroll viewer.");
+            window.Close();
+        }
+
+        // The inspector scrolls with the wheel. It shows no bar and keeps no gutter.
+        [AvaloniaFact]
+        public void PanelInspector_ContentHigherThanTheView_ShowsNoBarAndNoGutter()
+        {
+            var (window, viewer) = ShowPanel("Inspector");
+
+            var bar = viewer.GetVisualDescendants().OfType<ScrollBar>()
+                .First(b => b.TemplatedParent == viewer && b.Orientation == Orientation.Vertical);
+            var presenter = viewer.GetVisualDescendants().OfType<ScrollContentPresenter>().First(p => p.TemplatedParent == viewer);
+
+            Assert.Same(Application.Current!.FindResource("ScrollViewerOverlayKeepOffset"), viewer.Theme);
+            Assert.True(viewer.Extent.Height > viewer.Viewport.Height, "The content is not higher than the view, so the test proves nothing.");
+            Assert.False(bar.IsVisible, "The bar is shown.");
+            Assert.Equal(viewer.Bounds.Width, presenter.Bounds.Width, 1);
             window.Close();
         }
     }
