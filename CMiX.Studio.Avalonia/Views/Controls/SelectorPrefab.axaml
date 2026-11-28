@@ -41,18 +41,11 @@
                 x:Name="nameBox"
                 Background="{DynamicResource SurfacePanelBrush}"
                 BorderBrush="{DynamicResource OutlineInputBrush}"
+                BorderThickness="{DynamicResource OutlineThickness}"
                 Focusable="False"
                 Foreground="{DynamicResource ForegroundBrush}"
                 IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}"
-                Text="{Binding SelectedItem.PrefabService.Name.Value, Mode=TwoWay}">
-                <ui:TextBoxEditable.BorderThickness>
-                    <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                        <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
-                        <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
-                        <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource Self}" />
-                    </MultiBinding>
-                </ui:TextBoxEditable.BorderThickness>
-            </ui:TextBoxEditable>
+                Text="{Binding SelectedItem.PrefabService.Name.Value, Mode=TwoWay}" />
 
         </Panel>
 

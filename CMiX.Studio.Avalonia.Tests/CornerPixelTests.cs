@@ -15,8 +15,10 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Boolean;
@@ -187,16 +189,23 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Measured Measure(Control target, Place place, Action<Window, Control> prepare)
         {
             var root = Arrange(place, target);
+            return Measure(root, () => target, () => NeighboursOf(root, target), prepare);
+        }
+
+        // The target and its neighbours are found after the first layout, so a part of a view can be the target.
+        private static Measured Measure(Control root, Func<Control> findTarget, Func<IEnumerable<Control>> findNeighbours, Action<Window, Control> prepare)
+        {
             Canvas.SetLeft(root, Inset);
             Canvas.SetTop(root, Inset);
             var window = new Window { Width = 320, Height = 160, Content = new Canvas { Children = { root } } };
             window.Show();
             Dispatcher.UIThread.RunJobs();
+            var target = findTarget();
             prepare(window, target);
             Dispatcher.UIThread.RunJobs();
 
             var bounds = PixelBoundsOf(target, window);
-            var neighbours = NeighboursOf(root, target).Select(neighbour => PixelBoundsOf(neighbour, window)).ToList();
+            var neighbours = findNeighbours().Select(neighbour => PixelBoundsOf(neighbour, window)).ToList();
             var one = Capture(window, BackgroundOne);
             var two = Capture(window, BackgroundTwo);
             window.Close();
@@ -441,6 +450,63 @@ namespace CMiX.Studio.Avalonia.Tests
             Background = Brushes.Gray,
             CornerRadius = (CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!,
         };
+
+        private sealed record PartCase(string Name, Func<Control> CreateView, string PartName, Place Reference);
+
+        // A part of a Studio view sits in a positioned row of the view. It has the corners of a Button at the same place.
+        private static readonly PartCase[] ViewParts =
+        [
+            new("PanelBeat mainBorder", () => new PanelBeat { Width = 2 * Wide }, "mainBorder", Place.RowFirst),
+            new("SelectorPrefab comboBox", SelectorPrefabWithASelection, "comboBox", Place.RowFirst),
+            new("SelectorPrefab nameBox", SelectorPrefabWithASelection, "nameBox", Place.ColumnMiddle),
+            new("SelectorPrefab deleteItemButton", SelectorPrefabWithASelection, "deleteItemButton", Place.RowLast),
+        ];
+
+        public static TheoryData<string> PartNames()
+        {
+            var names = new TheoryData<string>();
+            foreach (var part in ViewParts)
+                names.Add(part.Name);
+            return names;
+        }
+
+        private static Control SelectorPrefabWithASelection()
+        {
+            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            compositions.AddItem(typeof(Composition));
+            return new SelectorPrefab { Width = 2 * Wide, DataContext = compositions, ItemsSource = compositions.ManagerData.Items };
+        }
+
+        private static Control PartOf(Control view, string name) =>
+            view.GetVisualDescendants().OfType<Control>().First(control => control.Name == name);
+
+        // The neighbours are the other controls of the positioned row that holds the part.
+        private static IEnumerable<Control> NeighboursInRow(Control part)
+        {
+            var child = part;
+            while (child.GetVisualParent() is Control parent && parent is not IPanelPositioned)
+                child = parent;
+            if (child.GetVisualParent() is not Panel row)
+                return [];
+            return row.Children.Where(neighbour => neighbour != child && neighbour.IsVisible);
+        }
+
+        [AvaloniaTheory]
+        [MemberData(nameof(PartNames))]
+        public void Render_APartOfAView_MatchesTheCornersOfAButton(string partName)
+        {
+            var test = ViewParts.Single(part => part.Name == partName);
+            var view = test.CreateView();
+
+            var measured = Measure(view, () => PartOf(view, test.PartName), () => NeighboursInRow(PartOf(view, test.PartName)), (_, _) => { });
+            var expected = MeasureButton(measured.Size, test.Reference);
+
+            var wrong = Enum.GetValues<Corner>()
+                .Where(corner => !Matches(measured.Blocks[corner], expected.Blocks[corner]))
+                .Select(corner => $"{partName} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}")
+                .ToList();
+            Assert.True(wrong.Count == 0, "These corners differ from a Button:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
 
         [Fact]
         public void Allowed_EveryEntry_NamesAControlAndACornerOfTheTable()

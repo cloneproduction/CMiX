@@ -20,31 +20,23 @@
                 DockPanel.Dock="Right"
                 IconKey="Sub" />
 
-            <Border
+            <ui:BorderPositioned
                 x:Name="mainBorder"
                 Height="{DynamicResource ControlHeightMD}"
                 Background="{DynamicResource Grey500Brush}"
-                BorderBrush="{DynamicResource OutlineInputBrush}"
-                CornerRadius="{DynamicResource CornerRadiusLeft}">
-                <Border.BorderThickness>
-                    <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                        <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
-                        <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
-                        <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource Self}" />
-                    </MultiBinding>
-                </Border.BorderThickness>
+                BorderBrush="{DynamicResource OutlineInputBrush}">
                 <Panel>
-                    <Border
-                        Background="{DynamicResource Grey700Brush}"
-                        CornerRadius="{DynamicResource CornerRadiusLeft}">
-                        <Border.Opacity>
+                    <ui:BorderPositioned
+                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=mainBorder}"
+                        Background="{DynamicResource Grey700Brush}">
+                        <ui:BorderPositioned.Opacity>
                             <MultiBinding Converter="{StaticResource MultiPeriodToBeatAnimation}">
                                 <Binding Path="BeatIndex.Value" />
                                 <Binding Path="." />
                                 <Binding Path="MasterBeat.AnimatedDouble.AnimationPosition" />
                             </MultiBinding>
-                        </Border.Opacity>
-                    </Border>
+                        </ui:BorderPositioned.Opacity>
+                    </ui:BorderPositioned>
                     <TextBlock
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -52,7 +44,7 @@
                         Text="{Binding BPM, StringFormat=F2}" />
                 </Panel>
 
-            </Border>
+            </ui:BorderPositioned>
 
         </ui:DockPanelPositioned>
 
