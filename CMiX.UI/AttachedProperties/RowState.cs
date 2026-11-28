@@ -17,6 +17,13 @@ namespace CMiX.UI.AttachedProperties
         public static bool GetIsHidden(Control control) => control.GetValue(IsHiddenProperty);
         public static void SetIsHidden(Control control, bool value) => control.SetValue(IsHiddenProperty, value);
 
+        // A row or card under a hidden parent sets it. It goes down to the toggles in the row, and ToggleButtonVisibility fades its eye.
+        public static readonly AttachedProperty<bool> IsUnderHiddenParentProperty =
+            AvaloniaProperty.RegisterAttached<Control, bool>("IsUnderHiddenParent", typeof(RowState), inherits: true);
+
+        public static bool GetIsUnderHiddenParent(Control control) => control.GetValue(IsUnderHiddenParentProperty);
+        public static void SetIsUnderHiddenParent(Control control, bool value) => control.SetValue(IsUnderHiddenParentProperty, value);
+
         static RowState()
         {
             IsHiddenProperty.Changed.AddClassHandler<Control>(OnIsHiddenChanged);

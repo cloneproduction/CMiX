@@ -210,6 +210,35 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void IsListHidden_True_FadesTheEyeAlsoUnderThePointerAndTheEyeStillWorks()
+        {
+            var item = new PanelItem { Title = "Grid", IsListHidden = true, CloseCommand = new RelayCommand(() => { }) };
+            var (window, _) = Show(item);
+            var eye = EyeOf(item);
+            var eyeIcon = Parts.Find<AppIcon>(eye, "icon");
+
+            Assert.Equal(Tokens.Get<double>("OpacityDisabled"), eyeIcon.Opacity);
+
+            window.MouseMove(CenterIn(window, eye));
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(eye.IsPointerOver);
+            Assert.Equal(Tokens.Get<double>("OpacityDisabled"), eyeIcon.Opacity);
+
+            PointerInput.Click(window, CenterIn(window, eye));
+            Assert.True(item.IsChecked);
+            Assert.Equal(Tokens.Get<double>("OpacityDisabled"), eyeIcon.Opacity);
+            Assert.NotEqual(Tokens.Get<double>("OpacityDisabled"), item.GetVisualDescendants().OfType<AppIcon>().Single(i => i.IconKey == "Close").Opacity);
+        }
+
+        [AvaloniaFact]
+        public void IsListHidden_False_KeepsTheNormalOpacityOfTheEye()
+        {
+            var (_, item) = Show(new PanelItem { Title = "Grid", IsListHidden = false });
+
+            Assert.Equal(Tokens.Get<double>("OpacityIconAction"), Parts.Find<AppIcon>(EyeOf(item), "icon").Opacity);
+        }
+
+        [AvaloniaFact]
         public void Show_NoIconKey_HidesTheKindIconAndKeepsTheChevronCell()
         {
             var (_, item) = Show();

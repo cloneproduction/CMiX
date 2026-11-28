@@ -50,7 +50,8 @@
                             IconBrush="{TemplateBinding IconBrush}"
                             IsReadOnly="{TemplateBinding IsNameEditable, Converter={x:Static BoolConverters.Not}}"
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                            Toggles="{TemplateBinding Toggles}">
+                            Toggles="{TemplateBinding Toggles}"
+                            ui:RowState.IsUnderHiddenParent="{TemplateBinding IsListHidden}">
                             <ui:RowState.IsHidden>
                                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                     <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />

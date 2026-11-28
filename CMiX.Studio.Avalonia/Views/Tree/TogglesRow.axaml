@@ -14,14 +14,11 @@
         <Style Selector="ToggleButton">
             <Setter Property="Views:TreeRowBrush.Role" Value="Text" />
         </Style>
-        <!-- The class makes this a state style: it wins over the state styles of the theme, also under the pointer. -->
-        <Style Selector="StackPanel.hiddenabove ToggleButton#visibilityToggle /template/ ui|AppIcon#icon, StackPanel.hiddenabove ToggleButton#groupHideToggle /template/ ui|AppIcon#icon">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
-        </Style>
     </UserControl.Styles>
 
+    <!-- RowState.IsUnderHiddenParent goes down to the eyes: ToggleButtonVisibility fades them. -->
     <StackPanel
-        Classes.hiddenabove="{Binding IsUnderHiddenParent}"
+        ui:RowState.IsUnderHiddenParent="{Binding IsUnderHiddenParent}"
         Width="{DynamicResource TreeToggleWidth}"
         Background="Transparent"
         HorizontalAlignment="Left"
