@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheAmbientOcclusionOfALayer_HasThePostFXIconNoKindColourAndTheSummaryOnOrOff()
+        public void Show_TheAmbientOcclusionOfALayer_HasNoIconAndTheSummaryOnOrOff()
         {
             var (layer, view) = ShowLayer();
             Show(view);
@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Tests
             layer.AmbientOcclusion.IsEnabled.Value = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal("PostFX", group.IconKey);
+            Assert.Null(group.IconKey);
             Assert.Null(group.IconBrush);
             Assert.Equal("On", group.Summary);
         }
@@ -164,24 +164,24 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, group.Count);
         }
 
-        public static TheoryData<string, string> ValueGroupsOfAnEntity => new()
+        public static TheoryData<string> ValueGroupsOfAnEntity => new()
         {
-            { "Transform", "TexTransform" },
-            { "Material", "Coloration" },
-            { "Geometry", "Cube" },
-            { "Transform Texture", "TexTransform" },
+            "Transform",
+            "Material",
+            "Geometry",
+            "Transform Texture",
         };
 
         [AvaloniaTheory]
         [MemberData(nameof(ValueGroupsOfAnEntity))]
-        public void Show_AValueGroupOfAnEntity_HasItsIconAndNoKindColour(string header, string iconKey)
+        public void Show_AValueGroupOfAnEntity_HasNoIconAndNoCount(string header)
         {
             var (_, view) = ShowEntity();
             Show(view);
 
             var group = Group(view, header);
 
-            Assert.Equal(iconKey, group.IconKey);
+            Assert.Null(group.IconKey);
             Assert.Null(group.IconBrush);
             Assert.Equal(0, group.Count);
         }

@@ -77,7 +77,6 @@
         <ui:ExpanderIndented
             Background="Transparent"
             Header="Geometry FX"
-            IconKey="Geometry"
             Indentation="4">
 
             <StackPanel 

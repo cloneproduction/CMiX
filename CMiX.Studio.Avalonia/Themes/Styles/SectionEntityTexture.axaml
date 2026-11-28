@@ -23,7 +23,6 @@
                         <!-- The mask has the color of the texture panel around it, not the darker color of a deeper level. -->
                         <ui:ExpanderIndented Padding="0"
                             Background="{DynamicResource SurfacePanelBrush}"
-                            IconKey="Mask"
                             Indentation="4"
                             IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">
 
@@ -49,7 +48,6 @@
 
                     <ui:ExpanderIndented
                       Header="Transform Texture"
-                      IconKey="TexTransform"
                       IsExpanded="{Binding TransformTextureIsExpanded}">
 
                       <StackPanel Spacing="{DynamicResource SpacingMD}">

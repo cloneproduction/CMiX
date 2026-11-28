@@ -366,11 +366,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Count_Zero_HidesTheNumber()
+        public void Count_Zero_HidesTheBadgeWhenClosed()
         {
-            var expander = ShowGroup("Folder", Orange, null, 0);
+            var expander = ShowClosedGroup("Folder", Orange, null, 0);
 
-            Assert.False(Part<TextOutlined>(expander, "count").IsVisible);
+            Assert.False(Part<Panel>(expander, "badge").IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Count_One_ShowsTheBadgeWhenClosed()
+        {
+            var expander = ShowClosedGroup("Folder", Orange, null, 1);
+
+            Assert.True(Part<Panel>(expander, "badge").IsVisible);
         }
 
         // Expanders on top of each other take the colors of their level: the outer one level 1, the next one level 2, and the innermost level 3.

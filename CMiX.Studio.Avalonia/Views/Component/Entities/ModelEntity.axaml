@@ -22,7 +22,7 @@
     <StackPanel Spacing="{DynamicResource SpacingItem}">
       
       <ui:ExpanderIndented
-          Header="Transform" IconKey="TexTransform" IsExpanded="{Binding TransformSRTIsExpanded}">
+          Header="Transform" IsExpanded="{Binding TransformSRTIsExpanded}">
         <Views:TransformSRT DataContext="{Binding TransformSRT}" />
       </ui:ExpanderIndented>
 
@@ -33,7 +33,6 @@
 
       <ui:ExpanderIndented
         Header="Material"
-        IconKey="Coloration"
         Summary="{Binding Material.MaterialSettings.Pipeline.Value}"
         IsExpanded="{Binding MaterialIsExpanded}">
 
@@ -43,7 +42,7 @@
 
       </ui:ExpanderIndented>
 
-      <ui:ExpanderIndented Header="Geometry" IconKey="Cube" Summary="{Binding Mesh.MeshTypeSelector.Value}" IsExpanded="{Binding MeshIsExpanded}">
+      <ui:ExpanderIndented Header="Geometry" Summary="{Binding Mesh.MeshTypeSelector.Value}" IsExpanded="{Binding MeshIsExpanded}">
         <Views:Mesh DataContext="{Binding Mesh}" />
       </ui:ExpanderIndented>
 

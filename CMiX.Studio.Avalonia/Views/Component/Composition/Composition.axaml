@@ -26,7 +26,6 @@
 
         <ui:ExpanderIndented
             Header="Settings"
-            IconKey="Settings"
             IsExpanded="{Binding OutputSettingsIsExpanded}">
             <Views:SettingsComposition DataContext="{Binding}" />
         </ui:ExpanderIndented>
