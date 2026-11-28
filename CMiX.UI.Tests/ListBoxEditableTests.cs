@@ -241,12 +241,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ARow_IsTransparent_AndBlueWhenItIsSelected()
+        public void ARow_IsTransparent_AndHasTheSelectedSurfaceWhenItIsSelected()
         {
             var list = NewList("one", "two");
             Show(list);
             var box = list.GetVisualDescendants().OfType<ListBox>().Single();
-            var accent = Tokens.Brush("AccentMutedBrush");
+            var selected = Tokens.Brush("SurfaceSelectedBrush");
 
             var rows = box.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(r => r.Bounds.Y).ToList();
             ISolidColorBrush? RowBackground(ListBoxItem row) =>
@@ -257,7 +257,7 @@ namespace CMiX.UI.Tests
             box.SelectedIndex = 1;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(accent.Color, RowBackground(rows[1])!.Color);
+            Assert.Equal(selected.Color, RowBackground(rows[1])!.Color);
             Assert.True(RowBackground(rows[0]) is null or { Color.A: 0 });
         }
 

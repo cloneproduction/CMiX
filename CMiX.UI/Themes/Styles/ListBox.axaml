@@ -154,9 +154,9 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:selected /template/ Border#Bd">
-            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
         </Style>
-        <!-- The text of a selected row is ActiveForegroundBrush: it lies on the accent. This style is for a row whose content takes the
+        <!-- The text of a selected row is ActiveForegroundBrush: it lies on SurfaceSelectedBrush. This style is for a row whose content takes the
              color of the row. A text that is the content of the row has its style in TextBlock.axaml. -->
         <Style Selector="^:selected /template/ Border#Bd">
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
@@ -278,7 +278,7 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
         <Style Selector="^:selected /template/ Border#Bd">
-            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
         </Style>
         <Style Selector="^:disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />

@@ -73,25 +73,25 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Select_ARow_MakesItInactiveBlue()
+        public void Select_ARow_GivesItTheSelectedSurface()
         {
             var row = FirstRow();
 
             row.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Brush("AccentMutedBrush"), Background(row));
+            Assert.Equal(Brush("SurfaceSelectedBrush"), Background(row));
         }
 
         [AvaloniaFact]
-        public void Pointer_OverASelectedRow_KeepsTheMutedAccent()
+        public void Pointer_OverASelectedRow_KeepsTheSelectedSurface()
         {
             var row = FirstRow();
 
             row.IsSelected = true;
             Pointer(row, true);
 
-            Assert.Equal(Brush("AccentMutedBrush"), Background(row));
+            Assert.Equal(Brush("SurfaceSelectedBrush"), Background(row));
         }
 
         private (Window Window, TextBoxEditable Name) ShowName()

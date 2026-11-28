@@ -14,7 +14,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
         </Style>
 
         <Style Selector="^:unchecked:pointerover /template/ Border#border">
@@ -152,7 +152,7 @@
         </Style>
 
         <Style Selector="^:checked /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         </Style>
     </ControlTheme>

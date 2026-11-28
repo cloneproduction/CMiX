@@ -209,13 +209,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheTopItem_KeepsTheAccentFill()
+        public void Open_TheTopItem_KeepsTheOpenSurface()
         {
             var (file, open, _) = OpenFile();
             Hover(open);
 
             Assert.True(file.IsSubMenuOpen);
-            Assert.Equal(Tokens.Get<Color>("Accent"), FillOf(file));
+            Assert.Equal(Tokens.Get<Color>("SurfaceOpen"), FillOf(file));
         }
     }
 }

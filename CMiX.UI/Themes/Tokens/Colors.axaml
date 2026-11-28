@@ -94,7 +94,7 @@
     <StaticResource x:Key="TextOn" ResourceKey="ActiveText" />
     <!-- The one accent: the lines, such as the focus line and the drop line. -->
     <Color x:Key="Accent">#FF5680C2</Color>
-    <!-- The fill of a control that is on, or of a row that is selected, at rest. -->
+    <!-- The fill of a checked check box. A control that is on reads SurfaceOn, a selected row SurfaceSelected. -->
     <Color x:Key="AccentMuted">#FF4d6490</Color>
     <!-- The text of a row of a menu that takes something away, such as Delete. -->
     <Color x:Key="StatusDanger">#FFE97871</Color>

@@ -117,7 +117,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SelectedItem_Set_HasTheAccentOfACheckedRadioButton()
+        public void SelectedItem_Set_HasTheFillOfACheckedRadioButton()
         {
             var list = Show(new ObservableCollection<string> { "A", "B", "C" });
 
@@ -125,7 +125,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var background = (Avalonia.Media.ISolidColorBrush)BorderOf(Items(list)[1]).Background!;
-            Assert.Equal(Tokens.Color("AccentMutedBrush"), background.Color);
+            Assert.Equal(Tokens.Color("SurfaceOnBrush"), background.Color);
         }
 
         private static Avalonia.Media.Color FillOf(Border border) => ((Avalonia.Media.ISolidColorBrush)border.Background!).Color;

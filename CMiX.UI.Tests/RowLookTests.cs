@@ -57,25 +57,25 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Select_ARow_MakesItInactiveBlue()
+        public void Select_ARow_GivesItTheSelectedSurface()
         {
             var row = FirstRow(EditableList());
 
             row.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("AccentMutedBrush"), Background(row));
+            Assert.Equal(Tokens.Color("SurfaceSelectedBrush"), Background(row));
         }
 
         [AvaloniaFact]
-        public void Hover_ASelectedRow_KeepsTheMutedAccent()
+        public void Hover_ASelectedRow_KeepsTheSelectedSurface()
         {
             var row = FirstRow(EditableList());
 
             row.IsSelected = true;
             Pointer(row, true);
 
-            Assert.Equal(Tokens.Color("AccentMutedBrush"), Background(row));
+            Assert.Equal(Tokens.Color("SurfaceSelectedBrush"), Background(row));
         }
 
         // A row of the standard list has the rest band, the hover surface, the selected surface and the selected hover surface.

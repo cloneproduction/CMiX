@@ -130,7 +130,7 @@ namespace CMiX.UI.Tests
 
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("AccentMutedBrush"), ((ISolidColorBrush)Box(toggle).Background!).Color);
+            Assert.Equal(Tokens.Color("SurfaceOnBrush"), ((ISolidColorBrush)Box(toggle).Background!).Color);
         }
 
         [AvaloniaFact]

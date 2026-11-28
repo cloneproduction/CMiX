@@ -74,7 +74,7 @@
         </Style>
 
         <Style Selector="^:selected /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceOpenBrush}" />
         </Style>
         <Style Selector="^:selected /template/ ContentControl#PART_IconPresenter">
             <Setter Property="Opacity" Value="1.0" />

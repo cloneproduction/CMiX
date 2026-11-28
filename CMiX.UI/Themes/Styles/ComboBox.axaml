@@ -40,7 +40,7 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceOpenBrush}" />
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
         </Style>
     </ControlTheme>
@@ -151,7 +151,7 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:selected /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
         </Style>
         <Style Selector="^:pointerover:not(:selected) /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
@@ -217,7 +217,7 @@
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
         <Style Selector="^:checked /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceOpenBrush}" />
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
     </ControlTheme>
