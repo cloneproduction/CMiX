@@ -82,7 +82,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("ComboBoxPath", Place.ColumnFirst, "TopLeft TopRight", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
             ("ComboBoxPath", Place.ColumnLast, "BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
             ("ComboBoxPath", Place.RowFirst, "TopLeft TopRight BottomRight BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
-            ("ComboBoxPath", Place.RowLast, "TopLeft BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
             ("DragValue", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
             ("DragValue", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
             ("DragValue pointerover", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),

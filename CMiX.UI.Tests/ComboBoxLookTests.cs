@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Path;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -89,6 +90,24 @@ namespace CMiX.UI.Tests
             TestWindow.Show(captioned, 300, 100);
 
             AssertNoFillAround(captioned);
+        }
+
+        [AvaloniaFact]
+        public void Show_AComboBoxPath_HasTheComboLookOfAComboBoxCMiX()
+        {
+            var path = new ComboBoxPath { Caption = "File", Width = 200 };
+            TestWindow.Show(path, 300, 100);
+
+            AssertTheComboLook(Inner(path));
+        }
+
+        [AvaloniaFact]
+        public void Show_AComboBoxPath_PaintsNoFillAroundItsCombo()
+        {
+            var path = new ComboBoxPath { Caption = "File", Width = 200 };
+            TestWindow.Show(path, 300, 100);
+
+            AssertNoFillAround(path);
         }
     }
 }
