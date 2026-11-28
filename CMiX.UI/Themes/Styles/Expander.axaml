@@ -94,25 +94,6 @@
               <DockPanel>
                 <ui:StackPanelIcons Name="icons" Margin="{DynamicResource IconCellMargin}">
                   <ui:Chevron Name="image" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
-                  <!-- The clip is off: the count sticks out of the icon. -->
-                  <Panel
-                      Name="iconCell"
-                      Width="{DynamicResource IconSize}"
-                      Height="{DynamicResource IconSize}"
-                      VerticalAlignment="Center"
-                      ClipToBounds="False"
-                      IsVisible="{Binding $parent[ui:ExpanderIndented].IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                    <ui:AppIcon
-                        Name="icon"
-                        IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
-                        CategoryBrush="{Binding $parent[ui:ExpanderIndented].IconBrush}" />
-                    <ui:TextOutlined
-                        Name="count"
-                        Theme="{StaticResource TextOutlinedCount}"
-                        OutlineBrush="{Binding #mainBorder.Background}"
-                        Text="{Binding $parent[ui:ExpanderIndented].Count}"
-                        IsVisible="{Binding $parent[ui:ExpanderIndented].Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
-                  </Panel>
                 </ui:StackPanelIcons>
                 <TextBlock
                     Name="summary"
@@ -129,14 +110,40 @@
                     </MultiBinding>
                   </TextBlock.IsVisible>
                 </TextBlock>
-                <ContentPresenter
-                    Name="PART_ContentPresenter"
-                    Content="{TemplateBinding Content}"
-                    ContentTemplate="{TemplateBinding ContentTemplate}"
-                    HorizontalAlignment="Stretch"
-                    Padding="{DynamicResource RowNamePadding}"
-                    RecognizesAccessKey="True"
-                    VerticalAlignment="Center" />
+                <!-- The badge follows the title as the suffix of a row of the tree, and shows only when the section is closed. -->
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
+                  <ContentPresenter
+                      Name="PART_ContentPresenter"
+                      Content="{TemplateBinding Content}"
+                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                      Padding="{DynamicResource RowNamePadding}"
+                      RecognizesAccessKey="True"
+                      VerticalAlignment="Center" />
+                  <!-- The clip is off: the count sticks out of the icon. -->
+                  <Panel
+                      Name="badge"
+                      Width="{DynamicResource IconSize}"
+                      Height="{DynamicResource IconSize}"
+                      VerticalAlignment="Center"
+                      ClipToBounds="False">
+                    <Panel.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="!$parent[ui:ExpanderIndented].IsExpanded" />
+                        <Binding Path="$parent[ui:ExpanderIndented].IconKey" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                      </MultiBinding>
+                    </Panel.IsVisible>
+                    <ui:AppIcon
+                        Name="icon"
+                        IconKey="{Binding $parent[ui:ExpanderIndented].IconKey}"
+                        CategoryBrush="{Binding $parent[ui:ExpanderIndented].IconBrush}" />
+                    <ui:TextOutlined
+                        Name="count"
+                        Theme="{StaticResource TextOutlinedCount}"
+                        OutlineBrush="{Binding #mainBorder.Background}"
+                        Text="{Binding $parent[ui:ExpanderIndented].Count}"
+                        IsVisible="{Binding $parent[ui:ExpanderIndented].Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
+                  </Panel>
+                </StackPanel>
               </DockPanel>
             </ui:BorderPositioned>
           </ControlTemplate>

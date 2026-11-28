@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -12,6 +13,7 @@ using CMiX.UI.Controls.String;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Converters;
 using CMiX.UI.Panels;
+using CMiX.UI.Rows;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -192,7 +194,7 @@ namespace CMiX.UI.Tests
             Assert.NotEqual(Header(outer), Header(inner2));
         }
 
-        // The optional parts of the header: the icon after the chevron, the hover bar in the icon colour, the summary, the count.
+        // The optional parts of the header: the badge after the title, the summary, the count.
 
         private static readonly IBrush Orange = new SolidColorBrush(Colors.Orange);
 
@@ -214,28 +216,61 @@ namespace CMiX.UI.Tests
         private static T Part<T>(ExpanderIndented expander, string name) where T : Control =>
             expander.GetVisualDescendants().OfType<T>().First(part => part.Name == name);
 
-        [AvaloniaFact]
-        public void IconKey_Set_ShowsTheIconOfTheSmallSizeAfterTheChevronCell()
+        private static ExpanderIndented ShowClosedGroup(string? iconKey, IBrush? iconBrush, string? summary, int count)
         {
-            var expander = ShowGroup("Folder", Orange, null, 0);
-            var icon = Part<AppIcon>(expander, "icon");
-            var iconMargin = Tokens.Get<Thickness>("IconCellMargin");
-            var iconSize = Tokens.Get<double>("IconSize");
-
-            var left = icon.TranslatePoint(new Point(), HeaderBorder(expander))!.Value.X;
-
-            Assert.True(icon.IsEffectivelyVisible);
-            Assert.Equal(iconSize, icon.Bounds.Width);
-            Assert.Equal(iconSize, icon.Bounds.Height);
-            Assert.Equal(iconMargin.Left + iconSize + Tokens.Get<double>("SpacingIcons"), left);
+            var expander = ShowGroup(iconKey, iconBrush, summary, count);
+            expander.IsExpanded = false;
+            Dispatcher.UIThread.RunJobs();
+            return expander;
         }
 
         [AvaloniaFact]
-        public void IconKey_NotSet_HidesTheIconCell()
+        public void IconKey_SetAndClosed_ShowsTheBadgeRightOfTheTitle()
         {
-            var expander = ShowGroup(null, null, null, 0);
+            var expander = ShowClosedGroup("Folder", Orange, null, 3);
+            var badge = Part<Panel>(expander, "badge");
+            var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters").FindAncestorOfType<ContentPresenter>()!;
+            var iconSize = Tokens.Get<double>("IconSize");
 
-            Assert.False(Part<Panel>(expander, "iconCell").IsVisible);
+            var titleRight = title.TranslatePoint(new Point(title.Bounds.Width, 0), HeaderBorder(expander))!.Value.X;
+            var badgeLeft = badge.TranslatePoint(new Point(), HeaderBorder(expander))!.Value.X;
+
+            Assert.True(badge.IsEffectivelyVisible);
+            Assert.Equal(iconSize, Part<AppIcon>(expander, "icon").Bounds.Width);
+            Assert.Equal(iconSize, Part<AppIcon>(expander, "icon").Bounds.Height);
+            Assert.Equal(titleRight + Tokens.Get<double>("SpacingSM"), badgeLeft);
+        }
+
+        [AvaloniaFact]
+        public void IconKey_SetAndOpen_HidesTheBadge()
+        {
+            var expander = ShowGroup("Folder", Orange, null, 3);
+
+            Assert.False(Part<Panel>(expander, "badge").IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void IconKey_NotSet_HidesTheBadgeWhenClosed()
+        {
+            var expander = ShowClosedGroup(null, null, null, 3);
+
+            Assert.False(Part<Panel>(expander, "badge").IsVisible);
+        }
+
+        // The title is where the text of a tree row without a kind icon starts: the header has the disclosure cell only.
+        [AvaloniaFact]
+        public void IconKey_Set_StartsTheTitleAtTheTextOfATreeRowWithoutIcon()
+        {
+            var expander = ShowClosedGroup("Folder", Orange, null, 3);
+            var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters");
+            var titleLeft = title.TranslatePoint(new Point(title.Padding.Left, 0), HeaderBorder(expander))!.Value.X;
+
+            var row = new RowContent { HasDisclosureCell = true, Text = "Filters" };
+            TestWindow.Show(row, 400, 100);
+            var rowText = row.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
+            var rowTextLeft = rowText.TranslatePoint(new Point(rowText.Padding.Left, 0), row)!.Value.X;
+
+            Assert.Equal(rowTextLeft, titleLeft);
         }
 
         [AvaloniaFact]
@@ -288,10 +323,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Count_Set_ShowsTheNumberAtTheBottomRightOfTheIcon()
         {
-            var expander = ShowGroup("Folder", Orange, null, 3);
+            var expander = ShowClosedGroup("Folder", Orange, null, 3);
             var icon = Part<AppIcon>(expander, "icon");
             var count = Part<TextOutlined>(expander, "count");
-            var cell = Part<Panel>(expander, "iconCell");
+            var cell = Part<Panel>(expander, "badge");
             var offset = Tokens.Get<Thickness>("BadgeCountOffset");
 
             var iconCorner = icon.TranslatePoint(new Point(icon.Bounds.Width, icon.Bounds.Height), cell)!.Value;
