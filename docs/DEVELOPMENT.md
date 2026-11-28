@@ -300,8 +300,8 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   or XYZ.
 - The kind stays at the end for converters (`...Converter`), for a real
   `Behavior<T>` (`...Behavior`) and for static helpers (`...Helper`). An attached
-  feature has a plain name: `NumbersOnly`, `SelectOnFocus`, `DragHandle`, `ScrollStep`,
-  `RoundedClip`. Its on/off switch is `IsEnabled`.
+  feature has a plain name: `NumbersOnly`, `SelectOnFocus`, `DragHandle`, `ScrollStep`.
+  Its on/off switch is `IsEnabled`.
 - The word `Captioned` is at the end of a name only when the control is the standard
   control with a caption added. `ButtonCaptioned` is a `Button` and
   `ToggleButtonCaptioned` is a `ToggleButtonCMiX`, so both keep the whole API of the
@@ -439,9 +439,8 @@ CMiX.UI.Tests has its own test application with only the base theme, the icon
 styles and `CMiXTheme`. `PointerInput` is in `CMiX.UI.Tests/Support` and is linked
 into the Studio tests.
 
-The headless renderer cannot hit-test through a geometry clip, such as the rounded
-clip of a `RoundedClip`. A test that presses an editor with the mouse clears the clips
-first. See `InteractionHostTests`.
+The headless renderer cannot hit-test through a geometry clip. A test that presses an
+editor with the mouse clears the clips first. See `InteractionHostTests`.
 
 ## Menus and popups
 

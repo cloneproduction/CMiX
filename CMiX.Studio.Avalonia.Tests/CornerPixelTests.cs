@@ -14,6 +14,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
@@ -371,6 +372,82 @@ namespace CMiX.Studio.Avalonia.Tests
             Background = (IBrush)Application.Current!.FindResource("SurfaceSideBrush")!,
             BorderBrush = (IBrush)Application.Current!.FindResource("PanelSideOutlineBrush")!,
             BorderThickness = (Thickness)Application.Current!.FindResource("OutlineThickness")!,
+            CornerRadius = (CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!,
+        };
+
+        private sealed record CardCase(string Name, Func<Control> Create, Action<Window, Control> Prepare);
+
+        private static readonly CardCase[] Cards =
+        [
+            new("closed", () => WithOpaqueBand(ClosedCard("Card")), (_, _) => { }),
+            new("open", () => OpenCard("Card"), (_, _) => { }),
+            new("open header pointerover", () => OpenCard("Card"), MovePointerOntoHeader),
+            new("holds cards", CardOfCards, (_, _) => { }),
+        ];
+
+        public static TheoryData<string> CardNames()
+        {
+            var names = new TheoryData<string>();
+            foreach (var card in Cards)
+                names.Add(card.Name);
+            return names;
+        }
+
+        private static ExpanderIndented Card(string header, Control content) =>
+            new() { Width = Wide, Header = header, Content = content };
+
+        private static ExpanderIndented OpenCard(string header) => Card(header, new Border { Height = 40 });
+
+        private static ExpanderIndented ClosedCard(string header)
+        {
+            var card = OpenCard(header);
+            card.IsExpanded = false;
+            return card;
+        }
+
+        // The band of a closed header is almost transparent, so the test paints it opaque to see its shape.
+        private static ExpanderIndented WithOpaqueBand(ExpanderIndented card)
+        {
+            card.Styles.Add(new Style(x => x.OfType<ToggleButton>().Class(":unchecked").Template().Is<Border>().Name("mainBorder"))
+            {
+                Setters = { new Setter(Border.BackgroundProperty, Brushes.Gray) },
+            });
+            return card;
+        }
+
+        // The cards fill the content of a card with no padding, so the last one lies on its bottom edge.
+        private static ExpanderIndented CardOfCards()
+        {
+            var card = Card("Outer", new StackPanel { Children = { OpenCard("Open"), ClosedCard("Closed") } });
+            card.Padding = new Thickness(0);
+            return card;
+        }
+
+        private static void MovePointerOntoHeader(Window window, Control card) =>
+            MovePointerOnto(window, ((ExpanderIndented)card).GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "PART_toggle"));
+
+        // A card of ExpanderIndented, open or closed, has the corners of a plain Border with CornerRadiusAll.
+        [AvaloniaTheory]
+        [MemberData(nameof(CardNames))]
+        public void Render_ExpanderIndented_MatchesTheCornersOfABorder(string cardName)
+        {
+            var card = Cards.Single(c => c.Name == cardName);
+
+            var measured = Measure(card.Create(), Place.All, card.Prepare);
+            var expected = Measure(PlainCard(measured.Size), Place.All, (_, _) => { });
+
+            var wrong = Enum.GetValues<Corner>()
+                .Where(corner => !Matches(measured.Blocks[corner], expected.Blocks[corner]))
+                .Select(corner => $"ExpanderIndented {cardName} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}")
+                .ToList();
+            Assert.True(wrong.Count == 0, "These corners differ from a plain Border:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
+        private static Border PlainCard(Size size) => new()
+        {
+            Width = size.Width,
+            Height = size.Height,
+            Background = Brushes.Gray,
             CornerRadius = (CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!,
         };
 

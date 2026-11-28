@@ -37,8 +37,7 @@ namespace CMiX.UI.Tests
             Assert.True(expander.IsExpanded);
         }
 
-        // An ExpanderIndented is a card: rounded corners, no margin of its own, and the same outline
-        // when it is folded and when it is open.
+        // An ExpanderIndented is a card with no margin of its own: a column of the header and the content, each with the corners of its place.
 
         private static (StackPanel stack, ExpanderIndented first, ExpanderIndented second) ShowTwoCards()
         {
@@ -49,17 +48,19 @@ namespace CMiX.UI.Tests
             return (stack, first, second);
         }
 
-        private static Border Outline(Control expander) => expander.GetVisualDescendants().OfType<Border>().First();
+        private static BorderPositioned Part(Control expander, string name) =>
+            expander.GetVisualDescendants().OfType<BorderPositioned>().First(border => border.Name == name);
 
         [AvaloniaFact]
-        public void Show_ACard_HasTheBaseRoundedCornersAndClipsItsContent()
+        public void Show_AnOpenCard_HasTheHeaderAtTheTopAndTheContentAtTheBottom()
         {
             var (_, first, _) = ShowTwoCards();
-            var outline = Outline(first);
+            var radius = Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft;
 
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), outline.CornerRadius);
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), RoundedClip.GetCornerRadius(outline));
-            Assert.NotNull(outline.Clip);
+            Assert.Equal(new CornerRadius(radius, radius, 0, 0), Part(first, "mainBorder").CornerRadius);
+            Assert.Equal(new CornerRadius(0, 0, radius, radius), Part(first, "contentBackground").CornerRadius);
+            Assert.Equal(new Thickness(0), Part(first, "mainBorder").BorderThickness);
+            Assert.Equal(new Thickness(0), Part(first, "contentBackground").BorderThickness);
         }
 
         [AvaloniaFact]
@@ -73,19 +74,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void IsExpanded_FoldedAndOpen_KeepsTheRoundedOutline()
+        public void IsExpanded_FoldedAndOpen_GivesTheHeaderTheCornersOfItsPlace()
         {
             var (_, first, _) = ShowTwoCards();
-            var radius = Tokens.Get<CornerRadius>("CornerRadiusAll");
+            var header = Part(first, "mainBorder");
 
             first.IsExpanded = false;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(radius, Outline(first).CornerRadius);
+            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(header));
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), header.CornerRadius);
 
             first.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(radius, Outline(first).CornerRadius);
-            Assert.NotNull(Outline(first).Clip);
+            Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(header));
         }
 
         [AvaloniaFact]

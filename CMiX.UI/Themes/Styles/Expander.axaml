@@ -84,10 +84,10 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
         <Setter Property="Template">
           <ControlTemplate>
-            <Border
+            <ui:BorderPositioned
                 Name="mainBorder"
                 Background="{TemplateBinding Background}"
-                CornerRadius="{DynamicResource CornerRadiusAll}"
+                BorderThickness="0"
                 Height="{DynamicResource ControlHeightMD}"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Center">
@@ -138,18 +138,18 @@
                     RecognizesAccessKey="True"
                     VerticalAlignment="Center" />
               </DockPanel>
-            </Border>
+            </ui:BorderPositioned>
           </ControlTemplate>
         </Setter>
 
-        <!-- Open: the header has the background of the expander, so the header and the body are one card. -->
-        <Style Selector="^:checked /template/ Border#mainBorder">
-          <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
+        <!-- Open: the header is the Top of the card and has the background of the expander, so the header and the body are one card. -->
+        <Style Selector="^:checked /template/ ui|BorderPositioned#mainBorder">
+          <Setter Property="(ui:PositionedControl.Position)" Value="Top" />
         </Style>
-        <Style Selector="^:unchecked /template/ Border#mainBorder">
+        <Style Selector="^:unchecked /template/ :is(Border)#mainBorder">
           <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         </Style>
-        <Style Selector="^:unchecked:pointerover /template/ Border#mainBorder">
+        <Style Selector="^:unchecked:pointerover /template/ :is(Border)#mainBorder">
           <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
         </Style>
         <Style Selector="^:checked">
@@ -192,6 +192,10 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^:checked /template/ Border#mainBorder">
+            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
+        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="ExpanderItem" TargetType="Expander">
@@ -252,10 +256,7 @@
     <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
     <Setter Property="Template">
       <ControlTemplate>
-        <!-- The card has rounded corners. The parent sets the gap between two cards. -->
-        <Border
-            CornerRadius="{DynamicResource CornerRadiusAll}"
-            ui:RoundedClip.CornerRadius="{DynamicResource CornerRadiusAll}">
+        <!-- The card is a column: the header is its Top and the content its Bottom. The parent sets the gap between two cards. -->
           <Border Background="Transparent">
             <DockPanel>
               <ToggleButton
@@ -268,10 +269,12 @@
                   IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
                   Theme="{StaticResource ExpanderIndentedHeader}"
                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-              <Border
+              <ui:BorderPositioned
                   Name="contentBackground"
                   Background="{TemplateBinding Background}"
-                  HorizontalAlignment="Stretch">
+                  BorderThickness="0"
+                  HorizontalAlignment="Stretch"
+                  ui:PositionedControl.Position="Bottom">
                 <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
                   <ContentPresenter
                       Name="PART_ContentPresenter"
@@ -283,10 +286,9 @@
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                 </ui:PanelCollapse>
-              </Border>
+              </ui:BorderPositioned>
             </DockPanel>
           </Border>
-        </Border>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
