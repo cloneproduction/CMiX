@@ -8,26 +8,26 @@
         <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlinePopupBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
                     Background="Transparent"
                     Padding="{TemplateBinding ShadowMargin}">
                     <Panel>
-                        <Border
+                        <!-- A popup is never stitched, so the outline is the full line and not the edges of the place. -->
+                        <ui:BorderPositioned
                             Name="PART_Surface"
+                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                             MinWidth="{TemplateBinding SurfaceMinWidth}"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
                             Padding="{TemplateBinding Padding}">
                             <ContentPresenter
                                 Name="PART_ContentPresenter"
                                 Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}" />
-                        </Border>
+                        </ui:BorderPositioned>
                         <ContentPresenter Content="{TemplateBinding Overlay}" />
                     </Panel>
                 </Border>

@@ -29,7 +29,7 @@ namespace CMiX.UI.Converters
                 placeOfRow = column;
 
             var top = IsFirstOfColumn(position, placeOfRow);
-            var bottom = IsLastOfColumn(position, placeOfRow);
+            var bottom = IsLastOfColumn(position, placeOfRow) && side != CornerSide.Top;
             var left = IsFirstOfRow(position) && side != CornerSide.End;
             var right = IsLastOfRow(position) && side != CornerSide.Start;
             return new CornerRadius(
@@ -39,10 +39,10 @@ namespace CMiX.UI.Converters
                 bottom && left ? radius : 0);
         }
 
-        // A part of one side keeps every corner of its place when the rest of the shape after it is narrower than the radius.
+        // A part of the Start or the End side keeps every corner of its place when the rest of the shape after it is narrower than the radius.
         public static CornerSide SideNearEnd(CornerSide side, double restWidth, double radius)
         {
-            if (side != CornerSide.All && restWidth < radius)
+            if (side is CornerSide.Start or CornerSide.End && restWidth < radius)
                 return CornerSide.All;
             return side;
         }

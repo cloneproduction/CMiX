@@ -109,6 +109,31 @@ namespace CMiX.UI.Tests
         }
 
         [Theory]
+        [InlineData(ControlPosition.All, false, ControlPosition.All, R, R, 0, 0)]
+        [InlineData(ControlPosition.Top, false, ControlPosition.All, R, R, 0, 0)]
+        [InlineData(ControlPosition.Middle, false, ControlPosition.All, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Bottom, false, ControlPosition.All, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Left, false, ControlPosition.All, R, 0, 0, 0)]
+        [InlineData(ControlPosition.Right, false, ControlPosition.All, 0, R, 0, 0)]
+        [InlineData(ControlPosition.None, false, ControlPosition.All, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Left, true, ControlPosition.Top, R, 0, 0, 0)]
+        [InlineData(ControlPosition.Right, true, ControlPosition.Bottom, 0, 0, 0, 0)]
+        public void CornersOf_TopSide_KeepsOnlyTheTopCornersOfThePlace(ControlPosition position, bool stitched, ControlPosition column, double topLeft, double topRight, double bottomRight, double bottomLeft)
+        {
+            var corners = ControlPositionRules.CornersOf(position, stitched, column, R, CornerSide.Top);
+
+            Assert.Equal(new CornerRadius(topLeft, topRight, bottomRight, bottomLeft), corners);
+        }
+
+        [Theory]
+        [InlineData(CornerSide.Top, 0, CornerSide.Top)]
+        [InlineData(CornerSide.Top, 10, CornerSide.Top)]
+        public void SideNearEnd_TopSide_KeepsTheTopSide(CornerSide side, double restWidth, CornerSide expected)
+        {
+            Assert.Equal(expected, ControlPositionRules.SideNearEnd(side, restWidth, R));
+        }
+
+        [Theory]
         [InlineData(CornerSide.All, 0, CornerSide.All)]
         [InlineData(CornerSide.All, 10, CornerSide.All)]
         [InlineData(CornerSide.Start, 0, CornerSide.All)]

@@ -8,7 +8,7 @@ namespace CMiX.UI.Controls.Parts
 {
     // The surface of every popup of CMiX: the room around the fill, the fill, its outline and the corners.
     // PopupFrame, PopupCard and DropdownFrame show it. Each of them keeps its own placement.
-    // Padding is the room around the content. CornerRadius is the corners of the fill.
+    // Padding is the room around the content. PositionedControl.Position gives the corners of the fill.
     public class PopupSurface : ContentControl
     {
         // The room around the fill: the tip of a card lies in it.

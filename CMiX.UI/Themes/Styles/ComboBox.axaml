@@ -11,20 +11,13 @@
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <ui:BorderPositioned
                     Name="border"
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                    VerticalAlignment="{TemplateBinding VerticalAlignment}">
-                    <Border.BorderThickness>
-                        <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                        </MultiBinding>
-                    </Border.BorderThickness>
-                </Border>
+                    VerticalAlignment="{TemplateBinding VerticalAlignment}" />
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover">
@@ -34,15 +27,16 @@
         <Style Selector="^:checked">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#border">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
-        <Style Selector="^:pressed /template/ Border#border">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
-        <Style Selector="^:checked /template/ Border#border">
+        <!-- An open toggle joins its dropdown: it keeps only the top corners of its place. -->
+        <Style Selector="^:checked /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceOpenBrush}" />
-            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
+            <Setter Property="Corners" Value="Top" />
         </Style>
     </ControlTheme>
 
@@ -168,7 +162,7 @@
                     <ToggleButton
                         Name="toggle"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        ui:PositionedControl.Position="Left"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         ui:ToggleButtonWheel.IsSteppable="False"
                         Width="22">
                         <ToggleButton.Content>
@@ -187,7 +181,7 @@
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="2"
                         Width="266">
-                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
+                        <ui:DropdownFrame Name="DropDownBorder" ui:PositionedControl.Position="All" HorizontalAlignment="Stretch">
                             <Grid HorizontalAlignment="Stretch">
                                 <ScrollViewer
                                     Name="DropDownScrollViewer"
@@ -212,14 +206,10 @@
         </Style>
     </ControlTheme>
 
-    <!-- The toggle of the picker of a panel: the rounded corners of a button, closed and open. -->
+    <!-- The toggle of the picker of a panel: its dropdown floats, so the open toggle keeps every corner of its place. -->
     <ControlTheme x:Key="ComboBoxIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource ComboBoxToggle}">
-        <Style Selector="^ /template/ Border#border">
-            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
-        </Style>
-        <Style Selector="^:checked /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceOpenBrush}" />
-            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+        <Style Selector="^:checked /template/ ui|BorderPositioned#border">
+            <Setter Property="Corners" Value="All" />
         </Style>
     </ControlTheme>
 
@@ -237,6 +227,7 @@
                         Background="{TemplateBinding Background}"
                         HorizontalAlignment="Stretch"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         Theme="{StaticResource ComboBoxIconToggle}"
                         VerticalAlignment="Stretch" />
 
@@ -265,7 +256,7 @@
                         Placement="BottomEdgeAlignedLeft"
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="-1">
-                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
+                        <ui:DropdownFrame Name="DropDownBorder" ui:PositionedControl.Position="All" HorizontalAlignment="Stretch">
                             <Grid HorizontalAlignment="Stretch">
                                 <ScrollViewer
                                     Name="DropDownScrollViewer"

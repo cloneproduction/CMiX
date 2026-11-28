@@ -3,11 +3,12 @@
 
 namespace CMiX.UI.Panels
 {
-    // The side of a place whose corners a part keeps. Start is the left side and End is the right side.
+    // The side of a place whose corners a part keeps. Start is the left side, End is the right side and Top is the top side.
     public enum CornerSide
     {
         All,
         Start,
         End,
+        Top,
     }
 }

@@ -131,6 +131,22 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(Line), border.BorderThickness);
         }
 
+        [AvaloniaTheory]
+        [InlineData(ControlPosition.All, 1, 1)]
+        [InlineData(ControlPosition.Top, 1, 1)]
+        [InlineData(ControlPosition.Bottom, 0, 0)]
+        [InlineData(ControlPosition.Left, 1, 0)]
+        [InlineData(ControlPosition.Right, 0, 1)]
+        public void Show_TopSide_KeepsOnlyTheTopCornersOfThePlace(ControlPosition position, double topLeftShare, double topRightShare)
+        {
+            var border = new BorderPositioned { Height = 20, Corners = CornerSide.Top };
+            PositionedControl.SetPosition(border, position);
+            TestWindow.Show(border);
+
+            Assert.Equal(new CornerRadius(topLeftShare * Radius, topRightShare * Radius, 0, 0), border.CornerRadius);
+            Assert.Equal(new Thickness(Line), border.BorderThickness);
+        }
+
         [AvaloniaFact]
         public void ChangeCorners_AfterShow_UpdatesTheCorners()
         {

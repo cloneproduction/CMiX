@@ -3,14 +3,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The Padding is the room around the fill. See DropdownFrame. -->
+    <!-- The Padding is the room around the fill. See DropdownFrame. A dropdown under its toggle is the Bottom of their shape, a floating dropdown sets All. -->
     <ControlTheme x:Key="{x:Type ui:DropdownFrame}" TargetType="ui:DropdownFrame">
         <Setter Property="Padding" Value="8" />
+        <Setter Property="ui:PositionedControl.Position" Value="Bottom" />
         <Setter Property="Template">
             <ControlTemplate>
                 <ui:PopupSurface
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Padding="{DynamicResource PaddingPopup}"
-                    CornerRadius="{DynamicResource CornerRadiusBottom}"
                     ShadowMargin="{TemplateBinding Padding}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"

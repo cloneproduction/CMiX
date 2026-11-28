@@ -49,7 +49,8 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Color BackgroundTwo = Color.FromRgb(0, 255, 0);
         private static readonly string[] Items = ["A", "B", "C"];
 
-        private enum Place { All, ColumnFirst, ColumnLast, RowFirst, RowLast }
+        // ColumnMiddle is only a reference: a Button there has no round corner.
+        private enum Place { All, ColumnFirst, ColumnLast, RowFirst, RowLast, ColumnMiddle }
 
         private enum Corner { TopLeft, TopRight, BottomRight, BottomLeft }
 
@@ -67,33 +68,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The corners that fail today, with the step of docs/plans/corner-radius.md that fixes them. A listed corner that passes fails the test.
         private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
         {
-            ("ComboBox", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBox", Place.ColumnFirst, "TopLeft TopRight", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBox", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBox", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBox", Place.RowLast, "TopRight BottomRight", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBoxCMiX", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBoxCMiX", Place.ColumnFirst, "TopLeft TopRight", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBoxCMiX", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBoxCMiX", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBoxCMiX", Place.RowLast, "TopRight BottomRight", "Step 3.1: the toggle has no corners of its place"),
-            ("ComboBoxCaptioned", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
-            ("ComboBoxCaptioned", Place.ColumnFirst, "TopLeft TopRight", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
-            ("ComboBoxCaptioned", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
-            ("ComboBoxCaptioned", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
-            ("ComboBoxCaptioned", Place.RowLast, "TopRight BottomRight", "Step 3.1: the toggle of its ComboBox has no corners of its place"),
-            ("ComboBoxIcon", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.1: the toggle has CornerRadiusAll at every place"),
-            ("ComboBoxIcon", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has CornerRadiusAll at every place"),
-            ("ComboBoxIcon", Place.RowFirst, "TopRight BottomRight", "Step 3.1: the toggle has CornerRadiusAll at every place"),
-            ("ComboBoxIcon", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has CornerRadiusAll at every place"),
-            ("ComboBoxWithButton", Place.All, "TopRight BottomRight", "Step 3.1: the toggle is always Left"),
-            ("ComboBoxWithButton", Place.ColumnFirst, "TopRight", "Step 3.1: the toggle is always Left"),
-            ("ComboBoxWithButton", Place.ColumnLast, "BottomRight", "Step 3.1: the toggle is always Left"),
-            ("ComboBoxWithButton", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle is always Left"),
-            ("ComboBoxPath", Place.All, "TopLeft BottomLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
-            ("ComboBoxPath", Place.ColumnFirst, "TopLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
-            ("ComboBoxPath", Place.ColumnLast, "BottomLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
-            ("ComboBoxPath", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
             ("ToggleButtonPopup", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
             ("ToggleButtonPopup", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
             ("ToggleButtonPopup", Place.RowFirst, "TopRight BottomRight", "Step 3.2: the border has CornerRadiusAll at every place"),
@@ -109,6 +83,10 @@ namespace CMiX.Studio.Avalonia.Tests
             ("ComboBoxPath", Place.All, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
             ("ComboBoxPath", Place.ColumnFirst, "TopRight", "Step 3.3: the Button does not get the place"),
             ("ComboBoxPath", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
+            ("ComboBoxPath", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the ComboBoxCMiX is always Left"),
+            ("ComboBoxIcon open", Place.All, "BottomLeft", "D8: the floating list lies 1 px over the toggle (VerticalOffset -1), the owner decides the gap"),
+            ("ComboBoxIcon open", Place.ColumnLast, "BottomLeft", "D8: the floating list lies 1 px over the toggle (VerticalOffset -1), the owner decides the gap"),
+            ("ComboBoxIcon open", Place.RowFirst, "BottomLeft", "D8: the floating list lies 1 px over the toggle (VerticalOffset -1), the owner decides the gap"),
             ("ListBoxCaptioned", Place.All, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("ListBoxCaptioned", Place.ColumnFirst, "TopRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("ListBoxCaptioned", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
@@ -126,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("RangeValue", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the two DragValues are always Left and Right"),
         };
 
-        private static readonly PlaceCheck[] EveryPlace = Enum.GetValues<Place>().Select(place => new PlaceCheck(place, place)).ToArray();
+        private static readonly PlaceCheck[] EveryPlace = Enum.GetValues<Place>().Where(place => place != Place.ColumnMiddle).Select(place => new PlaceCheck(place, place)).ToArray();
 
         private static readonly Case[] Cases =
         [
@@ -158,6 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ComboBoxCMiX", () => new ComboBoxCMiX { Width = Wide, ItemsSource = Items, SelectedIndex = 0 }),
             AtRest("ComboBoxCaptioned", () => new ComboBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
             AtRest("ComboBoxIcon", () => new ComboBox { Theme = Theme("ComboBoxIcon"), ItemsSource = Items, SelectedIndex = 0 }),
+            OpenedFloating("ComboBoxIcon open", () => new ComboBox { Theme = Theme("ComboBoxIcon"), ItemsSource = Items, SelectedIndex = 0 }),
             AtRest("ComboBoxWithButton", () => new ComboBox { Theme = Theme("ComboBoxWithButton"), ItemsSource = Items, SelectedIndex = 0 }),
             AtRest("ComboBoxPath", () => new ComboBoxPath { Width = Wide, Caption = string.Empty }),
             AtRest("ListBoxCaptioned", () => new ListBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
@@ -182,11 +161,15 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Case Editing(string name, Func<Control> create) =>
             new(name, create, (_, control) => ((TextBoxEditable)control).IsEditing = true, EveryPlace);
 
-        // An open combo box keeps the top corners of its place and loses the bottom ones, as the first Button of a column.
-        // The table has no Button place for an open combo box in a row or at the end of a column.
+        // An open combo box keeps the top corners of its place and loses the bottom ones. The table has no Button place for an open combo box in a row.
         private static Case Opened(string name, Func<Control> create) =>
-            new(name, create, (_, control) => ((ComboBox)control).IsDropDownOpen = true,
-                [new PlaceCheck(Place.All, Place.ColumnFirst), new PlaceCheck(Place.ColumnFirst, Place.ColumnFirst)]);
+            new(name, create, Open,
+                [new PlaceCheck(Place.All, Place.ColumnFirst), new PlaceCheck(Place.ColumnFirst, Place.ColumnFirst), new PlaceCheck(Place.ColumnLast, Place.ColumnMiddle)]);
+
+        // A combo box with a floating dropdown keeps every corner of its place when open.
+        private static Case OpenedFloating(string name, Func<Control> create) => new(name, create, Open, EveryPlace);
+
+        private static void Open(Window window, Control control) => ((ComboBox)control).IsDropDownOpen = true;
 
         private static ControlTheme Theme(string key) => (ControlTheme)Application.Current!.FindResource(key)!;
 
@@ -212,6 +195,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             Place.ColumnFirst => new StackPanelPositioned { Children = { target, ColumnFiller() } },
             Place.ColumnLast => new StackPanelPositioned { Children = { ColumnFiller(), target } },
+            Place.ColumnMiddle => new StackPanelPositioned { Children = { ColumnFiller(), target, ColumnFiller() } },
             Place.RowFirst => Row(target, RowFiller()),
             Place.RowLast => Row(RowFiller(), target),
             _ => target,

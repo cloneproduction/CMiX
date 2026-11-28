@@ -18,7 +18,7 @@ namespace CMiX.UI.Controls.Parts
         public static readonly StyledProperty<bool> ClipsContentProperty =
             AvaloniaProperty.Register<BorderPositioned, bool>(nameof(ClipsContent));
 
-        // Start keeps only the left corners of the place and End only the right ones. Horizontal only.
+        // Start keeps only the left corners of the place, End only the right ones and Top only the top ones.
         public static readonly StyledProperty<CornerSide> CornersProperty =
             AvaloniaProperty.Register<BorderPositioned, CornerSide>(nameof(Corners));
 
