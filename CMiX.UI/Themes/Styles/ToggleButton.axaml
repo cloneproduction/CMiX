@@ -124,17 +124,16 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <ui:BorderPositioned
                     Name="border"
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
-                    BorderBrush="{DynamicResource OutlineWidgetBrush}"
-                    BorderThickness="{DynamicResource OutlineThickness}"
-                    CornerRadius="{DynamicResource CornerRadiusAll}">
+                    BorderBrush="{DynamicResource OutlineWidgetBrush}">
                     <Grid>
                         <ui:AppIcon Name="icon" Margin="{DynamicResource PaddingControl}" HorizontalAlignment="Left" IconKey="Add" />
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Padding="{DynamicResource PaddingControl}" Text="{TemplateBinding Content}" />
                     </Grid>
-                </Border>
+                </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
 
@@ -146,14 +145,16 @@
             <Setter Property="Opacity" Value="1" />
         </Style>
 
-        <Style Selector="^:pointerover /template/ Border#border">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
 
-        <Style Selector="^:checked /template/ Border#border">
+        <!-- An open toggle joins its dropdown: it keeps only the top corners of its place. -->
+        <Style Selector="^:checked /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+            <Setter Property="Corners" Value="Top" />
         </Style>
     </ControlTheme>
 

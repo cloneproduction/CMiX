@@ -69,14 +69,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The corners that fail today, with the step of docs/plans/corner-radius.md that fixes them. A listed corner that passes fails the test.
         private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
         {
-            ("ToggleButtonPopup", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
-            ("ToggleButtonPopup", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
-            ("ToggleButtonPopup", Place.RowFirst, "TopRight BottomRight", "Step 3.2: the border has CornerRadiusAll at every place"),
-            ("ToggleButtonPopup", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
-            ("TextBoxKeyGesture", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
-            ("TextBoxKeyGesture", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
-            ("TextBoxKeyGesture", Place.RowFirst, "TopRight BottomRight", "Step 3.2: the border has CornerRadiusAll at every place"),
-            ("TextBoxKeyGesture", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
             ("TextBoxIP", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
             ("TextBoxIP", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
             ("TextBoxIP", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the inner TextBox does not get the place"),
@@ -111,11 +103,13 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ButtonMomentary", () => new ButtonMomentary { Width = Wide }),
             AtRest("ButtonIcon Raised", () => Raised(new ButtonIcon { IconKey = "Add" })),
             AtRest("ButtonPopup", () => new ButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
+            Opened("ButtonPopup open", () => new ButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
             AtRest("BorderPositioned", () => new BorderPositioned { Width = Wide, Height = 24, Background = Brushes.Gray, BorderBrush = Brushes.White }),
             AtRest("ToggleButton", () => new ToggleButton { Width = Wide }),
             AtRest("ToggleButtonSwap", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonSwap") }),
             AtRest("ToggleButtonPause", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPause") }),
             AtRest("ToggleButtonPopup", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add" }),
+            Opened("ToggleButtonPopup open", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add" }),
             AtRest("ToggleButtonColor", () => new ToggleButton { Width = Wide, Height = 24, Theme = Theme("ToggleButtonColor"), Background = Brushes.Orange }),
             AtRest("RadioButton", () => new RadioButton { Width = Wide, Content = "A" }),
             AtRest("TextBox", () => new TextBox { Width = Wide }),
@@ -159,12 +153,22 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Case Editing(string name, Func<Control> create) =>
             new(name, create, (_, control) => ((TextBoxEditable)control).IsEditing = true, EveryPlace);
 
-        // An open combo box keeps the top corners of its place and loses the bottom ones. The table has no Button place for an open combo box in a row.
+        // An open dropdown keeps the top corners of its place and loses the bottom ones. The table has no Button place for an open dropdown in a row.
         private static Case Opened(string name, Func<Control> create) =>
             new(name, create, Open,
                 [new PlaceCheck(Place.All, Place.ColumnFirst), new PlaceCheck(Place.ColumnFirst, Place.ColumnFirst), new PlaceCheck(Place.ColumnLast, Place.ColumnMiddle)]);
 
-        private static void Open(Window window, Control control) => ((ComboBox)control).IsDropDownOpen = true;
+        private static void Open(Window window, Control control)
+        {
+            if (control is ComboBox combo)
+            {
+                combo.IsDropDownOpen = true;
+                return;
+            }
+
+            var toggle = control as ToggleButton ?? control.GetVisualDescendants().OfType<ToggleButton>().First();
+            toggle.IsChecked = true;
+        }
 
         private static ControlTheme Theme(string key) => (ControlTheme)Application.Current!.FindResource(key)!;
 

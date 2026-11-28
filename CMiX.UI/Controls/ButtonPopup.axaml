@@ -5,6 +5,13 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="buttonPopup">
 
+    <UserControl.Styles>
+        <!-- An open toggle joins its dropdown: it keeps only the top corners of its place. -->
+        <Style Selector="ToggleButton#popupToggle:checked /template/ ui|BorderPositioned#border">
+            <Setter Property="Corners" Value="Top" />
+        </Style>
+    </UserControl.Styles>
+
     <Panel>
 
         <ToggleButton
@@ -18,7 +25,8 @@
             ui:TogglePopup.MatchesToggleWidth="True"
             ui:TogglePopup.PointerAwayDistance="{Binding PointerAwayDistance, ElementName=buttonPopup}"
             ui:TogglePopup.Toggle="{Binding ElementName=popupToggle}"
-            Placement="Bottom">
+            Placement="Bottom"
+            VerticalOffset="2">
             <ui:DropdownFrame>
 
                 <ContentControl Content="{Binding PopupContent, ElementName=buttonPopup}" />
