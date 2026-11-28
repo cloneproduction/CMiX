@@ -10,7 +10,6 @@ using Avalonia.VisualTree;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
@@ -81,14 +80,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Position_MiddleOfAStack_GivesTheSharedBorderSquareCorners()
+        public void Position_MiddleOfAStack_LeavesTheContentUnclipped()
         {
             var control = new TogglesTextStyle { Caption = "Style" };
             Host(new StackPanelPositioned { Children = { new Border(), control, new Border() } });
 
             var border = control.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "borderContent");
 
-            Assert.Equal(new CornerRadius(0), RoundedClip.GetCornerRadius(border));
+            Assert.Null(border.Clip);
         }
 
         private static Border BorderOf(ToggleButtonCMiX toggle) =>

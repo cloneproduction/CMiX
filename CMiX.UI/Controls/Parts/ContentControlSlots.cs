@@ -7,7 +7,7 @@ using Avalonia.LogicalTree;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // A value with a slot at each end: a cell of ControlHeightMD that touches the field, no cell for an empty slot, and the corners of the stack position.
+    // A value with a slot at each end: a cell of ControlHeightMD that touches the field, no cell for an empty slot. The content draws its own corners.
     public class ContentControlSlots : ContentControl
     {
         public static readonly StyledProperty<object?> LeadingContentProperty =

@@ -17,7 +17,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The slots of a value: a cell of ControlHeightMD that touches the field, no cell for an empty slot, and the corners of the stack position.
+    // The slots of a value: a cell of ControlHeightMD that touches the field, no cell for an empty slot, and no clip of the content.
     public class ContentControlSlotsTests
     {
         private const double SlotWidth = 20;
@@ -93,7 +93,7 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(0, buttonLeft - RightOf(slots), 3);
             Assert.Equal(Tokens.Get<Thickness>("OutlineThickness"), Parts.Find<Border>(drag, "borderValueDisplay").BorderThickness);
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), RoundedClip.GetCornerRadius(ContentBorderOf(slots)));
+            Assert.Null(ContentBorderOf(slots).Clip);
         }
 
         [AvaloniaFact]
@@ -104,18 +104,19 @@ namespace CMiX.UI.Tests
             Assert.Equal(0, LeftOf(slots), 3);
         }
 
+        // The content draws its own corners, so the slots clip nothing.
         [AvaloniaTheory]
-        [InlineData(ControlPosition.Top, "CornerRadiusTop")]
-        [InlineData(ControlPosition.Middle, "CornerRadiusNone")]
-        [InlineData(ControlPosition.Bottom, "CornerRadiusBottom")]
-        [InlineData(ControlPosition.All, "CornerRadiusAll")]
-        public void Position_EachStackPosition_GivesTheBorderTheCornersOfThatPosition(ControlPosition position, string cornerKey)
+        [InlineData(ControlPosition.Top)]
+        [InlineData(ControlPosition.Middle)]
+        [InlineData(ControlPosition.Bottom)]
+        [InlineData(ControlPosition.All)]
+        public void Position_EachStackPosition_LeavesTheContentUnclipped(ControlPosition position)
         {
             var slots = new ContentControlSlots();
             PositionedControl.SetPosition(slots, position);
             Show(slots);
 
-            Assert.Equal(Tokens.Get<CornerRadius>(cornerKey), RoundedClip.GetCornerRadius(ContentBorderOf(slots)));
+            Assert.Null(ContentBorderOf(slots).Clip);
         }
 
         [AvaloniaFact]

@@ -14,6 +14,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Boolean;
@@ -23,6 +24,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Path;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Vector;
 using CMiX.UI.Panels;
 using Xunit;
 
@@ -61,25 +63,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The corners that fail today, with the step of docs/plans/corner-radius.md that fixes them. A listed corner that passes fails the test.
         private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
         {
-            ("ComboBoxPath", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
-            ("ComboBoxPath", Place.ColumnFirst, "TopLeft TopRight", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
-            ("ComboBoxPath", Place.ColumnLast, "BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
-            ("ComboBoxPath", Place.RowFirst, "TopLeft TopRight BottomRight BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
-            ("DragValue", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("DragValue", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("DragValue pointerover", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("DragValue pointerover", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("DragValueInlineCaption", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("DragValueInlineCaption", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("SliderCMiX 0", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("SliderCMiX 0", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("SliderCMiX 0.5", Place.ColumnLast, "BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("SliderCMiX 0.5", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("SliderCMiX 0.99", Place.ColumnLast, "BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("SliderCMiX 0.99", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("RangeValue", Place.ColumnFirst, "TopLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("RangeValue", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
-            ("RangeValue", Place.RowLast, "TopRight BottomRight", "Step 2.4: the BorderMask clip of ContentControlSlots cuts the round corner of the outline"),
             ("ComboBox", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
             ("ComboBox", Place.ColumnFirst, "TopLeft TopRight", "Step 3.1: the toggle has no corners of its place"),
             ("ComboBox", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.1: the toggle has no corners of its place"),
@@ -103,6 +86,10 @@ namespace CMiX.Studio.Avalonia.Tests
             ("ComboBoxWithButton", Place.ColumnFirst, "TopRight", "Step 3.1: the toggle is always Left"),
             ("ComboBoxWithButton", Place.ColumnLast, "BottomRight", "Step 3.1: the toggle is always Left"),
             ("ComboBoxWithButton", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.1: the toggle is always Left"),
+            ("ComboBoxPath", Place.All, "TopLeft BottomLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
+            ("ComboBoxPath", Place.ColumnFirst, "TopLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
+            ("ComboBoxPath", Place.ColumnLast, "BottomLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
+            ("ComboBoxPath", Place.RowFirst, "TopLeft BottomLeft", "Step 3.1: the toggle of its ComboBoxCMiX is square"),
             ("ToggleButtonPopup", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
             ("ToggleButtonPopup", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.2: the border has CornerRadiusAll at every place"),
             ("ToggleButtonPopup", Place.RowFirst, "TopRight BottomRight", "Step 3.2: the border has CornerRadiusAll at every place"),
@@ -115,11 +102,22 @@ namespace CMiX.Studio.Avalonia.Tests
             ("TextBoxIP", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
             ("TextBoxIP", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the inner TextBox does not get the place"),
             ("TextBoxIP", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
+            ("ComboBoxPath", Place.All, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
+            ("ComboBoxPath", Place.ColumnFirst, "TopRight", "Step 3.3: the Button does not get the place"),
+            ("ComboBoxPath", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
             ("ListBoxCaptioned", Place.All, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("ListBoxCaptioned", Place.ColumnLast, "BottomRight BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("ListBoxCaptioned", Place.ColumnFirst, "TopRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("ListBoxCaptioned", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("ListBoxCaptioned", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("ListBoxCaptioned", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("TogglesTextStyle", Place.All, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("TogglesTextStyle", Place.ColumnFirst, "TopRight", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("TogglesTextStyle", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("TogglesTextStyle", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
+            ("AxisSelector3", Place.ColumnFirst, "TopRight", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
+            ("AxisSelector3", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
+            ("AxisSelector3", Place.RowLast, "TopLeft TopRight BottomLeft", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
             ("RangeValue", Place.All, "TopRight BottomRight", "Step 3.3: the two DragValues are always Left and Right"),
+            ("RangeValue", Place.ColumnFirst, "TopRight", "Step 3.3: the two DragValues are always Left and Right"),
             ("RangeValue", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the two DragValues are always Left and Right"),
             ("RangeValue", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the two DragValues are always Left and Right"),
         };
@@ -160,6 +158,8 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ComboBoxPath", () => new ComboBoxPath { Width = Wide, Caption = string.Empty }),
             AtRest("ListBoxCaptioned", () => new ListBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
             AtRest("SelectorColor", () => new SelectorColor { Width = Wide, DataContext = new ColorValue() }),
+            AtRest("AxisSelector3", () => new AxisSelector3 { Width = Wide, Caption = string.Empty }),
+            AtRest("TogglesTextStyle", () => new TogglesTextStyle { Width = Wide, Caption = string.Empty }),
         ];
 
         public static TheoryData<string> CaseNames()

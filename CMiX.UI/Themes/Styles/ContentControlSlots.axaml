@@ -31,10 +31,7 @@
                             Content="{TemplateBinding TrailingContent}" />
                     </Panel>
 
-                    <Border
-                        Name="borderContent"
-                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                        Classes="BorderMask">
+                    <Border Name="borderContent">
                         <ContentPresenter
                             Name="presenterContent"
                             Content="{TemplateBinding Content}"
