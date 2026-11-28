@@ -36,11 +36,13 @@
 
             <Panel>
 
-                <ToggleButton
+                <ui:ButtonPopup
                     x:Name="addToggle"
-                    Background="{DynamicResource SurfaceRaisedBrush}"
+                    ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listPanelItem}"
                     IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
-                    Theme="{StaticResource ToggleButtonPopup}"
+                    PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listPanelItem}"
+                    PopupContent="{Binding AddContent, ElementName=listPanelItem}"
+                    ToggleTheme="{StaticResource ToggleButtonPopup}"
                     ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}" />
 
                 <Button
@@ -56,22 +58,6 @@
             </Panel>
 
         </Border>
-
-        <Popup
-            ui:TogglePopup.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listPanelItem}"
-            ui:TogglePopup.MatchesToggleWidth="True"
-            ui:TogglePopup.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listPanelItem}"
-            ui:TogglePopup.Toggle="{Binding ElementName=addToggle}"
-            Placement="Bottom"
-            VerticalOffset="{DynamicResource SpacingStitched}">
-
-            <ui:DropdownFrame>
-
-                <ContentControl Content="{Binding AddContent, ElementName=listPanelItem}" />
-
-            </ui:DropdownFrame>
-
-        </Popup>
 
     </StackPanel>
 

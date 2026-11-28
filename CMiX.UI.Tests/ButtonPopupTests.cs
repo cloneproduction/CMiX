@@ -87,6 +87,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void ToggleTheme_Set_GivesTheToggleThatTheme()
+        {
+            var theme = Tokens.Theme("ToggleButtonPopup");
+
+            var shown = Show(configure: button => button.ToggleTheme = theme);
+
+            Assert.Same(theme, shown.Toggle.Theme);
+        }
+
+        [AvaloniaFact]
         public void Check_TheToggle_OpensAndClosesThePopup()
         {
             var shown = Show();

@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Behaviors;
+using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
@@ -243,7 +244,7 @@ namespace CMiX.UI.Tests
                 HorizontalAlignment = HorizontalAlignment.Left
             };
             var window = ShowInPanel(list);
-            var toggle = list.FindControl<ToggleButton>("addToggle")!;
+            var toggle = list.FindControl<ButtonPopup>("addToggle")!.FindControl<ToggleButton>("popupToggle")!;
             Open(window, toggle);
 
             PointerInput.Move(window, Away(window, toggle, 600));
@@ -298,11 +299,11 @@ namespace CMiX.UI.Tests
             var list = new ListPanelItem { AddCaption = "Add", AddContent = new TextBlock { Text = "Short" }, Width = 400, HorizontalAlignment = HorizontalAlignment.Left };
             TestWindow.Show(list, 900, 500);
 
-            var toggle = list.FindControl<ToggleButton>("addToggle")!;
-            toggle.IsChecked = true;
+            var addPopup = list.FindControl<ButtonPopup>("addToggle")!;
+            addPopup.FindControl<ToggleButton>("popupToggle")!.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
-            var popup = (Popup)list.GetLogicalChildren().OfType<StackPanel>().Single().Children.OfType<Popup>().Single();
+            var popup = addPopup.GetLogicalDescendants().OfType<Popup>().Single();
             Assert.Equal(400, PanelWidth(popup));
         }
 

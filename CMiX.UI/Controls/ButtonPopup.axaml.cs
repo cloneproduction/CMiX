@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Styling;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
@@ -30,6 +31,16 @@ namespace CMiX.UI.Controls
         {
             get => GetValue(CaptionProperty);
             set => SetValue(CaptionProperty, value);
+        }
+
+        // The theme of the toggle. Null keeps the default theme of a ToggleButton.
+        public static readonly StyledProperty<ControlTheme?> ToggleThemeProperty =
+            AvaloniaProperty.Register<ButtonPopup, ControlTheme?>(nameof(ToggleTheme));
+
+        public ControlTheme? ToggleTheme
+        {
+            get => GetValue(ToggleThemeProperty);
+            set => SetValue(ToggleThemeProperty, value);
         }
 
         // False: the popup stays open when the pointer goes away (see TogglePopup.ClosesOnPointerAway).

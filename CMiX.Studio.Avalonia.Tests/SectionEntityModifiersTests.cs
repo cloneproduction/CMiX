@@ -8,6 +8,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 using CMiX.UI.Rows;
@@ -37,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
             expander.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
 
-            var add = section.GetVisualDescendants().OfType<ToggleButton>().Single(t => Equals(ToolTip.GetTip(t), "Add Modifier"));
+            var add = section.GetVisualDescendants().OfType<ButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modifier")).FindControl<ToggleButton>("popupToggle")!;
             var popup = section.GetVisualDescendants().OfType<Popup>().Single();
             return (entity, section, add, popup);
         }

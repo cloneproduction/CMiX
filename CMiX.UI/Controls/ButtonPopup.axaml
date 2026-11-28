@@ -9,6 +9,7 @@
 
         <ToggleButton
             x:Name="popupToggle"
+            Theme="{Binding ToggleTheme, ElementName=buttonPopup}"
             ui:ToggleButtonWheel.IsSteppable="False"
             Content="{Binding Caption, ElementName=buttonPopup}"
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=buttonPopup}" />
