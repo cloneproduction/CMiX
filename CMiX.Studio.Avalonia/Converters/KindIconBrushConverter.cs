@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Converters
     // local value: the name (TextBoxEditable) has a style of its own that a style of the tree can not beat.
     public sealed class KindIconBrushConverter : IMultiValueConverter
     {
-        private readonly TreeToneConverter tone = new();
+        private readonly CategoryToneConverter tone = new();
 
         public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
         {

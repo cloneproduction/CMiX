@@ -82,7 +82,7 @@ The view and its rows are in `Views/ListTree` and `Behaviors/ListTree` (see `../
 | Panel | `ToolbarProjectTree`, `TextBoxSearchTree` | The toolbar over the rows and the search field of the side panel. |
 | Lifetime | `TreeViewLifetime` | Runs a posted action only while the view is attached. |
 
-The look of a row is in `Views/ListTree/RowListTree.axaml`. The tokens of the tree are the `ListTree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `TreeTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
+The look of a row is in `Views/ListTree/RowListTree.axaml`. The tokens of the tree are the `ListTree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
 
 ## Where to go
 

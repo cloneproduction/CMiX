@@ -11,7 +11,7 @@
     <StudioConverters:PeerSyncStateConverter x:Key="PeerSyncState" />
 
     <!-- The tones of a row of the tree by its kind (see CategoryPalette). -->
-    <StudioConverters:TreeToneConverter x:Key="TreeTone" />
+    <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />
 
     <!-- The brush of the icon and the text of a row of the tree (see TreeRowBrush). -->
     <StudioConverters:KindIconBrushConverter x:Key="KindIconBrush" />

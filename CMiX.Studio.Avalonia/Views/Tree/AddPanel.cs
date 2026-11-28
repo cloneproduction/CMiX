@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly StackPanel content = new();
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
-        private readonly Converters.TreeToneConverter tone = new();
+        private readonly Converters.CategoryToneConverter tone = new();
         private bool closedByCode;
 
         public AddPanel()

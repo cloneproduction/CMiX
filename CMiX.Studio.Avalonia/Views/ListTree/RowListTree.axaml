@@ -29,7 +29,7 @@
     </UserControl.Template>
 
     <UserControl.Resources>
-        <StudioConverters:TreeToneConverter x:Key="RowTone" />
+        <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -106,9 +106,9 @@
         </Style>
 
         <Style Selector="Views|RowListTree">
-            <Setter Property="IconForeground" Value="{Binding Converter={StaticResource RowTone}, ConverterParameter=KindSelected}" />
+            <Setter Property="IconForeground" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
             <!-- The tooltips of a row have the hover fill of the row. -->
-            <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource RowTone}, ConverterParameter=FillHover}" />
+            <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=FillHover}" />
         </Style>
 
         <!-- During a drag, a row that can not take the drop is a readable grey, never an opacity.

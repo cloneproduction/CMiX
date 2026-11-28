@@ -30,7 +30,7 @@
 
         <!-- The icon of a card of a structure group has the tone of the inspected row. -->
         <Style Selector="Views|ListCardComposable">
-            <Setter Property="IconBrush" Value="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
+            <Setter Property="IconBrush" Value="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
         </Style>
     </UserControl.Styles>
 
@@ -48,7 +48,7 @@
             <ui:RowContent
                 Name="headerContent"
                 IconKey="{Binding InspectedNode.RowIconKey}"
-                IconBrush="{Binding InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}"
+                IconBrush="{Binding InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
                 IsReadOnly="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}"
                 Text="{Binding InspectedNode.Header, Mode=TwoWay}">
                 <ui:RowContent.Toggles>

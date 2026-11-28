@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.Layer.PrefabService.Visibility.Value = false;
             window.Settle();
 
-            var kind = (ISolidColorBrush)new TreeToneConverter().Convert(Entity, typeof(IBrush), "KindSelected", System.Globalization.CultureInfo.InvariantCulture)!;
+            var kind = (ISolidColorBrush)new CategoryToneConverter().Convert(Entity, typeof(IBrush), "KindSelected", System.Globalization.CultureInfo.InvariantCulture)!;
             Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(Entity)));
             Assert.Equal(kind.Color, ColorOf(IconOf(RowOf(Entity)).Foreground));
         }

@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Converters
     // The brush of a row of the tree for a role (a ToneRole name as the parameter): the fill behind a row, or the color of a count
     // square, for the state of the row. The value is a tree node or a count of a kind. A row of an unknown kind gets a clear brush,
     // so the row still takes the pointer.
-    public sealed class TreeToneConverter : IValueConverter
+    public sealed class CategoryToneConverter : IValueConverter
     {
         private CategoryPalette? palette;
 

@@ -13,7 +13,7 @@
          The DataContext is the tree node. The badges keep their colour under the pointer and when the row is selected. -->
     <UserControl.Styles>
         <Style Selector="Panel.kindcount">
-            <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource TreeTone}, ConverterParameter=Kind}" />
+            <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=Kind}" />
         </Style>
     </UserControl.Styles>
 
@@ -37,7 +37,7 @@
                         ToolTip.Tip="{Binding Description}">
                         <ui:AppIcon
                             IconKey="{Binding IconKey}"
-                            CategoryBrush="{Binding Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
+                            CategoryBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
                         <ui:TextOutlined Theme="{StaticResource TextOutlinedCount}" OutlineBrush="{DynamicResource SurfaceSideBrush}" Text="{Binding Count}" />
                     </Panel>
                 </DataTemplate>

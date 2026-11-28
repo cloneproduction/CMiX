@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Themes
         Color KindHover,
         Color KindSelected)
     {
-        // A color of the tone by its role. The XAML of the tree asks for a role by name (see TreeToneConverter).
+        // A color of the tone by its role. The XAML of the tree asks for a role by name (see CategoryToneConverter).
         public Color Of(ToneRole role) => role switch
         {
             ToneRole.Fill => Fill,
