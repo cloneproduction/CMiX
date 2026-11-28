@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 
 namespace CMiX.UI.Panels
 {
@@ -23,13 +24,20 @@ namespace CMiX.UI.Panels
             Children.CollectionChanged += (s, e) => UpdateChildPositions();
         }
 
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == PositionedControl.PositionProperty)
+                UpdateChildPositions();
+        }
+
         private void UpdateChildPositions()
         {
-            bool vertical = Orientation == Orientation.Vertical;
-            ChildPositions.Assign(
-                Children.OfType<Control>().ToList(),
-                vertical ? ControlPosition.Top : ControlPosition.Left,
-                vertical ? ControlPosition.Bottom : ControlPosition.Right);
+            var children = Children.OfType<Control>().ToList();
+            if (Orientation == Orientation.Vertical)
+                ChildPositions.AssignColumn(children);
+            else
+                ChildPositions.AssignRow(children, PositionedControl.GetPosition(this));
         }
     }
 }

@@ -7,6 +7,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using CMiX.UI.AttachedProperties;
 
 namespace CMiX.UI.Panels
 {
@@ -20,14 +21,21 @@ namespace CMiX.UI.Panels
 
         private bool IsOneRow(int count) => Rows == 1 || (Rows == 0 && Columns >= count);
 
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == PositionedControl.PositionProperty)
+                UpdateChildPositions();
+        }
+
         private void UpdateChildPositions()
         {
             var children = Children.OfType<Control>().ToList();
             bool vertical = !IsOneRow(children.Count) && (Columns == 1 || Rows > Columns);
-            ChildPositions.Assign(
-                children,
-                vertical ? ControlPosition.Top : ControlPosition.Left,
-                vertical ? ControlPosition.Bottom : ControlPosition.Right);
+            if (vertical)
+                ChildPositions.AssignColumn(children);
+            else
+                ChildPositions.AssignRow(children, PositionedControl.GetPosition(this));
         }
 
         // One row puts each child between rounded edges, so the row fills its width to the pixel.

@@ -39,6 +39,18 @@ namespace CMiX.UI.Converters
                 bottom && left ? radius : 0);
         }
 
+        // A control of a row keeps the left or the right side of the row only when the outer place of the row keeps that side. One control takes the outer place.
+        public static ControlPosition PlaceInRow(ControlPosition outer, int index, int count)
+        {
+            if (count == 1)
+                return outer;
+            if (index == 0 && IsFirstOfRow(outer))
+                return ControlPosition.Left;
+            if (index == count - 1 && IsLastOfRow(outer))
+                return ControlPosition.Right;
+            return ControlPosition.None;
+        }
+
         // A part of the Start or the End side keeps every corner of its place when the rest of the shape after it is narrower than the radius.
         public static CornerSide SideNearEnd(CornerSide side, double restWidth, double radius)
         {

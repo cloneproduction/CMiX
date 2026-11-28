@@ -207,5 +207,33 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(new Thickness(left, top, L, L), edges);
         }
+
+        [Theory]
+        [InlineData(ControlPosition.All, ControlPosition.Left, ControlPosition.None, ControlPosition.Right)]
+        [InlineData(ControlPosition.Top, ControlPosition.Left, ControlPosition.None, ControlPosition.Right)]
+        [InlineData(ControlPosition.Middle, ControlPosition.Left, ControlPosition.None, ControlPosition.Right)]
+        [InlineData(ControlPosition.Bottom, ControlPosition.Left, ControlPosition.None, ControlPosition.Right)]
+        [InlineData(ControlPosition.Left, ControlPosition.Left, ControlPosition.None, ControlPosition.None)]
+        [InlineData(ControlPosition.Right, ControlPosition.None, ControlPosition.None, ControlPosition.Right)]
+        [InlineData(ControlPosition.None, ControlPosition.None, ControlPosition.None, ControlPosition.None)]
+        public void PlaceInRow_ThreeControls_KeepOnlyTheOuterSidesOfThePlace(ControlPosition outer, ControlPosition first, ControlPosition middle, ControlPosition last)
+        {
+            Assert.Equal(first, ControlPositionRules.PlaceInRow(outer, 0, 3));
+            Assert.Equal(middle, ControlPositionRules.PlaceInRow(outer, 1, 3));
+            Assert.Equal(last, ControlPositionRules.PlaceInRow(outer, 2, 3));
+        }
+
+        [Theory]
+        [InlineData(ControlPosition.All)]
+        [InlineData(ControlPosition.Top)]
+        [InlineData(ControlPosition.Middle)]
+        [InlineData(ControlPosition.Bottom)]
+        [InlineData(ControlPosition.Left)]
+        [InlineData(ControlPosition.Right)]
+        [InlineData(ControlPosition.None)]
+        public void PlaceInRow_OneControl_TakesTheOuterPlace(ControlPosition outer)
+        {
+            Assert.Equal(outer, ControlPositionRules.PlaceInRow(outer, 0, 1));
+        }
     }
 }

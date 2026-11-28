@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 
 namespace CMiX.UI.Panels
 {
@@ -25,8 +26,15 @@ namespace CMiX.UI.Panels
             Children.CollectionChanged += (s, e) => UpdateChildPositions();
         }
 
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == PositionedControl.PositionProperty)
+                UpdateChildPositions();
+        }
+
         private void UpdateChildPositions() =>
-            ChildPositions.Assign(ScreenOrder(), ControlPosition.Left, ControlPosition.Right);
+            ChildPositions.AssignRow(ScreenOrder(), PositionedControl.GetPosition(this));
 
         private List<Control> ScreenOrder()
         {

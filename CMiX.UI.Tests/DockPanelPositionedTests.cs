@@ -30,6 +30,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Position_PanelChangesToTheLeftOfARow_LastChildLosesTheRightSide()
+        {
+            var panel = new DockPanelPositioned();
+            var first = Docked(Dock.Left);
+            var last = new Button();
+            panel.Children.Add(first);
+            panel.Children.Add(last);
+
+            PositionedControl.SetPosition(panel, ControlPosition.Left);
+
+            Assert.Equal(ControlPosition.Left, PositionOf(first));
+            Assert.Equal(ControlPosition.None, PositionOf(last));
+        }
+
+        [AvaloniaFact]
         public void Position_LeftFillAndRight_AreLeftNoneRight()
         {
             var panel = new DockPanelPositioned();

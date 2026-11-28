@@ -6,6 +6,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Converters;
 
 namespace CMiX.UI.Panels
 {
@@ -23,15 +24,25 @@ namespace CMiX.UI.Panels
             StyledElement.ParentProperty.Changed.AddClassHandler<Control>((content, _) => PassToContent(content.Parent as Control));
         }
 
-        public static void Assign(IReadOnlyList<Control> row, ControlPosition first, ControlPosition last)
+        // The row keeps only the outer sides of the place of its panel. A vertical place reaches the controls as the inherited column position.
+        public static void AssignRow(IReadOnlyList<Control> row, ControlPosition outer)
         {
             var shown = row.Where(child => child.IsVisible).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
-                var position = PositionAt(i, shown.Count, first, last);
+                PositionedControl.SetPosition(shown[i], ControlPositionRules.PlaceInRow(outer, i, shown.Count));
+                PassToContent(shown[i]);
+            }
+        }
+
+        public static void AssignColumn(IReadOnlyList<Control> column)
+        {
+            var shown = column.Where(child => child.IsVisible).ToList();
+            for (int i = 0; i < shown.Count; i++)
+            {
+                var position = PlaceInColumn(i, shown.Count);
                 PositionedControl.SetPosition(shown[i], position);
-                if (first == ControlPosition.Top)
-                    PositionedControl.SetColumnPosition(shown[i], position);
+                PositionedControl.SetColumnPosition(shown[i], position);
                 PassToContent(shown[i]);
             }
         }
@@ -72,16 +83,15 @@ namespace CMiX.UI.Panels
             _ => [],
         };
 
-        private static ControlPosition PositionAt(int index, int count, ControlPosition first, ControlPosition last)
+        private static ControlPosition PlaceInColumn(int index, int count)
         {
             if (count == 1)
                 return ControlPosition.All;
             if (index == 0)
-                return first;
+                return ControlPosition.Top;
             if (index == count - 1)
-                return last;
-            // A middle control of a vertical stack is Middle, of a horizontal row None: the outline keeps different edges.
-            return first == ControlPosition.Top ? ControlPosition.Middle : ControlPosition.None;
+                return ControlPosition.Bottom;
+            return ControlPosition.Middle;
         }
     }
 }
