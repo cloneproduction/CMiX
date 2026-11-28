@@ -54,9 +54,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(PositionedControl.GetStitched(clear));
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(comboBox));
             Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(clear));
-            Assert.Equal(0, row.HorizontalSpacing);
-            Assert.Equal(comboBox.Bounds.Right, name.Bounds.Left);
-            Assert.Equal(name.Bounds.Right, clear.Bounds.Left);
+            Assert.Equal(-Line.Top, row.HorizontalSpacing);
+            Assert.Equal(comboBox.Bounds.Right - Line.Top, name.Bounds.Left);
+            Assert.Equal(name.Bounds.Right - Line.Top, clear.Bounds.Left);
         }
 
         private static Thickness Line => (Thickness)Application.Current!.FindResource("OutlineThickness")!;
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Null(((PrefabManager)outliner.DataContext!).SelectedItem);
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(comboBox));
             Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(add));
-            Assert.Equal(new Thickness(0, Line.Top, Line.Right, Line.Bottom), border.BorderThickness);
+            Assert.Equal(Line, border.BorderThickness);
         }
 
         [AvaloniaFact]
@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(name.IsVisible);
             Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(name));
-            Assert.Equal(new Thickness(0, Line.Top, Line.Right, Line.Bottom), presenter.BorderThickness);
+            Assert.Equal(Line, presenter.BorderThickness);
             Assert.Same(Application.Current!.FindResource("OutlineInputBrush"), presenter.BorderBrush);
         }
     }

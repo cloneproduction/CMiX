@@ -6,6 +6,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Converters;
@@ -28,6 +29,20 @@ namespace CMiX.UI.Panels
             StackPanel.SpacingProperty.Changed.AddClassHandler<StackPanelPositioned>((row, _) => UpdateInnerPanels(row));
             DockPanel.HorizontalSpacingProperty.Changed.AddClassHandler<DockPanelPositioned>((row, _) => UpdateInnerPanels(row));
             UniformGrid.ColumnSpacingProperty.Changed.AddClassHandler<UniformGridPositioned>((row, _) => UpdateInnerPanels(row));
+            InputElement.IsPointerOverProperty.Changed.AddClassHandler<Control>((child, _) => RaiseWhenActive(child));
+            InputElement.IsKeyboardFocusWithinProperty.Changed.AddClassHandler<Control>((child, _) => RaiseWhenActive(child));
+        }
+
+        // The controls of a stitched panel overlap by one line. The control under the pointer or with the focus draws above its neighbours, so its line is whole.
+        private static void RaiseWhenActive(Control child)
+        {
+            if (child.GetVisualParent() is not IPanelPositioned)
+                return;
+
+            if (child.IsPointerOver || child.IsKeyboardFocusWithin)
+                child.ZIndex = 1;
+            else
+                child.ZIndex = 0;
         }
 
         // The gap of a row decides whether a panel inside it takes its outer place.

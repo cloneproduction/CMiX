@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             toggle.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
 
         [AvaloniaFact]
-        public void Show_AsTheSecondItemOfAColumn_DropsTheTopEdgeAndKeepsTheLeftEdgeOnTheFirst()
+        public void Show_AsTheSecondItemOfAColumn_KeepsTheFullOutlineAndOverlapsByOneLine()
         {
             var control = new TogglesTextStyle { Caption = "Style" };
             Host(new StackPanelPositioned { Children = { new Button { Content = "A" }, control } });
@@ -104,9 +104,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var bold = BorderOf(Toggle(control, "Bold"));
             var italic = BorderOf(Toggle(control, "Italic"));
 
-            Assert.Equal(bold.Bounds.Width, italic.TranslatePoint(default, bold)!.Value.X);
-            Assert.Equal(new Thickness(line, 0, line, line), bold.BorderThickness);
-            Assert.Equal(new Thickness(0, 0, line, line), italic.BorderThickness);
+            Assert.Equal(bold.Bounds.Width - line, italic.TranslatePoint(default, bold)!.Value.X);
+            Assert.Equal(new Thickness(line), bold.BorderThickness);
+            Assert.Equal(new Thickness(line), italic.BorderThickness);
             Assert.Equal(new CornerRadius(0, 0, 0, round), bold.CornerRadius);
             Assert.Equal(new CornerRadius(0, 0, round, 0), italic.CornerRadius);
         }

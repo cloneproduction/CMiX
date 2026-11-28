@@ -54,6 +54,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static readonly StyledProperty<Thickness> LineAboveMarginProperty =
             AvaloniaProperty.Register<RowListTree, Thickness>(nameof(LineAboveMargin));
 
+        public static readonly StyledProperty<Thickness> OutlineEdgesProperty =
+            AvaloniaProperty.Register<RowListTree, Thickness>(nameof(OutlineEdges));
+
         public RowListTree()
         {
             InitializeComponent();
@@ -104,6 +107,13 @@ namespace CMiX.Studio.Avalonia.Views
             private set => SetValue(LineAboveMarginProperty, value);
         }
 
+        // The rows do not overlap: a row after the first has no top edge and shares the line of the row above.
+        public Thickness OutlineEdges
+        {
+            get => GetValue(OutlineEdgesProperty);
+            private set => SetValue(OutlineEdgesProperty, value);
+        }
+
         // The parts of the content exist after the first layout.
         internal Control IconHit => content.KindIcon!;
 
@@ -134,18 +144,32 @@ namespace CMiX.Studio.Avalonia.Views
             else if (change.Property == IsSelectedProperty)
                 PseudoClasses.Set(SelectedClass, IsSelected);
             else if (change.Property == PositionedControl.PositionProperty)
-                LineAboveMargin = LineAboveMarginOf(PositionedControl.GetPosition(this));
+                ShowPosition(PositionedControl.GetPosition(this));
         }
 
-        private static Thickness LineAboveMarginOf(ControlPosition position)
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
-            if (position != ControlPosition.Middle && position != ControlPosition.Bottom)
-                return default;
+            base.OnAttachedToVisualTree(e);
+            ShowPosition(PositionedControl.GetPosition(this));
+        }
 
+        private void ShowPosition(ControlPosition position)
+        {
+            var line = Line();
+            LineAboveMargin = default;
+            OutlineEdges = new Thickness(line);
+            if (position is ControlPosition.Middle or ControlPosition.Bottom)
+            {
+                LineAboveMargin = new Thickness(0, -line, 0, 0);
+                OutlineEdges = new Thickness(line, 0, line, line);
+            }
+        }
+
+        private static double Line()
+        {
             if (Application.Current?.TryFindResource(OutlineThicknessKey, out var value) != true || value is not Thickness outline)
-                return default;
-
-            return new Thickness(0, -outline.Top, 0, 0);
+                return 0;
+            return outline.Top;
         }
 
         private void ShowPlace(ListTreePlace? place)

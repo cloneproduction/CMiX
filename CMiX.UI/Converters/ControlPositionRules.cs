@@ -59,16 +59,9 @@ namespace CMiX.UI.Converters
             return side;
         }
 
-        // A stitched control keeps its right and bottom edges, the left edge when it is first of its row and the top edge when it is first of its column.
-        public static Thickness EdgesOf(ControlPosition position, bool stitched, ControlPosition column, double line)
-        {
-            if (!stitched)
-                return new Thickness(line);
-
-            var left = IsFirstOfRow(position) ? line : 0;
-            var top = IsFirstOfColumn(position, column) ? line : 0;
-            return new Thickness(left, top, line, line);
-        }
+        // Every control keeps the whole line, so each corner draws as the corner of a lone control. A stitched panel overlaps its controls by one line.
+        public static Thickness EdgesOf(ControlPosition position, bool stitched, ControlPosition column, double line) =>
+            new(line);
 
         // A control of a row takes the place of its row. A control with a vertical position or All has its own place.
         private static ControlPosition PlaceInColumn(ControlPosition position, ControlPosition column)

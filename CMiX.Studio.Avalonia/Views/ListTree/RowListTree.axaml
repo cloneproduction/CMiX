@@ -195,15 +195,9 @@
             x:Name="outline"
             ui:PositionedControl.Stitched="True"
             BorderBrush="{DynamicResource OutlineWidgetBrush}"
+            BorderThickness="{Binding OutlineEdges, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
-            IsHitTestVisible="False">
-            <Border.BorderThickness>
-                <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                    <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource AncestorType=Views:RowListTree}" />
-                    <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
-                </MultiBinding>
-            </Border.BorderThickness>
-        </Border>
+            IsHitTestVisible="False" />
 
         <Border
             x:Name="cursorFrame"

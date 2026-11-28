@@ -165,47 +165,17 @@ namespace CMiX.UI.Tests
         }
 
         [Theory]
-        [InlineData(ControlPosition.All, L, L)]
-        [InlineData(ControlPosition.Top, L, L)]
-        [InlineData(ControlPosition.Middle, L, 0)]
-        [InlineData(ControlPosition.Bottom, L, 0)]
-        [InlineData(ControlPosition.Left, L, L)]
-        [InlineData(ControlPosition.Right, 0, L)]
-        [InlineData(ControlPosition.None, 0, L)]
-        public void EdgesOf_StitchedInARow_SharesTheInnerEdges(ControlPosition position, double left, double top)
+        [InlineData(ControlPosition.All)]
+        [InlineData(ControlPosition.Top)]
+        [InlineData(ControlPosition.Middle)]
+        [InlineData(ControlPosition.Bottom)]
+        [InlineData(ControlPosition.Left)]
+        [InlineData(ControlPosition.Right)]
+        [InlineData(ControlPosition.None)]
+        public void EdgesOf_Stitched_KeepsTheFullOutlineInEveryColumn(ControlPosition position)
         {
-            var edges = ControlPositionRules.EdgesOf(position, true, ControlPosition.All, L);
-
-            Assert.Equal(new Thickness(left, top, L, L), edges);
-        }
-
-        [Theory]
-        [InlineData(ControlPosition.All, ControlPosition.Top, L, L)]
-        [InlineData(ControlPosition.Top, ControlPosition.Top, L, L)]
-        [InlineData(ControlPosition.Middle, ControlPosition.Top, L, 0)]
-        [InlineData(ControlPosition.Bottom, ControlPosition.Top, L, 0)]
-        [InlineData(ControlPosition.Left, ControlPosition.Top, L, L)]
-        [InlineData(ControlPosition.Right, ControlPosition.Top, 0, L)]
-        [InlineData(ControlPosition.None, ControlPosition.Top, 0, L)]
-        [InlineData(ControlPosition.All, ControlPosition.Middle, L, L)]
-        [InlineData(ControlPosition.Top, ControlPosition.Middle, L, L)]
-        [InlineData(ControlPosition.Middle, ControlPosition.Middle, L, 0)]
-        [InlineData(ControlPosition.Bottom, ControlPosition.Middle, L, 0)]
-        [InlineData(ControlPosition.Left, ControlPosition.Middle, L, 0)]
-        [InlineData(ControlPosition.Right, ControlPosition.Middle, 0, 0)]
-        [InlineData(ControlPosition.None, ControlPosition.Middle, 0, 0)]
-        [InlineData(ControlPosition.All, ControlPosition.Bottom, L, L)]
-        [InlineData(ControlPosition.Top, ControlPosition.Bottom, L, L)]
-        [InlineData(ControlPosition.Middle, ControlPosition.Bottom, L, 0)]
-        [InlineData(ControlPosition.Bottom, ControlPosition.Bottom, L, 0)]
-        [InlineData(ControlPosition.Left, ControlPosition.Bottom, L, 0)]
-        [InlineData(ControlPosition.Right, ControlPosition.Bottom, 0, 0)]
-        [InlineData(ControlPosition.None, ControlPosition.Bottom, 0, 0)]
-        public void EdgesOf_StitchedInAColumn_KeepsTheTopEdgeOfTheFirstRow(ControlPosition position, ControlPosition column, double left, double top)
-        {
-            var edges = ControlPositionRules.EdgesOf(position, true, column, L);
-
-            Assert.Equal(new Thickness(left, top, L, L), edges);
+            foreach (var column in new[] { ControlPosition.All, ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom })
+                Assert.Equal(new Thickness(L), ControlPositionRules.EdgesOf(position, true, column, L));
         }
 
         [Theory]

@@ -12,9 +12,7 @@ using CMiX.UI.Panels;
 
 namespace CMiX.UI.Converters
 {
-    // The edges of the outline that a control keeps, from its position, the Stitched flag of its group and, as a third value,
-    // its column position. A control outside a stitched group keeps the full outline. Inside one, each control keeps its right
-    // and bottom edges, the first of its row keeps its left edge and a control of the first row keeps its top edge.
+    // The edges of the outline of a control, from its position, the Stitched flag of its group and, as a third value, its column position.
     public class ControlPositionToBorderThicknessConverter : IMultiValueConverter
     {
         public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)

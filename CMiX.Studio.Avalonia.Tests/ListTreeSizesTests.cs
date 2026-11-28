@@ -18,9 +18,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Default_Gap_IsTheTokenSpacingStitched()
+        public void Default_Gap_IsTheTokenListTreeRowGap()
         {
-            Assert.Equal((double)Application.Current!.FindResource("SpacingStitched")!, ListTreeSizes.Default.Gap);
+            Assert.Equal((double)Application.Current!.FindResource("ListTreeRowGap")!, ListTreeSizes.Default.Gap);
         }
     }
 }

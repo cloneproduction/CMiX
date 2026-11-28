@@ -72,8 +72,8 @@
     <x:Double x:Key="SpacingIcon">8</x:Double>
     <!-- The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls. -->
     <x:Double x:Key="SpacingItem">1</x:Double>
-    <!-- No gap: the fields of a group that is one value (a vector, a range) share one line. -->
-    <x:Double x:Key="SpacingStitched">0</x:Double>
+    <!-- Minus OutlineThickness: the fields of a group that is one value (a vector, a range) overlap by one line, so they share it. -->
+    <x:Double x:Key="SpacingStitched">-1</x:Double>
     <!-- The gap between two icon buttons at the end of a row. Each button is a box of ControlHeightXS. -->
     <x:Double x:Key="SpacingIcons">4</x:Double>
 
@@ -162,6 +162,8 @@
 
     <!-- The new list tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
     <x:Double x:Key="ListTreeIndent">16</x:Double>
+    <!-- No gap: a row of the tree has no top edge and shares the line of the row above. -->
+    <x:Double x:Key="ListTreeRowGap">0</x:Double>
     <!-- The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
     <Thickness x:Key="ListTreeMargin">8,8,0,8</Thickness>
     <!-- The space inside the toolbar: SpacingSM. -->

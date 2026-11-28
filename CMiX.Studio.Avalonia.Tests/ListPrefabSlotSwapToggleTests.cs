@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(toggle));
             Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(addBox));
             Assert.True(PositionedControl.GetStitched(toggle));
-            Assert.Equal(0, group.HorizontalSpacing);
+            Assert.Equal(-((Thickness)view.FindResource("OutlineThickness")!).Top, group.HorizontalSpacing);
         }
 
         [AvaloniaFact]

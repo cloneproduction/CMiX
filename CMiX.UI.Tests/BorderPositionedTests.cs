@@ -48,7 +48,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AStitchedColumn_HasTheOuterCornersAndSharesTheLines()
+        public void Show_AStitchedColumn_HasTheOuterCornersAndOverlapsTheLines()
         {
             var top = Field();
             var middle = Field();
@@ -61,12 +61,13 @@ namespace CMiX.UI.Tests
             Assert.Equal(new CornerRadius(0), middle.CornerRadius);
             Assert.Equal(new CornerRadius(0, 0, Radius, Radius), bottom.CornerRadius);
             Assert.Equal(new Thickness(Line), top.BorderThickness);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), middle.BorderThickness);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), bottom.BorderThickness);
+            Assert.Equal(new Thickness(Line), middle.BorderThickness);
+            Assert.Equal(new Thickness(Line), bottom.BorderThickness);
+            Assert.Equal(top.Bounds.Bottom - Line, middle.Bounds.Top);
         }
 
         [AvaloniaFact]
-        public void Show_AStitchedRow_HasTheOuterCornersAndSharesTheLine()
+        public void Show_AStitchedRow_HasTheOuterCornersAndOverlapsTheLine()
         {
             var left = Field();
             var right = Field();
@@ -77,7 +78,8 @@ namespace CMiX.UI.Tests
             Assert.Equal(new CornerRadius(Radius, 0, 0, Radius), left.CornerRadius);
             Assert.Equal(new CornerRadius(0, Radius, Radius, 0), right.CornerRadius);
             Assert.Equal(new Thickness(Line), left.BorderThickness);
-            Assert.Equal(new Thickness(0, Line, Line, Line), right.BorderThickness);
+            Assert.Equal(new Thickness(Line), right.BorderThickness);
+            Assert.Equal(left.Bounds.Right - Line, right.Bounds.Left);
         }
 
         [AvaloniaFact]
@@ -99,11 +101,11 @@ namespace CMiX.UI.Tests
             Assert.Equal(new CornerRadius(Radius, 0, 0, 0), topLeft.CornerRadius);
             Assert.Equal(new CornerRadius(0, 0, Radius, 0), bottomRight.CornerRadius);
             Assert.Equal(new Thickness(Line), topLeft.BorderThickness);
-            Assert.Equal(new Thickness(0, 0, Line, Line), bottomRight.BorderThickness);
+            Assert.Equal(new Thickness(Line), bottomRight.BorderThickness);
         }
 
         [AvaloniaFact]
-        public void ChangePosition_AfterShow_UpdatesTheCornersAndEdges()
+        public void ChangePosition_AfterShow_UpdatesTheCornersAndKeepsTheWholeLine()
         {
             var border = Field();
             TestWindow.Show(border);
@@ -113,7 +115,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new CornerRadius(0, Radius, Radius, 0), border.CornerRadius);
-            Assert.Equal(new Thickness(0, Line, Line, Line), border.BorderThickness);
+            Assert.Equal(new Thickness(Line), border.BorderThickness);
         }
 
         [AvaloniaTheory]

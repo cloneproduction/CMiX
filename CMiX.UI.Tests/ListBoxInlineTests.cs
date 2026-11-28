@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
@@ -66,7 +66,7 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData(-1)]
         [InlineData(1)]
-        public void Items_ThreeItems_ShareOneWidgetOutlineWithNoGap(int selectedIndex)
+        public void Items_ThreeItems_OverlapOneWidgetOutline(int selectedIndex)
         {
             var list = Show(new ObservableCollection<string> { "A", "B", "C" });
             list.SelectedIndex = selectedIndex;
@@ -75,10 +75,10 @@ namespace CMiX.UI.Tests
             var line = Tokens.Get<Thickness>("OutlineThickness").Top;
 
             Assert.Equal(new Thickness(line), BorderOf(items[0]).BorderThickness);
-            Assert.Equal(new Thickness(0, line, line, line), BorderOf(items[1]).BorderThickness);
-            Assert.Equal(new Thickness(0, line, line, line), BorderOf(items[2]).BorderThickness);
+            Assert.Equal(new Thickness(line), BorderOf(items[1]).BorderThickness);
+            Assert.Equal(new Thickness(line), BorderOf(items[2]).BorderThickness);
             Assert.All(items, item => Assert.Equal(Tokens.Color("OutlineWidgetBrush"), ((ISolidColorBrush)BorderOf(item).BorderBrush!).Color));
-            Assert.Equal(items[0].Bounds.Right, items[1].Bounds.Left);
+            Assert.Equal(items[0].Bounds.Right - line, items[1].Bounds.Left);
         }
 
         [AvaloniaFact]

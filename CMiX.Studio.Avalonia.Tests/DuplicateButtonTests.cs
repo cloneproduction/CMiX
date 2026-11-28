@@ -110,11 +110,12 @@ namespace CMiX.Studio.Avalonia.Tests
                 .Concat(new[] { "duplicateButton", "moveUpButton", "moveDownButton", "removeButton" }.Select(name => ButtonIn(view, name)))
                 .ToList();
 
-            // The swap toggle and Add are stitched. The flat buttons follow SpacingIcons apart.
+            // The swap toggle and Add are stitched: they overlap by one line. The flat buttons follow SpacingIcons apart.
             var gaps = Enumerable.Range(1, row.Count - 1).Select(i => LeftOf(row[i], view) - (LeftOf(row[i - 1], view) + row[i - 1].Bounds.Width)).ToList();
             var spacingIcons = (double)view.FindResource("SpacingIcons")!;
+            var line = ((Thickness)view.FindResource("OutlineThickness")!).Top;
 
-            Assert.Equal(new[] { 0, spacingIcons, spacingIcons, spacingIcons, spacingIcons }, gaps);
+            Assert.Equal(new[] { -line, spacingIcons, spacingIcons, spacingIcons, spacingIcons }, gaps);
         }
 
         [AvaloniaFact]

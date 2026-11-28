@@ -70,26 +70,17 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
         {
             ("TextBoxIP", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
-            ("TextBoxIP", Place.ColumnLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
+            ("TextBoxIP", Place.ColumnLast, "TopLeft TopRight", "Step 3.3: the inner TextBox does not get the place"),
             ("TextBoxIP", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the inner TextBox does not get the place"),
-            ("TextBoxIP", Place.RowLast, "TopLeft TopRight BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
-            ("ComboBoxPath", Place.All, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
-            ("ComboBoxPath", Place.ColumnFirst, "TopRight", "Step 3.3: the Button does not get the place"),
+            ("TextBoxIP", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
             ("ComboBoxPath", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
             ("ComboBoxPath", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the ComboBoxCMiX is always Left"),
-            ("ListBoxCaptioned", Place.All, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("ListBoxCaptioned", Place.ColumnFirst, "TopRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("ListBoxCaptioned", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("ListBoxCaptioned", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("TogglesTextStyle", Place.All, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("TogglesTextStyle", Place.ColumnFirst, "TopRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("TogglesTextStyle", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("TogglesTextStyle", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("AxisSelector3", Place.ColumnFirst, "TopRight", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
             ("AxisSelector3", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
-            ("AxisSelector3", Place.RowLast, "TopLeft TopRight BottomLeft", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
-            ("RangeValue", Place.All, "TopRight BottomRight", "Step 3.3: the two DragValues are always Left and Right"),
-            ("RangeValue", Place.ColumnFirst, "TopRight", "Step 3.3: the two DragValues are always Left and Right"),
+            ("AxisSelector3", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
             ("RangeValue", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the two DragValues are always Left and Right"),
             ("RangeValue", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the two DragValues are always Left and Right"),
         };
@@ -218,28 +209,44 @@ namespace CMiX.Studio.Avalonia.Tests
             prepare(window, target);
             Dispatcher.UIThread.RunJobs();
 
-            var origin = target.TranslatePoint(new Point(0, 0), window)!.Value;
-            var bounds = new PixelRect((int)Math.Round(origin.X), (int)Math.Round(origin.Y), (int)Math.Round(target.Bounds.Width), (int)Math.Round(target.Bounds.Height));
+            var bounds = PixelBoundsOf(target, window);
+            var neighbours = NeighboursOf(root, target).Select(neighbour => PixelBoundsOf(neighbour, window)).ToList();
             var one = Capture(window, BackgroundOne);
             var two = Capture(window, BackgroundTwo);
             window.Close();
 
-            var field = FieldOf(one, two, bounds);
+            var field = FieldOf(one, two, bounds, neighbours);
             var blocks = Enum.GetValues<Corner>().ToDictionary(corner => corner, corner => CornerBlock(one, two, field, corner));
             return new Measured(new Size(field.Width, field.Height), blocks);
         }
 
-        // The field is the part of the control that paints. A caption column without a caption paints nothing.
-        // The middle row and the middle column of the field reach its edges, also when the corners are round.
-        private static PixelRect FieldOf(Frame one, Frame two, PixelRect bounds)
+        private static PixelRect PixelBoundsOf(Control control, Window window)
         {
+            var origin = control.TranslatePoint(new Point(0, 0), window)!.Value;
+            return new PixelRect((int)Math.Round(origin.X), (int)Math.Round(origin.Y), (int)Math.Round(control.Bounds.Width), (int)Math.Round(control.Bounds.Height));
+        }
+
+        private static IEnumerable<Control> NeighboursOf(Control root, Control target)
+        {
+            if (root is not Panel panel)
+                return [];
+            return panel.Children.Where(child => child != target);
+        }
+
+        // The field is the part of the control that paints. A caption column without a caption paints nothing.
+        // A neighbour overlaps the control by one line, so a pixel inside the bounds of a neighbour is not part of the field.
+        // The middle row and the middle column of the field reach its edges, also when the corners are round.
+        private static PixelRect FieldOf(Frame one, Frame two, PixelRect bounds, List<PixelRect> neighbours)
+        {
+            bool Paints(int x, int y) => !neighbours.Any(neighbour => neighbour.Contains(new PixelPoint(x, y))) && Coverage(one, two, x, y) >= 0.5;
+
             var middleY = bounds.Y + bounds.Height / 2;
-            var row = Enumerable.Range(bounds.X, bounds.Width).Where(x => Coverage(one, two, x, middleY) >= 0.5).ToList();
+            var row = Enumerable.Range(bounds.X, bounds.Width).Where(x => Paints(x, middleY)).ToList();
             if (row.Count == 0)
                 return bounds;
 
             var middleX = (row.First() + row.Last()) / 2;
-            var column = Enumerable.Range(bounds.Y, bounds.Height).Where(y => Coverage(one, two, middleX, y) >= 0.5).ToList();
+            var column = Enumerable.Range(bounds.Y, bounds.Height).Where(y => Paints(middleX, y)).ToList();
             return new PixelRect(row.First(), column.First(), row.Last() - row.First() + 1, column.Last() - column.First() + 1);
         }
 

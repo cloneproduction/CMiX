@@ -47,15 +47,17 @@ namespace CMiX.UI.Panels
 
             var cells = Math.Max(count, Columns);
             var cell = (finalSize.Width - ColumnSpacing * (cells - 1)) / cells;
+            // Each cell starts one spacing after the rounded end of the cell before, so a stitched row overlaps by exactly one line.
             var index = 0;
+            var left = 0.0;
             foreach (var child in Children)
             {
                 if (!child.IsVisible)
                     continue;
 
-                var left = Math.Round(index * (cell + ColumnSpacing));
                 var right = Math.Round(index * (cell + ColumnSpacing) + cell);
                 child.Arrange(new Rect(left, 0, right - left, finalSize.Height));
+                left = right + ColumnSpacing;
                 index++;
             }
             return finalSize;

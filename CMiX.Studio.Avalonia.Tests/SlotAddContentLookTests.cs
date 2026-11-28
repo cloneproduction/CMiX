@@ -22,7 +22,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The button that adds an item is the right end of a stitched pair: the swap toggle is on its left. So it has the right
-    // corners and no left edge, whatever the kind of control that the caller gives to the slot.
+    // corners and the full outline, whatever the kind of control that the caller gives to the slot.
     public class SlotAddContentLookTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var border = cornered.GetVisualDescendants().OfType<Border>().First();
             Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(cornered));
             Assert.Equal(Application.Current.FindResource("CornerRadiusRight"), border.CornerRadius);
-            Assert.Equal(new Thickness(0, line.Top, line.Right, line.Bottom), border.BorderThickness);
+            Assert.Equal(line, border.BorderThickness);
         }
 
         private static PrefabManager Manager() => TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();

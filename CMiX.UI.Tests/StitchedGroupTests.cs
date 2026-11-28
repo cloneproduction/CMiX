@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -25,8 +26,8 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // A group that is one value (a vector, a range) has no gap and one shared line: each field keeps its trailing edge,
-    // the first keeps its leading edge too. Separate values on a card keep SpacingItem and a full outline each.
+    // A group that is one value (a vector, a range) shares one line: each field keeps its full outline and the panel overlaps the fields by one line.
+    // Separate values on a card keep SpacingItem and a full outline each.
     public class StitchedGroupTests
     {
         private static double Line => Tokens.Get<Thickness>("OutlineThickness").Top;
@@ -45,9 +46,52 @@ namespace CMiX.UI.Tests
             var borders = ValueBorders(vector);
 
             Assert.Equal(Tokens.Get<double>("SpacingStitched"), panel.Spacing);
-            Assert.Equal(0, panel.Spacing);
+            Assert.Equal(-Line, panel.Spacing);
             Assert.Equal(new Thickness(Line), borders[0].BorderThickness);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), borders[1].BorderThickness);
+            Assert.Equal(new Thickness(Line), borders[1].BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void SpacingStitched_Token_IsMinusTheOutline()
+        {
+            Assert.Equal(-Line, Tokens.Get<double>("SpacingStitched"));
+        }
+
+        [AvaloniaFact]
+        public void PointerOver_AMiddleButton_DrawsAboveItsNeighbours()
+        {
+            var buttons = new[] { new Button { Width = 40 }, new Button { Width = 40 }, new Button { Width = 40 } };
+            var row = new StackPanelPositioned { Orientation = Orientation.Horizontal };
+            foreach (var button in buttons)
+                row.Children.Add(button);
+            var window = TestWindow.Show(row, 300, 100);
+            var middle = buttons[1].TranslatePoint(new Point(20, 10), window)!.Value;
+
+            window.MouseMove(middle);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(buttons[1].IsPointerOver);
+            Assert.True(buttons[1].ZIndex > buttons[0].ZIndex);
+            Assert.True(buttons[1].ZIndex > buttons[2].ZIndex);
+
+            window.MouseMove(new Point(290, 90));
+            Dispatcher.UIThread.RunJobs();
+            Assert.All(buttons, button => Assert.Equal(0, button.ZIndex));
+        }
+
+        [AvaloniaFact]
+        public void Focus_AMiddleTextBox_DrawsAboveItsNeighbours()
+        {
+            var boxes = new[] { new TextBox { Width = 40 }, new TextBox { Width = 40 }, new TextBox { Width = 40 } };
+            var column = new StackPanelPositioned();
+            foreach (var box in boxes)
+                column.Children.Add(box);
+            TestWindow.Show(column, 300, 200);
+
+            boxes[1].Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(boxes[1].ZIndex > boxes[0].ZIndex);
+            Assert.True(boxes[1].ZIndex > boxes[2].ZIndex);
         }
 
         [AvaloniaFact]
@@ -66,7 +110,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void StackPanelPositioned_Default_HasNoGapAndSharesTheLine()
+        public void StackPanelPositioned_Default_OverlapsItsControlsByOneLine()
         {
             var top = new DragValue { Width = 200 };
             var bottom = new DragValue { Width = 200 };
@@ -77,11 +121,11 @@ namespace CMiX.UI.Tests
             var borders = ValueBorders(stack);
 
             Assert.Equal(Tokens.Get<double>("SpacingStitched"), stack.Spacing);
-            Assert.Equal(0, stack.Spacing);
+            Assert.Equal(-Line, stack.Spacing);
             Assert.True(PositionedControl.GetStitched(top));
-            Assert.Equal(top.Bounds.Bottom, bottom.Bounds.Top);
+            Assert.Equal(top.Bounds.Bottom - Line, bottom.Bounds.Top);
             Assert.Equal(new Thickness(Line), borders[0].BorderThickness);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), borders[1].BorderThickness);
+            Assert.Equal(new Thickness(Line), borders[1].BorderThickness);
         }
 
         [AvaloniaFact]
@@ -97,7 +141,7 @@ namespace CMiX.UI.Tests
             var bottomBorder = Parts.Find<Border>(bottom.GetVisualDescendants().OfType<ToggleButton>().First(), "border");
 
             Assert.Equal(new Thickness(Line), topBorder.BorderThickness);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), bottomBorder.BorderThickness);
+            Assert.Equal(new Thickness(Line), bottomBorder.BorderThickness);
             Assert.Equal(topBorder.TranslatePoint(default, stack)!.Value.X, bottomBorder.TranslatePoint(default, stack)!.Value.X);
             Assert.True(topBorder.TranslatePoint(default, stack)!.Value.X > 0);
         }
@@ -138,30 +182,26 @@ namespace CMiX.UI.Tests
         [InlineData("Button")]
         [InlineData("ToggleButton")]
         [InlineData("ButtonIcon")]
-        public void Show_ButtonsInAStitchedRow_DropTheLeftEdgeAfterTheFirst(string kind)
+        public void Show_ButtonsInAStitchedRow_KeepTheFullOutline(string kind)
         {
             var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
 
             var edges = ShowButtonEdges(kind, group);
 
-            Assert.Equal(new Thickness(Line), edges[0]);
-            Assert.Equal(new Thickness(0, Line, Line, Line), edges[1]);
-            Assert.Equal(new Thickness(0, Line, Line, Line), edges[2]);
+            Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
         }
 
         [AvaloniaTheory]
         [InlineData("Button")]
         [InlineData("ToggleButton")]
         [InlineData("ButtonIcon")]
-        public void Show_ButtonsInAStitchedColumn_DropTheTopEdgeAfterTheFirst(string kind)
+        public void Show_ButtonsInAStitchedColumn_KeepTheFullOutline(string kind)
         {
             var group = new StackPanelPositioned { Orientation = Orientation.Vertical };
 
             var edges = ShowButtonEdges(kind, group);
 
-            Assert.Equal(new Thickness(Line), edges[0]);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[1]);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[2]);
+            Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
         }
 
         [AvaloniaTheory]
@@ -178,7 +218,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void DockPanelPositioned_Default_HasNoGapAndSharesTheLine()
+        public void DockPanelPositioned_Default_OverlapsItsControlsByOneLine()
         {
             var left = new Button { Content = "A", Width = 40 };
             var right = new Button { Content = "B", Width = 40 };
@@ -188,10 +228,10 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(Tokens.Get<double>("SpacingStitched"), row.HorizontalSpacing);
-            Assert.Equal(0, row.HorizontalSpacing);
+            Assert.Equal(-Line, row.HorizontalSpacing);
             Assert.True(PositionedControl.GetStitched(left));
             Assert.Equal(new Thickness(Line), Parts.Find<Border>(left, "border").BorderThickness);
-            Assert.Equal(new Thickness(0, Line, Line, Line), Parts.Find<Border>(right, "border").BorderThickness);
+            Assert.Equal(new Thickness(Line), Parts.Find<Border>(right, "border").BorderThickness);
         }
 
         [AvaloniaTheory]
@@ -215,7 +255,7 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(added));
             Assert.True(PositionedControl.GetStitched(added));
-            Assert.Equal(new Thickness(0, Line, Line, Line), Parts.Find<Border>(added, "border").BorderThickness);
+            Assert.Equal(new Thickness(Line), Parts.Find<Border>(added, "border").BorderThickness);
         }
 
         [AvaloniaFact]
@@ -283,15 +323,13 @@ namespace CMiX.UI.Tests
         [InlineData("DragValueEditing")]
         [InlineData("TextBox")]
         [InlineData("TextBoxEditableEditing")]
-        public void Show_FieldsInAStitchedRow_DropTheLeftEdgeAfterTheFirst(string kind)
+        public void Show_FieldsInAStitchedRow_KeepTheFullOutline(string kind)
         {
             var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
 
             var edges = ShowFieldEdges(kind, group);
 
-            Assert.Equal(new Thickness(Line), edges[0]);
-            Assert.Equal(new Thickness(0, Line, Line, Line), edges[1]);
-            Assert.Equal(new Thickness(0, Line, Line, Line), edges[2]);
+            Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
         }
 
         [AvaloniaTheory]
@@ -300,15 +338,13 @@ namespace CMiX.UI.Tests
         [InlineData("DragValueEditing")]
         [InlineData("TextBox")]
         [InlineData("TextBoxEditableEditing")]
-        public void Show_FieldsInAStitchedColumn_DropTheTopEdgeAfterTheFirst(string kind)
+        public void Show_FieldsInAStitchedColumn_KeepTheFullOutline(string kind)
         {
             var group = new StackPanelPositioned { Orientation = Orientation.Vertical };
 
             var edges = ShowFieldEdges(kind, group);
 
-            Assert.Equal(new Thickness(Line), edges[0]);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[1]);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[2]);
+            Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
         }
 
         [AvaloniaTheory]
@@ -334,16 +370,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData(ControlPosition.Left, 1, 1, 1, 1)]
-        [InlineData(ControlPosition.None, 0, 1, 1, 1)]
-        [InlineData(ControlPosition.Right, 0, 1, 1, 1)]
-        [InlineData(ControlPosition.Top, 1, 1, 1, 1)]
-        [InlineData(ControlPosition.Middle, 1, 0, 1, 1)]
-        [InlineData(ControlPosition.Bottom, 1, 0, 1, 1)]
-        [InlineData(ControlPosition.All, 1, 1, 1, 1)]
-        public void Convert_AStitchedPosition_KeepsItsTrailingEdgeAndTheFirstItsLeadingEdge(ControlPosition position, int left, int top, int right, int bottom)
+        [InlineData(ControlPosition.Left)]
+        [InlineData(ControlPosition.None)]
+        [InlineData(ControlPosition.Right)]
+        [InlineData(ControlPosition.Top)]
+        [InlineData(ControlPosition.Middle)]
+        [InlineData(ControlPosition.Bottom)]
+        [InlineData(ControlPosition.All)]
+        public void Convert_AStitchedPosition_KeepsTheFullOutline(ControlPosition position)
         {
-            Assert.Equal(new Thickness(left * Line, top * Line, right * Line, bottom * Line), Convert(position, stitched: true));
+            Assert.Equal(new Thickness(Line), Convert(position, stitched: true));
         }
 
         [AvaloniaTheory]
@@ -376,16 +412,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData(ControlPosition.Left, ControlPosition.Top, 1, 1)]
-        [InlineData(ControlPosition.None, ControlPosition.Top, 0, 1)]
-        [InlineData(ControlPosition.Left, ControlPosition.Middle, 1, 0)]
-        [InlineData(ControlPosition.None, ControlPosition.Bottom, 0, 0)]
-        [InlineData(ControlPosition.Right, ControlPosition.Bottom, 0, 0)]
-        [InlineData(ControlPosition.Bottom, ControlPosition.Bottom, 1, 0)]
-        [InlineData(ControlPosition.All, ControlPosition.Bottom, 1, 1)]
-        public void Convert_APositionInARowOfAColumn_KeepsTheTopEdgeOnlyInTheFirstRow(ControlPosition position, ControlPosition column, int left, int top)
+        [InlineData(ControlPosition.Left, ControlPosition.Top)]
+        [InlineData(ControlPosition.None, ControlPosition.Top)]
+        [InlineData(ControlPosition.Left, ControlPosition.Middle)]
+        [InlineData(ControlPosition.None, ControlPosition.Bottom)]
+        [InlineData(ControlPosition.Right, ControlPosition.Bottom)]
+        [InlineData(ControlPosition.Bottom, ControlPosition.Bottom)]
+        [InlineData(ControlPosition.All, ControlPosition.Bottom)]
+        public void Convert_APositionInARowOfAColumn_KeepsTheFullOutline(ControlPosition position, ControlPosition column)
         {
-            Assert.Equal(new Thickness(left * Line, top * Line, Line, Line), ConvertInColumn(position, column));
+            Assert.Equal(new Thickness(Line), ConvertInColumn(position, column));
         }
 
         [AvaloniaTheory]
@@ -424,25 +460,25 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_InlineChoicesAsTheSecondItemOfAColumn_DropTheTopEdgeAndKeepTheLeftEdgeOnTheFirst()
+        public void Show_InlineChoicesAsTheSecondItemOfAColumn_KeepTheFullOutlineAndRoundOnlyTheBottom()
         {
             var bottom = ShowTwoListsInAColumn()[1];
 
-            Assert.Equal(new Thickness(Line, 0, Line, Line), InlineChoice(bottom, 0).BorderThickness);
-            Assert.Equal(new Thickness(0, 0, Line, Line), InlineChoice(bottom, 1).BorderThickness);
-            Assert.Equal(new Thickness(0, 0, Line, Line), InlineChoice(bottom, 2).BorderThickness);
+            Assert.Equal(new Thickness(Line), InlineChoice(bottom, 0).BorderThickness);
+            Assert.Equal(new Thickness(Line), InlineChoice(bottom, 1).BorderThickness);
+            Assert.Equal(new Thickness(Line), InlineChoice(bottom, 2).BorderThickness);
             Assert.Equal(new CornerRadius(0, 0, 0, Round), InlineChoice(bottom, 0).CornerRadius);
             Assert.Equal(new CornerRadius(0), InlineChoice(bottom, 1).CornerRadius);
             Assert.Equal(new CornerRadius(0, 0, Round, 0), InlineChoice(bottom, 2).CornerRadius);
         }
 
         [AvaloniaFact]
-        public void Show_InlineChoicesAsTheFirstItemOfAColumn_KeepTheTopEdgeAndRoundOnlyTheTop()
+        public void Show_InlineChoicesAsTheFirstItemOfAColumn_KeepTheFullOutlineAndRoundOnlyTheTop()
         {
             var top = ShowTwoListsInAColumn()[0];
 
             Assert.Equal(new Thickness(Line), InlineChoice(top, 0).BorderThickness);
-            Assert.Equal(new Thickness(0, Line, Line, Line), InlineChoice(top, 1).BorderThickness);
+            Assert.Equal(new Thickness(Line), InlineChoice(top, 1).BorderThickness);
             Assert.Equal(new CornerRadius(Round, 0, 0, 0), InlineChoice(top, 0).CornerRadius);
             Assert.Equal(new CornerRadius(0, Round, 0, 0), InlineChoice(top, 2).CornerRadius);
         }
@@ -471,7 +507,7 @@ namespace CMiX.UI.Tests
         [InlineData("DragValueEditing")]
         [InlineData("TextBox")]
         [InlineData("TextBoxEditableEditing")]
-        public void Show_ARowAsTheSecondItemOfAColumn_DropsTheTopEdgeAndKeepsTheLeftEdgeOnTheFirst(string kind)
+        public void Show_ARowAsTheSecondItemOfAColumn_KeepsTheFullOutline(string kind)
         {
             var controls = new[] { CreateJoined(kind), CreateJoined(kind), CreateJoined(kind) };
             var row = new StackPanelPositioned { Orientation = Orientation.Horizontal };
@@ -490,9 +526,7 @@ namespace CMiX.UI.Tests
 
             var edges = controls.Select(control => EdgesOf(kind, control)).ToList();
 
-            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[0]);
-            Assert.Equal(new Thickness(0, 0, Line, Line), edges[1]);
-            Assert.Equal(new Thickness(0, 0, Line, Line), edges[2]);
+            Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
         }
 
         [AvaloniaFact]
@@ -539,7 +573,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new Thickness(Line), SwatchOutline(top).BorderThickness);
-            Assert.Equal(new Thickness(Line, 0, Line, Line), SwatchOutline(bottom).BorderThickness);
+            Assert.Equal(new Thickness(Line), SwatchOutline(bottom).BorderThickness);
             Assert.Equal(new CornerRadius(Round, Round, 0, 0), SwatchOutline(top).CornerRadius);
             Assert.Equal(new CornerRadius(0, 0, Round, Round), SwatchOutline(bottom).CornerRadius);
             Assert.Equal(new CornerRadius(0, 0, Round, 0), Parts.Find<Border>(bottom, "borderAlpha").CornerRadius);

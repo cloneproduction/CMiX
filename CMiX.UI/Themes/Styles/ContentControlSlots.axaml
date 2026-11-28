@@ -7,7 +7,7 @@
     <ControlTheme x:Key="{x:Type ui:ContentControlSlots}" TargetType="ui:ContentControlSlots">
         <Setter Property="Template">
             <ControlTemplate>
-                <DockPanel HorizontalSpacing="{DynamicResource SpacingStitched}">
+                <DockPanel>
 
                     <Panel
                         Name="cellLeading"
