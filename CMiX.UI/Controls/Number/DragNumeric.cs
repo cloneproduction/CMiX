@@ -26,7 +26,7 @@ namespace CMiX.UI.Controls.Number
             _endDragOfOwner = endDragOfOwner;
         }
 
-        // The positions are in the units of the visual. The captured element hides the cursor. A cancel calls endDragOfOwner.
+        // The positions are in the units of the visual. The captured element hides the cursor on HideCursor. A cancel calls endDragOfOwner.
         public static DragNumeric Start(Control owner, Visual visual, Point start, InputElement captured, Action endDragOfOwner)
         {
             var drag = new DragNumeric(new DragCursorWrap(visual, start, captured), InteractionHost.BeginDrag(owner.DataContext), endDragOfOwner);
@@ -38,6 +38,8 @@ namespace CMiX.UI.Controls.Number
 
         // The position of the pointer in the units of the visual, as if the cursor had never been moved by a wrap.
         public Point Position(PointerEventArgs e) => _wrap.Position(e);
+
+        public void HideCursor() => _wrap.HideCursor();
 
         // Ends the drag and keeps the value.
         public void CommitMode()

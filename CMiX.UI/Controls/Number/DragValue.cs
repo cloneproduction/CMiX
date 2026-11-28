@@ -126,6 +126,7 @@ namespace CMiX.UI.Controls.Number
                     return;
 
                 _dragging = true;
+                _drag?.HideCursor();
                 _lastPosition = current;
                 return;
             }

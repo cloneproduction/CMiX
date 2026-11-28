@@ -9,7 +9,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Parts
 {
     // Keeps a drag going when the real cursor reaches the edge of the window, like the continuous grab of Blender.
-    // The cursor of the captured element hides from the press to Dispose, also when the mouse leaves the control.
+    // The cursor of the captured element hides from HideCursor to Dispose, also when the mouse leaves the control.
     // At the edge the cursor is placed near the opposite edge, and the jump is taken out of the positions that this
     // class returns, so the control sees one continuous movement.
     // The cursor stays over the window, and so does the release. Over another window, the release can go to that
@@ -45,8 +45,9 @@ namespace CMiX.UI.Controls.Parts
             this.visual = visual;
             this.captured = captured;
             last = start;
-            captured.Cursor = new Cursor(StandardCursorType.None);
         }
+
+        public void HideCursor() => captured.Cursor = new Cursor(StandardCursorType.None);
 
         // The cursor of the theme comes back. No theme of CMiX sets a cursor on the control itself.
         public void Dispose() => captured.ClearValue(InputElement.CursorProperty);
