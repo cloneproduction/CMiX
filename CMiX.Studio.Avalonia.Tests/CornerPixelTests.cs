@@ -48,6 +48,8 @@ namespace CMiX.Studio.Avalonia.Tests
         private const double Tolerance = 0.1;
         // At a square joint Avalonia leaves about 19% background in the outer pixel. Two pixels above this share are both covered.
         private const double Covered = 0.8;
+        // Anti-aliasing moves a channel by up to 6. A fill over the arc of a line moves it by about 50.
+        private const int ColorTolerance = 16;
         private static readonly Color BackgroundOne = Color.FromRgb(255, 0, 255);
         private static readonly Color BackgroundTwo = Color.FromRgb(0, 255, 0);
         private static readonly string[] Items = ["A", "B", "C"];
@@ -61,7 +63,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private sealed record Case(string Name, Func<Control> Create, Action<Window, Control> Prepare, PlaceCheck[] Places);
 
-        private sealed record Measured(Size Size, Dictionary<Corner, double[]> Blocks);
+        // The coverage of each pixel of a corner block, and its color on BackgroundOne.
+        private sealed record Measured(Size Size, Dictionary<Corner, double[]> Blocks, Dictionary<Corner, Color[]> Colors);
 
         private sealed class ColorValue
         {
@@ -212,7 +215,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var field = FieldOf(one, two, bounds, neighbours);
             var blocks = Enum.GetValues<Corner>().ToDictionary(corner => corner, corner => CornerBlock(one, two, field, corner));
-            return new Measured(new Size(field.Width, field.Height), blocks);
+            var colors = Enum.GetValues<Corner>().ToDictionary(corner => corner, corner => ColorBlock(one, field, corner));
+            return new Measured(new Size(field.Width, field.Height), blocks, colors);
         }
 
         private static PixelRect PixelBoundsOf(Control control, Window window)
@@ -281,6 +285,26 @@ namespace CMiX.Studio.Avalonia.Tests
             return block;
         }
 
+        // The colors of the same pixels as CornerBlock, on BackgroundOne. The frame is BGRA.
+        private static Color[] ColorBlock(Frame one, PixelRect bounds, Corner corner)
+        {
+            var right = corner is Corner.TopRight or Corner.BottomRight;
+            var bottom = corner is Corner.BottomRight or Corner.BottomLeft;
+            var block = new Color[Block * Block];
+            for (var row = 0; row < Block; row++)
+            {
+                for (var column = 0; column < Block; column++)
+                {
+                    var x = right ? bounds.Right - 1 - column : bounds.X + column;
+                    var y = bottom ? bounds.Bottom - 1 - row : bounds.Y + row;
+                    var offset = y * one.RowBytes + x * 4;
+                    block[row * Block + column] = Color.FromRgb(one.Pixels[offset + 2], one.Pixels[offset + 1], one.Pixels[offset]);
+                }
+            }
+
+            return block;
+        }
+
         // A pixel that shows the background changes with it. A pixel that the control covers does not.
         private static double Coverage(Frame one, Frame two, int x, int y)
         {
@@ -293,6 +317,22 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static bool Matches(double[] measured, double[] expected) =>
             measured.Zip(expected).All(pair => IsSamePixel(pair.First, pair.Second));
+
+        // Only for a reference with the brushes of the control: a fill over the round line keeps the coverage and changes the color.
+        private static bool MatchesInColor(Measured measured, Measured expected, Corner corner) =>
+            Matches(measured.Blocks[corner], expected.Blocks[corner])
+            && measured.Colors[corner].Zip(expected.Colors[corner]).All(pair => IsSameColor(pair.First, pair.Second));
+
+        private static bool IsSameColor(Color measured, Color expected) =>
+            Math.Abs(measured.R - expected.R) <= ColorTolerance
+            && Math.Abs(measured.G - expected.G) <= ColorTolerance
+            && Math.Abs(measured.B - expected.B) <= ColorTolerance;
+
+        private static string Line(string name, Measured measured, Measured expected, Corner corner) =>
+            $"{name} {corner}: measured {Short(measured.Blocks[corner])} {Hex(measured.Colors[corner])} expected {Short(expected.Blocks[corner])} {Hex(expected.Colors[corner])}";
+
+        private static string Hex(Color[] block) =>
+            string.Join("/", block.Chunk(Block).Select(row => string.Join(" ", row.Select(color => $"{color.R:X2}{color.G:X2}{color.B:X2}"))));
 
         private static bool IsSamePixel(double measured, double expected)
         {
@@ -359,9 +399,82 @@ namespace CMiX.Studio.Avalonia.Tests
             var expected = Measure(PlainPanelSide(measured.Size), Place.All, (_, _) => { });
 
             var wrong = Enum.GetValues<Corner>()
-                .Where(corner => !Matches(measured.Blocks[corner], expected.Blocks[corner]))
-                .Select(corner => $"PanelSide {choiceName} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}")
+                .Where(corner => !MatchesInColor(measured, expected, corner))
+                .Select(corner => Line($"PanelSide {choiceName}", measured, expected, corner))
                 .ToList();
+            Assert.True(wrong.Count == 0, "These corners differ from a plain Border:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
+        private const int LayerCount = 20;
+        private const int ScrollStep = 3;
+        private const int ScrollSteps = 7;
+
+        // The choices whose scrolled list reaches the bottom edge of the panel. Under the list of Tabs is the master beat.
+        public static TheoryData<string> ScrolledChoiceNames() => new() { "Tree", "Assets", "Inspector", "Settings" };
+
+        // A composition of many layers. The tree selects every row and hides the key hints, the inspector shows the first layer.
+        private static PanelSide LongPanelSide(PanelChoice choice)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var viewModel = provider.GetRequiredService<MainViewModel>();
+            provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
+            viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+            var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
+            for (var i = 0; i < LayerCount; i++)
+                composition.LayerManager.AddItem(typeof(Layer));
+            var tree = viewModel.ProjectTree;
+            TestServiceProviderFactory.ExpandAll(tree);
+            tree.Interface.ShowKeyHints = false;
+            var layerNode = tree.CompositionNodes()[0].Children[0].Children[0];
+            tree.SelectedNode = layerNode;
+            tree.Inspect(layerNode);
+            if (choice == PanelChoice.Tree)
+            {
+                foreach (var node in AllNodes(tree.Roots))
+                    tree.AddToSelection(node);
+            }
+
+            return new PanelSide { Width = 200, Height = 140, Choices = PanelChoice.All, Choice = choice, Context = viewModel };
+        }
+
+        private static IEnumerable<CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode> AllNodes(IEnumerable<CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode> nodes) =>
+            nodes.SelectMany(node => AllNodes(node.Children).Prepend(node));
+
+        private static ScrollViewer? LongestScrollerOf(Control panel) =>
+            panel.GetVisualDescendants().OfType<ScrollViewer>()
+                .Where(scroller => scroller.IsEffectivelyVisible && scroller.Extent.Height > scroller.Viewport.Height + 1)
+                .OrderByDescending(scroller => scroller.Extent.Height)
+                .FirstOrDefault();
+
+        // The list is longer than the panel and scrolled to the middle, then a step further, so a row edge and a row fill pass under the bottom corners.
+        [AvaloniaTheory]
+        [MemberData(nameof(ScrolledChoiceNames))]
+        public void Render_PanelSideScrolled_MatchesTheCornersOfABorder(string choiceName)
+        {
+            var choice = PanelChoice.All.Single(c => c.Name == choiceName);
+            var wrong = new List<string>();
+            var scrolls = false;
+            for (var step = 0; step < ScrollSteps; step++)
+            {
+                var offset = step * ScrollStep;
+                var measured = Measure(LongPanelSide(choice), Place.All, (_, panel) =>
+                {
+                    TestServiceProviderFactory.Pump();
+                    var scroller = LongestScrollerOf(panel);
+                    if (scroller == null)
+                        return;
+                    scrolls = true;
+                    var middle = Math.Floor((scroller.Extent.Height - scroller.Viewport.Height) / 2);
+                    scroller.Offset = new Vector(0, middle + offset);
+                    TestServiceProviderFactory.Pump();
+                });
+                var expected = Measure(PlainPanelSide(measured.Size), Place.All, (_, _) => { });
+                wrong.AddRange(Enum.GetValues<Corner>()
+                    .Where(corner => !MatchesInColor(measured, expected, corner))
+                    .Select(corner => Line($"PanelSide {choiceName} scrolled +{offset}", measured, expected, corner)));
+            }
+
+            Assert.True(scrolls, $"PanelSide {choiceName}: the content is not longer than the panel.");
             Assert.True(wrong.Count == 0, "These corners differ from a plain Border:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
         }
 

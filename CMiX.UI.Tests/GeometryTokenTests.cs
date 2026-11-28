@@ -38,6 +38,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void PaddingPanelSideContent_Token_IsTheInnerRadiusAtTheBottom()
+        {
+            var radius = Tokens.Get<CornerRadius>("CornerRadiusAll").BottomLeft;
+
+            Assert.Equal(new Thickness(0, 0, 0, radius - Space("OutlineThickness").Bottom), Space("PaddingPanelSideContent"));
+        }
+
+        [AvaloniaFact]
         public void TreeToggles_EachToken_IsTheIconButtonOfEveryRow()
         {
             Assert.Equal(Size("ControlHeightXS"), Size("ListTreeToggleSize"));

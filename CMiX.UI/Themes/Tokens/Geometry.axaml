@@ -108,6 +108,8 @@
     <!-- The space of the window around the side panels: SpacingXS. Two panels are SpacingSM apart. -->
     <Thickness x:Key="PaddingPanels">2</Thickness>
     <Thickness x:Key="PanelSideOutlineThickness">1</Thickness>
+    <!-- The inner radius of a side panel at the bottom, so the content never covers its round bottom line. A test pins it. -->
+    <Thickness x:Key="PaddingPanelSideContent">0,0,0,2</Thickness>
     <!-- The one pixel line around a widget: a button, a toggle, a combo box, a text box, a value or a slider. -->
     <Thickness x:Key="OutlineThickness">1</Thickness>
     <!-- The one pixel separator line, drawn on one side of a control. -->
