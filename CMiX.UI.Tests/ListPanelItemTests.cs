@@ -302,6 +302,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void AddButton_UnderTheLastCard_IsSpacingItemBelowIt()
+        {
+            var (window, list) = Show(NewList());
+            var toggle = list.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "addToggle");
+
+            var lastCard = BoxOf(window, CardOf(list, "three"));
+            var add = BoxOf(window, toggle);
+
+            Assert.Equal(Tokens.SpacingItem, add.Top - lastCard.Bottom, 3);
+        }
+
+        [AvaloniaFact]
         public void Cards_TheHeaderBox_KeepsTheTopAndTheHeightOfTheCard()
         {
             var (window, list) = Show(NewList());

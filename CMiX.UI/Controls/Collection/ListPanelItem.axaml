@@ -9,7 +9,7 @@
          This control is not a templated control on purpose: a control that shows foreign content
          in its template takes over the template parent of that content, and the bindings of the
          application to its own template would break. -->
-    <Grid RowDefinitions="Auto,Auto" RowSpacing="{DynamicResource SpacingMD}">
+    <StackPanel>
 
         <ItemsControl
             x:Name="items"
@@ -31,27 +31,33 @@
             </ItemsControl.ItemsPanel>
         </ItemsControl>
 
-        <ToggleButton
-            x:Name="addToggle"
-            Grid.Row="1"
-            Background="{DynamicResource SurfaceRaisedBrush}"
-            IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
-            Theme="{StaticResource ToggleButtonPopup}"
-            ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}" />
+        <!-- The add button is one more item: it takes the other half of the item gap. -->
+        <Border Padding="{DynamicResource PaddingGapHalf}">
 
-        <Button
-            x:Name="addButton"
-            Grid.Row="1"
-            Background="{DynamicResource SurfaceRaisedBrush}"
-            Command="{Binding AddCommand, ElementName=listPanelItem}"
-            CommandParameter="{Binding AddCommandParameter, ElementName=listPanelItem}"
-            IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNotNull}}"
-            ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}">
-            <ui:AppIcon IconKey="Add" />
-        </Button>
+            <Panel>
+
+                <ToggleButton
+                    x:Name="addToggle"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
+                    IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
+                    Theme="{StaticResource ToggleButtonPopup}"
+                    ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}" />
+
+                <Button
+                    x:Name="addButton"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
+                    Command="{Binding AddCommand, ElementName=listPanelItem}"
+                    CommandParameter="{Binding AddCommandParameter, ElementName=listPanelItem}"
+                    IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}">
+                    <ui:AppIcon IconKey="Add" />
+                </Button>
+
+            </Panel>
+
+        </Border>
 
         <Popup
-            Grid.Row="1"
             ui:TogglePopup.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listPanelItem}"
             ui:TogglePopup.MatchesToggleWidth="True"
             ui:TogglePopup.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listPanelItem}"
@@ -67,6 +73,6 @@
 
         </Popup>
 
-    </Grid>
+    </StackPanel>
 
 </UserControl>
