@@ -35,7 +35,7 @@ namespace CMiX.UI.Controls.Parts
             ClipToBounds = true;
             this.Bind(HeightProperty, this.GetResourceObservable("HintStripHeight"));
             this.Bind(PaddingProperty, this.GetResourceObservable("HintStripPadding"));
-            this.Bind(BackgroundProperty, this.GetResourceObservable("HintStripBackgroundBrush"));
+            this.Bind(BackgroundProperty, this.GetResourceObservable("SurfaceToolbarBrush"));
             line.Bind(StackPanel.SpacingProperty, line.GetResourceObservable("HintStripSpacing"));
             Child = line;
         }

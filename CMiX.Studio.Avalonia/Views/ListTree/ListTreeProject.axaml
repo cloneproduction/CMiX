@@ -54,7 +54,7 @@
     <DockPanel Background="{DynamicResource SurfaceSideBrush}">
 
         <Views:ToolbarProjectTree
-            Background="{DynamicResource ListTreeToolbarBackgroundBrush}"
+            Background="{DynamicResource SurfaceToolbarBrush}"
             DockPanel.Dock="Top"
             Padding="{DynamicResource ListTreeToolbarPaddingSides}" />
 

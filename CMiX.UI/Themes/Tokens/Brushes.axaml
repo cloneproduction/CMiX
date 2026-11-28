@@ -42,7 +42,6 @@
     <SolidColorBrush x:Key="RowSelectedHoverBrush" Color="{DynamicResource RowSelectedHover}" />
 
     <!-- The new list tree. The dimmed icon is Grey800. -->
-    <SolidColorBrush x:Key="ListTreeToolbarBackgroundBrush" Color="{DynamicResource Grey300}" />
     <SolidColorBrush x:Key="ListTreeRowDraggedBrush" Color="{DynamicResource ListTreeRowDragged}" />
     <SolidColorBrush x:Key="ListTreeRowDimmedBandBrush" Color="{DynamicResource ListTreeRowDimmedBand}" />
     <SolidColorBrush x:Key="ListTreeRowCursorFrameBrush" Color="{DynamicResource ListTreeRowCursorFrame}" />
@@ -86,8 +85,6 @@
     <!-- The text of a shortcut on a hovered or selected menu row (RowHoverBrush). -->
     <SolidColorBrush x:Key="ShortcutTextHoverBrush" Color="{DynamicResource Grey900}" />
     <SolidColorBrush x:Key="KeyCapBorderBrush" Color="{DynamicResource Grey600}" />
-    <!-- A hint strip (KeyHintStrip): a quiet fill, and the words in TextMutedBrush. -->
-    <SolidColorBrush x:Key="HintStripBackgroundBrush" Color="{DynamicResource Grey200}" />
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->
     <SolidColorBrush x:Key="SurfaceWindowBrush" Color="{DynamicResource SurfaceWindow}" />
@@ -95,6 +92,7 @@
     <SolidColorBrush x:Key="SurfaceSideBrush" Color="{DynamicResource SurfaceSide}" />
     <SolidColorBrush x:Key="SurfacePanelBrush" Color="{DynamicResource SurfacePanel}" />
     <SolidColorBrush x:Key="SurfaceCardBrush" Color="{DynamicResource SurfaceCard}" />
+    <SolidColorBrush x:Key="SurfaceToolbarBrush" Color="{DynamicResource SurfaceToolbar}" />
     <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{DynamicResource SurfaceRaised}" />
     <SolidColorBrush x:Key="SurfaceInputBrush" Color="{DynamicResource SurfaceInput}" />
     <!-- The background of every popup, flyout, drop down and context menu. PopupFrame and DropdownFrame read it. -->

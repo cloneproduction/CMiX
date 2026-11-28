@@ -64,6 +64,8 @@
     <Color x:Key="SurfaceSide">#FF1E1E1E</Color>
     <Color x:Key="SurfacePanel">#FF1E1E1E</Color>
     <Color x:Key="SurfaceCard">#FF282828</Color>
+    <!-- The fill of a toolbar: the toolbar of the project tree and a hint strip. -->
+    <Color x:Key="SurfaceToolbar">#FF282828</Color>
     <Color x:Key="SurfaceRaised">#FF303030</Color>
     <Color x:Key="SurfaceInput">#FF1D1D1D</Color>
     <!-- The background of every popup: the card of a tooltip, the Add panel, a menu, a flyout and a drop down. Its outline is OutlinePopup. -->

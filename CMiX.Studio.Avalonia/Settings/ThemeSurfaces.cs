@@ -16,6 +16,8 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public string? Card { get; set; }
 
+        public string? Toolbar { get; set; }
+
         public string? Raised { get; set; }
 
         public string? Input { get; set; }
@@ -36,6 +38,7 @@ namespace CMiX.Studio.Avalonia.Settings
             if (!string.IsNullOrEmpty(Side)) yield return new("SurfaceSide", Side);
             if (!string.IsNullOrEmpty(Panel)) yield return new("SurfacePanel", Panel);
             if (!string.IsNullOrEmpty(Card)) yield return new("SurfaceCard", Card);
+            if (!string.IsNullOrEmpty(Toolbar)) yield return new("SurfaceToolbar", Toolbar);
             if (!string.IsNullOrEmpty(Raised)) yield return new("SurfaceRaised", Raised);
             if (!string.IsNullOrEmpty(Input)) yield return new("SurfaceInput", Input);
             if (!string.IsNullOrEmpty(Popup)) yield return new("SurfacePopup", Popup);

@@ -71,7 +71,7 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData("ListTreeIconDimmedBrush", "Grey800")]
         [InlineData("SurfaceSideBrush", "SurfaceSide")]
-        [InlineData("ListTreeToolbarBackgroundBrush", "Grey300")]
+        [InlineData("SurfaceToolbarBrush", "SurfaceToolbar")]
         public void Brush_EachSharedKey_IsTheColourOfTheTree(string key, string colour)
         {
             Assert.Equal(Tokens.Get<Color>(colour), BrushColor(key));
