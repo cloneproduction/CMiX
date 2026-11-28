@@ -126,27 +126,9 @@
         </Style>
     </ControlTheme>
 
-    <ControlTheme x:Key="ComboBoxItemCMiX" BasedOn="{StaticResource RowItem}" TargetType="ComboBoxItem">
+    <ControlTheme x:Key="ComboBoxItemCMiX" BasedOn="{StaticResource RowItemContent}" TargetType="ComboBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="{Binding $parent[ComboBox].HorizontalContentAlignment}" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border
-                    Name="root"
-                    Padding="{TemplateBinding Padding}"
-                    Background="{TemplateBinding Background}"
-                    CornerRadius="{TemplateBinding CornerRadius}"
-                    HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
-                    VerticalAlignment="Stretch">
-                    <ContentPresenter
-                        Name="PART_ContentPresenter"
-                        Content="{TemplateBinding Content}"
-                        ContentTemplate="{TemplateBinding ContentTemplate}"
-                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                        VerticalAlignment="Center" />
-                </Border>
-            </ControlTemplate>
-        </Setter>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemCMiX}" />

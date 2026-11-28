@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -22,9 +23,34 @@ namespace CMiX.UI.Tests
         [InlineData("MenuItemContext")]
         [InlineData("ButtonItem")]
         [InlineData("ContentControlRow")]
+        [InlineData("ComboBoxItemCMiX")]
+        [InlineData("ListBoxItemCMiX")]
         public void Theme_EveryRow_IsBasedOnRowItem(string key)
         {
-            Assert.Same(Tokens.Theme("RowItem"), Tokens.Theme(key).BasedOn);
+            var rowItem = Tokens.Theme("RowItem");
+            var theme = Tokens.Theme(key).BasedOn;
+            while (theme is not null && theme != rowItem)
+                theme = theme.BasedOn;
+            Assert.Same(rowItem, theme);
+        }
+
+        // ButtonItem, ComboBoxItemCMiX and ContentControlRow use the one template of RowItemContent.
+        [AvaloniaFact]
+        public void Show_TheThreeContentRows_PutTheRootAndTheTextAtTheSamePlace()
+        {
+            var places = new[] { "ButtonItem", "ComboBoxItemCMiX", "ContentControlRow" }.Select(theme =>
+            {
+                var row = Row(theme);
+                row.Width = 200;
+                TestWindow.Show(row, 300, 100);
+                var root = Parts.Find<Border>(row, "root");
+                var presenter = Parts.Find<ContentPresenter>(row, "PART_ContentPresenter");
+                var text = presenter.GetVisualDescendants().OfType<TextBlock>().Single();
+                return (root.Bounds, Text: text.TranslatePoint(new Point(0, 0), row)!.Value);
+            }).ToList();
+
+            Assert.All(places, place => Assert.Equal(places[0].Bounds, place.Bounds));
+            Assert.All(places, place => Assert.Equal(places[0].Text, place.Text));
         }
 
         private static Control Row(string theme)

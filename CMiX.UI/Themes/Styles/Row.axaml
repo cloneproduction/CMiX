@@ -27,8 +27,8 @@
         </Style>
     </ControlTheme>
 
-    <!-- A row that only shows its content. Its owner moves the highlight. -->
-    <ControlTheme x:Key="ContentControlRow" TargetType="ContentControl" BasedOn="{StaticResource RowItem}">
+    <!-- The one template of a row that shows content: ButtonItem, ComboBoxItemCMiX and ContentControlRow. -->
+    <ControlTheme x:Key="RowItemContent" TargetType="ContentControl" BasedOn="{StaticResource RowItem}">
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
@@ -37,12 +37,18 @@
                     Background="{TemplateBinding Background}"
                     CornerRadius="{TemplateBinding CornerRadius}">
                     <ContentPresenter
+                        Name="PART_ContentPresenter"
                         VerticalAlignment="Center"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}" />
                 </Border>
             </ControlTemplate>
         </Setter>
+    </ControlTheme>
+
+    <!-- A row that only shows its content. Its owner moves the highlight. -->
+    <ControlTheme x:Key="ContentControlRow" TargetType="ContentControl" BasedOn="{StaticResource RowItemContent}">
         <!-- The pointer does not light the row. Only the highlight does. -->
         <Style Selector="^:pointerover:not(.highlighted) /template/ Border#root">
             <Setter Property="Background" Value="Transparent" />
