@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ToggleButtonSwap", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonSwap") }),
             AtRest("ToggleButtonPause", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPause") }),
             AtRest("ToggleButtonPopup", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add" }),
-            Opened("ToggleButtonPopup open", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add" }),
+            Opened("ToggleButtonPopup open", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add", Classes = { TogglePopup.DropdownClass } }),
             AtRest("ToggleButtonColor", () => new ToggleButton { Width = Wide, Height = 24, Theme = Theme("ToggleButtonColor"), Background = Brushes.Orange }),
             AtRest("RadioButton", () => new RadioButton { Width = Wide, Content = "A" }),
             AtRest("TextBox", () => new TextBox { Width = Wide }),

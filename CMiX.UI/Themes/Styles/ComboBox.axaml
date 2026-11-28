@@ -33,10 +33,8 @@
         <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
-        <!-- An open toggle joins its dropdown: it keeps only the top corners of its place. -->
         <Style Selector="^:checked /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceOpenBrush}" />
-            <Setter Property="Corners" Value="Top" />
         </Style>
     </ControlTheme>
 
@@ -56,6 +54,7 @@
 
                     <ToggleButton
                         Name="toggle"
+                        Classes="dropdown"
                         Background="{TemplateBinding Background}"
                         HorizontalAlignment="Stretch"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
@@ -159,14 +158,9 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel Name="templateRoot">
-                    <!-- An open toggle joins its dropdown: it keeps only the top corners of its place. -->
-                    <DockPanel.Styles>
-                        <Style Selector="ToggleButton#toggle:checked /template/ ui|BorderPositioned#border">
-                            <Setter Property="Corners" Value="Top" />
-                        </Style>
-                    </DockPanel.Styles>
                     <ToggleButton
                         Name="toggle"
+                        Classes="dropdown"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         ui:ToggleButtonWheel.IsSteppable="False"
@@ -223,6 +217,7 @@
 
                     <ToggleButton
                         Name="toggle"
+                        Classes="dropdown"
                         Background="{TemplateBinding Background}"
                         HorizontalAlignment="Stretch"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"

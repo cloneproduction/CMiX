@@ -20,8 +20,11 @@ namespace CMiX.UI.AttachedProperties
     // The way the popup closes is set with ClosesOnPointerAway and PointerAwayDistance (see below).
     // The content of the popup is at least PopupMinWidth wide. With MatchesToggleWidth the popup is as wide as the toggle instead:
     //     <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}" ui:TogglePopup.MatchesToggleWidth="True">
+    // The toggle has the class DropdownClass while the hook is on, so ToggleButton.Dropdown.axaml joins it to its dropdown.
     public static class TogglePopup
     {
+        public const string DropdownClass = "dropdown";
+
         public static readonly AttachedProperty<ToggleButton?> ToggleProperty =
             AvaloniaProperty.RegisterAttached<Popup, ToggleButton?>("Toggle", typeof(TogglePopup));
 
@@ -96,6 +99,7 @@ namespace CMiX.UI.AttachedProperties
 
                 // The popup opens on the press, so a drag to a row and the release pick it (see PopupPressDrag).
                 toggle.SetCurrentValue(Button.ClickModeProperty, ClickMode.Press);
+                toggle.Classes.Add(DropdownClass);
 
                 var behaviors = AvaloniaInteraction.GetBehaviors(popup);
                 if (!behaviors.OfType<ClosePopupBehavior>().Any())
@@ -127,6 +131,7 @@ namespace CMiX.UI.AttachedProperties
                 toggle.PropertyChanged -= OnToggleChanged;
                 popup.Opened -= OnPopupOpened;
                 popup.Closed -= OnPopupClosed;
+                toggle.Classes.Remove(DropdownClass);
                 if (ReferenceEquals(popup.PlacementTarget, toggle))
                     popup.PlacementTarget = null;
             }

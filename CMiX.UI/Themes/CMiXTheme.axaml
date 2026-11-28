@@ -11,6 +11,7 @@
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/DockPanelPositioned.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelIcons.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/AppIcon.axaml" />
+    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ToggleButton.Dropdown.axaml" />
 
     <!-- Selector based styles that read nesting depth from the control tree. -->
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ExpanderIndentedDepth.axaml" />

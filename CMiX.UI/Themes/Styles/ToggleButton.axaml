@@ -150,11 +150,9 @@
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
 
-        <!-- An open toggle joins its dropdown: it keeps only the top corners of its place. -->
         <Style Selector="^:checked /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
-            <Setter Property="Corners" Value="Top" />
         </Style>
     </ControlTheme>
 

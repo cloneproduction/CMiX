@@ -1,0 +1,11 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- An open toggle with an attached dropdown keeps only its top corners. -->
+    <Style Selector="ToggleButton.dropdown:checked /template/ ui|BorderPositioned#border">
+        <Setter Property="Corners" Value="Top" />
+    </Style>
+
+</Styles>

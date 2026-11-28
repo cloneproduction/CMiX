@@ -137,6 +137,17 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void SetToggle_ThenNull_AddsAndRemovesTheDropdownClass()
+        {
+            var (_, toggle, popup) = Show();
+            Assert.Contains(TogglePopup.DropdownClass, toggle.Classes);
+
+            TogglePopup.SetToggle(popup, null);
+
+            Assert.DoesNotContain(TogglePopup.DropdownClass, toggle.Classes);
+        }
+
+        [AvaloniaFact]
         public void SetToggle_TheSameToggleAgain_AddsNoSecondBehavior()
         {
             var (_, toggle, popup) = Show();
