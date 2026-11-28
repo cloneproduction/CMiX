@@ -69,6 +69,10 @@ The Studio keeps the choices and the width of the panels in `studio-settings.jso
 
 The Studio reads the colors of its theme from `theme.json`, next to `studio-settings.json`. A key that the file does not name keeps the color of the theme. The section "The theme file" of `docs/DEVELOPMENT.md` lists the keys.
 
+## Corners
+
+A control draws its surface and its outline with one `BorderPositioned` (`CMiX.UI/Controls/Parts`). The part reads the place of the control (`PositionedControl.Position`, `Stitched` and `ColumnPosition`) and keeps round only the outer corners of a joined block. `CornerRadiusAll` in `Geometry.axaml` is the one radius, and `CornerRadiusNone` is the square corner. `theme.json` does not hold the radius. A fill that covers a part of a shape is a `BorderPositioned` with the place of the shape and `Corners="Start"` or `End`. `CornerPixelTests` measures the corners of every positioned control in a render. `CornerRuleTests` fails on another corner key, a corner number or a removed corner part in the AXAML. An exception is a line in its `Allowed` list, with its reason.
+
 ## Project tree
 
 The side panel shows the tree in its entry Tree. The view is `ListTreeProject`, a flat list of rows. `CMiX.Studio.Avalonia/ViewModels/ListTree/README.md` describes the view and its drag.
