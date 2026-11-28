@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, button) = Show(typeof(RandomModulator));
 
-            Assert.Equal(Token("ModulatorUnassignedBrush"), DotColor(button));
+            Assert.Equal(Token("IconMutedBrush"), DotColor(button));
         }
 
         [AvaloniaTheory]
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.Strength.SetModulatorCommand.Execute(null);
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(Token("ModulatorUnassignedBrush"), DotColor(button));
+            Assert.Equal(Token("IconMutedBrush"), DotColor(button));
         }
 
         private (Blur Blur, ButtonModulatorAssign Button, Button Inner) ShowForTooltip()

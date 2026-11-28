@@ -15,9 +15,6 @@
 
     <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
-    <!-- The dot of the modulator assign button when no modulator is bound. A bound modulator has the color Modulator, below. -->
-    <Color x:Key="ModulatorUnassigned">#FF606063</Color>
-
     <!-- The colors of the kinds of row in the project tree, one for each TreeCategory.
          A composable takes a hue by its depth of nesting from a wheel of six (CategoryComposable0 to 5, 60 degrees apart), so a container
          and the containers in it never share a hue. The other kinds keep their own colour inside any container.

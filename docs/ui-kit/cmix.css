@@ -1494,7 +1494,7 @@
         height: var(--ControlHeightMD);
         background: transparent;
         border-radius: var(--CornerRadiusRight);
-        &::before { content: ""; width: var(--IndicatorSize); height: var(--IndicatorSize); border-radius: 50%; background: var(--ModulatorUnassignedBrush); }
+        &::before { content: ""; width: var(--IndicatorSize); height: var(--IndicatorSize); border-radius: 50%; background: var(--IconMutedBrush); }
         &[data-modulator="Internal"]::before { background: var(--ModulatorInternalBrush); }
         &[data-modulator="Internal"].highlight::before { background: var(--ModulatorInternalHighlightBrush); }
         &[data-modulator="External"]::before { background: var(--ModulatorExternalBrush); }

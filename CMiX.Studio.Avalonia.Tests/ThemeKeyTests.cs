@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The keys of ModulatorStateToBrushConverter.
         private static IEnumerable<string> ModulatorBrushKeys()
         {
-            yield return "ModulatorUnassignedBrush";
+            yield return "IconMutedBrush";
             yield return "ModulatorBrush";
             yield return "ModulatorHighlightBrush";
         }

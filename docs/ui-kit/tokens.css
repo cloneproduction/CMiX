@@ -12,9 +12,6 @@
     --Grey800: #808083;
     --Grey900: #B0B1B4;
     --PanelSideOutline: #FFFFFF0F;
-    --ModulatorUnassigned: #606063;
-    --ModulatorInternal: #AD8DFD;
-    --ModulatorExternal: #DF8605;
     --CategoryComposable: #DC89D5;
     --CategoryComposable0: #DC89D5;
     --CategoryComposable1: #F68675;
@@ -29,6 +26,7 @@
     --CategoryFilter: #2DC5A6;
     --CategoryModifier: #22B5E1;
     --CategoryModulator: #AD8DFD;
+    --Modulator: var(--CategoryModulator);
     --WarningMuted: #B4685C;
     --Text: #E6E6E6;
     --ActiveText: #FFFFFF;
@@ -48,11 +46,15 @@
     --SurfaceInput: #1D1D1D;
     --SurfacePopup: #181818;
     --SurfaceSubBand: #00000018;
+    --SurfaceOn: #555555;
+    --SurfaceOpen: #555555;
+    --SurfaceSelected: var(--RowSelected);
     --OutlineWidget: #3D3D3D;
     --OutlineInput: #353535;
     --OutlinePopup: #3A3A3A;
     --OutlineTooltip: #242424;
     --OutlinePanel: #FFFFFF11;
+    --Separator: #414144;
     --TextQuiet: #CCCCCC;
     --TextMuted: #989898;
     --TextOn: var(--ActiveText);
@@ -65,9 +67,7 @@
     /* 0.2 Brushes: CMiX.UI/Themes/Tokens/Brushes.axaml */
     --Shadow: color-mix(in srgb, #000000 20%, transparent);
     --AccentBrush: var(--Accent);
-    --ModulatorUnassignedBrush: var(--ModulatorUnassigned);
-    --ModulatorInternalBrush: var(--ModulatorInternal);
-    --ModulatorExternalBrush: var(--ModulatorExternal);
+    --ModulatorBrush: var(--CategoryModulator);
     --CategoryEntityBrush: var(--CategoryEntity);
     --CategoryCameraBrush: var(--CategoryCamera);
     --CategoryLightBrush: var(--CategoryLight);
@@ -87,6 +87,7 @@
     --Grey700Brush: var(--Grey700);
     --Grey800Brush: var(--Grey800);
     --Grey900Brush: var(--Grey900);
+    --IconMutedBrush: var(--Grey800);
     --RowRestBandBrush: var(--RowRestBand);
     --RowSelectedBrush: var(--RowSelected);
     --RowSelectedHoverBrush: var(--RowSelectedHover);
@@ -111,11 +112,15 @@
     --SurfaceInputBrush: var(--SurfaceInput);
     --SurfacePopupBrush: var(--SurfacePopup);
     --SurfaceSubBandBrush: var(--SurfaceSubBand);
+    --SurfaceOnBrush: var(--SurfaceOn);
+    --SurfaceOpenBrush: var(--SurfaceOpen);
+    --SurfaceSelectedBrush: var(--SurfaceSelected);
     --OutlineWidgetBrush: var(--OutlineWidget);
     --OutlineInputBrush: var(--OutlineInput);
     --OutlinePopupBrush: var(--OutlinePopup);
     --OutlineTooltipBrush: var(--OutlineTooltip);
     --OutlinePanelBrush: var(--OutlinePanel);
+    --SeparatorBrush: var(--Separator);
     --TextBrush: var(--Text);
     --TextQuietBrush: var(--TextQuiet);
     --TextMutedBrush: var(--TextMuted);
@@ -127,11 +132,11 @@
     --SliderFillBrush: var(--SliderFill);
     /* 0.3 Geometry: CMiX.UI/Themes/Tokens/Geometry.axaml */
     --CornerRadiusNone: 0;
-    --CornerRadiusAll: 2px;
-    --CornerRadiusTop: 2px 2px 0 0;
-    --CornerRadiusBottom: 0 0 2px 2px;
-    --CornerRadiusLeft: 2px 0 0 2px;
-    --CornerRadiusRight: 0 2px 2px 0;
+    --CornerRadiusAll: 3px;
+    --CornerRadiusTop: 3px 3px 0 0;
+    --CornerRadiusBottom: 0 0 3px 3px;
+    --CornerRadiusLeft: 3px 0 0 3px;
+    --CornerRadiusRight: 0 3px 3px 0;
     --CornerRadiusPanelSide: 4px;
     --ControlHeightXS: 14px;
     --ControlHeightMD: 24px;
@@ -185,6 +190,11 @@
     --PaddingPanels: 2px;
     --PanelSideOutlineThickness: 1px;
     --OutlineThickness: 1px;
+    --SeparatorThicknessTop: 1px 0 0 0;
+    --SeparatorThicknessBottom: 0 0 1px 0;
+    --WindowGapThickness: 0 2px 2px 2px;
+    --PanelGapThickness: 0 2px;
+    --TabGapThickness: 2px 0;
     --IconCellMargin: 0 5px;
     --PopupCardPadding: 8px 10px;
     --TipMaxWidth: 260px;
@@ -195,13 +205,13 @@
     --BadgeCountOutline: 2.5px;
     --BadgeCountOffset: 0 -5px -4px 0;
     --TreeSearchWidth: 160px;
-    --TreeRowHeight: 24px;
-    --TreeRowSpacing: 1px;
+    --TreeRowHeight: var(--ControlHeightXS);
+    --TreeRowSpacing: var(--SpacingIcons);
     --TreeDropLineThickness: 1px;
     --TreeDropLineGapMargin: 25px 0 0 0;
     --TreeDropLineTopMargin: -2px 0 0 0;
     --TreeSelectionThickness: 1px;
-    --TreeToggleWidth: 50px;
+    --TreeToggleWidth: 36px;
     --TreeDimOpacity: 0.6;
     --TreeHintCoverOpacity: 0.3;
     --RowContentMargin: 0 4px 0 0;
@@ -222,9 +232,9 @@
     --OpacityFlash: 0.55;
     --OpacityIconIdle: 0.6;
     --OpacityIconAction: 0.9;
+    --OpacityIconLow: 0.25;
     --KeyCapBorderThickness: 1px;
     --KeyCapPadding: 0 4px;
-    --NotificationMargin: 0 0 16px 0;
     --HintStripHeight: 22px;
     --HintStripPadding: 0 8px;
     --HintStripSpacing: 12px;

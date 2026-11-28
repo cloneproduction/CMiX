@@ -10,7 +10,7 @@ using CMiX.Core.Modulation.Modulators;
 
 namespace CMiX.Studio.Avalonia.Converters
 {
-    // Gives the brush of the assign button: ModulatorBrush, ModulatorHighlightBrush when hovered, ModulatorUnassignedBrush when no modulator is bound.
+    // Gives the brush of the assign button: ModulatorBrush, ModulatorHighlightBrush when hovered, IconMutedBrush when no modulator is bound.
     // The binding values are the bound modulator and its IsHovered, so the brush follows both.
     public sealed class ModulatorStateToBrushConverter : IMultiValueConverter
     {
@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Converters
             if (values.Count < 1)
                 return AvaloniaProperty.UnsetValue;
 
-            var key = "ModulatorUnassignedBrush";
+            var key = "IconMutedBrush";
             if (values[0] is IModulator modulator)
             {
                 key = "ModulatorBrush";

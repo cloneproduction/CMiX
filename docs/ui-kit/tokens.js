@@ -84,27 +84,6 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ModulatorUnassigned",
-                                          "type":  "Color",
-                                          "raw":  "#FF606063",
-                                          "css":  "#606063",
-                                          "note":  "The colors of the modulator assign button, one for each ModulatorCategory. The name is Modulator + category. ThemeBrushes derives Modulator + category + Highlight for a hovered modulator. A new category needs one color here, one brush in Brushes.axaml and its name in ThemeBrushes. An internal modulator has the color of the modulator kind (CategoryModulator), not the accent: the accent means on or selected."
-                                      },
-                                      {
-                                          "name":  "ModulatorInternal",
-                                          "type":  "Color",
-                                          "raw":  "#FFAD8DFD",
-                                          "css":  "#AD8DFD",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ModulatorExternal",
-                                          "type":  "Color",
-                                          "raw":  "#FFDF8605",
-                                          "css":  "#DF8605",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "CategoryComposable",
                                           "type":  "Color",
                                           "raw":  "#FFDC89D5",
@@ -201,6 +180,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "#FFAD8DFD",
                                           "css":  "#AD8DFD",
                                           "note":  ""
+                                      },
+                                      {
+                                          "name":  "Modulator",
+                                          "type":  "StaticResource",
+                                          "raw":  "CategoryModulator",
+                                          "css":  "var(--CategoryModulator)",
+                                          "note":  "The dot of a bound modulator. ThemeBrushes derives ModulatorHighlight from it."
                                       },
                                       {
                                           "name":  "WarningMuted",
@@ -336,6 +322,27 @@ window.CMIX_TOKENS = {
                                           "note":  "The band of a panel inside a panel: the body of an expander and the fill of a list, a black with alpha over the surface."
                                       },
                                       {
+                                          "name":  "SurfaceOn",
+                                          "type":  "Color",
+                                          "raw":  "#FF555555",
+                                          "css":  "#555555",
+                                          "note":  "The fill of a control that is on: a toggle, a checked button, a checked radio, a selected joined choice of a list."
+                                      },
+                                      {
+                                          "name":  "SurfaceOpen",
+                                          "type":  "Color",
+                                          "raw":  "#FF555555",
+                                          "css":  "#555555",
+                                          "note":  "The fill of an open drop down and of an open menu title."
+                                      },
+                                      {
+                                          "name":  "SurfaceSelected",
+                                          "type":  "StaticResource",
+                                          "raw":  "RowSelected",
+                                          "css":  "var(--RowSelected)",
+                                          "note":  "The fill of a selected row of a list: the band of a selected row."
+                                      },
+                                      {
                                           "name":  "OutlineWidget",
                                           "type":  "Color",
                                           "raw":  "#FF3D3D3D",
@@ -371,6 +378,13 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "Separator",
+                                          "type":  "Color",
+                                          "raw":  "#FF414144",
+                                          "css":  "#414144",
+                                          "note":  "The line that separates two areas."
+                                      },
+                                      {
                                           "name":  "TextQuiet",
                                           "type":  "Color",
                                           "raw":  "#FFCCCCCC",
@@ -403,7 +417,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Color",
                                           "raw":  "#FF4d6490",
                                           "css":  "#4D6490",
-                                          "note":  "The fill of a control that is on, or of a row that is selected, at rest."
+                                          "note":  "The fill of a checked check box. A control that is on reads SurfaceOn, a selected row SurfaceSelected."
                                       },
                                       {
                                           "name":  "StatusDanger",
@@ -455,25 +469,11 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ModulatorUnassignedBrush",
+                                          "name":  "ModulatorBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ModulatorUnassigned}",
-                                          "css":  "var(--ModulatorUnassigned)",
-                                          "note":  "The modulator assign button. The studio finds these by name: Modulator + category + (Highlight) + Brush. ThemeBrushes derives the Highlight brushes."
-                                      },
-                                      {
-                                          "name":  "ModulatorInternalBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ModulatorInternal}",
-                                          "css":  "var(--ModulatorInternal)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ModulatorExternalBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ModulatorExternal}",
-                                          "css":  "var(--ModulatorExternal)",
-                                          "note":  ""
+                                          "raw":  "{DynamicResource CategoryModulator}",
+                                          "css":  "var(--CategoryModulator)",
+                                          "note":  "The dot of the modulator assign button. ThemeBrushes derives ModulatorHighlightBrush."
                                       },
                                       {
                                           "name":  "CategoryEntityBrush",
@@ -609,6 +609,13 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "IconMutedBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource Grey800}",
+                                          "css":  "var(--Grey800)",
+                                          "note":  "A Category icon in a muted row or card."
+                                      },
+                                      {
                                           "name":  "RowRestBandBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource RowRestBand}",
@@ -676,7 +683,7 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource RowHover}",
                                           "css":  "var(--RowHover)",
-                                          "note":  "The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest, SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. A value, a slider and a text box read SurfaceInputBrush and its Hover and Pressed brushes in the same way. ThemeBrushes derives the hover and pressed brushes of every role with HoverRules. The on state is AccentMutedBrush, under the pointer too, with ActiveForegroundBrush text. Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha."
+                                          "note":  "The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest, SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. A value, a slider and a text box read SurfaceInputBrush and its Hover and Pressed brushes in the same way. ThemeBrushes derives the hover and pressed brushes of every role with HoverRules. The on state is SurfaceOnBrush, under the pointer too, with ActiveForegroundBrush text. Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha."
                                       },
                                       {
                                           "name":  "WarningMutedBrush",
@@ -777,6 +784,27 @@ window.CMIX_TOKENS = {
                                           "note":  "The band of a panel inside a panel: the body of an expander and the fill of a list."
                                       },
                                       {
+                                          "name":  "SurfaceOnBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceOn}",
+                                          "css":  "var(--SurfaceOn)",
+                                          "note":  "The on states. An on control keeps its fill under the pointer, so these roles have no hover brush."
+                                      },
+                                      {
+                                          "name":  "SurfaceOpenBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceOpen}",
+                                          "css":  "var(--SurfaceOpen)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceSelectedBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceSelected}",
+                                          "css":  "var(--SurfaceSelected)",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "OutlineWidgetBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource OutlineWidget}",
@@ -809,6 +837,13 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource OutlinePanel}",
                                           "css":  "var(--OutlinePanel)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SeparatorBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource Separator}",
+                                          "css":  "var(--Separator)",
                                           "note":  ""
                                       },
                                       {
@@ -891,36 +926,36 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "CornerRadiusAll",
                                           "type":  "CornerRadius",
-                                          "raw":  "2",
-                                          "css":  "2px",
-                                          "note":  "The one radius: 2. Every corner that is round has it."
+                                          "raw":  "3",
+                                          "css":  "3px",
+                                          "note":  "The one radius: 3. Every corner that is round has it."
                                       },
                                       {
                                           "name":  "CornerRadiusTop",
                                           "type":  "CornerRadius",
-                                          "raw":  "2,2,0,0",
-                                          "css":  "2px 2px 0 0",
+                                          "raw":  "3,3,0,0",
+                                          "css":  "3px 3px 0 0",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "CornerRadiusBottom",
                                           "type":  "CornerRadius",
-                                          "raw":  "0,0,2,2",
-                                          "css":  "0 0 2px 2px",
+                                          "raw":  "0,0,3,3",
+                                          "css":  "0 0 3px 3px",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "CornerRadiusLeft",
                                           "type":  "CornerRadius",
-                                          "raw":  "2,0,0,2",
-                                          "css":  "2px 0 0 2px",
+                                          "raw":  "3,0,0,3",
+                                          "css":  "3px 0 0 3px",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "CornerRadiusRight",
                                           "type":  "CornerRadius",
-                                          "raw":  "0,2,2,0",
-                                          "css":  "0 2px 2px 0",
+                                          "raw":  "0,3,3,0",
+                                          "css":  "0 3px 3px 0",
                                           "note":  ""
                                       },
                                       {
@@ -1295,6 +1330,41 @@ window.CMIX_TOKENS = {
                                           "note":  "The one pixel line around a widget: a button, a toggle, a combo box, a text box, a value or a slider."
                                       },
                                       {
+                                          "name":  "SeparatorThicknessTop",
+                                          "type":  "Thickness",
+                                          "raw":  "0,1,0,0",
+                                          "css":  "1px 0 0 0",
+                                          "note":  "The one pixel separator line, drawn on one side of a control."
+                                      },
+                                      {
+                                          "name":  "SeparatorThicknessBottom",
+                                          "type":  "Thickness",
+                                          "raw":  "0,0,0,1",
+                                          "css":  "0 0 1px 0",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "WindowGapThickness",
+                                          "type":  "Thickness",
+                                          "raw":  "2,0,2,2",
+                                          "css":  "0 2px 2px 2px",
+                                          "note":  "The gaps between two regions: around the window content, between two panels and between two tabs."
+                                      },
+                                      {
+                                          "name":  "PanelGapThickness",
+                                          "type":  "Thickness",
+                                          "raw":  "2,0",
+                                          "css":  "0 2px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "TabGapThickness",
+                                          "type":  "Thickness",
+                                          "raw":  "0,2",
+                                          "css":  "2px 0",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "IconCellMargin",
                                           "type":  "Thickness",
                                           "raw":  "5,0",
@@ -1366,16 +1436,16 @@ window.CMIX_TOKENS = {
                                       },
                                       {
                                           "name":  "TreeRowHeight",
-                                          "type":  "Double",
-                                          "raw":  "24",
-                                          "css":  "24px",
-                                          "note":  "The row of the tree at a screen of 100%. ListTreeToggleSizes sets these again per view, in whole pixels of the screen."
+                                          "type":  "StaticResource",
+                                          "raw":  "ControlHeightXS",
+                                          "css":  "var(--ControlHeightXS)",
+                                          "note":  "The toggle slots of a tree row and of the inspector header: the size and the gap of ListTreeToggleSize and ListTreeToggleGap."
                                       },
                                       {
                                           "name":  "TreeRowSpacing",
-                                          "type":  "Double",
-                                          "raw":  "1",
-                                          "css":  "1px",
+                                          "type":  "StaticResource",
+                                          "raw":  "SpacingIcons",
+                                          "css":  "var(--SpacingIcons)",
                                           "note":  ""
                                       },
                                       {
@@ -1409,9 +1479,9 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "TreeToggleWidth",
                                           "type":  "Double",
-                                          "raw":  "50",
-                                          "css":  "50px",
-                                          "note":  ""
+                                          "raw":  "36",
+                                          "css":  "36px",
+                                          "note":  "The gap before the first slot and the toggle column. A test keeps it in step."
                                       },
                                       {
                                           "name":  "TreeDimOpacity",
@@ -1544,7 +1614,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Double",
                                           "raw":  "0.6",
                                           "css":  "0.6",
-                                          "note":  "An icon has one of two opacities. OpacityIconIdle: a quiet icon. An icon only control that is not under the pointer and not on, a chevron, the arrow of a menu row, the icon before a name. OpacityIconAction: the icon of a button that does an action, in a filled button or in a toolbar."
+                                          "note":  "An icon has one of two opacities. OpacityIconIdle: a quiet icon. An icon only control that is not under the pointer and not on, a chevron, the arrow of a menu row, the icon before a name. OpacityIconAction: the icon of a raised button, of a button of a field and of a drag handle. A flat button rests at OpacityIconIdle."
                                       },
                                       {
                                           "name":  "OpacityIconAction",
@@ -1552,6 +1622,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "0.9",
                                           "css":  "0.9",
                                           "note":  ""
+                                      },
+                                      {
+                                          "name":  "OpacityIconLow",
+                                          "type":  "Double",
+                                          "raw":  "0.25",
+                                          "css":  "0.25",
+                                          "note":  "OpacityIconLow: a grip that shows only a hint, the resize grip of a list."
                                       },
                                       {
                                           "name":  "KeyCapBorderThickness",
@@ -1566,13 +1643,6 @@ window.CMIX_TOKENS = {
                                           "raw":  "4,0",
                                           "css":  "0 4px",
                                           "note":  ""
-                                      },
-                                      {
-                                          "name":  "NotificationMargin",
-                                          "type":  "Thickness",
-                                          "raw":  "0,0,0,16",
-                                          "css":  "0 0 16px 0",
-                                          "note":  "The space between a notification (PanelNotification) and the bottom edge of its area."
                                       },
                                       {
                                           "name":  "HintStripHeight",

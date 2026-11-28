@@ -7,7 +7,6 @@
     <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource Accent}" />
 
     <!-- The dot of the modulator assign button. ThemeBrushes derives ModulatorHighlightBrush. -->
-    <SolidColorBrush x:Key="ModulatorUnassignedBrush" Color="{DynamicResource ModulatorUnassigned}" />
     <SolidColorBrush x:Key="ModulatorBrush" Color="{DynamicResource CategoryModulator}" />
 
     <!-- The kind colours of the list groups and the selected cards of the inspector. -->
