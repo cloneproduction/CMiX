@@ -30,7 +30,7 @@
                             IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             IconKey="{TemplateBinding IconKey}"
                             IconBrush="{TemplateBinding IconBrush}"
-                            ui:IconState.IsMuted="{TemplateBinding IsChecked}"
+                            ui:RowState.IsHidden="{TemplateBinding IsChecked}"
                             IsReadOnly="True"
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                             <ui:RowContent.Toggles>

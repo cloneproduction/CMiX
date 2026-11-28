@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
@@ -160,6 +161,38 @@ namespace CMiX.UI.Tests
             Assert.True(icon.IsEffectivelyVisible);
             Assert.Equal("Close", icon.IconKey);
             Assert.Same(Brushes.Crimson, icon.Foreground);
+        }
+
+        private static RowContent ShowCard(PanelItem item)
+        {
+            item.Title = "Grid";
+            item.IconKey = "Close";
+            item.IconBrush = Brushes.Crimson;
+            Show(item);
+            return Parts.Find<RowContent>(item, "PART_Header");
+        }
+
+        [AvaloniaFact]
+        public void IsChecked_AVisibleCard_HasTheKindIconAndTheTextOfTheHeader()
+        {
+            var row = ShowCard(new PanelItem { IsChecked = false });
+            var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
+
+            Assert.False(IconState.GetIsMuted(icon));
+            Assert.Same(Brushes.Crimson, icon.Foreground);
+            Assert.Same(row.Foreground, row.NameBox!.Foreground);
+            Assert.NotEqual(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)row.NameBox.Foreground!).Color);
+        }
+
+        [AvaloniaFact]
+        public void IsChecked_AHiddenCard_HasTheMutedNameAndTheMutedIcon()
+        {
+            var row = ShowCard(new PanelItem { IsChecked = true });
+            var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
+
+            Assert.True(IconState.GetIsMuted(icon));
+            Assert.Equal(Tokens.Color("IconMutedBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
+            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)row.NameBox!.Foreground!).Color);
         }
 
         [AvaloniaFact]

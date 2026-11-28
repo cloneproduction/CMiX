@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Behaviors.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Rows;
 using CMiX.UI.Themes;
@@ -21,7 +22,6 @@ namespace CMiX.Studio.Avalonia.Views
     {
         public const string CardClass = ":card";
         public const string SelectedClass = ":selected";
-        public const string HiddenClass = ":hiddenrow";
         public const string DropTargetClass = ":droptarget";
         public const string DimmedClass = ":dimmed";
         public const string DraggedClass = ":dragged";
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Views
             var node = DataContext as TreeNode;
             IsSelected = marks.IsSelected(node);
             PseudoClasses.Set(DropTargetClass, marks.IsDropTarget(node));
-            PseudoClasses.Set(HiddenClass, marks.IsHidden(node));
+            RowState.SetIsHidden(content, marks.IsHidden(node));
         }
 
         public void ShowLight(ListTreeRowLight light)

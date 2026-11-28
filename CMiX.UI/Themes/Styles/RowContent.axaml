@@ -71,6 +71,14 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+
+        <!-- A hidden row or card has a muted name and muted icons. The rule is on the name, so a host Foreground on the row does not win. -->
+        <Style Selector="^:hidden">
+            <Setter Property="ui:IconState.IsMuted" Value="True" />
+        </Style>
+        <Style Selector="^:hidden /template/ ui|TextBoxEditable#PART_Name">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>
