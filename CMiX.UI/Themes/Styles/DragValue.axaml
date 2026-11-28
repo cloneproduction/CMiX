@@ -17,8 +17,7 @@
                         <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                             <Border
                                 Name="mainBorder"
-                                Background="{DynamicResource SurfaceInputBrush}"
-                                BorderBrush="Transparent">
+                                Background="Transparent">
 
                                 <Panel>
 
@@ -33,27 +32,19 @@
                                             Minimum="{TemplateBinding Minimum}"
                                             Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
 
-                                        <Border
+                                        <ui:BorderPositioned
                                             Name="borderValueDisplay"
-                                            Classes="OutlineRounded"
+                                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                             BorderBrush="{DynamicResource OutlineInputBrush}"
                                             VerticalAlignment="Stretch"
                                             IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
-                                            <Border.BorderThickness>
-                                                <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                                                    <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                                    <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                                    <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                                </MultiBinding>
-                                            </Border.BorderThickness>
-
                                             <TextBlock
                                                 Name="valueDisplay"
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 Classes.integer="{TemplateBinding IsInteger}" />
 
-                                        </Border>
+                                        </ui:BorderPositioned>
                                     </Panel>
 
                                     <!-- The margin keeps the buttons inside the outline. The buttons are as high as the inside and square. -->
@@ -73,7 +64,7 @@
                                             Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                             HorizontalAlignment="Left"
                                             DockPanel.Dock="Left"
-                                            ui:PositionedControl.Position="None"
+                                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                             Classes="input"
                                             IconKey="Sub" />
                                         <ui:ButtonIcon
@@ -81,7 +72,7 @@
                                             Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                             HorizontalAlignment="Right"
                                             DockPanel.Dock="Right"
-                                            ui:PositionedControl.Position="None"
+                                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                             Classes="input"
                                             IconKey="Add" />
                                     </DockPanel>
@@ -96,15 +87,15 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^ /template/ Border#borderValueDisplay">
+        <Style Selector="^ /template/ ui|BorderPositioned#borderValueDisplay">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
         </Style>
-        <Style Selector="^ /template/ Border#borderValueDisplay:pointerover">
+        <Style Selector="^ /template/ ui|BorderPositioned#borderValueDisplay:pointerover">
             <Setter Property="Cursor" Value="SizeWestEast" />
             <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
-        <Style Selector="^:pressed /template/ Border#borderValueDisplay">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#borderValueDisplay">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
@@ -142,7 +133,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- Inherits the Border#borderValueDisplay and TextBlock#valueDisplay Style blocks from the base
+    <!-- Inherits the ui|BorderPositioned#borderValueDisplay and TextBlock#valueDisplay Style blocks from the base
          theme above via BasedOn - no need to redeclare them here. -->
     <ControlTheme x:Key="DragValueInlineCaption" TargetType="ui:DragValue" BasedOn="{StaticResource {x:Type ui:DragValue}}">
         <Setter Property="Template">
@@ -155,8 +146,7 @@
                     <Panel IsEnabled="{Binding !IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
                         <Border
                             Name="mainBorder"
-                            Background="{DynamicResource SurfaceInputBrush}"
-                            BorderBrush="Transparent">
+                            Background="Transparent">
 
                             <Panel>
 
@@ -171,20 +161,12 @@
                                         Minimum="{TemplateBinding Minimum}"
                                         Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
 
-                                    <Border
+                                    <ui:BorderPositioned
                                         Name="borderValueDisplay"
-                                        Classes="OutlineRounded"
+                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                         BorderBrush="{DynamicResource OutlineInputBrush}"
                                         VerticalAlignment="Stretch"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
-                                        <Border.BorderThickness>
-                                            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                                                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                            </MultiBinding>
-                                        </Border.BorderThickness>
-
                                         <DockPanel LastChildFill="False" Margin="{DynamicResource PaddingControlTight}">
                                             <TextBlock
                                                 Name="captionDisplay"
@@ -201,7 +183,7 @@
                                                 Classes.integer="{TemplateBinding IsInteger}" />
                                         </DockPanel>
 
-                                    </Border>
+                                    </ui:BorderPositioned>
                                 </Panel>
 
                                 <DockPanel
@@ -220,7 +202,7 @@
                                         Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                         HorizontalAlignment="Left"
                                         DockPanel.Dock="Left"
-                                        ui:PositionedControl.Position="None"
+                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                         Classes="input"
                                         IconKey="Sub" />
                                     <ui:ButtonIcon
@@ -228,7 +210,7 @@
                                         Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                         HorizontalAlignment="Right"
                                         DockPanel.Dock="Right"
-                                        ui:PositionedControl.Position="None"
+                                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                         Classes="input"
                                         IconKey="Add" />
                                 </DockPanel>

@@ -9,12 +9,12 @@
         <Setter Property="IsVisible" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{DynamicResource SurfaceInputBrush}">
-                    <!-- The text box draws the outline of its theme: the input outline, lighter under the pointer, and a darker fill with the focus. -->
+                <Border Background="Transparent">
+                    <!-- The text box draws the fill and the outline of its theme, with the round corners of its place. -->
                     <TextBox
                         Name="PART_TextBox"
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                        Background="Transparent"
+                        Background="{DynamicResource SurfaceInputBrush}"
                         CaretBrush="{DynamicResource ForegroundBrush}"
                         Foreground="{DynamicResource ForegroundBrush}"
                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
