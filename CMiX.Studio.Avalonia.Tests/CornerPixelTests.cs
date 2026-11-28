@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Opened("ButtonPopup open", () => new ButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
             AtRest("BorderPositioned", () => new BorderPositioned { Width = Wide, Height = 24, Background = Brushes.Gray, BorderBrush = Brushes.White }),
             AtRest("ToggleButton", () => new ToggleButton { Width = Wide }),
-            AtRest("ToggleButtonSwap", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonSwap") }),
+            AtRest("ToggleButtonIconBoxed", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonIconBoxed"), Content = new AppIcon { IconKey = "Swap" } }),
             AtRest("ToggleButtonPause", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPause") }),
             AtRest("ToggleButtonPopup", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add" }),
             Opened("ToggleButtonPopup open", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add", Classes = { TogglePopup.DropdownClass } }),

@@ -65,8 +65,10 @@
                     ui:ToggleButtonWheel.IsSteppable="False"
                     Width="{DynamicResource ControlHeightMD}"
                     Height="{DynamicResource ControlHeightMD}"
-                    Theme="{DynamicResource ToggleButtonSwap}"
-                    IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToVisibility}, ConverterParameter=0}" />
+                    Theme="{DynamicResource ToggleButtonIconBoxed}"
+                    IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToVisibility}, ConverterParameter=0}">
+                    <ui:AppIcon IconKey="Swap" />
+                </ToggleButton>
 
                 <Popup
                     ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}"

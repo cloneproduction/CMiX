@@ -115,11 +115,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("ToggleButtonSwap", "Swap")]
+        [InlineData("ToggleButtonIconBoxed", "Swap")]
         [InlineData("ToggleButtonPause", "Pause")]
         public void Show_AnIconToggleOfAJoinedRow_HasTheBoxOfAToggleAndTheIconOfAButton(string theme, string key)
         {
             var (window, toggle) = Show(theme);
+            if (toggle.Content == null)
+            {
+                toggle.Content = new AppIcon { IconKey = key };
+                Dispatcher.UIThread.RunJobs();
+            }
             Assert.Equal(key, Icon(toggle).IconKey);
             Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), ((ISolidColorBrush)Box(toggle).Background!).Color);
             var presenter = toggle.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.TemplatedParent == toggle);

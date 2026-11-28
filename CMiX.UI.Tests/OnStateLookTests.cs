@@ -43,7 +43,7 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData("ToggleButtonPopup")]
-        [InlineData("ToggleButtonSwap")]
+        [InlineData("ToggleButtonIconBoxed")]
         [InlineData("ToggleButtonPause")]
         public void Check_AToggleButtonTheme_GivesItTheOnSurface(string theme)
         {
