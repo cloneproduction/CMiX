@@ -35,6 +35,7 @@ namespace CMiX.UI.Popups
         private static bool moved;
         private static Control? lit;
         private static bool raisingContextRequest;
+        private static bool raisingWheel;
         private static bool contextRequestedOnPress;
 
         public static void Install()
@@ -49,6 +50,7 @@ namespace CMiX.UI.Popups
             InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressedAfterControls, RoutingStrategies.Bubble, handledEventsToo: true);
             InputElement.PointerMovedEvent.AddClassHandler<TopLevel>(OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
             InputElement.PointerReleasedEvent.AddClassHandler<TopLevel>(OnReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+            InputElement.PointerWheelChangedEvent.AddClassHandler<TopLevel>(OnWheel, RoutingStrategies.Tunnel, handledEventsToo: true);
             Control.ContextRequestedEvent.AddClassHandler<TopLevel>(OnContextRequested, RoutingStrategies.Tunnel, handledEventsToo: true);
         }
 
@@ -140,6 +142,33 @@ namespace CMiX.UI.Popups
                 Light(RowAt(screen));
         }
 
+        // The press captures the pointer to the toggle, so the wheel over a popup is raised again on the control under it.
+        private static void OnWheel(TopLevel root, PointerWheelEventArgs e)
+        {
+            if (raisingWheel || pointerId != e.Pointer.Id || opened.Count == 0)
+                return;
+
+            var screen = ScreenOf.Pointer(e, root);
+            if (HitAt(screen, out _) is not Interactive hit || TopLevel.GetTopLevel(hit) is not { } host)
+                return;
+
+            e.Handled = true;
+            moved = true;
+
+            raisingWheel = true;
+            try
+            {
+                hit.RaiseEvent(new PointerWheelEventArgs(hit, e.Pointer, host, host.PointToClient(screen), e.Timestamp,
+                    e.Properties, e.KeyModifiers, e.Delta) { RoutedEvent = InputElement.PointerWheelChangedEvent });
+            }
+            finally
+            {
+                raisingWheel = false;
+            }
+
+            Dispatcher.UIThread.Post(() => Light(RowAt(screen)), DispatcherPriority.Render);
+        }
+
         private static void OnReleased(TopLevel root, PointerReleasedEventArgs e)
         {
             if (pointerId != e.Pointer.Id)
@@ -174,6 +203,15 @@ namespace CMiX.UI.Popups
         // The row under the point in the popups that opened during the press, the last one first.
         private static Control? RowAt(PixelPoint screen)
         {
+            if (HitAt(screen, out var content) is not { } hit)
+                return null;
+
+            return RowOf(hit, content!);
+        }
+
+        // The visual under the point in the popups that opened during the press, the last one first, and the content of its popup.
+        private static Visual? HitAt(PixelPoint screen, out Control? content)
+        {
             for (var i = opened.Count - 1; i >= 0; i--)
             {
                 if (opened[i].Child is not Control child || TopLevel.GetTopLevel(child) is not { } host)
@@ -182,9 +220,11 @@ namespace CMiX.UI.Popups
                 if (host.InputHitTest(host.PointToClient(screen)) is not Visual hit || (hit != child && !child.IsVisualAncestorOf(hit)))
                     continue;
 
-                return RowOf(hit, child);
+                content = child;
+                return hit;
             }
 
+            content = null;
             return null;
         }
 

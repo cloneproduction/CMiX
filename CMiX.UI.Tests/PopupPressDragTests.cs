@@ -65,6 +65,42 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void ComboBox_PressWheelRelease_SelectsTheScrolledRow()
+        {
+            var items = Enumerable.Range(0, 30).Select(i => $"Item {i}").ToArray();
+            var combo = new ComboBox { Width = 200, Height = 24, ItemsSource = items, SelectedIndex = 0, MaxDropDownHeight = 80 };
+            var window = TestWindow.Show(combo, 400, 300);
+            var start = Center(window, combo);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(combo.IsDropDownOpen);
+
+            var scroll = Row(combo, 0).FindAncestorOfType<ScrollViewer>()!;
+            var hiddenFrom = scroll.Offset.Y + scroll.Viewport.Height;
+            var over = Center(window, scroll);
+
+            PointerInput.Wheel(window, over, new Vector(0, -3), RawInputModifiers.LeftMouseButton);
+            TestWindow.Render();
+            Assert.True(scroll.Offset.Y > 0);
+
+            var target = Enumerable.Range(0, items.Length)
+                .Select(i => combo.ContainerFromIndex(i))
+                .OfType<ComboBoxItem>()
+                .First(row => row.Bounds.Top >= hiddenFrom && row.Bounds.Bottom <= scroll.Offset.Y + scroll.Viewport.Height);
+            var index = combo.IndexFromContainer(target);
+            var at = Center(window, target);
+
+            window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(index, combo.SelectedIndex);
+            Assert.False(combo.IsDropDownOpen);
+        }
+
+        [AvaloniaFact]
         public void ComboBox_ClickWithoutDrag_KeepsThePopupOpen()
         {
             var (window, combo) = ShowCombo();

@@ -61,6 +61,13 @@ namespace CMiX.UI.Tests.Support
             Dispatcher.UIThread.RunJobs();
         }
 
+        // The headless mouse turns the wheel at one point, with the buttons that are held.
+        public static void Wheel(Window window, Point at, Vector delta, RawInputModifiers buttons)
+        {
+            window.MouseWheel(at, delta, buttons);
+            Dispatcher.UIThread.RunJobs();
+        }
+
         // A pointer of its own, for a test that captures it or takes the capture away.
         public static Pointer NewPointer() => new(Pointer.GetNextFreeId(), PointerType.Mouse, true);
 
