@@ -137,6 +137,26 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
+        // A press on the rows that selects nothing keeps the focus in the search field, so the typing goes on.
+        [AvaloniaFact]
+        public void Press_OnTheRowsWhileSearching_KeepsTheFocusInTheSearchField()
+        {
+            var (window, combo) = Show(searchable: true);
+            var field = BoxOf(combo).GetVisualDescendants().OfType<TextBox>().Single();
+            field.Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            KeyInput.TypeOnFocus(field, "o");
+            var rows = ScrollOf(combo).GetVisualDescendants().OfType<ItemsPresenter>().Single();
+            PointerInput.Press(window, rows, MouseButton.Left);
+            KeyInput.TypeOnFocus(field, "v");
+
+            Assert.True(combo.IsDropDownOpen);
+            Assert.True(field.IsKeyboardFocusWithin);
+            Assert.Equal("ov", field.Text);
+            Assert.Null(combo.SelectedItem);
+        }
+
         [AvaloniaFact]
         public void Wheel_InASearchableCombo_KeepsTheRowsOnAWholePitch()
         {

@@ -464,6 +464,25 @@ namespace CMiX.UI.Tests
             Assert.Equal(4, list.HighlightedIndex);
         }
 
+        // As in the add menu of Blender: a press on a header or a row keeps the focus in the search field, so the typing goes on.
+        [AvaloniaFact]
+        public void Press_OnAHeaderAndARowWhileSearching_KeepsTheFocusInTheSearchField()
+        {
+            var (window, list, _) = Show();
+            var search = Search(list);
+            search.Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            KeyInput.TypeOnFocus(search, "b");
+            window.UpdateLayout();
+            PointerInput.Press(window, list.RowVisuals[0], MouseButton.Left);
+            PointerInput.Press(window, list.RowVisuals[1], MouseButton.Left);
+            KeyInput.TypeOnFocus(search, "l");
+
+            Assert.True(search.IsKeyboardFocusWithin);
+            Assert.Equal("bl", search.Text);
+        }
+
         [AvaloniaFact]
         public void CollapseFrom_Changed_ChangesWhichGroupsStartClosed()
         {

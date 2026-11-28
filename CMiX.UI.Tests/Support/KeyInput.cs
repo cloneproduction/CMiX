@@ -25,5 +25,13 @@ namespace CMiX.UI.Tests.Support
                 Press(focused ?? target, key);
             }
         }
+
+        // The text goes to the focused element of the window of the target. Nothing gets it when nothing has the focus.
+        public static void TypeOnFocus(Control target, string text)
+        {
+            var focused = TopLevel.GetTopLevel(target)?.FocusManager?.GetFocusedElement() as Interactive;
+            focused?.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = text });
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 }

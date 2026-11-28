@@ -90,6 +90,7 @@
                                 <ui:TextBoxSearch
                                     Name="PART_ComboSearch"
                                     DockPanel.Dock="Top"
+                                    ui:SearchScope.Of="{Binding ElementName=DropDownBorder}"
                                     IsVisible="{Binding (ui:ComboBoxSearch.IsSearchable), RelativeSource={RelativeSource TemplatedParent}}" />
                             <Grid HorizontalAlignment="Stretch">
                                 <ScrollViewer

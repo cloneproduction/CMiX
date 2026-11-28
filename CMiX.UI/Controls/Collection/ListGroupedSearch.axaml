@@ -24,6 +24,7 @@
 
         <ui:TextBoxSearch
             x:Name="PART_Search"
+            ui:SearchScope.Of="{Binding ElementName=PART_Scroll}"
             Text="{Binding SearchText, ElementName=listGroupedSearch, Mode=TwoWay}" />
 
         <ScrollViewer

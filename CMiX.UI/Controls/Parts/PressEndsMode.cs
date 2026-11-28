@@ -11,7 +11,7 @@ using CMiX.UI.Popups;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // A right press anywhere cancels the mode and is taken. A left press outside the owner commits the mode and goes on.
+    // A right press anywhere cancels the mode and is taken. A left press outside the owner and its SearchScope commits the mode and goes on.
     public sealed class PressEndsMode : IDisposable
     {
         private enum LeftPress
@@ -87,7 +87,7 @@ namespace CMiX.UI.Controls.Parts
             if (source is not Visual visual)
                 return false;
 
-            return visual == _owner || _owner.IsVisualAncestorOf(visual);
+            return visual == _owner || _owner.IsVisualAncestorOf(visual) || SearchScope.Holds(_owner, visual);
         }
     }
 }
