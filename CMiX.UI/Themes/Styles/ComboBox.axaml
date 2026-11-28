@@ -42,6 +42,7 @@
     <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
@@ -59,8 +60,8 @@
                         VerticalAlignment="Stretch" />
 
                     <!-- SelectionBoxItemStringFormat has no Avalonia equivalent and was dropped -->
-                    <Border IsHitTestVisible="False" Padding="{DynamicResource PaddingControl}">
-                        <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+                    <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">
+                        <DockPanel Name="selectionBox" HorizontalSpacing="{DynamicResource SpacingIcon}">
                             <ui:Chevron
                                 ClosedAngle="0"
                                 DockPanel.Dock="Right"
@@ -83,7 +84,6 @@
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         MaxWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}"
                         MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}"
-                        Placement="Bottom"
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="{DynamicResource DropdownOffset}">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
@@ -114,6 +114,9 @@
             </ControlTemplate>
         </Setter>
 
+        <Style Selector="^ /template/ Popup#PART_Popup">
+            <Setter Property="Placement" Value="Bottom" />
+        </Style>
         <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
             <Setter Property="IsVisible" Value="False" />
         </Style>
@@ -173,7 +176,6 @@
                         InheritsTransform="True"
                         IsLightDismissEnabled="True"
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        Placement="BottomEdgeAlignedLeft"
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="{DynamicResource DropdownOffset}"
                         Width="266">
@@ -197,6 +199,9 @@
             </ControlTemplate>
         </Setter>
 
+        <Style Selector="^ /template/ Popup#PART_Popup">
+            <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
+        </Style>
         <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
             <Setter Property="IsVisible" Value="False" />
         </Style>
@@ -207,68 +212,14 @@
         <Setter Property="Padding" Value="{DynamicResource IconCellMargin}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Panel>
 
-                    <ToggleButton
-                        Name="toggle"
-                        Classes="dropdown"
-                        Background="{TemplateBinding Background}"
-                        HorizontalAlignment="Stretch"
-                        IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                        Theme="{StaticResource ComboBoxToggle}"
-                        VerticalAlignment="Stretch" />
-
-                    <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">
-                        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
-                            <ui:Chevron
-                                ClosedAngle="0"
-                                DockPanel.Dock="Right"
-                                IsOpen="{TemplateBinding IsDropDownOpen}"
-                                OpenAngle="180" />
-                            <ContentControl
-                                Name="contentPresenter"
-                                Content="{TemplateBinding SelectionBoxItem}"
-                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                Foreground="{DynamicResource ForegroundBrush}"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="Center" />
-                        </DockPanel>
-                    </Border>
-
-                    <Popup
-                        Name="PART_Popup"
-                        InheritsTransform="True"
-                        IsLightDismissEnabled="True"
-                        IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        Placement="BottomEdgeAlignedLeft"
-                        PlacementTarget="{TemplateBinding}"
-                        VerticalOffset="{DynamicResource DropdownOffset}">
-                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
-                            <Grid HorizontalAlignment="Stretch">
-                                <ScrollViewer
-                                    Name="DropDownScrollViewer"
-                                    HorizontalScrollBarVisibility="Hidden"
-                                    ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-                                    ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
-                                    ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}"
-                                    VerticalScrollBarVisibility="Hidden">
-                                    <ItemsPresenter
-                                        Name="PART_ItemsPresenter"
-                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
-                                </ScrollViewer>
-                            </Grid>
-                        </ui:DropdownFrame>
-                    </Popup>
-
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-
-        <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
-            <Setter Property="IsVisible" Value="False" />
+        <Style Selector="^ /template/ DockPanel#selectionBox">
+            <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingSM}" />
+        </Style>
+        <Style Selector="^ /template/ Popup#PART_Popup">
+            <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MaxWidth" Value="Infinity" />
         </Style>
     </ControlTheme>
 
