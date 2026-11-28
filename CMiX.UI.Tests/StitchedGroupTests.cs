@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Enum;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Controls.Vector;
@@ -62,17 +63,54 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AStackOfSeparateValues_KeepsTheFullOutline()
+        public void StackPanelPositioned_Default_HasNoGapAndSharesTheLine()
         {
-            var stack = new StackPanelPositioned { Children = { new DragValue { Width = 200 }, new DragValue { Width = 200 } } };
+            var top = new DragValue { Width = 200 };
+            var bottom = new DragValue { Width = 200 };
+            var stack = new StackPanelPositioned { Children = { top, bottom } };
             TestWindow.Show(stack, 300, 100);
             Dispatcher.UIThread.RunJobs();
 
             var borders = ValueBorders(stack);
 
-            Assert.Equal(Tokens.Get<double>("SpacingItem"), stack.Spacing);
+            Assert.Equal(Tokens.Get<double>("SpacingStitched"), stack.Spacing);
+            Assert.Equal(0, stack.Spacing);
+            Assert.True(PositionedControl.GetStitched(top));
+            Assert.Equal(top.Bounds.Bottom, bottom.Bounds.Top);
             Assert.Equal(new Thickness(Line), borders[0].BorderThickness);
-            Assert.Equal(new Thickness(Line), borders[1].BorderThickness);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), borders[1].BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void Show_ComboBoxesCaptionedInAColumn_JoinTheirValuesOnly()
+        {
+            var top = new ComboBoxCaptioned { Caption = "A", Width = 200, ItemsSource = new[] { "a", "b" } };
+            var bottom = new ComboBoxCaptioned { Caption = "B", Width = 200, ItemsSource = new[] { "a", "b" } };
+            var stack = new StackPanelPositioned { Children = { top, bottom } };
+            TestWindow.Show(stack, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+
+            var topBorder = Parts.Find<Border>(top.GetVisualDescendants().OfType<ToggleButton>().First(), "border");
+            var bottomBorder = Parts.Find<Border>(bottom.GetVisualDescendants().OfType<ToggleButton>().First(), "border");
+
+            Assert.Equal(new Thickness(Line), topBorder.BorderThickness);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), bottomBorder.BorderThickness);
+            Assert.Equal(topBorder.TranslatePoint(default, stack)!.Value.X, bottomBorder.TranslatePoint(default, stack)!.Value.X);
+            Assert.True(topBorder.TranslatePoint(default, stack)!.Value.X > 0);
+        }
+
+        [AvaloniaFact]
+        public void Show_APopupInAStitchedColumn_DoesNotStitchItsContent()
+        {
+            var content = new Border();
+            var popup = new Popup { Child = content };
+            var field = new UserControl { Content = new Panel { Children = { popup } } };
+            var stack = new StackPanelPositioned { Children = { field, new Border() } };
+            TestWindow.Show(stack, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(PositionedControl.GetStitched(field));
+            Assert.False(PositionedControl.GetStitched(content));
         }
 
         private static Control CreateButton(string kind) => kind switch
@@ -82,7 +120,7 @@ namespace CMiX.UI.Tests
             _ => new Button { Content = "A", Width = 40 },
         };
 
-        private static List<Thickness> ShowButtonEdges(string kind, StackPanelPositioned group)
+        private static List<Thickness> ShowButtonEdges(string kind, StackPanel group)
         {
             var buttons = new[] { CreateButton(kind), CreateButton(kind), CreateButton(kind) };
             foreach (var button in buttons)
@@ -99,7 +137,7 @@ namespace CMiX.UI.Tests
         [InlineData("ButtonIcon")]
         public void Show_ButtonsInAStitchedRow_DropTheLeftEdgeAfterTheFirst(string kind)
         {
-            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal, Classes = { "stitched" } };
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
 
             var edges = ShowButtonEdges(kind, group);
 
@@ -114,7 +152,7 @@ namespace CMiX.UI.Tests
         [InlineData("ButtonIcon")]
         public void Show_ButtonsInAStitchedColumn_DropTheTopEdgeAfterTheFirst(string kind)
         {
-            var group = new StackPanelPositioned { Orientation = Orientation.Vertical, Classes = { "stitched" } };
+            var group = new StackPanelPositioned { Orientation = Orientation.Vertical };
 
             var edges = ShowButtonEdges(kind, group);
 
@@ -129,7 +167,7 @@ namespace CMiX.UI.Tests
         [InlineData("ButtonIcon")]
         public void Show_ButtonsOutsideAStitchedGroup_KeepTheFullOutline(string kind)
         {
-            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
+            var group = new StackPanel { Orientation = Orientation.Horizontal };
 
             var edges = ShowButtonEdges(kind, group);
 
@@ -181,7 +219,7 @@ namespace CMiX.UI.Tests
         public void Show_AFlatButtonIconInAStitchedRow_HasNoOutline()
         {
             var button = new ButtonIcon { IconKey = "Add" };
-            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal, Classes = { "stitched" }, Children = { button } };
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal, Children = { button } };
             TestWindow.Show(group, 300, 100);
             Dispatcher.UIThread.RunJobs();
 
@@ -219,7 +257,7 @@ namespace CMiX.UI.Tests
             return Parts.Find<Border>(textBox, "border").BorderThickness;
         }
 
-        private static List<Thickness> ShowFieldEdges(string kind, StackPanelPositioned group)
+        private static List<Thickness> ShowFieldEdges(string kind, StackPanel group)
         {
             var fields = new[] { CreateField(kind), CreateField(kind), CreateField(kind) };
             foreach (var field in fields)
@@ -243,7 +281,7 @@ namespace CMiX.UI.Tests
         [InlineData("TextBoxEditableEditing")]
         public void Show_FieldsInAStitchedRow_DropTheLeftEdgeAfterTheFirst(string kind)
         {
-            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal, Classes = { "stitched" } };
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
 
             var edges = ShowFieldEdges(kind, group);
 
@@ -260,7 +298,7 @@ namespace CMiX.UI.Tests
         [InlineData("TextBoxEditableEditing")]
         public void Show_FieldsInAStitchedColumn_DropTheTopEdgeAfterTheFirst(string kind)
         {
-            var group = new StackPanelPositioned { Orientation = Orientation.Vertical, Classes = { "stitched" } };
+            var group = new StackPanelPositioned { Orientation = Orientation.Vertical };
 
             var edges = ShowFieldEdges(kind, group);
 
@@ -277,7 +315,7 @@ namespace CMiX.UI.Tests
         [InlineData("TextBoxEditableEditing")]
         public void Show_FieldsOutsideAStitchedGroup_KeepTheFullOutline(string kind)
         {
-            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
+            var group = new StackPanel { Orientation = Orientation.Horizontal };
 
             var edges = ShowFieldEdges(kind, group);
 

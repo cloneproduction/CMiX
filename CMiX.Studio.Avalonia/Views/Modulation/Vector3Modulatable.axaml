@@ -8,7 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <ui:StackPanelPositioned Classes="stitched">
+    <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             Caption="{Binding Caption, ElementName=vector3Modulatable, StringFormat=' {0} X', Mode=OneWay}"

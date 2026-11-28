@@ -6,7 +6,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="vector2Modulatable">
 
-    <ui:StackPanelPositioned Classes="stitched">
+    <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             Caption="{Binding Caption, ElementName=vector2Modulatable, StringFormat=' {0} X', Mode=OneWay}"

@@ -6,7 +6,7 @@
     x:Name="integer2Value"
     Background="Transparent">
 
-    <ui:StackPanelPositioned Classes="stitched">
+    <ui:StackPanelPositioned>
 
         <ui:DragValueInteger
             Caption="{Binding Caption, StringFormat=' {0} X', ElementName=integer2Value, Mode=OneWay}"

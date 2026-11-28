@@ -13,12 +13,15 @@ namespace CMiX.UI.Tests
     public class StackPanelPositionedTests
     {
         [AvaloniaFact]
-        public void Show_InTheTheme_HasTheGapOfJoinedFields()
+        public void Show_InTheTheme_IsStitched()
         {
-            var panel = new StackPanelPositioned { Children = { new Border(), new Border() } };
+            var top = new Border();
+            var panel = new StackPanelPositioned { Children = { top, new Border() } };
             TestWindow.Show(panel, 200, 200);
 
-            Assert.Equal(Tokens.Get<double>("SpacingItem"), panel.Spacing);
+            Assert.Equal(Tokens.Get<double>("SpacingStitched"), panel.Spacing);
+            Assert.True(PositionedControl.GetStitched(panel));
+            Assert.True(PositionedControl.GetStitched(top));
         }
 
         [AvaloniaFact]
