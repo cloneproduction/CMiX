@@ -25,7 +25,8 @@ namespace CMiX.Studio.Avalonia.Views
         // Under the anchor, the card starts this far before the anchor.
         private const double BelowOverhang = 8;
 
-        private const double HeaderToListSpacing = 4;
+        // The value of SpacingSM, when the resource is not found.
+        private const double FallbackHeaderToListSpacing = 4;
 
         // The value of ControlHeightMD, when the resource is not found.
         private const double FallbackRowHeight = 24;
@@ -34,6 +35,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly PopupAnchoring anchoring;
         private readonly PopupCard card = new() { Classes = { "rows" } };
         private readonly TextBlock title = new() { VerticalAlignment = VerticalAlignment.Center };
+        private readonly StackPanel content = new();
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
         private readonly Converters.TreeToneConverter tone = new();
@@ -41,7 +43,6 @@ namespace CMiX.Studio.Avalonia.Views
 
         public AddPanel()
         {
-            var content = new StackPanel { Spacing = HeaderToListSpacing };
             content.Children.Add(title);
             content.Children.Add(list);
             card.Content = content;
@@ -148,6 +149,7 @@ namespace CMiX.Studio.Avalonia.Views
             title.Text = header;
             title.IsVisible = !string.IsNullOrEmpty(header);
             title.Height = rowHeight;
+            content.Spacing = HeaderToListSpacing(scope);
             list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 200);
             list.KindBrush = kind => BrushOf(scope, kind);
             list.KindIconKey = IconKeyOf;
@@ -184,6 +186,9 @@ namespace CMiX.Studio.Avalonia.Views
                 Dismissed?.Invoke(this, EventArgs.Empty);
         }
 
+        private static double HeaderToListSpacing(Control scope) =>
+            TreeResources.Read(scope, "SpacingSM", FallbackHeaderToListSpacing);
+
         private static Thickness PaddingOf(Control scope) =>
             TreeResources.Read(scope, "PaddingPopup", new Thickness(4));
 
@@ -192,7 +197,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             var padding = PaddingOf(scope);
             var outline = TreeResources.Read(scope, "OutlineThickness", new Thickness(1));
-            var header = title.IsVisible ? rowHeight + HeaderToListSpacing : 0;
+            var header = title.IsVisible ? rowHeight + HeaderToListSpacing(scope) : 0;
             return outline.Top + padding.Top + header + rowHeight / 2;
         }
 

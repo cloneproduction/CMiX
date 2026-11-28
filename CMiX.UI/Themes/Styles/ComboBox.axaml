@@ -85,7 +85,7 @@
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="{DynamicResource SpacingStitched}">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
-                            <DockPanel HorizontalAlignment="Stretch" VerticalSpacing="{DynamicResource SpacingItem}">
+                            <DockPanel HorizontalAlignment="Stretch" VerticalSpacing="{DynamicResource SpacingSM}">
                                 <!-- The search field shows when the ComboBox is searchable (see ComboBoxSearch). -->
                                 <ui:TextBoxSearch
                                     Name="PART_ComboSearch"

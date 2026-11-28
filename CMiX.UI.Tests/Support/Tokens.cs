@@ -29,6 +29,8 @@ namespace CMiX.UI.Tests
 
         public static double SpacingItem => Get<double>("SpacingItem");
 
+        public static double SpacingSM => Get<double>("SpacingSM");
+
         // The distance from the top of a row to the top of the next one.
         public static double RowPitch => RowHeight + SpacingItem;
 

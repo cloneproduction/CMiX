@@ -202,7 +202,7 @@ namespace CMiX.UI.Tests
             var dock = scroll.GetVisualAncestors().OfType<DockPanel>().First();
             var boxBottom = box.TranslatePoint(new Point(0, box.Bounds.Height), dock)!.Value.Y;
             var scrollTop = scroll.TranslatePoint(new Point(0, 0), dock)!.Value.Y;
-            Assert.Equal(boxBottom + Tokens.SpacingItem, scrollTop);
+            Assert.Equal(boxBottom + Tokens.SpacingSM, scrollTop);
         }
 
         [AvaloniaFact]
