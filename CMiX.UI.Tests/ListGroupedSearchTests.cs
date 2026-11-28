@@ -387,6 +387,23 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Press_HomeAndEndInTheSearchField_MoveTheCaretAndNotTheHighlight()
+        {
+            var (_, list, _) = Show();
+            Type(list, "a");
+            Press(list, Key.Down);
+            var before = list.HighlightedIndex;
+
+            Press(list, Key.Home);
+            Assert.Equal(before, list.HighlightedIndex);
+            Assert.Equal(0, Search(list).CaretIndex);
+
+            Press(list, Key.End);
+            Assert.Equal(before, list.HighlightedIndex);
+            Assert.Equal(1, Search(list).CaretIndex);
+        }
+
+        [AvaloniaFact]
         public void Press_EnterOnARow_RaisesPicked()
         {
             var (_, list, picks) = Show();

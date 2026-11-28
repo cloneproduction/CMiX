@@ -121,6 +121,41 @@ namespace CMiX.UI.Tests
             Assert.Equal("Screen", combo.SelectedItem);
         }
 
+        [AvaloniaFact]
+        public void Press_EnterAndUpWithNoRowLeft_PickNothingAndKeepTheDropDownOpen()
+        {
+            var (_, combo) = Show(searchable: true);
+            combo.SelectedIndex = 1;
+            BoxOf(combo).Text = "zzz";
+            Dispatcher.UIThread.RunJobs();
+
+            Press(combo, Key.Up);
+            Assert.DoesNotContain(Enumerable.Range(0, combo.ItemCount), index => combo.ContainerFromIndex(index)!.Classes.Contains("highlighted"));
+
+            var enter = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter };
+            BoxOf(combo).RaiseEvent(enter);
+
+            Assert.True(enter.Handled);
+            Assert.Equal(1, combo.SelectedIndex);
+            Assert.True(combo.IsDropDownOpen);
+        }
+
+        [AvaloniaFact]
+        public void Press_EscapeWhileSearching_ClearsTheTextThenClosesTheDropDown()
+        {
+            var (_, combo) = Show(searchable: true);
+            BoxOf(combo).Text = "o";
+            Dispatcher.UIThread.RunJobs();
+
+            Press(combo, Key.Escape);
+            Assert.Equal(string.Empty, BoxOf(combo).Text);
+            Assert.Equal(Modes, VisibleRows(combo));
+            Assert.True(combo.IsDropDownOpen);
+
+            Press(combo, Key.Escape);
+            Assert.False(combo.IsDropDownOpen);
+        }
+
         private static ScrollViewer ScrollOf(ComboBox combo) =>
             ((Visual)combo.GetVisualDescendants().OfType<Popup>().Single().Child!).GetVisualDescendants().OfType<ScrollViewer>().Single(scroll => scroll.Name == "DropDownScrollViewer");
 

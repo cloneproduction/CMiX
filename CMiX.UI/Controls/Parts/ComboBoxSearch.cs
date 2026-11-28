@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Search;
 
 namespace CMiX.UI.Controls.Parts
@@ -51,15 +52,17 @@ namespace CMiX.UI.Controls.Parts
         public static bool Matches(object? item, string? text) =>
             SearchRules.Matches(text, item?.ToString());
 
-        private sealed class Search
+        private sealed class Search : IPickerRows
         {
             private readonly ComboBox comboBox;
+            private readonly PickerKeys keys;
             private TextBoxSearch? box;
             private int highlighted = -1;
 
             public Search(ComboBox comboBox)
             {
                 this.comboBox = comboBox;
+                keys = new PickerKeys(this);
                 comboBox.TemplateApplied += OnTemplateApplied;
                 comboBox.DropDownOpened += OnOpened;
             }
@@ -110,7 +113,7 @@ namespace CMiX.UI.Controls.Parts
 
             // The rows that show, as indexes of the items.
             private List<int> Visible() =>
-                Enumerable.Range(0, comboBox.ItemCount).Where(index => comboBox.ContainerFromIndex(index)?.IsVisible == true).ToList();
+                Enumerable.Range(0, comboBox.ItemCount).Where(IsShown).ToList();
 
             // A row that does not match is hidden. The rows are in the order of the items. The highlight goes to the first row that is left,
             // or to the selected row when the field is empty and the row shows.
@@ -138,41 +141,44 @@ namespace CMiX.UI.Controls.Parts
                     comboBox.ContainerFromIndex(index)?.BringIntoView();
             }
 
-            // Down and Up move the highlight over the rows that show, Enter picks the highlighted row, Escape clears the text.
-            private void OnBoxKeyDown(object? sender, KeyEventArgs e)
+            private void OnBoxKeyDown(object? sender, KeyEventArgs e) => keys.OnKeyDown(sender, e);
+
+            int IPickerRows.Count => comboBox.ItemCount;
+
+            int IPickerRows.Highlighted => highlighted;
+
+            bool IPickerRows.Searching => !string.IsNullOrEmpty(box?.Text);
+
+            bool IPickerRows.IsUsable(int index) => IsShown(index);
+
+            // A hidden row is never highlighted.
+            void IPickerRows.Highlight(int index)
             {
-                switch (e.Key)
-                {
-                    case Key.Down:
-                    case Key.Up:
-                        var visible = Visible();
-                        if (visible.Count > 0)
-                        {
-                            var at = visible.IndexOf(highlighted);
-                            var next = e.Key == Key.Down ? Math.Min(at + 1, visible.Count - 1) : Math.Max(at - 1, 0);
-                            Highlight(visible[Math.Max(next, 0)]);
-                        }
-
-                        e.Handled = true;
-                        break;
-
-                    case Key.Enter:
-                        var pick = Visible().Contains(highlighted) ? highlighted : Visible().FirstOrDefault(-1);
-                        if (pick >= 0)
-                        {
-                            comboBox.SelectedIndex = pick;
-                            comboBox.IsDropDownOpen = false;
-                        }
-
-                        e.Handled = true;
-                        break;
-
-                    case Key.Escape when !string.IsNullOrEmpty(box?.Text):
-                        box!.Text = string.Empty;
-                        e.Handled = true;
-                        break;
-                }
+                if (IsShown(index))
+                    Highlight(index);
             }
+
+            void IPickerRows.ClearSearch()
+            {
+                if (box != null)
+                    box.Text = string.Empty;
+            }
+
+            // Enter picks the highlighted row, or the first row that shows. Enter is used even when no row shows.
+            bool IPickerRows.TryActivate(int index)
+            {
+                var pick = IsShown(index) ? index : Visible().FirstOrDefault(-1);
+                if (pick >= 0)
+                {
+                    comboBox.SelectedIndex = pick;
+                    comboBox.IsDropDownOpen = false;
+                }
+
+                return true;
+            }
+
+            private bool IsShown(int index) =>
+                index >= 0 && index < comboBox.ItemCount && comboBox.ContainerFromIndex(index)?.IsVisible == true;
         }
     }
 }
