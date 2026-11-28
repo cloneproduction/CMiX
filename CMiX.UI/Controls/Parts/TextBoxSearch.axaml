@@ -12,6 +12,12 @@
         <Style Selector="ui|ButtonIcon:pressed">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
+        <Style Selector="TextBox#PART_Search">
+            <Setter Property="Padding" Value="{DynamicResource PaddingSearchText}" />
+        </Style>
+        <Style Selector="ui|TextBoxSearch:clear TextBox#PART_Search">
+            <Setter Property="Padding" Value="{DynamicResource PaddingSearchTextWithClear}" />
+        </Style>
     </UserControl.Styles>
 
     <Panel x:Name="PART_Panel">

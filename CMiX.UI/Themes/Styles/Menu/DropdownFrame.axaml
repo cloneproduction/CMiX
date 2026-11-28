@@ -5,7 +5,7 @@
 
     <!-- The Padding is the room around the fill. See DropdownFrame. A dropdown under its toggle is the Bottom of their shape, a floating dropdown sets All. -->
     <ControlTheme x:Key="{x:Type ui:DropdownFrame}" TargetType="ui:DropdownFrame">
-        <Setter Property="Padding" Value="8" />
+        <Setter Property="Padding" Value="{DynamicResource ShadowMargin}" />
         <Setter Property="ui:PositionedControl.Position" Value="Bottom" />
         <Setter Property="Template">
             <ControlTemplate>

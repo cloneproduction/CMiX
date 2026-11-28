@@ -15,10 +15,6 @@ namespace CMiX.UI.Controls.Parts
     // goes up to this control as a normal routed event. ShowsClear adds a clear button inside the field.
     public partial class TextBoxSearch : UserControl
     {
-        // The padding of the text: room for the magnifier at the left, and with ShowsClear room for the clear button at the right.
-        private static readonly Thickness TextPadding = new(28, 0, 6, 0);
-        private static readonly Thickness TextPaddingWithClear = new(28, 0, 28, 0);
-
         static TextBoxSearch()
         {
             TextProperty.Changed.AddClassHandler<TextBoxSearch>((box, _) => box.UpdateClear());
@@ -56,7 +52,8 @@ namespace CMiX.UI.Controls.Parts
             if (PART_Search == null)
                 return;
 
-            PART_Search.Padding = ShowsClear ? TextPaddingWithClear : TextPadding;
+            // The pseudo class :clear gives the text the room of the clear button at the right.
+            PseudoClasses.Set(":clear", ShowsClear);
             if (ShowsClear && clear == null)
                 clear = CreateClear();
 

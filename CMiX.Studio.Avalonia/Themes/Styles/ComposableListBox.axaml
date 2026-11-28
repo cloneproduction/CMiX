@@ -16,7 +16,6 @@
                   BasedOn="{StaticResource ListBoxItemBasic}"
                   TargetType="ListBoxItem">
         <Setter Property="Height" Value="NaN" />
-        <Setter Property="Padding" Value="1,0,0,0" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="Bd" Theme="{StaticResource ListBoxItemComposableBorder}">

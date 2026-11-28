@@ -8,6 +8,7 @@
         <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlinePopupBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
+        <Setter Property="ShadowMargin" Value="{DynamicResource ShadowMargin}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
