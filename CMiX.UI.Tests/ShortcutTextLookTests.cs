@@ -38,7 +38,7 @@ namespace CMiX.UI.Tests
 
             Assert.Equal("G", text.Text);
             AssertShortcutLook(text);
-            Assert.Equal(Tokens.Get<Color>("Grey600"), ((ISolidColorBrush)frame.BorderBrush!).Color);
+            Assert.Equal(Tokens.Get<Color>("OutlineWidget"), ((ISolidColorBrush)frame.BorderBrush!).Color);
             Assert.Equal(Tokens.Get<Thickness>("KeyCapBorderThickness"), frame.BorderThickness);
             Assert.Equal(Tokens.Get<Thickness>("KeyCapPadding"), frame.Padding);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), frame.CornerRadius);

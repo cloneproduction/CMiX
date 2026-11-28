@@ -292,8 +292,8 @@ namespace CMiX.UI.AttachedProperties
 
             public override void Render(DrawingContext context)
             {
-                var brush = this.TryFindResource("Grey600Brush", out var resource) && resource is IBrush greyBrush
-                    ? greyBrush
+                var brush = this.TryFindResource("AccentBrush", out var resource) && resource is IBrush accentBrush
+                    ? accentBrush
                     : Brushes.Gray;
                 var pen = new Pen(brush, 2);
                 context.DrawLine(pen, new Point(0, LineY), new Point(Bounds.Width, LineY));

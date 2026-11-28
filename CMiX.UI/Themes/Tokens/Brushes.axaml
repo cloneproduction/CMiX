@@ -80,7 +80,6 @@
 
     <!-- The text of a shortcut on a hovered or selected menu row (RowHoverBrush). -->
     <SolidColorBrush x:Key="ShortcutTextHoverBrush" Color="{DynamicResource Grey900}" />
-    <SolidColorBrush x:Key="KeyCapBorderBrush" Color="{DynamicResource Grey600}" />
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->
     <SolidColorBrush x:Key="SurfaceWindowBrush" Color="{DynamicResource SurfaceWindow}" />
