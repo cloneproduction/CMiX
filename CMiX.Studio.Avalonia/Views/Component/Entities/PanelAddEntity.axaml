@@ -11,39 +11,21 @@
             Command="{Binding AddItemCommand}"
             CommandParameter="{x:Type Compositing:Entity}"
             Theme="{StaticResource ButtonItem}">
-            <Button.Content>
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
-                    <ui:AppIcon
-                        IconKey="Geometry" />
-                    <TextBlock Text="Entity" />
-                </StackPanel>
-            </Button.Content>
+            <ui:ContentIconName IconKey="Geometry" Text="Entity" />
         </Button>
       
       <Button
           Command="{Binding AddItemCommand}"
           CommandParameter="{x:Type Compositing:FullscreenQuad}"
           Theme="{StaticResource ButtonItem}">
-        <Button.Content>
-          <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
-            <ui:AppIcon
-                IconKey="FullscreenQuad" />
-            <TextBlock Text="FullscreenQuad" />
-          </StackPanel>
-        </Button.Content>
+        <ui:ContentIconName IconKey="FullscreenQuad" Text="FullscreenQuad" />
       </Button>
       
       <Button
           Command="{Binding AddItemCommand}"
           CommandParameter="{x:Type Compositing:TextEntity}"
           Theme="{StaticResource ButtonItem}">
-          <Button.Content>
-              <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
-                  <ui:AppIcon
-                      IconKey="TextIcon" />
-                  <TextBlock Text="Text" />
-              </StackPanel>
-          </Button.Content>
+          <ui:ContentIconName IconKey="TextIcon" Text="Text" />
       </Button>
 
     </StackPanel>

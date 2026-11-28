@@ -1,0 +1,26 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The icon, then the name, SpacingIcon apart. Both are centered on the height of the row. -->
+    <ControlTheme x:Key="{x:Type ui:ContentIconName}" TargetType="ui:ContentIconName">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+                    <ui:AppIcon
+                        Name="PART_Icon"
+                        DockPanel.Dock="Left"
+                        VerticalAlignment="Center"
+                        IconKey="{TemplateBinding IconKey}" />
+                    <TextBlock
+                        Name="PART_Name"
+                        VerticalAlignment="Center"
+                        TextTrimming="CharacterEllipsis"
+                        Text="{TemplateBinding Text}" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>
