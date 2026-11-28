@@ -53,7 +53,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AWindowButtonIcon_HasTheIdleOpacityAndTheLargeSize()
         {
-            var button = ShowAtTheLeft(new ButtonIcon { IconKey = "Close", Classes = { "window" } });
+            var button = ShowAtTheLeft(new ButtonIcon { IconKey = "Close", Theme = Tokens.Theme("ButtonWindow") });
 
             Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOf(button).Opacity);
             Assert.Equal(Tokens.Get<double>("ControlHeightXL"), button.Bounds.Width);
@@ -63,7 +63,9 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AHandleButtonIcon_HasTheHandCursor()
         {
-            var button = ShowAtTheLeft(new ButtonIcon { IconKey = "DragHandle", Classes = { "handle" } });
+            var button = new ButtonIcon { IconKey = "DragHandle" };
+            ButtonLook.SetSurface(button, ButtonSurface.Handle);
+            ShowAtTheLeft(button);
 
             Assert.NotNull(button.Cursor);
             Assert.Equal(Tokens.Get<double>("OpacityIconAction"), IconOf(button).Opacity);

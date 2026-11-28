@@ -76,7 +76,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- The one icon button: a square with one icon. The container sets its look with ButtonLook.Surface. The classes input, handle and window win over it.
+    <!-- The one icon button: a square with one icon. The container sets its look with ButtonLook.Surface. A button sets Input or Handle on itself.
          The corners follow PositionedControl.Position, as for every button. -->
     <ControlTheme x:Key="{x:Type ui:ButtonIcon}"
         BasedOn="{StaticResource {x:Type Button}}"
@@ -125,8 +125,8 @@
         <Style Selector="^[(ui|ButtonLook.Surface)=Raised]">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         </Style>
-        <!-- A raised button has the outline edges of its place. A flat button and the classes input, handle and window take the thickness of the button. -->
-        <Style Selector="^[(ui|ButtonLook.Surface)=Flat] /template/ ui|BorderPositioned#border, ^.input /template/ ui|BorderPositioned#border, ^.handle /template/ ui|BorderPositioned#border, ^.window /template/ ui|BorderPositioned#border">
+        <!-- A raised button has the outline edges of its place. A flat, an input and a handle button take the thickness of the button. -->
+        <Style Selector="^[(ui|ButtonLook.Surface)=Flat] /template/ ui|BorderPositioned#border, ^[(ui|ButtonLook.Surface)=Input] /template/ ui|BorderPositioned#border, ^[(ui|ButtonLook.Surface)=Handle] /template/ ui|BorderPositioned#border">
             <Setter Property="BorderThickness" Value="{Binding BorderThickness, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
         <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pointerover /template/ ui|BorderPositioned#border">
@@ -137,58 +137,50 @@
         </Style>
 
         <!-- A raised button, a button of a field and a drag handle: the icon has OpacityIconAction at rest and keeps its color while pressed. -->
-        <Style Selector="^[(ui|ButtonLook.Surface)=Raised] /template/ ui|AppIcon#icon, ^.input /template/ ui|AppIcon#icon, ^.handle /template/ ui|AppIcon#icon">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Raised] /template/ ui|AppIcon#icon, ^[(ui|ButtonLook.Surface)=Input] /template/ ui|AppIcon#icon, ^[(ui|ButtonLook.Surface)=Handle] /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
         </Style>
-        <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pressed, ^.input:pressed, ^.handle:pressed, ^.window:pressed">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pressed, ^[(ui|ButtonLook.Surface)=Input]:pressed, ^[(ui|ButtonLook.Surface)=Handle]:pressed">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
         <Style Selector="^:pointerover /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="1" />
         </Style>
 
-        <!-- The class input: a button inside an input field, such as the sub and add buttons of a value. It has the fill of the
+        <!-- Input: a button inside an input field, such as the sub and add buttons of a value. It has the fill of the
              field in every state and no outline of its own: the field draws the line around it. -->
-        <Style Selector="^.input">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Input]">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
         </Style>
-        <Style Selector="^.input:pointerover /template/ ui|BorderPositioned#border">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Input]:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
         </Style>
-        <Style Selector="^.input:pressed /template/ ui|BorderPositioned#border">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Input]:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
 
-        <!-- The class handle: the handle that drags a row or a panel. It has no fill and the hand cursor, also in a raised container. -->
-        <Style Selector="^.handle">
+        <!-- Handle: the handle that drags a row or a panel. It has no fill and the hand cursor. -->
+        <Style Selector="^[(ui|ButtonLook.Surface)=Handle]">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
         </Style>
-        <Style Selector="^.handle:pointerover /template/ ui|BorderPositioned#border, ^.handle:pressed /template/ ui|BorderPositioned#border">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
+    </ControlTheme>
 
-        <!-- The class window: a button of the title bar of the window. It is larger and square, and its icon is dim at rest. -->
-        <Style Selector="^.window">
-            <Setter Property="Width" Value="{DynamicResource ControlHeightXL}" />
-            <Setter Property="Height" Value="{DynamicResource ControlHeightXL}" />
-            <Setter Property="(ui:PositionedControl.Position)" Value="None" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-        <Style Selector="^.window:pointerover /template/ ui|BorderPositioned#border">
+    <!-- A button of the title bar of the window. It is larger and square, flat in every container, and its icon is dim at rest. -->
+    <ControlTheme x:Key="ButtonWindow"
+        BasedOn="{StaticResource {x:Type ui:ButtonIcon}}"
+        TargetType="ui:ButtonIcon">
+        <Setter Property="Width" Value="{DynamicResource ControlHeightXL}" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeightXL}" />
+        <Setter Property="(ui:PositionedControl.Position)" Value="None" />
+        <Setter Property="(ui:ButtonLook.Surface)" Value="Flat" />
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
-        <Style Selector="^.window:pressed /template/ ui|BorderPositioned#border">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
-        <Style Selector="^.window /template/ ui|AppIcon#icon">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
-        </Style>
-        <Style Selector="^.window:pointerover /template/ ui|AppIcon#icon">
-            <Setter Property="Opacity" Value="1" />
+        <Style Selector="^:pressed">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
     </ControlTheme>
 

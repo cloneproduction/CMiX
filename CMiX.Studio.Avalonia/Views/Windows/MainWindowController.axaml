@@ -7,21 +7,21 @@
     <DockPanel>
 
         <ui:ButtonIcon
-            Classes="window"
+            Theme="{StaticResource ButtonWindow}"
             Command="{Binding CloseWindowCommand}"
             CommandParameter="{Binding $parent[Window]}"
             DockPanel.Dock="Right"
             IconKey="Close" />
 
         <ui:ButtonIcon
-            Classes="window"
+            Theme="{StaticResource ButtonWindow}"
             Command="{Binding MaximizeWindowCommand}"
             CommandParameter="{Binding $parent[Window]}"
             DockPanel.Dock="Right"
             IconKey="Maximize" />
 
         <ui:ButtonIcon
-            Classes="window"
+            Theme="{StaticResource ButtonWindow}"
             Command="{Binding MinimizeWindowCommand}"
             CommandParameter="{Binding $parent[Window]}"
             DockPanel.Dock="Right"

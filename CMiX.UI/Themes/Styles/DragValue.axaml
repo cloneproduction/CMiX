@@ -67,7 +67,7 @@
                                             HorizontalAlignment="Left"
                                             DockPanel.Dock="Left"
                                             ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                                            Classes="input"
+                                            ui:ButtonLook.Surface="Input"
                                             IconKey="Sub" />
                                         <ui:ButtonIcon
                                             Name="AddButton"
@@ -75,7 +75,7 @@
                                             HorizontalAlignment="Right"
                                             DockPanel.Dock="Right"
                                             ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                                            Classes="input"
+                                            ui:ButtonLook.Surface="Input"
                                             IconKey="Add" />
                                     </DockPanel>
                                 </Panel>

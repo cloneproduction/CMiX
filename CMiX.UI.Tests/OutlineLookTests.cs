@@ -205,11 +205,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AButtonIcon_HasNoFillUnderThePointer()
         {
-            foreach (var look in new[] { "", "handle" })
+            foreach (var surface in new[] { ButtonSurface.Flat, ButtonSurface.Handle })
             {
                 var button = new ButtonIcon { IconKey = "Add" };
-                if (look.Length > 0)
-                    button.Classes.Add(look);
+                ButtonLook.SetSurface(button, surface);
                 var border = Show(button, "border");
 
                 PseudoClassInput.Force(button, ":pointerover");
@@ -223,15 +222,16 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AButtonIconWithALook_KeepsItsFillUnderThePointer()
         {
+            var input = new ButtonIcon { IconKey = "Add" };
+            ButtonLook.SetSurface(input, ButtonSurface.Input);
+            var window = new ButtonIcon { IconKey = "Add", Theme = Tokens.Theme("ButtonWindow") };
             var looks = new[]
             {
-                ("input", "SurfaceInputHoverBrush", "SurfaceInputPressedBrush"),
-                ("window", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush"),
+                (input, "SurfaceInputHoverBrush", "SurfaceInputPressedBrush"),
+                (window, "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush"),
             };
-            foreach (var (look, hover, pressed) in looks)
+            foreach (var (button, hover, pressed) in looks)
             {
-                var button = new ButtonIcon { IconKey = "Add" };
-                button.Classes.Add(look);
                 var border = Show(button, "border");
 
                 PseudoClassInput.Force(button, ":pointerover");
@@ -286,11 +286,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AClassInARaisedContainer_WinsOverTheSurface()
+        public void Show_ALookInARaisedContainer_WinsOverTheSurface()
         {
-            var input = new ButtonIcon { IconKey = "Add", Classes = { "input" } };
-            var handle = new ButtonIcon { IconKey = "DragHandle", Classes = { "handle" } };
-            var window = new ButtonIcon { IconKey = "Close", Classes = { "window" } };
+            var input = new ButtonIcon { IconKey = "Add" };
+            ButtonLook.SetSurface(input, ButtonSurface.Input);
+            var handle = new ButtonIcon { IconKey = "DragHandle" };
+            ButtonLook.SetSurface(handle, ButtonSurface.Handle);
+            var window = new ButtonIcon { IconKey = "Close", Theme = Tokens.Theme("ButtonWindow") };
             var container = new StackPanel { Children = { input, handle, window } };
             ButtonLook.SetSurface(container, ButtonSurface.Raised);
             TestWindow.Show(container, 300, 200);
