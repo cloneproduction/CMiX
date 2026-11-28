@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:CMiX.UI.Controls.String"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="textBoxEditable">
 
     <Grid
@@ -40,6 +41,7 @@
              So the text of the owner never holds a half edited or an empty text. -->
         <TextBox
             x:Name="inputValue"
+            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxEditable}"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
             VerticalContentAlignment="Center"

@@ -25,6 +25,7 @@
                                     <Panel>
                                         <ui:NumericInput
                                             Name="numericInput"
+                                            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                                             Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                                             IsEditing="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                             IsInteger="{TemplateBinding IsInteger}"
@@ -158,6 +159,7 @@
                                 <Panel>
                                     <ui:NumericInput
                                         Name="numericInput"
+                                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                                         IsEditing="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                         IsInteger="{TemplateBinding IsInteger}"

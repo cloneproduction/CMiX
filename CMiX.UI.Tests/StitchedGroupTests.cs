@@ -12,6 +12,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.String;
 using CMiX.UI.Controls.Vector;
 using CMiX.UI.Converters;
 using CMiX.UI.Panels;
@@ -185,6 +186,102 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(default, Parts.Find<Border>(button, "border").BorderThickness);
+        }
+
+        private static Control CreateField(string kind) => kind switch
+        {
+            "SliderCMiX" => new SliderCMiX { Width = 60 },
+            "SliderCMiXEditing" => new SliderCMiX { Width = 60 },
+            "DragValueEditing" => new DragValue { Width = 60 },
+            "TextBoxEditableEditing" => new TextBoxEditable { Width = 60, Text = "A" },
+            _ => new TextBox { Width = 60, Text = "A" },
+        };
+
+        private static void StartEditing(Control field)
+        {
+            if (field is SliderCMiX slider)
+                slider.IsEditing = true;
+            if (field is DragValue value)
+                value.IsEditing = true;
+            if (field is TextBoxEditable name)
+                name.IsEditing = true;
+        }
+
+        // The Border that draws the outline of the field: the track of a slider at rest, else the border of the text box.
+        private static Thickness OutlineOf(string kind, Control field)
+        {
+            if (kind == "SliderCMiX")
+                return Parts.Find<Border>(field, "sliderBorder").BorderThickness;
+            // One field at a time is in edit mode: the template of a text box that left it is applied by hand.
+            var textBox = field as TextBox ?? field.GetVisualDescendants().OfType<TextBox>().First();
+            textBox.ApplyTemplate();
+            Dispatcher.UIThread.RunJobs();
+            return Parts.Find<Border>(textBox, "border").BorderThickness;
+        }
+
+        private static List<Thickness> ShowFieldEdges(string kind, StackPanelPositioned group)
+        {
+            var fields = new[] { CreateField(kind), CreateField(kind), CreateField(kind) };
+            foreach (var field in fields)
+                group.Children.Add(field);
+            TestWindow.Show(group, 300, 300);
+            Dispatcher.UIThread.RunJobs();
+            if (kind.EndsWith("Editing"))
+            {
+                foreach (var field in fields)
+                    StartEditing(field);
+                Dispatcher.UIThread.RunJobs();
+            }
+            return fields.Select(field => OutlineOf(kind, field)).ToList();
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SliderCMiX")]
+        [InlineData("SliderCMiXEditing")]
+        [InlineData("DragValueEditing")]
+        [InlineData("TextBox")]
+        [InlineData("TextBoxEditableEditing")]
+        public void Show_FieldsInAStitchedRow_DropTheLeftEdgeAfterTheFirst(string kind)
+        {
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal, Classes = { "stitched" } };
+
+            var edges = ShowFieldEdges(kind, group);
+
+            Assert.Equal(new Thickness(Line), edges[0]);
+            Assert.Equal(new Thickness(0, Line, Line, Line), edges[1]);
+            Assert.Equal(new Thickness(0, Line, Line, Line), edges[2]);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SliderCMiX")]
+        [InlineData("SliderCMiXEditing")]
+        [InlineData("DragValueEditing")]
+        [InlineData("TextBox")]
+        [InlineData("TextBoxEditableEditing")]
+        public void Show_FieldsInAStitchedColumn_DropTheTopEdgeAfterTheFirst(string kind)
+        {
+            var group = new StackPanelPositioned { Orientation = Orientation.Vertical, Classes = { "stitched" } };
+
+            var edges = ShowFieldEdges(kind, group);
+
+            Assert.Equal(new Thickness(Line), edges[0]);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[1]);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[2]);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("SliderCMiX")]
+        [InlineData("SliderCMiXEditing")]
+        [InlineData("DragValueEditing")]
+        [InlineData("TextBox")]
+        [InlineData("TextBoxEditableEditing")]
+        public void Show_FieldsOutsideAStitchedGroup_KeepTheFullOutline(string kind)
+        {
+            var group = new StackPanelPositioned { Orientation = Orientation.Horizontal };
+
+            var edges = ShowFieldEdges(kind, group);
+
+            Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
         }
 
         private static Thickness Convert(ControlPosition position, bool stitched)

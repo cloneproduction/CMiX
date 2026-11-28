@@ -45,8 +45,13 @@
                                 Name="sliderBorder"
                                 Background="Transparent"
                                 BorderBrush="{DynamicResource OutlineInputBrush}"
-                                BorderThickness="{DynamicResource OutlineThickness}"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border.BorderThickness>
+                                    <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                                        <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </Border.BorderThickness>
                                 <Track
                                     Name="PART_Track"
                                     IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
@@ -91,6 +96,7 @@
 
                             <ui:NumericInput
                                 Name="textInput"
+                                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                                 Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                                 IsEditing="{Binding IsEditing, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                 Maximum="{TemplateBinding Maximum}"

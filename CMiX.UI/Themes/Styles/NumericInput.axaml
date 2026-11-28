@@ -13,6 +13,7 @@
                     <!-- The text box draws the outline of its theme: the input outline, lighter under the pointer, and a darker fill with the focus. -->
                     <TextBox
                         Name="PART_TextBox"
+                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                         Background="Transparent"
                         CaretBrush="{DynamicResource ForegroundBrush}"
                         Foreground="{DynamicResource ForegroundBrush}"

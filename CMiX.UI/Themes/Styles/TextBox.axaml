@@ -9,7 +9,13 @@
     <ControlTheme x:Key="TextBoxInput" TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
-        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
+        <!-- The outline follows the edges of a stitched group. -->
+        <Setter Property="BorderThickness">
+            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
+                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ui:SelectOnFocus.IsEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -28,7 +34,7 @@
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="{DynamicResource CornerRadiusAll}"
+                    CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}"
                     HorizontalAlignment="Stretch"
                     Margin="0"
                     Padding="0"
