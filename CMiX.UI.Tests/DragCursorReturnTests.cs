@@ -283,7 +283,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Move_ABrightnessSliderPastTheDragStart_HidesTheCursorOnlyThen()
+        public void Press_ABrightnessSlider_HidesTheCursorBeforeTheFirstMove()
         {
             using var spy = new CursorSpy();
             var slider = BrightnessSlider();
@@ -292,8 +292,8 @@ namespace CMiX.UI.Tests
 
             var states = HiddenStatesOfADrag(window, slider, center);
 
-            Assert.False(states.AfterPress);
-            Assert.False(states.AfterShortMove);
+            Assert.True(states.AfterPress);
+            Assert.True(states.AfterShortMove);
             Assert.True(states.AfterDragStart);
             Assert.False(states.AfterRelease);
         }

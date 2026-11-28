@@ -39,6 +39,9 @@ namespace CMiX.UI.Controls.Number
         // The position of the pointer in the units of the visual, as if the cursor had never been moved by a wrap.
         public Point Position(PointerEventArgs e) => _wrap.Position(e);
 
+        // Hides the cursor at once, before the drag start.
+        public void HideCursor() => _wrap.HideCursor();
+
         // Ends the drag and keeps the value.
         public void CommitMode()
         {
