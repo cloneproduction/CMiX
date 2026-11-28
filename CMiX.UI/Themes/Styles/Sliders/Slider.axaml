@@ -43,6 +43,7 @@
 
                             <Border
                                 Name="sliderBorder"
+                                Classes="OutlineRounded"
                                 Background="Transparent"
                                 BorderBrush="{DynamicResource OutlineInputBrush}"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">

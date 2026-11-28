@@ -32,6 +32,7 @@
             <ControlTemplate>
                 <Border
                     Name="border"
+                    Classes="OutlineRounded"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
@@ -39,13 +40,6 @@
                     Margin="0"
                     Padding="0"
                     VerticalAlignment="Stretch">
-                    <Border.CornerRadius>
-                        <MultiBinding Converter="{StaticResource PositionToCornerRadius}">
-                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                        </MultiBinding>
-                    </Border.CornerRadius>
                     <ScrollViewer
                         Name="PART_ScrollViewer"
                         AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"

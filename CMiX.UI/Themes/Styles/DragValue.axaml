@@ -35,6 +35,7 @@
 
                                         <Border
                                             Name="borderValueDisplay"
+                                            Classes="OutlineRounded"
                                             BorderBrush="{DynamicResource OutlineInputBrush}"
                                             VerticalAlignment="Stretch"
                                             IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
@@ -172,6 +173,7 @@
 
                                     <Border
                                         Name="borderValueDisplay"
+                                        Classes="OutlineRounded"
                                         BorderBrush="{DynamicResource OutlineInputBrush}"
                                         VerticalAlignment="Stretch"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">

@@ -21,16 +21,10 @@
             <ControlTemplate>
                 <Border
                     Name="radioButtonBorder"
+                    Classes="OutlineRounded"
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}">
-                    <Border.CornerRadius>
-                        <MultiBinding Converter="{StaticResource PositionToCornerRadius}">
-                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                        </MultiBinding>
-                    </Border.CornerRadius>
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         HorizontalAlignment="Center"
