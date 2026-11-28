@@ -33,8 +33,6 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "Background=\"{DynamicResource Grey500Brush}\"", "the track of the beat is a fill, no surface role has this grey yet, phase 3"),
             ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "Background=\"{DynamicResource Grey700Brush}\"", "no role yet, phase 3"),
-            ("CMiX.Studio.Avalonia/Views/Modulation/PanelModulatable.axaml", "PanelBackground=\"{DynamicResource Grey400Brush}\"", "the fill of the modulator list, no surface role has this grey yet, phase 3"),
-            ("CMiX.Studio.Avalonia/Views/Texturing/Filter/PanelFilter.axaml", "PanelBackground=\"{DynamicResource Grey400Brush}\"", "the fill of the modulator list, no surface role has this grey yet, phase 3"),
             ("CMiX.UI/Controls/Collection/ListGroupedSearch.axaml", "Property=\"Foreground\" Value=\"{DynamicResource Grey900Brush}\"", "no role yet, phase 3"),
         };
 
