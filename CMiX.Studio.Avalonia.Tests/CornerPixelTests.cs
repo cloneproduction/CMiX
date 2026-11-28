@@ -85,9 +85,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("ComboBoxPath", Place.ColumnFirst, "TopRight", "Step 3.3: the Button does not get the place"),
             ("ComboBoxPath", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
             ("ComboBoxPath", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the ComboBoxCMiX is always Left"),
-            ("ComboBoxIcon open", Place.All, "BottomLeft", "D8: the floating list lies 1 px over the toggle (VerticalOffset -1), the owner decides the gap"),
-            ("ComboBoxIcon open", Place.ColumnLast, "BottomLeft", "D8: the floating list lies 1 px over the toggle (VerticalOffset -1), the owner decides the gap"),
-            ("ComboBoxIcon open", Place.RowFirst, "BottomLeft", "D8: the floating list lies 1 px over the toggle (VerticalOffset -1), the owner decides the gap"),
             ("ListBoxCaptioned", Place.All, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("ListBoxCaptioned", Place.ColumnFirst, "TopRight", "Step 3.3: the UniformGridPositioned does not get the place"),
             ("ListBoxCaptioned", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
@@ -137,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ComboBoxCMiX", () => new ComboBoxCMiX { Width = Wide, ItemsSource = Items, SelectedIndex = 0 }),
             AtRest("ComboBoxCaptioned", () => new ComboBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
             AtRest("ComboBoxIcon", () => new ComboBox { Theme = Theme("ComboBoxIcon"), ItemsSource = Items, SelectedIndex = 0 }),
-            OpenedFloating("ComboBoxIcon open", () => new ComboBox { Theme = Theme("ComboBoxIcon"), ItemsSource = Items, SelectedIndex = 0 }),
+            Opened("ComboBoxIcon open", () => new ComboBox { Theme = Theme("ComboBoxIcon"), ItemsSource = Items, SelectedIndex = 0 }),
             AtRest("ComboBoxWithButton", () => new ComboBox { Theme = Theme("ComboBoxWithButton"), ItemsSource = Items, SelectedIndex = 0 }),
             AtRest("ComboBoxPath", () => new ComboBoxPath { Width = Wide, Caption = string.Empty }),
             AtRest("ListBoxCaptioned", () => new ListBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
@@ -166,9 +163,6 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Case Opened(string name, Func<Control> create) =>
             new(name, create, Open,
                 [new PlaceCheck(Place.All, Place.ColumnFirst), new PlaceCheck(Place.ColumnFirst, Place.ColumnFirst), new PlaceCheck(Place.ColumnLast, Place.ColumnMiddle)]);
-
-        // A combo box with a floating dropdown keeps every corner of its place when open.
-        private static Case OpenedFloating(string name, Func<Control> create) => new(name, create, Open, EveryPlace);
 
         private static void Open(Window window, Control control) => ((ComboBox)control).IsDropDownOpen = true;
 

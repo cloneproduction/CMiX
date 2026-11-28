@@ -70,7 +70,6 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData("ComboBoxToggle")]
-        [InlineData("ComboBoxIconToggle")]
         public void Open_ADropDown_GivesItsToggleTheOpenSurface(string theme)
         {
             var toggle = new ToggleButton { Theme = Tokens.Theme(theme), IsChecked = true };

@@ -159,6 +159,12 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel Name="templateRoot">
+                    <!-- An open toggle joins its dropdown: it keeps only the top corners of its place. -->
+                    <DockPanel.Styles>
+                        <Style Selector="ToggleButton#toggle:checked /template/ ui|BorderPositioned#border">
+                            <Setter Property="Corners" Value="Top" />
+                        </Style>
+                    </DockPanel.Styles>
                     <ToggleButton
                         Name="toggle"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
@@ -181,7 +187,7 @@
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="2"
                         Width="266">
-                        <ui:DropdownFrame Name="DropDownBorder" ui:PositionedControl.Position="All" HorizontalAlignment="Stretch">
+                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
                             <Grid HorizontalAlignment="Stretch">
                                 <ScrollViewer
                                     Name="DropDownScrollViewer"
@@ -206,13 +212,6 @@
         </Style>
     </ControlTheme>
 
-    <!-- The toggle of the picker of a panel: its dropdown floats, so the open toggle keeps every corner of its place. -->
-    <ControlTheme x:Key="ComboBoxIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource ComboBoxToggle}">
-        <Style Selector="^:checked /template/ ui|BorderPositioned#border">
-            <Setter Property="Corners" Value="All" />
-        </Style>
-    </ControlTheme>
-
     <!-- The picker of a panel: the box shows the icon of the choice, the list opens at the left edge and is as wide as its widest row. -->
     <ControlTheme x:Key="ComboBoxIcon" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="Padding" Value="{DynamicResource IconCellMargin}" />
@@ -228,7 +227,7 @@
                         HorizontalAlignment="Stretch"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                        Theme="{StaticResource ComboBoxIconToggle}"
+                        Theme="{StaticResource ComboBoxToggle}"
                         VerticalAlignment="Stretch" />
 
                     <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">
@@ -255,8 +254,8 @@
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         Placement="BottomEdgeAlignedLeft"
                         PlacementTarget="{TemplateBinding}"
-                        VerticalOffset="-1">
-                        <ui:DropdownFrame Name="DropDownBorder" ui:PositionedControl.Position="All" HorizontalAlignment="Stretch">
+                        VerticalOffset="2">
+                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
                             <Grid HorizontalAlignment="Stretch">
                                 <ScrollViewer
                                     Name="DropDownScrollViewer"

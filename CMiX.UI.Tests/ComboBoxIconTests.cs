@@ -79,9 +79,9 @@ namespace CMiX.UI.Tests
             Assert.True(combo.Bounds.Width < 3 * combo.Bounds.Height, $"The box is {combo.Bounds.Width} wide.");
         }
 
-        // The picker keeps the look of the button it replaces: rounded corners closed and open, the list at the left edge one pixel up.
+        // The picker keeps the look of the button it replaces: rounded corners closed, the top corners open, the list at the left edge, two pixels down.
         [AvaloniaFact]
-        public void Show_TheToggle_HasTheCornerRadiusAllClosedAndOpen()
+        public void Show_TheToggle_HasTheCornerRadiusAllClosedAndTheTopCornersOpen()
         {
             var combo = Show();
             var toggle = Parts.Find<ToggleButton>(combo, "toggle");
@@ -93,18 +93,18 @@ namespace CMiX.UI.Tests
             combo.IsDropDownOpen = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(corner, border.CornerRadius);
+            Assert.Equal(new CornerRadius(corner.TopLeft, corner.TopRight, 0, 0), border.CornerRadius);
         }
 
         [AvaloniaFact]
-        public void Open_TheDropDown_OpensAtTheLeftEdgeOnePixelUp()
+        public void Open_TheDropDown_OpensAtTheLeftEdgeTwoPixelsDown()
         {
             var combo = Show();
 
             var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
 
             Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, popup.Placement);
-            Assert.Equal(-1, popup.VerticalOffset);
+            Assert.Equal(2, popup.VerticalOffset);
         }
 
         [AvaloniaFact]
