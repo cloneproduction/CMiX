@@ -93,13 +93,7 @@
                                     ui:SearchScope.Of="{Binding ElementName=DropDownBorder}"
                                     IsVisible="{Binding (ui:ComboBoxSearch.IsSearchable), RelativeSource={RelativeSource TemplatedParent}}" />
                             <Grid HorizontalAlignment="Stretch">
-                                <ScrollViewer
-                                    Name="DropDownScrollViewer"
-                                    HorizontalScrollBarVisibility="Hidden"
-                                    ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-                                    ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
-                                    ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}"
-                                    VerticalScrollBarVisibility="Hidden">
+                                <ScrollViewer Name="DropDownScrollViewer" Theme="{DynamicResource ScrollViewerDropdown}">
                                     <ItemsPresenter
                                         Name="PART_ItemsPresenter"
                                         ItemsPanel="{TemplateBinding ItemsPanel}" />
@@ -162,13 +156,7 @@
                         Width="266">
                         <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
                             <Grid HorizontalAlignment="Stretch">
-                                <ScrollViewer
-                                    Name="DropDownScrollViewer"
-                                    HorizontalScrollBarVisibility="Hidden"
-                                    ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-                                    ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
-                                    ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}"
-                                    VerticalScrollBarVisibility="Hidden">
+                                <ScrollViewer Name="DropDownScrollViewer" Theme="{DynamicResource ScrollViewerDropdown}">
                                     <ItemsPresenter
                                         Name="PART_ItemsPresenter"
                                         ItemsPanel="{TemplateBinding ItemsPanel}" />

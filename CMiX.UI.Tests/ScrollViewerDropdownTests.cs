@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless.XUnit;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Collection;
+using CMiX.UI.Tests.Support;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // The list of each drop down has the theme ScrollViewerDropdown and is ComboBoxVisibleItems rows high.
+    public class ScrollViewerDropdownTests
+    {
+        private static ScrollViewer OpenCombo(ControlTheme? theme)
+        {
+            var combo = new ComboBox
+            {
+                ItemsSource = Enumerable.Range(1, 30).Select(i => "Item " + i).ToList(),
+                SelectedIndex = 0,
+                Width = 200,
+            };
+            if (theme != null)
+                combo.Theme = theme;
+            TestWindow.Show(combo, 400, 600);
+
+            combo.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
+            return popup.Child!.GetVisualDescendants().OfType<ScrollViewer>().Single(scroll => scroll.Name == "DropDownScrollViewer");
+        }
+
+        private static ScrollViewer ShowPicker()
+        {
+            var picker = new ListItemPicker { ItemsSource = Enumerable.Range(1, 30).Select(i => "Item " + i).ToList(), Width = 200 };
+            TestWindow.Show(picker, 400, 600);
+            return picker.GetVisualDescendants().OfType<ScrollViewer>().Single(scroll => scroll.Name == "PART_Scroll");
+        }
+
+        [AvaloniaFact]
+        public void Show_TheListOfEachDropdown_HasTheThemeAndTheHeightOfTheTokens()
+        {
+            var dropdown = Tokens.Theme("ScrollViewerDropdown");
+            var maxHeight = Tokens.Get<int>("ComboBoxVisibleItems") * Tokens.RowPitch - Tokens.SpacingItem;
+            var scrolls = new[] { OpenCombo(null), OpenCombo(Tokens.Theme("ComboBoxWithButton")), ShowPicker() };
+
+            Assert.All(scrolls, scroll =>
+            {
+                Assert.Same(dropdown, scroll.Theme);
+                Assert.Equal(maxHeight, scroll.MaxHeight);
+                Assert.Equal(ScrollBarVisibility.Hidden, scroll.HorizontalScrollBarVisibility);
+                Assert.Equal(ScrollBarVisibility.Hidden, scroll.VerticalScrollBarVisibility);
+                Assert.Single(scroll.GetVisualDescendants().OfType<ScrollContentPresenter>());
+            });
+        }
+    }
+}

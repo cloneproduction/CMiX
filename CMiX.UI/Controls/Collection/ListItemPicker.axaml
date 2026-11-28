@@ -15,13 +15,7 @@
 
     <!-- One row is a button of ControlHeightMD and a space of 4. The wheel moves by whole rows and the list
          is as high as ComboBoxVisibleItems rows, so a long list scrolls instead of leaving the screen. -->
-    <ScrollViewer
-        x:Name="PART_Scroll"
-        HorizontalScrollBarVisibility="Hidden"
-        VerticalScrollBarVisibility="Hidden"
-        ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
-        ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
-        ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}">
+    <ScrollViewer x:Name="PART_Scroll" Theme="{DynamicResource ScrollViewerDropdown}">
 
         <ItemsControl
             x:Name="PART_Items"

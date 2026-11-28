@@ -52,6 +52,15 @@
         </Setter>
     </ControlTheme>
 
+    <!-- The list of a drop down: no bars, the wheel moves by whole rows, and the list is ComboBoxVisibleItems rows high. -->
+    <ControlTheme x:Key="ScrollViewerDropdown" TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="ui:ScrollStep.ItemHeight" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="ui:ScrollStep.ItemSpacing" Value="{DynamicResource SpacingItem}" />
+        <Setter Property="ui:ScrollStep.VisibleItemCount" Value="{DynamicResource ComboBoxVisibleItems}" />
+    </ControlTheme>
+
     <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
         <Setter Property="Cursor" Value="Arrow" />
         <Setter Property="Margin" Value="{DynamicResource ScrollBarMargin}" />
