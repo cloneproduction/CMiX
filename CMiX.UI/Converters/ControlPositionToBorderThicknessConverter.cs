@@ -25,17 +25,12 @@ namespace CMiX.UI.Converters
             if (Application.Current?.TryFindResource("OutlineThickness", out var resource) != true || resource is not Thickness outline)
                 return BindingOperations.DoNothing;
 
-            if (values[1] is not true)
-                return outline;
-
+            var stitched = values[1] is true;
             var column = ControlPosition.All;
             if (values.Count > 2 && values[2] is ControlPosition columnPosition)
                 column = columnPosition;
 
-            var line = outline.Top;
-            var left = ControlPositionRules.IsFirstOfRow(position) ? line : 0;
-            var top = ControlPositionRules.IsFirstOfColumn(position, column) ? line : 0;
-            return new Thickness(left, top, line, line);
+            return ControlPositionRules.EdgesOf(position, stitched, column, outline.Top);
         }
     }
 }

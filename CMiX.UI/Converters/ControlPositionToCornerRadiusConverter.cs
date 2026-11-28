@@ -42,19 +42,8 @@ namespace CMiX.UI.Converters
             if (Application.Current?.TryFindResource("CornerRadiusAll", out var resource) != true || resource is not CornerRadius round)
                 return BindingOperations.DoNothing;
 
-            var column = ControlPosition.All;
-            if (values[1] is true)
-                column = columnPosition;
-
-            var top = ControlPositionRules.IsFirstOfColumn(position, column);
-            var bottom = ControlPositionRules.IsLastOfColumn(position, column);
-            var left = ControlPositionRules.IsFirstOfRow(position);
-            var right = ControlPositionRules.IsLastOfRow(position);
-            return new CornerRadius(
-                top && left ? round.TopLeft : 0,
-                top && right ? round.TopRight : 0,
-                bottom && right ? round.BottomRight : 0,
-                bottom && left ? round.BottomLeft : 0);
+            var stitched = values[1] is true;
+            return ControlPositionRules.CornersOf(position, stitched, columnPosition, round.TopLeft);
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
