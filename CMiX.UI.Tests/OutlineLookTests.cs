@@ -167,6 +167,31 @@ namespace CMiX.UI.Tests
             AssertOutline(border, "OutlineInputHoverBrush");
         }
 
+        [AvaloniaTheory]
+        [InlineData(null)]
+        [InlineData("DragValueInlineCaption")]
+        public void Show_ADragValueUnderThePointer_KeepsItsButtonsInsideTheOutline(string? theme)
+        {
+            var drag = new DragValue { Minimum = 0, Maximum = 1, Value = 0.5, Width = 160 };
+            if (theme != null)
+                drag.Theme = Tokens.Theme(theme);
+            var border = Show(drag, "borderValueDisplay");
+
+            PseudoClassInput.Force(Parts.Find<Border>(drag, "mainBorder"), ":pointerover");
+
+            AssertOutline(border, "OutlineInputHoverBrush");
+            var inside = new Rect(border.Bounds.Size).Deflate(border.BorderThickness);
+            foreach (var name in new[] { "SubButton", "AddButton" })
+            {
+                var button = Parts.Find<ButtonIcon>(drag, name);
+                Assert.True(button.IsVisible);
+                var origin = button.TranslatePoint(default, border)!.Value;
+                var bounds = new Rect(origin, button.Bounds.Size);
+                Assert.True(inside.Contains(bounds), $"{name} {bounds} covers the outline, the inside is {inside}");
+                Assert.Equal(inside.Height, bounds.Height);
+            }
+        }
+
         [AvaloniaFact]
         public void Show_ASlider_HasTheInputOutlineOnItsTrack()
         {

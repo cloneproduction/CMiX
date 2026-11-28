@@ -54,6 +54,7 @@
                                         </Border>
                                     </Panel>
 
+                                    <!-- The margin keeps the buttons inside the outline. The buttons are as high as the inside and square. -->
                                     <DockPanel
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
                                         LastChildFill="False">
@@ -66,7 +67,7 @@
 
                                         <ui:ButtonIcon
                                             Name="SubButton"
-                                            Width="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                             HorizontalAlignment="Left"
                                             DockPanel.Dock="Left"
                                             ui:PositionedControl.Position="None"
@@ -74,7 +75,7 @@
                                             IconKey="Sub" />
                                         <ui:ButtonIcon
                                             Name="AddButton"
-                                            Width="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                             HorizontalAlignment="Right"
                                             DockPanel.Dock="Right"
                                             ui:PositionedControl.Position="None"
@@ -210,7 +211,7 @@
 
                                     <ui:ButtonIcon
                                         Name="SubButton"
-                                        Width="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                         HorizontalAlignment="Left"
                                         DockPanel.Dock="Left"
                                         ui:PositionedControl.Position="None"
@@ -218,7 +219,7 @@
                                         IconKey="Sub" />
                                     <ui:ButtonIcon
                                         Name="AddButton"
-                                        Width="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Width="{Binding Bounds.Height, RelativeSource={RelativeSource AncestorType=DockPanel}}" Height="NaN"
                                         HorizontalAlignment="Right"
                                         DockPanel.Dock="Right"
                                         ui:PositionedControl.Position="None"
