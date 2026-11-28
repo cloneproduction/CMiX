@@ -21,9 +21,10 @@ namespace CMiX.UI.Controls.Collection
     // Right and Left open and close a header, Escape raises Cancelled. PickerKeys holds Down, Up, Enter and Escape.
     public partial class ListGroupedSearch : UserControl, IPickerRows
     {
-        private sealed record RowRef(PickerGroup Group, PickerItem? Item, ContentControl Visual);
+        // A header row has the Chevron of its group, when the list is collapsible.
+        private sealed record RowRef(PickerGroup Group, PickerItem? Item, ContentControl Visual, Chevron? Chevron);
 
-        // The tokens of the rows, read once per rebuild.
+        // The tokens of the rows, read once per build.
         private sealed record RowLook(ControlTheme? Theme, double IconSpacing, double ItemIndent)
         {
             // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
@@ -42,6 +43,10 @@ namespace CMiX.UI.Controls.Collection
             }
         }
 
+        // Every row of the groups, built once per Groups or Collapsible. A search or a toggle only shows or hides them.
+        private readonly List<RowRef> allRows = new();
+
+        // The visible rows, in order. The keys and the highlight use their index.
         private readonly List<RowRef> rows = new();
         private readonly HashSet<PickerGroup> flipped = new();
         private readonly PickerKeys keys;
@@ -50,8 +55,8 @@ namespace CMiX.UI.Controls.Collection
         static ListGroupedSearch()
         {
             GroupsProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
-            SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
-            CollapseFromProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
+            SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
+            CollapseFromProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
             CollapsibleProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
         }
 
@@ -154,44 +159,84 @@ namespace CMiX.UI.Controls.Collection
                 Rebuild();
         }
 
+        private void RefilterIfAttached()
+        {
+            if (this.IsAttachedToVisualTree())
+                Refilter();
+        }
+
         private void Rebuild()
         {
-            RebuildRows();
+            BuildRows();
+            Refilter();
+        }
+
+        private void Refilter()
+        {
+            ShowRows();
             keys.Reset(FirstStart());
         }
 
-        private void RebuildKeepingHeader(PickerGroup group)
+        private void RefilterKeepingHeader(PickerGroup group)
         {
-            RebuildRows();
+            ShowRows();
             var start = rows.FindIndex(row => row.Item == null && row.Group == group);
             keys.Reset(start < 0 ? FirstStart() : start);
         }
 
-        private void RebuildRows()
+        private void BuildRows()
         {
             PART_Rows.Children.Clear();
-            rows.Clear();
+            allRows.Clear();
 
             var look = RowLook.Read(this);
-            var shown = 0;
             foreach (var group in Groups ?? Array.Empty<PickerGroup>())
             {
-                var matches = Searching
-                    ? group.Items.Where(item => SearchRules.Matches(SearchText, item.Text)).ToList()
-                    : group.Items.ToList();
-                if (Searching && matches.Count == 0)
-                    continue;
+                Add(HeaderRow(group, look));
+                foreach (var item in group.Items)
+                    Add(new RowRef(group, item, ItemRow(item, look), null));
+            }
+        }
 
-                shown++;
-                Add(new RowRef(group, null, HeaderRow(group, look)));
-                if (IsOpen(group))
+        // A header shows when its group has a match. An item shows when it matches and its group is open.
+        private void ShowRows()
+        {
+            ClearHighlight();
+            rows.Clear();
+
+            var shown = 0;
+            foreach (var groupRows in allRows.GroupBy(row => row.Group))
+            {
+                var headerShows = !Searching || groupRows.Any(row => row.Item != null && Matches(row.Item));
+                var isOpen = IsOpen(groupRows.Key);
+                if (headerShows)
+                    shown++;
+
+                foreach (var row in groupRows)
                 {
-                    foreach (var item in matches)
-                        Add(new RowRef(group, item, ItemRow(item, look)));
+                    var isVisible = headerShows;
+                    if (row.Item != null)
+                        isVisible = headerShows && isOpen && Matches(row.Item);
+
+                    row.Visual.IsVisible = isVisible;
+                    if (row.Chevron != null)
+                        row.Chevron.IsOpen = isOpen;
+                    if (isVisible)
+                        rows.Add(row);
                 }
             }
 
             PART_NoMatch.IsVisible = Searching && shown == 0;
+        }
+
+        private bool Matches(PickerItem item) => !Searching || SearchRules.Matches(SearchText, item.Text);
+
+        private void ClearHighlight()
+        {
+            if (highlighted >= 0 && highlighted < rows.Count)
+                rows[highlighted].Visual.Classes.Set("highlighted", false);
+
+            highlighted = -1;
         }
 
         // The first row that can be picked, else the first header.
@@ -201,18 +246,20 @@ namespace CMiX.UI.Controls.Collection
             return start < 0 && rows.Count > 0 ? 0 : start;
         }
 
+        // The handlers find the index of the row in the visible rows at the time of the event.
         private void Add(RowRef row)
         {
-            var index = rows.Count;
-            rows.Add(row);
+            allRows.Add(row);
             PART_Rows.Children.Add(row.Visual);
             row.Visual.PointerEntered += (_, _) =>
             {
+                var index = rows.IndexOf(row);
                 if (IsUsable(index))
                     Highlight(index);
             };
             row.Visual.PointerReleased += (_, e) =>
             {
+                var index = rows.IndexOf(row);
                 if (e.InitialPressMouseButton == MouseButton.Left && IsUsable(index))
                 {
                     Activate(index);
@@ -221,13 +268,17 @@ namespace CMiX.UI.Controls.Collection
             };
         }
 
-        private ContentControl HeaderRow(PickerGroup group, RowLook look)
+        private RowRef HeaderRow(PickerGroup group, RowLook look)
         {
             var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = look.IconSpacing };
 
             // A list that is not collapsible shows the name of the category only.
+            Chevron? chevron = null;
             if (Collapsible)
-                panel.Children.Add(new Chevron { IsOpen = IsOpen(group), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+            {
+                chevron = new Chevron { IsOpen = IsOpen(group), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+                panel.Children.Add(chevron);
+            }
 
             var brush = KindBrush?.Invoke(group.Kind);
             var iconKey = KindIconKey?.Invoke(group.Kind);
@@ -244,7 +295,7 @@ namespace CMiX.UI.Controls.Collection
                 IconState.SetIsMuted(row, true);
             }
 
-            return row;
+            return new RowRef(group, null, row, chevron);
         }
 
         private ContentControl ItemRow(PickerItem item, RowLook look)
@@ -342,7 +393,7 @@ namespace CMiX.UI.Controls.Collection
             if (!flipped.Remove(group))
                 flipped.Add(group);
 
-            RebuildKeepingHeader(group);
+            RefilterKeepingHeader(group);
         }
 
         private void Open(PickerGroup group)

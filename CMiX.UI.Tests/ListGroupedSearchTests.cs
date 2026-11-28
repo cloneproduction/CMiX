@@ -79,6 +79,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Type_ASearchAndClearIt_KeepsTheSameRowControls()
+        {
+            var (_, list, _) = Show();
+            var before = list.RowVisuals.ToList();
+
+            Type(list, "al");
+            Type(list, string.Empty);
+
+            Assert.Equal(Opening, list.VisibleTexts);
+            Assert.Equal(before, list.RowVisuals);
+        }
+
+        [AvaloniaFact]
         public void Show_NotCollapsible_OpensEveryGroupAndTheHeadersAreOnlyNames()
         {
             var (window, list, picks) = Show();
