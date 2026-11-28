@@ -40,8 +40,12 @@ namespace CMiX.Studio.Avalonia.Settings
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 
-        // The role key and the color of every value that the file names.
+        // The role key and the color of every value that the file names. A section that the file sets to null gives no role.
         public IEnumerable<KeyValuePair<string, string>> Roles() =>
-            Surface.Roles().Concat(Outline.Roles()).Concat(Text.Roles()).Concat(Accent.Roles()).Concat(Slider.Roles());
+            (Surface ?? new()).Roles()
+                .Concat((Outline ?? new()).Roles())
+                .Concat((Text ?? new()).Roles())
+                .Concat((Accent ?? new()).Roles())
+                .Concat((Slider ?? new()).Roles());
     }
 }

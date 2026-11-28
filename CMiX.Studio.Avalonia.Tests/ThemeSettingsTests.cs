@@ -59,6 +59,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void Roles_ANullSection_GivesTheRolesOfTheOtherSections()
+        {
+            using var temp = new TempFolder("themesettings");
+            var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
+            File.WriteAllText(file.FilePath, "{ \"Surface\": null, \"Slider\": { \"Fill\": \"#FF555555\" } }");
+
+            var role = Assert.Single(file.Load().Roles());
+
+            Assert.Equal("SliderFill", role.Key);
+            Assert.Equal("#FF555555", role.Value);
+        }
+
+        [Fact]
         public void Roles_AMissingFile_GivesNoRole()
         {
             using var temp = new TempFolder("themesettings");
