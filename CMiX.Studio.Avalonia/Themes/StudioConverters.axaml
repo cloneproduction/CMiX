@@ -13,6 +13,9 @@
     <!-- The tones of a row of the tree by its kind (see CategoryPalette). -->
     <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />
 
+    <!-- The icon key of an item of a list, the same as its row of the tree (see TreeIcons.OfItem). -->
+    <StudioConverters:ItemIconKeyConverter x:Key="ItemIconKey" />
+
     <!-- The brush of the icon and the text of a row of the tree (see TreeRowBrush). -->
     <StudioConverters:KindIconBrushConverter x:Key="KindIconBrush" />
 

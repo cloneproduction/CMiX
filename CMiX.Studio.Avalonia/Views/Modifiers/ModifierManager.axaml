@@ -25,6 +25,8 @@
 
                 <ui:PanelItem
                     Title="{Binding PrefabService.Name.Value}"
+                    IconKey="{Binding Converter={StaticResource ItemIconKey}}"
+                    IconBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
                     IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}"
                     IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed}"

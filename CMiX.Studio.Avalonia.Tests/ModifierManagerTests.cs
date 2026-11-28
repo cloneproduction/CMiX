@@ -9,12 +9,15 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
@@ -370,6 +373,50 @@ namespace CMiX.Studio.Avalonia.Tests
             panel.IsExpanded = false;
             Dispatcher.UIThread.RunJobs();
             Assert.False(modulator.IsExpanded);
+        }
+
+        private PanelItem ShowOne(PrefabManager manager, Type type)
+        {
+            manager.AddItem(type);
+            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add" };
+            windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            return Items(view).Single();
+        }
+
+        private static global::Avalonia.Media.Color KindOf(TreeCategory category) => CategoryPalette.FromApplication().For(category).KindSelected;
+
+        [AvaloniaFact]
+        public void Show_AModifier_GivesTheCardTheModifierIconInTheColourOfItsKind()
+        {
+            var layer = (Layer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
+
+            var card = ShowOne(layer.ModifierManager, typeof(ScaleModifier));
+
+            Assert.Equal(TreeIcons.ModifierKey, card.IconKey);
+            Assert.Equal(KindOf(TreeCategory.Modifier), Assert.IsAssignableFrom<ISolidColorBrush>(card.IconBrush).Color);
+        }
+
+        [AvaloniaFact]
+        public void Show_AModulator_GivesTheCardTheModulatorIconInTheColourOfItsKind()
+        {
+            var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
+
+            var card = ShowOne(blur.ModulatorManager, typeof(FFTModulator));
+
+            Assert.Equal(TreeIcons.ModulatorKey, card.IconKey);
+            Assert.Equal(KindOf(TreeCategory.Modulator), Assert.IsAssignableFrom<ISolidColorBrush>(card.IconBrush).Color);
+        }
+
+        [AvaloniaFact]
+        public void Show_AFilter_GivesTheCardTheFilterIconInTheColourOfItsKind()
+        {
+            var composition = (Composition)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Composition));
+
+            var card = ShowOne(composition.TextureModifierManager, typeof(Blur));
+
+            Assert.Equal(TreeIcons.FilterKey, card.IconKey);
+            Assert.Equal(KindOf(TreeCategory.Filter), Assert.IsAssignableFrom<ISolidColorBrush>(card.IconBrush).Color);
         }
 
         [AvaloniaFact]

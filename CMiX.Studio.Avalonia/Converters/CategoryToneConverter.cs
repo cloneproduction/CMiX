@@ -7,14 +7,15 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using CMiX.Core;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Converters
 {
     // The brush of a row of the tree for a role (a ToneRole name as the parameter): the fill behind a row, or the color of a count
-    // square, for the state of the row. The value is a tree node or a count of a kind. A row of an unknown kind gets a clear brush,
-    // so the row still takes the pointer.
+    // square, for the state of the row. The value is a tree node, a count of a kind or an item of a list. A row of an unknown kind
+    // gets a clear brush, so the row still takes the pointer.
     public sealed class CategoryToneConverter : IValueConverter
     {
         private CategoryPalette? palette;
@@ -31,6 +32,7 @@ namespace CMiX.Studio.Avalonia.Converters
             {
                 TreeNode node => (node.Category, node.ComposableDepth, node.KindDepth),
                 KindCount count => (count.Category, 0, 0),
+                IControl item => (TreeCategories.Of(item), 0, 0),
                 _ => ((TreeCategory?)null, 0, 0)
             };
 
