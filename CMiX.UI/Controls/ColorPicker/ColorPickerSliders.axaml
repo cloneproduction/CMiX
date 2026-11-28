@@ -9,7 +9,7 @@
     <StackPanel Spacing="{DynamicResource SpacingMD}">
 
         <Border Height="{DynamicResource ControlHeightMD}">
-            <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingItem}">
+            <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingStitched}" ui:PositionedControl.Stitched="True">
                 <RadioButton
                     x:Name="hsvRadio"
                     Content="HSV"
@@ -39,10 +39,9 @@
                 </StackPanel>
             </Border>
             <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=rgbRadio}">
-                <StackPanel Spacing="{DynamicResource SpacingItem}">
+                <ui:StackPanelPositioned>
 
                     <ui:SliderCMiX
-                        ui:PositionedControl.Position="Top"
                         Caption="R"
                         Maximum="1"
                         Minimum="0"
@@ -53,7 +52,6 @@
                     </ui:SliderCMiX>
 
                     <ui:SliderCMiX
-                        ui:PositionedControl.Position="Middle"
                         Caption="G"
                         Maximum="1"
                         Minimum="0"
@@ -64,7 +62,6 @@
                     </ui:SliderCMiX>
 
                     <ui:SliderCMiX
-                        ui:PositionedControl.Position="Bottom"
                         Caption="B"
                         Maximum="1"
                         Minimum="0"
@@ -74,13 +71,12 @@
                             </i:Interaction.Behaviors>
                     </ui:SliderCMiX>
 
-                </StackPanel>
+                </ui:StackPanelPositioned>
             </Border>
             <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=hsvRadio}">
 
-                <StackPanel Spacing="{DynamicResource SpacingItem}">
+                <ui:StackPanelPositioned>
                     <ui:SliderCMiX
-                        ui:PositionedControl.Position="Top"
                         Caption="H"
                         Maximum="1"
                         Minimum="0"
@@ -91,7 +87,6 @@
                     </ui:SliderCMiX>
 
                     <ui:SliderCMiX
-                        ui:PositionedControl.Position="Middle"
                         Caption="S"
                         Maximum="1"
                         Minimum="0"
@@ -102,7 +97,6 @@
                     </ui:SliderCMiX>
 
                     <ui:SliderCMiX
-                        ui:PositionedControl.Position="Bottom"
                         Caption="V"
                         Maximum="1"
                         Minimum="0"
@@ -111,7 +105,7 @@
                                 <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                             </i:Interaction.Behaviors>
                     </ui:SliderCMiX>
-                </StackPanel>
+                </ui:StackPanelPositioned>
 
             </Border>
         </Panel>
