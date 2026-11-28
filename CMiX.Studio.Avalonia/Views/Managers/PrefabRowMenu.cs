@@ -46,6 +46,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private readonly List<MenuItem> _inertRows = new();
         private bool _inert;
         private MenuItem? _addItem;
+        private MenuItem? _renameRow;
         private ContextMenu? _menu;
         private AddPanelHover? _hover;
 
@@ -90,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             var menu = builder.BuildFor(kind);
 
             // The caller opens the menu in code, which does not raise Opening, and builds a new menu for each opening.
-            builder.RefreshMoveRows();
+            builder.RefreshRows();
             return menu;
         }
 
@@ -189,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         }
         private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", (manager, item) => manager.DuplicateItem(item)), "Tree.Duplicate");
 
-        private void Rename() => ShowShortcut(Row(RenameId, "Rename", "Rename", (_, _) =>
+        private void Rename() => _renameRow = ShowShortcut(Row(RenameId, "Rename", "Rename", (_, _) =>
         {
             if (_nameBox() is { } nameBox)
                 nameBox.IsEditing = true;
@@ -216,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
                 row.IsEnabled = false;
 
             _menu = menu;
-            menu.Opening += (_, _) => RefreshMoveRows();
+            menu.Opening += (_, _) => RefreshRows();
             if (_addRow != null)
                 WireAddPanel(menu, _addRow);
 
@@ -285,6 +286,19 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         {
             var index = manager.ManagerData.Items.IndexOf(item);
             if (index >= 0) manager.MoveItemTo(item, index + step);
+        }
+
+        private void RefreshRows()
+        {
+            RefreshMoveRows();
+            RefreshRenameRow();
+        }
+
+        // The Rename row is disabled when the name box of the row is read only, as on a modifier card.
+        private void RefreshRenameRow()
+        {
+            if (_renameRow != null && !_inert)
+                _renameRow.IsEnabled = _nameBox() is { IsReadOnly: false };
         }
 
         // A move row that cannot move the item is disabled.

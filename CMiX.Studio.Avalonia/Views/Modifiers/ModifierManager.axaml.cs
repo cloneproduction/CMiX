@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -13,6 +14,7 @@ namespace CMiX.Studio.Avalonia.Views
         public ModifierManager()
         {
             InitializeComponent();
+            cards.CardPrepared += (_, card) => PrefabRowMenu.AttachTo(card, RowMenuKind.Slot);
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =

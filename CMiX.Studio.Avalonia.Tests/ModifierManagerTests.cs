@@ -451,5 +451,72 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(popup.IsOpen);
             Assert.Same(panel, ((ContentControl)((ContentControl)popup.Child!).Content!).Content);
         }
+
+        public static TheoryData<string> Kinds => new() { "modifier", "modulator", "filter" };
+
+        // Two items of the kind in a shown list, and the undo cleared.
+        private (PrefabManager Manager, Views.ModifierManager View, UndoManager Undo) ShowTwoOf(string kind)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var factory = provider.GetRequiredService<ControlFactory>();
+            var (manager, type) = kind switch
+            {
+                "modifier" => (((Layer)factory.Create(typeof(Layer))).ModifierManager, typeof(ScaleModifier)),
+                "modulator" => (((Blur)factory.Create(typeof(Blur))).ModulatorManager, typeof(FFTModulator)),
+                _ => (((Composition)factory.Create(typeof(Composition))).TextureModifierManager, typeof(Blur)),
+            };
+            manager.AddItem(type);
+            manager.AddItem(type);
+            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add" };
+            windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var undo = provider.GetRequiredService<UndoManager>();
+            undo.Clear();
+            return (manager, view, undo);
+        }
+
+        // The right click of a user raises ContextRequested on the header of the card.
+        private static List<MenuItem> OpenRowMenu(PanelItem card)
+        {
+            var header = card.GetVisualDescendants().OfType<CMiX.UI.Rows.RowContent>().First(row => row.Name == "PART_Header");
+            header.RaiseEvent(new ContextRequestedEventArgs { Source = header });
+            Dispatcher.UIThread.RunJobs();
+            return card.ContextMenu!.Items.OfType<MenuItem>().ToList();
+        }
+
+        [AvaloniaTheory]
+        [MemberData(nameof(Kinds))]
+        public void RightClick_TheHeaderOfACard_OpensTheRowMenuOfTheTreeRowWithRenameDisabled(string kind)
+        {
+            var (manager, view, _) = ShowTwoOf(kind);
+            var name = ((IPrefab)manager.ManagerData.Items[0]).PrefabService.Name.Value;
+
+            var rows = OpenRowMenu(Items(view)[0]);
+
+            Assert.Equal(
+                new object[] { name, "-", "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
+                rows.Select(row => row.Header).ToArray());
+            Assert.False(rows.Single(row => Equals(row.Header, "Rename")).IsEnabled);
+            Assert.True(rows.Single(row => Equals(row.Header, "Duplicate")).IsEnabled);
+        }
+
+        [AvaloniaTheory]
+        [MemberData(nameof(Kinds))]
+        public void Remove_FromTheRowMenuOfACard_RemovesTheItemAsOneUndoStep(string kind)
+        {
+            var (manager, view, undo) = ShowTwoOf(kind);
+            var item = manager.ManagerData.Items[0];
+
+            OpenRowMenu(Items(view)[0]).Single(row => Equals(row.Header, "Remove"))
+                .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.DoesNotContain(item, manager.ManagerData.Items);
+            Assert.Single(Items(view));
+            undo.Undo();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(item, manager.ManagerData.Items[0]);
+            Assert.False(undo.CanUndo);
+        }
     }
 }
