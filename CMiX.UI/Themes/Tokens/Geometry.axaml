@@ -4,12 +4,12 @@
 
     <CornerRadius x:Key="CornerRadiusNone">0</CornerRadius>
 
-    <!-- The one radius: 2. Every corner that is round has it. -->
-    <CornerRadius x:Key="CornerRadiusAll">2</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusTop">2,2,0,0</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusBottom">0,0,2,2</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusLeft">2,0,0,2</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusRight">0,2,2,0</CornerRadius>
+    <!-- The one radius: 3. Every corner that is round has it. -->
+    <CornerRadius x:Key="CornerRadiusAll">3</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusTop">3,3,0,0</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusBottom">0,0,3,3</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusLeft">3,0,0,3</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusRight">0,3,3,0</CornerRadius>
     <!-- The one exception: a side panel of the window. -->
     <CornerRadius x:Key="CornerRadiusPanelSide">4</CornerRadius>
 
