@@ -358,7 +358,7 @@ namespace CMiX.UI.Tests
             KeyInput.PressOnFocus(menu, Key.Down);
 
             Assert.True(first.IsSelected);
-            Assert.Equal(Tokens.Get<Color>("Grey900"), ShortcutOf(first));
+            Assert.Equal(Tokens.Get<Color>("TextQuiet"), ShortcutOf(first));
             Assert.True(ColorMix.Contrast(ShortcutOf(first), OverTheCard(((ISolidColorBrush)FillOf(first)!).Color)) >= 4.5);
             Assert.Equal(Tokens.Get<Color>("TextMuted"), ShortcutOf(second));
             Assert.True(ColorMix.Contrast(ShortcutOf(second), Tokens.Get<Color>("SurfacePopup")) >= 4.5);

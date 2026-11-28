@@ -15,7 +15,7 @@
             <Setter Property="Opacity" Value="0.5" />
         </Style>
         <Style Selector="ContentControl.row.header TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource Grey900Brush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
     </UserControl.Styles>
 

@@ -179,7 +179,7 @@ namespace CMiX.UI.Tests
 
             Hover(open);
 
-            Assert.Equal(Tokens.Get<Color>("Grey900"), ShortcutOf(open));
+            Assert.Equal(Tokens.Get<Color>("TextQuiet"), ShortcutOf(open));
             Assert.True(ColorMix.Contrast(ShortcutOf(open), OverTheCard(FillOf(open)!.Value)) >= 4.5);
             Assert.Equal(Tokens.Get<Color>("TextMuted"), ShortcutOf(save));
             Assert.True(ColorMix.Contrast(ShortcutOf(save), Tokens.Get<Color>("SurfacePopup")) >= 4.5);

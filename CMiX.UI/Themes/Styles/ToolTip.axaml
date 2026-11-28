@@ -46,7 +46,7 @@
                                             Text="{Binding Shortcut}" />
                                     </Grid>
                                     <TextBlock
-                                        Foreground="{DynamicResource Grey900Brush}"
+                                        Foreground="{DynamicResource TextQuietBrush}"
                                         IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
                                         Text="{Binding Description}"
                                         TextWrapping="Wrap" />
