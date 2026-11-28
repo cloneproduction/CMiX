@@ -13,15 +13,15 @@
         <Style Selector="^:checked">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         </Style>
-        <Style Selector="^:checked /template/ Border#border">
+        <Style Selector="^:checked /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
         </Style>
 
-        <Style Selector="^:unchecked:pointerover /template/ Border#border">
+        <Style Selector="^:unchecked:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
-        <Style Selector="^:unchecked:not(:pointerover) /template/ Border#border">
+        <Style Selector="^:unchecked:not(:pointerover) /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         </Style>
     </ControlTheme>

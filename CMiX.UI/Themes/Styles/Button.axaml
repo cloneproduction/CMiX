@@ -19,30 +19,22 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <ui:BorderPositioned
                     Name="border"
                     Width="{TemplateBinding Width}"
                     Height="{TemplateBinding Height}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
                     VerticalAlignment="{TemplateBinding VerticalAlignment}"
-                    Classes="OutlineRounded"
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}">
-                    <Border.BorderThickness>
-                        <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                        </MultiBinding>
-                    </Border.BorderThickness>
-
                     <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
                         <ContentPresenter
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />
                     </Viewbox>
-                </Border>
+                </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
 
@@ -52,15 +44,15 @@
             <Setter Property="Foreground" Value="{DynamicResource TextHoverBrush}" />
         </Style>
 
-        <Style Selector="^:pointerover /template/ Border#border">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
-        <Style Selector="^:pressed /template/ Border#border">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
-        <Style Selector="^:disabled /template/ Border#border">
+        <Style Selector="^:disabled /template/ ui|BorderPositioned#border">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
     </ControlTheme>
@@ -76,10 +68,10 @@
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#border">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="^:pressed /template/ Border#border">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="Transparent" />
         </Style>
     </ControlTheme>
@@ -95,22 +87,21 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <ui:BorderPositioned
                     Name="border"
                     Width="{TemplateBinding Width}"
                     Height="{TemplateBinding Height}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
                     VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{TemplateBinding Background}"
-                    Classes="OutlineRounded"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}">
+                    BorderBrush="{TemplateBinding BorderBrush}">
                     <ui:AppIcon
                         Name="icon"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                         IconKey="{TemplateBinding IconKey}" />
-                </Border>
+                </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
 
@@ -118,7 +109,7 @@
         <Style Selector="^:pointerover">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#border, ^:pressed /template/ Border#border">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border, ^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
@@ -134,20 +125,14 @@
         <Style Selector="^[(ui|ButtonLook.Surface)=Raised]">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         </Style>
-        <!-- The outline of a raised button follows the edges of a stitched group. The classes input, handle and window have no outline. -->
-        <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:not(.input):not(.handle):not(.window) /template/ Border#border">
-            <Setter Property="BorderThickness">
-                <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                    <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                    <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                    <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                </MultiBinding>
-            </Setter>
+        <!-- A raised button has the outline edges of its place. A flat button and the classes input, handle and window take the thickness of the button. -->
+        <Style Selector="^[(ui|ButtonLook.Surface)=Flat] /template/ ui|BorderPositioned#border, ^.input /template/ ui|BorderPositioned#border, ^.handle /template/ ui|BorderPositioned#border, ^.window /template/ ui|BorderPositioned#border">
+            <Setter Property="BorderThickness" Value="{Binding BorderThickness, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
-        <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pointerover /template/ Border#border">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
-        <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pressed /template/ Border#border">
+        <Style Selector="^[(ui|ButtonLook.Surface)=Raised]:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
 
@@ -172,10 +157,10 @@
         <Style Selector="^.input:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
-        <Style Selector="^.input:pointerover /template/ Border#border">
+        <Style Selector="^.input:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />
         </Style>
-        <Style Selector="^.input:pressed /template/ Border#border">
+        <Style Selector="^.input:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
 
@@ -185,7 +170,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>
-        <Style Selector="^.handle:pointerover /template/ Border#border, ^.handle:pressed /template/ Border#border">
+        <Style Selector="^.handle:pointerover /template/ ui|BorderPositioned#border, ^.handle:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
@@ -197,10 +182,10 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>
-        <Style Selector="^.window:pointerover /template/ Border#border">
+        <Style Selector="^.window:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
-        <Style Selector="^.window:pressed /template/ Border#border">
+        <Style Selector="^.window:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
         </Style>
         <Style Selector="^.window /template/ ui|AppIcon#icon">
@@ -214,10 +199,10 @@
     <ControlTheme x:Key="{x:Type ui:ButtonMomentary}"
         BasedOn="{StaticResource {x:Type Button}}"
         TargetType="ui:ButtonMomentary">
-        <Style Selector="^:pressed /template/ Border#border">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         </Style>
-        <Style Selector="^:held /template/ Border#border">
+        <Style Selector="^:held /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         </Style>
     </ControlTheme>
@@ -229,54 +214,36 @@
             <ControlTemplate>
                 <Panel Background="Transparent">
 
-                    <Border
-                        Name="mask"
-                        Classes="BorderMask"
-                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                        Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}"
-                        IsHitTestVisible="False" />
+                    <Grid ColumnDefinitions="*,*">
+                        <ui:BorderPositioned
+                            Name="mask"
+                            Grid.Column="0"
+                            Corners="Start"
+                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                            Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}" />
 
-                    <Border
-                        Name="clip"
-                        Classes="BorderMask"
-                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition />
-                                <ColumnDefinition />
-                            </Grid.ColumnDefinitions>
+                        <ui:BorderPositioned
+                            Grid.Column="1"
+                            Corners="End"
+                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                            Background="{DynamicResource CheckerboardBrush}" />
 
-                            <Border Grid.Column="1" Background="{DynamicResource CheckerboardBrush}" />
+                        <ui:BorderPositioned
+                            Name="borderAlpha"
+                            Grid.Column="1"
+                            Corners="End"
+                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}">
+                            <ui:BorderPositioned.Background>
+                                <SolidColorBrush Color="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </ui:BorderPositioned.Background>
+                        </ui:BorderPositioned>
+                    </Grid>
 
-                            <Border
-                                Name="borderAlpha"
-                                Grid.Column="1">
-                                <Border.Background>
-                                    <SolidColorBrush Color="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}}" />
-                                </Border.Background>
-                            </Border>
-
-                            <Border
-                                Name="border"
-                                Grid.Column="0"
-                                Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}" />
-
-                        </Grid>
-                    </Border>
-
-                    <Border
+                    <ui:BorderPositioned
                         Name="outline"
-                        Classes="OutlineRounded"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         BorderBrush="{TemplateBinding BorderBrush}"
-                        IsHitTestVisible="False">
-                        <Border.BorderThickness>
-                            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            </MultiBinding>
-                        </Border.BorderThickness>
-                    </Border>
+                        IsHitTestVisible="False" />
 
                 </Panel>
             </ControlTemplate>
@@ -286,10 +253,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
 
-        <Style Selector="^:disabled /template/ Border#border">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
-        </Style>
-        <Style Selector="^:disabled /template/ Border#borderAlpha">
+        <Style Selector="^:disabled /template/ ui|BorderPositioned#borderAlpha">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
     </ControlTheme>
@@ -329,10 +293,10 @@
     <ControlTheme x:Key="{x:Type ui:ButtonCaptioned}"
         BasedOn="{StaticResource {x:Type Button}}"
         TargetType="ui:ButtonCaptioned">
-        <Style Selector="^:pointerover /template/ Border#border">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
         </Style>
-        <Style Selector="^:pressed /template/ Border#border">
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         </Style>
     </ControlTheme>

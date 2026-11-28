@@ -61,18 +61,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The corners that fail today, with the step of docs/plans/corner-radius.md that fixes them. A listed corner that passes fails the test.
         private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
         {
-            ("ToggleButtonColor", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
-            ("ToggleButtonColor", Place.ColumnFirst, "TopLeft TopRight", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
-            ("ToggleButtonColor", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
-            ("ToggleButtonColor", Place.RowFirst, "TopLeft BottomLeft", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
-            ("ToggleButtonColor", Place.RowLast, "TopRight BottomRight", "Step 2.3: the BorderMask fill and the outline cut the corner twice"),
-            ("SelectorColor", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.3: the corners of its ToggleButtonColor"),
-            ("SelectorColor", Place.ColumnFirst, "TopLeft TopRight", "Step 2.3: the corners of its ToggleButtonColor"),
-            ("SelectorColor", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.3: the corners of its ToggleButtonColor"),
-            ("SelectorColor", Place.RowFirst, "TopLeft BottomLeft", "Step 2.3: the corners of its ToggleButtonColor"),
-            ("SelectorColor", Place.RowLast, "TopRight BottomRight", "Step 2.3: the corners of its ToggleButtonColor"),
-            ("RadioButton", Place.ColumnLast, "BottomRight BottomLeft", "Step 2.3: the outline keeps all four edges in a stitched group"),
-            ("RadioButton", Place.RowLast, "TopRight BottomRight", "Step 2.3: the outline keeps all four edges in a stitched group"),
             ("ComboBoxPath", Place.All, "TopLeft TopRight BottomRight BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
             ("ComboBoxPath", Place.ColumnFirst, "TopLeft TopRight", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),
             ("ComboBoxPath", Place.ColumnLast, "BottomLeft", "Step 2.4: the BorderMask clip of mainBorder and the square toggle"),

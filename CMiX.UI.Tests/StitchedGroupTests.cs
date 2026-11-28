@@ -542,7 +542,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(Line, 0, Line, Line), SwatchOutline(bottom).BorderThickness);
             Assert.Equal(new CornerRadius(Round, Round, 0, 0), SwatchOutline(top).CornerRadius);
             Assert.Equal(new CornerRadius(0, 0, Round, Round), SwatchOutline(bottom).CornerRadius);
-            Assert.Equal(new CornerRadius(0, 0, Round, Round), RoundedClip.GetCornerRadius(Parts.Find<Border>(bottom, "clip")));
+            Assert.Equal(new CornerRadius(0, 0, Round, 0), Parts.Find<Border>(bottom, "borderAlpha").CornerRadius);
         }
 
         [AvaloniaFact]

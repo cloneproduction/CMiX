@@ -250,35 +250,28 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <ui:BorderPositioned
                     Name="Bd"
-                    Classes="OutlineRounded"
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     TextElement.Foreground="{DynamicResource ForegroundBrush}">
-                    <Border.BorderThickness>
-                        <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                        </MultiBinding>
-                    </Border.BorderThickness>
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}"
                         HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                         VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-                </Border>
+                </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover:not(:selected)">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
-        <Style Selector="^:pointerover:not(:selected) /template/ Border#Bd">
+        <Style Selector="^:pointerover:not(:selected) /template/ ui|BorderPositioned#Bd">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
-        <Style Selector="^:selected /template/ Border#Bd">
+        <Style Selector="^:selected /template/ ui|BorderPositioned#Bd">
             <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
         </Style>
         <Style Selector="^:disabled">

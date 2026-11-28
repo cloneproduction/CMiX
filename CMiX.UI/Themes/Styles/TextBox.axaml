@@ -9,14 +9,6 @@
     <ControlTheme x:Key="TextBoxInput" TargetType="TextBox">
         <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
-        <!-- The outline follows the edges of a stitched group. -->
-        <Setter Property="BorderThickness">
-            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
-                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
-                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource Self}" />
-            </MultiBinding>
-        </Setter>
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ui:SelectOnFocus.IsEnabled" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -30,12 +22,11 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <ui:BorderPositioned
                     Name="border"
-                    Classes="OutlineRounded"
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
                     HorizontalAlignment="Stretch"
                     Margin="0"
                     Padding="0"
@@ -95,17 +86,17 @@
                             </Style>
                         </ScrollViewer.Styles>
                     </ScrollViewer>
-                </Border>
+                </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^:disabled /template/ Border#border">
+        <Style Selector="^:disabled /template/ ui|BorderPositioned#border">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#border">
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
-        <Style Selector="^:focus /template/ Border#border">
+        <Style Selector="^:focus /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
         </Style>
     </ControlTheme>

@@ -14,24 +14,22 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
-        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="(ui:PositionedControl.Position)" Value="All" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
+                <ui:BorderPositioned
                     Name="radioButtonBorder"
-                    Classes="OutlineRounded"
+                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}">
+                    BorderBrush="{TemplateBinding BorderBrush}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}" />
-                </Border>
+                </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
 
@@ -43,11 +41,11 @@
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
 
-        <Style Selector="^:unchecked:pointerover /template/ Border#radioButtonBorder">
+        <Style Selector="^:unchecked:pointerover /template/ ui|BorderPositioned#radioButtonBorder">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
 
-        <Style Selector="^:checked /template/ Border#radioButtonBorder">
+        <Style Selector="^:checked /template/ ui|BorderPositioned#radioButtonBorder">
             <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
         </Style>
     </ControlTheme>
