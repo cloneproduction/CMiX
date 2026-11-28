@@ -39,7 +39,7 @@
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
         <Style Selector="^[TabStripPlacement=Top]:not(:selected) /template/ Border#innerBorder">
-            <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
         </Style>
 
         <Style Selector="^[TabStripPlacement=Top]:selected">
@@ -49,15 +49,15 @@
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <Style Selector="^[TabStripPlacement=Top]:selected /template/ Border#innerBorder">
-            <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Grey700Brush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
             <Setter Property="BorderThickness" Value="0,0,0,3" />
         </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type TabControl}" TargetType="TabControl">
         <Setter Property="ui:SelectingItemsControlWheel.IsSteppable" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource Grey300Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="ItemContainerTheme" Value="{StaticResource TabItemCMiX}" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -105,7 +105,7 @@
             <ControlTemplate>
                 <Border
                     Name="mainBorder"
-                    Background="{DynamicResource Grey200Brush}"
+                    Background="{DynamicResource SurfacePanelBrush}"
                     Height="{DynamicResource ControlHeightMD}"
                     Width="{DynamicResource ControlHeightMD}">
                     <ContentPresenter
@@ -144,7 +144,7 @@
 
     <ControlTheme x:Key="TabControlVertical" TargetType="TabControl">
         <Setter Property="ui:SelectingItemsControlWheel.IsSteppable" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource Grey200Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         <!-- Stretch so the page content fills the tab area; see the note on the implicit theme. -->
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="ItemContainerTheme" Value="{StaticResource TabItemHorizontal}" />
@@ -189,7 +189,7 @@
 
     <ControlTheme x:Key="TabControlMain" TargetType="TabControl">
         <Setter Property="ui:SelectingItemsControlWheel.IsSteppable" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource Grey400Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <!-- Stretch so the page content fills the tab area; see the note on the implicit theme. -->
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

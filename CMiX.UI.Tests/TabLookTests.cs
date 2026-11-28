@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using CMiX.UI.Tests.Support;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // The tabs read the surface roles: a tab and its tab control SurfaceCard, the strip of the icon tabs SurfacePanel,
+    // the main tab control SurfaceRaised.
+    public class TabLookTests
+    {
+        private static Color Fill(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
+
+        private static (TabControl tabs, TabItem first, TabItem second) Show(TabControl tabs, string itemTheme)
+        {
+            tabs.Width = 300;
+            tabs.Height = 120;
+            tabs.Items.Add(new TabItem { Theme = Tokens.Theme(itemTheme), Header = "A" });
+            tabs.Items.Add(new TabItem { Theme = Tokens.Theme(itemTheme), Header = "B" });
+            TestWindow.Show(tabs, 400, 200);
+            var items = tabs.GetVisualDescendants().OfType<TabItem>().ToList();
+            return (tabs, items[0], items[1]);
+        }
+
+        [AvaloniaFact]
+        public void Show_ATabControl_FillsTheTabsAndTheControlWithSurfaceCard()
+        {
+            var (tabs, selected, other) = Show(new TabControl(), "TabItemCMiX");
+            var card = Tokens.Color("SurfaceCardBrush");
+
+            Assert.Equal(card, Fill(tabs.Background));
+            Assert.Equal(card, Fill(Parts.Find<Border>(selected, "innerBorder").Background));
+            Assert.Equal(card, Fill(Parts.Find<Border>(other, "innerBorder").Background));
+        }
+
+        [AvaloniaFact]
+        public void Show_TheSelectedTab_HasTheLineOfOutlineWidgetHover()
+        {
+            var (_, selected, _) = Show(new TabControl(), "TabItemCMiX");
+
+            Assert.Equal(Tokens.Color("OutlineWidgetHoverBrush"), Fill(Parts.Find<Border>(selected, "innerBorder").BorderBrush));
+        }
+
+        [AvaloniaFact]
+        public void Show_AVerticalTabControl_FillsTheStripAndTheIconTabsWithSurfacePanel()
+        {
+            var (tabs, _, other) = Show(new TabControl { Theme = Tokens.Theme("TabControlVertical") }, "TabItemHorizontal");
+            var panel = Tokens.Color("SurfacePanelBrush");
+
+            Assert.Equal(panel, Fill(tabs.Background));
+            Assert.Equal(panel, Fill(Parts.Find<Border>(other, "mainBorder").Background));
+        }
+
+        [AvaloniaFact]
+        public void Show_TheMainTabControl_FillsTheControlWithSurfaceRaised()
+        {
+            var (tabs, _, _) = Show(new TabControl { Theme = Tokens.Theme("TabControlMain") }, "TabItemHorizontal");
+
+            Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), Fill(tabs.Background));
+        }
+    }
+}
