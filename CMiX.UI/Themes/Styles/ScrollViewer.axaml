@@ -148,9 +148,8 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border
-                        Background="Black"
-                        CornerRadius="{DynamicResource CornerRadiusAll}"
-                        Opacity="0.2" />
+                        Background="{DynamicResource ShadeBrush}"
+                        CornerRadius="{DynamicResource CornerRadiusAll}" />
                 </ControlTemplate>
             </Setter>
         </Style>

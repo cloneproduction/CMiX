@@ -2,7 +2,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <SolidColorBrush x:Key="Shadow" Opacity="0.2" Color="Black" />
+    <!-- The shade of the track of a scroll bar. -->
+    <SolidColorBrush x:Key="ShadeBrush" Opacity="0.2" Color="{DynamicResource Shade}" />
 
     <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource Accent}" />
 

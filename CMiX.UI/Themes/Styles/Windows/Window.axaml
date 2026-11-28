@@ -7,7 +7,7 @@
     <DropShadowEffect
         x:Key="DropShadowWindow"
         BlurRadius="8"
-        Color="Black"
+        Color="{DynamicResource Shade}"
         OffsetX="0"
         OffsetY="0"
         Opacity="0.5" />
