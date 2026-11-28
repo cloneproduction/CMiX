@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove look</title>
+<!-- Mockup: the Remove button joined to a field. Top: SelectorPrefab. Bottom: ListBoxRepository. Before: the box. After: flat. -->
+<link rel="stylesheet" href="../tokens.css">
+<script src="../icons.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--SurfaceWindow); display: flex; gap: 32px; flex-wrap: wrap; font-family: sans-serif; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--Text); }
+    .card { width: 260px; padding: 8px; background: var(--SurfaceCard); display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; gap: 1px; height: 24px; }
+    .box { height: 24px; box-sizing: border-box; display: flex; align-items: center; padding: 0 8px; font-size: 12px; color: var(--Text);
+           background: var(--SurfaceRaised); border: 1px solid var(--OutlineWidget); border-radius: 0; }
+    .input { background: var(--SurfaceInput); border-color: var(--OutlineInput); }
+    .grow { flex: 1; min-width: 0; }
+    .row > :first-child { border-radius: var(--CornerRadiusLeft); }
+    .row > :last-child { border-radius: var(--CornerRadiusRight); }
+    .btn { width: 24px; height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+           border: 1px solid transparent; color: var(--Text); }
+    .btn svg { width: var(--IconSize); height: var(--IconSize); fill: currentColor; }
+    .raised { background: var(--SurfaceRaised); border-color: var(--OutlineWidget); }
+    .raised svg { opacity: var(--OpacityIconAction); }
+    .raised:hover { background: #3A3A3A; }
+    .flat svg { opacity: var(--OpacityIconIdle); }
+    .flat:hover svg { opacity: 1; }
+    .list { height: 72px; background: var(--SurfaceInput); border: 1px solid var(--OutlineInput); border-radius: var(--CornerRadiusAll);
+            display: flex; flex-direction: column; padding: 2px; gap: 1px; box-sizing: border-box; }
+    .item { height: 20px; display: flex; align-items: center; padding: 0 6px; font-size: 12px; color: var(--Text); }
+    .item.sel { background: rgba(255,255,255,0.12); }
+</style>
+</head>
+<body>
+<section>
+  <h2>Before</h2>
+  <div class="card">
+    <div class="row"><div class="box grow">Prefab 1 ▾</div><div class="box input grow">Prefab 1</div><div class="btn raised" data-icon="Remove"></div></div>
+    <div class="list"><div class="item">Mesh A</div><div class="item sel">Mesh B</div><div class="item">Mesh C</div></div>
+    <div class="row"><div class="box grow">+ Add</div><div class="btn raised" data-icon="Remove"></div></div>
+  </div>
+</section>
+<section>
+  <h2>After</h2>
+  <div class="card">
+    <div class="row"><div class="box grow">Prefab 1 ▾</div><div class="box input grow">Prefab 1</div><div class="btn flat" data-icon="Remove"></div></div>
+    <div class="list"><div class="item">Mesh A</div><div class="item sel">Mesh B</div><div class="item">Mesh C</div></div>
+    <div class="row"><div class="box grow">+ Add</div><div class="btn flat" data-icon="Remove"></div></div>
+  </div>
+</section>
+<script>
+    const icons = Object.fromEntries(window.CMIX_ICONS.icons.map(i => [i.key, i.path]));
+    document.querySelectorAll("[data-icon]").forEach(b => {
+        b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${icons[b.dataset.icon]}"/></svg>`;
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolbar look</title>
+<!-- Mockup: the list toolbars. Before: three looks (tree, layers, prefab slots). After: the toolbar sets one flat look. -->
+<link rel="stylesheet" href="../tokens.css">
+<script src="../icons.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--SurfaceWindow); display: flex; gap: 32px; flex-wrap: wrap; font-family: sans-serif; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--Text); }
+    .card { width: 240px; padding: 8px; background: var(--SurfaceCard); display: flex; flex-direction: column; gap: 12px; }
+    .toolbar { display: flex; gap: 1px; }
+    .btn { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+           border: 1px solid transparent; border-radius: var(--CornerRadiusAll); background: transparent; color: var(--Text); }
+    .btn svg { width: var(--IconSize); height: var(--IconSize); fill: currentColor; }
+    /* The tree toolbar today: quiet */
+    .quiet svg { opacity: var(--OpacityIconIdle); }
+    .quiet:hover svg { opacity: 1; }
+    /* The layer toolbar today: no class, a box appears under the pointer */
+    .plain svg { opacity: var(--OpacityIconAction); }
+    .plain:hover { background: #3A3A3A; }
+    /* The prefab slot toolbar today: filled */
+    .filled { background: var(--SurfaceRaised); border-color: var(--OutlineWidget); }
+    .filled svg { opacity: var(--OpacityIconAction); }
+    .filled:hover { background: #3A3A3A; border-color: #464646; }
+</style>
+</head>
+<body>
+<section>
+  <h2>Before</h2>
+  <div class="card">
+    <div class="toolbar" data-look="quiet"></div>
+    <div class="toolbar" data-look="plain"></div>
+    <div class="toolbar" data-look="filled"></div>
+  </div>
+</section>
+<section>
+  <h2>After</h2>
+  <div class="card">
+    <div class="toolbar" data-look="quiet"></div>
+    <div class="toolbar" data-look="quiet"></div>
+    <div class="toolbar" data-look="quiet"></div>
+  </div>
+</section>
+<script>
+    const icons = Object.fromEntries(window.CMIX_ICONS.icons.map(i => [i.key, i.path]));
+    const keys = ["Add", "Duplicate", "ArrowUp", "ArrowDown", "Remove"];
+    document.querySelectorAll(".toolbar").forEach(bar => {
+        bar.innerHTML = keys.map(k =>
+            `<div class="btn ${bar.dataset.look}"><svg viewBox="0 0 24 24"><path d="${icons[k]}"/></svg></div>`).join("");
+    });
+</script>
+</body>
+</html>

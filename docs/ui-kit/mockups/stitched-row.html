@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stitched row</title>
+<!-- Mockup: rows of joined controls (beat value with Sub and Add, path with the folder button). Before: 1 px gap, every control has four edges. After: no gap, one shared line. Each row also shows at 4x. -->
+<link rel="stylesheet" href="../tokens.css">
+<script src="../icons.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--SurfaceWindow); display: flex; gap: 40px; flex-wrap: wrap; font-family: sans-serif; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--Text); }
+    .card { padding: 8px; background: var(--SurfaceCard); display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; height: 24px; width: 220px; }
+    .before .row { gap: 1px; }
+    .part { height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+            background: var(--SurfaceRaised); border: 1px solid var(--OutlineWidget); color: var(--Text); font-size: 12px; }
+    .input { background: var(--SurfaceInput); border-color: var(--OutlineInput); flex: 1; justify-content: flex-start; padding: 0 8px; }
+    .btn { width: 24px; }
+    .btn svg { width: var(--IconSize); height: var(--IconSize); fill: currentColor; opacity: var(--OpacityIconAction); }
+    .row > :first-child { border-radius: var(--CornerRadiusLeft); }
+    .row > :last-child { border-radius: var(--CornerRadiusRight); }
+    .after .row > :not(:first-child) { border-left-width: 0; }
+    .zoom { width: 220px; height: 24px; transform: scale(4); transform-origin: 0 0; margin-bottom: 72px; image-rendering: pixelated; }
+    .zoomwrap { width: 880px; height: 96px; overflow: hidden; }
+</style>
+</head>
+<body>
+<section class="before">
+  <h2>Before</h2>
+  <div class="card">
+    <div class="row"><div class="part input">120.00</div><div class="part btn" data-icon="Sub"></div><div class="part btn" data-icon="Add"></div></div>
+    <div class="row"><div class="part input">D:/Media/clip.mp4</div><div class="part btn" data-icon="Folder"></div></div>
+    <div class="zoomwrap"><div class="row zoom"><div class="part input">120.00</div><div class="part btn" data-icon="Sub"></div><div class="part btn" data-icon="Add"></div></div></div>
+  </div>
+</section>
+<section class="after">
+  <h2>After</h2>
+  <div class="card">
+    <div class="row"><div class="part input">120.00</div><div class="part btn" data-icon="Sub"></div><div class="part btn" data-icon="Add"></div></div>
+    <div class="row"><div class="part input">D:/Media/clip.mp4</div><div class="part btn" data-icon="Folder"></div></div>
+    <div class="zoomwrap"><div class="row zoom"><div class="part input">120.00</div><div class="part btn" data-icon="Sub"></div><div class="part btn" data-icon="Add"></div></div></div>
+  </div>
+</section>
+<script>
+    const icons = Object.fromEntries(window.CMIX_ICONS.icons.map(i => [i.key, i.path]));
+    document.querySelectorAll("[data-icon]").forEach(b => {
+        const p = icons[b.dataset.icon] || icons["Add"];
+        b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
+    });
+</script>
+</body>
+</html>

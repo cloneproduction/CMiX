@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key record</title>
+<!-- Mockup: TextBoxKeyGesture. Top field at rest, bottom field records a key. Before: today. A: accent while it records. B: darker fill while it records. -->
+<link rel="stylesheet" href="../tokens.css">
+<style>
+    body { margin: 0; padding: 24px; background: var(--SurfaceWindow); display: flex; gap: 32px; flex-wrap: wrap; font-family: sans-serif; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--Text); }
+    .card { width: 220px; padding: 8px; background: var(--SurfaceCard); display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--TextQuiet); }
+    .row > span { width: 60px; }
+    .key { flex: 1; height: var(--ControlHeightMD); box-sizing: border-box; display: flex; align-items: center; padding: var(--PaddingControlTight);
+           background: var(--SurfaceInput); border: 1px solid var(--OutlineInput); border-radius: var(--CornerRadiusAll);
+           color: var(--Text); font-size: 12px; }
+    .before .key { border-color: transparent; }
+    .before .rec, .a .rec { border-color: var(--Accent); }
+    .b .rec { background: #171717; }
+    .rec::after { content: ""; width: 1px; height: 14px; background: var(--Text); margin-left: 2px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<section class="before">
+  <h2>Before</h2>
+  <div class="card">
+    <div class="row"><span>Save</span><div class="key">Ctrl+S</div></div>
+    <div class="row"><span>Undo</span><div class="key rec">Ctrl+Z</div></div>
+  </div>
+</section>
+<section class="a">
+  <h2>A</h2>
+  <div class="card">
+    <div class="row"><span>Save</span><div class="key">Ctrl+S</div></div>
+    <div class="row"><span>Undo</span><div class="key rec">Ctrl+Z</div></div>
+  </div>
+</section>
+<section class="b">
+  <h2>B</h2>
+  <div class="card">
+    <div class="row"><span>Save</span><div class="key">Ctrl+S</div></div>
+    <div class="row"><span>Undo</span><div class="key rec">Ctrl+Z</div></div>
+  </div>
+</section>
+</body>
+</html>
