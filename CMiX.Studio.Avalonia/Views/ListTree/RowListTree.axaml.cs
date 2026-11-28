@@ -11,7 +11,9 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Behaviors.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Panels;
 using CMiX.UI.Rows;
 using CMiX.UI.Themes;
 
@@ -26,6 +28,7 @@ namespace CMiX.Studio.Avalonia.Views
         public const string DimmedClass = ":dimmed";
         public const string DraggedClass = ":dragged";
         public const string FlashClass = ":flash";
+        public const string OutlineThicknessKey = "OutlineThickness";
 
         public static RowListTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<RowListTree>(includeSelf: true);
 
@@ -47,6 +50,9 @@ namespace CMiX.Studio.Avalonia.Views
 
         public static readonly StyledProperty<IBrush?> IconForegroundProperty =
             AvaloniaProperty.Register<RowListTree, IBrush?>(nameof(IconForeground));
+
+        public static readonly StyledProperty<Thickness> LineAboveMarginProperty =
+            AvaloniaProperty.Register<RowListTree, Thickness>(nameof(LineAboveMargin));
 
         public RowListTree()
         {
@@ -91,6 +97,13 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(IconForegroundProperty, value);
         }
 
+        // A row with no top edge shares the line of the row above: its frames go up over that line.
+        public Thickness LineAboveMargin
+        {
+            get => GetValue(LineAboveMarginProperty);
+            private set => SetValue(LineAboveMarginProperty, value);
+        }
+
         // The parts of the content exist after the first layout.
         internal Control IconHit => content.KindIcon!;
 
@@ -120,6 +133,19 @@ namespace CMiX.Studio.Avalonia.Views
             }
             else if (change.Property == IsSelectedProperty)
                 PseudoClasses.Set(SelectedClass, IsSelected);
+            else if (change.Property == PositionedControl.PositionProperty)
+                LineAboveMargin = LineAboveMarginOf(PositionedControl.GetPosition(this));
+        }
+
+        private static Thickness LineAboveMarginOf(ControlPosition position)
+        {
+            if (position != ControlPosition.Middle && position != ControlPosition.Bottom)
+                return default;
+
+            if (Application.Current?.TryFindResource(OutlineThicknessKey, out var value) != true || value is not Thickness outline)
+                return default;
+
+            return new Thickness(0, -outline.Top, 0, 0);
         }
 
         private void ShowPlace(ListTreePlace? place)

@@ -128,6 +128,39 @@ namespace CMiX.Studio.Avalonia.Tests
         private static CornerRadius TokenCorner(string key) => (CornerRadius)Application.Current!.FindResource(key)!;
 
         [AvaloniaFact]
+        public void CursorFrame_AMiddleRow_CoversTheLineOfTheRowAboveAtTheWidthOfItsOtherEdges()
+        {
+            var places = Panel.Layout.Places;
+            var above = RowOf(places[1]);
+            var row = RowOf(places[2]);
+            var line = TokenThickness("OutlineThickness").Top;
+            scene.Tree.CursorNode = (TreeNode)row.DataContext!;
+            window.Settle();
+
+            var frame = Named<Border>(row, "cursorFrame");
+
+            Assert.True(frame.IsEffectivelyVisible);
+            Assert.Equal(above.Bounds.Bottom - line, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
+            Assert.Equal(row.Bounds.Height + line, frame.Bounds.Height);
+            Assert.Equal(frame.BorderThickness.Left, frame.BorderThickness.Top);
+            Assert.True(row.ZIndex > above.ZIndex);
+            Assert.All(frame.GetVisualAncestors().TakeWhile(visual => visual != Panel), visual => Assert.False(visual.ClipToBounds, visual.GetType().Name));
+        }
+
+        [AvaloniaFact]
+        public void CursorFrame_TheFirstRow_StaysInsideTheRow()
+        {
+            var row = RowOf(Panel.Layout.Places[0]);
+            scene.Tree.CursorNode = (TreeNode)row.DataContext!;
+            window.Settle();
+
+            var frame = Named<Border>(row, "cursorFrame");
+
+            Assert.Equal(row.Bounds.Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
+            Assert.Equal(row.Bounds.Height, frame.Bounds.Height);
+        }
+
+        [AvaloniaFact]
         public void Arrange_EveryRow_HasTheRowLayer()
         {
             Assert.All(Panel.Layout.Places, place => Assert.Equal(ListTreeLayers.Row, RowOf(place).ZIndex));

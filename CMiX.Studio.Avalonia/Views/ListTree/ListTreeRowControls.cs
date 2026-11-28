@@ -139,7 +139,6 @@ namespace CMiX.Studio.Avalonia.Views
             control.ItemCount = row.Node?.Children.Count ?? 0;
             control.Place = place;
             PositionedControl.SetPosition(control, PositionOf(place));
-            control.ZIndex = light == ListTreeRowLight.Dragged ? ListTreeLayers.DraggedRow : ListTreeLayers.Row;
             control.ShowLight(light);
             PanelListTreeRows.SetTop(control, place.Y);
             if (light == ListTreeRowLight.Dragged)
@@ -174,7 +173,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private RowListTree AddRow()
         {
-            var control = new RowListTree { ZIndex = ListTreeLayers.Row };
+            var control = new RowListTree();
             panel.Children.Add(control);
             return control;
         }

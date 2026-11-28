@@ -5,6 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters"
+    ClipToBounds="False"
     FocusAdorner="{x:Null}"
     Classes.cursor="{Binding IsCursor}"
     Classes.inspected="{Binding IsInspected}"
@@ -79,6 +80,16 @@
         </Style>
         <Style Selector="Views|ListTreeProject.dragging Views|RowListTree Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="Views|RowListTree">
+            <Setter Property="ZIndex" Value="{x:Static Views:ListTreeLayers.Row}" />
+        </Style>
+        <Style Selector="Views|RowListTree.cursor">
+            <Setter Property="ZIndex" Value="{x:Static Views:ListTreeLayers.CursorRow}" />
+        </Style>
+        <Style Selector="Views|RowListTree:dragged">
+            <Setter Property="ZIndex" Value="{x:Static Views:ListTreeLayers.DraggedRow}" />
         </Style>
 
         <Style Selector="Views|RowListTree">
@@ -196,6 +207,7 @@
 
         <Border
             x:Name="cursorFrame"
+            Margin="{Binding LineAboveMargin, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             BorderThickness="{DynamicResource TreeSelectionThickness}"
             CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             IsHitTestVisible="False" />

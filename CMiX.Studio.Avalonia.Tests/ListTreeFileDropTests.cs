@@ -152,7 +152,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var place = Rows.Layout.PlaceOf(ListTreeKeys.Of(layer))!;
             var outline = Rows.Surfaces.Outline;
             Assert.True(outline.IsVisible);
-            Assert.Equal(new Rect(0, place.Y, Rows.Bounds.Width, place.AreaHeight), outline.Bounds);
+            var line = ListTreeLook.TokenThickness("OutlineThickness").Top;
+            Assert.Equal(new Rect(0, place.Y - line, Rows.Bounds.Width, place.AreaHeight + line), outline.Bounds);
             Assert.Equal(new Thickness(1.5), outline.BorderThickness);
             var expected = CategoryPalette.FromApplication().ForListTree(layer.Category!.Value, layer.ComposableDepth).DropOutline;
             Assert.Equal(expected, ((ISolidColorBrush)outline.BorderBrush!).Color);
