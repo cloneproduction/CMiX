@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.UI.AttachedProperties;
+using CMiX.UI.Panels;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -136,6 +138,7 @@ namespace CMiX.Studio.Avalonia.Views
             control.IconKey = ListTreeIcons.KeyOf(row);
             control.ItemCount = row.Node?.Children.Count ?? 0;
             control.Place = place;
+            PositionedControl.SetPosition(control, PositionOf(place));
             control.ZIndex = light == ListTreeRowLight.Dragged ? ListTreeLayers.DraggedRow : ListTreeLayers.Row;
             control.ShowLight(light);
             PanelListTreeRows.SetTop(control, place.Y);
@@ -143,6 +146,21 @@ namespace CMiX.Studio.Avalonia.Views
                 ListTreeRowSlide.Snap(control);
             else if (moves)
                 ListTreeRowSlide.From(control, shownTop, panel.MoveDuration);
+        }
+
+        // The shown rows are one stitched column: the first row has the top corners, the last row the bottom corners.
+        private ControlPosition PositionOf(ListTreePlace place)
+        {
+            var isFirst = place.Y <= 0;
+            var isLast = place.Y + place.RowHeight >= layout.TotalHeight;
+            if (isFirst && isLast)
+                return ControlPosition.All;
+            if (isFirst)
+                return ControlPosition.Top;
+            if (isLast)
+                return ControlPosition.Bottom;
+
+            return ControlPosition.Middle;
         }
 
         // A spare control, else a new control. It starts at the place its row had in the last layout, or at its place when the row is new in the tree.

@@ -9,9 +9,10 @@
     Classes.cursor="{Binding IsCursor}"
     Classes.inspected="{Binding IsInspected}"
     Classes.searchparent="{Binding IsSearchParent}"
+    CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource Self}, Converter={StaticResource PositionToCornerRadius}}"
     Focusable="True">
 
-    <!-- One row of the tree, on the tree node. The band starts at the indent, the toggles stay at the right edge.
+    <!-- One row of the tree, on the tree node. The band spans the full width, its content starts at the indent, the toggles stay at the right edge.
          The Background is the surface of the row, full width, for an item and for a card header. -->
     <UserControl.Resources>
         <StudioConverters:TreeToneConverter x:Key="RowTone" />
@@ -146,14 +147,14 @@
         <Border
             x:Name="flash"
             Background="{DynamicResource AccentBrush}"
-            CornerRadius="{DynamicResource CornerRadiusAll}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             IsHitTestVisible="False"
             Opacity="0" />
 
         <Border
             x:Name="band"
-            Margin="{Binding IndentMargin, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
-            CornerRadius="{DynamicResource CornerRadiusAll}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
+            Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             ToolTip.Tip="{Binding DropBlockReason}">
             <ui:RowContent
                 x:Name="content"
@@ -178,10 +179,25 @@
             </ui:RowContent>
         </Border>
 
+        <!-- The rows of the tree are one stitched column: a row shares its top line with the row above. -->
+        <Border
+            x:Name="outline"
+            ui:PositionedControl.Stitched="True"
+            BorderBrush="{DynamicResource OutlineWidgetBrush}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
+            IsHitTestVisible="False">
+            <Border.BorderThickness>
+                <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                    <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource AncestorType=Views:RowListTree}" />
+                    <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Border.BorderThickness>
+        </Border>
+
         <Border
             x:Name="cursorFrame"
             BorderThickness="{DynamicResource TreeSelectionThickness}"
-            CornerRadius="{DynamicResource CornerRadiusAll}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Views:RowListTree}}"
             IsHitTestVisible="False" />
     </Panel>
 

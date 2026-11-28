@@ -11,8 +11,8 @@ namespace CMiX.Studio.Avalonia.Behaviors.ListTree
     {
         public static Point? CenterOf(RowListTree row, Visual relativeTo)
         {
-            var band = row.Band;
-            return band.TranslatePoint(new Point(band.Bounds.Width / 2, band.Bounds.Height / 2), relativeTo);
+            var content = row.IndentedContent;
+            return content.TranslatePoint(new Point(content.Bounds.Width / 2, content.Bounds.Height / 2), relativeTo);
         }
 
         // A popup placed under it starts at the name.

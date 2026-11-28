@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var dragged = RowOf(look.Dragged);
 
             Assert.Equal(look.Candidate.Place.Y, PanelListTreeRows.GetTop(dragged));
-            Assert.Equal(look.Candidate.Place.Indent, dragged.IndentMargin.Left);
+            Assert.Equal(look.Candidate.Place.Indent, dragged.IndentPadding.Left);
             Assert.Equal(ListTreeLayers.DraggedRow, dragged.ZIndex);
             Assert.Null(dragged.Transitions);
             Assert.Equal(Token("ListTreeRowDraggedBrush"), ColorOf(dragged.Background));

@@ -98,14 +98,15 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Hover_TheGapUnderARow_LightsNoRow()
+        public void Hover_TheFirstPixelUnderARow_LightsTheNextRow()
         {
             var row = RowOf(Entity);
-            var gap = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height + (double)row.FindResource("SpacingItem")! / 2), window)!.Value;
+            var next = view.Rows.Layout.Places.Single(place => place.Y == row.Place!.Y + row.Place.RowHeight);
+            var below = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height + 0.5), window)!.Value;
 
-            window.Hover(gap);
+            window.Hover(below);
 
-            Assert.All(view.Rows.Layout.Places, place => Assert.False(view.Rows.RowOf(place.Key)!.IsPointerOver));
+            Assert.True(view.Rows.RowOf(next.Key)!.IsPointerOver);
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
             Assert.All(view.Rows.Layout.Places.Where(place => place.CanToggle),
                 place => Assert.Equal(Colors.Transparent, FillOf(view.Rows.Surfaces.CardAreaOf(place.Key)!.Surface.Background)));

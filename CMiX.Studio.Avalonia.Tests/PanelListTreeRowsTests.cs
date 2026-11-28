@@ -72,16 +72,60 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Arrange_RowsAtSeveralDepths_IndentTheBandSixteenPerDepth()
+        public void Arrange_RowsAtSeveralDepths_IndentTheContentSixteenPerDepth()
         {
             Assert.Contains(Panel.Layout.Places, place => place.Depth >= 2);
             Assert.All(Panel.Layout.Places, place =>
             {
                 var row = RowOf(place);
-                var band = Named<Border>(row, "band");
-                Assert.Equal(place.Depth * 16, band.TranslatePoint(new Point(0, 0), row)!.Value.X);
+                Assert.Equal(place.Depth * 16, row.IndentedContent.TranslatePoint(new Point(0, 0), row)!.Value.X);
             });
         }
+
+        [AvaloniaFact]
+        public void Arrange_TwoRows_HaveNoGap()
+        {
+            var places = Panel.Layout.Places;
+
+            Assert.Equal(0, Panel.RowGap);
+            for (var index = 1; index < places.Count; index++)
+                Assert.Equal(RowOf(places[index - 1]).Bounds.Bottom, RowOf(places[index]).Bounds.Y);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(0)]
+        [InlineData(2)]
+        public void Arrange_ARowAtADepth_HasTheBandAndTheOutlineAtFullWidth(int depth)
+        {
+            var row = RowOf(Panel.Layout.Places.First(place => place.Depth == depth));
+
+            Assert.All(new[] { row.Band, Named<Border>(row, "outline") }, box =>
+            {
+                Assert.Equal(0, box.TranslatePoint(new Point(0, 0), row)!.Value.X);
+                Assert.Equal(row.Bounds.Width, box.Bounds.Width);
+            });
+        }
+
+        [AvaloniaFact]
+        public void Arrange_TheRows_DrawOneStitchedOutline()
+        {
+            var places = Panel.Layout.Places;
+            var line = TokenThickness("OutlineThickness").Top;
+            var first = Named<Border>(RowOf(places[0]), "outline");
+            var next = Named<Border>(RowOf(places[1]), "outline");
+            var last = Named<Border>(RowOf(places[^1]), "outline");
+
+            Assert.Equal(Token("OutlineWidgetBrush"), ColorOf(first.BorderBrush));
+            Assert.Equal(new Thickness(line), first.BorderThickness);
+            Assert.Equal(new Thickness(line, 0, line, line), next.BorderThickness);
+            Assert.Equal(new Thickness(line, 0, line, line), last.BorderThickness);
+            Assert.Equal(TokenCorner("CornerRadiusTop"), first.CornerRadius);
+            Assert.Equal(TokenCorner("CornerRadiusNone"), next.CornerRadius);
+            Assert.Equal(TokenCorner("CornerRadiusBottom"), last.CornerRadius);
+            Assert.Equal(TokenCorner("CornerRadiusTop"), RowOf(places[0]).CornerRadius);
+        }
+
+        private static CornerRadius TokenCorner(string key) => (CornerRadius)Application.Current!.FindResource(key)!;
 
         [AvaloniaFact]
         public void Arrange_EveryRow_HasTheRowLayer()
@@ -237,18 +281,18 @@ namespace CMiX.Studio.Avalonia.Tests
         private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
         [AvaloniaFact]
-        public void Row_TheChevronOfACard_IsIconSizeAtIconCellMarginFromTheBandBeforeTheKindIcon()
+        public void Row_TheChevronOfACard_IsIconSizeAtIconCellMarginFromTheIndentBeforeTheKindIcon()
         {
             var row = RowOf(scene.NodeA);
             var chevron = ChevronOf(row);
-            var band = Named<Border>(row, "band");
+            var indented = row.IndentedContent;
             var size = (double)row.FindResource("IconSize")!;
             var margin = TokenThickness("IconCellMargin");
 
             Assert.True(chevron.IsVisible);
             Assert.Equal(size, chevron.Bounds.Width, 0.5);
             Assert.Equal(size, chevron.Bounds.Height, 0.5);
-            Assert.Equal(margin.Left, LeftIn(chevron, row) - LeftIn(band, row), 0.5);
+            Assert.Equal(margin.Left, LeftIn(chevron, row) - LeftIn(indented, row), 0.5);
             Assert.Equal(LeftIn(chevron, row) + size + (double)row.FindResource("SpacingIcons")!, LeftIn(row.IconHit, row), 0.5);
             Assert.Equal(row.Bounds.Height / 2, chevron.TranslatePoint(new Point(0, size / 2), row)!.Value.Y, 0.5);
         }
@@ -407,7 +451,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Row_AtRest_HasTheBandFromItsIndent()
+        public void Row_AtRest_HasTheBandAtFullWidthAndTheContentFromItsIndent()
         {
             var layer = scene.LayerNodeOfA(0);
             scene.Tree.SelectedNode = null;
@@ -420,8 +464,10 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(indent > 0);
             Assert.Equal(Colors.Transparent, ListTreeLook.FillOf(row.Background));
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(band.Background));
-            Assert.Equal(indent, band.Bounds.X);
-            Assert.Equal(row.Bounds.Width - indent, band.Bounds.Width);
+            Assert.Equal(0, band.Bounds.X);
+            Assert.Equal(row.Bounds.Width, band.Bounds.Width);
+            Assert.Equal(indent, row.IndentedContent.Bounds.X);
+            Assert.Equal(row.Bounds.Width - indent, row.IndentedContent.Bounds.Width);
         }
 
         [AvaloniaFact]

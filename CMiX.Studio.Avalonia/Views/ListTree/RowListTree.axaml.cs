@@ -42,8 +42,8 @@ namespace CMiX.Studio.Avalonia.Views
         public static readonly StyledProperty<int> ItemCountProperty =
             AvaloniaProperty.Register<RowListTree, int>(nameof(ItemCount));
 
-        public static readonly StyledProperty<Thickness> IndentMarginProperty =
-            AvaloniaProperty.Register<RowListTree, Thickness>(nameof(IndentMargin));
+        public static readonly StyledProperty<Thickness> IndentPaddingProperty =
+            AvaloniaProperty.Register<RowListTree, Thickness>(nameof(IndentPadding));
 
         public static readonly StyledProperty<IBrush?> IconForegroundProperty =
             AvaloniaProperty.Register<RowListTree, IBrush?>(nameof(IconForeground));
@@ -79,10 +79,10 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(ItemCountProperty, value);
         }
 
-        public Thickness IndentMargin
+        public Thickness IndentPadding
         {
-            get => GetValue(IndentMarginProperty);
-            private set => SetValue(IndentMarginProperty, value);
+            get => GetValue(IndentPaddingProperty);
+            private set => SetValue(IndentPaddingProperty, value);
         }
 
         public IBrush? IconForeground
@@ -99,6 +99,8 @@ namespace CMiX.Studio.Avalonia.Views
         internal TogglesRow Toggles => toggles;
 
         internal Border Band => band;
+
+        internal Control IndentedContent => content;
 
         internal Border FlashSurface => flash;
 
@@ -122,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private void ShowPlace(ListTreePlace? place)
         {
-            IndentMargin = new Thickness(place?.Indent ?? 0, 0, 0, 0);
+            IndentPadding = new Thickness(place?.Indent ?? 0, 0, 0, 0);
             PseudoClasses.Set(CardClass, place?.CanToggle == true);
         }
 

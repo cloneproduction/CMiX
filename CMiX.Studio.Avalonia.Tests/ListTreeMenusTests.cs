@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var panel = screen.View.MenuAddPanel;
             Assert.True(panel.IsOpen);
             var search = panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
-            var row = screen.Window.CenterOf(screen.RowOf(cursor).Band);
+            var row = screen.Window.CenterOf(screen.RowOf(cursor).IndentedContent);
             var field = screen.Window.CenterOf(search);
             Assert.Equal(row.X, field.X, 1.5);
             Assert.Equal(row.Y, field.Y, 1.5);

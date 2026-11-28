@@ -188,7 +188,7 @@ These stay. They get the marker, or the check script accepts their token by name
 | `SplitterRowOverlap`, `SplitterColumnOverlap` (`MainWindow.axaml:137`, `TabLayers.axaml:34`, `TabComposition.axaml:37`) | Negative margin: the splitter lies over the edge. |
 | `TreeKindCountOffset` (`BadgesKindCount.axaml:21`), `ColorPickerWheel.axaml:129` (`-1,-5`) | Negative offset of a part. |
 | `ScrollBarGutter`, `ScrollBarMargin`, `ListScrollMargin` | Room for the scroll bar. |
-| `RowListTree.axaml:184` `IndentMargin`, `ExpanderIndented.IndentationMargin` | Indentation computed from the depth. |
+| `RowListTree.axaml:157` `IndentPadding`, `ExpanderIndented.IndentationMargin` | Indentation computed from the depth. |
 | `PopupCard.cs:88-103` | Position of the tip of a popup. |
 | `TreeRowGap`, `ListTreeToggleSizes` (C#) | Whole pixels per screen scale. |
 | `TextBoxSearch.axaml:20` `28,0,6,0` | Room for the search icon inside the text box. Needs a token, stays a padding. |

@@ -16,5 +16,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, ListTreeSizes.Default.RowHeight);
         }
+
+        [AvaloniaFact]
+        public void Default_Gap_IsTheTokenSpacingStitched()
+        {
+            Assert.Equal((double)Application.Current!.FindResource("SpacingStitched")!, ListTreeSizes.Default.Gap);
+        }
     }
 }
