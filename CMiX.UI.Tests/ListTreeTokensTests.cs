@@ -69,7 +69,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("ListTreeIconDimmedBrush", "Grey800")]
+        [InlineData("IconMutedBrush", "IconMuted")]
         [InlineData("SurfaceSideBrush", "SurfaceSide")]
         [InlineData("SurfaceToolbarBrush", "SurfaceToolbar")]
         public void Brush_EachSharedKey_IsTheColourOfTheTree(string key, string colour)

@@ -19,6 +19,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "OutlineWidget", "OutlineInput", "OutlinePopup", "OutlineTooltip", "OutlinePanel",
             "Separator",
             "Text", "TextQuiet", "TextMuted", "TextOn",
+            "IconMuted",
             "Accent", "AccentMuted",
             "StatusDanger", "StatusWarning", "StatusSuccess",
             "SliderFill"

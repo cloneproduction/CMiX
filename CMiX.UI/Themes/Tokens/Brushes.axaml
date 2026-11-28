@@ -30,19 +30,18 @@
     <SolidColorBrush x:Key="Grey900Brush" Color="{DynamicResource Grey900}" />
 
     <!-- A Category icon in a muted row or card. -->
-    <SolidColorBrush x:Key="IconMutedBrush" Color="{DynamicResource Grey800}" />
+    <SolidColorBrush x:Key="IconMutedBrush" Color="{DynamicResource IconMuted}" />
 
     <!-- The rows of the tree, the lists, the menus and the cards. RowHoverBrush is with the state brushes. -->
     <SolidColorBrush x:Key="RowRestBandBrush" Color="{DynamicResource RowRestBand}" />
     <SolidColorBrush x:Key="RowSelectedBrush" Color="{DynamicResource RowSelected}" />
     <SolidColorBrush x:Key="RowSelectedHoverBrush" Color="{DynamicResource RowSelectedHover}" />
 
-    <!-- The new list tree. The dimmed icon is Grey800. -->
+    <!-- The new list tree. -->
     <SolidColorBrush x:Key="ListTreeRowDraggedBrush" Color="{DynamicResource ListTreeRowDragged}" />
     <SolidColorBrush x:Key="ListTreeRowDimmedBandBrush" Color="{DynamicResource ListTreeRowDimmedBand}" />
     <SolidColorBrush x:Key="ListTreeRowCursorFrameBrush" Color="{DynamicResource ListTreeRowCursorFrame}" />
     <SolidColorBrush x:Key="ListTreeCardDropTargetBrush" Color="{DynamicResource ListTreeCardDropTarget}" />
-    <SolidColorBrush x:Key="ListTreeIconDimmedBrush" Color="{DynamicResource Grey800}" />
 
     <!-- The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest,
          SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. A value, a slider and a text box

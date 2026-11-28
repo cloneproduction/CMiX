@@ -91,6 +91,8 @@
     <!-- The text of a shortcut in a tooltip, a menu and a key cap. It has a contrast of 4.5:1 or more on SurfacePopup (WCAG AA). -->
     <Color x:Key="TextMuted">#FF989898</Color>
     <StaticResource x:Key="TextOn" ResourceKey="ActiveText" />
+    <!-- A Category icon in a muted row or card, a dimmed icon of the tree and the dot of a pending sync. -->
+    <Color x:Key="IconMuted">#FF808080</Color>
     <!-- The one accent: the lines, such as the focus line and the drop line. -->
     <Color x:Key="Accent">#FF5680C2</Color>
     <!-- The fill of a checked check box. A control that is on reads SurfaceOn, a selected row SurfaceSelected. -->

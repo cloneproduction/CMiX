@@ -114,7 +114,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(ListTreeRowLight.Dimmed, look.LightOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
-            Assert.Equal(Token("ListTreeIconDimmedBrush"), IconOf(modifier));
+            Assert.Equal(Token("IconMutedBrush"), IconOf(modifier));
             Assert.All(modifier.Toggles.GetVisualDescendants().OfType<ToggleButton>(),
                 toggle => Assert.Equal(Token("TextMutedBrush"), ColorOf(toggle.GetValue(TextElement.ForegroundProperty))));
             Assert.Equal(1, modifier.Opacity);

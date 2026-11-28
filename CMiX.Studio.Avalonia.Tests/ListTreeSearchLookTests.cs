@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Contains("searchparent", row.Classes);
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
-            Assert.Equal(Token("ListTreeIconDimmedBrush"), IconOf(row));
+            Assert.Equal(Token("IconMutedBrush"), IconOf(row));
             Assert.NotEmpty(TogglesOf(row));
             Assert.All(TogglesOf(row), toggle => Assert.Equal(Token("TextMutedBrush"), FillOf(toggle.Foreground)));
         }
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.DoesNotContain("searchparent", row.Classes);
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.Equal(Token("TextQuietBrush"), TextOf(row));
-            Assert.NotEqual(Token("ListTreeIconDimmedBrush"), IconOf(row));
+            Assert.NotEqual(Token("IconMutedBrush"), IconOf(row));
         }
 
         [AvaloniaFact]
@@ -169,7 +169,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
-            Assert.NotEqual(Token("ListTreeIconDimmedBrush"), IconOf(row));
+            Assert.NotEqual(Token("IconMutedBrush"), IconOf(row));
         }
 
         [AvaloniaFact]

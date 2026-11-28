@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Converters
             if (isSelected || isCursor)
                 return Resource("ActiveForegroundBrush");
             if (isEmptyGroup)
-                return Resource("Grey700Brush");
+                return Resource("IconMutedBrush");
             if (parameter is "Text")
                 return Resource("TextQuietBrush");
             return tone.Convert(values[0], targetType, nameof(ToneRole.KindSelected), culture);
