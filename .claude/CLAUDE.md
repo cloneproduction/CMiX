@@ -125,6 +125,17 @@ A control never sets the space around itself. Its parent sets it.
   `dotnet test CMiX.Studio.Avalonia.Tests --filter FullyQualifiedName~SizeLiteralTests`.
 - The audit is in `docs/layout-audit.md`.
 
+## Corners
+
+- A positioned control draws its surface and its outline with one `BorderPositioned`. Its corners come from its place.
+- `CornerRadiusAll` is the one radius. Change it in `Geometry.axaml` only.
+- A part inside a `BorderPositioned` paints no square fill at its edge. A round clip never makes the corner of a fill.
+- A fill that covers a part of a shape is a `BorderPositioned` with the place of the shape and `Corners` Start or End.
+- A shape made of parts gives each part its place: the header of a card is Top, its content is Bottom.
+- An open toggle with an attached dropdown keeps only its top corners: the class `dropdown`.
+- The parts of a stitched group overlap by one line: `SpacingStitched`.
+- Check: `CornerPixelTests` and `CornerRuleTests`. The plan is `docs/plans/corner-radius.md`.
+
 ## Folders and names of the Studio
 
 - A folder of CMiX.Studio.Avalonia has the name of the job of its types, not of their
