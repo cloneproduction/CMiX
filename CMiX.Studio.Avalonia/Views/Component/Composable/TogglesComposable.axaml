@@ -2,11 +2,11 @@
     x:Class="CMiX.Studio.Avalonia.Views.TogglesComposable"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core">
 
     <!-- The mask toggle and the visibility toggle of an item, on two slots of ControlHeightXS, SpacingIcons apart.
-         The class "row" gives the slots TreeRowHeight and the gap TreeRowSpacing.
          A slot with no button stays empty: the visibility slot of a group and the mask slot of an item that is not an IComposable.
          The mask template is for IComposable only, because a template for any object also catches the text of the tooltip. -->
     <UserControl.Styles>
@@ -16,21 +16,9 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
-
-        <Style Selector="Views|TogglesComposable > StackPanel">
-            <Setter Property="Spacing" Value="{DynamicResource SpacingIcons}" />
-        </Style>
-
-        <Style Selector="Views|TogglesComposable.row Border.slot">
-            <Setter Property="Width" Value="{DynamicResource TreeRowHeight}" />
-            <Setter Property="Height" Value="{DynamicResource TreeRowHeight}" />
-        </Style>
-        <Style Selector="Views|TogglesComposable.row > StackPanel">
-            <Setter Property="Spacing" Value="{DynamicResource TreeRowSpacing}" />
-        </Style>
     </UserControl.Styles>
 
-    <StackPanel Orientation="Horizontal">
+    <ui:StackPanelIcons>
 
         <Border Classes="slot mask">
             <ContentControl Content="{Binding $parent[Views:TogglesComposable].Composable}">
@@ -56,6 +44,6 @@
                 Theme="{DynamicResource ToggleButtonVisibility}" />
         </Border>
 
-    </StackPanel>
+    </ui:StackPanelIcons>
 
 </UserControl>

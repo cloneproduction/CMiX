@@ -44,7 +44,7 @@
             DockPanel.Dock="Top"
             IsVisible="{Binding InspectedNode, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
             <!-- The name of an item can be edited here, as in the tree. A group has a name that can not be changed, and no toggle.
-                 The toggles have the cells of the tree row (TreeRowHeight). -->
+                 The toggles have the cells of the tree row (ControlHeightXS). -->
             <ui:RowContent
                 Name="headerContent"
                 IconKey="{Binding InspectedNode.RowIconKey}"
@@ -54,7 +54,6 @@
                 <ui:RowContent.Toggles>
                     <Views:TogglesComposable
                         Name="headerToggles"
-                        Classes="row"
                         DataContext="{Binding InspectedNode.Item}"
                         IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </ui:RowContent.Toggles>

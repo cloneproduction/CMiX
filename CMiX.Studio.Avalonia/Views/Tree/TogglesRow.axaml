@@ -26,20 +26,20 @@
         Background="Transparent"
         HorizontalAlignment="Left"
         Orientation="Horizontal"
-        Spacing="{DynamicResource TreeRowSpacing}">
+        Spacing="{DynamicResource SpacingIcons}">
 
         <!-- It has no width: with the space between the children, it makes the space between the colored row and the first square. -->
         <Border Width="0" />
 
         <Panel>
 
-            <Views:TogglesComposable Classes="row" DataContext="{Binding Item}" />
+            <Views:TogglesComposable DataContext="{Binding Item}" />
 
             <!-- The hide button of a group row (Entities, Filters, Cameras and so on): it hides the whole list, and what is in it, in the engine. It is in
                  the place of the visibility of an item. The items keep their own visibility, so showing the list again brings back what was shown. -->
             <Border
-                Width="{DynamicResource TreeRowHeight}"
-                Height="{DynamicResource TreeRowHeight}"
+                Width="{DynamicResource ControlHeightXS}"
+                Height="{DynamicResource ControlHeightXS}"
                 HorizontalAlignment="Right"
                 Background="Transparent"
                 IsVisible="{Binding Group, Converter={x:Static ObjectConverters.IsNotNull}}">

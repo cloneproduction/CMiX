@@ -25,13 +25,10 @@ namespace CMiX.Studio.Avalonia.Tests
         private static object Create(Type type) =>
             TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
-        private TogglesComposable Show(object? item, string? size = null, Action<Window>? setup = null)
+        private TogglesComposable Show(object? item)
         {
             var toggles = new TogglesComposable { DataContext = item };
-            if (size != null)
-                toggles.Classes.Add(size);
             var window = windows.Add(new Window { Width = 300, Height = 100 });
-            setup?.Invoke(window);
             window.Content = toggles;
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -51,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_ALayerRow_HasAVisibilityAndAMaskToggleWithNoFill()
         {
-            var slots = Slots(Show(Create(typeof(Layer)), "row", window => window.Resources["TreeRowHeight"] = 24.0));
+            var slots = Slots(Show(Create(typeof(Layer))));
 
             Assert.Equal(2, slots.Count);
             Assert.Same(Application.Current!.FindResource("ToggleButtonMask"), Visible(slots[0])!.Theme);
@@ -103,20 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Slots_OfTheRowSize_MeasureTreeRowHeight()
-        {
-            // A value that no other token has, so the test shows that the row size reads TreeRowHeight.
-            var slots = Slots(Show(Create(typeof(Layer)), "row", window => window.Resources["TreeRowHeight"] = 31.0));
-
-            Assert.All(slots, slot =>
-            {
-                Assert.Equal(31.0, slot.Bounds.Width, 3);
-                Assert.Equal(31.0, slot.Bounds.Height, 3);
-            });
-        }
-
-        [AvaloniaFact]
-        public void Slots_WithoutTheRowClass_MeasureControlHeightXS()
+        public void Slots_OfALayer_MeasureControlHeightXS()
         {
             var toggles = Show(Create(typeof(Layer)));
             var slots = Slots(toggles);
