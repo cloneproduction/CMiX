@@ -8,11 +8,10 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The corners and the outline edges of a control from its place in a block of joined controls.
+    // The corners of a control from its place in a block of joined controls.
     public class ControlPositionRulesTests
     {
         private const double R = 3;
-        private const double L = 1;
 
         [Theory]
         [InlineData(ControlPosition.All, R, R, R, R)]
@@ -147,35 +146,6 @@ namespace CMiX.UI.Tests
         public void SideNearEnd_RestWidth_KeepsAllCornersWhenTheRestIsNarrowerThanTheRadius(CornerSide side, double restWidth, CornerSide expected)
         {
             Assert.Equal(expected, ControlPositionRules.SideNearEnd(side, restWidth, R));
-        }
-
-        [Theory]
-        [InlineData(ControlPosition.All)]
-        [InlineData(ControlPosition.Top)]
-        [InlineData(ControlPosition.Middle)]
-        [InlineData(ControlPosition.Bottom)]
-        [InlineData(ControlPosition.Left)]
-        [InlineData(ControlPosition.Right)]
-        [InlineData(ControlPosition.None)]
-        public void EdgesOf_Alone_KeepsTheFullOutline(ControlPosition position)
-        {
-            var edges = ControlPositionRules.EdgesOf(position, false, ControlPosition.Middle, L);
-
-            Assert.Equal(new Thickness(L), edges);
-        }
-
-        [Theory]
-        [InlineData(ControlPosition.All)]
-        [InlineData(ControlPosition.Top)]
-        [InlineData(ControlPosition.Middle)]
-        [InlineData(ControlPosition.Bottom)]
-        [InlineData(ControlPosition.Left)]
-        [InlineData(ControlPosition.Right)]
-        [InlineData(ControlPosition.None)]
-        public void EdgesOf_Stitched_KeepsTheFullOutlineInEveryColumn(ControlPosition position)
-        {
-            foreach (var column in new[] { ControlPosition.All, ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom })
-                Assert.Equal(new Thickness(L), ControlPositionRules.EdgesOf(position, true, column, L));
         }
 
         [Theory]

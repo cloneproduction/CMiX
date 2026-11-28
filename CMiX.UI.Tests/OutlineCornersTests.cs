@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Converters;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -42,7 +43,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(slider));
-            Assert.Equal(Radius("CornerRadiusLeft"), Parts.Find<Border>(slider, "sliderBorder").CornerRadius);
+            Assert.Equal(ControlPositionRules.CornersOf(ControlPosition.Left, false, ControlPosition.All, Radius("CornerRadiusAll").TopLeft, CornerSide.All), Parts.Find<Border>(slider, "sliderBorder").CornerRadius);
         }
 
         [AvaloniaFact]
@@ -63,7 +64,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(value));
-            Assert.Equal(Radius("CornerRadiusLeft"), Parts.Find<Border>(value, "borderValueDisplay").CornerRadius);
+            Assert.Equal(ControlPositionRules.CornersOf(ControlPosition.Left, false, ControlPosition.All, Radius("CornerRadiusAll").TopLeft, CornerSide.All), Parts.Find<Border>(value, "borderValueDisplay").CornerRadius);
         }
 
         [AvaloniaFact]

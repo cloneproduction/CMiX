@@ -59,10 +59,6 @@ namespace CMiX.UI.Converters
             return side;
         }
 
-        // Every control keeps the whole line, so each corner draws as the corner of a lone control. A stitched panel overlaps its controls by one line.
-        public static Thickness EdgesOf(ControlPosition position, bool stitched, ControlPosition column, double line) =>
-            new(line);
-
         // A control of a row takes the place of its row. A control with a vertical position or All has its own place.
         private static ControlPosition PlaceInColumn(ControlPosition position, ControlPosition column)
         {

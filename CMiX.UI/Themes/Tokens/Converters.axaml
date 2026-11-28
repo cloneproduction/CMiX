@@ -20,7 +20,4 @@
     <ui:CurrentStepConverter x:Key="CurrentStep" />
     <ui:ValueToIconKeyConverter x:Key="ValueToIconKey" />
 
-    <ui:ControlPositionToCornerRadiusConverter x:Key="PositionToCornerRadius" />
-    <ui:ControlPositionToBorderThicknessConverter x:Key="PositionToBorderThickness" />
-
 </ResourceDictionary>

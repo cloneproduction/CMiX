@@ -37,14 +37,14 @@ namespace CMiX.UI.Tests
         [InlineData(ControlPosition.Left)]
         [InlineData(ControlPosition.Right)]
         [InlineData(ControlPosition.None)]
-        public void Show_APlaceAlone_HasTheCornersAndEdgesOfThatPlace(ControlPosition position)
+        public void Show_APlaceAlone_HasTheCornersOfThatPlaceAndTheFullOutline(ControlPosition position)
         {
             var border = Field();
             PositionedControl.SetPosition(border, position);
             TestWindow.Show(border);
 
             Assert.Equal(ControlPositionRules.CornersOf(position, false, ControlPosition.All, Radius, CornerSide.All), border.CornerRadius);
-            Assert.Equal(ControlPositionRules.EdgesOf(position, false, ControlPosition.All, Line), border.BorderThickness);
+            Assert.Equal(new Thickness(Line), border.BorderThickness);
         }
 
         [AvaloniaFact]

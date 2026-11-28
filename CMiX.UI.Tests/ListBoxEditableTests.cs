@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Converters;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -141,6 +142,9 @@ namespace CMiX.UI.Tests
             Assert.True(remove.Y > add.Y);
         }
 
+        private static CornerRadius CornersOfPlace(ControlPosition position) =>
+            ControlPositionRules.CornersOf(position, false, ControlPosition.All, Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft, CornerSide.All);
+
         private static CornerRadius CornersOf(Button button) =>
             button.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border").CornerRadius;
 
@@ -164,10 +168,10 @@ namespace CMiX.UI.Tests
             Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(up));
             Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(down));
 
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusTop"), CornersOf(add));
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusBottom"), CornersOf(remove));
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusTop"), CornersOf(up));
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusBottom"), CornersOf(down));
+            Assert.Equal(CornersOfPlace(ControlPosition.Top), CornersOf(add));
+            Assert.Equal(CornersOfPlace(ControlPosition.Bottom), CornersOf(remove));
+            Assert.Equal(CornersOfPlace(ControlPosition.Top), CornersOf(up));
+            Assert.Equal(CornersOfPlace(ControlPosition.Bottom), CornersOf(down));
         }
 
         [AvaloniaFact]

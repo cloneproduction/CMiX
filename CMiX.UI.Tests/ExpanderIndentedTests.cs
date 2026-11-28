@@ -10,6 +10,7 @@ using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Converters;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -441,7 +442,7 @@ namespace CMiX.UI.Tests
 
             expander.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusTop"), header.CornerRadius);
+            Assert.Equal(ControlPositionRules.CornersOf(ControlPosition.Top, false, ControlPosition.All, Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft, CornerSide.All), header.CornerRadius);
         }
 
         [AvaloniaTheory]

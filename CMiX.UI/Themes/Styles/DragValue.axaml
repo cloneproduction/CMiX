@@ -49,15 +49,9 @@
 
                                     <!-- The margin keeps the buttons inside the outline. The buttons are as high as the inside and square. -->
                                     <DockPanel
+                                        Margin="{DynamicResource OutlineThickness}"
                                         IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
                                         LastChildFill="False">
-                                        <DockPanel.Margin>
-                                            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                                                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                            </MultiBinding>
-                                        </DockPanel.Margin>
 
                                         <ui:ButtonIcon
                                             Name="SubButton"
@@ -187,15 +181,9 @@
                                 </Panel>
 
                                 <DockPanel
+                                    Margin="{DynamicResource OutlineThickness}"
                                     IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
                                     LastChildFill="False">
-                                    <DockPanel.Margin>
-                                        <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
-                                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
-                                        </MultiBinding>
-                                    </DockPanel.Margin>
 
                                     <ui:ButtonIcon
                                         Name="SubButton"

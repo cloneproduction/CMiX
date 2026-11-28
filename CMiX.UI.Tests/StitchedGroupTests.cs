@@ -1,11 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data.Converters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
@@ -362,67 +360,10 @@ namespace CMiX.UI.Tests
             Assert.All(edges, edge => Assert.Equal(new Thickness(Line), edge));
         }
 
-        private static Thickness Convert(ControlPosition position, bool stitched)
-        {
-            var converter = new ControlPositionToBorderThicknessConverter();
-            var values = new List<object?> { position, stitched };
-            return Assert.IsType<Thickness>(converter.Convert(values, typeof(Thickness), null, CultureInfo.InvariantCulture));
-        }
-
-        [AvaloniaTheory]
-        [InlineData(ControlPosition.Left)]
-        [InlineData(ControlPosition.None)]
-        [InlineData(ControlPosition.Right)]
-        [InlineData(ControlPosition.Top)]
-        [InlineData(ControlPosition.Middle)]
-        [InlineData(ControlPosition.Bottom)]
-        [InlineData(ControlPosition.All)]
-        public void Convert_AStitchedPosition_KeepsTheFullOutline(ControlPosition position)
-        {
-            Assert.Equal(new Thickness(Line), Convert(position, stitched: true));
-        }
-
-        [AvaloniaTheory]
-        [InlineData(ControlPosition.Left)]
-        [InlineData(ControlPosition.None)]
-        [InlineData(ControlPosition.Right)]
-        [InlineData(ControlPosition.Top)]
-        [InlineData(ControlPosition.Middle)]
-        [InlineData(ControlPosition.Bottom)]
-        [InlineData(ControlPosition.All)]
-        public void Convert_APositionOutsideAStitchedGroup_KeepsTheFullOutline(ControlPosition position)
-        {
-            Assert.Equal(new Thickness(Line), Convert(position, stitched: false));
-        }
-
         private static double Round => Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft;
 
-        private static Thickness ConvertInColumn(ControlPosition position, ControlPosition column)
-        {
-            var converter = new ControlPositionToBorderThicknessConverter();
-            var values = new List<object?> { position, true, column };
-            return Assert.IsType<Thickness>(converter.Convert(values, typeof(Thickness), null, CultureInfo.InvariantCulture));
-        }
-
-        private static CornerRadius CornersInColumn(ControlPosition position, bool stitched, ControlPosition column)
-        {
-            var converter = new ControlPositionToCornerRadiusConverter();
-            var values = new List<object?> { position, stitched, column };
-            return Assert.IsType<CornerRadius>(((IMultiValueConverter)converter).Convert(values, typeof(CornerRadius), null, CultureInfo.InvariantCulture));
-        }
-
-        [AvaloniaTheory]
-        [InlineData(ControlPosition.Left, ControlPosition.Top)]
-        [InlineData(ControlPosition.None, ControlPosition.Top)]
-        [InlineData(ControlPosition.Left, ControlPosition.Middle)]
-        [InlineData(ControlPosition.None, ControlPosition.Bottom)]
-        [InlineData(ControlPosition.Right, ControlPosition.Bottom)]
-        [InlineData(ControlPosition.Bottom, ControlPosition.Bottom)]
-        [InlineData(ControlPosition.All, ControlPosition.Bottom)]
-        public void Convert_APositionInARowOfAColumn_KeepsTheFullOutline(ControlPosition position, ControlPosition column)
-        {
-            Assert.Equal(new Thickness(Line), ConvertInColumn(position, column));
-        }
+        private static CornerRadius CornersInColumn(ControlPosition position, bool stitched, ControlPosition column) =>
+            ControlPositionRules.CornersOf(position, stitched, column, Round, CornerSide.All);
 
         [AvaloniaTheory]
         [InlineData(ControlPosition.Left, ControlPosition.Top, 1, 0, 0, 0)]
@@ -435,14 +376,14 @@ namespace CMiX.UI.Tests
         [InlineData(ControlPosition.Top, ControlPosition.Top, 1, 1, 0, 0)]
         [InlineData(ControlPosition.Middle, ControlPosition.Middle, 0, 0, 0, 0)]
         [InlineData(ControlPosition.All, ControlPosition.Bottom, 1, 1, 1, 1)]
-        public void Convert_ACornerInAStitchedBlock_IsRoundOnlyAtTheOuterCorners(ControlPosition position, ControlPosition column, int topLeft, int topRight, int bottomRight, int bottomLeft)
+        public void CornersOf_ACornerInAStitchedBlock_IsRoundOnlyAtTheOuterCorners(ControlPosition position, ControlPosition column, int topLeft, int topRight, int bottomRight, int bottomLeft)
         {
             var expected = new CornerRadius(topLeft * Round, topRight * Round, bottomRight * Round, bottomLeft * Round);
             Assert.Equal(expected, CornersInColumn(position, stitched: true, column));
         }
 
         [AvaloniaFact]
-        public void Convert_ACornerOutsideAStitchedGroup_IgnoresTheColumn()
+        public void CornersOf_ACornerOutsideAStitchedGroup_IgnoresTheColumn()
         {
             Assert.Equal(new CornerRadius(Round, 0, 0, Round), CornersInColumn(ControlPosition.Left, stitched: false, ControlPosition.Bottom));
         }

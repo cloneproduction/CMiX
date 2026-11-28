@@ -4,12 +4,8 @@
 
     <CornerRadius x:Key="CornerRadiusNone">0</CornerRadius>
 
-    <!-- The one radius: 3. Every corner that is round has it. -->
+    <!-- The one radius of a control. BorderPositioned gives each place its corners. -->
     <CornerRadius x:Key="CornerRadiusAll">3</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusTop">3,3,0,0</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusBottom">0,0,3,3</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusLeft">3,0,0,3</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusRight">0,3,3,0</CornerRadius>
 
 
     <!-- Control heights -->

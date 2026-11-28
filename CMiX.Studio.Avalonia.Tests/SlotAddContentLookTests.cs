@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
+using CMiX.UI.Converters;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -47,7 +48,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var line = (Thickness)Application.Current!.FindResource("OutlineThickness")!;
             var border = cornered.GetVisualDescendants().OfType<Border>().First();
             Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(cornered));
-            Assert.Equal(Application.Current.FindResource("CornerRadiusRight"), border.CornerRadius);
+            var radius = (CornerRadius)Application.Current.FindResource("CornerRadiusAll")!;
+            Assert.Equal(ControlPositionRules.CornersOf(ControlPosition.Right, false, ControlPosition.All, radius.TopLeft, CornerSide.All), border.CornerRadius);
             Assert.Equal(line, border.BorderThickness);
         }
 

@@ -11,6 +11,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Converters;
+using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -38,6 +40,9 @@ namespace CMiX.UI.Tests
 
         private static ListBoxItem[] Items(ListBox list) => list.GetVisualDescendants().OfType<ListBoxItem>().ToArray();
 
+        private static CornerRadius CornersOfPlace(ControlPosition position) =>
+            ControlPositionRules.CornersOf(position, false, ControlPosition.All, Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft, CornerSide.All);
+
         private static Border BorderOf(ListBoxItem item) => item.GetVisualDescendants().OfType<Border>().First(b => b.Name == "Bd");
 
         private static string NumberOf(ListBoxItem item) => item.GetVisualDescendants().OfType<TextBlock>().Single().Text!;
@@ -58,9 +63,9 @@ namespace CMiX.UI.Tests
         {
             var items = Items(Show(new ObservableCollection<string> { "A", "B", "C" }));
 
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusLeft"), BorderOf(items[0]).CornerRadius);
+            Assert.Equal(CornersOfPlace(ControlPosition.Left), BorderOf(items[0]).CornerRadius);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusNone"), BorderOf(items[1]).CornerRadius);
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusRight"), BorderOf(items[2]).CornerRadius);
+            Assert.Equal(CornersOfPlace(ControlPosition.Right), BorderOf(items[2]).CornerRadius);
         }
 
         [AvaloniaTheory]
@@ -99,9 +104,9 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
             var items = Items(list);
 
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusLeft"), BorderOf(items[0]).CornerRadius);
+            Assert.Equal(CornersOfPlace(ControlPosition.Left), BorderOf(items[0]).CornerRadius);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusNone"), BorderOf(items[1]).CornerRadius);
-            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusRight"), BorderOf(items[2]).CornerRadius);
+            Assert.Equal(CornersOfPlace(ControlPosition.Right), BorderOf(items[2]).CornerRadius);
         }
 
         [AvaloniaFact]

@@ -11,7 +11,7 @@ using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // A border with the corners and the outline edges of its place. The radius is CornerRadiusAll and the line is OutlineThickness, read live.
+    // A border with the corners of its place and the full outline. The radius is CornerRadiusAll and the line is OutlineThickness, read live.
     public class BorderPositioned : Border
     {
         // True: the content is clipped to the round corners. For content that is not a border, for example a checkerboard.
@@ -25,14 +25,8 @@ namespace CMiX.UI.Controls.Parts
         private static readonly StyledProperty<CornerRadius> RadiusTokenProperty =
             AvaloniaProperty.Register<BorderPositioned, CornerRadius>("RadiusToken");
 
-        private static readonly StyledProperty<Thickness> LineTokenProperty =
-            AvaloniaProperty.Register<BorderPositioned, Thickness>("LineToken");
-
         private static readonly StyledProperty<CornerRadius> PlaceCornersProperty =
             AvaloniaProperty.Register<BorderPositioned, CornerRadius>("PlaceCorners");
-
-        private static readonly StyledProperty<Thickness> EdgesProperty =
-            AvaloniaProperty.Register<BorderPositioned, Thickness>("Edges");
 
         private IDisposable[] bindings = [];
 
@@ -55,9 +49,8 @@ namespace CMiX.UI.Controls.Parts
             bindings =
             [
                 this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll")),
-                this.Bind(LineTokenProperty, this.GetResourceObservable("OutlineThickness")),
                 this.Bind(CornerRadiusProperty, this.GetObservable(PlaceCornersProperty), BindingPriority.Style),
-                this.Bind(BorderThicknessProperty, this.GetObservable(EdgesProperty), BindingPriority.Style),
+                this.Bind(BorderThicknessProperty, this.GetResourceObservable("OutlineThickness"), BindingPriority.Style),
                 this.Bind(ClipToBoundsProperty, this.GetObservable(ClipsContentProperty), BindingPriority.Style),
             ];
             UpdateShape();
@@ -83,8 +76,7 @@ namespace CMiX.UI.Controls.Parts
             || property == PositionedControl.StitchedProperty
             || property == PositionedControl.ColumnPositionProperty
             || property == CornersProperty
-            || property == RadiusTokenProperty
-            || property == LineTokenProperty;
+            || property == RadiusTokenProperty;
 
         private void UpdateShape()
         {
@@ -92,9 +84,7 @@ namespace CMiX.UI.Controls.Parts
             var stitched = PositionedControl.GetStitched(this);
             var column = PositionedControl.GetColumnPosition(this);
             var radius = GetValue(RadiusTokenProperty).TopLeft;
-            var line = GetValue(LineTokenProperty).Top;
             SetValue(PlaceCornersProperty, ControlPositionRules.CornersOf(position, stitched, column, radius, Corners));
-            SetValue(EdgesProperty, ControlPositionRules.EdgesOf(position, stitched, column, line));
         }
     }
 }
