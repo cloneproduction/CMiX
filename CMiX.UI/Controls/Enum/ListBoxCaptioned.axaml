@@ -13,6 +13,7 @@
 
             <ListBox
                 x:Name="innerListBox"
+                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=listBox}"
                 Theme="{StaticResource ListBoxInline}"
                 ItemsSource="{Binding ItemsSource, ElementName=listBox}"
                 ItemTemplate="{Binding ItemTemplate, ElementName=listBox}"

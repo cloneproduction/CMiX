@@ -9,32 +9,24 @@
 
         <ui:ContentControlSlots ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=axisSelector3D}">
 
-            <Grid ColumnSpacing="{DynamicResource SpacingItem}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                </Grid.ColumnDefinitions>
+            <ui:UniformGridPositioned
+                Rows="1"
+                ColumnSpacing="{DynamicResource SpacingItem}"
+                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=axisSelector3D}">
 
                 <ToggleButton
-                    Grid.Column="0"
                     Content="X"
-                    IsChecked="{Binding XIsChecked, ElementName=axisSelector3D, Mode=TwoWay}"
-                    ui:PositionedControl.Position="Left" />
+                    IsChecked="{Binding XIsChecked, ElementName=axisSelector3D, Mode=TwoWay}" />
 
                 <ToggleButton
-                    Grid.Column="1"
                     Content="Y"
-                    IsChecked="{Binding YIsChecked, ElementName=axisSelector3D, Mode=TwoWay}"
-                    ui:PositionedControl.Position="None" />
+                    IsChecked="{Binding YIsChecked, ElementName=axisSelector3D, Mode=TwoWay}" />
 
                 <ToggleButton
-                    Grid.Column="2"
                     Content="Z"
-                    IsChecked="{Binding ZIsChecked, ElementName=axisSelector3D, Mode=TwoWay}"
-                    ui:PositionedControl.Position="Right" />
+                    IsChecked="{Binding ZIsChecked, ElementName=axisSelector3D, Mode=TwoWay}" />
 
-            </Grid>
+            </ui:UniformGridPositioned>
 
         </ui:ContentControlSlots>
 

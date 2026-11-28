@@ -69,20 +69,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The corners that fail today, with the step of docs/plans/corner-radius.md that fixes them. A listed corner that passes fails the test.
         private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
         {
-            ("TextBoxIP", Place.ColumnFirst, "BottomRight BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
-            ("TextBoxIP", Place.ColumnLast, "TopLeft TopRight", "Step 3.3: the inner TextBox does not get the place"),
-            ("TextBoxIP", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the inner TextBox does not get the place"),
-            ("TextBoxIP", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the inner TextBox does not get the place"),
-            ("ComboBoxPath", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the Button does not get the place"),
-            ("ComboBoxPath", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the ComboBoxCMiX is always Left"),
-            ("ListBoxCaptioned", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("ListBoxCaptioned", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("TogglesTextStyle", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("TogglesTextStyle", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the UniformGridPositioned does not get the place"),
-            ("AxisSelector3", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
-            ("AxisSelector3", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the three ToggleButtons are always Left, None and Right"),
-            ("RangeValue", Place.RowFirst, "TopRight BottomRight", "Step 3.3: the two DragValues are always Left and Right"),
-            ("RangeValue", Place.RowLast, "TopLeft BottomLeft", "Step 3.3: the two DragValues are always Left and Right"),
         };
 
         private static readonly PlaceCheck[] EveryPlace = Enum.GetValues<Place>().Where(place => place != Place.ColumnMiddle).Select(place => new PlaceCheck(place, place)).ToArray();

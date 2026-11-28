@@ -229,7 +229,10 @@
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingStitched}" />
+                <ui:UniformGridPositioned
+                    Rows="1"
+                    ColumnSpacing="{DynamicResource SpacingStitched}"
+                    ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource AncestorType=ListBox}}" />
             </ItemsPanelTemplate>
         </Setter>
         <Setter Property="Template">

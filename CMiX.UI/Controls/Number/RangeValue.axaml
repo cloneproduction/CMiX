@@ -7,11 +7,13 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpacingStitched}" ui:PositionedControl.Stitched="True">
+    <ui:UniformGridPositioned
+        Rows="1"
+        ColumnSpacing="{DynamicResource SpacingStitched}"
+        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=rangeValue}"
+        ui:PositionedControl.Stitched="True">
 
         <ui:DragValue
-            Grid.Column="0"
-            ui:PositionedControl.Position="Left"
             Caption="{Binding LeftCaption, ElementName=rangeValue}"
             IsInteger="{Binding IsInteger, ElementName=rangeValue}"
             LargeChange="{Binding LargeChange, ElementName=rangeValue}"
@@ -23,8 +25,6 @@
             Value="{Binding LeftValue, ElementName=rangeValue, Mode=TwoWay}" />
 
         <ui:DragValue
-            Grid.Column="1"
-            ui:PositionedControl.Position="Right"
             Caption="{Binding RightCaption, ElementName=rangeValue}"
             IsInteger="{Binding IsInteger, ElementName=rangeValue}"
             LargeChange="{Binding LargeChange, ElementName=rangeValue}"
@@ -35,6 +35,6 @@
             ResetCommand="{Binding RightResetCommand, ElementName=rangeValue}"
             Value="{Binding RightValue, ElementName=rangeValue, Mode=TwoWay}" />
 
-    </Grid>
+    </ui:UniformGridPositioned>
 
 </UserControl>
