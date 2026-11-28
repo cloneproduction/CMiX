@@ -8,10 +8,12 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Enum;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.String;
@@ -505,6 +507,56 @@ namespace CMiX.UI.Tests
             Assert.Equal(ControlPosition.Bottom, PositionedControl.GetColumnPosition(inner));
             Assert.Equal(new Thickness(Line), Parts.Find<Border>(inner, "border").BorderThickness);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), Parts.Find<Border>(inner, "border").CornerRadius);
+        }
+
+        private static Border SwatchOutline(Control swatch) => Parts.Find<Border>(swatch, "outline");
+
+        private static Color OutlineColor(Border outline) => ((ISolidColorBrush)outline.BorderBrush!).Color;
+
+        [AvaloniaFact]
+        public void Show_ASwatch_HasTheWidgetOutlineAndTheHoverOutline()
+        {
+            var swatch = new ToggleButton { Theme = Tokens.Theme("ToggleButtonColor"), Background = Brushes.Red, Width = 60, Height = 20 };
+            TestWindow.Show(swatch, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+            var outline = SwatchOutline(swatch);
+
+            Assert.Equal(new Thickness(Line), outline.BorderThickness);
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), outline.CornerRadius);
+            Assert.Equal(Tokens.Color("OutlineWidgetBrush"), OutlineColor(outline));
+
+            PseudoClassInput.Force(swatch, ":pointerover");
+
+            Assert.Equal(Tokens.Color("OutlineWidgetHoverBrush"), OutlineColor(outline));
+        }
+
+        [AvaloniaFact]
+        public void Show_SwatchesInAStitchedColumn_ShareOneLineAndRoundOnlyTheOuterCorners()
+        {
+            var top = new SelectorColor { Caption = "A", Width = 200 };
+            var bottom = new SelectorColor { Caption = "B", Width = 200 };
+            TestWindow.Show(new StackPanelPositioned { Children = { top, bottom } }, 300, 100);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new Thickness(Line), SwatchOutline(top).BorderThickness);
+            Assert.Equal(new Thickness(Line, 0, Line, Line), SwatchOutline(bottom).BorderThickness);
+            Assert.Equal(new CornerRadius(Round, Round, 0, 0), SwatchOutline(top).CornerRadius);
+            Assert.Equal(new CornerRadius(0, 0, Round, Round), SwatchOutline(bottom).CornerRadius);
+            Assert.Equal(new CornerRadius(0, 0, Round, Round), RoundedClip.GetCornerRadius(Parts.Find<Border>(bottom, "clip")));
+        }
+
+        [AvaloniaFact]
+        public void Show_ASwatchInAPopupOfAStitchedColumn_KeepsTheFullOutline()
+        {
+            var swatch = new ToggleButton { Theme = Tokens.Theme("ToggleButtonColor"), Background = Brushes.Red, Width = 60, Height = 20 };
+            var popup = new Popup { Child = swatch };
+            var field = new UserControl { Content = new Panel { Children = { popup } } };
+            TestWindow.Show(new StackPanelPositioned { Children = { new Button { Content = "A" }, field } }, 300, 100);
+            popup.IsOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new Thickness(Line), SwatchOutline(swatch).BorderThickness);
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), SwatchOutline(swatch).CornerRadius);
         }
     }
 }

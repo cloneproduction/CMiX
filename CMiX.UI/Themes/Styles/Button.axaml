@@ -234,7 +234,9 @@
         </Style>
     </ControlTheme>
 
+    <!-- A colour swatch has the outline of a widget. The outline and the corners follow the edges of a stitched group. -->
     <ControlTheme x:Key="ToggleButtonColor" TargetType="ToggleButton">
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent">
@@ -246,35 +248,61 @@
                         Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}"
                         IsHitTestVisible="False" />
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
+                    <Border
+                        Name="clip"
+                        Classes="BorderMask"
+                        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="1"
-                                CornerRadius="{DynamicResource CornerRadiusRight}"
-                                Background="{DynamicResource CheckerboardBrush}" />
+                            <Border Grid.Column="1" Background="{DynamicResource CheckerboardBrush}" />
 
-                        <Border
-                            Name="borderAlpha"
-                            Grid.Column="1"
-                            CornerRadius="{DynamicResource CornerRadiusRight}">
-                            <Border.Background>
-                                <SolidColorBrush Color="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}}" />
-                            </Border.Background>
-                        </Border>
+                            <Border
+                                Name="borderAlpha"
+                                Grid.Column="1">
+                                <Border.Background>
+                                    <SolidColorBrush Color="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Border.Background>
+                            </Border>
 
-                        <Border
-                            Name="border"
-                            Grid.Column="0"
-                            Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}"
-                            CornerRadius="{DynamicResource CornerRadiusLeft}" />
+                            <Border
+                                Name="border"
+                                Grid.Column="0"
+                                Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}" />
 
-                    </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border
+                        Name="outline"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        IsHitTestVisible="False">
+                        <Border.CornerRadius>
+                            <MultiBinding Converter="{StaticResource PositionToCornerRadius}">
+                                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
+                            </MultiBinding>
+                        </Border.CornerRadius>
+                        <Border.BorderThickness>
+                            <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
+                            </MultiBinding>
+                        </Border.BorderThickness>
+                    </Border>
+
                 </Panel>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
+        </Style>
 
         <Style Selector="^:disabled /template/ Border#border">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
