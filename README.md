@@ -110,7 +110,7 @@ The panel opens in three ways:
 
 - The Add row of the menu of a row. The panel opens to the right of the menu, with its search field on the Add row.
 - The Add button of the toolbar over the tree. The panel opens with the middle of its search field under the pointer and names the target row. A click from the keyboard opens it under the button. With nothing selected, the panel offers a composition.
-- The shortcut `Tree.Add` (Shift+A) opens the Add panel of the target row with the middle of its search field on the middle of that row, with the title Add. With nothing selected, the panel opens under the pointer and offers a composition. It works on the condition of every tree shortcut (see Keyboard shortcuts). The panel shows every category open: a category is a name, with no expander (`ListGroupedSearch.Collapsible`).
+- The shortcut `List.Add` (Shift+A) opens the Add panel of the target row with the middle of its search field on the middle of that row, with the title Add. With nothing selected, the panel opens under the pointer and offers a composition. It works on the condition of every tree shortcut (see Keyboard shortcuts). The panel shows every category open: a category is a name, with no expander (`ListGroupedSearch.Collapsible`).
 
 A right click opens the menu of a row with its Add row under the pointer, and puts the target on that row, also when the row is already selected. After the user picks another row of a menu, such as Duplicate, the next menu opens with that row under the pointer. A key opens the menu under the row, at the left edge of its name: `Tree.Menu` (W) opens the menu of the target row, and the Menu key opens the menu of the row with the keyboard focus.
 
@@ -139,7 +139,7 @@ The file maps a command name to a gesture:
     {
       "Shortcuts": {
         "Edit.Undo": "Ctrl+Z",
-        "Tree.Rename": "Ctrl+R"
+        "List.Rename": "Ctrl+R"
       }
     }
 
@@ -156,7 +156,7 @@ The file maps a command name to a gesture:
 | `Window.PreviousPanel` | Ctrl+Shift+Tab | Put the focus in the previous panel |
 | `Window.FocusPanel1` to `Window.FocusPanel4` | Ctrl+1 to Ctrl+4 | Put the focus in panel 1 to 4. A panel that is not there does nothing |
 | `Tree.Focus` | none | Put the focus on the cursor row of the tree |
-| `Tree.Add` | Shift+A | Open the Add panel on the target row |
+| `List.Add` | Shift+A | Open the Add panel on the target row |
 | `Tree.Menu` | W | Open the menu of the target row under the row |
 | `Tree.Expand` | E | Expand or collapse the target row |
 | `Tree.CollapseOthers` | Alt+E | Collapse others: open the parents of the target row and close every other row |
@@ -166,22 +166,22 @@ The file maps a command name to a gesture:
 | `Tree.CollapseAll` | Shift+Alt+E | Close every row of the tree |
 | `Tree.Search` | Ctrl+F | Put the focus in the search field of the tree |
 | `Tree.ClearSearch` | Alt+F | Clear the search of the tree and put the focus on the cursor row. It works from anywhere, also from a text box, while a search is active and no row is dragged or grabbed. The main menu has no access key on F for this reason |
-| `Tree.Rename` | Ctrl+R | Rename the target row |
-| `Tree.Remove` | Delete | Remove the target item. A notification at the bottom of the window shows "Removed" and the name, with the `Edit.Undo` key |
-| `Tree.Duplicate` | Shift+D | Duplicate the target item |
-| `Tree.MoveUp` | Alt+Up | Move the target item up |
-| `Tree.MoveDown` | Alt+Down | Move the target item down |
+| `List.Rename` | Ctrl+R | Rename the target row |
+| `List.Remove` | Delete | Remove the target item. A notification at the bottom of the window shows "Removed" and the name, with the `Edit.Undo` key |
+| `List.Duplicate` | Shift+D | Duplicate the target item |
+| `List.MoveUp` | Alt+Up | Move the target item up |
+| `List.MoveDown` | Alt+Down | Move the target item down |
 | `Tree.Open` | Enter | Select the row that has the keyboard focus |
 | `Tree.Reveal` | F | Reveal the selected row: open its parents, put the cursor on it and scroll it to the middle of the tree |
 | `Tree.Hide` | H | Hide or show the target row, as a click on its eye. On a group row, hide or show the whole list. A notification shows "Hidden:" or "Shown:" and the name, with the `Edit.Undo` key |
 | `Tree.ShowAll` | Alt+H | Show every hidden row of the tree as one undo step. A notification shows "All rows shown" with the `Edit.Undo` key. With no hidden row, nothing changes |
 | `Tree.Grab` | G | Grab the target row, as G in Blender: the row follows the pointer at once, with no pressed button. The arrow keys move the mark to the next valid place; after a key, the pointer takes the mark back when it moves more than 14 px. A left click or Enter puts the row down, one undo step. A click where the row cannot go does nothing. A right click, Escape, a focus in another panel or another window ends the grab with no move |
 
-The part of a name before the dot is its scope. Two names of one scope must not have the same gesture. The `Edit`, `File` and `Window` keys work in every scope, so their gestures must not be the gesture of any other name. An entry with an unknown name, or with a gesture that does not parse, is ignored and the default stays. An empty gesture removes the shortcut. In the file, a digit key is `D1` to `D9` and `D0`, for example `"Ctrl+D1"`.
+The part of a name before the dot is its scope. Two names of one scope must not have the same gesture. The `Edit`, `File` and `Window` keys work in every scope, so their gestures must not be the gesture of any other name. The `List` keys also work in the tree, so a `List` name and a `Tree` name must not have the same gesture. An entry with an unknown name, or with a gesture that does not parse, is ignored and the default stays. An empty gesture removes the shortcut. In the file, a digit key is `D1` to `D9` and `D0`, for example `"Ctrl+D1"`.
 
 The panels are the side panels of the window, from left to right: panel 1 is the left panel. Each panel keeps the control that had the focus last, and the focus goes back to that control. When no control of the panel had the focus, the focus goes to the cursor row of the tree, or to the first control of the panel. The panel keys also work while a text box has the focus. The accent line under the bar of the panel shows the panel with the focus. `Tree.Focus` has no default gesture, because Ctrl+1 to Ctrl+4 go to the panels. Set one in the Shortcuts section of the Settings panel.
 
-Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. No tree shortcut works while a text box has the focus. No tree shortcut works while a row is dragged, but `Tree.Expand`, which then opens or closes the row under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `Tree.Duplicate` of Ctrl+D becomes Shift+D, and a `Tree.Rename` of F2 becomes Ctrl+R.
+Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. No tree shortcut works while a text box has the focus. No tree shortcut works while a row is dragged, but `Tree.Expand`, which then opens or closes the row under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
 
 The Shortcuts section of the Settings panel edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red dot marks a gesture that two commands of one scope have, and its tooltip names the other command.
 

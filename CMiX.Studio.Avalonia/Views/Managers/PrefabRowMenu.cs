@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         {
             _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
-            ShowShortcut(_addItem, "Tree.Add");
+            ShowShortcut(_addItem, "List.Add");
             _hover = new AddPanelHover(_addRow!.Panel, _addItem, PanelDelay, OpenAddPanel);
             _addItem.Click += (_, _) => OpenAddPanel();
             _addItem.PointerEntered += (_, _) => _hover?.Schedule();
@@ -188,23 +188,23 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
             return row;
         }
-        private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", (manager, item) => manager.DuplicateItem(item)), "Tree.Duplicate");
+        private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", (manager, item) => manager.DuplicateItem(item)), "List.Duplicate");
 
         private void Rename() => _renameRow = ShowShortcut(Row(RenameId, "Rename", "Rename", (_, _) =>
         {
             if (_nameBox() is { } nameBox)
                 nameBox.IsEditing = true;
-        }), "Tree.Rename");
+        }), "List.Rename");
 
         private void Moves()
         {
-            _towardsTheStart.Add(ShowShortcut(Row(MoveUpId, "Move Up", "ArrowUp", (manager, item) => MoveBy(manager, item, -1)), "Tree.MoveUp"));
-            _towardsTheEnd.Add(ShowShortcut(Row(MoveDownId, "Move Down", "ArrowDown", (manager, item) => MoveBy(manager, item, 1)), "Tree.MoveDown"));
+            _towardsTheStart.Add(ShowShortcut(Row(MoveUpId, "Move Up", "ArrowUp", (manager, item) => MoveBy(manager, item, -1)), "List.MoveUp"));
+            _towardsTheEnd.Add(ShowShortcut(Row(MoveDownId, "Move Down", "ArrowDown", (manager, item) => MoveBy(manager, item, 1)), "List.MoveDown"));
             _towardsTheStart.Add(Row(MoveToTopId, "Move To Top", "MoveToTop", (manager, item) => manager.MoveItemTo(item, 0)));
             _towardsTheEnd.Add(Row(MoveToBottomId, "Move To Bottom", "MoveToBottom", (manager, item) => manager.MoveItemTo(item, manager.ManagerData.Items.Count - 1)));
         }
 
-        private void Remove(string header) => ShowShortcut(Row(RemoveId, header, "Remove", (manager, item) => manager.RemoveItem(item)), "Tree.Remove");
+        private void Remove(string header) => ShowShortcut(Row(RemoveId, header, "Remove", (manager, item) => manager.RemoveItem(item)), "List.Remove");
 
         private void RemoveEverywhere(string header) => Row(RemoveEverywhereId, header, "Remove", (manager, item) => manager.RemoveEverywhere(item));
 

@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // undo step.
     // Tree.ExpandBranch (Shift+E), Tree.CloseLevel (Q), Tree.OpenLevel (Shift+Q) and Tree.CollapseAll (Shift+Alt+E) change the open
     // state of the rows only.
-    // Tree.Add (Shift+A), Tree.Menu (W) and Tree.Expand (E) act on the target row when the pointer or the focus is in the tree.
+    // List.Add (Shift+A), Tree.Menu (W) and Tree.Expand (E) act on the target row when the pointer or the focus is in the tree.
     public class TreeKeyCommandsTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -395,7 +395,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
 
-            var add = window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts["Tree.Add"]));
+            var add = window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts["List.Add"]));
 
             Assert.Same(viewModel.ProjectTree.AddAtTargetCommand, add.Command);
         }
@@ -644,7 +644,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             TestServiceProviderFactory.Pump();
             viewModel.ProjectTree.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
-            viewModel.Shortcuts.Set("Tree.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
+            viewModel.Shortcuts.Set("List.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
             TestServiceProviderFactory.Pump();
             window.Focus();
             PointOnTree(window);

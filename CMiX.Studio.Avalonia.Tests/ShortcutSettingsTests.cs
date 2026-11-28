@@ -30,14 +30,16 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (map, settings) = Create();
 
-            Assert.Equal(new[] { "Edit", "File", "Window", "Tree" }, settings.Scopes.Select(scope => scope.Name));
+            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List" }, settings.Scopes.Select(scope => scope.Name));
             Assert.Equal(map.Names, settings.Scopes.SelectMany(scope => scope.Rows).Select(row => row.Name));
             Assert.Equal("Redo (alternative)", Row(settings, "Edit.RedoAlt").Label);
             Assert.Equal("New project", Row(settings, "File.New").Label);
             Assert.Equal("Open project", Row(settings, "File.Open").Label);
             Assert.Equal("Save project", Row(settings, "File.Save").Label);
             Assert.Equal("Save project as", Row(settings, "File.SaveAs").Label);
-            Assert.Equal("Move down", Row(settings, "Tree.MoveDown").Label);
+            Assert.Equal("Move down", Row(settings, "List.MoveDown").Label);
+            Assert.Equal(new[] { "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown" },
+                settings.Scopes.Single(scope => scope.Name == "List").Rows.Select(row => row.Name));
             Assert.Equal("Next panel", Row(settings, "Window.NextPanel").Label);
             Assert.Equal("Focus the tree", Row(settings, "Tree.Focus").Label);
         }
@@ -50,13 +52,13 @@ namespace CMiX.Studio.Avalonia.Tests
             var before = File.ReadAllText(FilePath);
             var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
 
-            Row(settings, "Tree.Rename").Gesture = gesture;
+            Row(settings, "List.Rename").Gesture = gesture;
 
-            Assert.Equal(gesture, map["Tree.Rename"]);
+            Assert.Equal(gesture, map["List.Rename"]);
             Assert.NotEqual(before, File.ReadAllText(FilePath));
             var copy = new ShortcutMap(FilePath);
             copy.Load();
-            Assert.Equal(gesture, copy["Tree.Rename"]);
+            Assert.Equal(gesture, copy["List.Rename"]);
             Assert.Null(settings.SaveError);
         }
 
@@ -75,8 +77,8 @@ namespace CMiX.Studio.Avalonia.Tests
         public void IsConflict_TwoRowsWithOneGesture_MarksBoth()
         {
             var (_, settings) = Create();
-            var rename = Row(settings, "Tree.Rename");
-            var remove = Row(settings, "Tree.Remove");
+            var rename = Row(settings, "List.Rename");
+            var remove = Row(settings, "List.Remove");
             var changed = new List<string?>();
             rename.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -95,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ConflictText_TreeGestureOnUndo_NamesTheGlobalRow()
         {
             var (_, settings) = Create();
-            var rename = Row(settings, "Tree.Rename");
+            var rename = Row(settings, "List.Rename");
             var undo = Row(settings, "Edit.Undo");
 
             rename.Gesture = new KeyGesture(Key.Z, KeyModifiers.Control);
@@ -103,14 +105,14 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(rename.IsConflict);
             Assert.True(undo.IsConflict);
             Assert.Contains(ShortcutSettings.LabelOf("Edit.Undo"), rename.ConflictText);
-            Assert.Contains(ShortcutSettings.LabelOf("Tree.Rename"), undo.ConflictText);
+            Assert.Contains(ShortcutSettings.LabelOf("List.Rename"), undo.ConflictText);
         }
 
         [Fact]
         public void ConflictText_IsNull_WhenIsConflictIsFalse()
         {
             var (_, settings) = Create();
-            var rename = Row(settings, "Tree.Rename");
+            var rename = Row(settings, "List.Rename");
             var open = Row(settings, "Tree.Open");
 
             rename.Gesture = new KeyGesture(Key.Delete);
@@ -141,12 +143,12 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ResetCommand_OfARow_RestoresItsDefault()
         {
             var (map, settings) = Create();
-            var row = Row(settings, "Tree.Duplicate");
+            var row = Row(settings, "List.Duplicate");
             row.Gesture = null;
 
             row.ResetCommand.Execute(null);
 
-            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Shift), map["Tree.Duplicate"]);
+            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Shift), map["List.Duplicate"]);
         }
 
         [WindowsFact("Only Windows refuses to write a file that another stream holds with FileShare.None.")]
@@ -157,9 +159,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Alt);
 
             using (new FileStream(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-                Row(settings, "Tree.Rename").Gesture = gesture;
+                Row(settings, "List.Rename").Gesture = gesture;
 
-            Assert.Equal(gesture, map["Tree.Rename"]);
+            Assert.Equal(gesture, map["List.Rename"]);
             Assert.False(string.IsNullOrEmpty(settings.SaveError));
 
             Row(settings, "Tree.Open").Gesture = new KeyGesture(Key.O);
@@ -176,9 +178,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var settings = new ShortcutSettings(map);
             var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Alt);
 
-            Row(settings, "Tree.Rename").Gesture = gesture;
+            Row(settings, "List.Rename").Gesture = gesture;
 
-            Assert.Equal(gesture, map["Tree.Rename"]);
+            Assert.Equal(gesture, map["List.Rename"]);
             Assert.False(string.IsNullOrEmpty(settings.SaveError));
         }
     }

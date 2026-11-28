@@ -344,9 +344,9 @@ namespace CMiX.UI.Tests
             var strip = (Border)Parts.Find<ItemsPresenter>(tabs, "PART_ItemsPresenter").GetVisualParent()!;
             Assert.Equal(separator, BorderColor(strip));
 
-            var tip = new ToolTip { Content = new TipContent("Add", Footer: "Tree.Add") };
+            var tip = new ToolTip { Content = new TipContent("Add", Footer: "List.Add") };
             TestWindow.Show(tip, 300, 200);
-            var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Tree.Add");
+            var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "List.Add");
             Assert.Equal(separator, BorderColor((Border)footer.GetVisualParent()!));
         }
     }

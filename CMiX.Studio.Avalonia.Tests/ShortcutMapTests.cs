@@ -24,7 +24,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(
                 new[] { "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel", "Window.FocusPanel1",
-                    "Window.FocusPanel2", "Window.FocusPanel3", "Window.FocusPanel4", "Tree.Focus", "Tree.Add", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Rename", "Tree.Remove", "Tree.Duplicate", "Tree.MoveUp", "Tree.MoveDown", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab" },
+                    "Window.FocusPanel2", "Window.FocusPanel3", "Window.FocusPanel4", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
+                    "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown" },
                 map.Names);
             // Tree.Focus has no default: Ctrl+1 to Ctrl+4 go to the panels.
             foreach (var name in map.Names.Where(name => name != "Tree.Focus"))
@@ -36,8 +37,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new KeyGesture(Key.D4, KeyModifiers.Control), map["Window.FocusPanel4"]);
 
             Assert.Equal(new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift), map["Edit.Redo"]);
-            Assert.Equal(new KeyGesture(Key.Up, KeyModifiers.Alt), map["Tree.MoveUp"]);
-            Assert.Equal(new KeyGesture(Key.A, KeyModifiers.Shift), map["Tree.Add"]);
+            Assert.Equal(new KeyGesture(Key.Up, KeyModifiers.Alt), map["List.MoveUp"]);
+            Assert.Equal(new KeyGesture(Key.A, KeyModifiers.Shift), map["List.Add"]);
             Assert.Equal(new KeyGesture(Key.N, KeyModifiers.Control), map["File.New"]);
             Assert.Equal(new KeyGesture(Key.O, KeyModifiers.Control), map["File.Open"]);
             Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Control), map["File.Save"]);
@@ -51,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new KeyGesture(Key.E, KeyModifiers.Shift | KeyModifiers.Alt), map["Tree.CollapseAll"]);
             Assert.Equal(new KeyGesture(Key.F, KeyModifiers.Control), map["Tree.Search"]);
             Assert.Equal(new KeyGesture(Key.F, KeyModifiers.Alt), map["Tree.ClearSearch"]);
-            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Shift), map["Tree.Duplicate"]);
+            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Shift), map["List.Duplicate"]);
             Assert.Equal(new KeyGesture(Key.H), map["Tree.Hide"]);
             Assert.Equal(new KeyGesture(Key.H, KeyModifiers.Alt), map["Tree.ShowAll"]);
         }
@@ -65,12 +66,12 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Load_AFileEntry_WinsOverTheDefault()
         {
-            WriteFile("{ \"Shortcuts\": { \"Tree.Rename\": \"Ctrl+Shift+R\" } }");
+            WriteFile("{ \"Shortcuts\": { \"List.Rename\": \"Ctrl+Shift+R\" } }");
             var map = new ShortcutMap(FilePath);
 
             map.Load();
 
-            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift), map["Tree.Rename"]);
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift), map["List.Rename"]);
             Assert.Equal(new KeyGesture(Key.Z, KeyModifiers.Control), map["Edit.Undo"]);
         }
 
@@ -78,25 +79,80 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Load_ARetiredDefault_GivesTheDefaultOfNow()
         {
-            WriteFile("{ \"Shortcuts\": { \"Tree.Duplicate\": \"Ctrl+D\", \"Tree.Rename\": \"F2\", \"Tree.Remove\": \"Ctrl+Shift+R\" } }");
+            WriteFile("{ \"Shortcuts\": { \"List.Duplicate\": \"Ctrl+D\", \"List.Rename\": \"F2\", \"List.Remove\": \"Ctrl+Shift+R\" } }");
             var map = new ShortcutMap(FilePath);
 
             map.Load();
 
-            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Shift), map["Tree.Duplicate"]);
-            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["Tree.Rename"]);
-            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift), map["Tree.Remove"]);
+            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Shift), map["List.Duplicate"]);
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["List.Rename"]);
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift), map["List.Remove"]);
+        }
+
+        [Fact]
+        public void Load_AFileWithTheOldNames_GivesTheirGesturesToTheNewNames()
+        {
+            WriteFile("{ \"Shortcuts\": { \"Tree.Add\": \"Ctrl+Shift+A\", \"Tree.Rename\": \"Ctrl+Shift+R\", \"Tree.Remove\": \"Ctrl+Delete\", \"Tree.Duplicate\": \"Ctrl+Shift+D\", \"Tree.MoveUp\": \"Ctrl+Up\", \"Tree.MoveDown\": \"Ctrl+Down\" } }");
+            var map = new ShortcutMap(FilePath);
+
+            map.Load();
+
+            Assert.Equal(new KeyGesture(Key.A, KeyModifiers.Control | KeyModifiers.Shift), map["List.Add"]);
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift), map["List.Rename"]);
+            Assert.Equal(new KeyGesture(Key.Delete, KeyModifiers.Control), map["List.Remove"]);
+            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Shift), map["List.Duplicate"]);
+            Assert.Equal(new KeyGesture(Key.Up, KeyModifiers.Control), map["List.MoveUp"]);
+            Assert.Equal(new KeyGesture(Key.Down, KeyModifiers.Control), map["List.MoveDown"]);
+            Assert.DoesNotContain("Tree.Rename", map.Names);
+        }
+
+        [Fact]
+        public void Load_AFileWithTheOldAndTheNewName_KeepsTheNewName()
+        {
+            WriteFile("{ \"Shortcuts\": { \"Tree.Rename\": \"Ctrl+Shift+R\", \"List.Rename\": \"Ctrl+Alt+R\" } }");
+            var map = new ShortcutMap(FilePath);
+
+            map.Load();
+
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Alt), map["List.Rename"]);
+        }
+
+        [Fact]
+        public void Load_ARetiredDefaultOfAnOldName_GivesTheDefaultOfNow()
+        {
+            WriteFile("{ \"Shortcuts\": { \"Tree.Rename\": \"F2\", \"Tree.Duplicate\": \"Ctrl+D\" } }");
+            var map = new ShortcutMap(FilePath);
+
+            map.Load();
+
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["List.Rename"]);
+            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Shift), map["List.Duplicate"]);
+        }
+
+        [Fact]
+        public void Save_AfterLoadOfTheOldNames_WritesOnlyTheNewNames()
+        {
+            WriteFile("{ \"Shortcuts\": { \"Tree.Rename\": \"Ctrl+Shift+R\" } }");
+            var map = new ShortcutMap(FilePath);
+            map.Load();
+
+            map.Save();
+
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(FilePath));
+            var shortcuts = json.RootElement.GetProperty("Shortcuts");
+            Assert.False(shortcuts.TryGetProperty("Tree.Rename", out _));
+            Assert.Equal("Ctrl+Shift+R", shortcuts.GetProperty("List.Rename").GetString());
         }
 
         [Fact]
         public void Load_ABrokenEntry_KeepsTheDefault()
         {
-            WriteFile("{ \"Shortcuts\": { \"Tree.Rename\": \"Ctrl+NoSuchKey\" } }");
+            WriteFile("{ \"Shortcuts\": { \"List.Rename\": \"Ctrl+NoSuchKey\" } }");
             var map = new ShortcutMap(FilePath);
 
             map.Load();
 
-            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["Tree.Rename"]);
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["List.Rename"]);
         }
 
         [Fact]
@@ -107,7 +163,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             map.Load();
 
-            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["Tree.Rename"]);
+            Assert.Equal(new KeyGesture(Key.R, KeyModifiers.Control), map["List.Rename"]);
             Assert.Equal("{ not json", File.ReadAllText(FilePath));
         }
 
@@ -185,13 +241,13 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Save_AfterSet_WritesTheChange()
         {
             var map = new ShortcutMap(FilePath);
-            map.Set("Tree.Duplicate", new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Shift));
+            map.Set("List.Duplicate", new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Shift));
 
             map.Save();
 
             var copy = new ShortcutMap(FilePath);
             copy.Load();
-            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Shift), copy["Tree.Duplicate"]);
+            Assert.Equal(new KeyGesture(Key.D, KeyModifiers.Control | KeyModifiers.Shift), copy["List.Duplicate"]);
         }
 
         [Fact]
@@ -226,8 +282,20 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var map = new ShortcutMap(FilePath);
 
-            map.Set("Tree.Rename", new KeyGesture(Key.Delete));
-            Assert.Equal(new[] { "Tree.Remove", "Tree.Rename" }, map.Conflicts);
+            map.Set("List.Rename", new KeyGesture(Key.Delete));
+            Assert.Equal(new[] { "List.Remove", "List.Rename" }, map.Conflicts);
+        }
+
+        [Fact]
+        public void Conflicts_AListNameAndATreeNameWithOneGesture_ListsThem()
+        {
+            var map = new ShortcutMap(FilePath);
+
+            map.Set("List.Rename", new KeyGesture(Key.F));
+
+            Assert.True(ShortcutMap.CanConflict("List.Rename", "Tree.Reveal"));
+            Assert.True(ShortcutMap.CanConflict("Tree.Reveal", "List.Rename"));
+            Assert.Equal(new[] { "List.Rename", "Tree.Reveal" }, map.Conflicts);
         }
 
         [Fact]
@@ -235,9 +303,9 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var map = new ShortcutMap(FilePath);
 
-            map.Set("Tree.Rename", new KeyGesture(Key.Z, KeyModifiers.Control));
+            map.Set("List.Rename", new KeyGesture(Key.Z, KeyModifiers.Control));
 
-            Assert.Equal(new[] { "Edit.Undo", "Tree.Rename" }, map.Conflicts);
+            Assert.Equal(new[] { "Edit.Undo", "List.Rename" }, map.Conflicts);
         }
 
         [Fact]
@@ -245,10 +313,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var map = new ShortcutMap(FilePath);
 
-            map.Set("Tree.Rename", new KeyGesture(Key.Tab, KeyModifiers.Control));
+            map.Set("List.Rename", new KeyGesture(Key.Tab, KeyModifiers.Control));
 
             Assert.True(ShortcutMap.IsGlobalScope("Window"));
-            Assert.Equal(new[] { "Tree.Rename", "Window.NextPanel" }, map.Conflicts);
+            Assert.Equal(new[] { "List.Rename", "Window.NextPanel" }, map.Conflicts);
         }
 
         [Fact]
@@ -257,14 +325,14 @@ namespace CMiX.Studio.Avalonia.Tests
             var gesture = new KeyGesture(Key.R);
             var entries = new Dictionary<string, KeyGesture?>
             {
-                ["Tree.Rename"] = gesture,
+                ["List.Rename"] = gesture,
                 ["Timeline.Record"] = gesture,
             };
 
             Assert.Empty(ShortcutMap.ConflictsOf(entries));
 
             entries["File.Recent"] = gesture;
-            Assert.Equal(new[] { "File.Recent", "Timeline.Record", "Tree.Rename" }, ShortcutMap.ConflictsOf(entries));
+            Assert.Equal(new[] { "File.Recent", "List.Rename", "Timeline.Record" }, ShortcutMap.ConflictsOf(entries));
         }
 
         [Fact]
@@ -272,10 +340,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var map = new ShortcutMap(FilePath);
 
-            map.Set("Tree.Rename", new KeyGesture(Key.Delete));
+            map.Set("List.Rename", new KeyGesture(Key.Delete));
 
-            Assert.Equal(new[] { "Tree.Remove" }, map.ConflictPartnersOf("Tree.Rename"));
-            Assert.Equal(new[] { "Tree.Rename" }, map.ConflictPartnersOf("Tree.Remove"));
+            Assert.Equal(new[] { "List.Remove" }, map.ConflictPartnersOf("List.Rename"));
+            Assert.Equal(new[] { "List.Rename" }, map.ConflictPartnersOf("List.Remove"));
         }
 
         [Fact]
@@ -283,7 +351,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var map = new ShortcutMap(FilePath);
 
-            Assert.Empty(map.ConflictPartnersOf("Tree.Rename"));
+            Assert.Empty(map.ConflictPartnersOf("List.Rename"));
             Assert.Empty(map.ConflictPartnersOf("Tree.Focus"));
         }
     }

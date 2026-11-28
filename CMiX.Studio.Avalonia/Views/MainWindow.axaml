@@ -44,7 +44,7 @@
         <KeyBinding Command="{Binding PanelFocus.FocusPanel3Command}" Gesture="{Binding Shortcuts[Window.FocusPanel3]}" />
         <KeyBinding Command="{Binding PanelFocus.FocusPanel4Command}" Gesture="{Binding Shortcuts[Window.FocusPanel4]}" />
         <KeyBinding Command="{Binding PanelFocus.FocusTreeCommand}" Gesture="{Binding Shortcuts[Tree.Focus]}" />
-        <KeyBinding Command="{Binding ProjectTree.AddAtTargetCommand}" Gesture="{Binding Shortcuts[Tree.Add]}" />
+        <KeyBinding Command="{Binding ProjectTree.AddAtTargetCommand}" Gesture="{Binding Shortcuts[List.Add]}" />
         <KeyBinding Command="{Binding ProjectTree.OpenMenuAtTargetCommand}" Gesture="{Binding Shortcuts[Tree.Menu]}" />
         <KeyBinding Command="{Binding ProjectTree.ToggleExpandTargetCommand}" Gesture="{Binding Shortcuts[Tree.Expand]}" />
         <KeyBinding Command="{Binding ProjectTree.CollapseOthersCommand}" Gesture="{Binding Shortcuts[Tree.CollapseOthers]}" />
@@ -56,11 +56,11 @@
         <!-- Tree.ClearSearch does not have the condition of the tree keys: it runs from anywhere, also from a text box, while a search is
              active and no drag runs (see ProjectTree.ClearSearchCommand). -->
         <KeyBinding Command="{Binding ProjectTree.ClearSearchCommand}" Gesture="{Binding Shortcuts[Tree.ClearSearch]}" />
-        <KeyBinding Command="{Binding ProjectTree.RenameSelectedByKeyCommand}" Gesture="{Binding Shortcuts[Tree.Rename]}" />
-        <KeyBinding Command="{Binding ProjectTree.RemoveItemByKeyCommand}" Gesture="{Binding Shortcuts[Tree.Remove]}" />
-        <KeyBinding Command="{Binding ProjectTree.DuplicateItemByKeyCommand}" Gesture="{Binding Shortcuts[Tree.Duplicate]}" />
-        <KeyBinding Command="{Binding ProjectTree.MoveItemUpByKeyCommand}" Gesture="{Binding Shortcuts[Tree.MoveUp]}" />
-        <KeyBinding Command="{Binding ProjectTree.MoveItemDownByKeyCommand}" Gesture="{Binding Shortcuts[Tree.MoveDown]}" />
+        <KeyBinding Command="{Binding ProjectTree.RenameSelectedByKeyCommand}" Gesture="{Binding Shortcuts[List.Rename]}" />
+        <KeyBinding Command="{Binding ProjectTree.RemoveItemByKeyCommand}" Gesture="{Binding Shortcuts[List.Remove]}" />
+        <KeyBinding Command="{Binding ProjectTree.DuplicateItemByKeyCommand}" Gesture="{Binding Shortcuts[List.Duplicate]}" />
+        <KeyBinding Command="{Binding ProjectTree.MoveItemUpByKeyCommand}" Gesture="{Binding Shortcuts[List.MoveUp]}" />
+        <KeyBinding Command="{Binding ProjectTree.MoveItemDownByKeyCommand}" Gesture="{Binding Shortcuts[List.MoveDown]}" />
         <KeyBinding Command="{Binding ProjectTree.RevealSelectedCommand}" Gesture="{Binding Shortcuts[Tree.Reveal]}" />
         <KeyBinding Command="{Binding ProjectTree.ToggleHideTargetCommand}" Gesture="{Binding Shortcuts[Tree.Hide]}" />
         <KeyBinding Command="{Binding ProjectTree.ShowAllCommand}" Gesture="{Binding Shortcuts[Tree.ShowAll]}" />

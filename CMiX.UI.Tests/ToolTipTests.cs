@@ -232,9 +232,9 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_ATipContentWithAllTheLines_ShowsThemInOrder()
         {
-            var tip = ShowTip(new TipContent("Remove", "Del", "Takes the row out.", "Select a row first.", "Tree.Remove"));
+            var tip = ShowTip(new TipContent("Remove", "Del", "Takes the row out.", "Select a row first.", "List.Remove"));
 
-            Assert.Equal(new[] { "Remove", "Del", "Takes the row out.", "Select a row first.", "Tree.Remove" }, Texts(tip));
+            Assert.Equal(new[] { "Remove", "Del", "Takes the row out.", "Select a row first.", "List.Remove" }, Texts(tip));
         }
 
         [AvaloniaFact]
@@ -250,10 +250,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_TheShortcutAndTheFooter_UseTheMonoFont()
         {
-            var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "Tree.Add"));
+            var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "List.Add"));
 
             var mono = Tokens.Get<FontFamily>("FontFamilyMono");
-            Assert.All(new[] { "Shift+A", "Tree.Add" }, text =>
+            Assert.All(new[] { "Shift+A", "List.Add" }, text =>
                 Assert.Equal(mono, tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == text).FontFamily));
         }
 
@@ -273,9 +273,9 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_TheFooter_HasTheMutedTextColorThatCanBeRead()
         {
-            var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "Tree.Add"));
+            var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "List.Add"));
 
-            var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Tree.Add");
+            var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "List.Add");
             var muted = Tokens.Color("TextMutedBrush");
             var card = Tokens.Color("SurfacePopupBrush");
 

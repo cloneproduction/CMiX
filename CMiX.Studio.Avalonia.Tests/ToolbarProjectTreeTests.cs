@@ -377,7 +377,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = Show();
 
-            screen.Scene.Tree.Shortcuts.Set("Tree.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
+            screen.Scene.Tree.Shortcuts.Set("List.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
 
             Assert.Equal("Ctrl+Shift+N", Assert.IsType<CMiX.UI.Popups.TipContent>(ToolTip.GetTip(screen.ButtonOf("addButton"))).Shortcut);
         }

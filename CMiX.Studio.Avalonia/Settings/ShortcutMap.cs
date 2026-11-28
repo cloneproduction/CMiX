@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Studio.Avalonia.Settings
 {
     // The keyboard shortcuts of the Studio: a command name with its gesture. The part of the name before the first dot is the scope.
-    // The XAML binds a gesture with the indexer, for example {Binding Shortcuts[Tree.Rename]}.
+    // The XAML binds a gesture with the indexer, for example {Binding Shortcuts[List.Rename]}.
     public sealed class ShortcutMap : ObservableObject
     {
         public const string FileName = "studio-shortcuts.json";
@@ -40,7 +40,6 @@ namespace CMiX.Studio.Avalonia.Settings
             ("Window.FocusPanel3", "Ctrl+D3"),
             ("Window.FocusPanel4", "Ctrl+D4"),
             ("Tree.Focus", ""),
-            ("Tree.Add", "Shift+A"),
             ("Tree.Inspect", "Space"),
             ("Tree.Menu", "W"),
             ("Tree.Expand", "E"),
@@ -51,24 +50,36 @@ namespace CMiX.Studio.Avalonia.Settings
             ("Tree.CollapseAll", "Shift+Alt+E"),
             ("Tree.Search", "Ctrl+F"),
             ("Tree.ClearSearch", "Alt+F"),
-            ("Tree.Rename", "Ctrl+R"),
-            ("Tree.Remove", "Delete"),
-            ("Tree.Duplicate", "Shift+D"),
-            ("Tree.MoveUp", "Alt+Up"),
-            ("Tree.MoveDown", "Alt+Down"),
             ("Tree.Open", "Enter"),
             ("Tree.Reveal", "F"),
             ("Tree.Hide", "H"),
             ("Tree.ShowAll", "Alt+H"),
             ("Tree.Grab", "G"),
+            ("List.Add", "Shift+A"),
+            ("List.Rename", "Ctrl+R"),
+            ("List.Remove", "Delete"),
+            ("List.Duplicate", "Shift+D"),
+            ("List.MoveUp", "Alt+Up"),
+            ("List.MoveDown", "Alt+Down"),
         };
 
         // The defaults of earlier versions. A file that still holds one of them gets the default of now, because the file holds every
         // default since its first save, not only the gestures that the user chose.
         private static readonly (string Name, string Gesture)[] retiredDefaults =
         {
-            ("Tree.Duplicate", "Ctrl+D"),
-            ("Tree.Rename", "F2"),
+            ("List.Duplicate", "Ctrl+D"),
+            ("List.Rename", "F2"),
+        };
+
+        // The names of earlier versions. Load gives the gesture of an old name to its new name.
+        private static readonly (string Old, string New)[] renamedNames =
+        {
+            ("Tree.Add", "List.Add"),
+            ("Tree.Rename", "List.Rename"),
+            ("Tree.Remove", "List.Remove"),
+            ("Tree.Duplicate", "List.Duplicate"),
+            ("Tree.MoveUp", "List.MoveUp"),
+            ("Tree.MoveDown", "List.MoveDown"),
         };
 
         private readonly Dictionary<string, KeyGesture?> gestures = new();
@@ -97,6 +108,9 @@ namespace CMiX.Studio.Avalonia.Settings
 
         // The keys of these scopes work in every scope.
         private static readonly string[] globalScopes = { "Edit", "File", "Window" };
+
+        private const string TreeScope = "Tree";
+        private const string ListScope = "List";
 
         // The names whose gesture another name also has, in the same scope or in a global scope.
         public IReadOnlyCollection<string> Conflicts => ConflictsOf(gestures);
@@ -128,13 +142,17 @@ namespace CMiX.Studio.Avalonia.Settings
                 .ToList();
         }
 
-        // True when the two names are in one scope or one of them is in a global scope.
+        // True when the two names are in one scope, one of them is in a global scope, or one is in Tree and the other in List.
         public static bool CanConflict(string name, string other)
         {
             var scope = ScopeOf(name);
             var otherScope = ScopeOf(other);
-            return scope == otherScope || IsGlobalScope(scope) || IsGlobalScope(otherScope);
+            return scope == otherScope || IsGlobalScope(scope) || IsGlobalScope(otherScope) || AreTreeAndList(scope, otherScope);
         }
+
+        // The List keys also work in the tree.
+        private static bool AreTreeAndList(string scope, string otherScope) =>
+            (scope == TreeScope && otherScope == ListScope) || (scope == ListScope && otherScope == TreeScope);
 
         public static string ScopeOf(string name)
         {
@@ -164,6 +182,7 @@ namespace CMiX.Studio.Avalonia.Settings
 
         // Reads the file. A missing file is written with the defaults. A file that can not be written does not stop the Studio.
         // An unknown name or a gesture that does not parse is ignored, and the default stays.
+        // An old name gives its gesture to its new name. When the file also holds the new name, the new name wins.
         public void Load()
         {
             if (!File.Exists(FilePath))
@@ -185,11 +204,28 @@ namespace CMiX.Studio.Avalonia.Settings
             foreach (var name in Names)
                 gestures[name] = DefaultOf(name);
 
-            foreach (var (name, text) in settings.Shortcuts ?? new Dictionary<string, string>())
+            var entries = settings.Shortcuts ?? new Dictionary<string, string>();
+            foreach (var (entryName, text) in entries)
+            {
+                var name = CurrentNameOf(entryName);
+                if (name != entryName && entries.ContainsKey(name))
+                    continue;
+
                 if (gestures.ContainsKey(name) && !IsRetiredDefault(name, text) && TryParse(text, out var gesture))
                     gestures[name] = gesture;
+            }
 
             RaiseChanged();
+        }
+
+        // The new name of an old name. Any other name stays.
+        private static string CurrentNameOf(string name)
+        {
+            foreach (var (old, current) in renamedNames)
+                if (old == name)
+                    return current;
+
+            return name;
         }
 
         // The file keeps the D form of a digit key, for example "Ctrl+D1".

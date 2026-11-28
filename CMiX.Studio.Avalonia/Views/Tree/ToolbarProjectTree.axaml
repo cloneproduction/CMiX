@@ -13,7 +13,7 @@
 Click="OnAddClick"
             IconKey="Add"
             Tip="Add"
-            TipShortcut="{Binding Shortcuts[Tree.Add], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.Add], Converter={StaticResource KeyGestureText}}" />
 
         <ui:ButtonIcon
             x:Name="duplicateButton"
@@ -21,7 +21,7 @@ Command="{Binding DuplicateItemCommand}"
             IconKey="Duplicate"
             DisabledReason="Select a row to duplicate."
             Tip="Duplicate"
-            TipShortcut="{Binding Shortcuts[Tree.Duplicate], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.Duplicate], Converter={StaticResource KeyGestureText}}" />
 
         <ui:ButtonIcon
             x:Name="moveUpButton"
@@ -29,7 +29,7 @@ Command="{Binding MoveItemUpCommand}"
             IconKey="ArrowUp"
             DisabledReason="Select a row that can move up."
             Tip="Move up"
-            TipShortcut="{Binding Shortcuts[Tree.MoveUp], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.MoveUp], Converter={StaticResource KeyGestureText}}" />
 
         <ui:ButtonIcon
             x:Name="moveDownButton"
@@ -37,7 +37,7 @@ Command="{Binding MoveItemDownCommand}"
             IconKey="ArrowDown"
             DisabledReason="Select a row that can move down."
             Tip="Move down"
-            TipShortcut="{Binding Shortcuts[Tree.MoveDown], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.MoveDown], Converter={StaticResource KeyGestureText}}" />
 
         <ui:ButtonIcon
             x:Name="removeButton"
@@ -46,7 +46,7 @@ Command="{Binding RemoveItemCommand}"
             IconKey="Remove"
             DisabledReason="Select a row to remove."
             Tip="Remove"
-            TipShortcut="{Binding Shortcuts[Tree.Remove], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.Remove], Converter={StaticResource KeyGestureText}}" />
 
     </DockPanel>
 </UserControl>

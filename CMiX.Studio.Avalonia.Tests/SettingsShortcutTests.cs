@@ -52,7 +52,17 @@ namespace CMiX.Studio.Avalonia.Tests
             var boxes = view.GetVisualDescendants().OfType<TextBoxKeyGesture>().ToList();
 
             Assert.Equal(map.Names, boxes.Select(box => ((ShortcutRow)box.DataContext!).Name));
-            Assert.Equal(map["Tree.Rename"], Box(view, "Tree.Rename").Gesture);
+            Assert.Equal(map["List.Rename"], Box(view, "List.Rename").Gesture);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheView_ShowsTheListGroupAfterTheTreeGroup()
+        {
+            var (_, _, view) = Show();
+
+            var headers = view.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Name == "scopeHeader").Select(text => text.Text);
+
+            Assert.Equal(new[] { "Edit", "File", "Window", "Tree", "List" }, headers);
         }
 
         [AvaloniaFact]
@@ -63,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var expander = window.GetVisualDescendants().OfType<ExpanderIndented>().Single(e => Equals(e.Header, "Shortcuts"));
             expander.IsExpanded = true;
             TestServiceProviderFactory.Pump();
-            var box = Box(window, "Tree.Rename");
+            var box = Box(window, "List.Rename");
             box.Focus();
             TestServiceProviderFactory.Pump();
             Assert.True(box.IsFocused);
@@ -72,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
-            Assert.Equal(gesture, viewModel.Shortcuts["Tree.Rename"]);
+            Assert.Equal(gesture, viewModel.Shortcuts["List.Rename"]);
             // The key of the rename is a binding of the main window (see ListTreeWindowKeysTests).
             var rename = window.KeyBindings.Single(binding => ReferenceEquals(binding.Command, viewModel.ProjectTree.RenameSelectedByKeyCommand));
             Assert.Equal(gesture, rename.Gesture);
@@ -82,15 +92,15 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_AConflictRow_ShowsTheMark()
         {
             var (map, _, view) = Show();
-            map.Set("Tree.Rename", new KeyGesture(Key.Delete));
+            map.Set("List.Rename", new KeyGesture(Key.Delete));
             Dispatcher.UIThread.RunJobs();
 
             var marks = view.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "conflictMark" && e.IsVisible).ToList();
 
-            Assert.Equal(new[] { "Tree.Rename", "Tree.Remove" }, marks.Select(mark => ((ShortcutRow)mark.DataContext!).Name));
+            Assert.Equal(new[] { "List.Rename", "List.Remove" }, marks.Select(mark => ((ShortcutRow)mark.DataContext!).Name));
             var expected = ((ISolidColorBrush)Application.Current!.FindResource("WarningMutedBrush")!).Color;
             Assert.All(marks, mark => Assert.Equal(expected, ((ISolidColorBrush)mark.Fill!).Color));
-            Assert.Contains("Remove", ToolTip.GetTip(Box(view, "Tree.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First()) as string);
+            Assert.Contains("Remove", ToolTip.GetTip(Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First()) as string);
         }
 
         [AvaloniaFact]
