@@ -42,21 +42,6 @@ namespace CMiX.UI.Gallery
             ["Wider and brighter"] = new[] { "#111113", "#222225", "#303033", "#3e3e42", "#4d4d51", "#5c5c61", "#6c6c71" },
         };
 
-        // The brushes of the three levels of nested panels: the outer one, the next one and the innermost one.
-        private static readonly Dictionary<string, Func<IBrush[]>> Levels = new()
-        {
-            ["Today: 200, 100, 100"] = () => new[] { Brush("Grey200Brush"), Brush("Grey100Brush"), Brush("Grey100Brush") },
-            ["Three levels: 200, middle, 100"] = () => new[] { Brush("Grey200Brush"), Middle("Grey200", "Grey100"), Brush("Grey100Brush") },
-            ["Three levels: 300, 200, 100"] = () => new[] { Brush("Grey300Brush"), Brush("Grey200Brush"), Brush("Grey100Brush") },
-        };
-
-        private static IBrush Middle(string first, string second)
-        {
-            var a = (Color)Application.Current!.FindResource(first)!;
-            var b = (Color)Application.Current!.FindResource(second)!;
-            return new SolidColorBrush(Color.FromRgb((byte)((a.R + b.R) / 2), (byte)((a.G + b.G) / 2), (byte)((a.B + b.B) / 2)));
-        }
-
         public MainWindow()
         {
             InitializeComponent();
@@ -88,15 +73,6 @@ namespace CMiX.UI.Gallery
                 var colors = Scales[(string)scaleBox.SelectedItem!];
                 for (var i = 0; i < colors.Length; i++)
                     Application.Current!.Resources[$"Grey{(i + 1) * 100}"] = Color.Parse(colors[i]);
-            };
-
-            levelsBox.ItemsSource = Levels.Keys.ToList();
-            levelsBox.SelectedIndex = 0;
-            levelsBox.SelectionChanged += (_, _) =>
-            {
-                var brushes = Levels[(string)levelsBox.SelectedItem!]();
-                for (var i = 0; i < brushes.Length; i++)
-                    Application.Current!.Resources[$"PanelBackgroundLevel{i + 1}Brush"] = brushes[i];
             };
         }
 

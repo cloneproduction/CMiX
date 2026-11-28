@@ -17,10 +17,6 @@
     <SolidColorBrush x:Key="CategoryFilterBrush" Color="{DynamicResource CategoryFilter}" />
     <SolidColorBrush x:Key="CategoryModifierBrush" Color="{DynamicResource CategoryModifier}" />
 
-    <SolidColorBrush x:Key="PanelBackgroundLevel1Brush" Color="{DynamicResource Grey200}" />
-    <SolidColorBrush x:Key="PanelBackgroundLevel2Brush" Color="{DynamicResource Grey300}" />
-    <SolidColorBrush x:Key="PanelBackgroundLevel3Brush" Color="{DynamicResource Grey400}" />
-
     <SolidColorBrush x:Key="PanelSideOutlineBrush" Color="{DynamicResource PanelSideOutline}" />
 
     <SolidColorBrush x:Key="Grey100Brush" Color="{DynamicResource Grey100}" />

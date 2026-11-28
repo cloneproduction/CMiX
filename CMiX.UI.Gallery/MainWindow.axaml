@@ -18,9 +18,6 @@
             <TextBlock Margin="0,12,0,0" Text="Grey scale (100 to 700)" />
             <ComboBox x:Name="scaleBox" HorizontalAlignment="Stretch" />
 
-            <TextBlock Text="Panel levels" />
-            <ComboBox x:Name="levelsBox" HorizontalAlignment="Stretch" />
-
             <TextBlock Margin="0,12,0,0" Text="Surface idle" />
             <ComboBox x:Name="idleBox" HorizontalAlignment="Stretch" />
 

@@ -104,7 +104,7 @@ namespace CMiX.UI.Tests
             var header = first.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
 
             var color = ((Avalonia.Media.ISolidColorBrush)header.Background!).Color;
-            var level1 = Tokens.Color("PanelBackgroundLevel1Brush");
+            var level1 = Tokens.Color("SurfacePanelBrush");
 
             Assert.Equal(level1, color);
         }
@@ -338,7 +338,9 @@ namespace CMiX.UI.Tests
 
         // Expanders on top of each other take the colors of their level: the outer one level 1, the next one level 2, and the innermost level 3.
 
-        private static Color Level(int level) => Tokens.Color($"PanelBackgroundLevel{level}Brush");
+        private static readonly string[] LevelBrushes = { "SurfacePanelBrush", "SurfaceCardBrush", "SurfaceRaisedBrush" };
+
+        private static Color Level(int level) => Tokens.Color(LevelBrushes[level - 1]);
 
         private static (ExpanderIndented outer, ExpanderIndented inner2, ExpanderIndented inner3) ShowNested()
         {

@@ -10,10 +10,10 @@
         A Background that a view sets on an expander is a local value, so it wins at every depth.
     -->
     <Style Selector="ui|ExpanderIndented ui|ExpanderIndented">
-        <Setter Property="Background" Value="{DynamicResource PanelBackgroundLevel2Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
     </Style>
     <Style Selector="ui|ExpanderIndented ui|ExpanderIndented ui|ExpanderIndented">
-        <Setter Property="Background" Value="{DynamicResource PanelBackgroundLevel3Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
     </Style>
 
 </Styles>

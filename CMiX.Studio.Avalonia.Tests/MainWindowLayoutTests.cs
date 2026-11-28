@@ -302,7 +302,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheWindowSurface_IsDarkerThanTheCards()
         {
             var (_, window, _) = windows.ShowMainWindow();
-            var cards = Brightness((IBrush)Application.Current!.FindResource("PanelBackgroundLevel1Brush")!);
+            var cards = Brightness((IBrush)Application.Current!.FindResource("SurfacePanelBrush")!);
 
             Assert.True(Brightness(window.Background) < cards, "The window is not darker than the cards.");
 
