@@ -14,8 +14,6 @@ namespace CMiX.UI.AttachedProperties
 {
     public static class ListBoxReorder
     {
-        private static readonly Cursor MoveCursor = new(StandardCursorType.DragMove);
-
         public static readonly AttachedProperty<IReorderService> ServiceProperty =
             AvaloniaProperty.RegisterAttached<ItemsControl, IReorderService>(
                 "Service",
@@ -46,13 +44,16 @@ namespace CMiX.UI.AttachedProperties
                 listBox.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
                 listBox.RemoveHandler(InputElement.PointerCaptureLostEvent, OnPointerCaptureLost);
                 listBox.DetachedFromVisualTree -= OnListBoxDetachedFromVisualTree;
+                listBox.GetValue(DragProperty)?.CancelMode();
                 RemoveIndicator(listBox);
             }
         }
 
         private static void OnListBoxDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
-            RemoveIndicator((ItemsControl)sender!);
+            var listBox = (ItemsControl)sender!;
+            listBox.GetValue(DragProperty)?.CancelMode();
+            RemoveIndicator(listBox);
         }
 
         private static readonly AttachedProperty<Point?> PressPointProperty =
@@ -61,11 +62,8 @@ namespace CMiX.UI.AttachedProperties
         private static readonly AttachedProperty<int> PressIndexProperty =
             AvaloniaProperty.RegisterAttached<ItemsControl, int>("PressIndex", typeof(ListBoxReorder), -1);
 
-        private static readonly AttachedProperty<bool> IsDraggingProperty =
-            AvaloniaProperty.RegisterAttached<ItemsControl, bool>("IsDragging", typeof(ListBoxReorder));
-
-        private static readonly AttachedProperty<int> DragSourceIndexProperty =
-            AvaloniaProperty.RegisterAttached<ItemsControl, int>("DragSourceIndex", typeof(ListBoxReorder), -1);
+        private static readonly AttachedProperty<ReorderDrag?> DragProperty =
+            AvaloniaProperty.RegisterAttached<ItemsControl, ReorderDrag?>("Drag", typeof(ListBoxReorder));
 
         private static void OnPointerPressed(object? sender, PointerPressedEventArgs e)
         {
@@ -102,25 +100,12 @@ namespace CMiX.UI.AttachedProperties
             if (service == null)
                 return;
 
-            if (listBox.GetValue(IsDraggingProperty))
+            if (listBox.GetValue(DragProperty) is { } drag)
             {
                 if (!e.GetCurrentPoint(listBox).Properties.IsLeftButtonPressed)
                     return;
 
-                var sourceIndex = listBox.GetValue(DragSourceIndexProperty);
-                var insertIndex = ComputeInsertIndex(listBox, e.GetPosition(listBox));
-
-                if (service.CanDrop(sourceIndex, insertIndex))
-                {
-                    ShowIndicator(listBox, IndicatorY(listBox, insertIndex));
-                    listBox.Cursor = MoveCursor;
-                }
-                else
-                {
-                    HideIndicator(listBox);
-                    listBox.Cursor = null;
-                }
-
+                drag.Track(e.GetPosition(listBox));
                 return;
             }
 
@@ -147,28 +132,19 @@ namespace CMiX.UI.AttachedProperties
 
             listBox.SetValue(PressPointProperty, null);
             listBox.SetValue(PressIndexProperty, -1);
-            listBox.SetValue(DragSourceIndexProperty, pressIndex);
-            listBox.SetValue(IsDraggingProperty, true);
+            listBox.SetValue(DragProperty, ReorderDrag.Start(listBox, service, pressIndex, e.Pointer, current));
             e.Pointer.Capture(listBox);
         }
 
+        // The release can come at another point than the last move, so the place is read again.
         private static void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
         {
             var listBox = (ItemsControl)sender!;
-            if (!listBox.GetValue(IsDraggingProperty))
+            if (listBox.GetValue(DragProperty) is not { } drag)
                 return;
 
-            var service = GetService(listBox);
-            var sourceIndex = listBox.GetValue(DragSourceIndexProperty);
-            var insertIndex = ComputeInsertIndex(listBox, e.GetPosition(listBox));
-            var canDrop = service != null && service.CanDrop(sourceIndex, insertIndex);
-
-            EndDrag(listBox, service);
-
-            if (canDrop)
-                service.Dropped(sourceIndex, insertIndex);
-
-            e.Pointer.Capture(null);
+            drag.Track(e.GetPosition(listBox));
+            drag.CommitMode();
         }
 
         // Capture can be lost without a normal release - e.g. the window loses focus mid-drag.
@@ -176,21 +152,7 @@ namespace CMiX.UI.AttachedProperties
         private static void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
         {
             var listBox = (ItemsControl)sender!;
-            if (!listBox.GetValue(IsDraggingProperty))
-                return;
-
-            EndDrag(listBox, GetService(listBox));
-        }
-
-        private static void EndDrag(ItemsControl listBox, IReorderService service)
-        {
-            listBox.SetValue(IsDraggingProperty, false);
-            listBox.SetValue(DragSourceIndexProperty, -1);
-            HideIndicator(listBox);
-            listBox.Cursor = null;
-
-            if (service != null)
-                service.DragHandleIsPressed = false;
+            listBox.GetValue(DragProperty)?.CancelMode();
         }
 
         private static int ComputeInsertIndex(ItemsControl listBox, Point position)
@@ -279,6 +241,102 @@ namespace CMiX.UI.AttachedProperties
             if (indicator.Parent is Panel layer)
                 layer.Children.Remove(indicator);
             listBox.ClearValue(IndicatorProperty);
+        }
+
+        // One drag of an item. A drop commits it. Escape, a right press or a lost capture cancels it and moves nothing.
+        private sealed class ReorderDrag : IModeTemporary
+        {
+            private readonly Cursor moveCursor = DragCursorMove.Create();
+            private readonly ItemsControl listBox;
+            private readonly IReorderService service;
+            private readonly int sourceIndex;
+            private readonly IPointer pointer;
+            private Point position;
+            private PressEndsMode? pressEnds;
+            private TopLevel? window;
+            private bool ended;
+
+            private ReorderDrag(ItemsControl listBox, IReorderService service, int sourceIndex, IPointer pointer, Point position)
+            {
+                this.listBox = listBox;
+                this.service = service;
+                this.sourceIndex = sourceIndex;
+                this.pointer = pointer;
+                this.position = position;
+            }
+
+            public static ReorderDrag Start(ItemsControl listBox, IReorderService service, int sourceIndex, IPointer pointer, Point position)
+            {
+                var drag = new ReorderDrag(listBox, service, sourceIndex, pointer, position);
+                drag.pressEnds = PressEndsMode.StartTakingClick(listBox, drag);
+                drag.window = TopLevel.GetTopLevel(listBox);
+                drag.window?.AddHandler(InputElement.KeyDownEvent, drag.OnKeyDownTunnel, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
+                return drag;
+            }
+
+            public bool IsInMode => !ended;
+
+            // The position is in the units of the list.
+            public void Track(Point at)
+            {
+                position = at;
+                var insertIndex = ComputeInsertIndex(listBox, position);
+                if (service.CanDrop(sourceIndex, insertIndex))
+                {
+                    ShowIndicator(listBox, IndicatorY(listBox, insertIndex));
+                    listBox.Cursor = moveCursor;
+                }
+                else
+                {
+                    HideIndicator(listBox);
+                    listBox.Cursor = null;
+                }
+            }
+
+            public void CommitMode()
+            {
+                if (ended)
+                    return;
+
+                var insertIndex = ComputeInsertIndex(listBox, position);
+                var canDrop = service.CanDrop(sourceIndex, insertIndex);
+                End();
+                if (canDrop)
+                    service.Dropped(sourceIndex, insertIndex);
+            }
+
+            public void CancelMode()
+            {
+                if (ended)
+                    return;
+
+                End();
+            }
+
+            private void OnKeyDownTunnel(object? sender, KeyEventArgs e)
+            {
+                if (e.Key != Key.Escape)
+                    return;
+
+                CancelMode();
+                e.Handled = true;
+            }
+
+            // The release of the capture comes back as a capture lost, which then does nothing.
+            private void End()
+            {
+                ended = true;
+                listBox.ClearValue(DragProperty);
+                pressEnds?.Dispose();
+                pressEnds = null;
+                window?.RemoveHandler(InputElement.KeyDownEvent, OnKeyDownTunnel);
+                window = null;
+                HideIndicator(listBox);
+                listBox.Cursor = null;
+                service.DragHandleIsPressed = false;
+                if (ReferenceEquals(pointer.Captured, listBox))
+                    pointer.Capture(null);
+            }
         }
 
         private class InsertionIndicator : Control

@@ -12,6 +12,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
@@ -31,6 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
     public class ListCardComposableTests : IDisposable
     {
         private readonly TestWindows windows = new();
+        private UndoManager? undo;
 
         public void Dispose() => windows.Dispose();
 
@@ -39,6 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (PrefabManager Layers, ListCardComposable View) Show(int count, out Window window)
         {
             var provider = TestServiceProviderFactory.Create();
+            undo = provider.GetRequiredService<UndoManager>();
             var compositions = provider.GetRequiredService<PrefabManager>();
             compositions.AddItem(typeof(Composition));
             var layers = ((Composition)compositions.SelectedItem).LayerManager;
@@ -201,6 +204,74 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Contains(card.ContextMenu!.Items.OfType<MenuItem>(), row => Equals(row.Header, "Duplicate"));
+        }
+
+        // Presses the name of the first card and moves the pointer onto the lower half of the last card.
+        private static Point DragFirstCardUnderLast(Window window, ListCardComposable view)
+        {
+            var cards = Cards(view);
+            var name = cards[0].GetVisualDescendants().OfType<TextBoxEditable>().First();
+            var last = cards[^1];
+            var press = name.TranslatePoint(new Point(2, 2), window)!.Value;
+            var under = last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height - 2), window)!.Value;
+
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+            window.MouseMove(press);
+            window.MouseDown(press, MouseButton.Left);
+            window.MouseMove(new Point(press.X, press.Y + 20), RawInputModifiers.LeftMouseButton);
+            window.MouseMove(under, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            return under;
+        }
+
+        [AvaloniaFact]
+        public void Drop_TheFirstCardUnderTheLast_MovesItsLayerAsOneUndoStep()
+        {
+            var (layers, view) = Show(3, out var window);
+            var first = layers.ManagerData.Items[0];
+            var steps = undo!.StepCount;
+
+            var under = DragFirstCardUnderLast(window, view);
+            window.MouseUp(under, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(first, layers.ManagerData.Items[2]);
+            Assert.Equal(steps + 1, undo.StepCount);
+        }
+
+        [AvaloniaFact]
+        public void Escape_DuringACardDrag_MovesNothingAndAddsNoUndoStep()
+        {
+            var (layers, view) = Show(3, out var window);
+            var order = layers.ManagerData.Items.ToList();
+            var steps = undo!.StepCount;
+
+            var under = DragFirstCardUnderLast(window, view);
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.LeftMouseButton);
+            window.MouseUp(under, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(order, layers.ManagerData.Items);
+            Assert.Equal(steps, undo.StepCount);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringACardDrag_MovesNothingAndOpensNoRowMenu()
+        {
+            var (layers, view) = Show(3, out var window);
+            var order = layers.ManagerData.Items.ToList();
+            var steps = undo!.StepCount;
+
+            var under = DragFirstCardUnderLast(window, view);
+            window.MouseDown(under, MouseButton.Right);
+            window.MouseUp(under, MouseButton.Right);
+            window.MouseUp(under, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(order, layers.ManagerData.Items);
+            Assert.Equal(steps, undo.StepCount);
+            Assert.All(Cards(view), card => Assert.NotEqual(true, card.ContextMenu?.IsOpen));
         }
     }
 }
