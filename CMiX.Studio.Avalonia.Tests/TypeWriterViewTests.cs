@@ -11,6 +11,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -54,8 +55,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var field = view.GetVisualDescendants().OfType<TextBox>().First();
             var outline = (ISolidColorBrush)global::Avalonia.Application.Current!.FindResource("OutlineInputBrush")!;
-            Assert.Equal(global::Avalonia.Application.Current!.FindResource("OutlineThickness"), field.BorderThickness);
-            Assert.Equal(outline.Color, ((ISolidColorBrush)field.BorderBrush!).Color);
+            var line = field.GetVisualDescendants().OfType<BorderPositioned>().First();
+            Assert.Equal(global::Avalonia.Application.Current!.FindResource("OutlineThickness"), line.BorderThickness);
+            Assert.Equal(outline.Color, ((ISolidColorBrush)line.BorderBrush!).Color);
             Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("TextAreaHeight2")!, field.Height);
             Assert.IsNotType<Border>(field.GetVisualParent());
         }
