@@ -43,7 +43,7 @@ namespace CMiX.UI.Tests
             PositionedControl.SetPosition(border, position);
             TestWindow.Show(border);
 
-            Assert.Equal(ControlPositionRules.CornersOf(position, false, ControlPosition.All, Radius), border.CornerRadius);
+            Assert.Equal(ControlPositionRules.CornersOf(position, false, ControlPosition.All, Radius, CornerSide.All), border.CornerRadius);
             Assert.Equal(ControlPositionRules.EdgesOf(position, false, ControlPosition.All, Line), border.BorderThickness);
         }
 
@@ -114,6 +114,36 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(new CornerRadius(0, Radius, Radius, 0), border.CornerRadius);
             Assert.Equal(new Thickness(0, Line, Line, Line), border.BorderThickness);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(CornerSide.Start)]
+        [InlineData(CornerSide.End)]
+        public void Show_OneSide_KeepsOnlyTheCornersOfThatSide(CornerSide side)
+        {
+            var border = new BorderPositioned { Height = 20, Corners = side };
+            TestWindow.Show(border);
+
+            var expected = new CornerRadius(0, Radius, Radius, 0);
+            if (side == CornerSide.Start)
+                expected = new CornerRadius(Radius, 0, 0, Radius);
+            Assert.Equal(expected, border.CornerRadius);
+            Assert.Equal(new Thickness(Line), border.BorderThickness);
+        }
+
+        [AvaloniaFact]
+        public void ChangeCorners_AfterShow_UpdatesTheCorners()
+        {
+            var border = Field();
+            TestWindow.Show(border);
+
+            border.Corners = CornerSide.End;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(new CornerRadius(0, Radius, Radius, 0), border.CornerRadius);
+
+            border.Corners = CornerSide.All;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(new CornerRadius(Radius), border.CornerRadius);
         }
 
         [AvaloniaFact]

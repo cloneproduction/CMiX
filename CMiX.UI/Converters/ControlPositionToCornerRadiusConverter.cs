@@ -43,7 +43,7 @@ namespace CMiX.UI.Converters
                 return BindingOperations.DoNothing;
 
             var stitched = values[1] is true;
-            return ControlPositionRules.CornersOf(position, stitched, columnPosition, round.TopLeft);
+            return ControlPositionRules.CornersOf(position, stitched, columnPosition, round.TopLeft, CornerSide.All);
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

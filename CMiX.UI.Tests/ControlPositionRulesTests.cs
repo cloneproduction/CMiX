@@ -24,7 +24,7 @@ namespace CMiX.UI.Tests
         [InlineData(ControlPosition.None, 0, 0, 0, 0)]
         public void CornersOf_Alone_IgnoresTheColumn(ControlPosition position, double topLeft, double topRight, double bottomRight, double bottomLeft)
         {
-            var corners = ControlPositionRules.CornersOf(position, false, ControlPosition.Middle, R);
+            var corners = ControlPositionRules.CornersOf(position, false, ControlPosition.Middle, R, CornerSide.All);
 
             Assert.Equal(new CornerRadius(topLeft, topRight, bottomRight, bottomLeft), corners);
         }
@@ -39,7 +39,7 @@ namespace CMiX.UI.Tests
         [InlineData(ControlPosition.None, 0, 0, 0, 0)]
         public void CornersOf_StitchedInARow_RoundsTheEndsOfTheRow(ControlPosition position, double topLeft, double topRight, double bottomRight, double bottomLeft)
         {
-            var corners = ControlPositionRules.CornersOf(position, true, ControlPosition.All, R);
+            var corners = ControlPositionRules.CornersOf(position, true, ControlPosition.All, R, CornerSide.All);
 
             Assert.Equal(new CornerRadius(topLeft, topRight, bottomRight, bottomLeft), corners);
         }
@@ -68,9 +68,60 @@ namespace CMiX.UI.Tests
         [InlineData(ControlPosition.None, ControlPosition.Bottom, 0, 0, 0, 0)]
         public void CornersOf_StitchedInAColumn_RoundsTheCornersOfTheBlock(ControlPosition position, ControlPosition column, double topLeft, double topRight, double bottomRight, double bottomLeft)
         {
-            var corners = ControlPositionRules.CornersOf(position, true, column, R);
+            var corners = ControlPositionRules.CornersOf(position, true, column, R, CornerSide.All);
 
             Assert.Equal(new CornerRadius(topLeft, topRight, bottomRight, bottomLeft), corners);
+        }
+
+        [Theory]
+        [InlineData(ControlPosition.All, CornerSide.Start, R, 0, 0, R)]
+        [InlineData(ControlPosition.All, CornerSide.End, 0, R, R, 0)]
+        [InlineData(ControlPosition.Top, CornerSide.Start, R, 0, 0, 0)]
+        [InlineData(ControlPosition.Top, CornerSide.End, 0, R, 0, 0)]
+        [InlineData(ControlPosition.Middle, CornerSide.Start, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Middle, CornerSide.End, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Bottom, CornerSide.Start, 0, 0, 0, R)]
+        [InlineData(ControlPosition.Bottom, CornerSide.End, 0, 0, R, 0)]
+        [InlineData(ControlPosition.Left, CornerSide.Start, R, 0, 0, R)]
+        [InlineData(ControlPosition.Left, CornerSide.End, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Right, CornerSide.Start, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Right, CornerSide.End, 0, R, R, 0)]
+        [InlineData(ControlPosition.None, CornerSide.Start, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.None, CornerSide.End, 0, 0, 0, 0)]
+        public void CornersOf_OneSide_KeepsOnlyTheCornersOfThatSide(ControlPosition position, CornerSide side, double topLeft, double topRight, double bottomRight, double bottomLeft)
+        {
+            var corners = ControlPositionRules.CornersOf(position, false, ControlPosition.Middle, R, side);
+
+            Assert.Equal(new CornerRadius(topLeft, topRight, bottomRight, bottomLeft), corners);
+        }
+
+        [Theory]
+        [InlineData(ControlPosition.Left, ControlPosition.Top, CornerSide.Start, R, 0, 0, 0)]
+        [InlineData(ControlPosition.Right, ControlPosition.Top, CornerSide.Start, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Right, ControlPosition.Bottom, CornerSide.End, 0, 0, R, 0)]
+        [InlineData(ControlPosition.Left, ControlPosition.Bottom, CornerSide.End, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.All, ControlPosition.Bottom, CornerSide.End, 0, R, R, 0)]
+        public void CornersOf_OneSideStitchedInAColumn_KeepsOnlyTheCornersOfThatSide(ControlPosition position, ControlPosition column, CornerSide side, double topLeft, double topRight, double bottomRight, double bottomLeft)
+        {
+            var corners = ControlPositionRules.CornersOf(position, true, column, R, side);
+
+            Assert.Equal(new CornerRadius(topLeft, topRight, bottomRight, bottomLeft), corners);
+        }
+
+        [Theory]
+        [InlineData(CornerSide.All, 0, CornerSide.All)]
+        [InlineData(CornerSide.All, 10, CornerSide.All)]
+        [InlineData(CornerSide.Start, 0, CornerSide.All)]
+        [InlineData(CornerSide.Start, R - 0.5, CornerSide.All)]
+        [InlineData(CornerSide.Start, R, CornerSide.Start)]
+        [InlineData(CornerSide.Start, 10, CornerSide.Start)]
+        [InlineData(CornerSide.End, 0, CornerSide.All)]
+        [InlineData(CornerSide.End, R - 0.5, CornerSide.All)]
+        [InlineData(CornerSide.End, R, CornerSide.End)]
+        [InlineData(CornerSide.End, 10, CornerSide.End)]
+        public void SideNearEnd_RestWidth_KeepsAllCornersWhenTheRestIsNarrowerThanTheRadius(CornerSide side, double restWidth, CornerSide expected)
+        {
+            Assert.Equal(expected, ControlPositionRules.SideNearEnd(side, restWidth, R));
         }
 
         [Theory]

@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Converters;
+using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Parts
 {
@@ -17,14 +18,18 @@ namespace CMiX.UI.Controls.Parts
         public static readonly StyledProperty<bool> ClipsContentProperty =
             AvaloniaProperty.Register<BorderPositioned, bool>(nameof(ClipsContent));
 
+        // Start keeps only the left corners of the place and End only the right ones. Horizontal only.
+        public static readonly StyledProperty<CornerSide> CornersProperty =
+            AvaloniaProperty.Register<BorderPositioned, CornerSide>(nameof(Corners));
+
         private static readonly StyledProperty<CornerRadius> RadiusTokenProperty =
             AvaloniaProperty.Register<BorderPositioned, CornerRadius>("RadiusToken");
 
         private static readonly StyledProperty<Thickness> LineTokenProperty =
             AvaloniaProperty.Register<BorderPositioned, Thickness>("LineToken");
 
-        private static readonly StyledProperty<CornerRadius> CornersProperty =
-            AvaloniaProperty.Register<BorderPositioned, CornerRadius>("Corners");
+        private static readonly StyledProperty<CornerRadius> PlaceCornersProperty =
+            AvaloniaProperty.Register<BorderPositioned, CornerRadius>("PlaceCorners");
 
         private static readonly StyledProperty<Thickness> EdgesProperty =
             AvaloniaProperty.Register<BorderPositioned, Thickness>("Edges");
@@ -37,6 +42,12 @@ namespace CMiX.UI.Controls.Parts
             set => SetValue(ClipsContentProperty, value);
         }
 
+        public CornerSide Corners
+        {
+            get => GetValue(CornersProperty);
+            set => SetValue(CornersProperty, value);
+        }
+
         // The shape is bound at style priority, so a value that the template or a local setter gives wins.
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
@@ -45,7 +56,7 @@ namespace CMiX.UI.Controls.Parts
             [
                 this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll")),
                 this.Bind(LineTokenProperty, this.GetResourceObservable("OutlineThickness")),
-                this.Bind(CornerRadiusProperty, this.GetObservable(CornersProperty), BindingPriority.Style),
+                this.Bind(CornerRadiusProperty, this.GetObservable(PlaceCornersProperty), BindingPriority.Style),
                 this.Bind(BorderThicknessProperty, this.GetObservable(EdgesProperty), BindingPriority.Style),
                 this.Bind(ClipToBoundsProperty, this.GetObservable(ClipsContentProperty), BindingPriority.Style),
             ];
@@ -71,6 +82,7 @@ namespace CMiX.UI.Controls.Parts
             property == PositionedControl.PositionProperty
             || property == PositionedControl.StitchedProperty
             || property == PositionedControl.ColumnPositionProperty
+            || property == CornersProperty
             || property == RadiusTokenProperty
             || property == LineTokenProperty;
 
@@ -81,7 +93,7 @@ namespace CMiX.UI.Controls.Parts
             var column = PositionedControl.GetColumnPosition(this);
             var radius = GetValue(RadiusTokenProperty).TopLeft;
             var line = GetValue(LineTokenProperty).Top;
-            SetValue(CornersProperty, ControlPositionRules.CornersOf(position, stitched, column, radius));
+            SetValue(PlaceCornersProperty, ControlPositionRules.CornersOf(position, stitched, column, radius, Corners));
             SetValue(EdgesProperty, ControlPositionRules.EdgesOf(position, stitched, column, line));
         }
     }
