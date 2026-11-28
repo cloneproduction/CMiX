@@ -31,6 +31,13 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     </Style>
 
+    <!-- The one look of the No match line of a search list. -->
+    <Style Selector="TextBlock.noMatch">
+        <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
+        <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+        <Setter Property="Text" Value="No match" />
+    </Style>
+
     <Style Selector="TextBlock:disabled">
         <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
     </Style>

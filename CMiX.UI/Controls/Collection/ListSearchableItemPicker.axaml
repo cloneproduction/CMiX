@@ -19,12 +19,7 @@
             ItemsSource="{Binding Matches, ElementName=listSearchableItemPicker}"
             TextPath="{Binding TextPath, ElementName=listSearchableItemPicker}" />
 
-        <TextBlock
-            x:Name="PART_NoMatch"
-            Padding="{DynamicResource PaddingControl}"
-            IsVisible="False"
-            Opacity="0.5"
-            Text="No match" />
+        <TextBlock x:Name="PART_NoMatch" Classes="noMatch" IsVisible="False" />
 
     </StackPanel>
 
