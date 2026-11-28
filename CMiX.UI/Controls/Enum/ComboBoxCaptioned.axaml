@@ -11,20 +11,13 @@
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBox}"
             TrailingContent="{Binding TrailingContent, ElementName=comboBox}">
 
-            <Border
-                x:Name="mainBorder"
-                Background="{DynamicResource Grey500Brush}"
-                BorderBrush="Transparent">
-
-                <ui:ComboBoxCMiX
-                    x:Name="innerComboBox"
-                    ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBox}"
-                    ItemsSource="{Binding ItemsSource, ElementName=comboBox}"
-                    ItemTemplate="{Binding ItemTemplate, ElementName=comboBox}"
-                    SelectedItem="{Binding SelectedItem, ElementName=comboBox, Mode=OneWay}"
-                    ui:ComboBoxSearch.IsSearchable="{Binding IsSearchable, ElementName=comboBox}" />
-
-            </Border>
+            <ui:ComboBoxCMiX
+                x:Name="innerComboBox"
+                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBox}"
+                ItemsSource="{Binding ItemsSource, ElementName=comboBox}"
+                ItemTemplate="{Binding ItemTemplate, ElementName=comboBox}"
+                SelectedItem="{Binding SelectedItem, ElementName=comboBox, Mode=OneWay}"
+                ui:ComboBoxSearch.IsSearchable="{Binding IsSearchable, ElementName=comboBox}" />
 
         </ui:ContentControlSlots>
 
