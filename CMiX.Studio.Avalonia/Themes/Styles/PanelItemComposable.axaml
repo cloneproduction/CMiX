@@ -27,6 +27,9 @@
                     <Expander.Header>
                         <ui:RowContent
                             Name="PART_Header"
+                            HasDisclosureCell="True"
+                            CanOpen="True"
+                            IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             IconKey="{TemplateBinding IconKey}"
                             IconBrush="{TemplateBinding IconBrush}"
                             ui:IconState.IsMuted="{TemplateBinding IsChecked}"

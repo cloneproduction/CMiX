@@ -161,7 +161,7 @@
 
       </ControlTheme>
 
-    <!-- The header shows the fill of the card, open or closed. It has top corners when open. -->
+    <!-- The header shows the fill of the card, open or closed. Its content is a RowContent with the chevron cell, as a row of the tree. -->
     <ControlTheme x:Key="ExpanderItemHeader" TargetType="ToggleButton" BasedOn="{StaticResource ExpanderIndentedHeader}">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Background" Value="Transparent" />
@@ -170,29 +170,25 @@
                 <Border
                     Name="mainBorder"
                     Background="{TemplateBinding Background}"
-                    Height="{DynamicResource ControlHeightMD}"
-                    Padding="{DynamicResource PaddingControlTight}">
-                    <Grid
-                        ColumnDefinitions="19,*"
-                        ColumnSpacing="{DynamicResource SpacingSM}">
-                        <ui:Chevron
-                            Name="arrow"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
-                        <ContentPresenter
-                            Name="PART_ContentPresenter"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            Grid.Column="1"
-                            HorizontalAlignment="Stretch"
-                            RecognizesAccessKey="True"
-                            VerticalAlignment="Center" />
-                    </Grid>
+                    CornerRadius="{DynamicResource CornerRadiusAll}"
+                    Height="{DynamicResource ControlHeightMD}">
+                    <ContentPresenter
+                        Name="PART_ContentPresenter"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        HorizontalAlignment="Stretch"
+                        RecognizesAccessKey="True"
+                        VerticalAlignment="Center" />
                 </Border>
             </ControlTemplate>
         </Setter>
 
+        <Style Selector="^:checked">
+            <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+        </Style>
         <Style Selector="^:checked /template/ Border#mainBorder">
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusTop}" />
         </Style>
@@ -212,35 +208,41 @@
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
-                    Name="border"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{DynamicResource OutlineWidgetBrush}"
-                    BorderThickness="{DynamicResource OutlineThickness}"
-                    CornerRadius="{DynamicResource CornerRadiusAll}">
-                    <DockPanel>
-                        <ToggleButton
-                            Name="PART_toggle"
-                            Content="{TemplateBinding Header}"
-                            DockPanel.Dock="Top"
-                            Foreground="{DynamicResource ForegroundBrush}"
-                            HorizontalContentAlignment="Left"
-                            IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
-                            Theme="{StaticResource ExpanderItemHeader}"
-                            VerticalContentAlignment="Center" />
-                        <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
-                            <ContentPresenter
-                                Name="PART_ContentPresenter"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                Focusable="False"
-                                ui:EditCycle.IsLoop="True"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                Margin="{TemplateBinding Padding}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                        </ui:PanelCollapse>
-                    </DockPanel>
-                </Border>
+                <!-- The outline lies over the card, as on a row of the tree, so the header content starts at the same X. -->
+                <Panel>
+                    <Border
+                        Name="border"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{DynamicResource CornerRadiusAll}">
+                        <DockPanel>
+                            <ToggleButton
+                                Name="PART_toggle"
+                                Content="{TemplateBinding Header}"
+                                DockPanel.Dock="Top"
+                                HorizontalContentAlignment="Left"
+                                IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
+                                Theme="{StaticResource ExpanderItemHeader}"
+                                VerticalContentAlignment="Center" />
+                            <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Focusable="False"
+                                    ui:EditCycle.IsLoop="True"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    Margin="{TemplateBinding Padding}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </ui:PanelCollapse>
+                        </DockPanel>
+                    </Border>
+                    <Border
+                        Name="outline"
+                        BorderBrush="{DynamicResource OutlineWidgetBrush}"
+                        BorderThickness="{DynamicResource OutlineThickness}"
+                        CornerRadius="{DynamicResource CornerRadiusAll}"
+                        IsHitTestVisible="False" />
+                </Panel>
             </ControlTemplate>
         </Setter>
 

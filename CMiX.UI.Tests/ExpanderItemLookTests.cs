@@ -32,11 +32,12 @@ namespace CMiX.UI.Tests
         public void Show_ACard_HasTheFillAndTheOutlineOfATreeRow(bool isExpanded)
         {
             var card = Show(isExpanded);
-            var border = Parts.Find<Border>(card, "border");
+            var outline = Parts.Find<Border>(card, "outline");
 
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(border.Background));
-            Assert.Equal(Tokens.Color("OutlineWidgetBrush"), ColorOf(border.BorderBrush));
-            Assert.Equal(Tokens.Get<Avalonia.Thickness>("OutlineThickness"), border.BorderThickness);
+            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Parts.Find<Border>(card, "border").Background));
+            Assert.Equal(Tokens.Color("OutlineWidgetBrush"), ColorOf(outline.BorderBrush));
+            Assert.Equal(Tokens.Get<Avalonia.Thickness>("OutlineThickness"), outline.BorderThickness);
+            Assert.False(outline.IsHitTestVisible);
         }
 
         [AvaloniaTheory]

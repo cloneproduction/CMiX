@@ -429,7 +429,7 @@ namespace CMiX.UI.Tests
         public static TheoryData<string> Kinds => new() { "default", "ExpanderItem", "indented" };
 
         [AvaloniaFact]
-        public void IsExpanded_ItemClosedAndOpen_GivesTheHeaderNoFillAndTheTopCorners()
+        public void IsExpanded_ItemClosedAndOpen_GivesTheHeaderNoFillAndTheCornersOfTheCard()
         {
             var expander = (Expander)ShowExpander("ExpanderItem");
             var header = expander.GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
@@ -437,6 +437,7 @@ namespace CMiX.UI.Tests
             expander.IsExpanded = false;
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(0, ((ISolidColorBrush)header.Background!).Color.A);
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), header.CornerRadius);
 
             expander.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();

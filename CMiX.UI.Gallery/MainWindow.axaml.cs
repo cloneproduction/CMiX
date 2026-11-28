@@ -16,6 +16,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups;
+using CMiX.UI.Rows;
 
 namespace CMiX.UI.Gallery
 {
@@ -222,10 +223,18 @@ namespace CMiX.UI.Gallery
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(8) };
             row.Children.Add(Kind("Expander", open => new Expander { Header = "Header", Content = Content(), IsExpanded = open }));
-            row.Children.Add(Kind("ExpanderItem", open => new Expander { Theme = Theme("ExpanderItem"), Header = "Header", Content = Content(), IsExpanded = open }));
+            row.Children.Add(Kind("ExpanderItem", open => ExpanderItem(Content(), open)));
             row.Children.Add(Kind("ExpanderIndented", open => new ExpanderIndented { Header = "Header", Content = Content(), IsExpanded = open }));
             row.Children.Add(Kind("ComboBox", open => new ComboBox { ItemsSource = new[] { "Item A" }, SelectedIndex = 0, Width = 150, IsDropDownOpen = false }));
             return Frame("Chevrons", "chevrons", row);
+        }
+
+        // The header of an ExpanderItem is a RowContent: it draws the chevron cell, as a row of the tree.
+        private static Expander ExpanderItem(Control content, bool open)
+        {
+            var card = new Expander { Theme = Theme("ExpanderItem"), Content = content, IsExpanded = open };
+            card.Header = new RowContent { Text = "Header", IsReadOnly = true, HasDisclosureCell = true, CanOpen = true, [!RowContent.IsOpenProperty] = card[!Expander.IsExpandedProperty] };
+            return card;
         }
 
         private Control Frame(string title, string kind, Control content)

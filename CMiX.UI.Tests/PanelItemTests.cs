@@ -163,11 +163,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_NoIconKey_HidesTheIconCell()
+        public void Show_NoIconKey_HidesTheKindIconAndKeepsTheChevronCell()
         {
             var (_, item) = Show();
 
-            Assert.False(Parts.Find<Border>(HeaderOf(item), "PART_Icons").IsVisible);
+            Assert.False(Parts.Find<AppIcon>(HeaderOf(item), "PART_KindIcon").IsVisible);
+            Assert.True(Parts.Find<Border>(HeaderOf(item), "PART_Icons").IsVisible);
         }
 
         [AvaloniaFact]
