@@ -147,12 +147,6 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-        <Style Selector="^:selected /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
-        </Style>
-        <Style Selector="^:pointerover:not(:selected) /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemCMiX}" />

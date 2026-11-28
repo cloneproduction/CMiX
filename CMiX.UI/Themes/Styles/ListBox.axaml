@@ -197,15 +197,10 @@
             <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
         <Style Selector="^:selected /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
-        </Style>
-        <Style Selector="^:selected:pointerover /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
         </Style>
     </ControlTheme>
 

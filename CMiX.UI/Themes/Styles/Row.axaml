@@ -13,6 +13,15 @@
         <Style Selector="^.highlighted /template/ Border#root">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
         </Style>
+        <Style Selector="^:pointerover /template/ Border#root">
+            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#root">
+            <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
+        </Style>
+        <Style Selector="^:selected:pointerover /template/ Border#root">
+            <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
+        </Style>
         <Style Selector="^:disabled /template/ Border#root">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
@@ -34,6 +43,10 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+        <!-- The pointer does not light the row. Only the highlight does. -->
+        <Style Selector="^:pointerover:not(.highlighted) /template/ Border#root">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>

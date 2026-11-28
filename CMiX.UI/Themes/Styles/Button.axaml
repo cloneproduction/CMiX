@@ -272,9 +272,6 @@
         <Style Selector="^:pointerover, ^.highlighted">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="^:pointerover /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-        </Style>
     </ControlTheme>
 
     <!-- A button whose Caption is its label. Under the pointer and while pressed it has the accent. -->
