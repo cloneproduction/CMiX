@@ -8,6 +8,10 @@
         <Setter Property="Spacing" Value="{DynamicResource SpacingStitched}" />
         <Setter Property="(ui:PositionedControl.Stitched)" Value="True" />
     </Style>
+    <!-- The control under the pointer or with the focus draws above its neighbours, so its shared line is whole. -->
+    <Style Selector="ui|StackPanelPositioned > :is(Control):pointerover, ui|StackPanelPositioned > :is(Control):focus-within">
+        <Setter Property="ZIndex" Value="1" />
+    </Style>
     <!-- A popup is a new surface: its content is not part of the stitched group of its owner. -->
     <Style Selector="Popup">
         <Setter Property="(ui:PositionedControl.Stitched)" Value="False" />

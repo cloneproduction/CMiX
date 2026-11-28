@@ -256,6 +256,10 @@
                 </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
+        <!-- The item under the pointer or with the focus draws above its neighbours, so its shared line is whole. -->
+        <Style Selector="^:pointerover, ^:focus-within">
+            <Setter Property="ZIndex" Value="1" />
+        </Style>
         <Style Selector="^:pointerover:not(:selected)">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>

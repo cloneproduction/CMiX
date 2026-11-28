@@ -8,5 +8,9 @@
         <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingStitched}" />
         <Setter Property="(ui:PositionedControl.Stitched)" Value="True" />
     </Style>
+    <!-- The control under the pointer or with the focus draws above its neighbours, so its shared line is whole. -->
+    <Style Selector="ui|DockPanelPositioned > :is(Control):pointerover, ui|DockPanelPositioned > :is(Control):focus-within">
+        <Setter Property="ZIndex" Value="1" />
+    </Style>
 
 </Styles>

@@ -77,6 +77,20 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void PointerOver_AMiddleChoiceOfAJoinedList_DrawsAboveItsNeighbours()
+        {
+            var list = new ListBox { Theme = Tokens.Theme("ListBoxInline"), ItemsSource = new[] { "A", "B", "C" }, Width = 120 };
+            var window = TestWindow.Show(list, 300, 100);
+            var items = list.GetVisualDescendants().OfType<ListBoxItem>().ToArray();
+
+            window.MouseMove(items[1].TranslatePoint(new Point(10, 10), window)!.Value);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(items[1].ZIndex > items[0].ZIndex);
+            Assert.True(items[1].ZIndex > items[2].ZIndex);
+        }
+
+        [AvaloniaFact]
         public void Focus_AMiddleTextBox_DrawsAboveItsNeighbours()
         {
             var boxes = new[] { new TextBox { Width = 40 }, new TextBox { Width = 40 }, new TextBox { Width = 40 } };
