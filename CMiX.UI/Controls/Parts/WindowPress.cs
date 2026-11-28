@@ -22,21 +22,18 @@ namespace CMiX.UI.Controls.Parts
 
         public TopLevel TopLevel { get; }
 
-        public static WindowPress? Hook(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler)
+        public static WindowPress? Hook(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler) =>
+            HookOnTopLevel(owner, phase, handler, handledEventsToo: false);
+
+        public static WindowPress? HookHandledToo(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler) =>
+            HookOnTopLevel(owner, phase, handler, handledEventsToo: true);
+
+        private static WindowPress? HookOnTopLevel(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler, bool handledEventsToo)
         {
             var topLevel = TopLevel.GetTopLevel(owner);
             if (topLevel == null) return null;
 
-            topLevel.AddHandler(InputElement.PointerPressedEvent, handler, phase);
-            return new WindowPress(topLevel, handler);
-        }
-
-        public static WindowPress? HookHandledToo(Visual owner, RoutingStrategies phase, EventHandler<PointerPressedEventArgs> handler)
-        {
-            var topLevel = TopLevel.GetTopLevel(owner);
-            if (topLevel == null) return null;
-
-            topLevel.AddHandler(InputElement.PointerPressedEvent, handler, phase, handledEventsToo: true);
+            topLevel.AddHandler(InputElement.PointerPressedEvent, handler, phase, handledEventsToo);
             return new WindowPress(topLevel, handler);
         }
 

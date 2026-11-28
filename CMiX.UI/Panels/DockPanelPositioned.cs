@@ -2,11 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
-using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.VisualTree;
 
 namespace CMiX.UI.Panels
 {
@@ -14,11 +11,6 @@ namespace CMiX.UI.Panels
     // left side, then the control that fills, then the right side. A Popup and a hidden control are not part of the row.
     public class DockPanelPositioned : DockPanel, IPanelPositioned
     {
-        static DockPanelPositioned()
-        {
-            IsVisibleProperty.Changed.AddClassHandler<Control>((child, _) => (child.GetVisualParent() as DockPanelPositioned)?.UpdateChildPositions());
-        }
-
         public DockPanelPositioned()
         {
             // Avalonia panels have no OnVisualChildrenChanged; the children collection raises changes instead.
@@ -30,16 +22,40 @@ namespace CMiX.UI.Panels
         private void UpdateChildPositions() =>
             ChildPositions.AssignRow(this, ScreenOrder());
 
+        // The last control waits in candidate: it fills when LastChildFill is set, else it docks like the others.
         private List<Control> ScreenOrder()
         {
-            var row = Children.OfType<Control>().Where(child => child is not Popup).ToList();
-            var filler = LastChildFill ? row.LastOrDefault() : null;
-            var docked = row.Where(child => child != filler).ToList();
+            var left = new List<Control>();
+            var right = new List<Control>();
+            Control? candidate = null;
+            foreach (var child in Children)
+            {
+                if (child is Popup)
+                    continue;
+                if (candidate != null)
+                    AddToSide(candidate, left, right);
+                candidate = child;
+            }
 
-            var left = docked.Where(child => GetDock(child) != Dock.Right);
-            var right = docked.Where(child => GetDock(child) == Dock.Right).Reverse();
+            if (candidate != null)
+            {
+                if (LastChildFill)
+                    left.Add(candidate);
+                else
+                    AddToSide(candidate, left, right);
+            }
 
-            return left.Concat(filler is null ? [] : [filler]).Concat(right).ToList();
+            left.AddRange(right);
+            return left;
+        }
+
+        // A right control goes before the right controls already found: the first one is at the far right.
+        private static void AddToSide(Control child, List<Control> left, List<Control> right)
+        {
+            if (GetDock(child) == Dock.Right)
+                right.Insert(0, child);
+            else
+                left.Add(child);
         }
     }
 }

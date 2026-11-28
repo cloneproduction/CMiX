@@ -27,6 +27,16 @@
                             VerticalAlignment="Center"
                             Background="Transparent"
                             DockPanel.Dock="Left">
+                            <!-- A row without a cell and without an icon has no gap before its name. -->
+                            <Border.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                    <Binding Path="HasDisclosureCell" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding
+                                        Converter="{x:Static StringConverters.IsNotNullOrEmpty}"
+                                        Path="IconKey"
+                                        RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Border.IsVisible>
                             <ui:StackPanelIcons>
                                 <!-- The cell takes the press beside the glyph of the chevron. -->
                                 <Panel

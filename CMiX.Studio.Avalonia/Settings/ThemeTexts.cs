@@ -16,12 +16,10 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public string? On { get; set; }
 
-        public IEnumerable<KeyValuePair<string, string>> Roles()
-        {
-            if (!string.IsNullOrEmpty(Normal)) yield return new("Text", Normal);
-            if (!string.IsNullOrEmpty(Quiet)) yield return new("TextQuiet", Quiet);
-            if (!string.IsNullOrEmpty(Muted)) yield return new("TextMuted", Muted);
-            if (!string.IsNullOrEmpty(On)) yield return new("TextOn", On);
-        }
+        public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
+            new("Text", Normal),
+            new("TextQuiet", Quiet),
+            new("TextMuted", Muted),
+            new("TextOn", On));
     }
 }

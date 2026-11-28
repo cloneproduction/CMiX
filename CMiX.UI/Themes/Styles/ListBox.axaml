@@ -15,11 +15,7 @@
 
     <ControlTheme x:Key="{x:Type ui:ListBoxCMiX}" TargetType="ui:ListBoxCMiX">
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemCMiX}" />
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingItem}" />
-            </ItemsPanelTemplate>
-        </Setter>
+        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="Template">
@@ -69,11 +65,7 @@
 
     <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemCMiX}" />
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingItem}" />
-            </ItemsPanelTemplate>
-        </Setter>
+        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="Template">
@@ -107,11 +99,7 @@
     <ControlTheme x:Key="ListBoxEditableList" TargetType="ListBox">
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemBasic}" />
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingItem}" />
-            </ItemsPanelTemplate>
-        </Setter>
+        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border

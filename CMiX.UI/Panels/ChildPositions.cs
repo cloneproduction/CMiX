@@ -20,17 +20,24 @@ namespace CMiX.UI.Panels
     {
         static ChildPositions()
         {
-            PositionedControl.PositionProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
+            PositionedControl.PositionProperty.Changed.AddClassHandler<Control>((control, _) => OnPositionChanged(control));
             PositionedControl.StitchedProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
             PositionedControl.ColumnPositionProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
             ContentControl.ContentProperty.Changed.AddClassHandler<ContentControl>((slot, _) => PassToContent(slot));
             StyledElement.ParentProperty.Changed.AddClassHandler<Control>((content, _) => PassToContent(content.Parent as Control));
-            PositionedControl.PositionProperty.Changed.AddClassHandler<Control>((panel, _) => (panel as IPanelPositioned)?.UpdateChildPositions());
+            Visual.IsVisibleProperty.Changed.AddClassHandler<Control>((child, _) => (child.GetVisualParent() as IPanelPositioned)?.UpdateChildPositions());
             StackPanel.SpacingProperty.Changed.AddClassHandler<StackPanelPositioned>((row, _) => UpdateInnerPanels(row));
             DockPanel.HorizontalSpacingProperty.Changed.AddClassHandler<DockPanelPositioned>((row, _) => UpdateInnerPanels(row));
             UniformGrid.ColumnSpacingProperty.Changed.AddClassHandler<UniformGridPositioned>((row, _) => UpdateInnerPanels(row));
             InputElement.IsPointerOverProperty.Changed.AddClassHandler<Control>((child, _) => RaiseWhenActive(child));
             InputElement.IsKeyboardFocusWithinProperty.Changed.AddClassHandler<Control>((child, _) => RaiseWhenActive(child));
+        }
+
+        // A slot passes its new position to its content. A panel passes it to its children.
+        private static void OnPositionChanged(Control control)
+        {
+            PassToContent(control);
+            (control as IPanelPositioned)?.UpdateChildPositions();
         }
 
         // The controls of a stitched panel overlap by one line. The control under the pointer or with the focus draws above its neighbours, so its line is whole.
@@ -58,10 +65,7 @@ namespace CMiX.UI.Panels
             var outer = OuterPlaceOf(panel);
             var shown = row.Where(child => child.IsVisible).ToList();
             for (int i = 0; i < shown.Count; i++)
-            {
                 PositionedControl.SetPosition(shown[i], ControlPositionRules.PlaceInRow(outer, i, shown.Count));
-                PassToContent(shown[i]);
-            }
         }
 
         // A row with a gap is not joined: a panel inside it keeps all its outer sides.
@@ -88,7 +92,6 @@ namespace CMiX.UI.Panels
                 var position = PlaceInColumn(i, shown.Count);
                 PositionedControl.SetPosition(shown[i], position);
                 PositionedControl.SetColumnPosition(shown[i], position);
-                PassToContent(shown[i]);
             }
         }
 

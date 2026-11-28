@@ -103,7 +103,8 @@ namespace CMiX.UI.Popups
             return pos.X >= -far && pos.Y >= -far && pos.X <= size.Width + far && pos.Y <= size.Height + far;
         }
 
-        public static bool IsEditing(Control? content) => ModesOf(content).Count > 0;
+        public static bool IsEditing(Control? content) =>
+            content != null && content.GetVisualDescendants().OfType<IModeTemporary>().Any(mode => mode.IsInMode);
 
         // Commits every mode of the content and says whether there was one. The controls of a popup cannot do it
         // themselves: a popup is a window of its own, and a press in the main window does not reach it.

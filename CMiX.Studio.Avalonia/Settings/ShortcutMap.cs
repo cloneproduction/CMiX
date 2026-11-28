@@ -173,7 +173,7 @@ namespace CMiX.Studio.Avalonia.Settings
                 {
                     Save();
                 }
-                catch (Exception ex) when (IsFileError(ex))
+                catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
                 {
                     // The defaults stay in use.
                 }
@@ -191,9 +191,6 @@ namespace CMiX.Studio.Avalonia.Settings
 
             RaiseChanged();
         }
-
-        // True for the errors of a file that can not be read or written, for example a locked file or a bad path.
-        public static bool IsFileError(Exception ex) => ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException;
 
         // The file keeps the D form of a digit key, for example "Ctrl+D1".
         public void Save()

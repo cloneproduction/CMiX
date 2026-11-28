@@ -41,5 +41,8 @@ namespace CMiX.Studio.Avalonia.Settings
         }
 
         public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
+
+        // True for the errors of a file that can not be read or written, for example a locked file or a bad path.
+        public static bool IsFileError(Exception ex) => ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException;
     }
 }

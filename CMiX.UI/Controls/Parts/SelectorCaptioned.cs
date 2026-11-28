@@ -126,6 +126,9 @@ namespace CMiX.UI.Controls.Parts
         {
             var selected = SelectedItem;
             if (selected == null || _inner == null) return;
+            // A pending selection has the item but no index: it must be set again.
+            if (_inner.SelectedIndex >= 0 && Equals(_inner.SelectedItem, selected))
+                return;
             _inner.SelectedItem = null;
             _inner.SelectedItem = selected;
         }

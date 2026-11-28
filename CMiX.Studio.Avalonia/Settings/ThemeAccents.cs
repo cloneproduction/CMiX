@@ -12,10 +12,8 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public string? Muted { get; set; }
 
-        public IEnumerable<KeyValuePair<string, string>> Roles()
-        {
-            if (!string.IsNullOrEmpty(On)) yield return new("Accent", On);
-            if (!string.IsNullOrEmpty(Muted)) yield return new("AccentMuted", Muted);
-        }
+        public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
+            new("Accent", On),
+            new("AccentMuted", Muted));
     }
 }

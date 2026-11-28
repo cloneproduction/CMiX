@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.IO;
 
 namespace CMiX.Studio.Avalonia.Settings
 {
@@ -47,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Settings
                 JsonSettingsFile.Save(FilePath, Current);
                 lastText = text;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
             {
                 // A disk that refuses the write loses the change, the Studio closes in every case.
             }

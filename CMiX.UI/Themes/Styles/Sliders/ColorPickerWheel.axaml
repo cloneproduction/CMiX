@@ -114,7 +114,7 @@
                     <Border
                         Name="sliderBorder"
                         BorderBrush="Black"
-                        BorderThickness="1">
+                        BorderThickness="{DynamicResource OutlineThickness}">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                                 <GradientStop Color="White" Offset="0" />

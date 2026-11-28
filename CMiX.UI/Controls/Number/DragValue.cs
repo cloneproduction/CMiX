@@ -17,6 +17,8 @@ namespace CMiX.UI.Controls.Number
     public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValue
     {
         private Border? _borderValueDisplay;
+        private Button? _addButton;
+        private Button? _subButton;
         private Point? _mouseDownPos;
         private Point? _cursorDownScreenPos;
         private bool _dragging;
@@ -36,24 +38,38 @@ namespace CMiX.UI.Controls.Number
         {
             base.OnApplyTemplate(e);
 
+            if (_borderValueDisplay != null)
+            {
+                _borderValueDisplay.RemoveHandler(PointerPressedEvent, Border_PointerPressed);
+                _borderValueDisplay.RemoveHandler(PointerReleasedEvent, Border_PointerReleased);
+                _borderValueDisplay.RemoveHandler(PointerMovedEvent, Border_PointerMoved);
+                _borderValueDisplay.PointerCaptureLost -= Border_PointerCaptureLost;
+            }
+            if (_addButton != null)
+                _addButton.Click -= AddButton_Click;
+            if (_subButton != null)
+                _subButton.Click -= SubButton_Click;
+
             _borderValueDisplay = e.NameScope.Find<Border>("borderValueDisplay");
-            var addButton = e.NameScope.Find<Button>("AddButton");
-            var subButton = e.NameScope.Find<Button>("SubButton");
+            _addButton = e.NameScope.Find<Button>("AddButton");
+            _subButton = e.NameScope.Find<Button>("SubButton");
 
             if (_borderValueDisplay != null)
             {
                 _borderValueDisplay.AddHandler(PointerPressedEvent, Border_PointerPressed, RoutingStrategies.Tunnel);
                 _borderValueDisplay.AddHandler(PointerReleasedEvent, Border_PointerReleased, RoutingStrategies.Tunnel);
                 _borderValueDisplay.AddHandler(PointerMovedEvent, Border_PointerMoved, RoutingStrategies.Tunnel);
-                _borderValueDisplay.PointerCaptureLost += (s, ev) => EndDrag();
+                _borderValueDisplay.PointerCaptureLost += Border_PointerCaptureLost;
             }
 
-            if (addButton != null)
-                addButton.Click += AddButton_Click;
+            if (_addButton != null)
+                _addButton.Click += AddButton_Click;
 
-            if (subButton != null)
-                subButton.Click += SubButton_Click;
+            if (_subButton != null)
+                _subButton.Click += SubButton_Click;
         }
+
+        private void Border_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
 
 
         bool IValueText.CanCopyValueText() => true;

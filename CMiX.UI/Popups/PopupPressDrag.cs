@@ -285,8 +285,10 @@ namespace CMiX.UI.Popups
         {
             if (ItemsControl.ItemsControlFromItemContainer(item) is { } menu)
             {
-                foreach (var other in menu.GetRealizedContainers().OfType<MenuItem>().Where(other => other != item))
+                foreach (var container in menu.GetRealizedContainers())
                 {
+                    if (container is not MenuItem other || ReferenceEquals(other, item))
+                        continue;
                     other.Close();
                     other.IsSelected = false;
                 }

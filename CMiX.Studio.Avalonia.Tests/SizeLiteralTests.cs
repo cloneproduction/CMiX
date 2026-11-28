@@ -37,7 +37,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Width=\"266\"", "the drop down of the combo box, to put on the scale"),
             ("CMiX.UI/Themes/Styles/Menu/PopupFlyout.axaml", "Property=\"Width\" Value=\"300\"", "the width of a popup flyout, to put on the scale"),
             ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "MaxWidth=\"420\"", "the line length of a message, to put on the scale"),
-            ("CMiX.UI/Controls/Parts/TextBoxSearch.axaml", "Padding=\"28,0,6,0\"", "room for the search icon at the left of the text, TextBoxSearch.axaml.cs holds the same numbers"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
             ("CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml", "Property=\"Padding\" Value=\"1,0,0,0\"", "the item padding that puts the name of a row at the place of the name in the tree"),
@@ -45,8 +44,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "BorderThickness=\"1\"", "the black frame of the brightness slider must show on every hue"),
-            ("CMiX.UI/Themes/Styles/Tab.axaml", "Property=\"BorderThickness\" Value=\"0,0,0,3\"", "the underline of the selected tab, the tabs do not change in the Dark Pro plan"),
         };
 
         private static bool IsZero(Match match) =>

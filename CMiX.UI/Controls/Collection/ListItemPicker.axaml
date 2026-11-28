@@ -23,13 +23,10 @@
         ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
         ui:ScrollStep.VisibleItemCount="{DynamicResource ComboBoxVisibleItems}">
 
-        <ItemsControl x:Name="PART_Items" ItemsSource="{Binding ItemsSource, ElementName=listItemPicker}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="{DynamicResource SpacingItem}" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-        </ItemsControl>
+        <ItemsControl
+            x:Name="PART_Items"
+            ItemsPanel="{StaticResource ItemsPanelRows}"
+            ItemsSource="{Binding ItemsSource, ElementName=listItemPicker}" />
 
     </ScrollViewer>
 

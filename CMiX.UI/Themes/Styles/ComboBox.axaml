@@ -40,11 +40,7 @@
 
     <!-- Structural skeleton from Avalonia.Themes.Simple ComboBox, CMiX visuals applied -->
     <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingItem}" />
-            </ItemsPanelTemplate>
-        </Setter>
+        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

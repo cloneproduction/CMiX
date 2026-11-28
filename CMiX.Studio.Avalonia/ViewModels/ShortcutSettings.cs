@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                 map.Save();
                 SaveError = null;
             }
-            catch (Exception ex) when (ShortcutMap.IsFileError(ex))
+            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
             {
                 SaveError = $"The shortcuts are not saved: {ex.Message}";
             }

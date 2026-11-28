@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -27,11 +26,21 @@ namespace CMiX.UI.Controls.Parts
                 return;
 
             // A control with its own mode holds this field and ends the mode itself.
-            if (field.GetVisualAncestors().OfType<IModeTemporary>().Any())
+            if (HasModeAncestor(field))
                 return;
 
             End(field);
             field.SetValue(TypingMode.PressProperty, PressEndsMode.Start(field, new TypingMode(field)));
+        }
+
+        private static bool HasModeAncestor(Visual field)
+        {
+            for (var parent = field.GetVisualParent(); parent != null; parent = parent.GetVisualParent())
+            {
+                if (parent is IModeTemporary)
+                    return true;
+            }
+            return false;
         }
 
         private static void OnLostFocus(TextBox field, RoutedEventArgs e)

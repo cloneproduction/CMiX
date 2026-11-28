@@ -10,11 +10,7 @@
         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
         <!-- The drop down of the main menu has the look of a context menu: the rows of MenuItemContext in a PopupFrame. -->
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingItem}" />
-            </ItemsPanelTemplate>
-        </Setter>
+        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border

@@ -11,16 +11,16 @@ namespace CMiX.UI.Controls.Parts
     internal static class ScreenOf
     {
         // The screen rectangle of the bounds of the visual.
-        public static PixelRect Rect(Visual visual) =>
-            new PixelRect(
-                visual.PointToScreen(new Point(0, 0)),
-                visual.PointToScreen(new Point(visual.Bounds.Width, visual.Bounds.Height)));
+        public static PixelRect Rect(Visual visual) => FromOrigin(visual, visual.Bounds.Size);
 
         // The screen rectangle of the client area of the top level.
-        public static PixelRect ClientArea(TopLevel topLevel) =>
+        public static PixelRect ClientArea(TopLevel topLevel) => FromOrigin(topLevel, topLevel.ClientSize);
+
+        // The screen rectangle from the origin of the visual to the size.
+        private static PixelRect FromOrigin(Visual visual, Size size) =>
             new PixelRect(
-                topLevel.PointToScreen(new Point(0, 0)),
-                topLevel.PointToScreen(new Point(topLevel.ClientSize.Width, topLevel.ClientSize.Height)));
+                visual.PointToScreen(new Point(0, 0)),
+                visual.PointToScreen(new Point(size.Width, size.Height)));
 
         // The screen point of the pointer, through the visual.
         public static PixelPoint Pointer(PointerEventArgs e, Visual visual) => visual.PointToScreen(e.GetPosition(visual));

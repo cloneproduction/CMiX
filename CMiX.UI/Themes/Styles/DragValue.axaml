@@ -111,12 +111,10 @@
         <Style Selector="^:pressed /template/ ui|ButtonIcon#SubButton">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <Style Selector="^:pressed /template/ ui|ButtonIcon#AddButton">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
 
         <Style Selector="^ /template/ TextBlock#valueDisplay">

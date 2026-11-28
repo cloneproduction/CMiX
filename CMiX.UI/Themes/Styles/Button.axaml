@@ -151,11 +151,7 @@
              field in every state and no outline of its own: the field draws the line around it. -->
         <Style Selector="^.input">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
             <Setter Property="BorderThickness" Value="0" />
-        </Style>
-        <Style Selector="^.input:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputHoverBrush}" />
         </Style>
         <Style Selector="^.input:pointerover /template/ ui|BorderPositioned#border">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputHoverBrush}" />

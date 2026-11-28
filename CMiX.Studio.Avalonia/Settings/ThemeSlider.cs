@@ -10,9 +10,7 @@ namespace CMiX.Studio.Avalonia.Settings
     {
         public string? Fill { get; set; }
 
-        public IEnumerable<KeyValuePair<string, string>> Roles()
-        {
-            if (!string.IsNullOrEmpty(Fill)) yield return new("SliderFill", Fill);
-        }
+        public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
+            new KeyValuePair<string, string?>("SliderFill", Fill));
     }
 }

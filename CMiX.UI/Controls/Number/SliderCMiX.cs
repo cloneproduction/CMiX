@@ -87,7 +87,6 @@ namespace CMiX.UI.Controls.Number
         private static readonly StyledProperty<CornerRadius> RadiusTokenProperty =
             AvaloniaProperty.Register<SliderCMiX, CornerRadius>("RadiusToken");
 
-        private IDisposable? radiusBinding;
         private RepeatButton? increaseButton;
 
         bool IValueText.CanCopyValueText() => true;
@@ -117,6 +116,7 @@ namespace CMiX.UI.Controls.Number
             AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing, () => new[] { TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty);
+            CornerRadiusToken.Follow(this, RadiusTokenProperty);
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -125,24 +125,11 @@ namespace CMiX.UI.Controls.Number
             Border = e.NameScope.Find<Border>("sliderBorder");
 
             if (increaseButton != null)
-                increaseButton.PropertyChanged -= OnIncreaseButtonPropertyChanged;
+                increaseButton.SizeChanged -= OnIncreaseButtonSizeChanged;
             increaseButton = e.NameScope.Find<RepeatButton>("PART_IncreaseButton");
             if (increaseButton != null)
-                increaseButton.PropertyChanged += OnIncreaseButtonPropertyChanged;
+                increaseButton.SizeChanged += OnIncreaseButtonSizeChanged;
             UpdateFillCorners();
-        }
-
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            radiusBinding = this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
-        }
-
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            radiusBinding?.Dispose();
-            radiusBinding = null;
-            base.OnDetachedFromVisualTree(e);
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -152,11 +139,7 @@ namespace CMiX.UI.Controls.Number
                 UpdateFillCorners();
         }
 
-        private void OnIncreaseButtonPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property == BoundsProperty)
-                UpdateFillCorners();
-        }
+        private void OnIncreaseButtonSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateFillCorners();
 
         private void UpdateFillCorners()
         {

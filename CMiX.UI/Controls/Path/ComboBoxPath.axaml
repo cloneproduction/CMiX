@@ -16,6 +16,7 @@
             </Button>
             <ui:ComboBoxCMiX
                 x:Name="pathComboBox"
+                ItemsPanel="{StaticResource ItemsPanelRows}"
                 ItemsSource="{Binding ItemsSource, ElementName=comboBoxPath}"
                 SelectedItem="{Binding SelectedItem, ElementName=comboBoxPath}">
                 <ui:ComboBoxCMiX.ItemTemplate>
@@ -23,11 +24,6 @@
                         <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
                     </DataTemplate>
                 </ui:ComboBoxCMiX.ItemTemplate>
-                <ui:ComboBoxCMiX.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Spacing="{DynamicResource SpacingItem}" />
-                    </ItemsPanelTemplate>
-                </ui:ComboBoxCMiX.ItemsPanel>
             </ui:ComboBoxCMiX>
         </ui:DockPanelPositioned>
     </ui:ContentCaptioned>

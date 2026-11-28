@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -28,7 +27,15 @@ namespace CMiX.UI.Controls.Parts
         private static readonly StyledProperty<CornerRadius> PlaceCornersProperty =
             AvaloniaProperty.Register<BorderPositioned, CornerRadius>("PlaceCorners");
 
-        private IDisposable[] bindings = [];
+        // The shape is bound at style priority, so a value that the template or a local setter gives wins.
+        public BorderPositioned()
+        {
+            CornerRadiusToken.Follow(this, RadiusTokenProperty);
+            this.Bind(CornerRadiusProperty, this.GetObservable(PlaceCornersProperty), BindingPriority.Style);
+            this.Bind(BorderThicknessProperty, this.GetResourceObservable("OutlineThickness"), BindingPriority.Style);
+            this.Bind(ClipToBoundsProperty, this.GetObservable(ClipsContentProperty), BindingPriority.Style);
+            UpdateShape();
+        }
 
         public bool ClipsContent
         {
@@ -40,28 +47,6 @@ namespace CMiX.UI.Controls.Parts
         {
             get => GetValue(CornersProperty);
             set => SetValue(CornersProperty, value);
-        }
-
-        // The shape is bound at style priority, so a value that the template or a local setter gives wins.
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            bindings =
-            [
-                this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll")),
-                this.Bind(CornerRadiusProperty, this.GetObservable(PlaceCornersProperty), BindingPriority.Style),
-                this.Bind(BorderThicknessProperty, this.GetResourceObservable("OutlineThickness"), BindingPriority.Style),
-                this.Bind(ClipToBoundsProperty, this.GetObservable(ClipsContentProperty), BindingPriority.Style),
-            ];
-            UpdateShape();
-        }
-
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            foreach (var binding in bindings)
-                binding.Dispose();
-            bindings = [];
-            base.OnDetachedFromVisualTree(e);
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

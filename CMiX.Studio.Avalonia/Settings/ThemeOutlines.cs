@@ -20,14 +20,12 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public string? Separator { get; set; }
 
-        public IEnumerable<KeyValuePair<string, string>> Roles()
-        {
-            if (!string.IsNullOrEmpty(Widget)) yield return new("OutlineWidget", Widget);
-            if (!string.IsNullOrEmpty(Input)) yield return new("OutlineInput", Input);
-            if (!string.IsNullOrEmpty(Popup)) yield return new("OutlinePopup", Popup);
-            if (!string.IsNullOrEmpty(Tooltip)) yield return new("OutlineTooltip", Tooltip);
-            if (!string.IsNullOrEmpty(Panel)) yield return new("OutlinePanel", Panel);
-            if (!string.IsNullOrEmpty(Separator)) yield return new("Separator", Separator);
-        }
+        public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
+            new("OutlineWidget", Widget),
+            new("OutlineInput", Input),
+            new("OutlinePopup", Popup),
+            new("OutlineTooltip", Tooltip),
+            new("OutlinePanel", Panel),
+            new("Separator", Separator));
     }
 }

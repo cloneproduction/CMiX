@@ -15,25 +15,21 @@
                         DockPanel.Dock="Left"
                         IsVisible="{TemplateBinding LeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <ContentPresenter
-                            Name="presenterLeading"
                             HorizontalAlignment="Center"
                             Content="{TemplateBinding LeadingContent}" />
                     </Panel>
 
                     <Panel
-                        Name="cellTrailing"
                         Width="{DynamicResource ControlHeightMD}"
                         DockPanel.Dock="Right"
                         IsVisible="{TemplateBinding TrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <ContentPresenter
-                            Name="presenterTrailing"
                             HorizontalAlignment="Center"
                             Content="{TemplateBinding TrailingContent}" />
                     </Panel>
 
                     <Border Name="borderContent">
                         <ContentPresenter
-                            Name="presenterContent"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />
                     </Border>

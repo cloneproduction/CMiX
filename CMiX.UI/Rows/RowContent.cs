@@ -149,21 +149,6 @@ namespace CMiX.UI.Rows
             _kindIcon = e.NameScope.Find<Control>("PART_KindIcon");
             _name = e.NameScope.Find<TextBoxEditable>("PART_Name");
             _toggles = e.NameScope.Find<Control>("PART_Toggles");
-            ShowIconCell();
-        }
-
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == IconKeyProperty || change.Property == HasDisclosureCellProperty)
-                ShowIconCell();
-        }
-
-        // A row without a cell and without an icon has no gap before its name.
-        private void ShowIconCell()
-        {
-            if (_icons != null)
-                _icons.IsVisible = HasDisclosureCell || !string.IsNullOrEmpty(IconKey);
         }
 
         // One rule for every row. A row that can not open has no disclosure, and its icon cell is a part of the empty area.

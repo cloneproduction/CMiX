@@ -51,7 +51,7 @@
         <Style Selector="^[TabStripPlacement=Top]:selected /template/ Border#innerBorder">
             <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
-            <Setter Property="BorderThickness" Value="0,0,0,3" />
+            <Setter Property="BorderThickness" Value="{DynamicResource TabUnderlineThickness}" />
         </Style>
     </ControlTheme>
 

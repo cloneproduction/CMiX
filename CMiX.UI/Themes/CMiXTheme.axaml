@@ -23,6 +23,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Tokens.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Templates/DataTemplateValueIcon.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/Templates/ItemsPanelRows.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/ScrollViewer.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/ToolTip.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/Label.axaml" />

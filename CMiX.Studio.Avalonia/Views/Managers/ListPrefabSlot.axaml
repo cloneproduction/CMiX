@@ -63,7 +63,6 @@
                 <ToggleButton
                     x:Name="swapToggle"
                     ui:ToggleButtonWheel.IsSteppable="False"
-                    ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=swapHost}"
                     Width="{DynamicResource ControlHeightMD}"
                     Height="{DynamicResource ControlHeightMD}"
                     Theme="{DynamicResource ToggleButtonSwap}"

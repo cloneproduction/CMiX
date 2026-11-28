@@ -32,20 +32,18 @@ namespace CMiX.Studio.Avalonia.Settings
 
         public string? Selected { get; set; }
 
-        public IEnumerable<KeyValuePair<string, string>> Roles()
-        {
-            if (!string.IsNullOrEmpty(Window)) yield return new("SurfaceWindow", Window);
-            if (!string.IsNullOrEmpty(Side)) yield return new("SurfaceSide", Side);
-            if (!string.IsNullOrEmpty(Panel)) yield return new("SurfacePanel", Panel);
-            if (!string.IsNullOrEmpty(Card)) yield return new("SurfaceCard", Card);
-            if (!string.IsNullOrEmpty(Toolbar)) yield return new("SurfaceToolbar", Toolbar);
-            if (!string.IsNullOrEmpty(Raised)) yield return new("SurfaceRaised", Raised);
-            if (!string.IsNullOrEmpty(Input)) yield return new("SurfaceInput", Input);
-            if (!string.IsNullOrEmpty(Popup)) yield return new("SurfacePopup", Popup);
-            if (!string.IsNullOrEmpty(SubBand)) yield return new("SurfaceSubBand", SubBand);
-            if (!string.IsNullOrEmpty(On)) yield return new("SurfaceOn", On);
-            if (!string.IsNullOrEmpty(Open)) yield return new("SurfaceOpen", Open);
-            if (!string.IsNullOrEmpty(Selected)) yield return new("SurfaceSelected", Selected);
-        }
+        public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
+            new("SurfaceWindow", Window),
+            new("SurfaceSide", Side),
+            new("SurfacePanel", Panel),
+            new("SurfaceCard", Card),
+            new("SurfaceToolbar", Toolbar),
+            new("SurfaceRaised", Raised),
+            new("SurfaceInput", Input),
+            new("SurfacePopup", Popup),
+            new("SurfaceSubBand", SubBand),
+            new("SurfaceOn", On),
+            new("SurfaceOpen", Open),
+            new("SurfaceSelected", Selected));
     }
 }
