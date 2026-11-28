@@ -45,12 +45,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Separator_TheRoleAndItsBrush_AreGrey500()
+        public void Separator_TheRoleAndItsBrush_AreTheValueOfCMiX()
         {
-            var grey500 = Color.Parse("#FF414141");
+            var separator = Color.Parse("#FF414141");
 
-            Assert.Equal(grey500, Tokens.Get<Color>("Separator"));
-            Assert.Equal(grey500, Tokens.Color("SeparatorBrush"));
+            Assert.Equal(separator, Tokens.Get<Color>("Separator"));
+            Assert.Equal(separator, Tokens.Color("SeparatorBrush"));
         }
 
         [AvaloniaTheory]

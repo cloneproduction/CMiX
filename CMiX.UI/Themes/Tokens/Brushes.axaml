@@ -19,16 +19,6 @@
 
     <SolidColorBrush x:Key="PanelSideOutlineBrush" Color="{DynamicResource PanelSideOutline}" />
 
-    <SolidColorBrush x:Key="Grey100Brush" Color="{DynamicResource Grey100}" />
-    <SolidColorBrush x:Key="Grey200Brush" Color="{DynamicResource Grey200}" />
-    <SolidColorBrush x:Key="Grey300Brush" Color="{DynamicResource Grey300}" />
-    <SolidColorBrush x:Key="Grey400Brush" Color="{DynamicResource Grey400}" />
-    <SolidColorBrush x:Key="Grey500Brush" Color="{DynamicResource Grey500}" />
-    <SolidColorBrush x:Key="Grey600Brush" Color="{DynamicResource Grey600}" />
-    <SolidColorBrush x:Key="Grey700Brush" Color="{DynamicResource Grey700}" />
-    <SolidColorBrush x:Key="Grey800Brush" Color="{DynamicResource Grey800}" />
-    <SolidColorBrush x:Key="Grey900Brush" Color="{DynamicResource Grey900}" />
-
     <!-- A Category icon in a muted row or card. -->
     <SolidColorBrush x:Key="IconMutedBrush" Color="{DynamicResource IconMuted}" />
 

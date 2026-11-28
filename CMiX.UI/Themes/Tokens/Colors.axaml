@@ -2,17 +2,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Color x:Key="Grey100">#FF0F0F0F</Color>
-    <Color x:Key="Grey150">#FF181818</Color>
-    <Color x:Key="Grey200">#FF212121</Color>
-    <Color x:Key="Grey300">#FF2B2B2B</Color>
-    <Color x:Key="Grey400">#FF363636</Color>
-    <Color x:Key="Grey500">#FF414141</Color>
-    <Color x:Key="Grey600">#FF4C4C4C</Color>
-    <Color x:Key="Grey700">#FF606060</Color>
-    <Color x:Key="Grey800">#FF808080</Color>
-    <Color x:Key="Grey900">#FFB1B1B1</Color>
-
     <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
 
     <!-- The colors of the kinds of row in the project tree, one for each TreeCategory.

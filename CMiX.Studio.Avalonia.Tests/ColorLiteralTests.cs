@@ -70,6 +70,32 @@ namespace CMiX.Studio.Avalonia.Tests
                 "Use a role of Colors.axaml and Brushes.axaml, or add the color to the list with its reason:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
         }
 
+        private static readonly Regex GreyKey = new(@"\bGrey\d{3}", RegexOptions.Compiled);
+
+        // The .axaml and .cs files of every project that is not a test project, without the build folders.
+        private static IEnumerable<string> ProductionFiles()
+        {
+            var separator = Path.DirectorySeparatorChar.ToString();
+            return Directory.EnumerateDirectories(SourceTree.Root())
+                .Where(project => !project.EndsWith(".Tests", StringComparison.Ordinal) && Directory.EnumerateFiles(project, "*.csproj").Any())
+                .SelectMany(project => Directory.EnumerateFiles(project, "*.*", SearchOption.AllDirectories))
+                .Where(file => file.EndsWith(".axaml", StringComparison.Ordinal) || file.EndsWith(".cs", StringComparison.Ordinal))
+                .Where(file => !file.Contains(separator + "obj" + separator) && !file.Contains(separator + "bin" + separator));
+        }
+
+        // The grey scale is gone. A key Grey and three digits finds no resource.
+        [Fact]
+        public void Scan_AGreyKeyOutsideTheTests_IsNotFound()
+        {
+            var files = ProductionFiles().ToList();
+            var wrong = files
+                .SelectMany(file => GreyKey.Matches(File.ReadAllText(file)).Select(match => $"{match.Value} in {Relative(file)}"))
+                .ToList();
+
+            Assert.True(files.Count > 100, $"Only {files.Count} files were found. The scan is broken.");
+            Assert.True(wrong.Count == 0, "Use a role of Colors.axaml and Brushes.axaml:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
         [Fact]
         public void Allowed_EveryEntry_IsStillInTheFiles()
         {

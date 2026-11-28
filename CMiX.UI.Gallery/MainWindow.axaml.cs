@@ -27,31 +27,28 @@ namespace CMiX.UI.Gallery
     {
         private enum State { Idle, Hover, Pressed, On, OnHover }
 
-        private static readonly string[] Greys =
-            { "Grey100Brush", "Grey200Brush", "Grey300Brush", "Grey400Brush", "Grey500Brush", "Grey600Brush", "Grey700Brush", "Grey800Brush" };
+        // The roles that a switcher of a state token can take.
+        private static readonly string[] Surfaces =
+        {
+            "SurfaceWindowBrush", "SurfaceSideBrush", "SurfacePanelBrush", "SurfaceCardBrush", "SurfaceToolbarBrush", "SurfaceInputBrush",
+            "SurfaceRaisedBrush", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush", "SurfaceOnBrush", "SurfaceSelectedBrush", "RowHoverBrush",
+        };
 
         private static readonly State[] States = { State.Idle, State.Hover, State.Pressed, State.On, State.OnHover };
 
         private sealed record Sample(string Name, Func<Control> Make, bool CanBeOn);
 
-        // The greys 100 to 700. The greys 800 and 900 are not used by any control.
-        private static readonly Dictionary<string, string[]> Scales = new()
-        {
-            ["Now"] = new[] { "#111113", "#222224", "#2b2b2e", "#353539", "#404044", "#4c4c51", "#606065" },
-            ["Before the lift"] = new[] { "#111113", "#19191b", "#212124", "#2b2b2f", "#36363a", "#46464b", "#606065" },
-            ["Even in lightness"] = new[] { "#111113", "#1d1d1f", "#2a2a2d", "#37373a", "#444448", "#525256", "#606065" },
-            ["Wider and brighter"] = new[] { "#111113", "#222225", "#303033", "#3e3e42", "#4d4d51", "#5c5c61", "#6c6c71" },
-        };
+        // The brushes of the theme before a switcher replaces one.
+        private readonly Dictionary<string, IBrush> surfaceBrushes = Surfaces.ToDictionary(key => key, Brush);
 
         public MainWindow()
         {
             InitializeComponent();
 
-            BindScale();
-            Bind(idleBox, "SurfaceRaisedBrush", "Grey600Brush");
-            Bind(hoverBox, "SurfaceRaisedHoverBrush", "Grey700Brush");
-            Bind(pressedBox, "SurfaceRaisedPressedBrush", "Grey500Brush");
-            Bind(rowBox, "RowHoverBrush", "Grey500Brush");
+            Bind(idleBox, "SurfaceRaisedBrush");
+            Bind(hoverBox, "SurfaceRaisedHoverBrush");
+            Bind(pressedBox, "SurfaceRaisedPressedBrush");
+            Bind(rowBox, "RowHoverBrush");
 
             sections.Children.Add(Chevrons());
             sections.Children.Add(Stacked());
@@ -65,24 +62,12 @@ namespace CMiX.UI.Gallery
             sections.Children.Add(HintStrips());
         }
 
-        private void BindScale()
+        // The switcher starts at the role itself, so the Gallery shows the theme as it is.
+        private void Bind(ComboBox box, string resource)
         {
-            scaleBox.ItemsSource = Scales.Keys.ToList();
-            scaleBox.SelectedIndex = 0;
-            scaleBox.SelectionChanged += (_, _) =>
-            {
-                var colors = Scales[(string)scaleBox.SelectedItem!];
-                for (var i = 0; i < colors.Length; i++)
-                    Application.Current!.Resources[$"Grey{(i + 1) * 100}"] = Color.Parse(colors[i]);
-            };
-        }
-
-        private void Bind(ComboBox box, string resource, string initial)
-        {
-            box.ItemsSource = Greys;
-            box.SelectedItem = initial;
-            Application.Current!.Resources[resource] = Brush(initial);
-            box.SelectionChanged += (_, _) => Application.Current!.Resources[resource] = Brush((string)box.SelectedItem!);
+            box.ItemsSource = Surfaces;
+            box.SelectedItem = resource;
+            box.SelectionChanged += (_, _) => Application.Current!.Resources[resource] = surfaceBrushes[(string)box.SelectedItem!];
         }
 
         private static IBrush Brush(string key) => (IBrush)Application.Current!.FindResource(key)!;
@@ -203,8 +188,8 @@ namespace CMiX.UI.Gallery
 
             var stacked = Level("Level 1", Level("Level 2", Level("Level 3")));
             stacked.Width = 420;
-            // The panels of the application lie on a grey 300 background.
-            return Frame("Expanders on top of each other", "stacked", new Border { Background = Brush("Grey300Brush"), Padding = new Thickness(8), Child = stacked });
+            // The panels of the application lie on the surface of a card.
+            return Frame("Expanders on top of each other", "stacked", new Border { Background = Brush("SurfaceCardBrush"), Padding = new Thickness(8), Child = stacked });
         }
 
         // Every control that opens has the same chevron. Each kind is shown closed, then open.
@@ -241,7 +226,7 @@ namespace CMiX.UI.Gallery
         {
             var host = new Border
             {
-                Background = Brush("Grey200Brush"),
+                Background = Brush("SurfacePanelBrush"),
                 CornerRadius = new CornerRadius(4),
                 Child = content,
             };
@@ -381,7 +366,7 @@ namespace CMiX.UI.Gallery
                 var header = new Panel();
                 header.Children.Add(new Border
                 {
-                    Background = Brush("Grey100Brush"),
+                    Background = Brush("SurfaceWindowBrush"),
                     Padding = new Thickness(8),
                     Child = new TextBlock { Text = title },
                 });

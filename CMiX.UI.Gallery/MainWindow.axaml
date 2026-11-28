@@ -15,9 +15,6 @@
             DockPanel.Dock="Left"
             Spacing="8">
 
-            <TextBlock Margin="0,12,0,0" Text="Grey scale (100 to 700)" />
-            <ComboBox x:Name="scaleBox" HorizontalAlignment="Stretch" />
-
             <TextBlock Margin="0,12,0,0" Text="Surface idle" />
             <ComboBox x:Name="idleBox" HorizontalAlignment="Stretch" />
 
@@ -33,7 +30,7 @@
             <TextBlock
                 Margin="0,12,0,0"
                 Opacity="0.6"
-                Text="The columns show forced states. Every control is also live: hover and click it. The four greys are the state tokens of the theme."
+                Text="The columns show forced states. Every control is also live: hover and click it. The four switchers set the state tokens of the theme."
                 TextWrapping="Wrap" />
         </StackPanel>
 

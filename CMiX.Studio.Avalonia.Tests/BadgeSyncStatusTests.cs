@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests
             dot.Classes.Add("connected");
             dot.Classes.Add("connecting");
 
-            Assert.Equal(Token("Grey800"), ColorOf(dot));
+            Assert.Equal(Token("IconMuted"), ColorOf(dot));
         }
 
         [AvaloniaFact]
@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests
             dot.Classes.Add("unsynced");
             dot.Classes.Add("connecting");
 
-            Assert.Equal(Token("Grey800"), ColorOf(dot));
+            Assert.Equal(Token("IconMuted"), ColorOf(dot));
         }
 
         // A dot is a small shape with no text: it needs a contrast of 3:1 or more on the window and on the panels.
@@ -175,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var dot = ((ISolidColorBrush)Application.Current!.FindResource(brush)!).Color;
 
-            foreach (var surface in new[] { "Grey100", "Grey200", "Grey300", "Grey400" })
+            foreach (var surface in new[] { "SurfaceWindow", "SurfaceSide", "SurfacePanel", "SurfaceCard", "SurfaceToolbar" })
                 Assert.True(CMiX.UI.Mathematics.ColorMix.Contrast(dot, Token(surface)) >= 3, $"{brush} on {surface}: {CMiX.UI.Mathematics.ColorMix.Contrast(dot, Token(surface)):0.00}");
         }
 
@@ -183,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void StateDot_IsGrayUntilInSync_ThenGreen()
         {
             var dot = Dot("EllipseSyncState");
-            Assert.Equal(Token("Grey800"), ColorOf(dot));
+            Assert.Equal(Token("IconMuted"), ColorOf(dot));
 
             dot.Classes.Add("insync");
 

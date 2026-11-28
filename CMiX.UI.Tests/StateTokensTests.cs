@@ -19,8 +19,6 @@ namespace CMiX.UI.Tests
     // the muted accent, with ActiveForegroundBrush text.
     public class StateTokensTests
     {
-        private static Color Grey(int step) => Tokens.Color($"Grey{step}Brush");
-
         [AvaloniaFact]
         public void Tokens_TheStateBrushes_FollowTheHoverRules()
         {
@@ -86,16 +84,17 @@ namespace CMiX.UI.Tests
 
         // A pressed control must show on the window and on every panel: its grey is not the grey of a surface.
         [AvaloniaTheory]
-        [InlineData(100)]
-        [InlineData(200)]
-        [InlineData(300)]
-        [InlineData(400)]
-        public void Press_AControl_IsNotTheGreyOfASurface(int surface)
+        [InlineData("SurfaceWindowBrush")]
+        [InlineData("SurfaceSideBrush")]
+        [InlineData("SurfacePanelBrush")]
+        [InlineData("SurfaceCardBrush")]
+        [InlineData("SurfaceToolbarBrush")]
+        public void Press_AControl_IsNotTheGreyOfASurface(string surface)
         {
-            Assert.NotEqual(Grey(surface), Tokens.Color("SurfaceRaisedPressedBrush"));
+            Assert.NotEqual(Tokens.Color(surface), Tokens.Color("SurfaceRaisedPressedBrush"));
         }
 
-        // The thumb of a scroll bar is Grey500 at rest. A thumb that is dragged stays lit.
+        // The thumb of a scroll bar is OutlineWidget at rest. A thumb that is dragged stays lit.
         [AvaloniaFact]
         public void AScrollThumb_ThatIsPressed_IsNotAtItsIdleGrey()
         {
