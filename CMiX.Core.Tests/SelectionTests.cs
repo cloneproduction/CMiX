@@ -115,6 +115,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void ClearSelection_ASelectedItemNoLongerInTheList_ClearsWithoutAnUndoStep()
+        {
+            var setup = ThreeItems();
+            var undo = setup.Provider.GetRequiredService<UndoManager>();
+            setup.Manager.ManagerData.Items.Remove(setup.Items[2]);
+            Assert.Same(setup.Items[2], setup.Manager.SelectedItem);
+
+            setup.Manager.ClearSelection();
+
+            Assert.Null(setup.Manager.SelectedItem);
+            Assert.False(undo.CanUndo);
+        }
+
+        [Fact]
         public void SelectedItem_AnItemOfTheList_SelectsItAsOneUndoStepAndSendsOneSelect()
         {
             var setup = ThreeItems();
