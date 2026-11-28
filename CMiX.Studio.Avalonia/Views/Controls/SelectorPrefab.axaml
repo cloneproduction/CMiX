@@ -49,6 +49,7 @@
                     <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
                         <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
                         <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
+                        <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource Self}" />
                     </MultiBinding>
                 </ui:TextBoxEditable.BorderThickness>
             </ui:TextBoxEditable>

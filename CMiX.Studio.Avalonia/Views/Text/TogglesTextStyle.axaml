@@ -9,7 +9,7 @@
 
         <ui:ContentControlSlots ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=togglesTextStyle}">
 
-        <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingXXS}">
+        <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingStitched}" ui:PositionedControl.Stitched="True">
 
             <ui:ToggleButtonCMiX
                 x:Name="toggleBold"

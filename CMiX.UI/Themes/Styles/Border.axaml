@@ -13,7 +13,13 @@
         be clipped/rounded, not to a separate mask element.
     -->
     <Style Selector="Border.BorderMask">
-        <Setter Property="ui:RoundedClip.CornerRadius" Value="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource Self}, Converter={StaticResource PositionToCornerRadius}}" />
+        <Setter Property="ui:RoundedClip.CornerRadius">
+            <MultiBinding Converter="{StaticResource PositionToCornerRadius}">
+                <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
+                <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
+                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource Self}" />
+            </MultiBinding>
+        </Setter>
     </Style>
 
 </Styles>

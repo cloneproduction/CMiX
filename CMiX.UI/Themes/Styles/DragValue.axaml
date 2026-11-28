@@ -42,6 +42,7 @@
                                                 <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
                                                     <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
                                                     <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                    <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
                                                 </MultiBinding>
                                             </Border.BorderThickness>
 
@@ -62,6 +63,7 @@
                                             <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
                                                 <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
                                                 <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
                                             </MultiBinding>
                                         </DockPanel.Margin>
 
@@ -177,6 +179,7 @@
                                             <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
                                                 <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
                                                 <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
                                             </MultiBinding>
                                         </Border.BorderThickness>
 
@@ -206,6 +209,7 @@
                                         <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
                                             <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
                                             <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
                                         </MultiBinding>
                                     </DockPanel.Margin>
 

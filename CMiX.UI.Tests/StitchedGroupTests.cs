@@ -5,6 +5,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data.Converters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Threading;
@@ -231,6 +232,7 @@ namespace CMiX.UI.Tests
             "SliderCMiX" => new SliderCMiX { Width = 60 },
             "SliderCMiXEditing" => new SliderCMiX { Width = 60 },
             "DragValueEditing" => new DragValue { Width = 60 },
+            "DragValue" => new DragValue { Width = 60 },
             "TextBoxEditableEditing" => new TextBoxEditable { Width = 60, Text = "A" },
             _ => new TextBox { Width = 60, Text = "A" },
         };
@@ -353,6 +355,156 @@ namespace CMiX.UI.Tests
         public void Convert_APositionOutsideAStitchedGroup_KeepsTheFullOutline(ControlPosition position)
         {
             Assert.Equal(new Thickness(Line), Convert(position, stitched: false));
+        }
+
+        private static double Round => Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft;
+
+        private static Thickness ConvertInColumn(ControlPosition position, ControlPosition column)
+        {
+            var converter = new ControlPositionToBorderThicknessConverter();
+            var values = new List<object?> { position, true, column };
+            return Assert.IsType<Thickness>(converter.Convert(values, typeof(Thickness), null, CultureInfo.InvariantCulture));
+        }
+
+        private static CornerRadius CornersInColumn(ControlPosition position, bool stitched, ControlPosition column)
+        {
+            var converter = new ControlPositionToCornerRadiusConverter();
+            var values = new List<object?> { position, stitched, column };
+            return Assert.IsType<CornerRadius>(((IMultiValueConverter)converter).Convert(values, typeof(CornerRadius), null, CultureInfo.InvariantCulture));
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ControlPosition.Left, ControlPosition.Top, 1, 1)]
+        [InlineData(ControlPosition.None, ControlPosition.Top, 0, 1)]
+        [InlineData(ControlPosition.Left, ControlPosition.Middle, 1, 0)]
+        [InlineData(ControlPosition.None, ControlPosition.Bottom, 0, 0)]
+        [InlineData(ControlPosition.Right, ControlPosition.Bottom, 0, 0)]
+        [InlineData(ControlPosition.Bottom, ControlPosition.Bottom, 1, 0)]
+        [InlineData(ControlPosition.All, ControlPosition.Bottom, 1, 1)]
+        public void Convert_APositionInARowOfAColumn_KeepsTheTopEdgeOnlyInTheFirstRow(ControlPosition position, ControlPosition column, int left, int top)
+        {
+            Assert.Equal(new Thickness(left * Line, top * Line, Line, Line), ConvertInColumn(position, column));
+        }
+
+        [AvaloniaTheory]
+        [InlineData(ControlPosition.Left, ControlPosition.Top, 1, 0, 0, 0)]
+        [InlineData(ControlPosition.Right, ControlPosition.Top, 0, 1, 0, 0)]
+        [InlineData(ControlPosition.None, ControlPosition.Top, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Left, ControlPosition.Middle, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Left, ControlPosition.Bottom, 0, 0, 0, 1)]
+        [InlineData(ControlPosition.Right, ControlPosition.Bottom, 0, 0, 1, 0)]
+        [InlineData(ControlPosition.Left, ControlPosition.All, 1, 0, 0, 1)]
+        [InlineData(ControlPosition.Top, ControlPosition.Top, 1, 1, 0, 0)]
+        [InlineData(ControlPosition.Middle, ControlPosition.Middle, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.All, ControlPosition.Bottom, 1, 1, 1, 1)]
+        public void Convert_ACornerInAStitchedBlock_IsRoundOnlyAtTheOuterCorners(ControlPosition position, ControlPosition column, int topLeft, int topRight, int bottomRight, int bottomLeft)
+        {
+            var expected = new CornerRadius(topLeft * Round, topRight * Round, bottomRight * Round, bottomLeft * Round);
+            Assert.Equal(expected, CornersInColumn(position, stitched: true, column));
+        }
+
+        [AvaloniaFact]
+        public void Convert_ACornerOutsideAStitchedGroup_IgnoresTheColumn()
+        {
+            Assert.Equal(new CornerRadius(Round, 0, 0, Round), CornersInColumn(ControlPosition.Left, stitched: false, ControlPosition.Bottom));
+        }
+
+        private static Border InlineChoice(ListBoxCaptioned list, int index) =>
+            Parts.Find<Border>(list.GetVisualDescendants().OfType<ListBox>().Single().ContainerFromIndex(index)!, "Bd");
+
+        private static ListBoxCaptioned[] ShowTwoListsInAColumn()
+        {
+            var top = new ListBoxCaptioned { Caption = "A", Width = 300, ItemsSource = new[] { "a", "b", "c" } };
+            var bottom = new ListBoxCaptioned { Caption = "B", Width = 300, ItemsSource = new[] { "a", "b", "c" } };
+            TestWindow.Show(new StackPanelPositioned { Children = { top, bottom } }, 400, 200);
+            Dispatcher.UIThread.RunJobs();
+            return [top, bottom];
+        }
+
+        [AvaloniaFact]
+        public void Show_InlineChoicesAsTheSecondItemOfAColumn_DropTheTopEdgeAndKeepTheLeftEdgeOnTheFirst()
+        {
+            var bottom = ShowTwoListsInAColumn()[1];
+
+            Assert.Equal(new Thickness(Line, 0, Line, Line), InlineChoice(bottom, 0).BorderThickness);
+            Assert.Equal(new Thickness(0, 0, Line, Line), InlineChoice(bottom, 1).BorderThickness);
+            Assert.Equal(new Thickness(0, 0, Line, Line), InlineChoice(bottom, 2).BorderThickness);
+            Assert.Equal(new CornerRadius(0, 0, 0, Round), InlineChoice(bottom, 0).CornerRadius);
+            Assert.Equal(new CornerRadius(0), InlineChoice(bottom, 1).CornerRadius);
+            Assert.Equal(new CornerRadius(0, 0, Round, 0), InlineChoice(bottom, 2).CornerRadius);
+        }
+
+        [AvaloniaFact]
+        public void Show_InlineChoicesAsTheFirstItemOfAColumn_KeepTheTopEdgeAndRoundOnlyTheTop()
+        {
+            var top = ShowTwoListsInAColumn()[0];
+
+            Assert.Equal(new Thickness(Line), InlineChoice(top, 0).BorderThickness);
+            Assert.Equal(new Thickness(0, Line, Line, Line), InlineChoice(top, 1).BorderThickness);
+            Assert.Equal(new CornerRadius(Round, 0, 0, 0), InlineChoice(top, 0).CornerRadius);
+            Assert.Equal(new CornerRadius(0, Round, 0, 0), InlineChoice(top, 2).CornerRadius);
+        }
+
+        private static Control CreateJoined(string kind) => kind switch
+        {
+            "Button" or "ToggleButton" or "ButtonIcon" => CreateButton(kind),
+            _ => CreateField(kind),
+        };
+
+        private static Thickness EdgesOf(string kind, Control control)
+        {
+            if (kind is "Button" or "ToggleButton" or "ButtonIcon")
+                return Parts.Find<Border>(control, "border").BorderThickness;
+            if (kind == "DragValue")
+                return ValueBorders(control).Single().BorderThickness;
+            return OutlineOf(kind, control);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Button")]
+        [InlineData("ToggleButton")]
+        [InlineData("ButtonIcon")]
+        [InlineData("SliderCMiX")]
+        [InlineData("DragValue")]
+        [InlineData("DragValueEditing")]
+        [InlineData("TextBox")]
+        [InlineData("TextBoxEditableEditing")]
+        public void Show_ARowAsTheSecondItemOfAColumn_DropsTheTopEdgeAndKeepsTheLeftEdgeOnTheFirst(string kind)
+        {
+            var controls = new[] { CreateJoined(kind), CreateJoined(kind), CreateJoined(kind) };
+            var row = new StackPanelPositioned { Orientation = Orientation.Horizontal };
+            foreach (var control in controls)
+                row.Children.Add(control);
+            var column = new StackPanelPositioned { Children = { new Button { Content = "A" }, row } };
+            ButtonLook.SetSurface(column, ButtonSurface.Raised);
+            TestWindow.Show(column, 300, 300);
+            Dispatcher.UIThread.RunJobs();
+            if (kind.EndsWith("Editing"))
+            {
+                foreach (var control in controls)
+                    StartEditing(control);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            var edges = controls.Select(control => EdgesOf(kind, control)).ToList();
+
+            Assert.Equal(new Thickness(Line, 0, Line, Line), edges[0]);
+            Assert.Equal(new Thickness(0, 0, Line, Line), edges[1]);
+            Assert.Equal(new Thickness(0, 0, Line, Line), edges[2]);
+        }
+
+        [AvaloniaFact]
+        public void Show_AButtonInsideAColumnItemOutsideARow_KeepsTheFullOutline()
+        {
+            var inner = new Button { Content = "A" };
+            var item = new UserControl { Content = new StackPanel { Children = { inner } } };
+            var column = new StackPanelPositioned { Children = { new Button { Content = "B" }, item } };
+            TestWindow.Show(column, 300, 200);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(ControlPosition.Bottom, PositionedControl.GetColumnPosition(inner));
+            Assert.Equal(new Thickness(Line), Parts.Find<Border>(inner, "border").BorderThickness);
+            Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), Parts.Find<Border>(inner, "border").CornerRadius);
         }
     }
 }

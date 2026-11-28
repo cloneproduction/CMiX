@@ -11,12 +11,14 @@ namespace CMiX.UI.Panels
 {
     // Gives a row of controls their positions: the first and the last visible control take the outer corners.
     // A plain Panel or a plain ContentControl in a row is a slot: it draws nothing, so its content takes its position and its Stitched flag.
+    // A column also gives each control its place as the column position: a row inside the control inherits it.
     internal static class ChildPositions
     {
         static ChildPositions()
         {
             PositionedControl.PositionProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
             PositionedControl.StitchedProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
+            PositionedControl.ColumnPositionProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
             ContentControl.ContentProperty.Changed.AddClassHandler<ContentControl>((slot, _) => PassToContent(slot));
             StyledElement.ParentProperty.Changed.AddClassHandler<Control>((content, _) => PassToContent(content.Parent as Control));
         }
@@ -26,7 +28,10 @@ namespace CMiX.UI.Panels
             var shown = row.Where(child => child.IsVisible).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
-                PositionedControl.SetPosition(shown[i], PositionAt(i, shown.Count, first, last));
+                var position = PositionAt(i, shown.Count, first, last);
+                PositionedControl.SetPosition(shown[i], position);
+                if (first == ControlPosition.Top)
+                    PositionedControl.SetColumnPosition(shown[i], position);
                 PassToContent(shown[i]);
             }
         }
@@ -39,10 +44,12 @@ namespace CMiX.UI.Panels
 
             var position = PositionedControl.GetPosition(slot);
             var stitched = PositionedControl.GetStitched(slot);
+            var column = PositionedControl.GetColumnPosition(slot);
             foreach (var content in ContentOf(slot))
             {
                 PositionedControl.SetPosition(content, position);
                 PositionedControl.SetStitched(content, stitched);
+                PositionedControl.SetColumnPosition(content, column);
             }
         }
 

@@ -25,6 +25,13 @@ namespace CMiX.UI.AttachedProperties
         public static void SetStitched(Control element, bool value) => element.SetValue(StitchedProperty, value);
         public static bool GetStitched(Control element) => element.GetValue(StitchedProperty);
 
+        // The place of a row in a stitched column. The column sets it on its controls, a row and its controls inherit it.
+        public static readonly AttachedProperty<ControlPosition> ColumnPositionProperty =
+            AvaloniaProperty.RegisterAttached<Control, ControlPosition>("ColumnPosition", typeof(PositionedControl), ControlPosition.All, inherits: true);
+
+        public static void SetColumnPosition(Control element, ControlPosition value) => element.SetValue(ColumnPositionProperty, value);
+        public static ControlPosition GetColumnPosition(Control element) => element.GetValue(ColumnPositionProperty);
+
         static PositionedControl()
         {
             PositionProperty.Changed.AddClassHandler<Control>(OnPositionChanged);

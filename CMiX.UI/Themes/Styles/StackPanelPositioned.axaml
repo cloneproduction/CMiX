@@ -11,6 +11,7 @@
     <!-- A popup is a new surface: its content is not part of the stitched group of its owner. -->
     <Style Selector="Popup">
         <Setter Property="(ui:PositionedControl.Stitched)" Value="False" />
+        <Setter Property="(ui:PositionedControl.ColumnPosition)" Value="All" />
     </Style>
 
 </Styles>

@@ -14,6 +14,7 @@
             <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
                 <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource Self}" />
                 <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource Self}" />
+                <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource Self}" />
             </MultiBinding>
         </Setter>
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
@@ -34,11 +35,17 @@
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}"
                     HorizontalAlignment="Stretch"
                     Margin="0"
                     Padding="0"
                     VerticalAlignment="Stretch">
+                    <Border.CornerRadius>
+                        <MultiBinding Converter="{StaticResource PositionToCornerRadius}">
+                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                            <Binding Path="(ui:PositionedControl.ColumnPosition)" RelativeSource="{RelativeSource TemplatedParent}" />
+                        </MultiBinding>
+                    </Border.CornerRadius>
                     <ScrollViewer
                         Name="PART_ScrollViewer"
                         AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
