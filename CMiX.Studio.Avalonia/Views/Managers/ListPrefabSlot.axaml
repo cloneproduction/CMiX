@@ -72,7 +72,7 @@
                 <Popup
                     ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}"
                     Placement="BottomEdgeAlignedLeft"
-                    VerticalOffset="2">
+                    VerticalOffset="{DynamicResource DropdownOffset}">
                     <ui:DropdownFrame>
                         <ui:ListSearchableItemPicker
                             Picked="OnSwapListPicked"

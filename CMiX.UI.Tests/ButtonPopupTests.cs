@@ -22,8 +22,8 @@ namespace CMiX.UI.Tests
     public class ButtonPopupTests
     {
         private const double ShadowRoom = 8;
-        // The gap between the toggle and its dropdown, the offset of the ComboBox.
-        private const double Gap = 2;
+        // The offset of an attached dropdown from the bottom of its toggle.
+        private static double DropdownOffset => (double)Application.Current!.FindResource("DropdownOffset")!;
 
         private sealed record Shown(Window Window, ButtonPopup Button, ToggleButton Toggle, Popup Popup);
 
@@ -141,12 +141,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ThePopup_MovesByTheGapAndTheRoomOfTheShadow()
+        public void Open_ThePopup_MovesByTheOffsetOfAnAttachedDropdownAndTheRoomOfTheShadow()
         {
             var shown = ShowOpen();
 
             Assert.Equal(0, shown.Popup.HorizontalOffset);
-            Assert.Equal(Gap - ShadowRoom, shown.Popup.VerticalOffset);
+            Assert.Equal(DropdownOffset - ShadowRoom, shown.Popup.VerticalOffset);
             Assert.Equal(300, PanelOf(shown.Popup).Bounds.Width);
         }
 
@@ -160,16 +160,16 @@ namespace CMiX.UI.Tests
             Open(shown.Toggle);
 
             Assert.Equal(0, shown.Popup.HorizontalOffset);
-            Assert.Equal(Gap - ShadowRoom, shown.Popup.VerticalOffset);
+            Assert.Equal(DropdownOffset - ShadowRoom, shown.Popup.VerticalOffset);
         }
 
         [AvaloniaFact]
-        public void Open_ThePanel_StartsTheGapUnderTheToggle()
+        public void Open_ThePanel_StartsTheOffsetOfAnAttachedDropdownUnderTheToggle()
         {
             var shown = ShowOpen();
 
             var target = OnScreen(shown.Toggle);
-            Assert.Equal(target.Top + shown.Toggle.Bounds.Height + Gap, OnScreen(PanelOf(shown.Popup)).Top);
+            Assert.Equal(target.Top + shown.Toggle.Bounds.Height + DropdownOffset, OnScreen(PanelOf(shown.Popup)).Top);
         }
 
         [AvaloniaFact]

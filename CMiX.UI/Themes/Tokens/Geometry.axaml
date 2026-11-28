@@ -90,6 +90,8 @@
     <Thickness x:Key="PaddingTight">4</Thickness>
     <!-- The space inside every popup of rows: a menu, a context menu, a menu flyout, a drop down, the Add panel. -->
     <Thickness x:Key="PaddingPopup">4</Thickness>
+    <!-- An attached dropdown lies on the bottom line of its toggle, so the two share one line. -->
+    <x:Double x:Key="DropdownOffset">-1</x:Double>
     <!-- The space above and below a line that parts a menu or a tooltip. -->
     <Thickness x:Key="PaddingRule">0,4</Thickness>
     <!-- A gap that a part takes with it when it hides, or the room of a control that lies over the content. -->

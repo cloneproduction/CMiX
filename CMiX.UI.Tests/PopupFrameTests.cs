@@ -114,7 +114,7 @@ namespace CMiX.UI.Tests
             Assert.IsType<DropdownFrame>(popup.Child);
             Assert.Equal(220, PanelOf(popup).Bounds.Width);
             Assert.Equal(OnScreen(combo).Left, OnScreen(PanelOf(popup)).Left);
-            Assert.Equal(2 - ShadowRoom, popup.VerticalOffset);
+            Assert.Equal((double)Application.Current!.FindResource("DropdownOffset")! - ShadowRoom, popup.VerticalOffset);
         }
 
         // Every menu has the same least width. The frame adds a margin of 8 on each side for the shadow.

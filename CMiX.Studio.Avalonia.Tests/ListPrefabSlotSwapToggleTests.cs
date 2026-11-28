@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
             Assert.IsType<DropdownFrame>(popup.Child);
             Assert.Equal(-8, popup.HorizontalOffset);
-            Assert.Equal(2 - 8, popup.VerticalOffset);
+            Assert.Equal((double)Application.Current!.FindResource("DropdownOffset")! - 8, popup.VerticalOffset);
         }
 
         [AvaloniaFact]
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
             var panel = popup.Child!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Surface");
             Assert.Equal(toggle.PointToScreen(new Point(0, 0)).X, panel.PointToScreen(new Point(0, 0)).X);
-            Assert.Equal(toggle.PointToScreen(new Point(0, toggle.Bounds.Height)).Y + 2, panel.PointToScreen(new Point(0, 0)).Y);
+            Assert.Equal(toggle.PointToScreen(new Point(0, toggle.Bounds.Height)).Y + (double)Application.Current!.FindResource("DropdownOffset")!, panel.PointToScreen(new Point(0, 0)).Y);
         }
 
         [AvaloniaFact]

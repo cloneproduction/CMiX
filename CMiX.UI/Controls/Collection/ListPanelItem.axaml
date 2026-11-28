@@ -48,7 +48,7 @@
             ui:TogglePopup.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listPanelItem}"
             ui:TogglePopup.Toggle="{Binding ElementName=addToggle}"
             Placement="Bottom"
-            VerticalOffset="2">
+            VerticalOffset="{DynamicResource DropdownOffset}">
 
             <ui:DropdownFrame>
 

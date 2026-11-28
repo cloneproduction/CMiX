@@ -97,14 +97,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheDropDown_OpensAtTheLeftEdgeTwoPixelsDown()
+        public void Open_TheDropDown_OpensAtTheLeftEdgeAtTheOffsetOfAnAttachedDropdown()
         {
             var combo = Show();
 
             var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
 
             Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, popup.Placement);
-            Assert.Equal(2, popup.VerticalOffset);
+            Assert.Equal((double)Application.Current!.FindResource("DropdownOffset")!, popup.VerticalOffset);
         }
 
         [AvaloniaFact]
