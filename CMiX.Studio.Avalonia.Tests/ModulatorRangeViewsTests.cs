@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -86,7 +87,16 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = Show(shown, NewModulator(shown.Modulator));
 
             Assert.Equal(shown.Ranges, RangeValues(view).Count);
-            Assert.Equal(shown.Captions, view.GetVisualDescendants().OfType<ContentCaptioned>().Count());
+            Assert.Equal(shown.Captions, CaptionsOf(view).Count);
+        }
+
+        // The captions that show: a DragValue with an inline caption draws it in its value area, not in its ContentCaptioned.
+        private static List<ContentCaptioned> CaptionsOf(Control view)
+        {
+            var inline = Application.Current!.FindResource("DragValueInlineCaption");
+            return view.GetVisualDescendants().OfType<ContentCaptioned>()
+                .Where(captioned => captioned.FindAncestorOfType<DragValue>() is not { } dragValue || dragValue.Theme != inline)
+                .ToList();
         }
 
         [AvaloniaTheory]
