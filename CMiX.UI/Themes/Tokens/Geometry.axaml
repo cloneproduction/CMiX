@@ -108,6 +108,9 @@
     <Thickness x:Key="PanelSideOutlineThickness">1</Thickness>
     <!-- The one pixel line around a widget: a button, a toggle, a combo box, a text box, a value or a slider. -->
     <Thickness x:Key="OutlineThickness">1</Thickness>
+    <!-- The one pixel separator line, drawn on one side of a control. -->
+    <Thickness x:Key="SeparatorThicknessTop">0,1,0,0</Thickness>
+    <Thickness x:Key="SeparatorThicknessBottom">0,0,0,1</Thickness>
     <!-- The gaps between two regions: around the window content, between two panels and between two tabs. -->
     <Thickness x:Key="WindowGapThickness">2,0,2,2</Thickness>
     <Thickness x:Key="PanelGapThickness">2,0</Thickness>

@@ -47,9 +47,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "BorderThickness=\"1\"", "the black frame of the brightness slider must show on every hue"),
             ("CMiX.UI/Themes/Styles/Tab.axaml", "Property=\"BorderThickness\" Value=\"0,0,0,3\"", "the underline of the selected tab, the tabs do not change in the Dark Pro plan"),
-            ("CMiX.UI/Themes/Styles/Tab.axaml", "BorderThickness=\"0,0,0,1\"", "the line under the tab strip, a separator line without a token yet"),
-            ("CMiX.UI/Themes/Styles/Expander.axaml", "BorderThickness=\"0,1,0,0\"", "the separator line above the footer of the expander, a line without a token yet"),
-            ("CMiX.UI/Themes/Styles/ToolTip.axaml", "BorderThickness=\"0,1,0,0\"", "the separator line above the footer of the tooltip, a line without a token yet"),
         };
 
         private static bool IsZero(Match match) =>

@@ -42,7 +42,7 @@
                 <Border
                     Background="Transparent"
                     BorderBrush="{DynamicResource SeparatorBrush}"
-                    BorderThickness="0,1,0,0">
+                    BorderThickness="{DynamicResource SeparatorThicknessTop}">
                     <DockPanel>
                         <ToggleButton
                             Name="PART_toggle"

@@ -74,7 +74,7 @@
                     RowDefinitions="Auto,*">
                     <Border
                         BorderBrush="{DynamicResource SeparatorBrush}"
-                        BorderThickness="0,0,0,1">
+                        BorderThickness="{DynamicResource SeparatorThicknessBottom}">
                         <ItemsPresenter
                             Name="PART_ItemsPresenter"
                             ItemsPanel="{TemplateBinding ItemsPanel}" />

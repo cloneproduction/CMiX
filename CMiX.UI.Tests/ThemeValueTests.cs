@@ -59,5 +59,13 @@ namespace CMiX.UI.Tests
         {
             Assert.Equal(new Thickness(left, top, right, bottom), Tokens.Get<Thickness>(key));
         }
+
+        [AvaloniaTheory]
+        [InlineData("SeparatorThicknessTop", 0, 1, 0, 0)]
+        [InlineData("SeparatorThicknessBottom", 0, 0, 0, 1)]
+        public void SeparatorThickness_EverySide_HasItsValue(string key, double left, double top, double right, double bottom)
+        {
+            Assert.Equal(new Thickness(left, top, right, bottom), Tokens.Get<Thickness>(key));
+        }
     }
 }

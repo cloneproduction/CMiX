@@ -57,7 +57,7 @@
                                         TextWrapping="Wrap" />
                                     <Border
                                         BorderBrush="{DynamicResource SeparatorBrush}"
-                                        BorderThickness="0,1,0,0"
+                                        BorderThickness="{DynamicResource SeparatorThicknessTop}"
                                         IsVisible="{Binding Footer, Converter={x:Static ObjectConverters.IsNotNull}}"
                                         Padding="{DynamicResource PaddingRule}">
                                         <TextBlock
