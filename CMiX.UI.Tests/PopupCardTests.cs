@@ -166,7 +166,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(PopupTip.Base, size.Height);
         }
 
-        [Fact]
+        [AvaloniaFact]
         public void Depth_OfTheTip_FitsInTheRoomOfTheShadow()
         {
             Assert.True(PopupTip.Depth <= PopupFrame.ShadowMargin.Top);

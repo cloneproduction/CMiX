@@ -17,8 +17,16 @@ namespace CMiX.UI.Controls.Parts
         // The room around the visible panel, for the tip of a card. The popup is this much larger than the panel on every side.
         // A popup that is placed by hand adds it to its offsets to place the panel, not the popup.
         // The value is the token ShadowMargin of Geometry.axaml.
-        public static Thickness ShadowMargin =>
-            Application.Current?.FindResource("ShadowMargin") is Thickness margin ? margin : default;
+        public static Thickness ShadowMargin
+        {
+            get
+            {
+                var application = Application.Current;
+                if (application != null && application.TryGetResource("ShadowMargin", application.ActualThemeVariant, out var value) && value is Thickness margin)
+                    return margin;
+                return default;
+            }
+        }
 
         public static readonly StyledProperty<bool> CentersOnPointerProperty =
             AvaloniaProperty.Register<PopupFrame, bool>(nameof(CentersOnPointer));
