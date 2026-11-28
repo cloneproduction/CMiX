@@ -16,6 +16,10 @@
                         Count="{Binding Texture.DiffuseTexture.TextureManager.ManagerData.Items.Count}"
                         IsExpanded="{Binding TextureIsExpanded}">
 
+                      <ui:ExpanderIndented.Toggles>
+                        <Views:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
+                      </ui:ExpanderIndented.Toggles>
+
                       <StackPanel>
 
                         <Views:DiffuseTexture DataContext="{Binding Texture.DiffuseTexture}" />

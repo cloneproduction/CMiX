@@ -4,6 +4,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -379,6 +380,31 @@ namespace CMiX.UI.Tests
             var expander = ShowClosedGroup("Folder", Orange, null, 1);
 
             Assert.True(Part<Panel>(expander, "badge").IsVisible);
+        }
+
+        // The toggles slot at the right end of the header.
+
+        [AvaloniaFact]
+        public void Toggles_NotSet_LeaveNoPartInTheHeader()
+        {
+            var expander = ShowGroup(null, null, null, 0);
+
+            Assert.False(Part<ContentPresenter>(expander, "PART_Toggles").IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Toggles_Set_EndSpacingIconsBeforeTheRightEndOfTheHeader()
+        {
+            var toggle = new ToggleButton { Width = Tokens.Get<double>("ControlHeightXS"), Height = Tokens.Get<double>("ControlHeightXS") };
+            var expander = new ExpanderIndented { Header = "Filters", Toggles = toggle, Content = new Border { Height = 80 } };
+            TestWindow.Show(new StackPanel { Children = { expander } }, 400, 400);
+            var header = HeaderBorder(expander);
+
+            var right = toggle.TranslatePoint(new Point(toggle.Bounds.Width, 0), header)!.Value.X;
+
+            Assert.True(toggle.IsEffectivelyVisible);
+            Assert.Equal(header.Bounds.Width - Tokens.Get<double>("SpacingIcons"), right);
+            Assert.Same(expander, toggle.GetLogicalParent());
         }
 
         // Expanders on top of each other take the colors of their level: the outer one level 1, the next one level 2, and the innermost level 3.

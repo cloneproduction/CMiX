@@ -29,6 +29,10 @@
             Indentation="4"
             IsExpanded="{Binding TextureModifierManager.IsExpanded, FallbackValue=False}">
 
+            <ui:ExpanderIndented.Toggles>
+                <Views:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
+            </ui:ExpanderIndented.Toggles>
+
             <Views:ModifierManager
                 x:Name="filterManager"
                 Caption="Add Filter"

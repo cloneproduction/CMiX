@@ -30,9 +30,14 @@
                             IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             IconKey="{TemplateBinding IconKey}"
                             IconBrush="{TemplateBinding IconBrush}"
-                            ui:RowState.IsHidden="{TemplateBinding IsChecked}"
                             IsReadOnly="True"
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ui:RowState.IsHidden>
+                                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                    <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <Binding Path="IsListHidden" RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </ui:RowState.IsHidden>
                             <ui:RowContent.Toggles>
                                 <ui:StackPanelIcons Name="PART_Toggles">
 

@@ -17,6 +17,9 @@
                     IconBrush="{TemplateBinding IconBrush}"
                     Count="{Binding Manager.ManagerData.Items.Count, RelativeSource={RelativeSource TemplatedParent}}"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <ui:ExpanderIndented.Toggles>
+                        <Views:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </ui:ExpanderIndented.Toggles>
                     <Views:ModifierManager Caption="{TemplateBinding Caption}" DataContext="{TemplateBinding Manager}">
                         <Views:ModifierManager.AddContent>
                             <StackPanel>

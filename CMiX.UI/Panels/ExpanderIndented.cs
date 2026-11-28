@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 
 namespace CMiX.UI.Panels
@@ -14,6 +15,25 @@ namespace CMiX.UI.Panels
         {
             // A panel is open when it appears. The user closes what is not needed.
             IsExpandedProperty.OverrideDefaultValue<ExpanderIndented>(true);
+            TogglesProperty.Changed.AddClassHandler<ExpanderIndented>((expander, e) => expander.ReplaceLogicalChild(e));
+        }
+
+        // The controls at the right end of the header. The toggles are a logical child of the expander, so they take its DataContext.
+        public static readonly StyledProperty<object?> TogglesProperty =
+            AvaloniaProperty.Register<ExpanderIndented, object?>(nameof(Toggles));
+        public object? Toggles
+        {
+            get => GetValue(TogglesProperty);
+            set => SetValue(TogglesProperty, value);
+        }
+
+        private void ReplaceLogicalChild(AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is ILogical old)
+                LogicalChildren.Remove(old);
+
+            if (e.NewValue is ILogical child)
+                LogicalChildren.Add(child);
         }
 
         public static readonly StyledProperty<int> IndentationProperty =

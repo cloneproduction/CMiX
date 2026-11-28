@@ -94,6 +94,16 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(IsCheckedProperty, value);
         }
 
+        // True while the list of the item is hidden. The header shows the hidden look, and IsChecked keeps the own state of the item.
+        public static readonly StyledProperty<bool> IsListHiddenProperty =
+            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsListHidden));
+
+        public bool IsListHidden
+        {
+            get => GetValue(IsListHiddenProperty);
+            set => SetValue(IsListHiddenProperty, value);
+        }
+
         public static readonly StyledProperty<bool> IsExpandedProperty =
             AvaloniaProperty.Register<PanelItem, bool>(nameof(IsExpanded), false, defaultBindingMode: BindingMode.TwoWay);
 

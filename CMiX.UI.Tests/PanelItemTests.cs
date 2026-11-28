@@ -196,6 +196,20 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void IsListHidden_AVisibleCardInAHiddenList_HasTheMutedNameAndKeepsItsEye()
+        {
+            var item = new PanelItem { IsChecked = false, IsListHidden = true };
+            var row = ShowCard(item);
+            var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
+            var eye = Parts.Find<StackPanelIcons>(row, "PART_Toggles").GetVisualDescendants().OfType<ToggleButton>().Single();
+
+            Assert.True(IconState.GetIsMuted(icon));
+            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)row.NameBox!.Foreground!).Color);
+            Assert.False(eye.IsChecked);
+            Assert.False(item.IsChecked);
+        }
+
+        [AvaloniaFact]
         public void Show_NoIconKey_HidesTheKindIconAndKeepsTheChevronCell()
         {
             var (_, item) = Show();
