@@ -3,6 +3,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Panels;
+using CMiX.UI.Tests.Support;
 using Xunit;
 
 namespace CMiX.UI.Tests
@@ -39,6 +40,35 @@ namespace CMiX.UI.Tests
             panel.Children.Add(last);
 
             PositionedControl.SetPosition(panel, ControlPosition.Left);
+
+            Assert.Equal(ControlPosition.Left, PositionOf(first));
+            Assert.Equal(ControlPosition.None, PositionOf(last));
+        }
+
+        [AvaloniaFact]
+        public void Position_APanelAtTheLeftOfASpacedRow_KeepsTheRightSideOfItsLastChild()
+        {
+            var first = Docked(Dock.Left);
+            var last = new Button();
+            var inner = new DockPanelPositioned { Children = { first, last } };
+            var icon = Docked(Dock.Right);
+            var row = new DockPanelPositioned { HorizontalSpacing = 4, Children = { icon, inner } };
+            TestWindow.Show(row);
+
+            Assert.Equal(ControlPosition.Left, PositionOf(inner));
+            Assert.Equal(ControlPosition.Left, PositionOf(first));
+            Assert.Equal(ControlPosition.Right, PositionOf(last));
+        }
+
+        [AvaloniaFact]
+        public void Position_APanelAtTheLeftOfAStitchedRow_LastChildLosesTheRightSide()
+        {
+            var first = Docked(Dock.Left);
+            var last = new Button();
+            var inner = new DockPanelPositioned { Children = { first, last } };
+            DockPanel.SetDock(inner, Dock.Left);
+            var row = new DockPanelPositioned { Children = { inner, new Button() } };
+            TestWindow.Show(row);
 
             Assert.Equal(ControlPosition.Left, PositionOf(first));
             Assert.Equal(ControlPosition.None, PositionOf(last));

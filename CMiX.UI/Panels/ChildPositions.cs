@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Converters;
 
@@ -22,11 +24,23 @@ namespace CMiX.UI.Panels
             PositionedControl.ColumnPositionProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
             ContentControl.ContentProperty.Changed.AddClassHandler<ContentControl>((slot, _) => PassToContent(slot));
             StyledElement.ParentProperty.Changed.AddClassHandler<Control>((content, _) => PassToContent(content.Parent as Control));
+            PositionedControl.PositionProperty.Changed.AddClassHandler<Control>((panel, _) => (panel as IPanelPositioned)?.UpdateChildPositions());
+            StackPanel.SpacingProperty.Changed.AddClassHandler<StackPanelPositioned>((row, _) => UpdateInnerPanels(row));
+            DockPanel.HorizontalSpacingProperty.Changed.AddClassHandler<DockPanelPositioned>((row, _) => UpdateInnerPanels(row));
+            UniformGrid.ColumnSpacingProperty.Changed.AddClassHandler<UniformGridPositioned>((row, _) => UpdateInnerPanels(row));
+        }
+
+        // The gap of a row decides whether a panel inside it takes its outer place.
+        private static void UpdateInnerPanels(Panel row)
+        {
+            foreach (var child in row.Children)
+                (child as IPanelPositioned)?.UpdateChildPositions();
         }
 
         // The row keeps only the outer sides of the place of its panel. A vertical place reaches the controls as the inherited column position.
-        public static void AssignRow(IReadOnlyList<Control> row, ControlPosition outer)
+        public static void AssignRow(Panel panel, IReadOnlyList<Control> row)
         {
+            var outer = OuterPlaceOf(panel);
             var shown = row.Where(child => child.IsVisible).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
@@ -34,6 +48,22 @@ namespace CMiX.UI.Panels
                 PassToContent(shown[i]);
             }
         }
+
+        // A row with a gap is not joined: a panel inside it keeps all its outer sides.
+        private static ControlPosition OuterPlaceOf(Panel panel)
+        {
+            if (panel.GetVisualParent() is Panel parent && HasGap(parent))
+                return ControlPosition.All;
+            return PositionedControl.GetPosition(panel);
+        }
+
+        private static bool HasGap(Panel parent) => parent switch
+        {
+            StackPanelPositioned stack => stack.Spacing > 0,
+            DockPanelPositioned dock => dock.HorizontalSpacing > 0,
+            UniformGridPositioned grid => grid.ColumnSpacing > 0,
+            _ => false,
+        };
 
         public static void AssignColumn(IReadOnlyList<Control> column)
         {

@@ -7,11 +7,10 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using CMiX.UI.AttachedProperties;
 
 namespace CMiX.UI.Panels
 {
-    public class UniformGridPositioned : UniformGrid
+    public class UniformGridPositioned : UniformGrid, IPanelPositioned
     {
         public UniformGridPositioned()
         {
@@ -21,12 +20,7 @@ namespace CMiX.UI.Panels
 
         private bool IsOneRow(int count) => Rows == 1 || (Rows == 0 && Columns >= count);
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == PositionedControl.PositionProperty)
-                UpdateChildPositions();
-        }
+        void IPanelPositioned.UpdateChildPositions() => UpdateChildPositions();
 
         private void UpdateChildPositions()
         {
@@ -35,7 +29,7 @@ namespace CMiX.UI.Panels
             if (vertical)
                 ChildPositions.AssignColumn(children);
             else
-                ChildPositions.AssignRow(children, PositionedControl.GetPosition(this));
+                ChildPositions.AssignRow(this, children);
         }
 
         // One row puts each child between rounded edges, so the row fills its width to the pixel.

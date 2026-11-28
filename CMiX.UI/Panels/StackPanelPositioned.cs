@@ -6,12 +6,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
-using CMiX.UI.AttachedProperties;
 
 namespace CMiX.UI.Panels
 {
     // A StackPanel whose controls take their positions in their order. A hidden control is not part of the stack.
-    public class StackPanelPositioned : StackPanel
+    public class StackPanelPositioned : StackPanel, IPanelPositioned
     {
         static StackPanelPositioned()
         {
@@ -24,12 +23,7 @@ namespace CMiX.UI.Panels
             Children.CollectionChanged += (s, e) => UpdateChildPositions();
         }
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == PositionedControl.PositionProperty)
-                UpdateChildPositions();
-        }
+        void IPanelPositioned.UpdateChildPositions() => UpdateChildPositions();
 
         private void UpdateChildPositions()
         {
@@ -37,7 +31,7 @@ namespace CMiX.UI.Panels
             if (Orientation == Orientation.Vertical)
                 ChildPositions.AssignColumn(children);
             else
-                ChildPositions.AssignRow(children, PositionedControl.GetPosition(this));
+                ChildPositions.AssignRow(this, children);
         }
     }
 }
