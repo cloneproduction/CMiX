@@ -213,6 +213,25 @@ var visible = Children.Where(child => child.IsVisible).ToList();
 <DockPanel HorizontalSpacing="{DynamicResource SpacingStitched}">
 ```
 
+## Phase 5. The on states take roles, not the accent
+
+**Decided 2026-11-28** (mockup `on-roles.html`, A for the CMiX theme). Blender gives each widget kind its own `inner_sel`. CMiX gets three roles in the Surface group of the theme, so a theme can be grey (CMiX) or blue (like Blender default) with no code change.
+
+| Role | For | CMiX value |
+|---|---|---|
+| `SurfaceOn` | a toggle that is on, a checked button, a radio, a joined choice of a list | #555555 |
+| `SurfaceOpen` | an open drop down, an open menu title | #555555 |
+| `SurfaceSelected` | a selected row of a list | the row band of today |
+
+```xml
+<!-- before, RadioButton.axaml:51 -->
+<Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+<!-- after -->
+<Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
+```
+
+The accent stays for the text selection, the focus of a panel and the press of a flat button.
+
 ## Phase 3. Focus and lines
 
 ### 3.1 A text entry in edit mode has a darker fill (3)
