@@ -14,6 +14,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
@@ -26,7 +27,10 @@ using CMiX.UI.Controls.Path;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Controls.Vector;
 using CMiX.UI.Panels;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Composition = CMiX.Core.Compositing.Composition;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -343,6 +347,48 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(wrong.Count == 0, "These corners differ from a Button. Fix the template, or add a line to Allowed with the step that fixes it:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
             Assert.True(stale.Count == 0, "These corners match a Button now. Take them out of Allowed:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
         }
+
+        public static TheoryData<string> PanelChoiceNames()
+        {
+            var names = new TheoryData<string>();
+            foreach (var choice in PanelChoice.All)
+                names.Add(choice.Name);
+            return names;
+        }
+
+        // The corners of PanelSide match a plain Border with its surface, its outline and CornerRadiusAll, whatever the choice shows.
+        [AvaloniaTheory]
+        [MemberData(nameof(PanelChoiceNames))]
+        public void Render_PanelSide_MatchesTheCornersOfABorder(string choiceName)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var viewModel = provider.GetRequiredService<MainViewModel>();
+            provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
+            viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+            ((Composition)viewModel.Project.CompositionManager.SelectedItem).LayerManager.AddItem(typeof(Layer));
+            TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
+            var choice = PanelChoice.All.Single(c => c.Name == choiceName);
+            var panel = new PanelSide { Width = 200, Height = 140, Choices = PanelChoice.All, Choice = choice, Context = viewModel };
+
+            var measured = Measure(panel, Place.All, (_, _) => TestServiceProviderFactory.Pump());
+            var expected = Measure(PlainPanelSide(measured.Size), Place.All, (_, _) => { });
+
+            var wrong = Enum.GetValues<Corner>()
+                .Where(corner => !Matches(measured.Blocks[corner], expected.Blocks[corner]))
+                .Select(corner => $"PanelSide {choiceName} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}")
+                .ToList();
+            Assert.True(wrong.Count == 0, "These corners differ from a plain Border:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
+        private static Border PlainPanelSide(Size size) => new()
+        {
+            Width = size.Width,
+            Height = size.Height,
+            Background = (IBrush)Application.Current!.FindResource("SurfaceSideBrush")!,
+            BorderBrush = (IBrush)Application.Current!.FindResource("PanelSideOutlineBrush")!,
+            BorderThickness = (Thickness)Application.Current!.FindResource("OutlineThickness")!,
+            CornerRadius = (CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!,
+        };
 
         [Fact]
         public void Allowed_EveryEntry_NamesAControlAndACornerOfTheTable()

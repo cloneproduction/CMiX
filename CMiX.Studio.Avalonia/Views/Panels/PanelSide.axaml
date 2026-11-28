@@ -13,13 +13,10 @@
          of the choices (a PanelChoice), with the icon and the name of each choice.
          Use it for every panel that can show different things: the Choice is the choice of the user, the Choices are the options.
          The views of the choices get their data from the Context (the MainViewModel). The window sets it. -->
-    <Border
+    <ui:BorderPositioned
         Name="surface"
         Background="{DynamicResource SurfaceSideBrush}"
-        BorderBrush="{DynamicResource PanelSideOutlineBrush}"
-        BorderThickness="{DynamicResource PanelSideOutlineThickness}"
-        ClipToBounds="True"
-        CornerRadius="{DynamicResource CornerRadiusPanelSide}">
+        BorderBrush="{DynamicResource PanelSideOutlineBrush}">
     <DockPanel>
 
         <Panel DockPanel.Dock="Top">
@@ -108,6 +105,6 @@
         </ContentControl>
 
     </DockPanel>
-    </Border>
+    </ui:BorderPositioned>
 
 </UserControl>

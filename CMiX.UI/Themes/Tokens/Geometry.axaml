@@ -10,8 +10,6 @@
     <CornerRadius x:Key="CornerRadiusBottom">0,0,3,3</CornerRadius>
     <CornerRadius x:Key="CornerRadiusLeft">3,0,0,3</CornerRadius>
     <CornerRadius x:Key="CornerRadiusRight">0,3,3,0</CornerRadius>
-    <!-- The one exception: a side panel of the window. -->
-    <CornerRadius x:Key="CornerRadiusPanelSide">4</CornerRadius>
 
 
     <!-- Control heights -->

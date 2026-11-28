@@ -51,7 +51,7 @@
     </UserControl.KeyBindings>
 
     <!-- The project tree. The DataContext is the ProjectTree. -->
-    <DockPanel Background="{DynamicResource SurfaceSideBrush}">
+    <DockPanel Background="Transparent">
 
         <Views:ToolbarProjectTree
             Background="{DynamicResource SurfaceToolbarBrush}"

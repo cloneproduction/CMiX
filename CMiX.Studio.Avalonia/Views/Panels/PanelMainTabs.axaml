@@ -152,16 +152,17 @@
 
         </TabControl>
 
-        <Border
+        <ui:BorderPositioned
             Grid.Row="1"
             Padding="{DynamicResource PaddingPanel}"
             Background="{DynamicResource SurfaceCardBrush}"
             BorderBrush="{DynamicResource SurfaceWindowBrush}"
-            BorderThickness="{DynamicResource PanelGapThickness}">
+            BorderThickness="{DynamicResource PanelGapThickness}"
+            ui:PositionedControl.Position="Bottom">
 
             <Views:PanelMasterBeat DataContext="{Binding Project.MasterBeat}" />
 
-        </Border>
+        </ui:BorderPositioned>
 
     </Grid>
 
