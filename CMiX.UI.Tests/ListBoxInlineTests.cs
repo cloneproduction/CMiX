@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using Avalonia.Controls.Templates;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
@@ -60,6 +61,24 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusLeft"), BorderOf(items[0]).CornerRadius);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusNone"), BorderOf(items[1]).CornerRadius);
             Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusRight"), BorderOf(items[2]).CornerRadius);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(-1)]
+        [InlineData(1)]
+        public void Items_ThreeItems_ShareOneWidgetOutlineWithNoGap(int selectedIndex)
+        {
+            var list = Show(new ObservableCollection<string> { "A", "B", "C" });
+            list.SelectedIndex = selectedIndex;
+            Dispatcher.UIThread.RunJobs();
+            var items = Items(list);
+            var line = Tokens.Get<Thickness>("OutlineThickness").Top;
+
+            Assert.Equal(new Thickness(line), BorderOf(items[0]).BorderThickness);
+            Assert.Equal(new Thickness(0, line, line, line), BorderOf(items[1]).BorderThickness);
+            Assert.Equal(new Thickness(0, line, line, line), BorderOf(items[2]).BorderThickness);
+            Assert.All(items, item => Assert.Equal(Tokens.Color("OutlineWidgetBrush"), ((ISolidColorBrush)BorderOf(item).BorderBrush!).Color));
+            Assert.Equal(items[0].Bounds.Right, items[1].Bounds.Left);
         }
 
         [AvaloniaFact]

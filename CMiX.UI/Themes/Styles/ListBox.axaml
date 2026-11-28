@@ -229,7 +229,7 @@
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingXXS}" />
+                <ui:UniformGridPositioned Rows="1" ColumnSpacing="{DynamicResource SpacingStitched}" />
             </ItemsPanelTemplate>
         </Setter>
         <Setter Property="Template">
@@ -243,6 +243,9 @@
 
     <ControlTheme x:Key="ListBoxItemInline" TargetType="ListBoxItem">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+        <!-- The items of the row share one line. The container has the ListBox as its logical parent, so it does not inherit Stitched from the panel. -->
+        <Setter Property="(ui:PositionedControl.Stitched)" Value="True" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
@@ -250,8 +253,15 @@
                 <Border
                     Name="Bd"
                     Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
                     CornerRadius="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PositionToCornerRadius}}"
                     TextElement.Foreground="{DynamicResource ForegroundBrush}">
+                    <Border.BorderThickness>
+                        <MultiBinding Converter="{StaticResource PositionToBorderThickness}">
+                            <Binding Path="(ui:PositionedControl.Position)" RelativeSource="{RelativeSource TemplatedParent}" />
+                            <Binding Path="(ui:PositionedControl.Stitched)" RelativeSource="{RelativeSource TemplatedParent}" />
+                        </MultiBinding>
+                    </Border.BorderThickness>
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Content}"
@@ -261,6 +271,9 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+        <Style Selector="^:pointerover:not(:selected)">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
+        </Style>
         <Style Selector="^:pointerover:not(:selected) /template/ Border#Bd">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
         </Style>
