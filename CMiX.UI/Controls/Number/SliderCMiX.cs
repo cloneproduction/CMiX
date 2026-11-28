@@ -206,7 +206,6 @@ namespace CMiX.UI.Controls.Number
             _mouseDownPoint = _lastPoint;
             e.Pointer.Capture(this);
             _drag = DragNumeric.Start(this, Border, _lastPoint, this, CancelDrag);
-            _drag.HideCursor();
             Focus();
             PseudoClasses.Set(":pressed", true);
             e.Handled = true;

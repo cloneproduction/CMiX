@@ -9,7 +9,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Parts
 {
     // Keeps a drag going when the real cursor reaches the edge of the window, like the continuous grab of Blender.
-    // The cursor of the captured element hides from HideCursor to Dispose, also when the mouse leaves the control.
+    // The cursor of the captured element hides when the drag starts (DragStartRules) and shows again on Dispose, also when the mouse leaves the control.
     // At the edge the cursor is placed near the opposite edge, and the jump is taken out of the positions that this
     // class returns, so the control sees one continuous movement.
     // The cursor stays over the window, and so does the release. Over another window, the release can go to that
@@ -38,16 +38,19 @@ namespace CMiX.UI.Controls.Parts
         private int waited;
         private PixelRect? region;
         private Point last;
+        private readonly Point start;
+        private bool cursorHidden;
 
         // The positions are in the units of the visual. The captured element holds the pointer and shows the cursor.
         public DragCursorWrap(Visual visual, Point start, InputElement captured)
         {
             this.visual = visual;
             this.captured = captured;
+            this.start = start;
             last = start;
         }
 
-        public void HideCursor() => captured.Cursor = new Cursor(StandardCursorType.None);
+        private void HideCursor() => captured.Cursor = new Cursor(StandardCursorType.None);
 
         // The cursor of the theme comes back. No theme of CMiX sets a cursor on the control itself.
         public void Dispose() => captured.ClearValue(InputElement.CursorProperty);
@@ -57,6 +60,12 @@ namespace CMiX.UI.Controls.Parts
         {
             var raw = e.GetPosition(visual);
             var screen = ScreenOf.Pointer(e, visual);
+
+            if (!cursorHidden && DragStartRules.IsDrag(start, raw))
+            {
+                cursorHidden = true;
+                HideCursor();
+            }
 
             if (arrival is { } placedAt)
             {

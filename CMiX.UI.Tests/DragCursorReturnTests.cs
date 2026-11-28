@@ -15,6 +15,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -254,22 +255,47 @@ namespace CMiX.UI.Tests
             Assert.Equal(OnScreen(track, thumb), Assert.Single(spy.Placed));
         }
 
+        private static bool CursorIsHidden(InputElement element) => element.Cursor?.ToString() == StandardCursorType.None.ToString();
+
+        // Tells if the cursor was hidden after each part of a drag.
+        private sealed record HiddenStates(bool AfterPress, bool AfterShortMove, bool AfterDragStart, bool AfterRelease);
+
+        // Presses at the point, moves by less than DragStartRules.Distance, then by the distance, and releases.
+        private static HiddenStates HiddenStatesOfADrag(Window window, InputElement element, Point press)
+        {
+            var shortMove = new Point(press.X, press.Y + DragStartRules.Distance - 1);
+            var dragMove = new Point(press.X, press.Y + DragStartRules.Distance);
+
+            window.MouseMove(press);
+            window.MouseDown(press, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            var afterPress = CursorIsHidden(element);
+            window.MouseMove(shortMove);
+            Dispatcher.UIThread.RunJobs();
+            var afterShortMove = CursorIsHidden(element);
+            window.MouseMove(dragMove);
+            Dispatcher.UIThread.RunJobs();
+            var afterDragStart = CursorIsHidden(element);
+            window.MouseUp(dragMove, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            return new HiddenStates(afterPress, afterShortMove, afterDragStart, CursorIsHidden(element));
+        }
+
         [AvaloniaFact]
-        public void Press_ABrightnessSlider_HidesTheCursorBeforeTheFirstMove()
+        public void Move_ABrightnessSliderPastTheDragStart_HidesTheCursorOnlyThen()
         {
             using var spy = new CursorSpy();
             var slider = BrightnessSlider();
             var window = TestWindow.ShowWithoutClips(slider, 1500, 1200);
             var center = slider.TranslatePoint(new Point(8, 100), window)!.Value;
 
-            window.MouseMove(center);
-            window.MouseDown(center, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(StandardCursorType.None.ToString(), slider.Cursor?.ToString());
+            var states = HiddenStatesOfADrag(window, slider, center);
 
-            window.MouseUp(center, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-            Assert.NotEqual(StandardCursorType.None.ToString(), slider.Cursor?.ToString());
+            Assert.False(states.AfterPress);
+            Assert.False(states.AfterShortMove);
+            Assert.True(states.AfterDragStart);
+            Assert.False(states.AfterRelease);
         }
 
         [AvaloniaTheory]
@@ -395,7 +421,7 @@ namespace CMiX.UI.Tests
             window.MouseMove(start);
             window.MouseDown(start, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(StandardCursorType.None.ToString(), wheel.Cursor?.ToString());
+            Assert.False(CursorIsHidden(wheel));
             Assert.Contains(":dragging", wheel.Classes);
 
             // The pointer leaves the wheel and the control says so, while the drag goes on.
@@ -412,6 +438,22 @@ namespace CMiX.UI.Tests
             Assert.Equal(before, wheel.Cursor?.ToString());
             Assert.DoesNotContain(":dragging", wheel.Classes);
             Assert.Single(spy.Placed);
+        }
+
+        [AvaloniaFact]
+        public void Move_AWheelPastTheDragStart_HidesTheCursorOnlyThen()
+        {
+            using var spy = new CursorSpy();
+            var (wheel, window, colors) = ColorWheelHost.Show();
+            var origin = wheel.TranslatePoint(new Point(0, 0), window)!.Value;
+
+            var states = HiddenStatesOfADrag(window, wheel, new Point(origin.X + 150, origin.Y + 100));
+
+            Assert.False(states.AfterPress);
+            Assert.False(states.AfterShortMove);
+            Assert.True(states.AfterDragStart);
+            Assert.False(states.AfterRelease);
+            Assert.NotEmpty(colors);
         }
     }
 }

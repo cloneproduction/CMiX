@@ -296,7 +296,9 @@ namespace CMiX.UI.Tests
             var pointer = PointerInput.NewPointer();
             var before = wheel.Cursor?.ToString();
 
-            PointerInput.Press(wheel, pointer, wheel.TranslatePoint(new Point(150, 100), window)!.Value, window);
+            var at = wheel.TranslatePoint(new Point(150, 100), window)!.Value;
+            PointerInput.Press(wheel, pointer, at, window);
+            PointerInput.Move(wheel, pointer, new Point(at.X + 20, at.Y), window, buttons: RawInputModifiers.LeftMouseButton);
             Assert.Equal(StandardCursorType.None.ToString(), wheel.Cursor?.ToString());
 
             pointer.Capture(null);
