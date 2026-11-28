@@ -35,10 +35,10 @@
         </Style>
 
         <Style Selector="^:pointerover /template/ Border#border">
-            <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceWindowBrush}" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#indicator">
-            <Setter Property="Background" Value="{DynamicResource Grey600Brush}" />
+            <Setter Property="Background" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
     </ControlTheme>
 

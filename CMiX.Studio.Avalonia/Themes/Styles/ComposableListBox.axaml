@@ -32,7 +32,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="ListBoxComposable" TargetType="ListBox">
-        <Setter Property="Background" Value="{DynamicResource Grey100Brush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceWindowBrush}" />
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemComposable}" />
         <Setter Property="Template">
             <ControlTemplate>

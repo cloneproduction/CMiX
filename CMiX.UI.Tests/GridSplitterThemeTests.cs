@@ -96,10 +96,10 @@ namespace CMiX.UI.Tests
             window.MouseMove(splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, splitter.Bounds.Height / 2), window)!.Value);
             Dispatcher.UIThread.RunJobs();
 
-            var grey600 = Tokens.Color("Grey600Brush");
-            var grey100 = Tokens.Color("Grey100Brush");
-            Assert.Equal(grey600, Assert.IsAssignableFrom<ISolidColorBrush>(Indicator(splitter).Background).Color);
-            Assert.Equal(grey100, Assert.IsAssignableFrom<ISolidColorBrush>(Backdrop(splitter).Background).Color);
+            var bar = Tokens.Color("OutlineWidgetHoverBrush");
+            var back = Tokens.Color("SurfaceWindowBrush");
+            Assert.Equal(bar, Assert.IsAssignableFrom<ISolidColorBrush>(Indicator(splitter).Background).Color);
+            Assert.Equal(back, Assert.IsAssignableFrom<ISolidColorBrush>(Backdrop(splitter).Background).Color);
         }
     }
 }
