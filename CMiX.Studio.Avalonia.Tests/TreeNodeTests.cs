@@ -33,6 +33,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void Header_AnEmptyCommitOnANullName_KeepsTheNameAndMakesNoUndoStep()
+        {
+            var scene = CreateScene();
+            scene.A.PrefabService.Name.Value = null;
+            scene.ClearUndo();
+
+            scene.NodeA.Header = string.Empty;
+
+            Assert.Null(scene.A.PrefabService.Name.Value);
+            Assert.False(scene.Undo.CanUndo);
+        }
+
+        [Fact]
         public void RowIconKey_AnItemNode_IsItsIconKey()
         {
             var node = CreateScene().NodeA;

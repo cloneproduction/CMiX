@@ -272,10 +272,18 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         // The name box of a row writes Header. An item takes the new name, a group keeps its header.
         partial void OnHeaderChanged(string value)
         {
-            if (Item is IPrefab prefab && prefab.PrefabService.Name.Value != value)
+            if (Item is IPrefab prefab && !SameName(prefab.PrefabService.Name.Value, value))
                 prefab.PrefabService.Name.Value = value;
 
             host.RefreshSearch();
+        }
+
+        // A null name and an empty header are the same name.
+        private static bool SameName(string? name, string? header)
+        {
+            if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(header))
+                return true;
+            return name == header;
         }
 
         partial void OnIsExpandedChanged(bool value) => host.RowExpandedChanged(this);
