@@ -23,12 +23,12 @@
             <ui:BorderPositioned
                 x:Name="mainBorder"
                 Height="{DynamicResource ControlHeightMD}"
-                Background="{DynamicResource Grey500Brush}"
+                Background="{DynamicResource SurfaceInputBrush}"
                 BorderBrush="{DynamicResource OutlineInputBrush}">
                 <Panel>
                     <ui:BorderPositioned
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=mainBorder}"
-                        Background="{DynamicResource Grey700Brush}">
+                        Background="{DynamicResource SurfaceOnBrush}">
                         <ui:BorderPositioned.Opacity>
                             <MultiBinding Converter="{StaticResource MultiPeriodToBeatAnimation}">
                                 <Binding Path="BeatIndex.Value" />

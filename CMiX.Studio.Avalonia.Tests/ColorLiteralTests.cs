@@ -31,8 +31,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "Background=\"{DynamicResource Grey500Brush}\"", "the track of the beat is a fill, no surface role has this grey yet, phase 3"),
-            ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "Background=\"{DynamicResource Grey700Brush}\"", "no role yet, phase 3"),
         };
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');

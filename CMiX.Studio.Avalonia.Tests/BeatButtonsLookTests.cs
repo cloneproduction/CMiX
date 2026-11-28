@@ -60,6 +60,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Show_PanelBeat_TheBpmValueIsAnInputAndTheBeatFlashIsOn()
+        {
+            var view = new PanelBeat();
+            windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var value = view.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "mainBorder");
+            var flash = value.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.BorderPositioned>().Single();
+
+            Assert.Same(global::Avalonia.Application.Current!.FindResource("SurfaceInputBrush"), value.Background);
+            Assert.Same(global::Avalonia.Application.Current.FindResource("SurfaceOnBrush"), flash.Background);
+        }
+
+        [AvaloniaFact]
         public void Show_TheBeatPanels_RaiseTheirIconButtons()
         {
             foreach (var view in new Control[] { new PanelBeat(), new PanelMasterBeat() })
