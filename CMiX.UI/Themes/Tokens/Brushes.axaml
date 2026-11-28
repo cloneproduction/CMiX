@@ -18,7 +18,6 @@
     <SolidColorBrush x:Key="CategoryFilterBrush" Color="{DynamicResource CategoryFilter}" />
     <SolidColorBrush x:Key="CategoryModifierBrush" Color="{DynamicResource CategoryModifier}" />
 
-    <SolidColorBrush x:Key="PanelSideOutlineBrush" Color="{DynamicResource PanelSideOutline}" />
 
     <!-- A Category icon in a muted row or card. -->
     <SolidColorBrush x:Key="IconMutedBrush" Color="{DynamicResource IconMuted}" />

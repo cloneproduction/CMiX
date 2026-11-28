@@ -483,7 +483,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Width = size.Width,
             Height = size.Height,
             Background = (IBrush)Application.Current!.FindResource("SurfaceSideBrush")!,
-            BorderBrush = (IBrush)Application.Current!.FindResource("PanelSideOutlineBrush")!,
+            BorderBrush = (IBrush)Application.Current!.FindResource("OutlinePanelBrush")!,
             BorderThickness = (Thickness)Application.Current!.FindResource("OutlineThickness")!,
             CornerRadius = (CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!,
         };

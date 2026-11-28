@@ -2,8 +2,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Color x:Key="PanelSideOutline">#0FFFFFFF</Color>
-
     <!-- The black of a shadow and of a shade that darkens the surface under it. -->
     <Color x:Key="Shade">#FF000000</Color>
 
@@ -19,13 +17,13 @@
     <Color x:Key="CategoryComposable3">#FF62C37A</Color>
     <Color x:Key="CategoryComposable4">#FF00C0D7</Color>
     <Color x:Key="CategoryComposable5">#FF8AA6FE</Color>
-    <Color x:Key="CategoryEntity">#FFF275A0</Color>
-    <Color x:Key="CategoryCamera">#FFF87B5C</Color>
-    <Color x:Key="CategoryLight">#FFE3CC36</Color>
-    <Color x:Key="CategoryTexture">#FF73BB43</Color>
-    <Color x:Key="CategoryFilter">#FF2DC5A6</Color>
-    <Color x:Key="CategoryModifier">#FF22B5E1</Color>
-    <Color x:Key="CategoryModulator">#FFAD8DFD</Color>
+    <Color x:Key="CategoryEntity">#FFF275A0</Color>
+    <Color x:Key="CategoryCamera">#FFF87B5C</Color>
+    <Color x:Key="CategoryLight">#FFE3CC36</Color>
+    <Color x:Key="CategoryTexture">#FF73BB43</Color>
+    <Color x:Key="CategoryFilter">#FF2DC5A6</Color>
+    <Color x:Key="CategoryModifier">#FF22B5E1</Color>
+    <Color x:Key="CategoryModulator">#FFAD8DFD</Color>
     <!-- The dot of a bound modulator. ThemeBrushes derives ModulatorHighlight from it. -->
     <StaticResource x:Key="Modulator" ResourceKey="CategoryModulator" />
 

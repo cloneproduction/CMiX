@@ -16,7 +16,7 @@
     <ui:BorderPositioned
         Name="surface"
         Background="{DynamicResource SurfaceSideBrush}"
-        BorderBrush="{DynamicResource PanelSideOutlineBrush}">
+        BorderBrush="{DynamicResource OutlinePanelBrush}">
     <DockPanel>
 
         <Panel DockPanel.Dock="Top">

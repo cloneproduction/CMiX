@@ -146,9 +146,6 @@
     <Thickness x:Key="BadgeCountOffset">0,0,-5,-4</Thickness>
     <!-- The width of the search field of the tree, in the bar of the panel, at the right. -->
     <x:Double x:Key="TreeSearchWidth">160</x:Double>
-    <!-- The toggle slots of a tree row and of the inspector header: the size and the gap of ListTreeToggleSize and ListTreeToggleGap. -->
-    <StaticResource x:Key="TreeRowHeight" ResourceKey="ControlHeightXS" />
-    <StaticResource x:Key="TreeRowSpacing" ResourceKey="SpacingIcons" />
     <x:Double x:Key="TreeDropLineThickness">1</x:Double>
     <Thickness x:Key="TreeDropLineGapMargin">0,25,0,0</Thickness>
     <Thickness x:Key="TreeDropLineTopMargin">0,-2,0,0</Thickness>
