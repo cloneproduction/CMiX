@@ -7,15 +7,15 @@
     <!-- A scroll viewer whose bars lie over the content. The content has the same size with a bar and without one,
          so it does not move when the bar appears. The default template puts the vertical bar in a column of its own,
          and that column takes the width of the bar and of its margins from the content only while the bar is shown.
-         Here the content always leaves that room on the right (ScrollBarGutter), and the bar lies in it. -->
+         Here the content always leaves that room on the right (the Padding ScrollBarGutter), and the bar lies in it. -->
     <ControlTheme x:Key="ScrollViewerOverlay" TargetType="ScrollViewer">
+        <Setter Property="Padding" Value="{DynamicResource ScrollBarGutter}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Grid>
                     <ScrollContentPresenter
                         Name="PART_ContentPresenter"
-                        Margin="{DynamicResource ScrollBarGutter}"
-                        Padding="{TemplateBinding Padding}"
+                        Margin="{TemplateBinding Padding}"
                         Background="{TemplateBinding Background}"
                         HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
                         HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"

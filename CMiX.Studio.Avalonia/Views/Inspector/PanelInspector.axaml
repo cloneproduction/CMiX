@@ -32,11 +32,6 @@
         <Style Selector="Views|ListCardComposable">
             <Setter Property="IconBrush" Value="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource TreeTone}, ConverterParameter=KindSelected}" />
         </Style>
-
-        <!-- The inspector scrolls with the wheel and shows no bar, so it keeps no gutter. -->
-        <Style Selector="ScrollViewer#scroller /template/ ScrollContentPresenter#PART_ContentPresenter">
-            <Setter Property="Margin" Value="0" />
-        </Style>
     </UserControl.Styles>
 
     <DockPanel>
@@ -77,6 +72,7 @@
 
         <ScrollViewer
             Name="scroller"
+            Padding="0"
             Background="Transparent"
             Theme="{StaticResource ScrollViewerOverlayKeepOffset}"
             VerticalScrollBarVisibility="Hidden"
