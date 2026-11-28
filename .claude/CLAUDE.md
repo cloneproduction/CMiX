@@ -91,6 +91,9 @@ These rules apply to every task in this repository.
 - A control with a temporary mode (an edit, a rename, a recording, a grab, a drag)
   implements `IModeTemporary` and ends it with `PressEndsMode`: a left press outside
   commits, a right press cancels and opens no menu. `PressRuleTests` keeps it so.
+- A search box names the control it filters with `SearchScope.Of`. A press inside that control
+  keeps the focus in the box, so the user can keep typing. `Press_OnAHeaderAndARowWhileSearching_KeepsTheFocusInTheSearchField`
+  in `ListGroupedSearchTests` keeps it so.
 
 ## Layout and spacing
 
