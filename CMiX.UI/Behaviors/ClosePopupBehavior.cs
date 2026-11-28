@@ -8,7 +8,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
+using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using CMiX.UI.Popups;
 
@@ -88,7 +88,7 @@ namespace CMiX.UI.Behaviors
             subscribedChild = child;
             child.PointerEntered += OnPointerEntered;
 
-            child.AddHandler(InputElement.PointerReleasedEvent, OnChildPointerReleased, RoutingStrategies.Tunnel);
+            child.AddHandler(Button.ClickEvent, OnChildButtonClick);
         }
 
         private void RemoveChildHandlers()
@@ -97,7 +97,7 @@ namespace CMiX.UI.Behaviors
                 return;
 
             subscribedChild.PointerEntered -= OnPointerEntered;
-            subscribedChild.RemoveHandler(InputElement.PointerReleasedEvent, OnChildPointerReleased);
+            subscribedChild.RemoveHandler(Button.ClickEvent, OnChildButtonClick);
             subscribedChild = null;
         }
 
@@ -137,11 +137,11 @@ namespace CMiX.UI.Behaviors
         // The pointer is back in the content, so the pointer going away closes the popup again.
         private void OnPointerEntered(object? sender, PointerEventArgs e) => UpdateCloser();
 
-        private void OnChildPointerReleased(object? sender, PointerReleasedEventArgs e)
+        // A click on a button of the popup closes it, also a pick by press, drag and release (see PopupPressDrag).
+        private void OnChildButtonClick(object? sender, RoutedEventArgs e)
         {
-            var sourceButton = (e.Source as global::Avalonia.Visual)?.FindAncestorOfType<Button>(true);
-            if (e.InitialPressMouseButton == MouseButton.Left && sourceButton != null && sourceButton is not ToggleButton)
-                global::Avalonia.Threading.Dispatcher.UIThread.Post(ClosePopup);
+            if (e.Source is Button and not ToggleButton and not RepeatButton)
+                Dispatcher.UIThread.Post(ClosePopup);
         }
 
         // A press outside ended an edit of the popup (see OutsideClick). Only the next press outside closes the popup.

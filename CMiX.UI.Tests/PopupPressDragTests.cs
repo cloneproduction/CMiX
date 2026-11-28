@@ -3,11 +3,13 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.AttachedProperties;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -134,6 +136,61 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(1, runs);
             Assert.False(flyout.IsOpen);
+        }
+
+        private static (Window, ToggleButton, Popup, Button) ShowTogglePopup(Action run)
+        {
+            var row = new Button { Content = "Run", Command = new RelayCommand(run) };
+            var toggle = new ToggleButton { Width = 100, Height = 24, Content = "Add" };
+            var popup = new Popup { Placement = PlacementMode.Bottom, Child = new StackPanel { Children = { new Button { Content = "Other" }, row } } };
+            TogglePopup.SetToggle(popup, toggle);
+            var window = TestWindow.Show(new Panel { Children = { toggle, popup } }, 400, 300);
+            return (window, toggle, popup, row);
+        }
+
+        [AvaloniaFact]
+        public void TogglePopup_PressDragRelease_RunsTheButtonAndCloses()
+        {
+            var runs = 0;
+            var (window, toggle, popup, row) = ShowTogglePopup(() => runs++);
+            var start = Center(window, toggle);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(popup.IsOpen);
+
+            var target = Center(window, row);
+            Drag(window, target);
+            window.MouseUp(target, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, runs);
+            Assert.False(popup.IsOpen);
+            Assert.False(toggle.IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void TogglePopup_ClickOnAButton_RunsTheButtonAndCloses()
+        {
+            var runs = 0;
+            var (_, toggle, popup, row) = ShowTogglePopup(() => runs++);
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(popup.IsOpen);
+
+            var host = TopLevel.GetTopLevel(row)!;
+            var at = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), host)!.Value;
+            host.MouseMove(at);
+            host.MouseDown(at, MouseButton.Left);
+            host.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, runs);
+            Assert.False(popup.IsOpen);
+            Assert.False(toggle.IsChecked);
         }
 
         [AvaloniaFact]
