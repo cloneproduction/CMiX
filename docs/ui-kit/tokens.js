@@ -9,71 +9,71 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "Grey100",
                                           "type":  "Color",
-                                          "raw":  "#FF0F0F12",
-                                          "css":  "#0F0F12",
+                                          "raw":  "#FF0F0F0F",
+                                          "css":  "#0F0F0F",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey150",
                                           "type":  "Color",
-                                          "raw":  "#FF18181B",
-                                          "css":  "#18181B",
+                                          "raw":  "#FF181818",
+                                          "css":  "#181818",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey200",
                                           "type":  "Color",
-                                          "raw":  "#FF212124",
-                                          "css":  "#212124",
+                                          "raw":  "#FF212121",
+                                          "css":  "#212121",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey300",
                                           "type":  "Color",
-                                          "raw":  "#FF2B2B2E",
-                                          "css":  "#2B2B2E",
+                                          "raw":  "#FF2B2B2B",
+                                          "css":  "#2B2B2B",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey400",
                                           "type":  "Color",
-                                          "raw":  "#FF363639",
-                                          "css":  "#363639",
+                                          "raw":  "#FF363636",
+                                          "css":  "#363636",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey500",
                                           "type":  "Color",
-                                          "raw":  "#FF414144",
-                                          "css":  "#414144",
+                                          "raw":  "#FF414141",
+                                          "css":  "#414141",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey600",
                                           "type":  "Color",
-                                          "raw":  "#FF4C4C4F",
-                                          "css":  "#4C4C4F",
+                                          "raw":  "#FF4C4C4C",
+                                          "css":  "#4C4C4C",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey700",
                                           "type":  "Color",
-                                          "raw":  "#FF606063",
-                                          "css":  "#606063",
+                                          "raw":  "#FF606060",
+                                          "css":  "#606060",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey800",
                                           "type":  "Color",
-                                          "raw":  "#FF808083",
-                                          "css":  "#808083",
+                                          "raw":  "#FF808080",
+                                          "css":  "#808080",
                                           "note":  ""
                                       },
                                       {
                                           "name":  "Grey900",
                                           "type":  "Color",
-                                          "raw":  "#FFB0B1B4",
-                                          "css":  "#B0B1B4",
+                                          "raw":  "#FFB1B1B1",
+                                          "css":  "#B1B1B1",
                                           "note":  ""
                                       },
                                       {
@@ -380,8 +380,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "Separator",
                                           "type":  "Color",
-                                          "raw":  "#FF414144",
-                                          "css":  "#414144",
+                                          "raw":  "#FF414141",
+                                          "css":  "#414141",
                                           "note":  "The line that separates two areas."
                                       },
                                       {

@@ -1,16 +1,16 @@
 /* Made by tools/Update-Tokens.ps1 from CMiX.UI/Themes. Do not edit. */
 :root {
     /* 0.1 Colors: CMiX.UI/Themes/Tokens/Colors.axaml */
-    --Grey100: #0F0F12;
-    --Grey150: #18181B;
-    --Grey200: #212124;
-    --Grey300: #2B2B2E;
-    --Grey400: #363639;
-    --Grey500: #414144;
-    --Grey600: #4C4C4F;
-    --Grey700: #606063;
-    --Grey800: #808083;
-    --Grey900: #B0B1B4;
+    --Grey100: #0F0F0F;
+    --Grey150: #181818;
+    --Grey200: #212121;
+    --Grey300: #2B2B2B;
+    --Grey400: #363636;
+    --Grey500: #414141;
+    --Grey600: #4C4C4C;
+    --Grey700: #606060;
+    --Grey800: #808080;
+    --Grey900: #B1B1B1;
     --PanelSideOutline: #FFFFFF0F;
     --CategoryComposable: #DC89D5;
     --CategoryComposable0: #DC89D5;
@@ -54,7 +54,7 @@
     --OutlinePopup: #3A3A3A;
     --OutlineTooltip: #242424;
     --OutlinePanel: #FFFFFF11;
-    --Separator: #414144;
+    --Separator: #414141;
     --TextQuiet: #CCCCCC;
     --TextMuted: #989898;
     --TextOn: var(--ActiveText);
