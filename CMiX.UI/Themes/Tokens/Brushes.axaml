@@ -57,15 +57,18 @@
     <SolidColorBrush x:Key="ForegroundBrush" Color="{DynamicResource Text}" />
     <SolidColorBrush x:Key="ActiveForegroundBrush" Color="{DynamicResource ActiveText}" />
 
+    <SolidColorBrush x:Key="CheckerLightBrush" Color="{DynamicResource CheckerLight}" />
+    <SolidColorBrush x:Key="CheckerDarkBrush" Color="{DynamicResource CheckerDark}" />
+
     <DrawingBrush x:Key="CheckerboardBrush" TileMode="Tile" DestinationRect="0,0,16,16">
         <DrawingBrush.Drawing>
             <DrawingGroup>
-                <GeometryDrawing Brush="{DynamicResource Grey300Brush}">
+                <GeometryDrawing Brush="{DynamicResource CheckerLightBrush}">
                     <GeometryDrawing.Geometry>
                         <RectangleGeometry Rect="0,0,16,16" />
                     </GeometryDrawing.Geometry>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="{DynamicResource Grey100Brush}">
+                <GeometryDrawing Brush="{DynamicResource CheckerDarkBrush}">
                     <GeometryDrawing.Geometry>
                         <GeometryGroup>
                             <RectangleGeometry Rect="0,0,8,8" />

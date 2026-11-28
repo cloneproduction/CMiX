@@ -106,4 +106,8 @@
     <Color x:Key="StatusSuccess">#FF6FC082</Color>
     <Color x:Key="SliderFill">#FF555555</Color>
 
+    <!-- The two squares of the checkerboard behind a transparent image. -->
+    <Color x:Key="CheckerLight">#FF2B2B2B</Color>
+    <Color x:Key="CheckerDark">#FF0F0F0F</Color>
+
 </ResourceDictionary>
