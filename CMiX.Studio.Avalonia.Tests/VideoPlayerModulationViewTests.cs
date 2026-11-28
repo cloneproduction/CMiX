@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var gap = doSeek.TranslatePoint(new Point(0, 0), view)!.Value.Y
                       - (play.TranslatePoint(new Point(0, 0), view)!.Value.Y + play.Bounds.Height);
-            Assert.InRange(gap, 0, 4);
+            Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("SpacingStitched")!, gap, 1);
         }
 
         [AvaloniaFact]
