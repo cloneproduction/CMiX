@@ -1,9 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The tooltips of the rows of the tree. It owns one TreeTooltips, made when the view first goes into the visual tree.
     internal sealed class ListTreeTooltips : ListTreeBehavior

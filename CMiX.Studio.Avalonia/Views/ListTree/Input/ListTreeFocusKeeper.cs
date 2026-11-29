@@ -8,10 +8,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The focus goes back to a row of the tree after a rename or a move. ListTreePressFocus keeps it after a press.
     internal sealed class ListTreeFocusKeeper : ListTreeBehavior

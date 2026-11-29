@@ -9,9 +9,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The keys of the tree that need the focus in its rows. They move the cursor and select nothing.
     internal sealed class ListTreeKeyInput : ListTreeBehavior

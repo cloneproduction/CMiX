@@ -6,10 +6,9 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Interaction;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The grab of a row (Tree.Grab): the keys step through the candidates, a pointer move past MouseTakeOver takes the mark.
     internal sealed class ListTreeGrab : ListTreeBehavior, IModeTemporary

@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.Views.Managers;
 using CompositionModel = CMiX.Core.Compositing.Composition;
 using LayerModel = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     internal static class ListTreeMenuKind
     {

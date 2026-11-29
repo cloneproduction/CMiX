@@ -4,33 +4,32 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
-    xmlns:tree="clr-namespace:CMiX.Studio.Avalonia.Behaviors.ListTree">
+    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity">
 
     <!-- The behaviors watch the tree in this order. -->
     <i:Interaction.Behaviors>
-        <tree:ListTreeViewStateInput />
-        <tree:ListTreeScreenRequests />
-        <tree:ListTreeFocusKeeper />
-        <tree:ListTreePressFocus />
-        <tree:ListTreeRowClick />
-        <tree:ListTreeDragSession />
-        <tree:ListTreeDragRest />
-        <tree:ListTreeDrop />
-        <tree:ListTreeRowDrag />
-        <tree:ListTreeGrab />
-        <tree:ListTreeGrabInput />
-        <tree:ListTreeAutoScroll />
-        <tree:ListTreeKeyInput />
-        <tree:ListTreeAddBeside />
-        <tree:ListTreeLastPointer />
-        <tree:ListTreeMenus />
-        <tree:ListTreeHints />
-        <tree:ListTreeFileDropInput />
-        <tree:ListTreeRowReveal />
-        <tree:ListTreeScrollAnchor />
-        <tree:ListTreeEndRoom />
-        <tree:ListTreeTooltips />
+        <Views:ListTreeViewStateInput />
+        <Views:ListTreeScreenRequests />
+        <Views:ListTreeFocusKeeper />
+        <Views:ListTreePressFocus />
+        <Views:ListTreeRowClick />
+        <Views:ListTreeDragSession />
+        <Views:ListTreeDragRest />
+        <Views:ListTreeDrop />
+        <Views:ListTreeRowDrag />
+        <Views:ListTreeGrab />
+        <Views:ListTreeGrabInput />
+        <Views:ListTreeAutoScroll />
+        <Views:ListTreeKeyInput />
+        <Views:ListTreeAddBeside />
+        <Views:ListTreeLastPointer />
+        <Views:ListTreeMenus />
+        <Views:ListTreeHints />
+        <Views:ListTreeFileDropInput />
+        <Views:ListTreeRowReveal />
+        <Views:ListTreeScrollAnchor />
+        <Views:ListTreeEndRoom />
+        <Views:ListTreeTooltips />
     </i:Interaction.Behaviors>
 
     <UserControl.Styles>

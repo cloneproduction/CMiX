@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The places of a row where a popup opens.
     internal static class ListTreeRowAnchor

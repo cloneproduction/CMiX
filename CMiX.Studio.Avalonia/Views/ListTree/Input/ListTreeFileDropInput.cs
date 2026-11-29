@@ -4,10 +4,9 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.FileDrop;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // Files from disk over the rows of the tree, with the rules of TreeFileDropRules.
     internal sealed class ListTreeFileDropInput : ListTreeBehavior

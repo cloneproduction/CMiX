@@ -6,9 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // Keeps one row still on the screen while cards close above it, and puts the anchor back in each frame of the slide.
     internal sealed class ListTreeScrollAnchor : ListTreeBehavior

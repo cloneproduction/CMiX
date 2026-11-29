@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each row.
     internal sealed class ListTreeDrop : ListTreeBehavior

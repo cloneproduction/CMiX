@@ -7,10 +7,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Interaction;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The input of the window during a grab. It takes every click and every key.
     internal sealed class ListTreeGrabInput : ListTreeBehavior

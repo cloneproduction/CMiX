@@ -5,7 +5,7 @@ using System;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // Room under the rows lets the view stay where it was when a close takes rows away.
     internal sealed class ListTreeEndRoom : ListTreeBehavior

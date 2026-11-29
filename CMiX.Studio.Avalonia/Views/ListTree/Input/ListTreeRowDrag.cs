@@ -8,11 +8,10 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Interaction;
 using CMiX.UI.Rows;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The pointer drag of a row of the tree. The scroller captures the pointer, so the moves and the release come on every platform.
     internal sealed class ListTreeRowDrag : ListTreeBehavior, IModeTemporary

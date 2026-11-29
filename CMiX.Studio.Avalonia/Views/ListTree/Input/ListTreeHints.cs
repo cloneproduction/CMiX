@@ -8,9 +8,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The key hint strip under the rows of the tree, one set of hints per mode (TreeHintMode).
     internal sealed class ListTreeHints : ListTreeBehavior

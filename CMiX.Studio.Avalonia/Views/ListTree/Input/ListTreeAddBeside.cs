@@ -5,12 +5,10 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Behaviors.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Popups;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The one Add panel of the tree. Open puts it beside the cursor row.
     internal sealed class ListTreeAddBeside : ListTreeBehavior

@@ -6,9 +6,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The focus after a press in the tree: a press beside the rows focuses the cursor row, a row button gives the focus back.
     internal sealed class ListTreePressFocus : ListTreeBehavior

@@ -5,10 +5,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // Where the keyboard focus is, seen from the tree: in a text box, in its side panel, or in another panel.
     internal sealed class ListTreeFocus

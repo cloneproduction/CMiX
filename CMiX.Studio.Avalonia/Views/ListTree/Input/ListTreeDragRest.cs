@@ -5,7 +5,7 @@ using System;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // A rest of the pointer next to a closed card during a drag of the tree. After the delay the session opens the card.
     internal sealed class ListTreeDragRest : ListTreeBehavior

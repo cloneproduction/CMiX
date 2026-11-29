@@ -7,10 +7,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.KeyHints;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // What the behaviors of the tree share: the named controls of the view, its lifetime, its state and its Add panel.
     internal sealed class ListTreeContext

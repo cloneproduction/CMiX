@@ -6,9 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The requests of the tree that the view answers while it is the active view.
     internal sealed class ListTreeScreenRequests : ListTreeBehavior

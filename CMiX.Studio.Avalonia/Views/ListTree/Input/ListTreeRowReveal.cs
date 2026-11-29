@@ -7,9 +7,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // Brings a row into view. The rows have known places, so a reveal needs no frame hold.
     internal sealed class ListTreeRowReveal : ListTreeBehavior

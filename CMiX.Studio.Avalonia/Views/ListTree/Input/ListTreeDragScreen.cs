@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The cursor of the rows and the note under them during a drag of the tree.
     internal sealed class ListTreeDragScreen

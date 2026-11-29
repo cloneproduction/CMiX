@@ -6,9 +6,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // Scrolls the tree while a drag holds the pointer near its top or bottom edge.
     internal sealed class ListTreeAutoScroll : ListTreeBehavior

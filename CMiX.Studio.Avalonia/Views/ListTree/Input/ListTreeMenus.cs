@@ -5,11 +5,10 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Popups;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The menus of the tree: a right click, the Menu key, W and Shift+A.
     internal sealed class ListTreeMenus : ListTreeBehavior

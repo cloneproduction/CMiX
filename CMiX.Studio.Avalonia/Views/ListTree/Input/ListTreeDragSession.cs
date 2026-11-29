@@ -8,9 +8,8 @@ using Avalonia;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views;
 
-namespace CMiX.Studio.Avalonia.Behaviors.ListTree
+namespace CMiX.Studio.Avalonia.Views
 {
     // The running drag of a row of the tree: its candidates, the look of the rows, the near card and the note.
     internal sealed class ListTreeDragSession : ListTreeBehavior
