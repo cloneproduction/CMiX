@@ -3,13 +3,13 @@ using CMiX.Core.Assets;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Behaviors;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.FileDrop;
 using Image = CMiX.Core.Texturing.Sources.Image;
+using TextureDropBehavior = CMiX.Studio.Avalonia.Views.TextureDropBehavior;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

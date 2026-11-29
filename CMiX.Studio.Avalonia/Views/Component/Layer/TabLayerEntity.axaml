@@ -10,7 +10,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
-    xmlns:Behaviors="clr-namespace:CMiX.Studio.Avalonia.Behaviors"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">
@@ -26,7 +25,7 @@
                 ItemsSource="{Binding ControlRepository.ModelEntities}">
 
                 <i:Interaction.Behaviors>
-                    <Behaviors:EntityDropBehavior PrefabManager="{Binding}" />
+                    <Views:EntityDropBehavior PrefabManager="{Binding}" />
                 </i:Interaction.Behaviors>
 
                 <Managers:ListPrefabSlot.AddContent>
