@@ -94,7 +94,6 @@ Several at once, or none:
 
 | Class | What it is |
 |---|---|
-| `ManagerReorderService` | Named a service. It is a small ViewModel (observable, 2 commands), one for each list. It lives in `ViewModels` since 2026-11-24. |
 | `MainViewModel`, `ToolbarWindowViewModel` | ViewModels that also implement `IControl`. `ToModel` and `FromModel` throw. `MainMenuViewModel` dropped it on 2026-11-19. |
 | `ViewModelToViewTemplate` | The view locator. It finds the view by the type name of the control. |
 | `TreeViewHooks` | A set of callbacks, one per tree view. `TreeViewSet` in `ProjectTree` holds them and picks the active view. See `ViewModels/Tree/README.md`. |
@@ -193,7 +192,7 @@ Names that collide:
 | **Control** means three things | A domain object (`IControl`), an Avalonia control, and the folder `Views/Controls`. |
 | **Model** means three things | A data record (`BlurModel`). The live control: `DEVELOPMENT.md` says "the view of a model", and `ControlFactory` names the same thing `viewModelType`. A 3D model (`ModelEntity`, `ModelEntityManager`). |
 | **Manager** means five things | A list (`PrefabManager`), its inner part (`CollectionManager`), a singleton (`AssetManager`, `OutputMappingManager`, `UndoManager`), a view (`ModifierManager`), a dialog helper. |
-| **Service** | `PrefabService` is the name and the visibility of a prefab. `ManagerReorderService` is a ViewModel. |
+| **Service** | `PrefabService` is the name and the visibility of a prefab. It is the one Service. |
 | **Entity** | `Entity` is the mesh object. The view is `ModelEntity`. `ControlRepository.ModelEntities` is `Entity`, `TextEntity` and `FullscreenQuad`. `LightEntity` is a light. |
 | **Texture** | `Texture` is the pair of diffuse and mask. `ControlRepository.Textures` and `MainViewModel.TextureManager` hold texture sources. |
 | **Filter = texture modifier** | The classes are filters (`ITextureFilter`, folder `Filters`). The list is `TextureModifierManager` and the interface is `ITextureModifiable`. A texture modifier is not a `Modifier`. |

@@ -102,8 +102,9 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Notices`: what the Studio tells or asks the user: the dialogs, the status message, the save prompt.
 - `Settings`: the files of the user: `studio-settings.json` and the shortcut file.
 - `Session`: the running project: load, save, unsaved changes, dropped files.
-- `ViewModels`: the classes that a view binds.
-- `Views`: the controls and the code that reads the visual tree.
+- `ViewModels`: the classes that a view binds, among them `EnumProviders`.
+- `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
+- `Beat`: the beat animation: `BeatAnimations`, `AnimatedDouble` and the beat converter.
 - `Behaviors`: the Avalonia behaviors.
 - `Converters`: the value converters.
 - `Themes`: the styles and the control themes.
@@ -112,7 +113,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 ## The UI library
 
 `CMiX.UI` holds what does not need the model: the value editors, the color picker,
-the text inputs, the panels, the popups, the attached properties, the behaviors,
+the text inputs, the panels, the popups, the menus, the drag code,
 the converters and the theme. It does not reference `CMiX.Core` or the Studio.
 `LibraryBoundaryTests` in CMiX.UI.Tests fails when it does.
 
@@ -127,17 +128,19 @@ An application uses the library in two steps:
 2. In AXAML, declare `xmlns:ui="https://github.com/cloneproduction/CMiX.UI"`. This
    one name maps all the namespaces of the library.
 
-The folders and namespaces follow each other. The top folders are `Controls`,
-`Panels`, `AttachedProperties`, `Behaviors`, `Popups`, `Converters`, `Interaction`,
-`Mathematics` and `Themes`. `Popups` holds the popup logic with no XAML face: `OutsideClick`,
-`PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and `TipContent`.
+The folders and namespaces follow each other. Each folder has the name of one job. The top folders are
+`Controls`, `Panels`, `Popups`, `Menus`, `Interaction`, `Drag`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
+`Scroll`, `Converters`, `Mathematics`, `Themes` and `VisualTree`. An attached property or a behavior is in
+the folder of the types it serves, for example `ClosePopupBehavior` in `Popups`. `Popups` holds the popup
+logic and the popup frames: `OutsideClick`, `PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and
+`TipContent`. `Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.
 
 `Controls` has one folder for each type of data that an editor changes. The names
 come from the value editors of vvvv:
 
 | Folder | The data | In it |
 |---|---|---|
-| `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue`, `NumbersOnly` |
+| `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue`, `ValueText`, `IpAddressOnly` |
 | `Vector` | several numbers | `Vector2`, `Vector3`, `Integer2`, `AxisSelector3` |
 | `Boolean` | on, off, or a press | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ButtonCaptioned` |
 | `Enum` | one item of a fixed list | `ComboBoxCaptioned` |
@@ -145,9 +148,9 @@ come from the value editors of vvvv:
 | `Path` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
 | `Collection` | a list of items | `PanelItem`, `ListPanelItem`, `ListItemIcon`, `ListBoxRepository`, `ListBoxEditable` |
-| `Parts` | nothing: what every editor is made of | `ContentCaptioned`, `UserControlCaptioned`, `ValueMenu`, `ValueText`, `ContextMenuGuard`, `DragEditHelper`, `PopupFrame` |
+| `Parts` | nothing: what every editor is made of | `BorderPositioned`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `LogicalPanelContent`, `SelectorCaptioned`, `UserControlCaptioned` |
 
-`AppIcon`, `ListBoxCMiX` and `ButtonPopup` stay in the root of `Controls`. They do not change a value.
+`AppIcon`, `ComboBoxCMiX`, `ListBoxCMiX` and `ButtonPopup` stay in the root of `Controls`. They do not change a value.
 
 ### Attached properties and behaviors
 
@@ -155,10 +158,11 @@ come from the value editors of vvvv:
 - An attached property holds no object of its own. When it needs one, it installs a behavior, as `TogglePopup` installs `ClosePopupBehavior`.
 - A `Behavior<T>` is an object with a lifetime (`OnAttached`, `OnDetached`). It has state for each instance and its own events.
 - A view declares a behavior in `Interaction.Behaviors`. A style or a control theme sets it with a `BehaviorCollectionTemplate`.
-- Attached properties are in `CMiX.UI/AttachedProperties`. Behaviors are in `CMiX.UI/Behaviors`.
-- Behaviors of the Studio are in `CMiX.Studio.Avalonia/Behaviors`.
+- An attached property, a behavior and a converter go into the folder of their job, next to the
+  types they serve. In CMiX.UI there is no `AttachedProperties` or `Behaviors` folder. A converter
+  that serves the views of many folders stays in `Converters`.
 - Popup logic with no XAML face is in `CMiX.UI/Popups`.
-- An attached property that serves one control family stays with that family, as `NumbersOnly` in `Controls/Number`.
+- An attached property that serves one control family stays with that family, as `IpAddressOnly` in `Controls/Number`.
 - A state that a control is in reaches a style through a pseudo class. The owner that knows the state sets it.
 - When the owner is outside the control, it sets the pseudo class through `IPseudoClasses`.
 - A variant that XAML chooses is a class.
@@ -248,13 +252,13 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   its own theme from the library parts (`ToggleButtonIcon`, `ToggleButtonVisibility`,
   `ButtonIcon`) and sets it with `Theme=`. A theme that does not
   use a property just leaves it out.
-- The list is reordered only when the application sets `ReorderService` on it.
+- The list is reordered only when the application sets `ListBoxReorder.Target` on it.
 - `ListBoxEditable` is a list of items of one type, with a column of buttons on its right: add and
   remove, then move up and move down. The application sets the
   `ItemTemplate`, so an item can be a `DragValue`, a `SelectorColor` or any other editor. A button
   shows only when its command (`AddCommand`, `RemoveCommand`, `MoveUpCommand`, `MoveDownCommand`)
   is set. `AddCommandParameter` is the parameter of the add command, and the other commands get the
-  selected item. When `ReorderService` is set, each row has a drag handle. The `BeatStepModulator`
+  selected item. When `ReorderTarget` is set, each row has a drag handle. The `BeatStepModulator`
   uses it for its list of steps.
 - A control that shows content of the application, such as `AddContent`, is a composed
   `UserControl` and not a templated control. A templated control takes over the template
@@ -300,7 +304,7 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   or XYZ.
 - The kind stays at the end for converters (`...Converter`), for a real
   `Behavior<T>` (`...Behavior`) and for static helpers (`...Helper`). An attached
-  feature has a plain name: `NumbersOnly`, `SelectOnFocus`, `DragHandle`, `ScrollStep`.
+  feature has a plain name: `IpAddressOnly`, `SelectOnFocus`, `DragHandle`, `ScrollStep`.
   Its on/off switch is `IsEnabled`.
 - The word `Captioned` is at the end of a name only when the control is the standard
   control with a caption added. `ButtonCaptioned` is a `Button` and
@@ -421,8 +425,8 @@ The application connects three things to the library:
 - `Icons.Register`. The library has the generic icon keys. The Studio adds its
   own in `StudioIcons.Register`, also in `App.Initialize`, before the XAML loads.
   `IconKeyTests` fails when an `IconKey` in the AXAML is not registered.
-- `IReorderService`, the type of the attached property
-  `ListBoxReorder.Service`. `ManagerReorderService` implements it.
+- `IReorderTarget`, the type of the attached property
+  `ListBoxReorder.Target`. `ManagerReorder` implements it.
 
 The Studio has its own styles in `Themes/Generic.axaml` and its own converters in
 `Themes/StudioConverters.axaml`. They build on the library theme.

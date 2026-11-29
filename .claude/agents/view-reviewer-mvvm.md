@@ -9,7 +9,7 @@ Read .claude/CLAUDE.md first. Then read only the .axaml.cs files of the folder, 
 
 Angle: code behind and MVVM.
 - Logic in .axaml.cs that belongs in a view model: a decision on data, a call to a service, state kept in a field.
-- An event handler that could be a command or an attached behavior of CMiX.UI/Behaviors.
+- An event handler that could be a command or an attached behavior of CMiX.UI (the behavior next to the types it serves).
 - A view that reads a service or a singleton directly.
 - A constructor that does more than assign fields and call InitializeComponent.
 - A boolean flag parameter, a tuple across a method boundary, a comment that explains instead of a name.
