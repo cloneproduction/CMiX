@@ -113,9 +113,9 @@
         <!-- The middle column is the gap between the two panels. It is as wide as the splitter in it (see SplitterColumnOverlap). -->
         <Grid x:Name="gridPanels">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition MinWidth="240" Width="*" />
+                <ColumnDefinition MinWidth="240" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition MinWidth="240" Width="*" />
+                <ColumnDefinition MinWidth="240" />
             </Grid.ColumnDefinitions>
 
         <!-- Each side shows what the user picks with the icon button at its top: the tree, the tabs, or the same thing on both sides. -->

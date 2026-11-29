@@ -42,7 +42,6 @@
         <TextBox
             x:Name="inputValue"
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxEditable}"
-            HorizontalAlignment="Stretch"
             VerticalAlignment="Center"
             VerticalContentAlignment="Center"
             CaretBrush="{DynamicResource AccentMutedBrush}"

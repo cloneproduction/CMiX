@@ -47,7 +47,6 @@
                             Background="{DynamicResource SurfaceRaisedBrush}"
                             Opacity="{Binding AnimatedDouble.AnimationPosition}" />
                         <Button
-                            HorizontalAlignment="Stretch"
                             Background="Transparent"
                             Command="{Binding TapCommand}"
                             Content="TAP"

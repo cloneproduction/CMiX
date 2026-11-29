@@ -10,7 +10,6 @@
         <ui:ComboBoxCMiX
             x:Name="comboBox"
             Focusable="False"
-            HorizontalAlignment="Stretch"
             ItemsSource="{Binding ItemsSource, ElementName=selectorPrefab}"
             SelectedItem="{Binding SelectedItem, Mode=OneWay}"
             SelectionChanged="ComboBox_SelectionChanged"

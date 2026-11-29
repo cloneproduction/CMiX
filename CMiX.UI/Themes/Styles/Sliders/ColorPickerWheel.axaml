@@ -13,10 +13,8 @@
                     <Ellipse
                         Name="PART_BlackEllipse"
                         Fill="Black"
-                        HorizontalAlignment="Stretch"
                         Stretch="Uniform"
-                        StrokeThickness="0"
-                        VerticalAlignment="Stretch" />
+                        StrokeThickness="0" />
 
                     <!--
                         Replaces the old ColorPickerWheel.png ImageBrush with two stacked gradients:
@@ -35,11 +33,9 @@
                     -->
                     <Ellipse
                         Name="PART_HueEllipse"
-                        HorizontalAlignment="Stretch"
                         Opacity="{Binding ColorState.HSV_V, RelativeSource={RelativeSource TemplatedParent}}"
                         Stretch="Uniform"
-                        StrokeThickness="0"
-                        VerticalAlignment="Stretch">
+                        StrokeThickness="0">
                         <Ellipse.Fill>
                             <ConicGradientBrush Center="50%,50%" Angle="-90">
                                 <GradientStop Color="Cyan" Offset="0.0" />
@@ -55,11 +51,9 @@
 
                     <Ellipse
                         Name="PART_SpectrumEllipse"
-                        HorizontalAlignment="Stretch"
                         Opacity="{Binding ColorState.HSV_V, RelativeSource={RelativeSource TemplatedParent}}"
                         Stretch="Uniform"
-                        StrokeThickness="0"
-                        VerticalAlignment="Stretch">
+                        StrokeThickness="0">
                         <Ellipse.Fill>
                             <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
                                 <GradientStop Color="White" Offset="0.0" />

@@ -34,34 +34,13 @@ namespace CMiX.Studio.Avalonia.Tests
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.Studio.Avalonia/Views/Assets/AssetManager.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.Studio.Avalonia/Views/Beat/PanelMasterBeat.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/Component/Composable/RowComposable.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The selected row of ListBoxItemComposable sets ActiveForegroundBrush. The name keeps ForegroundBrush."),
             ("CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "TextBoxEditable has no Foreground in its theme. The name keeps ForegroundBrush in a host with an other color."),
-            ("CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/Managers/PanelRedisAddresses.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The selected row of ListBoxItemBasic sets ActiveForegroundBrush. The address keeps ForegroundBrush."),
-            ("CMiX.Studio.Avalonia/Views/ListTree/RowListTree.axaml", "ClipToBounds=\"False\"", "Step 1.6"),
-            ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Width=\"*\"", "Step 1.6"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.Studio.Avalonia/Views/Panels/PanelMainTabs.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.Studio.Avalonia/Views/TabComposition.axaml", "IsVisible=\"True\"", "Step 1.6"),
-            ("CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Step 1.6"),
-            ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
+            ("CMiX.Studio.Avalonia/Views/ListTree/RowListTree.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The row turns it off, as BadgesKindCount does."),
+            ("CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The count sticks out of the icon. BadgesKindCountTests keeps it so."),
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
-            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/DragValue.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Expander.axaml", "BorderThickness=\"0\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Expander.axaml", "ClipToBounds=\"False\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Expander.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "Width=\"*\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Tab.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/Tab.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/TextBox.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
-            ("CMiX.UI/Themes/Styles/TextBox.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
+            ("CMiX.UI/Themes/Styles/Expander.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The fill of the header and of the content has no outline."),
         };
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');

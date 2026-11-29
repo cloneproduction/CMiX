@@ -27,10 +27,8 @@
                     ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
-                    HorizontalAlignment="Stretch"
                     Margin="0"
-                    Padding="0"
-                    VerticalAlignment="Stretch">
+                    Padding="0">
                     <ScrollViewer
                         Name="PART_ScrollViewer"
                         AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"

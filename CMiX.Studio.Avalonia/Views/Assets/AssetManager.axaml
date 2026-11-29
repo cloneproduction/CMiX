@@ -26,7 +26,6 @@
                         <DataTemplate>
                             <Border
                                 Height="{DynamicResource ControlHeightMD}"
-                                HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center">
                                 <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
                             </Border>
@@ -53,7 +52,6 @@
                         <DataTemplate>
                             <Border
                                 Height="{DynamicResource ControlHeightMD}"
-                                HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center">
                                 <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
                             </Border>
@@ -80,7 +78,6 @@
                         <DataTemplate>
                             <Border
                                 Height="{DynamicResource ControlHeightMD}"
-                                HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center">
                                 <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
                             </Border>
@@ -107,7 +104,6 @@
                         <DataTemplate>
                             <Border
                                 Height="{DynamicResource ControlHeightMD}"
-                                HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center">
                                 <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
                             </Border>

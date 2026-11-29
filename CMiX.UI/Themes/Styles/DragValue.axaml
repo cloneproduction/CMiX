@@ -45,7 +45,6 @@
                                             ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                                             Padding="{DynamicResource PaddingControlTight}"
                                             BorderBrush="{DynamicResource OutlineInputBrush}"
-                                            VerticalAlignment="Stretch"
                                             IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
                                             <ContentPresenter
                                                 Name="PART_Display"

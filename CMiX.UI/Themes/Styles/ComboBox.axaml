@@ -53,11 +53,9 @@
                         Name="toggle"
                         Classes="dropdown"
                         Background="{TemplateBinding Background}"
-                        HorizontalAlignment="Stretch"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                        Theme="{StaticResource ComboBoxToggle}"
-                        VerticalAlignment="Stretch" />
+                        Theme="{StaticResource ComboBoxToggle}" />
 
                     <!-- SelectionBoxItemStringFormat has no Avalonia equivalent and was dropped -->
                     <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">
@@ -84,15 +82,15 @@
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="{DynamicResource SpacingStitched}">
-                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
-                            <DockPanel HorizontalAlignment="Stretch" VerticalSpacing="{DynamicResource SpacingSM}">
+                        <ui:DropdownFrame Name="DropDownBorder">
+                            <DockPanel VerticalSpacing="{DynamicResource SpacingSM}">
                                 <!-- The search field shows when the ComboBox is searchable (see ComboBoxSearch). -->
                                 <ui:TextBoxSearch
                                     Name="PART_ComboSearch"
                                     DockPanel.Dock="Top"
                                     ui:SearchScope.Of="{Binding ElementName=DropDownBorder}"
                                     IsVisible="{Binding (ui:ComboBoxSearch.IsSearchable), RelativeSource={RelativeSource TemplatedParent}}" />
-                            <Grid HorizontalAlignment="Stretch">
+                            <Grid>
                                 <ScrollViewer Name="DropDownScrollViewer" Theme="{DynamicResource ScrollViewerDropdown}">
                                     <ItemsPresenter
                                         Name="PART_ItemsPresenter"
@@ -154,8 +152,8 @@
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="{DynamicResource SpacingStitched}"
                         Width="266">
-                        <ui:DropdownFrame Name="DropDownBorder" HorizontalAlignment="Stretch">
-                            <Grid HorizontalAlignment="Stretch">
+                        <ui:DropdownFrame Name="DropDownBorder">
+                            <Grid>
                                 <ScrollViewer Name="DropDownScrollViewer" Theme="{DynamicResource ScrollViewerDropdown}">
                                     <ItemsPresenter
                                         Name="PART_ItemsPresenter"

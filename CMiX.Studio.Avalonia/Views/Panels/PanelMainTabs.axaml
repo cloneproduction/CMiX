@@ -18,7 +18,6 @@
         <TabControl
             x:Name="mainTabs"
             Grid.Row="0"
-            VerticalAlignment="Stretch"
             Theme="{StaticResource TabControlMain}">
 
             <TabItem Theme="{StaticResource TabItemHorizontal}">

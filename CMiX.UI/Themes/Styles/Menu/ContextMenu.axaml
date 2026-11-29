@@ -20,14 +20,13 @@
                     Name="root"
                     Padding="{TemplateBinding Padding}"
                     CornerRadius="{TemplateBinding CornerRadius}"
-                    HorizontalAlignment="Stretch"
                     Background="{TemplateBinding Background}">
                     <Grid VerticalAlignment="Center">
                         <!-- The icon, the label, the shortcut and the arrow of a row that opens something. The shortcut and the arrow have the
                              same width in every row of a menu, so they line up. -->
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition />
                             <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGesture" />
                             <ColumnDefinition Width="Auto" SharedSizeGroup="MenuArrow" />
                         </Grid.ColumnDefinitions>

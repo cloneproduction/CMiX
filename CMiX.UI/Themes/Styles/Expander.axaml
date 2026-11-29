@@ -10,7 +10,6 @@
                     Name="mainBorder"
                     Background="{DynamicResource SurfaceSubBandBrush}"
                     Height="{DynamicResource ControlHeightMD}"
-                    HorizontalAlignment="Stretch"
                     Margin="{DynamicResource PaddingControl}"
                     VerticalAlignment="Center">
                     <DockPanel>
@@ -19,7 +18,6 @@
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
-                            HorizontalAlignment="Stretch"
                             Margin="{DynamicResource PaddingControl}"
                             RecognizesAccessKey="True"
                             VerticalAlignment="Center" />
@@ -54,8 +52,7 @@
                             Theme="{StaticResource ExpanderDownHeader}"
                             VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                         <Border
-                            Background="{DynamicResource SurfaceSubBandBrush}"
-                            HorizontalAlignment="Stretch">
+                            Background="{DynamicResource SurfaceSubBandBrush}">
                             <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
@@ -63,7 +60,6 @@
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                     Focusable="False"
                                     ui:EditCycle.IsLoop="True"
-                                    HorizontalAlignment="Stretch"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             </ui:PanelCollapse>
                         </Border>
@@ -88,7 +84,6 @@
                 Background="{TemplateBinding Background}"
                 BorderThickness="0"
                 Height="{DynamicResource ControlHeightMD}"
-                HorizontalAlignment="Stretch"
                 VerticalAlignment="Center">
               <DockPanel>
                 <ui:StackPanelIcons Name="icons" Margin="{DynamicResource IconCellMargin}">
@@ -125,13 +120,11 @@
                       Padding="{DynamicResource RowNamePadding}"
                       RecognizesAccessKey="True"
                       VerticalAlignment="Center" />
-                  <!-- The clip is off: the count sticks out of the icon. -->
                   <Panel
                       Name="badge"
                       Width="{DynamicResource IconSize}"
                       Height="{DynamicResource IconSize}"
-                      VerticalAlignment="Center"
-                      ClipToBounds="False">
+                      VerticalAlignment="Center">
                     <Panel.IsVisible>
                       <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="!$parent[ui:ExpanderIndented].IsExpanded" />
@@ -196,7 +189,6 @@
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
-                            HorizontalAlignment="Stretch"
                             RecognizesAccessKey="True"
                             VerticalAlignment="Center" />
                     </ui:BorderPositioned>
@@ -308,7 +300,6 @@
                   Name="contentBackground"
                   Background="{TemplateBinding Background}"
                   BorderThickness="0"
-                  HorizontalAlignment="Stretch"
                   ui:PositionedControl.Position="Bottom">
                 <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
                   <ContentPresenter
@@ -318,7 +309,6 @@
                       Padding="{TemplateBinding Padding}"
                       Focusable="False"
                       ui:EditCycle.IsLoop="True"
-                      HorizontalAlignment="Stretch"
                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                 </ui:PanelCollapse>
               </ui:BorderPositioned>
