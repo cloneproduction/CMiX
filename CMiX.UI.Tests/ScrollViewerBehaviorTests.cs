@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using CMiX.UI.Behaviors;
+using CMiX.UI.Scroll;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

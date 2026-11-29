@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Scroll
 {
     // A control that is attached with When true, or whose When becomes true, scrolls into view after the layout.
     public static class BringIntoView
