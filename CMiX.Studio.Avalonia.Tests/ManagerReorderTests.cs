@@ -8,14 +8,14 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Covers the drop index math of ManagerReorderService exhaustively over a five item list,
+    // Covers the drop index math of ManagerReorder exhaustively over a five item list,
     // which is the D6 blind spot of the post parity audit. The audit reported finding A10, an
     // off by one when dragging upward onto the second to last slot. It does not reproduce:
     // ListBoxReorder only ever calls Dropped with a source index that is a realized
     // container index, so sourceIndex is always at most itemCount - 1, which makes the two
     // itemCount clauses of the condition subsets of the targetIndex >= sourceIndex clause.
     // These tests pin the whole table so a future edit of that condition cannot regress it.
-    public class ManagerReorderServiceTests
+    public class ManagerReorderTests
     {
         private const int ItemCount = 5;
 
@@ -33,8 +33,8 @@ namespace CMiX.Studio.Avalonia.Tests
             return manager;
         }
 
-        // Gives the service the same move action that PrefabManager gives it: the list moves, and the move is recorded.
-        private static ManagerReorderService ServiceFor(CollectionManager manager, List<(int oldIndex, int newIndex)>? moves = null) =>
+        // Gives the ManagerReorder the same move action that PrefabManager gives it: the list moves, and the move is recorded.
+        private static ManagerReorder ReorderFor(CollectionManager manager, List<(int oldIndex, int newIndex)>? moves = null) =>
             new(manager.ManagerData, (oldIndex, newIndex) =>
             {
                 moves?.Add((oldIndex, newIndex));
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void CanDrop_TheTwoInsertPositionsThatMoveNothing_IsFalseForThemOnly()
         {
             var manager = CreateManagerWithItems(out _);
-            var service = ServiceFor(manager);
+            var reorder = ReorderFor(manager);
 
             var expected = new List<string>();
             var actual = new List<string>();
@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 var isNoOp = insertIndex == sourceIndex || insertIndex == sourceIndex + 1;
                 expected.Add($"source {sourceIndex} insert {insertIndex} canDrop {!isNoOp}");
-                actual.Add($"source {sourceIndex} insert {insertIndex} canDrop {service.CanDrop(sourceIndex, insertIndex)}");
+                actual.Add($"source {sourceIndex} insert {insertIndex} canDrop {reorder.CanDrop(sourceIndex, insertIndex)}");
             }
 
             Assert.Equal(expected, actual);
@@ -94,11 +94,11 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var (sourceIndex, insertIndex) in AllReachablePairs())
             {
                 var manager = CreateManagerWithItems(out var items);
-                var service = ServiceFor(manager);
-                if (!service.CanDrop(sourceIndex, insertIndex))
+                var reorder = ReorderFor(manager);
+                if (!reorder.CanDrop(sourceIndex, insertIndex))
                     continue;
 
-                service.Dropped(sourceIndex, insertIndex);
+                reorder.Dropped(sourceIndex, insertIndex);
 
                 expected.Add(Describe(sourceIndex, insertIndex, ExpectedOrder(sourceIndex, insertIndex)));
                 actual.Add(Describe(sourceIndex, insertIndex, ActualOrder(manager, items)));
@@ -117,11 +117,11 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 var manager = CreateManagerWithItems(out var items);
                 var moves = new List<(int oldIndex, int newIndex)>();
-                var service = ServiceFor(manager, moves);
-                if (!service.CanDrop(sourceIndex, insertIndex))
+                var reorder = ReorderFor(manager, moves);
+                if (!reorder.CanDrop(sourceIndex, insertIndex))
                     continue;
 
-                service.Dropped(sourceIndex, insertIndex);
+                reorder.Dropped(sourceIndex, insertIndex);
 
                 var landedAt = manager.ManagerData.Items.IndexOf(items[sourceIndex]);
                 expected.Add($"source {sourceIndex} insert {insertIndex} move {sourceIndex},{landedAt}");
@@ -138,9 +138,9 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var manager = CreateManagerWithItems(out var items);
             var moves = new List<(int oldIndex, int newIndex)>();
-            var service = ServiceFor(manager, moves);
+            var reorder = ReorderFor(manager, moves);
 
-            service.Dropped(4, 3);
+            reorder.Dropped(4, 3);
 
             Assert.Equal((4, 3), moves.Single());
             Assert.Equal(new List<int> { 0, 1, 2, 4, 3 }, ActualOrder(manager, items));
@@ -152,9 +152,9 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var manager = CreateManagerWithItems(out var items);
             var moves = new List<(int oldIndex, int newIndex)>();
-            var service = ServiceFor(manager, moves);
+            var reorder = ReorderFor(manager, moves);
 
-            service.Dropped(0, ItemCount);
+            reorder.Dropped(0, ItemCount);
 
             Assert.Equal((0, 4), moves.Single());
             Assert.Equal(new List<int> { 1, 2, 3, 4, 0 }, ActualOrder(manager, items));
@@ -164,12 +164,12 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Dropped_AnyDrop_ClearsTheDragHandleFlag()
         {
             var manager = CreateManagerWithItems(out _);
-            var service = ServiceFor(manager);
-            service.DragHandleIsPressed = true;
+            var reorder = ReorderFor(manager);
+            reorder.DragHandleIsPressed = true;
 
-            service.Dropped(0, 2);
+            reorder.Dropped(0, 2);
 
-            Assert.False(service.DragHandleIsPressed);
+            Assert.False(reorder.DragHandleIsPressed);
         }
     }
 }

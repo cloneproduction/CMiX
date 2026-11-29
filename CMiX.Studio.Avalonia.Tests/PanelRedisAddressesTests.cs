@@ -7,6 +7,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.String;
@@ -55,6 +56,18 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.NotNull(list.RemoveCommand);
             Assert.NotNull(list.MoveUpCommand);
             Assert.NotNull(list.MoveDownCommand);
+        }
+
+        [AvaloniaFact]
+        public void Show_TheList_HoldsTheMoveCommandsOfTheManagerReorder()
+        {
+            var (registry, panel, _) = Show(2);
+            var list = panel.GetVisualDescendants().OfType<ListBoxEditable>().Single();
+            var reorder = (ManagerReorder)registry.AddressManager.ManagerReorder;
+
+            Assert.Same(reorder.MoveItemUpCommand, list.MoveUpCommand);
+            Assert.Same(reorder.MoveItemDownCommand, list.MoveDownCommand);
+            Assert.Same(reorder, list.ReorderTarget);
         }
 
         [AvaloniaFact]

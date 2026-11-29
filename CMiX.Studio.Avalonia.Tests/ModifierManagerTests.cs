@@ -25,6 +25,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -71,6 +72,26 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(2, items.Count);
             Assert.Equal(manager.ManagerData.Items.Cast<IModulator>().Select(m => m.PrefabService.Name.Value), items.Select(i => i.Title));
+        }
+
+        [AvaloniaFact]
+        public void Show_TheList_HoldsTheManagerReorder()
+        {
+            var (manager, _, view) = Show(2);
+
+            var items = view.GetVisualDescendants().OfType<ItemsControl>().First();
+
+            Assert.Same(manager.ManagerReorder, ListBoxReorder.GetTarget(items));
+        }
+
+        [AvaloniaFact]
+        public void DragHandleIsPressed_OfAnItem_ReachesTheManagerReorder()
+        {
+            var (manager, _, view) = Show(2);
+
+            Items(view)[0].DragHandleIsPressed = true;
+
+            Assert.True(((IReorderTarget)manager.ManagerReorder).DragHandleIsPressed);
         }
 
         [AvaloniaFact]

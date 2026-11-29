@@ -25,13 +25,13 @@
 
             <ListBox
                 DockPanel.Dock="Top"
-                ui:ListBoxReorder.Target="{Binding ManagerReorderService}"
+                ui:ListBoxReorder.Target="{Binding ManagerReorder}"
                 ItemsSource="{Binding ManagerData.Items}"
                 SelectedItem="{Binding SelectedItem}"
                 Theme="{StaticResource ListBoxComposable}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Views:RowComposable DragHandleIsPressed="{Binding $parent[ListBox].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}" />
+                        <Views:RowComposable DragHandleIsPressed="{Binding $parent[ListBox].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}" />
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

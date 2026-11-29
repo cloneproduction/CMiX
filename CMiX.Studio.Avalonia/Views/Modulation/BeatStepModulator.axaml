@@ -17,10 +17,10 @@
             AddCommand="{Binding AddItemCommand}"
             AddCommandParameter="{x:Type Animations:BeatStep}"
             ItemsSource="{Binding ManagerData.Items}"
-            MoveDownCommand="{Binding ManagerReorderService.MoveItemDownCommand, FallbackValue={x:Null}}"
-            MoveUpCommand="{Binding ManagerReorderService.MoveItemUpCommand, FallbackValue={x:Null}}"
+            MoveDownCommand="{Binding ManagerReorder.MoveItemDownCommand, FallbackValue={x:Null}}"
+            MoveUpCommand="{Binding ManagerReorder.MoveItemUpCommand, FallbackValue={x:Null}}"
             RemoveCommand="{Binding RemoveItemCommand}"
-            ReorderTarget="{Binding ManagerReorderService}"
+            ReorderTarget="{Binding ManagerReorder}"
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <ui:ListBoxEditable.ItemTemplate>

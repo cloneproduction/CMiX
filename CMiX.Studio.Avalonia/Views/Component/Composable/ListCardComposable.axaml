@@ -10,7 +10,7 @@
 
     <ui:ListPanelItem
         x:Name="cards"
-        ReorderTarget="{Binding ManagerReorderService}"
+        ReorderTarget="{Binding ManagerReorder}"
         AddCaption="{Binding $parent[Views:ListCardComposable].AddCaption}"
         AddCommand="{Binding AddItemCommand}"
         AddCommandParameter="{Binding $parent[Views:ListCardComposable].ItemType}"
@@ -28,7 +28,7 @@
                     IsChecked="{Binding PrefabService.Visibility.Value, Mode=OneWay}"
                     IconKey="{Binding $parent[Views:ListCardComposable].IconKey}"
                     IconBrush="{Binding $parent[Views:ListCardComposable].IconBrush}"
-                    DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorderService.DragHandleIsPressed, Mode=TwoWay}">
+                    DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}">
 
                     <Views:SettingsComposable />
 

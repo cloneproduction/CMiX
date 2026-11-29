@@ -13,6 +13,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Drag;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -43,6 +44,25 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             return (layers, view.GetVisualDescendants().OfType<ListBox>().First(), layers.ManagerData.Items.ToList());
+        }
+
+        [AvaloniaFact]
+        public void Show_TheList_HoldsTheManagerReorder()
+        {
+            var (layers, list, _) = Show();
+
+            Assert.Same(layers.ManagerReorder, ListBoxReorder.GetTarget(list));
+        }
+
+        [AvaloniaFact]
+        public void DragHandleIsPressed_OfARow_ReachesTheManagerReorder()
+        {
+            var (layers, list, _) = Show();
+            var row = list.GetVisualDescendants().OfType<RowComposable>().First();
+
+            row.DragHandleIsPressed = true;
+
+            Assert.True(((IReorderTarget)layers.ManagerReorder).DragHandleIsPressed);
         }
 
         [AvaloniaFact]

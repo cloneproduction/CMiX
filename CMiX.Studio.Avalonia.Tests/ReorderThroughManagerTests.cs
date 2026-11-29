@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private sealed class Setup
         {
             public PrefabManager Manager { get; init; } = null!;
-            public ManagerReorderService Service { get; init; } = null!;
+            public ManagerReorder Reorder { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
             public List<MessageMoveItem> Moves { get; init; } = null!;
             public List<IControl> Items { get; init; } = null!;
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Setup
             {
                 Manager = manager,
-                Service = (ManagerReorderService)manager.ManagerReorderService,
+                Reorder = (ManagerReorder)manager.ManagerReorder,
                 Undo = undo,
                 Moves = recorder.Moves,
                 Items = manager.ManagerData.Items.ToList()
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = FourItems();
 
-            setup.Service.MoveItemDown(setup.Items[0]);
+            setup.Reorder.MoveItemDown(setup.Items[0]);
 
             Assert.Equal(new List<int> { 1, 0, 2, 3 }, setup.Order);
             var move = Assert.Single(setup.Moves);
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = FourItems();
 
-            setup.Service.MoveItemUp(setup.Items[3]);
+            setup.Reorder.MoveItemUp(setup.Items[3]);
 
             Assert.Equal(new List<int> { 0, 1, 3, 2 }, setup.Order);
             var move = Assert.Single(setup.Moves);
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = FourItems();
 
-            setup.Service.Dropped(0, 3);
+            setup.Reorder.Dropped(0, 3);
 
             Assert.Equal(new List<int> { 1, 2, 0, 3 }, setup.Order);
             var move = Assert.Single(setup.Moves);
@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Redo_AMove_MovesTheItemAgain()
         {
             var setup = FourItems();
-            setup.Service.MoveItemDown(setup.Items[0]);
+            setup.Reorder.MoveItemDown(setup.Items[0]);
             setup.Undo.Undo();
 
             setup.Undo.Redo();
@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests
             setup.Manager.SelectAt(0);
             setup.Undo.Clear();
 
-            setup.Service.MoveItemDown(setup.Items[0]);
+            setup.Reorder.MoveItemDown(setup.Items[0]);
 
             Assert.Same(setup.Items[0], setup.Manager.SelectedItem);
             Assert.Equal(1, setup.Manager.ManagerData.SelectedIndex);

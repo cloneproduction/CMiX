@@ -64,13 +64,13 @@ namespace CMiX.Studio.Avalonia.Tests
             var manager = LayerManagerWithItems(2);
             var view = new Views.ToolbarComposable { DataContext = manager };
             Show(view);
-            var service = (ManagerReorderService)manager.ManagerReorderService;
+            var reorder = (ManagerReorder)manager.ManagerReorder;
 
             var commands = CommandsOf(view);
 
             Assert.Contains(manager.AddItemCommand, commands);
-            Assert.Contains(service.MoveItemUpCommand, commands);
-            Assert.Contains(service.MoveItemDownCommand, commands);
+            Assert.Contains(reorder.MoveItemUpCommand, commands);
+            Assert.Contains(reorder.MoveItemDownCommand, commands);
             Assert.Contains(manager.RemoveItemCommand, commands);
         }
 
@@ -93,13 +93,13 @@ namespace CMiX.Studio.Avalonia.Tests
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
             var view = new Views.Managers.ListPrefabSlot { DataContext = manager };
             Show(view);
-            var service = (ManagerReorderService)manager.ManagerReorderService;
+            var reorder = (ManagerReorder)manager.ManagerReorder;
 
             var commands = CommandsOf(view);
 
             Assert.Contains(manager.RemoveItemCommand, commands);
-            Assert.Contains(service.MoveItemUpCommand, commands);
-            Assert.Contains(service.MoveItemDownCommand, commands);
+            Assert.Contains(reorder.MoveItemUpCommand, commands);
+            Assert.Contains(reorder.MoveItemDownCommand, commands);
         }
 
         [AvaloniaFact]
@@ -123,13 +123,25 @@ namespace CMiX.Studio.Avalonia.Tests
             var modulator = (BeatStepModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(BeatStepModulator));
             var view = new ViewBeatStepModulator { DataContext = modulator };
             Show(view);
-            var service = (ManagerReorderService)modulator.StepManager.ManagerReorderService;
+            var reorder = (ManagerReorder)modulator.StepManager.ManagerReorder;
 
             var list = view.GetVisualDescendants().OfType<ListBoxEditable>().Single();
 
             Assert.Same(modulator.StepManager.RemoveItemCommand, list.RemoveCommand);
-            Assert.Same(service.MoveItemUpCommand, list.MoveUpCommand);
-            Assert.Same(service.MoveItemDownCommand, list.MoveDownCommand);
+            Assert.Same(reorder.MoveItemUpCommand, list.MoveUpCommand);
+            Assert.Same(reorder.MoveItemDownCommand, list.MoveDownCommand);
+        }
+
+        [AvaloniaFact]
+        public void Scan_TheBeatStepList_HoldsTheManagerReorder()
+        {
+            var modulator = (BeatStepModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(BeatStepModulator));
+            var view = new ViewBeatStepModulator { DataContext = modulator };
+            Show(view);
+
+            var list = view.GetVisualDescendants().OfType<ListBoxEditable>().Single();
+
+            Assert.Same(modulator.StepManager.ManagerReorder, list.ReorderTarget);
         }
 
         [AvaloniaFact]

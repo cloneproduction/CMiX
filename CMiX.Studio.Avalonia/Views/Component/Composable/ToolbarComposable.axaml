@@ -24,12 +24,12 @@
         <Border IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}}">
             <StackPanel Orientation="Horizontal">
                 <ui:ButtonIcon
-                    Command="{Binding ManagerReorderService.MoveItemUpCommand}"
+                    Command="{Binding ManagerReorder.MoveItemUpCommand}"
                     CommandParameter="{Binding SelectedItem}"
                     IconKey="ArrowUp" />
 
                 <ui:ButtonIcon
-                    Command="{Binding ManagerReorderService.MoveItemDownCommand}"
+                    Command="{Binding ManagerReorder.MoveItemDownCommand}"
                     CommandParameter="{Binding SelectedItem}"
                     IconKey="ArrowDown" />
             </StackPanel>

@@ -3,6 +3,8 @@
 
 namespace CMiX.Core.Prefabs.Managers
 {
-    public delegate IManagerReorderService ManagerReorderServiceFactory(
-        ManagerData data, Action<int, int> move);
+    public interface IManagerReorder
+    {
+        Guid ID { get; set; }
+    }
 }

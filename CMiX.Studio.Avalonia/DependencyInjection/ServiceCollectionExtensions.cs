@@ -58,8 +58,8 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<IDialogService>(provider => new DialogService(
                 new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory()),
                 viewModelFactory: type => provider.GetService(type)));
-            services.AddSingleton<ManagerReorderServiceFactory>(
-                _ => (data, move) => new ManagerReorderService(data, move));
+            services.AddSingleton<ManagerReorderFactory>(
+                _ => (data, move) => new ManagerReorder(data, move));
             return services;
         }
     }

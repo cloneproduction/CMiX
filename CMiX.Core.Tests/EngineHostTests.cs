@@ -55,13 +55,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Start_OfAHost_ResolvesPrefabManagerWithoutAReorderService()
+        public void Start_OfAHost_ResolvesPrefabManagerWithoutAManagerReorder()
         {
             using var host = CreateHost(new InMemorySyncStore());
 
             host.Start(EngineOptions);
 
-            Assert.Null(host.ServiceProvider.GetRequiredService<PrefabManager>().ManagerReorderService);
+            Assert.Null(host.ServiceProvider.GetRequiredService<PrefabManager>().ManagerReorder);
         }
 
         [Fact]

@@ -22,7 +22,7 @@ namespace CMiX.Core.Prefabs.Managers
                              ControlRegistry registry,
                              GenericValue<bool> hidden,
                              UndoManager undoManager,
-                             ManagerReorderServiceFactory reorderServiceFactory = null)
+                             ManagerReorderFactory reorderFactory = null)
             : base(collection.ControlRepository, registry, undoManager)
         {
             ID = collection.ManagerData.ID;
@@ -51,7 +51,7 @@ namespace CMiX.Core.Prefabs.Managers
             DuplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item));
             ClearSelectionCommand = new RelayCommand(ClearSelection);
             ResetItemCommand = new RelayCommand<IControl>(ResetItem);
-            ManagerReorderService = reorderServiceFactory?.Invoke(ManagerData, MoveItem);
+            ManagerReorder = reorderFactory?.Invoke(ManagerData, MoveItem);
             RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
         }
 
@@ -61,7 +61,7 @@ namespace CMiX.Core.Prefabs.Managers
         private readonly IItemList _list;
 
         public CollectionManager Collection { get; set; }
-        public IManagerReorderService ManagerReorderService { get; }
+        public IManagerReorder ManagerReorder { get; }
 
         [ObservableProperty]
         private bool isExpanded = true;
