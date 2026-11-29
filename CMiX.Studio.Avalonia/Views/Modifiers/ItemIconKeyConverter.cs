@@ -7,7 +7,7 @@ using Avalonia.Data.Converters;
 using CMiX.Core;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Views
 {
     // The icon key of an item of a list: the key that its row of the tree shows.
     public sealed class ItemIconKeyConverter : IValueConverter
