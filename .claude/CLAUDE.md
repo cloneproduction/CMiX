@@ -24,6 +24,18 @@ These rules apply to every task in this repository.
 - Code is shown, not described. When a change, a shape or a bug can be shown as
   code, show the code and write one sentence.
 
+## Explaining
+
+An explanation answers why, what the problem is, or how something works. It follows these rules,
+and they win over the first rule of Answers.
+
+- Start with what the owner sees or does in the Studio, as one concrete CMiX case.
+- Then say what happens today, then the fix, in that order.
+- Name at most three types in an explanation. Give each one a few plain words the first time.
+- One idea per answer. Code shows today and the fix, not the whole class.
+- Stay in the layer the owner asks about: Studio or engine, C# or VL.
+- No hedge words: probably, worth noting, genuinely, basically.
+
 ## Commits
 
 - One atomic commit per step. The build and the tests pass at every commit.
