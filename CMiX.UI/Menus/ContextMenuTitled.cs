@@ -8,7 +8,6 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using CMiX.UI.AttachedProperties;
-using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Menus
 {
