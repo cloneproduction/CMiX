@@ -91,6 +91,7 @@ These rules apply to every task in this repository.
 - A control with a temporary mode (an edit, a rename, a recording, a grab, a drag)
   implements `IModeTemporary` and ends it with `PressEndsMode`: a left press outside
   commits, a right press cancels and opens no menu. `PressRuleTests` keeps it so.
+- `PrefabService.Visibility.Value` and `Manager.Hidden.Value` are true when the item is hidden.
 - A search box names the control it filters with `SearchScope.Of`. A press inside that control
   keeps the focus in the box, so the user can keep typing. `Press_OnAHeaderAndARowWhileSearching_KeepsTheFocusInTheSearchField`
   in `ListGroupedSearchTests` keeps it so.
@@ -114,11 +115,14 @@ A control never sets the space around itself. Its parent sets it.
   `PaddingSection` around its content (a card that holds cards sets `Padding="0"`). `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
 - A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`Row.axaml`): use
-  `MenuItemContext`, `ButtonItem` or `ContentControlRow`. A new row theme is `BasedOn` `RowItem`.
-- One gap between two items of every stack (rows of a list, a tree, a menu, a drop down, joined controls, cards): `SpacingItem`.
+  `MenuItemContext`, `ButtonItem` or `ContentControlRow`. A new row theme is `BasedOn` `RowItem`, or `RowItemContent`
+  when it shows content. `RowItem` holds only the states. Each row theme sets its own size, and it never targets a
+  type that its template also holds: Avalonia gives the setters of a theme to the parts of its template.
+- One gap between two items of every stack (rows of a list, a tree, a menu, a drop down, cards): `SpacingItem` (2).
+  The add button under a stack is one more item. Each card takes `PaddingGapHalf` above and below.
 - Icons next to each other in a row are a `StackPanelIcons`, `SpacingIcons` apart: the icons at the start of a row (the
   triangle and the kind icon) and the icon buttons at the end (boxes of `ControlHeightXS`). The row ends `SpacingIcons` after
-  the last button. Every popup of rows has the inset `PaddingPopup`.
+  the last button. Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
 - The text is `SpacingIcon` after an icon. In a row the icon has a square cell, and the name has `RowNamePadding`
   (a text) or `RowNameBoxPadding` (a name box).
 - A part that hides takes its gap with it: a margin on that part is an exception.
