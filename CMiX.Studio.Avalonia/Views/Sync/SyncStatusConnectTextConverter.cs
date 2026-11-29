@@ -6,16 +6,14 @@ using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Views
 {
-    // True while SyncPeer.Status reports a connect attempt. The status indicator uses it for its
-    // .connecting class, because SyncPeer has no boolean for this state.
-    public sealed class SyncStatusIsConnectingConverter : IValueConverter
+    // The text of the connect button from SyncPeer.Status.
+    public sealed class SyncStatusConnectTextConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            var status = value as string;
-            return status is "Connecting" or "Reconnecting";
+            return value as string == "Connecting" ? "Connecting..." : "Connect";
         }
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

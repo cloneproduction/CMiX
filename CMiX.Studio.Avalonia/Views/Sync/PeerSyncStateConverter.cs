@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.Core.Networking;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Views
 {
     // The lag column of the peer list. Values are the position of the peer and the tail of the
     // stream. The lag is the time behind the tail, in milliseconds.

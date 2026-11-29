@@ -1,14 +1,15 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters">
+    xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
     <StudioConverters:MultiPeriodToBeatAnimationConverter x:Key="MultiPeriodToBeatAnimation" />
     <StudioConverters:ModulatorStateToBrushConverter x:Key="ModulatorStateToBrush" />
     <StudioConverters:ModulatorToToolTipConverter x:Key="ModulatorToToolTip" />
-    <StudioConverters:SyncStatusIsConnectingConverter x:Key="SyncStatusIsConnecting" />
-    <StudioConverters:SyncStatusConnectTextConverter x:Key="SyncStatusConnectText" />
-    <StudioConverters:PeerSyncStateConverter x:Key="PeerSyncState" />
+    <Views:SyncStatusIsConnectingConverter x:Key="SyncStatusIsConnecting" />
+    <Views:SyncStatusConnectTextConverter x:Key="SyncStatusConnectText" />
+    <Views:PeerSyncStateConverter x:Key="PeerSyncState" />
 
     <!-- The tones of a row of the tree by its kind (see CategoryPalette). -->
     <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />
