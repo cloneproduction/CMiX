@@ -3,7 +3,6 @@
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Tests.Support;
 using Xunit;

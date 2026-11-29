@@ -4,8 +4,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
+using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Panels;
 using Xunit;
 

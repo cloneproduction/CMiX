@@ -10,7 +10,6 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Enum;
