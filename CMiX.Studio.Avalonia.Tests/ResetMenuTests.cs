@@ -21,7 +21,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // Editors that must not have a reset: (view, caption).
         private static readonly HashSet<(string View, string Caption)> NoReset = new()
         {
-            ("PanelMasterBeat", "BPM"),
             ("Composition", "Output Mapping"),      // picks an item, not a value
         };
 
@@ -36,7 +35,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ["MeshSphere"] = "Mesh", ["MeshCone"] = "Mesh", ["MeshCylinder"] = "Mesh", ["MeshTorus"] = "Mesh", ["MeshPlane"] = "Mesh",
             ["LightPoint"] = "LightSettings", ["LightSpot"] = "LightSettings", ["LightDirectional"] = "LightSettings",
             ["Text3D"] = "Text3DSettings",
-            ["PanelMasterBeat"] = "MasterBeat",
         };
 
         private static string Caption(Control c) =>

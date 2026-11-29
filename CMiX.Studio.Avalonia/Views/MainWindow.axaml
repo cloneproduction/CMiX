@@ -94,6 +94,17 @@
             DataContext="{Binding MainMenu}"
             DockPanel.Dock="Top" />
 
+        <!-- The tempo strip, under the menu. -->
+        <Border Padding="{DynamicResource PaddingPanels}" DockPanel.Dock="Top">
+            <ui:BorderPositioned
+                MaxWidth="{DynamicResource TempoStripMaxWidth}"
+                Padding="{DynamicResource PaddingPanel}"
+                Background="{DynamicResource SurfaceCardBrush}"
+                BorderBrush="{DynamicResource OutlinePanelBrush}">
+                <Views:PanelTempo DataContext="{Binding Tempo}" />
+            </ui:BorderPositioned>
+        </Border>
+
         <Border
             Height="{DynamicResource ControlHeightXL}"
             Background="{DynamicResource SurfaceWindowBrush}"

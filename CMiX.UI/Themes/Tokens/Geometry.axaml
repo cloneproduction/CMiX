@@ -149,6 +149,11 @@
     <x:Double x:Key="PanelSyncPeersMinHeight">50</x:Double>
     <x:Double x:Key="SettingsSyncErrorMinHeight">40</x:Double>
 
+    <!-- The tempo strip. The Tap slot and the two Nudge buttons have one width, so a change of source moves no control. -->
+    <x:Double x:Key="TempoTapMinWidth">64</x:Double>
+    <!-- The widest card of the tempo strip. A wider window keeps it at this width, in the middle. -->
+    <x:Double x:Key="TempoStripMaxWidth">480</x:Double>
+
     <!-- The project tree. Tests pin the numbers that the code also holds. -->
     <!-- The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSize) sits in it with
          the same margin on every side, so every kind shows the same way. -->

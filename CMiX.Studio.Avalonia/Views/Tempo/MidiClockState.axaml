@@ -1,0 +1,15 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.MidiClockState"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
+    x:DataType="tempo:MidiClockState"
+    x:CompileBindings="True">
+
+    <ui:StackPanelSections>
+        <ui:ContentCaptioned Caption="Input port">
+            <ui:ComboBoxCMiX ItemsSource="{Binding InputPorts}" SelectedItem="{Binding SelectedInputPort, Mode=TwoWay}" />
+        </ui:ContentCaptioned>
+    </ui:StackPanelSections>
+</UserControl>

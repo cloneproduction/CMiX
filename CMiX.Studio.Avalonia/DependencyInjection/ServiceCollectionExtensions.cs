@@ -7,6 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
@@ -23,6 +24,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
         {
             services.AddSingleton<Views.MainWindow>();
             services.AddSingleton<MainViewModel>();
+            services.AddSingleton<ITempoStrip, MasterBeatTempo>();
             services.AddSingleton<MainWindowController>();
             services.AddSingleton<MainMenuViewModel>();
             services.AddSingleton<ProjectFileViewModel>();

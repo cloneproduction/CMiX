@@ -27,11 +27,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void PanelMasterBeat_WithAMasterBeat_ShowsTheBpmInItsEditor()
+        public void PanelTempo_WithAMasterBeat_ShowsTheBpmInItsEditor()
         {
             var provider = TestServiceProviderFactory.Create();
             var masterBeat = provider.GetRequiredService<MasterBeat>();
-            var view = new PanelMasterBeat { DataContext = masterBeat };
+            var view = new PanelTempo { DataContext = new CMiX.Studio.Avalonia.Tempo.MasterBeatTempo(masterBeat) };
             Show(view);
             var editor = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "BPM");
 

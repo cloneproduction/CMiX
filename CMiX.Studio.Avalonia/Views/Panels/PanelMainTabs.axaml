@@ -11,13 +11,12 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers">
 
-    <!-- The tabs of the app and, under them, the master beat. The DataContext is the MainViewModel.
+    <!-- The tabs of the app. The DataContext is the MainViewModel.
          A side panel can show this (see PanelSide). -->
-    <Grid RowDefinitions="*,Auto">
+    <Grid>
 
         <TabControl
             x:Name="mainTabs"
-            Grid.Row="0"
             Theme="{StaticResource TabControlMain}">
 
             <TabItem Theme="{StaticResource TabItemHorizontal}">
@@ -150,18 +149,6 @@
             </TabItem>
 
         </TabControl>
-
-        <ui:BorderPositioned
-            Grid.Row="1"
-            Padding="{DynamicResource PaddingPanel}"
-            Background="{DynamicResource SurfaceCardBrush}"
-            BorderBrush="{DynamicResource SurfaceWindowBrush}"
-            BorderThickness="{DynamicResource PanelGapThickness}"
-            ui:PositionedControl.Position="Bottom">
-
-            <Views:PanelMasterBeat DataContext="{Binding Project.MasterBeat}" />
-
-        </ui:BorderPositioned>
 
     </Grid>
 

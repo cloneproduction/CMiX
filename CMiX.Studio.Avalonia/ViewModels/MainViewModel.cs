@@ -11,6 +11,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -35,8 +36,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              InterfaceState interfaceState,
                              PathDropRules pathDropRules,
                              ProjectTree projectTree,
-                             Views.PanelFocusCycle panelFocus)
+                             Views.PanelFocusCycle panelFocus,
+                             ITempoStrip tempo)
         {
+            Tempo = tempo;
             PanelFocus = panelFocus;
             _session = session;
             _undoManager = undoManager;
@@ -71,6 +74,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private readonly UndoManager _undoManager;
 
         public SyncPeer Sync { get; }
+
+        // The tempo strip under the menu.
+        public ITempoStrip Tempo { get; }
         public PrefabManager ColorPaletteManager => _session.ColorPalettes;
         public PrefabManager BeatManager => _session.Beats;
         public PrefabManager LightManager => _session.Lights;

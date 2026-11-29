@@ -40,8 +40,8 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData("Pause", ControlPosition.Left)]
         [InlineData("-", ControlPosition.None)]
         [InlineData("+", ControlPosition.Right)]
-        public void PanelMasterBeat_Buttons_TakeTheirCorners(string content, ControlPosition expected) =>
-            Assert.Equal(expected, PositionOfButton(new PanelMasterBeat(), content));
+        public void PanelTempo_Buttons_TakeTheirCorners(string content, ControlPosition expected) =>
+            Assert.Equal(expected, PositionOfButton(new PanelTempo(), content));
 
         // The BPM value is the first field of the stitched row: it draws the full input outline, so Sub has its left line.
         [AvaloniaFact]
@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_TheBeatPanels_RaiseTheirIconButtons()
         {
-            foreach (var view in new Control[] { new PanelBeat(), new PanelMasterBeat() })
+            foreach (var view in new Control[] { new PanelBeat(), new PanelTempo() })
             {
                 windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
                 Dispatcher.UIThread.RunJobs();

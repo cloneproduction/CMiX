@@ -1,0 +1,253 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.PanelTempo"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+    xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="600"
+    x:DataType="tempo:ITempoStrip"
+    x:CompileBindings="True">
+
+    <UserControl.Styles>
+        <!-- Wide: one line of controls, and the status under it. -->
+        <Style Selector="ui|DockPanelPositioned#sourceGroup">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+        </Style>
+        <Style Selector="DockPanel#transportGroup">
+            <Setter Property="DockPanel.Dock" Value="Right" />
+        </Style>
+
+
+        <!-- Narrow: each group takes a line of its own. -->
+        <ContainerQuery Name="tempoStrip" Query="max-width:420">
+            <Style Selector="ui|DockPanelPositioned#sourceGroup">
+                <Setter Property="DockPanel.Dock" Value="Top" />
+            </Style>
+            <Style Selector="DockPanel#transportGroup">
+                <Setter Property="DockPanel.Dock" Value="Bottom" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- The BPM field shows who owns the tempo. A peer shares it: the accent outline. -->
+        <Style Selector="ui|DragValue.shared /template/ ui|BorderPositioned#borderValueDisplay">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+
+        <Style Selector="ui|BorderPositioned.barFlash.lost">
+            <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.status">
+            <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.status.lost">
+            <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel
+        Container.Name="tempoStrip"
+        Container.Sizing="Width"
+        Spacing="{DynamicResource SpacingSM}">
+
+        <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}" VerticalSpacing="{DynamicResource SpacingSM}">
+
+            <!-- The source and its settings. -->
+            <ui:DockPanelPositioned x:Name="sourceGroup">
+
+                <Panel DockPanel.Dock="Right">
+                    <ToggleButton
+                        x:Name="sourceSettingsToggle"
+                        Width="{DynamicResource ControlHeightMD}"
+                        Height="{DynamicResource ControlHeightMD}"
+                        ui:ToggleButtonWheel.IsSteppable="False"
+                        IsVisible="{Binding SelectedSource.State, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+                        Theme="{DynamicResource ToggleButtonIconBoxed}"
+                        ToolTip.Tip="Settings of the clock source">
+                        <ui:AppIcon IconKey="Settings" />
+                    </ToggleButton>
+                    <Popup
+                        ui:TogglePopup.Toggle="{Binding ElementName=sourceSettingsToggle}"
+                        Placement="BottomEdgeAlignedRight">
+                        <ui:PopupFrame>
+                            <Views:PanelClockSourceSettings />
+                        </ui:PopupFrame>
+                    </Popup>
+                </Panel>
+
+                <ui:ComboBoxCMiX
+                    ItemsSource="{Binding Sources}"
+                    SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
+                    Theme="{StaticResource ComboBoxIcon}"
+                    ToolTip.Tip="{Binding SelectedSource.Name, StringFormat='Clock source: {0}'}">
+                    <ui:ComboBoxCMiX.Styles>
+                        <Style x:DataType="tempo:ClockSource" Selector="ComboBoxItem">
+                            <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                        </Style>
+                    </ui:ComboBoxCMiX.Styles>
+                    <ui:ComboBoxCMiX.SelectionBoxItemTemplate>
+                        <DataTemplate x:DataType="tempo:ClockSource">
+                            <ui:AppIcon IconKey="{Binding IconKey}" />
+                        </DataTemplate>
+                    </ui:ComboBoxCMiX.SelectionBoxItemTemplate>
+                    <ui:ComboBoxCMiX.ItemTemplate>
+                        <DataTemplate x:DataType="tempo:ClockSource">
+                            <ui:ContentIconName IconKey="{Binding IconKey}" Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ui:ComboBoxCMiX.ItemTemplate>
+                </ui:ComboBoxCMiX>
+
+            </ui:DockPanelPositioned>
+
+            <!-- Pause, rate, Tap or Nudge, and the beat. -->
+            <DockPanel
+                x:Name="transportGroup"
+                HorizontalSpacing="{DynamicResource SpacingSM}"
+                ui:ButtonLook.Surface="Raised">
+
+                <!-- The beat pads are the Resync button. It is the last control of the strip. -->
+                <Panel DockPanel.Dock="Right">
+                    <Button
+                        x:Name="resyncButton"
+                        Width="{DynamicResource ControlHeightMD}"
+                        Command="{Binding ResyncCommand}"
+                        ToolTip.Tip="Resync: start the bar now">
+                        <Views:PanelBeatPhase />
+                    </Button>
+                    <!-- The flash of a new bar: it lights the outline of the button. -->
+                    <ui:BorderPositioned
+                        ui:PositionedControl.Position="All"
+                        BorderBrush="{DynamicResource TextBrush}"
+                        Classes="barFlash"
+                        Classes.lost="{Binding IsSignalLost}"
+                        IsHitTestVisible="False"
+                        Opacity="{Binding BarFlash}" />
+                </Panel>
+
+                <ui:DockPanelPositioned>
+
+                    <ToggleButton
+                        Width="{Binding $self.Bounds.Height}"
+                        DockPanel.Dock="Left"
+                        IsChecked="{Binding Pause, Mode=TwoWay}"
+                        Theme="{DynamicResource ToggleButtonPause}"
+                        ToolTip.Tip="Pause the beat" />
+
+                    <ui:ButtonIcon
+                        Command="{Binding MultiplyCommand}"
+                        DockPanel.Dock="Right"
+                        IconKey="Add"
+                        ToolTip.Tip="Twice as fast" />
+
+                    <ui:ButtonIcon
+                        Command="{Binding DivideCommand}"
+                        DockPanel.Dock="Right"
+                        IconKey="Sub"
+                        ToolTip.Tip="Half as fast" />
+
+                    <Panel MinWidth="{DynamicResource TempoTapMinWidth}">
+                        <Button
+                            x:Name="tapButton"
+                            ui:PositionedControl.Position="None"
+                            ClickMode="Press"
+                            Command="{Binding TapCommand}"
+                            Content="Tap"
+                            HorizontalContentAlignment="Center"
+                            IsVisible="{Binding ShowsTap}"
+                            ToolTip.Tip="Tap the beat to set the tempo" />
+                        <ui:UniformGridPositioned
+                            ui:PositionedControl.Position="None"
+                            ColumnSpacing="{DynamicResource SpacingStitched}"
+                            IsVisible="{Binding ShowsNudge}"
+                            Rows="1">
+                            <Button
+                                Command="{Binding NudgeEarlierCommand}"
+                                HorizontalContentAlignment="Center"
+                                ToolTip.Tip="Nudge the beat earlier">
+                                <ui:AppIcon IconKey="ArrowLeft" />
+                            </Button>
+                            <Button
+                                x:Name="nudgeLaterButton"
+                                Command="{Binding NudgeLaterCommand}"
+                                HorizontalContentAlignment="Center"
+                                ToolTip.Tip="Nudge the beat later">
+                                <ui:AppIcon IconKey="ArrowRight" />
+                            </Button>
+                        </ui:UniformGridPositioned>
+                    </Panel>
+
+                </ui:DockPanelPositioned>
+            </DockPanel>
+
+            <!-- The tempo. The look of the field shows who owns it. -->
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+
+                <TextBlock
+                    DockPanel.Dock="Right"
+                    IsVisible="{Binding RateText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
+                    Text="{Binding RateText}"
+                    ToolTip.Tip="The rate of CMiX against the tempo" />
+
+                <ui:AppIcon
+                    DockPanel.Dock="Left"
+                    IconKey="Network"
+                    IsVisible="{Binding IsBpmShared}"
+                    ToolTip.Tip="The tempo is shared with the other devices" />
+
+                <ui:AppIcon
+                    DockPanel.Dock="Left"
+                    IconKey="Lock"
+                    IsVisible="{Binding !IsBpmEditable}"
+                    ToolTip.Tip="The tempo comes from the external clock" />
+
+                <Panel>
+                    <ui:DragValue
+                        Caption="BPM"
+                        DataContext="{Binding BpmSource}"
+                        Classes.shared="{Binding $parent[UserControl].((tempo:ITempoStrip)DataContext).IsBpmShared}"
+                        IsInteger="False"
+                        IsVisible="{Binding $parent[UserControl].((tempo:ITempoStrip)DataContext).IsBpmEditable}"
+                        LargeChange="1.0"
+                        Minimum="1"
+                        SmallChange="0.01"
+                        Theme="{StaticResource DragValueInlineCaption}"
+                        Value="{Binding $parent[UserControl].((tempo:ITempoStrip)DataContext).BPM, Mode=TwoWay}" />
+
+                    <!-- A follower shows the tempo of the input as text: no surface, no outline. The margins are the ones of DragValueInlineCaption. -->
+                    <DockPanel Height="{DynamicResource ControlHeightMD}" IsVisible="{Binding !IsBpmEditable}">
+                        <TextBlock
+                            Margin="{DynamicResource GapStartControl}"
+                            DockPanel.Dock="Left"
+                            Text="BPM" />
+                        <TextBlock
+                            Margin="{DynamicResource GapEndControl}"
+                            HorizontalAlignment="Right"
+                            Text="{Binding BPM, StringFormat={}{0:N3}}" />
+                    </DockPanel>
+                </Panel>
+
+            </DockPanel>
+
+        </DockPanel>
+
+        <StackPanel
+            IsVisible="{Binding StatusText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
+            Orientation="Horizontal"
+            Spacing="{DynamicResource SpacingIcon}">
+            <ui:AppIcon
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource StatusWarningBrush}"
+                IconKey="Warning"
+                IsVisible="{Binding IsSignalLost}" />
+            <TextBlock
+                Classes="status"
+                Classes.lost="{Binding IsSignalLost}"
+                Text="{Binding StatusText}" />
+        </StackPanel>
+
+    </StackPanel>
+</UserControl>

@@ -319,19 +319,6 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Choose_TheTabsOnEitherSide_KeepsTheMasterBeatInTheTabsPanel()
-        {
-            var screen = Show();
-            Pick(screen, left: true, PanelChoice.Tabs);
-            Pick(screen, left: false, PanelChoice.Tree);
-
-            var beat = screen.Window.GetVisualDescendants().OfType<PanelMasterBeat>().Single();
-            var tabs = Assert.Single(screen.Tabs);
-
-            Assert.True(tabs.IsVisualAncestorOf(beat));
-        }
-
-        [AvaloniaFact]
         public void Choose_FromTheViewModelOrTheButton_KeepsBothInStep()
         {
             var screen = Show();

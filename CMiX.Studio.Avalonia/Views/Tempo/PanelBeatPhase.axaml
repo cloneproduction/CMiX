@@ -1,0 +1,52 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.PanelBeatPhase"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    x:DataType="tempo:ITempoStrip"
+    x:CompileBindings="True">
+
+    <UserControl.Resources>
+        <Views:BeatToLitPadConverter x:Key="BeatToLitPad" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.pad">
+            <Setter Property="Width" Value="{DynamicResource IndicatorSize}" />
+            <Setter Property="Height" Value="{DynamicResource IndicatorSize}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+        </Style>
+        <Style Selector="Border.pad.lit">
+            <Setter Property="Background" Value="{DynamicResource TextBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- One pad for each beat of the bar, clockwise from the top left. The same in every role. -->
+    <Grid
+        ColumnDefinitions="Auto,Auto"
+        ColumnSpacing="{DynamicResource SpacingXS}"
+        RowDefinitions="Auto,Auto"
+        RowSpacing="{DynamicResource SpacingXS}">
+        <Border
+            Grid.Row="0"
+            Grid.Column="0"
+            Classes="pad"
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=0}" />
+        <Border
+            Grid.Row="0"
+            Grid.Column="1"
+            Classes="pad"
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=1}" />
+        <Border
+            Grid.Row="1"
+            Grid.Column="1"
+            Classes="pad"
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=2}" />
+        <Border
+            Grid.Row="1"
+            Grid.Column="0"
+            Classes="pad"
+            Classes.lit="{Binding CurrentBeat, Converter={StaticResource BeatToLitPad}, ConverterParameter=3}" />
+    </Grid>
+</UserControl>

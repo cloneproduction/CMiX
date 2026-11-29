@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    // The tabs of the app, with the master beat under them.
+    // The tabs of the app.
     public sealed class TabsPanelChoice : PanelChoice
     {
         public TabsPanelChoice() : base("Tabs", "Tabs") { }

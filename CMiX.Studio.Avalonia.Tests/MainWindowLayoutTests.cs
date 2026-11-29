@@ -63,29 +63,16 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheMasterBeat_IsUnderTheTabsOnly()
+        public void Show_TheTempoStrip_IsAboveBothSidePanels()
         {
             var (_, window, _) = windows.ShowMainWindow();
             var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
-            var tabs = TestServiceProviderFactory.MainTabControl(window);
-            var beat = window.GetVisualDescendants().OfType<PanelMasterBeat>().Single();
+            var strip = window.GetVisualDescendants().OfType<PanelTempo>().Single();
 
-            var tabsOrigin = tabs.TranslatePoint(new(0, 0), window)!.Value;
-            var beatOrigin = beat.TranslatePoint(new(0, 0), window)!.Value;
-            var treeOrigin = tree.TranslatePoint(new(0, 0), window)!.Value;
+            var stripBottom = strip.TranslatePoint(new(0, strip.Bounds.Height), window)!.Value.Y;
 
-            // The beat is in the right column: it starts and ends inside the width of the tabs.
-            Assert.True(beatOrigin.X >= tabsOrigin.X, "The master beat starts left of the tabs.");
-            Assert.True(beatOrigin.X + beat.Bounds.Width <= tabsOrigin.X + tabs.Bounds.Width, "The master beat ends right of the tabs.");
-
-            // It is under the tabs, and the tabs end where it starts.
-            Assert.True(beatOrigin.Y >= tabsOrigin.Y + tabs.Bounds.Height - 0.5, "The master beat is not under the tabs.");
-
-            // The tree goes down to the bottom of the box of the beat (the box has a padding of 8 around the beat).
-            var beatBox = beat.GetVisualAncestors().OfType<Border>().First();
-            var beatBoxBottom = beatBox.TranslatePoint(new(0, beatBox.Bounds.Height), window)!.Value.Y;
-            Assert.Equal(beatBoxBottom, treeOrigin.Y + tree.Bounds.Height, 0.5);
-            Assert.True(tree.Bounds.Height > tabs.Bounds.Height, "The tree is not higher than the tabs.");
+            Assert.True(stripBottom <= tree.TranslatePoint(new(0, 0), window)!.Value.Y, "The tempo strip is not above the panels.");
+            Assert.True(strip.Bounds.Width > tree.Bounds.Width, "The tempo strip is not wider than one panel.");
         }
 
         [AvaloniaFact]

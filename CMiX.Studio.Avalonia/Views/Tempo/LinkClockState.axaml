@@ -1,0 +1,21 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.LinkClockState"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
+    x:DataType="tempo:LinkClockState"
+    x:CompileBindings="True">
+
+    <ui:StackPanelSections>
+        <ui:DragValue
+            Caption="Beats per bar"
+            IsInteger="True"
+            LargeChange="1"
+            Maximum="16"
+            Minimum="1"
+            SmallChange="1"
+            Value="{Binding Quantum, Mode=TwoWay}" />
+        <ui:ToggleButtonCaptioned Caption="Sync start and stop" IsChecked="{Binding SyncStartStop, Mode=TwoWay}" />
+    </ui:StackPanelSections>
+</UserControl>
