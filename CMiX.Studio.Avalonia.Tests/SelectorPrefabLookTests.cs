@@ -105,5 +105,27 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Line, presenter.BorderThickness);
             Assert.Same(Application.Current!.FindResource("OutlineInputBrush"), presenter.BorderBrush);
         }
+
+        [AvaloniaFact]
+        public void Show_APrefabSelected_TheNameBoxHasTheInputFill()
+        {
+            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
+
+            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+            var presenter = name.GetVisualDescendants().OfType<ContentPresenter>().First();
+
+            Assert.Same(Application.Current!.FindResource("SurfacePanelBrush"), presenter.Background);
+        }
+
+        [AvaloniaFact]
+        public void Show_APrefabSelected_TheNameHasTheForegroundColor()
+        {
+            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
+
+            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+            var text = name.GetVisualDescendants().OfType<TextBlockHighlighted>().Single(block => block.Name == "textDisplay");
+
+            Assert.Same(Application.Current!.FindResource("ForegroundBrush"), text.Foreground);
+        }
     }
 }

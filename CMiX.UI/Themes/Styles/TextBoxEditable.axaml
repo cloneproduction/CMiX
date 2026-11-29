@@ -1,0 +1,14 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- A name box that is a field: the fill and the outline of an input. The default template of a UserControl draws them. -->
+    <ControlTheme x:Key="TextBoxEditableOutlined" TargetType="ui:TextBoxEditable">
+        <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+    </ControlTheme>
+
+</ResourceDictionary>

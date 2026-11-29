@@ -38,13 +38,10 @@
             <!-- The name box is a field of the row: it has the input outline, unlike the name box of a tree row. -->
             <ui:TextBoxEditable
                 x:Name="nameBox"
-                Background="{DynamicResource SurfacePanelBrush}"
-                BorderBrush="{DynamicResource OutlineInputBrush}"
-                BorderThickness="{DynamicResource OutlineThickness}"
                 Focusable="False"
-                Foreground="{DynamicResource ForegroundBrush}"
                 IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}"
-                Text="{Binding SelectedItem.PrefabService.Name.Value, Mode=TwoWay}" />
+                Text="{Binding SelectedItem.PrefabService.Name.Value, Mode=TwoWay}"
+                Theme="{StaticResource TextBoxEditableOutlined}" />
 
         </Panel>
 
