@@ -59,6 +59,7 @@ namespace CMiX.UI.Controls.ColorPicker
 
                 _lastPointer = e.GetPosition(this);
                 _wrap = new DragCursorWrap(this, _lastPointer, this);
+                _wrap.HideCursor();
                 _offset = default;
                 SetColor(_lastPointer);
                 e.Pointer.Capture(this);

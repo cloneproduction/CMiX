@@ -421,7 +421,7 @@ namespace CMiX.UI.Tests
             window.MouseMove(start);
             window.MouseDown(start, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
-            Assert.False(CursorIsHidden(wheel));
+            Assert.True(CursorIsHidden(wheel));
             Assert.Contains(":dragging", wheel.Classes);
 
             // The pointer leaves the wheel and the control says so, while the drag goes on.
@@ -441,7 +441,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Move_AWheelPastTheDragStart_HidesTheCursorOnlyThen()
+        public void Press_AWheel_HidesTheCursorBeforeTheFirstMove()
         {
             using var spy = new CursorSpy();
             var (wheel, window, colors) = ColorWheelHost.Show();
@@ -449,8 +449,8 @@ namespace CMiX.UI.Tests
 
             var states = HiddenStatesOfADrag(window, wheel, new Point(origin.X + 150, origin.Y + 100));
 
-            Assert.False(states.AfterPress);
-            Assert.False(states.AfterShortMove);
+            Assert.True(states.AfterPress);
+            Assert.True(states.AfterShortMove);
             Assert.True(states.AfterDragStart);
             Assert.False(states.AfterRelease);
             Assert.NotEmpty(colors);
