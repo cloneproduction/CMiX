@@ -4,7 +4,7 @@
 namespace CMiX.UI.Drag
 {
     // What ListBoxReorder needs from the object that reorders the items.
-    public interface IReorderService
+    public interface IReorderTarget
     {
         bool DragHandleIsPressed { get; set; }
 

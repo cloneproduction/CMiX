@@ -13,7 +13,7 @@
     <!-- The list is from the library. This control tells it which properties of the manager to show. -->
     <ui:ListPanelItem
         x:Name="cards"
-        ReorderService="{Binding ManagerReorderService}"
+        ReorderTarget="{Binding ManagerReorderService}"
         AddCaption="{Binding Caption, ElementName=modifierManager}"
         AddClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=modifierManager}"
         AddPointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=modifierManager}"

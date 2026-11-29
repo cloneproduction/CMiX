@@ -14,7 +14,7 @@
         <ItemsControl
             x:Name="items"
             ContainerPrepared="OnContainerPrepared"
-            ui:ListBoxReorder.Service="{Binding ReorderService, ElementName=listPanelItem}"
+            ui:ListBoxReorder.Target="{Binding ReorderTarget, ElementName=listPanelItem}"
             ItemTemplate="{Binding ItemTemplate, ElementName=listPanelItem}"
             ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}">
             <!-- Each card takes half of the gap above and below it, so a press in the gap goes to the nearest card. -->

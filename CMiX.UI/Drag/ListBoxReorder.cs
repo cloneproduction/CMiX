@@ -14,22 +14,22 @@ namespace CMiX.UI.Drag
 {
     public static class ListBoxReorder
     {
-        public static readonly AttachedProperty<IReorderService> ServiceProperty =
-            AvaloniaProperty.RegisterAttached<ItemsControl, IReorderService>(
-                "Service",
+        public static readonly AttachedProperty<IReorderTarget> TargetProperty =
+            AvaloniaProperty.RegisterAttached<ItemsControl, IReorderTarget>(
+                "Target",
                 typeof(ListBoxReorder));
 
-        public static void SetService(ItemsControl element, IReorderService value) => element.SetValue(ServiceProperty, value);
-        public static IReorderService GetService(ItemsControl element) => element.GetValue(ServiceProperty);
+        public static void SetTarget(ItemsControl element, IReorderTarget value) => element.SetValue(TargetProperty, value);
+        public static IReorderTarget GetTarget(ItemsControl element) => element.GetValue(TargetProperty);
 
         static ListBoxReorder()
         {
-            ServiceProperty.Changed.AddClassHandler<ItemsControl>(OnServiceChanged);
+            TargetProperty.Changed.AddClassHandler<ItemsControl>(OnTargetChanged);
         }
 
         public static bool IsDragging(ItemsControl element) => element.GetValue(DragProperty) != null;
 
-        private static void OnServiceChanged(ItemsControl listBox, AvaloniaPropertyChangedEventArgs e)
+        private static void OnTargetChanged(ItemsControl listBox, AvaloniaPropertyChangedEventArgs e)
         {
             if (e.NewValue != null)
             {
@@ -98,8 +98,8 @@ namespace CMiX.UI.Drag
         private static void OnPointerMoved(object? sender, PointerEventArgs e)
         {
             var listBox = (ItemsControl)sender!;
-            var service = GetService(listBox);
-            if (service == null)
+            var target = GetTarget(listBox);
+            if (target == null)
                 return;
 
             if (listBox.GetValue(DragProperty) is { } drag)
@@ -125,7 +125,7 @@ namespace CMiX.UI.Drag
             }
 
             // The drag handle sets DragHandleIsPressed, matching the WPF gong StartDrag guard.
-            if (!service.DragHandleIsPressed)
+            if (!target.DragHandleIsPressed)
                 return;
 
             var current = e.GetPosition(listBox);
@@ -134,7 +134,7 @@ namespace CMiX.UI.Drag
 
             listBox.SetValue(PressPointProperty, null);
             listBox.SetValue(PressIndexProperty, -1);
-            listBox.SetValue(DragProperty, ReorderDrag.Start(listBox, service, pressIndex, e.Pointer, current));
+            listBox.SetValue(DragProperty, ReorderDrag.Start(listBox, target, pressIndex, e.Pointer, current));
             e.Pointer.Capture(listBox);
         }
 
@@ -250,7 +250,7 @@ namespace CMiX.UI.Drag
         {
             private readonly Cursor moveCursor = DragCursorMove.Create();
             private readonly ItemsControl listBox;
-            private readonly IReorderService service;
+            private readonly IReorderTarget target;
             private readonly int sourceIndex;
             private readonly IPointer pointer;
             private Point position;
@@ -258,18 +258,18 @@ namespace CMiX.UI.Drag
             private TopLevel? window;
             private bool ended;
 
-            private ReorderDrag(ItemsControl listBox, IReorderService service, int sourceIndex, IPointer pointer, Point position)
+            private ReorderDrag(ItemsControl listBox, IReorderTarget target, int sourceIndex, IPointer pointer, Point position)
             {
                 this.listBox = listBox;
-                this.service = service;
+                this.target = target;
                 this.sourceIndex = sourceIndex;
                 this.pointer = pointer;
                 this.position = position;
             }
 
-            public static ReorderDrag Start(ItemsControl listBox, IReorderService service, int sourceIndex, IPointer pointer, Point position)
+            public static ReorderDrag Start(ItemsControl listBox, IReorderTarget target, int sourceIndex, IPointer pointer, Point position)
             {
-                var drag = new ReorderDrag(listBox, service, sourceIndex, pointer, position);
+                var drag = new ReorderDrag(listBox, target, sourceIndex, pointer, position);
                 drag.pressEnds = PressEndsMode.StartTakingClick(listBox, drag);
                 drag.window = TopLevel.GetTopLevel(listBox);
                 drag.window?.AddHandler(InputElement.KeyDownEvent, drag.OnKeyDownTunnel, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -283,7 +283,7 @@ namespace CMiX.UI.Drag
             {
                 position = at;
                 var insertIndex = ComputeInsertIndex(listBox, position);
-                if (service.CanDrop(sourceIndex, insertIndex))
+                if (target.CanDrop(sourceIndex, insertIndex))
                 {
                     ShowIndicator(listBox, IndicatorY(listBox, insertIndex));
                     listBox.Cursor = moveCursor;
@@ -301,10 +301,10 @@ namespace CMiX.UI.Drag
                     return;
 
                 var insertIndex = ComputeInsertIndex(listBox, position);
-                var canDrop = service.CanDrop(sourceIndex, insertIndex);
+                var canDrop = target.CanDrop(sourceIndex, insertIndex);
                 End();
                 if (canDrop)
-                    service.Dropped(sourceIndex, insertIndex);
+                    target.Dropped(sourceIndex, insertIndex);
             }
 
             public void CancelMode()
@@ -335,7 +335,7 @@ namespace CMiX.UI.Drag
                 window = null;
                 HideIndicator(listBox);
                 listBox.Cursor = null;
-                service.DragHandleIsPressed = false;
+                target.DragHandleIsPressed = false;
                 if (ReferenceEquals(pointer.Captured, listBox))
                     pointer.Capture(null);
             }

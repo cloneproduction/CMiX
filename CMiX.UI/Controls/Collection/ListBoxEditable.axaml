@@ -6,7 +6,7 @@
     x:Name="listBoxEditable">
 
     <!-- The list, and on its right a column of buttons: add and remove, then move up and move down. A button shows only when its command is set. Each row has a
-         drag handle at its end when ReorderService is set. The list has no scroll viewer: it is as
+         drag handle at its end when ReorderTarget is set. The list has no scroll viewer: it is as
          high as its items. -->
     <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
@@ -54,7 +54,7 @@
         <ListBox
             x:Name="itemsList"
             VerticalAlignment="Top"
-            ui:ListBoxReorder.Service="{Binding ReorderService, ElementName=listBoxEditable}"
+            ui:ListBoxReorder.Target="{Binding ReorderTarget, ElementName=listBoxEditable}"
             ui:RowNumber.Track="True"
             ItemsSource="{Binding ItemsSource, ElementName=listBoxEditable}"
             SelectedItem="{Binding SelectedItem, ElementName=listBoxEditable, Mode=TwoWay}"
@@ -67,9 +67,9 @@
                         <ui:ButtonIcon
                             ui:ButtonLook.Surface="Handle"
                             DockPanel.Dock="Right"
-                            IsVisible="{Binding $parent[ui:ListBoxEditable].ReorderService, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            IsVisible="{Binding $parent[ui:ListBoxEditable].ReorderTarget, Converter={x:Static ObjectConverters.IsNotNull}}"
                             ui:DragHandle.IsEnabled="True"
-                            ui:DragHandle.IsPressed="{Binding $parent[ui:ListBoxEditable].ReorderService.DragHandleIsPressed, Mode=TwoWay}"
+                            ui:DragHandle.IsPressed="{Binding $parent[ui:ListBoxEditable].ReorderTarget.DragHandleIsPressed, Mode=TwoWay}"
                             IconKey="DragHandle" />
 
                         <ContentControl

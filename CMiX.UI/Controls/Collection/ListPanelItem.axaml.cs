@@ -19,7 +19,7 @@ namespace CMiX.UI.Controls.Collection
 {
     // A list of items with an add button under it. The application sets the ItemTemplate, usually with
     // a PanelItem. The add button opens a popup that shows AddContent. The list is reordered by the user
-    // only when ReorderService is set. A click on the header of a card selects its item, and the card of
+    // only when ReorderTarget is set. A click on the header of a card selects its item, and the card of
     // SelectedItem is selected. This works only when the PanelItem is the root of the ItemTemplate.
     public partial class ListPanelItem : UserControl
     {
@@ -61,14 +61,14 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(SelectedItemProperty, value);
         }
 
-        // Without a service the items cannot be reordered.
-        public static readonly StyledProperty<IReorderService?> ReorderServiceProperty =
-            AvaloniaProperty.Register<ListPanelItem, IReorderService?>(nameof(ReorderService));
+        // Without a target the items cannot be reordered.
+        public static readonly StyledProperty<IReorderTarget?> ReorderTargetProperty =
+            AvaloniaProperty.Register<ListPanelItem, IReorderTarget?>(nameof(ReorderTarget));
 
-        public IReorderService? ReorderService
+        public IReorderTarget? ReorderTarget
         {
-            get => GetValue(ReorderServiceProperty);
-            set => SetValue(ReorderServiceProperty, value);
+            get => GetValue(ReorderTargetProperty);
+            set => SetValue(ReorderTargetProperty, value);
         }
 
         public static readonly StyledProperty<string> AddCaptionProperty =

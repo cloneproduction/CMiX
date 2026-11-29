@@ -10,7 +10,7 @@ using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    public partial class ManagerReorderService : ObservableObject, IManagerReorderService, IReorderService
+    public partial class ManagerReorderService : ObservableObject, IManagerReorderService, IReorderTarget
     {
         public ManagerReorderService(ManagerData data, Action<int, int> move)
         {

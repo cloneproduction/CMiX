@@ -27,7 +27,7 @@ namespace CMiX.UI.Tests
             public string Name => "model name";
         }
 
-        private sealed class FakeReorder : IReorderService
+        private sealed class FakeReorder : IReorderTarget
         {
             public bool DragHandleIsPressed { get; set; }
             public bool CanDrop(int sourceIndex, int insertIndex) => true;
@@ -211,24 +211,24 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ReorderService_Set_ReachesTheListOfItems()
+        public void ReorderTarget_Set_ReachesTheListOfItems()
         {
-            var service = new FakeReorder();
+            var reorder = new FakeReorder();
             var list = NewList();
-            list.ReorderService = service;
+            list.ReorderTarget = reorder;
             Show(list);
 
             var items = list.GetVisualDescendants().OfType<ItemsControl>().Single();
 
-            Assert.Same(service, ListBoxReorder.GetService(items));
+            Assert.Same(reorder, ListBoxReorder.GetTarget(items));
         }
 
         [AvaloniaFact]
-        public void ReorderService_NotSet_LeavesTheListWithoutOne()
+        public void ReorderTarget_NotSet_LeavesTheListWithoutOne()
         {
             var (_, list) = Show(NewList());
 
-            Assert.Null(ListBoxReorder.GetService(list.GetVisualDescendants().OfType<ItemsControl>().Single()));
+            Assert.Null(ListBoxReorder.GetTarget(list.GetVisualDescendants().OfType<ItemsControl>().Single()));
         }
 
         private static PanelItem CardOf(ListPanelItem list, string title) =>

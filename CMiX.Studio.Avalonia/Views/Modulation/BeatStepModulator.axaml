@@ -20,7 +20,7 @@
             MoveDownCommand="{Binding ManagerReorderService.MoveItemDownCommand, FallbackValue={x:Null}}"
             MoveUpCommand="{Binding ManagerReorderService.MoveItemUpCommand, FallbackValue={x:Null}}"
             RemoveCommand="{Binding RemoveItemCommand}"
-            ReorderService="{Binding ManagerReorderService}"
+            ReorderTarget="{Binding ManagerReorderService}"
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <ui:ListBoxEditable.ItemTemplate>

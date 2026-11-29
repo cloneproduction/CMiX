@@ -16,7 +16,7 @@ namespace CMiX.UI.Controls.Collection
     // A list of items of one type, with a column of buttons on its right: add and remove, then move up
     // and move down. The application sets the ItemTemplate, so an item can
     // be a DragValue, a SelectorColor or any other editor. A button shows only when its command is set.
-    // When ReorderService is set, each row has a drag handle and the user can drag the rows.
+    // When ReorderTarget is set, each row has a drag handle and the user can drag the rows.
     public partial class ListBoxEditable : UserControl
     {
         static ListBoxEditable()
@@ -112,14 +112,14 @@ namespace CMiX.UI.Controls.Collection
             set => SetValue(SelectedItemProperty, value);
         }
 
-        // Without a service the items cannot be reordered with the pointer.
-        public static readonly StyledProperty<IReorderService?> ReorderServiceProperty =
-            AvaloniaProperty.Register<ListBoxEditable, IReorderService?>(nameof(ReorderService));
+        // Without a target the items cannot be reordered with the pointer.
+        public static readonly StyledProperty<IReorderTarget?> ReorderTargetProperty =
+            AvaloniaProperty.Register<ListBoxEditable, IReorderTarget?>(nameof(ReorderTarget));
 
-        public IReorderService? ReorderService
+        public IReorderTarget? ReorderTarget
         {
-            get => GetValue(ReorderServiceProperty);
-            set => SetValue(ReorderServiceProperty, value);
+            get => GetValue(ReorderTargetProperty);
+            set => SetValue(ReorderTargetProperty, value);
         }
 
         // The remove and move commands get the selected item as parameter.

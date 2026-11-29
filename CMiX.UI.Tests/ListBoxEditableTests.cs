@@ -31,7 +31,7 @@ namespace CMiX.UI.Tests
             public void Execute(object? parameter) { }
         }
 
-        private sealed class FakeReorder : IReorderService
+        private sealed class FakeReorder : IReorderTarget
         {
             public bool DragHandleIsPressed { get; set; }
             public bool CanDrop(int sourceIndex, int insertIndex) => true;
@@ -215,18 +215,44 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ReorderService_Set_ShowsADragHandleOnEachRow()
+        public void ReorderTarget_Set_ShowsADragHandleOnEachRow()
         {
             var list = NewList("one", "two");
             Show(list);
 
             Assert.All(DragHandles(list), h => Assert.False(h.IsVisible));
 
-            list.ReorderService = new FakeReorder();
+            list.ReorderTarget = new FakeReorder();
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(2, DragHandles(list).Count());
             Assert.All(DragHandles(list), h => Assert.True(h.IsVisible));
+        }
+
+        [AvaloniaFact]
+        public void ReorderTarget_Set_GivesItToTheReorderOfTheList()
+        {
+            var list = NewList("one", "two");
+            var reorder = new FakeReorder();
+            list.ReorderTarget = reorder;
+            Show(list);
+
+            var box = list.GetVisualDescendants().OfType<ListBox>().Single();
+
+            Assert.Same(reorder, ListBoxReorder.GetTarget(box));
+        }
+
+        [AvaloniaFact]
+        public void ReorderTarget_PressOnTheDragHandle_SetsDragHandleIsPressed()
+        {
+            var list = NewList("one");
+            var reorder = new FakeReorder();
+            list.ReorderTarget = reorder;
+            Show(list);
+
+            DragHandle.SetIsPressed(DragHandles(list).Single(), true);
+
+            Assert.True(reorder.DragHandleIsPressed);
         }
 
         [AvaloniaFact]
@@ -373,7 +399,7 @@ namespace CMiX.UI.Tests
         public void Show_TheDragHandle_IsAtTheEndOfTheRow()
         {
             var list = NewList("one");
-            list.ReorderService = new FakeReorder();
+            list.ReorderTarget = new FakeReorder();
             Show(list);
 
             var handle = DragHandles(list).Single();

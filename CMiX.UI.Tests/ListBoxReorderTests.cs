@@ -22,7 +22,7 @@ namespace CMiX.UI.Tests
     {
         private const double ItemHeight = 40;
 
-        private sealed class RecordingReorder : IReorderService
+        private sealed class RecordingReorder : IReorderTarget
         {
             public bool DragHandleIsPressed { get; set; } = true;
             public List<(int Source, int Insert)> Drops { get; } = new();
@@ -32,7 +32,7 @@ namespace CMiX.UI.Tests
 
         private sealed class Scene
         {
-            public RecordingReorder Service { get; } = new();
+            public RecordingReorder Target { get; } = new();
             public ItemsControl List { get; }
             public Window Window { get; }
 
@@ -45,7 +45,7 @@ namespace CMiX.UI.Tests
                     VerticalAlignment = VerticalAlignment.Top,
                     ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Duplicate" } } },
                 };
-                ListBoxReorder.SetService(List, Service);
+                ListBoxReorder.SetTarget(List, Target);
                 Window = TestWindow.Show(List, 300, 300);
             }
 
@@ -78,8 +78,8 @@ namespace CMiX.UI.Tests
             Assert.NotNull(scene.List.Cursor);
             scene.ReleaseUnderLast();
 
-            Assert.Equal(new[] { (0, 3) }, scene.Service.Drops);
-            Assert.False(scene.Service.DragHandleIsPressed);
+            Assert.Equal(new[] { (0, 3) }, scene.Target.Drops);
+            Assert.False(scene.Target.DragHandleIsPressed);
             Assert.Null(scene.List.Cursor);
         }
 
@@ -92,10 +92,10 @@ namespace CMiX.UI.Tests
             scene.Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.LeftMouseButton);
             Dispatcher.UIThread.RunJobs();
             Assert.Null(scene.List.Cursor);
-            Assert.False(scene.Service.DragHandleIsPressed);
+            Assert.False(scene.Target.DragHandleIsPressed);
             scene.ReleaseUnderLast();
 
-            Assert.Empty(scene.Service.Drops);
+            Assert.Empty(scene.Target.Drops);
         }
 
         [AvaloniaFact]
@@ -110,7 +110,7 @@ namespace CMiX.UI.Tests
             Assert.Null(scene.List.Cursor);
             scene.ReleaseUnderLast();
 
-            Assert.Empty(scene.Service.Drops);
+            Assert.Empty(scene.Target.Drops);
             Assert.NotEqual(true, scene.List.ContextMenu?.IsOpen);
         }
 

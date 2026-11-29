@@ -10,7 +10,7 @@
 
     <ui:ListPanelItem
         x:Name="cards"
-        ReorderService="{Binding ManagerReorderService}"
+        ReorderTarget="{Binding ManagerReorderService}"
         AddCaption="{Binding $parent[Views:ListCardComposable].AddCaption}"
         AddCommand="{Binding AddItemCommand}"
         AddCommandParameter="{Binding $parent[Views:ListCardComposable].ItemType}"

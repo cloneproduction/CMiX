@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var items = view.GetVisualDescendants().OfType<ItemsControl>().First();
 
-            Assert.Same(layers.ManagerReorderService, ListBoxReorder.GetService(items));
+            Assert.Same(layers.ManagerReorderService, ListBoxReorder.GetTarget(items));
         }
 
         [AvaloniaFact]
