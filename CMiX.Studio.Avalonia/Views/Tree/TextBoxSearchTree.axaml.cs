@@ -10,7 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Search;
 
 namespace CMiX.Studio.Avalonia.Views
 {

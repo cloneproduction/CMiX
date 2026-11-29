@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Search
 {
     // A search box names the control it filters. PressEndsMode counts a press inside that control as a press inside the box.
     public static class SearchScope

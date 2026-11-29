@@ -11,7 +11,7 @@ using CMiX.UI.Controls;
 using CMiX.UI.Controls.Boolean;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

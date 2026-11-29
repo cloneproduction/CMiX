@@ -7,7 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

@@ -7,8 +7,9 @@ using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
+using CMiX.UI.Controls.Boolean;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Search
 {
     // The search field with a magnifier. The lists with a search (ListGroupedSearch, ListSearchableItemPicker) and the drop-downs with a
     // search (see ComboBoxSearch) use this one control, so every search field looks and works the same. A key of the field
@@ -67,7 +68,7 @@ namespace CMiX.UI.Controls.Parts
         // The button is a flat icon button: it has no fill. It takes no focus, and is disabled while the field is read only.
         private Button CreateClear()
         {
-            var button = new Boolean.ButtonIcon
+            var button = new ButtonIcon
             {
                 IconKey = "Close",
                 Name = ClearPartName,
