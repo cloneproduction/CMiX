@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -44,6 +45,30 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, panel, _) = Show(2);
 
             Assert.Equal(2, panel.GetVisualDescendants().OfType<TextBoxEditable>().Count());
+        }
+
+        [AvaloniaFact]
+        public void Show_AnAddressInARowThatIsNotSelected_DrawsItsTextInTheForegroundColor()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var registry = viewModel.Project.RedisAddressRegistry;
+            registry.AddressManager.AddItem(typeof(RedisAddress));
+            registry.AddressManager.AddItem(typeof(RedisAddress));
+            registry.AddressManager.SelectAt(0);
+            TestServiceProviderFactory.ShowChoice(window, PanelChoice.Settings, PanelSidePosition.Right);
+            // An expander makes its content when it opens, so one more pass finds the controls inside.
+            for (var pass = 0; pass < 4; pass++)
+            {
+                foreach (var expander in window.GetVisualDescendants().OfType<Expander>())
+                    expander.IsExpanded = true;
+                TestServiceProviderFactory.Pump();
+            }
+            var panel = window.GetVisualDescendants().OfType<PanelRedisAddresses>().Single();
+
+            var box = panel.GetVisualDescendants().OfType<TextBoxEditable>().Last();
+            var text = box.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
+
+            Assert.Same(Application.Current!.FindResource("ForegroundBrush"), text.Foreground);
         }
 
         [AvaloniaFact]

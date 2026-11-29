@@ -28,7 +28,7 @@
                 Padding="4,2"
                 Background="Transparent"
                 VerticalAlignment="Center"
-                Foreground="{Binding Foreground, ElementName=textBoxEditable}"
+                Foreground="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=local:TextBoxEditable, Tree=Visual}}"
                 HighlightText="{Binding HighlightText, ElementName=textBoxEditable}"
                 Text="{Binding Text, ElementName=textBoxEditable}" />
             <ContentPresenter
