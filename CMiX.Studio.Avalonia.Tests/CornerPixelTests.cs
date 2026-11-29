@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public string Value { get; set; } = "#FFFF8000";
         }
 
-        // The corners that fail today, with the step of docs/plans/corner-radius.md that fixes them. A listed corner that passes fails the test.
+        // The corners that fail today, with the reason. A listed corner that passes fails the test.
         private static readonly (string Control, Place Place, string Corners, string Reason)[] Allowed =
         {
         };

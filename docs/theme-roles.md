@@ -61,7 +61,7 @@ Icon     Category Muted  the icon of a category in a muted row
 | `Popup` | A menu, a flyout, a drop down list, the Add panel. |
 | `Tooltip` | The card of a tooltip. |
 | `Separator` | The line between two areas. |
-| `Category` | The icon of a category (icon roles, `docs/plans/icon-roles.md`). |
+| `Category` | The icon of a category (icon roles). |
 | `Label` | An icon next to a text: a tab, a menu row, a section. |
 | `Button` | The icon of an icon button. |
 
@@ -149,7 +149,7 @@ The size tokens follow the same grammar, with no state: `PaddingControl`, `Paddi
 | `ModulatorUnassigned` | **Done 2026-11-28:** merged into `IconMutedBrush` (852e82fd2) |
 | `CategoryBrush`, `IconState.IsMuted`, `:category`, `:muted` | same, decided in D1 of the icon roles plan |
 
-The four icon roles of `docs/plans/icon-roles.md` (Label, Button, Category, Status) are the places of the family `Icon`.
+The four icon roles (Label, Button, Category, Status) are the places of the family `Icon`.
 Only Category has a color token of its own today. Label and Button take the Foreground of their parent.
 
 ### Accent and Status

@@ -126,7 +126,6 @@ A control never sets the space around itself. Its parent sets it.
 - Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding` or a `Spacing` in every `.axaml` file.
   A UI task is done only when this test passes:
   `dotnet test CMiX.Studio.Avalonia.Tests --filter FullyQualifiedName~SizeLiteralTests`.
-- The audit is in `docs/layout-audit.md`.
 
 ## Corners
 
