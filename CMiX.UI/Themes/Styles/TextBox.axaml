@@ -43,7 +43,7 @@
                             <TextBlock
                                 Name="watermark"
                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                Opacity="0.5"
+                                Opacity="{DynamicResource OpacityPlaceholder}"
                                 Text="{TemplateBinding Watermark}"
                                 TextAlignment="{TemplateBinding TextAlignment}"
                                 TextWrapping="{TemplateBinding TextWrapping}"

@@ -209,6 +209,12 @@
     <!-- Opacities. A style file holds no opacity as a number. -->
     <!-- A disabled control. -->
     <x:Double x:Key="OpacityDisabled">0.5</x:Double>
+    <!-- The text that shows while a box or a panel is empty. -->
+    <x:Double x:Key="OpacityPlaceholder">0.5</x:Double>
+    <!-- The drop shadow of a window. -->
+    <x:Double x:Key="OpacityShadow">0.5</x:Double>
+    <!-- The header of a group in which no item is enabled. -->
+    <x:Double x:Key="OpacityHeaderDimmed">0.5</x:Double>
     <!-- The accent colour over a row at the start of its flash after a drop. -->
     <x:Double x:Key="OpacityFlash">0.55</x:Double>
     <!-- An icon has one of two opacities.

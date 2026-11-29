@@ -10,6 +10,6 @@
         Color="{DynamicResource Shade}"
         OffsetX="0"
         OffsetY="0"
-        Opacity="0.5" />
+        Opacity="{DynamicResource OpacityShadow}" />
 
 </ResourceDictionary>

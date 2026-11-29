@@ -65,7 +65,7 @@
             Padding="{DynamicResource PaddingSection}"
             HorizontalAlignment="Center"
             VerticalAlignment="Top"
-            Opacity="0.5"
+            Opacity="{DynamicResource OpacityPlaceholder}"
             Text="Select an item in the tree"
             IsVisible="{Binding InspectedNode.InspectorContent, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}" />
 
