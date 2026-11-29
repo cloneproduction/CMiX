@@ -49,28 +49,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // Take an entry out when the type has its own file. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Type, string Reason)[] Allowed =
         {
-            ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "AssetsPanelChoice", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "InspectorPanelChoice", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "SettingsPanelChoice", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "TabsPanelChoice", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "TreePanelChoice", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/ShortcutSettings.cs", "ShortcutRow", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/ShortcutSettings.cs", "ShortcutScope", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeCategory.cs", "TreeCategories", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDrop.cs", "DropBlockMove", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDrop.cs", "DropMove", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDrop.cs", "DropRefusal", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDropSlots.cs", "DropSlot", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "CamerasGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "CompositionsGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "EntitiesGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "FiltersGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "LayerGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "LayersGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "LightsGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "ModifiersGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "StructureGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "TexturesGroup", "Step 3.4"),
             ("CMiX.Core/Assets/AssetTypes.cs", "AssetKind", "Step 3.5"),
             ("CMiX.Core/ManagerIDs.cs", "OutputMappingSlotFieldIds", "Step 3.5"),
             ("CMiX.Core/Modulation/Modulators/AddressedOutput.cs", "IAddressedOutput", "Step 3.5"),
@@ -386,7 +364,6 @@ namespace CMiX.Studio.Avalonia.Tests
             var scans = ScanAll();
 
             Assert.Contains("MessageAddItem", scans.Single(s => s.File == "CMiX.Core/Networking/Messages/Messages.cs").TopLevel);
-            Assert.Equal(10, Hits(scans).Count(h => h.File == "CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs"));
         }
     }
 }

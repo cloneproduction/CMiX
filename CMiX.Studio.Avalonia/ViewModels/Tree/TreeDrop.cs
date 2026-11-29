@@ -9,14 +9,6 @@ using CMiX.Studio.Avalonia.Notices;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    public sealed record DropMove(DropOutcome Outcome, TreeNode? MovedNode);
-
-    // The row that the drop did not move, the place that it did not take, and why.
-    public sealed record DropRefusal(TreeNode Source, TreeNode Target, DropOutcome Outcome);
-
-    // The refusal is null when every row of the block moved or was in its place already.
-    public sealed record DropBlockMove(IReadOnlyList<TreeNode> MovedNodes, DropRefusal? Refusal);
-
     public sealed class TreeDrop
     {
         private readonly TreeDropService dropService;

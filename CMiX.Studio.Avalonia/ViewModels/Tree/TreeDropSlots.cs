@@ -8,9 +8,6 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // A drop at the start slot moves nothing.
-    public sealed record DropSlot(TreeNode Target, DropPosition Position, bool IsStart = false);
-
     // The drop places in row order. Two places that give the same index in the same list are one slot (see Rank).
     // The list is a snapshot: make a new one when a row opens or closes, or when the tree changes.
     public sealed class TreeDropSlots
