@@ -17,16 +17,6 @@ using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Path
 {
-    public class PathEventArgs : EventArgs
-    {
-        public PathEventArgs(string path)
-        {
-            Path = path;
-        }
-
-        public string Path { get; }
-    }
-
     // Chooses a file or a folder: a list of known items, a Browse button, and a drop of files from
     // the file explorer. The control only finds the path. What the path becomes is up to the one
     // who handles PathChosen and PathsDropped, or who overrides OnPathChosen and OnPathsDropped.

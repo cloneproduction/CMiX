@@ -7,18 +7,6 @@ using Avalonia.Input;
 
 namespace CMiX.UI.Controls.Collection
 {
-    // What the keys of a search list need from the list: its rows, its highlight and its search.
-    public interface IPickerRows
-    {
-        int Count { get; }
-        int Highlighted { get; }
-        bool Searching { get; }
-        bool IsUsable(int index);
-        void Highlight(int index);
-        bool TryActivate(int index);
-        void ClearSearch();
-    }
-
     // The cursor over the rows of a search list and the keys of its search field. The list keeps the highlighted row.
     public sealed class PickerKeys
     {

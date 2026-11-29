@@ -49,13 +49,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // Take an entry out when the type has its own file. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Type, string Reason)[] Allowed =
         {
-            ("CMiX.UI/Controls/Collection/PickerGroup.cs", "PickerItem", "Step 3.2"),
-            ("CMiX.UI/Controls/Collection/PickerGroup.cs", "PickerPickedEventArgs", "Step 3.2"),
-            ("CMiX.UI/Controls/Collection/PickerKeys.cs", "IPickerRows", "Step 3.2"),
-            ("CMiX.UI/Controls/Path/ComboBoxPath.axaml.cs", "PathEventArgs", "Step 3.2"),
-            ("CMiX.UI/Popups/PopupPlacement.cs", "PlacementRequest", "Step 3.2"),
-            ("CMiX.UI/Popups/PopupPlacement.cs", "PlacementResult", "Step 3.2"),
-            ("CMiX.UI/Popups/PopupPlacement.cs", "PopupSide", "Step 3.2"),
             ("CMiX.Studio.Avalonia/Themes/CategoryPalette.cs", "CategoryTone", "Step 3.3"),
             ("CMiX.Studio.Avalonia/Themes/CategoryPalette.cs", "ToneRole", "Step 3.3"),
             ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "AssetsPanelChoice", "Step 3.4"),
@@ -402,7 +395,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scans = ScanAll();
 
-            Assert.Contains("PopupSide", scans.Single(s => s.File == "CMiX.UI/Popups/PopupPlacement.cs").TopLevel);
+            Assert.Contains("MessageAddItem", scans.Single(s => s.File == "CMiX.Core/Networking/Messages/Messages.cs").TopLevel);
             Assert.Equal(10, Hits(scans).Count(h => h.File == "CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs"));
         }
     }

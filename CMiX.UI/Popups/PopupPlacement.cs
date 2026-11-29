@@ -6,48 +6,6 @@ using Avalonia;
 
 namespace CMiX.UI.Popups
 {
-    // The side of the anchor where a popup opens.
-    public enum PopupSide
-    {
-        Top,
-        Bottom,
-        Left,
-        Right,
-    }
-
-    // What the rule needs to place a card. Every value is in the same coordinates, in device independent pixels.
-    // Anchor is what the card stays away from: a control or a row. Card is the size of the visible card, without the room of the shadow.
-    // Bounds is the room that the card may use, such as the working area of a screen. Gap is the space between the anchor and the card.
-    // Margin is the least space between the card and the edge of the bounds.
-    // Along is the point on the anchor that the card and its tip follow: for a bottom or top card it is an x, for a left or right card
-    // it is a y. When it is null, the middle of the anchor is used (the pointer gives a value for a tooltip).
-    // AlignOffset is the distance from the start of the card to the point of the card that lines up with Along. When it is null,
-    // the middle of the card lines up. TipInset is the least distance between the tip and a corner of the card.
-    public readonly record struct PlacementRequest(
-        Rect Anchor,
-        Size Card,
-        Rect Bounds,
-        PopupSide Side,
-        double Gap = 8,
-        double Margin = 8,
-        double? Along = null,
-        double? AlignOffset = null,
-        double TipInset = 6);
-
-    // Where the card goes. Position is the top left corner of the card. Side is the side of the anchor where the card is, after a flip.
-    // TipOffset is the distance from the start of the tip edge (the left or the top of the card) to the tip.
-    public readonly record struct PlacementResult(Point Position, PopupSide Side, double TipOffset, bool Flipped)
-    {
-        // The edge of the card where the tip is. It faces the anchor.
-        public PopupSide TipEdge => Side switch
-        {
-            PopupSide.Bottom => PopupSide.Top,
-            PopupSide.Top => PopupSide.Bottom,
-            PopupSide.Right => PopupSide.Left,
-            _ => PopupSide.Right,
-        };
-    }
-
     // The one rule that places a card next to an anchor, for the tooltips and the panels. It has no UI in it, so a test can check numbers.
     // The card goes on the wanted side, Gap away from the anchor. When it does not fit there it goes on the opposite side. When it fits on
     // neither side it goes on the side with more room. Along the side, the card follows the point Along and stops at the margin.
