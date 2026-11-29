@@ -12,7 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.UI.Behaviors;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Popups
 {

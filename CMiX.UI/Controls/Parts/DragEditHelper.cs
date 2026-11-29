@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Controls.Parts
 {

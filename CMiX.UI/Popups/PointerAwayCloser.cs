@@ -9,7 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Popups
 {

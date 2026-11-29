@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 using CMiX.UI.Rows;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree

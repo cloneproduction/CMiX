@@ -15,7 +15,7 @@ using CMiX.UI.Behaviors;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
 using Xunit;
 using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;

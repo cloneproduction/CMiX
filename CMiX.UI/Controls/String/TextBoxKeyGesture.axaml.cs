@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Converters;
+using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
 
 namespace CMiX.UI.Controls.String

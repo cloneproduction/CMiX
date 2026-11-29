@@ -7,9 +7,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Interaction
 {
     // A right press anywhere cancels the mode and is taken. A left press outside the owner and its SearchScope commits the mode and goes on.
     public sealed class PressEndsMode : IDisposable

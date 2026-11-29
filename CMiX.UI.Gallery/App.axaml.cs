@@ -11,7 +11,7 @@ namespace CMiX.UI.Gallery
             AvaloniaXamlLoader.Load(this);
             CMiX.UI.Popups.OutsideClick.Install();
             // A TextBox with the focus ends the typing on a press (see CancelOnRightClick).
-            CMiX.UI.Controls.Parts.CancelOnRightClick.InstallForEveryTextBox();
+            CMiX.UI.Interaction.CancelOnRightClick.InstallForEveryTextBox();
             CMiX.UI.Popups.PopupPressDrag.Install();
         }
 

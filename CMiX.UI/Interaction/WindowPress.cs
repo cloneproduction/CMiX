@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Interaction
 {
     // The TopLevel is kept because after a detach GetTopLevel gives null and the handler would stay on the window.
     internal sealed class WindowPress : IDisposable

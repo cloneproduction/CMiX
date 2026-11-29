@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

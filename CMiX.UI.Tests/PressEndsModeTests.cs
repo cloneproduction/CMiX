@@ -9,7 +9,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

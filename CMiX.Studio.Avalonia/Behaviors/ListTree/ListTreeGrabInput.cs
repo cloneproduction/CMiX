@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {

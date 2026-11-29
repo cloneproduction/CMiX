@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Interaction;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {
