@@ -7,9 +7,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
-using CMiX.UI.Popups;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Popups
 {
     // The card in the template of a tooltip. It is a PopupCard that moves its tip where the placement of the tooltip says.
     // The tooltip of a control is placed by ToolTipDefaults, which writes the result on the control (see ResultProperty). The card finds the

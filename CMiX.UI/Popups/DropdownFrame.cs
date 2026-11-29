@@ -7,7 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Popups
 {
     // The frame of a dropdown panel that hangs under a toggle or a combo box: the panel color, the corners of its place
     // and the window shadow. The padding is the room for the shadow. A popup clips the shadow at its edge, so the room

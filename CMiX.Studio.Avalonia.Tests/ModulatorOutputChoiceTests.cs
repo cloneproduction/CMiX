@@ -17,6 +17,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

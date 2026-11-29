@@ -14,7 +14,6 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls.Collection;
-using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views

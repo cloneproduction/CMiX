@@ -7,7 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Popups
 {

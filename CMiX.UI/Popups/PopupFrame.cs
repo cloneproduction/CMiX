@@ -9,7 +9,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 using CMiX.UI.AttachedProperties;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Popups
 {
     // The frame of every popup and menu: an outlined rounded panel with padding, in a room of ShadowMargin.
     public class PopupFrame : ContentControl

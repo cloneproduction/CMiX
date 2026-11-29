@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Popups
 {
     // The surface of every popup of CMiX: the room around the fill, the fill, its outline and the corners.
     // PopupFrame, PopupCard and DropdownFrame show it. Each of them keeps its own placement.

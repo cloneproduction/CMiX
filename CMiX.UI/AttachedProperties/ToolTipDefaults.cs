@@ -5,7 +5,6 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
 
 namespace CMiX.UI.AttachedProperties

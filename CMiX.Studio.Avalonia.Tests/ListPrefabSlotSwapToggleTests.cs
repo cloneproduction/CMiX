@@ -18,6 +18,7 @@ using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
+using CMiX.UI.Popups;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

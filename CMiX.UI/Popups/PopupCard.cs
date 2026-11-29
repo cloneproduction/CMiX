@@ -6,9 +6,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
-using CMiX.UI.Popups;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Popups
 {
     // The content of a tooltip or of a panel: a dark card with a thin border, the room of the shadow around it, and an optional tip
     // that points at the anchor. The popup that holds it needs no frame of its own.

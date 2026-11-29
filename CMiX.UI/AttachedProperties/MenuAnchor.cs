@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Popups;
 
 namespace CMiX.UI.AttachedProperties
 {

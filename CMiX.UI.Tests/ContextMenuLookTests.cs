@@ -14,6 +14,7 @@ using CMiX.UI.Controls;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Mathematics;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;

@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Popups;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
