@@ -16,7 +16,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
  |  ProjectTree  (model hub)    | --------------------------> |  ListTreeProject (screen hub)|
  |  ViewModels/Tree             | <-------------------------- |  Views/ListTree              |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,            |
- |  six partial files           |      one set per view)      |  parts in Behaviors/ListTree |
+ |  six partial files           |      one set per view)      |  parts in ListTree/Input     |
  +------------------------------+                             +------------------------------+
             |  owns                                                       |  owns
             v                                                             v
@@ -72,7 +72,7 @@ A row, `TreeNode`, with its small types: `RowCounts` (the kind counts, the hidde
 
 ## The shared parts, folder `Views/Tree`
 
-The view and its rows are in `Views/ListTree` and `Behaviors/ListTree` (see `../ListTree/README.md`). These parts of `Views/Tree` serve the rows and the panels around them:
+The view and its rows are in `Views/ListTree`. Its behaviors are in `Views/ListTree/Input` (see `../ListTree/README.md`). These parts of `Views/Tree` serve the rows and the panels around them:
 
 | Group | Part | One job |
 |---|---|---|

@@ -53,7 +53,7 @@ The states of a row, from the tokens `Row...` and `ListTree...` in `CMiX.UI/Them
 - Match letters: a match keeps its look, and the matched letters of its name have `AccentHoverBrush`. `TextBlockHighlighted` (`CMiX.UI`) draws them from `TreeNode.SearchHighlight`, in the name box and in the name of a group.
 - Drag: a row that cannot take the drop is dimmed, and the dragged row has the dragged surface. The hover and the selection marks hide.
 
-## The behaviors, folder `Behaviors/ListTree`
+## The behaviors, folder `Views/ListTree/Input`
 
 Each part of the view is a `ListTreeBehavior : Behavior<ListTreeProject>`. `ListTreeProject.axaml` declares them in `Interaction.Behaviors`, in the order that they watch the tree. A behavior watches the `ProjectTree` of the DataContext while the view is in the visual tree (`OnWatch`, `OnUnwatch`). It finds a peer with `ListTreeContext.Part<T>()`.
 

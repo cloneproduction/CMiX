@@ -104,8 +104,9 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Session`: the running project: load, save, unsaved changes, dropped files.
 - `ViewModels`: the classes that a view binds, among them `EnumProviders`.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
+  A behavior is next to the views it serves: the parts of `ListTreeProject` are in `Views/ListTree/Input`,
+  `ModulatorHoverBehavior` is in `Views/Modifiers`, and the file drop behaviors are in `Views/FileDrop`.
 - `Beat`: the beat animation: `BeatAnimations`, `AnimatedDouble` and the beat converter.
-- `Behaviors`: the Avalonia behaviors.
 - `Converters`: the value converters.
 - `Themes`: the styles and the control themes.
 - `DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
@@ -159,7 +160,7 @@ come from the value editors of vvvv:
 - A `Behavior<T>` is an object with a lifetime (`OnAttached`, `OnDetached`). It has state for each instance and its own events.
 - A view declares a behavior in `Interaction.Behaviors`. A style or a control theme sets it with a `BehaviorCollectionTemplate`.
 - An attached property, a behavior and a converter go into the folder of their job, next to the
-  types they serve. In CMiX.UI there is no `AttachedProperties` or `Behaviors` folder. A converter
+  types they serve. In CMiX.UI and in CMiX.Studio.Avalonia there is no `AttachedProperties` or `Behaviors` folder. A converter
   that serves the views of many folders stays in `Converters`.
 - Popup logic with no XAML face is in `CMiX.UI/Popups`.
 - An attached property that serves one control family stays with that family, as `IpAddressOnly` in `Controls/Number`.
@@ -169,7 +170,7 @@ come from the value editors of vvvv:
 - A class with no user is removed. A state property with no reader is not registered.
 - `OutsideClick` is the one static class with state, because an Avalonia class handler is static.
 
-The new project tree, `ListTreeProject`, is made of behaviors in `CMiX.Studio.Avalonia/Behaviors/ListTree`. The view declares them in
+The new project tree, `ListTreeProject`, is made of behaviors in `CMiX.Studio.Avalonia/Views/ListTree/Input`. The view declares them in
 `Interaction.Behaviors`, in the order that they watch the tree, and builds one `ListTreeContext`: its named controls, its lifetime, its
 state and its Add panel. Each behavior derives from `ListTreeBehavior`. It watches the `ProjectTree` of the DataContext while the view is
 in the visual tree (`OnWatch`, `OnUnwatch`), and finds a peer with `Part<T>()` when an event comes.
