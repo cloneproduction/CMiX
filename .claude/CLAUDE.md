@@ -294,6 +294,7 @@ The compiler does not check these names. Ask the owner before you change one.
      plus SizeLiteralTests, ColorLiteralTests and the tests the brief names. Core: the Redis class the step touches.
   2. End of a plan, or before a push: the three suites once. Twice only when a
      test was flaky in this plan.
+- A mockup gets no tests (see UI kit). Tests come when it becomes a real feature.
 - Report the counts, not the log.
 - The Redis tests need a Memurai or Redis on 127.0.0.1:6379 and skip when it
   does not answer. The outage tests start their own Memurai on port 6380 and
@@ -306,4 +307,3 @@ The compiler does not check these names. Ask the owner before you change one.
 - Saved projects of users must keep opening. Before a change of a model, a JSON key or a fixed id, set
   `CMIX_SAMPLE_PROJECTS` to a folder with `.cmix` files and run `ProjectFileCompatibilityTests`.
   The test is skipped when the variable is not set. No user file is stored in the repository.
-- A mockup gets no tests (see UI kit). Tests come when it becomes a real feature.
