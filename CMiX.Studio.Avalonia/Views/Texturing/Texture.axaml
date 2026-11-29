@@ -26,7 +26,7 @@
             IconBrush="{DynamicResource CategoryFilterBrush}"
             Count="{Binding #filterManager.DataContext.ManagerData.Items.Count, FallbackValue=0}"
             Background="Transparent"
-            Indentation="4"
+            Indentation="{DynamicResource ExpanderIndent}"
             IsExpanded="{Binding TextureModifierManager.IsExpanded, FallbackValue=False}">
 
             <ui:ExpanderIndented.Toggles>

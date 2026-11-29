@@ -33,7 +33,7 @@
         <Views:SelectedTexture />
 
       <ui:ExpanderIndented 
-        Indentation="4"
+        Indentation="{DynamicResource ExpanderIndent}"
         Header="Transform"
         IsExpanded="{Binding TransformIsExpanded}"
         IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToVisibility}}">

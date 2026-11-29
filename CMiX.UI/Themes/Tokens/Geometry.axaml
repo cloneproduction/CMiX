@@ -170,6 +170,8 @@
 
     <!-- The new list tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
     <x:Double x:Key="ListTreeIndent">16</x:Double>
+    <!-- The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property. -->
+    <x:Int32 x:Key="ExpanderIndent">4</x:Int32>
     <!-- An alias of SpacingItem between two rows of the tree. Each row takes half of the gap above and below its box. -->
     <StaticResource x:Key="ListTreeRowGap" ResourceKey="SpacingItem" />
     <!-- The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
