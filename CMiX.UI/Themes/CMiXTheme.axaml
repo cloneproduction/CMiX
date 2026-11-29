@@ -5,6 +5,7 @@
 
     <!-- Selector based styles for non templated elements. -->
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/TextBlock.axaml" />
+    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/TextShadow.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/TopLevel.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ScrollViewer.Stability.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelPositioned.axaml" />

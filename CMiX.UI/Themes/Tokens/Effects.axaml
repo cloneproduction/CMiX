@@ -1,0 +1,15 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The shadow under the text of the UI, one line below the text, with a sharp edge. TextShadow.axaml gives it to the text.
+         To turn it off for the whole app, remove the StyleInclude of TextShadow.axaml in CMiXTheme.axaml. -->
+    <DropShadowEffect
+        x:Key="EffectTextShadow"
+        BlurRadius="0"
+        Color="{DynamicResource Shade}"
+        OffsetX="0"
+        OffsetY="1"
+        Opacity="{DynamicResource OpacityTextShadow}" />
+
+</ResourceDictionary>

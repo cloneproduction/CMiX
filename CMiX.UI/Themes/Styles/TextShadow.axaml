@@ -1,0 +1,11 @@
+﻿<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- Every text and icon of the UI has the shadow EffectTextShadow: a TextBlock and its subtypes, a TextOutlined, the text of a TextBox and an AppIcon. -->
+    <Style Selector=":is(TextBlock), TextPresenter, ui|TextOutlined, ui|AppIcon">
+        <Setter Property="Effect" Value="{DynamicResource EffectTextShadow}" />
+    </Style>
+
+</Styles>
