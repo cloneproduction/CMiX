@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Controls
 {
     // A muted row or card sets IsMuted. Every Category icon inside it goes grey.
     public static class IconState
