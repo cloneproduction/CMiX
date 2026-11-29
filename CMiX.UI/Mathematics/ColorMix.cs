@@ -44,6 +44,11 @@ namespace CMiX.UI.Mathematics
         }
 
         private static byte Channel(byte from, byte to, double by) =>
-            (byte)Math.Round(MathHelper.Lerp(from, to, by), MidpointRounding.AwayFromZero);
+            (byte)Math.Round(Lerp(from, to, by), MidpointRounding.AwayFromZero);
+
+        private static double Lerp(double from, double to, double by)
+        {
+            return from * (1 - by) + to * by;
+        }
     }
 }

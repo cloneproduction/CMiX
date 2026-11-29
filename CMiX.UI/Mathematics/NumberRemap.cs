@@ -3,16 +3,12 @@
 
 namespace CMiX.UI.Mathematics
 {
-    public static class MathHelper
+    // Maps a value from one range to another range.
+    public static class NumberRemap
     {
         public static double Map(double value, double fromLow, double fromHigh, double toLow, double toHigh)
         {
             return (value - fromLow) * (toHigh - toLow) / (fromHigh - fromLow) + toLow;
-        }
-
-        public static double Lerp(double firstFloat, double secondFloat, double by)
-        {
-            return firstFloat * (1 - by) + secondFloat * by;
         }
     }
 }

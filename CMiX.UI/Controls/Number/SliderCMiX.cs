@@ -302,9 +302,9 @@ namespace CMiX.UI.Controls.Number
             var pointFromValue = new Point();
 
             if (Orientation == Orientation.Vertical)
-                pointFromValue = new Point(Border!.Bounds.Width / 2, MathHelper.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
+                pointFromValue = new Point(Border!.Bounds.Width / 2, NumberRemap.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
             else if (Orientation == Orientation.Horizontal)
-                pointFromValue = new Point(MathHelper.Map(Value, Minimum, Maximum, 0, Border!.Bounds.Width), Border.Bounds.Height / 2);
+                pointFromValue = new Point(NumberRemap.Map(Value, Minimum, Maximum, 0, Border!.Bounds.Width), Border.Bounds.Height / 2);
 
             CursorWin32.PlaceCursorAt(InsideTheTrack(pointFromValue));
         }
