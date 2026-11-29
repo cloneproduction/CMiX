@@ -12,7 +12,7 @@
     WindowStartupLocation="CenterOwner">
 
     <!-- The frame of the menus and the flyouts: the same panel color and the same window shadow. -->
-    <ui:PopupFrame PanelMinWidth="380">
+    <ui:PopupFrame PanelMinWidth="{DynamicResource DialogMinWidth}">
 
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
@@ -24,12 +24,12 @@
                 <StackPanel VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}">
                     <TextBlock
                         x:Name="titleText"
-                        MaxWidth="420"
+                        MaxWidth="{DynamicResource DialogTextMaxWidth}"
                         FontWeight="SemiBold"
                         TextWrapping="Wrap" />
                     <TextBlock
                         x:Name="messageText"
-                        MaxWidth="420"
+                        MaxWidth="{DynamicResource DialogTextMaxWidth}"
                         TextWrapping="Wrap" />
                 </StackPanel>
             </DockPanel>

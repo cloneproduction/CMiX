@@ -43,8 +43,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Width=\"22\"", "Step 2.5"),
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Width=\"266\"", "Step 2.5"),
             ("CMiX.UI/Themes/Styles/Menu/PopupFlyout.axaml", "Property=\"Width\" Value=\"300\"", "the width of a popup flyout, to put on the scale"),
-            ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "MaxWidth=\"420\"", "Step 2.3"),
-            ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "PanelMinWidth=\"380\"", "Step 2.3"),
             ("CMiX.Studio.Avalonia/Themes/Styles/SectionEntityTexture.axaml", "Indentation=\"4\"", "Step 2.4"),
             ("CMiX.Studio.Avalonia/Views/Texturing/MaskTexture.axaml", "Indentation=\"4\"", "Step 2.4"),
             ("CMiX.Studio.Avalonia/Views/Texturing/Texture.axaml", "Indentation=\"4\"", "Step 2.4"),

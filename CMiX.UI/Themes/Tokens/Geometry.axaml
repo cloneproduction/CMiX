@@ -34,6 +34,8 @@
     <!-- The least width of the visible panel of every menu and popup, without the margin of the shadow.
          More content makes it wider. A popup can follow the width of its toggle instead: TogglePopup.MatchesToggleWidth. -->
     <x:Double x:Key="PopupMinWidth">200</x:Double>
+    <!-- The least width of the visible panel of a message dialog. -->
+    <x:Double x:Key="DialogMinWidth">380</x:Double>
     <x:Double x:Key="ColorWheelSize">200</x:Double>
 
     <!-- Multi line text boxes: two lines and four lines. -->
@@ -132,6 +134,8 @@
 
     <!-- The widest line of a tooltip. A longer description wraps. -->
     <x:Double x:Key="TipMaxWidth">260</x:Double>
+    <!-- The widest line of the title and of the text of a message dialog. A longer text wraps. -->
+    <x:Double x:Key="DialogTextMaxWidth">420</x:Double>
 
     <!-- The width of the list inside the Add panel, without the card around it. -->
     <x:Double x:Key="AddPanelWidth">200</x:Double>
