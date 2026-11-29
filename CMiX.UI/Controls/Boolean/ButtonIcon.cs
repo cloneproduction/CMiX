@@ -10,7 +10,6 @@ namespace CMiX.UI.Controls.Boolean
     // A Button that shows one icon. IconKey names the icon. Tip is the tooltip. An empty Tip gives no tooltip.
     // TipShortcut and TipDescription add lines to the tooltip (see TipContent). DisabledReason is the line that explains why the button does
     // nothing: it shows in the tooltip while the button is disabled, and the tooltip shows on a disabled button then.
-    // The theme sets IconSize to the token IconSize.
     public class ButtonIcon : Button
     {
         public static readonly StyledProperty<string> IconKeyProperty =

@@ -294,7 +294,7 @@ namespace CMiX.UI.Gallery
             return Frame("Keyboard states", "keyboard", holder);
         }
 
-        // A list row (ListBoxItemBasic, through the theme of the list). A list row has no cursor.
+        // A list row (ListBoxItemCMiX, through the theme of the list). A list row has no cursor.
         private static Control? ListRow(KeyState state)
         {
             if (state is KeyState.Cursor or KeyState.CursorSelected or KeyState.CursorUnfocused)

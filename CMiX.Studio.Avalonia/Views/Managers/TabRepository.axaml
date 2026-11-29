@@ -9,9 +9,8 @@
     Theme="{StaticResource TabItemHorizontal}">
 
     <!--
-        Consolidates the repeated MainWindow.axaml tab shape (ScrollViewer with the
-        theme ScrollViewerOverlayKeepOffset plus Border plus ListRepository plus AddContent
-        plus EditingPanel). Icon, ToolTipText, ItemsSource, AddContent and
+        The tab of a manager in PanelMainTabs: a ScrollViewer with a ListRepository, its AddContent
+        and its EditingPanel. Icon, ToolTipText, ItemsSource, AddContent and
         EditingPanel are the parts that vary per tab; DataContext is the manager set
         by the consumer. TabControl presents TabItem.Content through its own
         presenter outside the TabItem's own template, so Content does not inherit

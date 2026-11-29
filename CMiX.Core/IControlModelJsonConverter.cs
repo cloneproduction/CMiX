@@ -7,7 +7,7 @@ namespace CMiX.Core.Serialization
     {
         private const string TypeKey = "$type";
 
-        // Build a lookup of short name → concrete type from all assemblies
+        // Maps the full name of each model type to the type.
         private static readonly Dictionary<string, Type> TypeMap =
             AppDomain.CurrentDomain.GetAssemblies()
                 .SelectMany(a => { try { return a.GetTypes(); } catch { return []; } })

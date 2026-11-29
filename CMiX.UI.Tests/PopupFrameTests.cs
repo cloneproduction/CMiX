@@ -72,7 +72,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(-frame.Bounds.Height / 2, frame.PointerOffset(frame.Bounds.Size).Y);
         }
 
-        // The dropdown panels share one frame: the same color, the same shadow, and the position that they had without the shadow.
+        // The dropdown panels share one frame: the same color and the same position.
 
         private const double ShadowRoom = 8;
 

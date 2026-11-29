@@ -143,7 +143,6 @@
     <ControlTheme x:Key="TabControlVertical" TargetType="TabControl">
         <Setter Property="ui:SelectingItemsControlWheel.IsSteppable" Value="True" />
         <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-        <!-- Stretch so the page content fills the tab area; see the note on the implicit theme. -->
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="ItemContainerTheme" Value="{StaticResource TabItemHorizontal}" />
         <Setter Property="Margin" Value="0" />
@@ -188,7 +187,6 @@
         <Setter Property="ui:SelectingItemsControlWheel.IsSteppable" Value="True" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <!-- Stretch so the page content fills the tab area; see the note on the implicit theme. -->
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="ItemContainerTheme" Value="{StaticResource TabItemHorizontal}" />
         <Setter Property="Margin" Value="0" />

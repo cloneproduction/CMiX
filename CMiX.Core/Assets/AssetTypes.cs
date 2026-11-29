@@ -3,9 +3,7 @@
 
 namespace CMiX.Core.Assets
 {
-    // Single source of truth for the extension to asset kind mapping, consumed by
-    // AssetManager.CreateAssetFromPath, AssetSelector.CreateAssetFromPath and
-    // TextureDropBehavior.OnDrop, which each used to keep their own extension list.
+    // Maps a file extension to its asset kind.
     public static class AssetTypes
     {
         private static readonly Dictionary<string, AssetKind> Extensions = new(StringComparer.OrdinalIgnoreCase)

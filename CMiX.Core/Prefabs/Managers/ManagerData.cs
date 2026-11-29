@@ -51,7 +51,7 @@ namespace CMiX.Core.Prefabs.Managers
         }
 
         // Returns the index the control had, or -1 when it is not in the list.
-        // The selection moves to the item before it only when the removed item was selected.
+        // When the selected item is removed, the item before it is selected. For the first item, it is the next one.
         public int Remove(IControl control)
         {
             var index = Items.IndexOf(control);

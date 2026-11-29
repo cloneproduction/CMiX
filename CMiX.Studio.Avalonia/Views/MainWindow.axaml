@@ -129,7 +129,7 @@
                 <ColumnDefinition MinWidth="240" />
             </Grid.ColumnDefinitions>
 
-        <!-- Each side shows what the user picks with the icon button at its top: the tree, the tabs, or the same thing on both sides. -->
+        <!-- Each side shows the PanelChoice that the user picks with the icon button at its top. Both sides can show the same one. -->
         <Views:PanelSide
             x:Name="leftPanel"
             Grid.Column="0"

@@ -41,7 +41,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void FontSize_TheToken_IsInProportionToTheRow()
         {
-            // A little less than half a row: 12 in a row of 26.
+            // A little less than half a row: 12 in a row of 24.
             Assert.InRange(Size("FontSizeMD"), Size("ControlHeightMD") / 2 - 1, Size("ControlHeightMD") / 2);
         }
     }

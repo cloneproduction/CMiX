@@ -9,10 +9,7 @@ using Avalonia.Controls.Primitives;
 
 namespace CMiX.UI.Popups
 {
-    // The frame of a dropdown panel that hangs under a toggle or a combo box: the panel color, the corners of its place
-    // and the window shadow. The padding is the room for the shadow. A popup clips the shadow at its edge, so the room
-    // is part of the popup. The frame moves its popup by that room, so the panel stays where it would be without the shadow.
-    // A popup of a fixed width must add the room on both sides (see TogglePopup).
+    // The frame of a dropdown panel. Its popup moves by the padding, so the panel keeps its place. A popup of a fixed width adds the padding on both sides (see TogglePopup).
     public class DropdownFrame : ContentControl
     {
         private static readonly ConditionalWeakTable<Popup, Moved> moved = new();

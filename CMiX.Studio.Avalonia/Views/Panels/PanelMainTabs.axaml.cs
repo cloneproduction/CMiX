@@ -5,7 +5,6 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The tabs of the app with the master beat under them.
     public partial class PanelMainTabs : UserControl
     {
         public PanelMainTabs()

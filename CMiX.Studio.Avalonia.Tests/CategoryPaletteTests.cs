@@ -154,9 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests
                         var tone = palette.For(category, composable, kind);
                         Assert.True(ColorMix.Contrast(Text, tone.Fill) >= 4.5, $"{category} {composable}/{kind} at rest: {ColorMix.Contrast(Text, tone.Fill):0.0}");
                         Assert.True(ColorMix.Contrast(Text, tone.FillHover) >= 4.5, $"{category} {composable}/{kind} hovered: {ColorMix.Contrast(Text, tone.FillHover):0.0}");
-                        // The selected fill is nearly the color of the kind (FillSelectedStrength 0.85, chosen 2026-11-13): the colour marks the chosen row,
-
-                        // so the white text on a light kind (Light, Texture) is below 4.5 by design.
+                        // The selected fill is strong, so the white text on a light kind (Light, Texture) is below 4.5 by design.
                     }
                 }
             }

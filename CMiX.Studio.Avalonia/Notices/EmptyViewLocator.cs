@@ -5,10 +5,7 @@ using HanumanInstitute.MvvmDialogs.Avalonia;
 
 namespace CMiX.Studio.Avalonia.Notices
 {
-    // StrongViewLocator is abstract, so MainWindowDialogManager needs a concrete instance even
-    // though nothing currently needs a view registered - popups are Flyouts declared directly in
-    // XAML instead of dialog-service windows, and the message-box/file-dialog helpers used
-    // elsewhere go through DialogFactory, not this locator.
+    // StrongViewLocator is abstract, so MainWindowDialogManager needs an instance. No dialog finds its view here.
     public class EmptyViewLocator : StrongViewLocator
     {
     }

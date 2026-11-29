@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
             Assert.Equal(gesture, viewModel.Shortcuts["List.Rename"]);
-            // The key of the rename is a binding of the main window (see ListTreeWindowKeysTests).
+            // The key of the rename is a binding of the main window (see ListTreeKeysTests).
             var rename = window.KeyBindings.Single(binding => ReferenceEquals(binding.Command, viewModel.ProjectTree.RenameSelectedByKeyCommand));
             Assert.Equal(gesture, rename.Gesture);
         }

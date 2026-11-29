@@ -10,8 +10,7 @@ using CMiX.Core.Networking;
 
 namespace CMiX.Studio.Avalonia.Settings
 {
-    // Redis connection settings for Studio. Studio reads this file from studio-settings.json,
-    // next to the executable. Example file content:
+    // The settings of the Studio in studio-settings.json: the Redis connection and the interface. Example file content:
     //
     // {
     //   "Redis": {

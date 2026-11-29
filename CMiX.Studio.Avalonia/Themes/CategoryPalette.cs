@@ -59,8 +59,6 @@ namespace CMiX.Studio.Avalonia.Themes
             return new CategoryPalette(Find, Find("SurfaceSide"));
         }
 
-        // The name of the color of a kind in the theme. The depth is the number of composables around a composable: the composables
-        // alternate between two hues by depth, so a parent and its child never share one.
         // A composable takes its hue from a wheel of this many, by its depth of nesting: a container and the containers in it never share one.
         public const int WheelSize = 6;
 

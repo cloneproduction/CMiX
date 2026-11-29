@@ -79,12 +79,7 @@ namespace CMiX.UI.Controls.Parts
             ItemsSourceProperty.Changed.AddClassHandler<SelectorCaptioned>((selector, e) => selector.OnItemsSourceChanged(e));
         }
 
-        // A bound ObservableCollection whose contents mutate in place (Clear then re-Add, as
-        // OutputMappingManager.RebuildEnabledItems does when a slot's IsEnabled toggles) never
-        // raises this property's own Changed event - the ItemsSource reference itself never
-        // changes, only its contents do, transiently emptying the list along the way. Track the
-        // collection's own change notifications too so the selection gets reasserted once it
-        // settles, not just when a whole new ItemsSource is assigned.
+        // A change of the items in place raises no ItemsSource change, so the control also follows the collection.
         private void OnItemsSourceChanged(AvaloniaPropertyChangedEventArgs e) => ResubscribeItemsSource();
 
         // Detaching and reattaching the control (a side effect of unrelated sibling UI changes)
@@ -110,10 +105,7 @@ namespace CMiX.UI.Controls.Parts
             ResubscribeItemsSource();
         }
 
-        // The subscription above is otherwise never released: a project-lifetime collection like
-        // OutputMappingManager.EnabledItems outlives any one view that binds to it (the panel gets
-        // torn down and recreated on every tab switch), so without this the collection keeps this
-        // discarded control's handler alive for the rest of the session.
+        // The collection can outlive the control, so the control removes its handler when it detaches.
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);

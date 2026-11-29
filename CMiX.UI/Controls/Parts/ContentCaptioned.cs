@@ -6,8 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Controls.Parts
 {
-    // Generic "caption on the left, arbitrary content on the right" shell, replacing the same
-    // two-column layout every BaseControl used to hand-roll individually.
+    // A caption on the left and any content on the right.
     public class ContentCaptioned : ContentControl, ICaptioned
     {
         public static readonly StyledProperty<string> CaptionProperty =

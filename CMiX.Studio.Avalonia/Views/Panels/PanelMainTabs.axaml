@@ -106,22 +106,6 @@
             </Managers:TabRepository>
 
 <!--            <Managers:TabRepository
-                DataContext="{Binding BeatManager}"
-                Icon="Beat"
-                ItemsSource="{Binding ControlRepository.BeatModulators}"
-                ToolTipText="BeatModulators">
-                <Managers:TabRepository.AddContent>
-                    <Button
-                        Command="{Binding AddItemCommand}"
-                        CommandParameter="{x:Type Modulators:BeatModulator}"
-                        Content="New Beat" />
-                </Managers:TabRepository.AddContent>
-                <Managers:TabRepository.EditingPanel>
-                    <Views:BeatModulator />
-                </Managers:TabRepository.EditingPanel>
-            </Managers:TabRepository>-->
-
-<!--            <Managers:TabRepository
                 DataContext="{Binding ColorPaletteManager}"
                 Icon="Coloration"
                 ItemsSource="{Binding ControlRepository.ColorPalettes}"

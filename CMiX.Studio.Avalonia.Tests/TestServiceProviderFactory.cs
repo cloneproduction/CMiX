@@ -82,8 +82,6 @@ namespace CMiX.Studio.Avalonia.Tests
                 Directory.Delete(folder, true);
         }
 
-        // Two dispatcher passes, the idiom this suite uses wherever a UI visible change needs its
-        // deferred bindings or layout to settle before assertions run.
         // New items start collapsed. A test that looks at the rows under a new item opens them first.
         public static void ExpandAll(CMiX.Studio.Avalonia.ViewModels.Tree.ProjectTree tree)
         {
@@ -98,6 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Open(root);
         }
 
+        // Runs two dispatcher passes, so the bindings and the layout settle.
         public static void Pump()
         {
             Dispatcher.UIThread.RunJobs();

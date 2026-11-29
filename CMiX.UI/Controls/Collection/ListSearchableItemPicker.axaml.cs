@@ -11,7 +11,7 @@ using CMiX.UI.Search;
 namespace CMiX.UI.Controls.Collection
 {
     // An ListItemPicker under a search field. The rows are the items whose text holds the search text, in any case.
-    // The filter reads item names when the text changes. PickerKeys holds Down, Up, Enter and Escape.
+    // The filter reads item names when the text changes. PickerKeys holds Down, Up, Home, End, Enter and Escape.
     public partial class ListSearchableItemPicker : ListItemPickerBase, IPickerRows
     {
         private readonly PickerKeys _keys;

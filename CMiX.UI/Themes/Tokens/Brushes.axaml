@@ -102,7 +102,7 @@
     <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource TextMuted}" />
     <SolidColorBrush x:Key="TextOnBrush" Color="{DynamicResource TextOn}" />
     <SolidColorBrush x:Key="AccentMutedBrush" Color="{DynamicResource AccentMuted}" />
-    <!-- The text of a menu row that takes something away, and the line of a tooltip that says why a control is disabled. -->
+    <!-- The text of a menu row that takes something away, such as Delete. -->
     <SolidColorBrush x:Key="StatusDangerBrush" Color="{DynamicResource StatusDanger}" />
     <SolidColorBrush x:Key="StatusWarningBrush" Color="{DynamicResource StatusWarning}" />
     <SolidColorBrush x:Key="StatusSuccessBrush" Color="{DynamicResource StatusSuccess}" />

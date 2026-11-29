@@ -13,7 +13,7 @@
         </Style>
     </ui:ListItemPickerBase.Styles>
 
-    <!-- One row is a button of ControlHeightMD and a space of 4. The wheel moves by whole rows and the list
+    <!-- One row is a button of ControlHeightMD and a space of SpacingItem. The wheel moves by whole rows and the list
          is as high as ComboBoxVisibleItems rows, so a long list scrolls instead of leaving the screen. -->
     <ScrollViewer x:Name="PART_Scroll" Theme="{DynamicResource ScrollViewerDropdown}">
 

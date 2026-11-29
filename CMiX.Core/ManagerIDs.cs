@@ -30,10 +30,7 @@ namespace CMiX.Core
         // sides must agree on this ID up front.
         public static readonly Guid RedisAddressManager = Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF61");
 
-        // Fixed like everything above: OutputMappingManager and its 10 slots are created directly
-        // at Project startup on both the .NET and vvvv sides, never announced through
-        // MessageAddItem, so both sides must agree on these IDs up front rather than learn them
-        // from a message.
+        // Fixed ids: both sides create OutputMappingManager and its slots at startup, and no MessageAddItem announces them.
         public static readonly Guid OutputMappingManager = Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF14");
         public static readonly Guid[] OutputMappingSlots =
         {

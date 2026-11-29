@@ -104,7 +104,6 @@ namespace CMiX.UI.Tests
             return new Rect(bounds.X * scale, bounds.Y * scale, bounds.Width * scale, bounds.Height * scale);
         }
 
-        // Disclosure 3.8, 4.7, 6.4 x 5.5: half of the 12.8 x 11.1 of TriangleDown. Visible 0.6, 2.6, 12.8 x 8.8.
         [AvaloniaFact]
         public void Show_TheDisclosureIcon_IsHalfAsBigAsTheOtherIconsAndCentred()
         {

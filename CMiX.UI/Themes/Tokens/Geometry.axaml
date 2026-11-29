@@ -84,7 +84,7 @@
     <!-- The space inside a container, around its content. A child has no margin at the edge of its parent. -->
     <!-- The root of a panel, a tab or a settings page. -->
     <Thickness x:Key="PaddingPanel">8</Thickness>
-    <!-- The content of a section card: ExpanderIndented, PanelFilter, PanelModulatable. -->
+    <!-- The content of a section card, such as the body of an ExpanderIndented. -->
     <Thickness x:Key="PaddingSection">8</Thickness>
     <!-- The text inside a control: a header, a menu item, a combo box item. -->
     <Thickness x:Key="PaddingControl">8,0</Thickness>

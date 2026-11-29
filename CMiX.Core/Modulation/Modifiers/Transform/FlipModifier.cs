@@ -7,12 +7,6 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Modulation.Modifiers
 {
-    // Discoverable on Entity, matching the old Flip's own scope exactly - both stay addable side
-    // by side until Flip is confirmed superseded by a live VL check, per this session's migration
-    // approach. Flip is not touched by this change. DirectionXYZ is ported as-is (non-modulatable)
-    // - unlike every other ported modifier so far, Flip had no numeric fields at all in the old
-    // system, so this Modifier has zero Bindables; it's ported for VL naming consistency, not
-    // because it gains any new modulation capability.
     [ModifierPanel(typeof(Entity))]
     public partial class FlipModifier : Modifier
     {
@@ -25,7 +19,7 @@ namespace CMiX.Core.Modulation.Modifiers
             DirectionXYZ = directionXYZ;
         }
 
-        // Non-modulatable, ported as-is from Flip for one-to-one field parity.
+        // Not modulatable.
         public DirectionXYZ DirectionXYZ { get; set; }
 
         public override IControlModel ToModel()

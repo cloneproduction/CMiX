@@ -86,7 +86,7 @@ namespace CMiX.Studio.Avalonia.Session
             textures.AddItem(textureType, item => SetPath(item, path));
         }
 
-        // Only a folder reads the disk: ContainsImages lists its files.
+        // A folder lists its files. A text file reads its size.
         private static Kind Classify(string path)
         {
             if (Directory.Exists(path))

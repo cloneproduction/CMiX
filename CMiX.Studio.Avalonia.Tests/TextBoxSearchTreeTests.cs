@@ -18,7 +18,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The search field of the tree: always shown in the bar of the panel, at the right, as wide as TreeSearchWidth. Tree.Search gives it
-    // the focus. The number of matches and the clear button show while it holds text. Escape clears the text, and Escape in an empty field
+    // the focus. The clear button shows while it holds text. Escape clears the text, and Escape in an empty field
     // gives the focus back to the rows. Enter and Shift+Enter move the cursor from match to match, and Down gives the focus to the cursor
     // row. There is no search during a drag.
     public class TextBoxSearchTreeTests : IDisposable

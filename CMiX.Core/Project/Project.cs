@@ -69,7 +69,7 @@ namespace CMiX.Core.Compositing
             LoadManager(CompositionManager, m.CompositionManager);
         }
 
-        // Gives the output mappings and the name the values of a new project. The master
+        // Gives the output mappings, the Redis addresses, the name and the visibility the values of a new project. The master
         // beat keeps its tempo. The values are set directly because FromModel replaces the fixed ids.
         public void Reset()
         {

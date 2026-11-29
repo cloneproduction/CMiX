@@ -7,11 +7,7 @@ using CMiX.Studio.Avalonia;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The real renderer (Skia) draws the frames, so a test can measure pixels and the metrics of the font are the real ones.
-    // Configures the headless runtime around the real App class so App.Initialize runs and
-    // loads the XAML resources the views under test need (SimpleTheme, Themes/Generic.axaml,
-    // Themes/Basic/Basic.axaml). App.OnFrameworkInitializationCompleted only runs its body
-    // when ApplicationLifetime is a desktop lifetime, which the headless runtime does not
-    // provide, so the tests build their own DI provider instead of relying on it.
+    // Starts the real App, so App.Initialize loads the styles of App.axaml. The tests build their own DI provider.
     public static class TestAppBuilder
     {
         public static AppBuilder BuildAvaloniaApp()

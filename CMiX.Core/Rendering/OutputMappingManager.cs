@@ -62,17 +62,13 @@ namespace CMiX.Core.Rendering
             };
         }
 
-        // Fixed, like ManagerIDs.Project/CompositionManager/etc.: this manager and its 10 slots
-        // are created directly at startup on both the .NET and vvvv sides rather than announced
-        // through MessageAddItem, so the ID must stay the well-known constant regardless of what a
-        // loaded (possibly older) project file says.
+        // The id stays fixed. Both sides create this manager at startup.
         public Guid ID { get; set; } = ManagerIDs.OutputMappingManager;
         public IReadOnlyList<OutputMapping> Items { get; }
 
         public OutputMapping GetByID(Guid id) => Items.FirstOrDefault(m => m.ID == id);
 
-        // Which slot the project-level editor panel currently shows. Local-only navigation state,
-        // not networked or undoable, matching ManagerData.SelectedIndex.
+        // The slot that the editor panel shows. It is local: no message, no undo step.
         [ObservableProperty]
         private OutputMapping selectedItem;
 

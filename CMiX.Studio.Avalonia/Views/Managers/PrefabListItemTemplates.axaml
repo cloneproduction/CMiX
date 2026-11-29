@@ -41,10 +41,6 @@
     <DataTemplate DataType="{x:Type Materials:Material}">
         <ui:ListItemIcon Icon="World" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
-<!--
-    <DataTemplate DataType="{x:Type Modulators:BeatModulator}">
-        <ui:ListItemIcon Icon="Beat" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
-    </DataTemplate>-->
 
     <DataTemplate DataType="{x:Type Modulators:TrackingModulatorBase}">
         <ui:ListItemIcon Icon="Camera" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />

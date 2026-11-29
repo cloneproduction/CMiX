@@ -18,7 +18,7 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Controls.Collection
 {
     // A list of groups under a search field. A header shows its row count. A group over CollapseFrom rows starts closed.
-    // Right and Left open and close a header, Escape raises Cancelled. PickerKeys holds Down, Up, Enter and Escape.
+    // Right and Left open and close a header, Escape raises Cancelled. PickerKeys holds Down, Up, Home, End, Enter and Escape.
     public partial class ListGroupedSearch : UserControl, IPickerRows
     {
         // A header row has the Chevron of its group, when the list is collapsible.
@@ -123,7 +123,7 @@ namespace CMiX.UI.Controls.Collection
 
         public event EventHandler<PickerPickedEventArgs>? Picked;
 
-        // The user asked to leave the list: Escape with an empty field.
+        // The user asked to leave the list: Escape or Left with an empty field.
         public event EventHandler? Cancelled;
 
         // The text of the visible rows, in order: a header gives its text, and a row gives its text. A test reads them.

@@ -113,10 +113,7 @@
         </Setter>
     </ControlTheme>
 
-    <!-- The base of every row of a list. A row is transparent, grey when the pointer is over it, and
-         blue when it is selected. It is exactly as high as its content, so the highlight has the size of
-         the content: the rows of ListBoxEditable use it as it is, and the space between them comes from
-         the items panel of the list. The other rows add only what differs: the height and the template. -->
+    <!-- The row of ListBoxEditable: transparent, RowHoverBrush under the pointer, SurfaceSelectedBrush when selected. -->
     <ControlTheme x:Key="ListBoxItemBasic" TargetType="ListBoxItem">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

@@ -31,8 +31,7 @@ namespace CMiX.Core.Modulation.Modifiers
 
             Bindables = new List<ModulatableValue<float>> { hue, saturation, value, alpha };
 
-            // Reacts to a mode switch: converts the three channels so the perceived
-            // color stays the same, then notifies the captions describing them.
+            // A mode switch updates the captions of the three channels.
             ColorMode.PropertyChanged += (s, e) =>
             {
                 if (e.PropertyName != nameof(GenericValue<ColorMode>.Value)) return;

@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        // A Blur filter with a Random modulator (one output) and an FFT modulator (five outputs).
+        // A Blur filter with a Random modulator (one output) and an FFT modulator (four outputs).
         private static (Blur Blur, IModulator Random, IModulator Fft) CreateBlurWithModulators()
         {
             var provider = TestServiceProviderFactory.Create();

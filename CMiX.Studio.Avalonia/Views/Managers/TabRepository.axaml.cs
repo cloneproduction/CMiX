@@ -8,7 +8,7 @@ using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Views.Managers
 {
-    // Replaces the repeated MainWindow.axaml TabItem shape wrapping a ListRepository.
+    // A tab of PanelMainTabs: the ListRepository of a manager and the editor of its selected item.
     public partial class TabRepository : TabItem
     {
         public TabRepository()
