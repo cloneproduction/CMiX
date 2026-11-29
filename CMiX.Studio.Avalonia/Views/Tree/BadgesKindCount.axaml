@@ -56,7 +56,6 @@
             ToolTip.Tip="{Binding MoreKindsDescription}">
             <TextBlock
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
                 Foreground="{DynamicResource ActiveForegroundBrush}"
                 Text="{Binding MoreKindsCount, StringFormat='+{0}'}" />
         </Border>

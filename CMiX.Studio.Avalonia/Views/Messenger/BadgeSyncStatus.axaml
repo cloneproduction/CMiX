@@ -22,8 +22,6 @@
             Theme="{StaticResource EllipseSyncConnection}" />
         <TextBlock
             Name="connectionText"
-            VerticalAlignment="Center"
-            Foreground="{DynamicResource ForegroundBrush}"
             Text="{Binding Status}" />
     </StackPanel>
 

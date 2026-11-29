@@ -28,7 +28,6 @@
 
                         <TextBlock
                             x:Name="scopeHeader"
-                            Foreground="{DynamicResource ForegroundBrush}"
                             Text="{Binding Name}" />
 
                         <ItemsControl ItemsSource="{Binding Rows}">

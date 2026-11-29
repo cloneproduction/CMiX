@@ -24,8 +24,6 @@
                         Classes.connecting="{Binding Peer.Status, Converter={StaticResource SyncStatusIsConnecting}}"
                         Theme="{StaticResource EllipseSyncConnection}" />
                     <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding Peer.Status}" />
                 </StackPanel>
             </Border>
@@ -53,13 +51,9 @@
                         Classes.insync="{Binding Peer.IsInSync}"
                         Theme="{StaticResource EllipseSyncState}" />
                     <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         IsVisible="{Binding Peer.IsInSync}"
                         Text="In sync" />
                     <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         IsVisible="{Binding !Peer.IsInSync}"
                         Text="Not in sync" />
                 </StackPanel>
@@ -110,9 +104,7 @@
         <ui:ContentCaptioned Caption="Redis">
             <TextBlock
                 x:Name="endpointText"
-                Text="{Binding EndpointText}"
-                VerticalAlignment="Center"
-                Foreground="{DynamicResource ForegroundBrush}" />
+                Text="{Binding EndpointText}" />
         </ui:ContentCaptioned>
 
         <Button

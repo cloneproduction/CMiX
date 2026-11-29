@@ -32,17 +32,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "VerticalAlignment=\"Center\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/BadgeSyncStatus.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/BadgeSyncStatus.axaml", "VerticalAlignment=\"Center\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml", "VerticalAlignment=\"Center\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/SettingsSync.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/SettingsSync.axaml", "VerticalAlignment=\"Center\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/SettingsShortcut.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),
-            ("CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml", "VerticalAlignment=\"Center\"", "Step 1.3"),
             ("CMiX.Studio.Avalonia/Views/Assets/AssetManager.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/Beat/PanelMasterBeat.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),

@@ -26,12 +26,10 @@
                         x:Name="titleText"
                         MaxWidth="420"
                         FontWeight="SemiBold"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         TextWrapping="Wrap" />
                     <TextBlock
                         x:Name="messageText"
                         MaxWidth="420"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         TextWrapping="Wrap" />
                 </StackPanel>
             </DockPanel>

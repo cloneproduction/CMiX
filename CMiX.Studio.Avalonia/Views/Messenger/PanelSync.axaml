@@ -24,22 +24,18 @@
                     <TextBlock
                         Grid.Column="0"
                         HorizontalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="Name" />
                     <TextBlock
                         Grid.Column="1"
                         HorizontalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="Role" />
                     <TextBlock
                         Grid.Column="2"
                         HorizontalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="Host" />
                     <TextBlock
                         Grid.Column="3"
                         HorizontalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="Lag" />
                 </Grid>
                 <ItemsControl
@@ -57,22 +53,18 @@
                                 <TextBlock
                                     Grid.Column="0"
                                     HorizontalAlignment="Center"
-                                    Foreground="{DynamicResource ForegroundBrush}"
                                     Text="{Binding Name}" />
                                 <TextBlock
                                     Grid.Column="1"
                                     HorizontalAlignment="Center"
-                                    Foreground="{DynamicResource ForegroundBrush}"
                                     Text="{Binding Role}" />
                                 <TextBlock
                                     Grid.Column="2"
                                     HorizontalAlignment="Center"
-                                    Foreground="{DynamicResource ForegroundBrush}"
                                     Text="{Binding Host}" />
                                 <TextBlock
                                     Grid.Column="3"
-                                    HorizontalAlignment="Center"
-                                    Foreground="{DynamicResource ForegroundBrush}">
+                                    HorizontalAlignment="Center">
                                     <TextBlock.Text>
                                         <MultiBinding Converter="{StaticResource PeerSyncState}">
                                             <Binding Path="LastAppliedId" />
@@ -93,40 +85,30 @@
                     <TextBlock
                         Padding="{DynamicResource PaddingControlTight}"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding SentMessages}" />
                 </ui:ContentCaptioned>
                 <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Applied Messages">
                     <TextBlock
                         Padding="{DynamicResource PaddingControlTight}"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding AppliedMessages}" />
                 </ui:ContentCaptioned>
                 <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Pending Messages">
                     <TextBlock
                         Padding="{DynamicResource PaddingControlTight}"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding PendingMessages}" />
                 </ui:ContentCaptioned>
                 <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Last Applied Id">
                     <TextBlock
                         Padding="{DynamicResource PaddingControlTight}"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding LastAppliedId}" />
                 </ui:ContentCaptioned>
                 <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Tail Id">
                     <TextBlock
                         Padding="{DynamicResource PaddingControlTight}"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding TailId}" />
                 </ui:ContentCaptioned>
             </StackPanel>

@@ -39,8 +39,6 @@
                     </ui:BorderPositioned>
                     <TextBlock
                         HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{Binding BPM, StringFormat=F2}" />
                 </Panel>
 
