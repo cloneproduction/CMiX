@@ -7,7 +7,6 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;

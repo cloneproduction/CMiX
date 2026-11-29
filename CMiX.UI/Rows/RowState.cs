@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Rows
 {
     // A hidden row or card sets IsHidden on its RowContent. The control gets the pseudo class :hidden.
     public static class RowState

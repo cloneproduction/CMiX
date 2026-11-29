@@ -12,6 +12,7 @@ using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Converters;
 using CMiX.UI.Panels;
+using CMiX.UI.Rows;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

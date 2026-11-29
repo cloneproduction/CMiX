@@ -10,9 +10,9 @@ using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Converters;
 using CMiX.UI.Panels;
+using CMiX.UI.Rows;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

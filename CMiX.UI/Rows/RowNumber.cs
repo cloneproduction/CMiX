@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Rows
 {
     // The place of a row in the list, from 1. Track on an ItemsControl sets Value on each container,
     // so the template of the item can show it, for example Step 1. The number follows the moves.
