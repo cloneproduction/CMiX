@@ -49,8 +49,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // Take an entry out when the type has its own file. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Type, string Reason)[] Allowed =
         {
-            ("CMiX.Studio.Avalonia/Themes/CategoryPalette.cs", "CategoryTone", "Step 3.3"),
-            ("CMiX.Studio.Avalonia/Themes/CategoryPalette.cs", "ToneRole", "Step 3.3"),
             ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "AssetsPanelChoice", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "InspectorPanelChoice", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/PanelChoice.cs", "SettingsPanelChoice", "Step 3.4"),
@@ -62,9 +60,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDrop.cs", "DropBlockMove", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDrop.cs", "DropMove", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDrop.cs", "DropRefusal", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDropService.cs", "DropOutcome", "Step 3.3"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDropService.cs", "DropPlace", "Step 3.3"),
-            ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDropService.cs", "DropPosition", "Step 3.3"),
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeDropSlots.cs", "DropSlot", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "CamerasGroup", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "CompositionsGroup", "Step 3.4"),
@@ -76,11 +71,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "ModifiersGroup", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "StructureGroup", "Step 3.4"),
             ("CMiX.Studio.Avalonia/ViewModels/Tree/TreeGroup.cs", "TexturesGroup", "Step 3.4"),
-            ("CMiX.Studio.Avalonia/Views/Dialogs/MessageDialogOptions.cs", "MessageDialogButton", "Step 3.3"),
-            ("CMiX.Studio.Avalonia/Views/Dialogs/MessageDialogOptions.cs", "MessageDialogResult", "Step 3.3"),
-            ("CMiX.Studio.Avalonia/Views/Managers/RowMenuAdd.cs", "AddMenuRow", "Step 3.3"),
-            ("CMiX.Studio.Avalonia/Views/Tree/TreeKeyHints.cs", "TreeHintMode", "Step 3.3"),
-            ("CMiX.Studio.Avalonia/Views/Tree/TreeRowBrush.cs", "TreeRowBrushRole", "Step 3.3"),
             ("CMiX.Core/Assets/AssetTypes.cs", "AssetKind", "Step 3.5"),
             ("CMiX.Core/ManagerIDs.cs", "OutputMappingSlotFieldIds", "Step 3.5"),
             ("CMiX.Core/Modulation/Modulators/AddressedOutput.cs", "IAddressedOutput", "Step 3.5"),

@@ -5,18 +5,6 @@ using System.Collections.Generic;
 
 namespace CMiX.Studio.Avalonia.Views.Dialogs
 {
-    // The result of a message dialog. Cancel is the first value, so a dialog that closes without an answer gives Cancel.
-    public enum MessageDialogResult
-    {
-        Cancel,
-        Ok,
-        Save,
-        DontSave
-    }
-
-    // One button of a message dialog. Enter runs the default button. Escape runs the cancel button.
-    public sealed record MessageDialogButton(string Caption, MessageDialogResult Result, bool IsDefault = false, bool IsCancel = false);
-
     // What a message dialog shows. The title is a caption above the text. An empty title shows no caption.
     public sealed record MessageDialogOptions(string Text, string IconKey, IReadOnlyList<MessageDialogButton> Buttons, string Title = "")
     {

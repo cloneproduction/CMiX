@@ -11,11 +11,6 @@ using Avalonia.LogicalTree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public enum TreeRowBrushRole
-    {
-        Text,
-    }
-
     public static class TreeRowBrush
     {
         private const string ConverterKey = "KindIconBrush";

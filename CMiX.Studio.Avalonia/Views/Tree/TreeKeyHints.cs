@@ -10,15 +10,6 @@ using CMiX.UI.Converters;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public enum TreeHintMode
-    {
-        Idle,
-        Search,
-        Filter,
-        Menu,
-        Grab
-    }
-
     // A gesture comes from the shortcut map, so a changed key shows correctly.
     // Idle shows only what fits one line of a panel of the usual width.
     public static class TreeKeyHints

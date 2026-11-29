@@ -10,39 +10,6 @@ using CMiX.UI.Mathematics;
 
 namespace CMiX.Studio.Avalonia.Themes
 {
-    // The colors of a kind of row, for each state of the row.
-    // The fills are the color of the kind, faint, over the background of the tree: they go behind the name.
-    // The kinds are the color of the kind, stronger: they go in the count squares of a collapsed row.
-    public sealed record CategoryTone(
-        Color Fill,
-        Color FillHover,
-        Color FillSelected,
-        Color Kind,
-        Color KindHover,
-        Color KindSelected)
-    {
-        // A color of the tone by its role. The XAML of the tree asks for a role by name (see CategoryToneConverter).
-        public Color Of(ToneRole role) => role switch
-        {
-            ToneRole.Fill => Fill,
-            ToneRole.FillHover => FillHover,
-            ToneRole.FillSelected => FillSelected,
-            ToneRole.Kind => Kind,
-            ToneRole.KindHover => KindHover,
-            _ => KindSelected
-        };
-    }
-
-    public enum ToneRole
-    {
-        Fill,
-        FillHover,
-        FillSelected,
-        Kind,
-        KindHover,
-        KindSelected
-    }
-
     // Gives the colors of a kind of row from the colors of the theme (Colors.axaml, the names Category + kind).
     // It takes a function for the colors, so a test can give its own colors without an application.
     public sealed class CategoryPalette

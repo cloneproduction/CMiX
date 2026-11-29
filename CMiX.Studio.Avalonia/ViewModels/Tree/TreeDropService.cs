@@ -11,23 +11,6 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    public enum DropPosition
-    {
-        Before,
-        After,
-        Inside
-    }
-
-    public sealed record DropPlace(TreeNode Target, DropPosition Position);
-
-    public sealed record DropOutcome(bool Moved, IReadOnlyList<IPrefab> Blocking)
-    {
-        public static DropOutcome None { get; } = new(false, Array.Empty<IPrefab>());
-
-        public static DropOutcome From(MoveResult result) =>
-            new(result.Moved, result.Blocking);
-    }
-
     // An item moves in its own list, or to the list of the same kind of another owner.
     // A layer moves to another composition only if it shares no item with a layer that stays.
     public sealed class TreeDropService
