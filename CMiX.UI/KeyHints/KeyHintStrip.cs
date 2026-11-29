@@ -7,7 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.KeyHints
 {
     // One quiet line at the bottom of a panel: a short list of keys and what they do. Each key is a key cap (ContentControlKeyCap), followed by
     // its words. The keys of one hint are apart by a slash. The text is static: the owner sets new hints when its mode changes.

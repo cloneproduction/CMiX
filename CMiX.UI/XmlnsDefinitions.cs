@@ -25,6 +25,7 @@ using Avalonia.Metadata;
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Interaction")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Drag")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Search")]
+[assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.KeyHints")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.AttachedProperties")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Behaviors")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Converters")]

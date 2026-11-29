@@ -7,7 +7,7 @@ using System.Linq;
 using Avalonia.Input;
 using CMiX.UI.Converters;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.KeyHints
 {
     // One hint of a KeyHintStrip: the texts of one or more keys, and the words that say what they do. For example "Shift+A" and "add".
     public sealed record KeyHint(IReadOnlyList<string> Keys, string Words)
