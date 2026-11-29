@@ -49,7 +49,6 @@
                             Content="{TemplateBinding Header}"
                             DockPanel.Dock="Top"
                             Focusable="False"
-                            Foreground="{DynamicResource ForegroundBrush}"
                             HorizontalContentAlignment="Stretch"
                             IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
                             Theme="{StaticResource ExpanderDownHeader}"

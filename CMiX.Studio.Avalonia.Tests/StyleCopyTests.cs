@@ -15,9 +15,11 @@ namespace CMiX.Studio.Avalonia.Tests
         // The global TextBlock style of CMiX.UI/Themes/Styles/TextBlock.axaml gives these values.
         private static readonly string[] TextBlockCopies =
         {
-            "Foreground=\"{DynamicResource ForegroundBrush}\"",
             "VerticalAlignment=\"Center\"",
         };
+
+        // TopLevel, the TextBlock style and the themes of the controls give this value. It is a real value only when it stops the color of a host.
+        private const string ForegroundCopy = "Foreground=\"{DynamicResource ForegroundBrush}\"";
 
         // Avalonia gives these values to every element.
         private static readonly string[] DefaultCopies =
@@ -34,7 +36,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("CMiX.Studio.Avalonia/Views/Assets/AssetManager.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/Beat/PanelMasterBeat.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
+            ("CMiX.Studio.Avalonia/Views/Component/Composable/RowComposable.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The selected row of ListBoxItemComposable sets ActiveForegroundBrush. The name keeps ForegroundBrush."),
+            ("CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "TextBoxEditable has no Foreground in its theme. The name keeps ForegroundBrush in a host with an other color."),
             ("CMiX.Studio.Avalonia/Views/Controls/SelectorPrefab.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
+            ("CMiX.Studio.Avalonia/Views/Managers/PanelRedisAddresses.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The selected row of ListBoxItemBasic sets ActiveForegroundBrush. The address keeps ForegroundBrush."),
             ("CMiX.Studio.Avalonia/Views/ListTree/RowListTree.axaml", "ClipToBounds=\"False\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Width=\"*\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
@@ -42,6 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia/Views/TabComposition.axaml", "IsVisible=\"True\"", "Step 1.6"),
             ("CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Step 1.6"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
+            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "HorizontalAlignment=\"Stretch\"", "Step 1.6"),
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
             ("CMiX.UI/Themes/Styles/DragValue.axaml", "VerticalAlignment=\"Stretch\"", "Step 1.6"),
@@ -84,6 +90,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static bool IsCopy(string element, string text)
         {
+            if (text == ForegroundCopy)
+                return true;
+
             if (element == "TextBlock" && TextBlockCopies.Contains(text))
                 return true;
 

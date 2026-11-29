@@ -16,7 +16,6 @@
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
                         Background="{DynamicResource SurfaceInputBrush}"
                         CaretBrush="{DynamicResource ForegroundBrush}"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Height="{Binding Bounds.Height, RelativeSource={RelativeSource TemplatedParent}}"
                         HorizontalContentAlignment="Left"
                         Padding="{DynamicResource PaddingControl}"
