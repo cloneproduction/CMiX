@@ -170,13 +170,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ADropDown_HasTheSameChevron_ThatTurnsUpWhenOpen()
+        public void ADropDown_HasTheSameChevron_ThatPointsLeftAtItsTextWhenClosed()
         {
             var combo = Show(new ComboBox { ItemsSource = new[] { "A", "B" }, SelectedIndex = 0, Width = 150 });
 
             var chevron = Assert.Single(combo.GetVisualDescendants().OfType<Chevron>());
-            Assert.Equal(0, chevron.ClosedAngle);
-            Assert.Equal(180, chevron.OpenAngle);
+            Assert.Equal(90, chevron.ClosedAngle);
+            Assert.Equal(0, chevron.OpenAngle);
             Assert.False(chevron.IsOpen);
 
             combo.IsDropDownOpen = true;

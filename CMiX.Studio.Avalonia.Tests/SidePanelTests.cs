@@ -134,7 +134,8 @@ namespace CMiX.Studio.Avalonia.Tests
                 // A chevron at the right of the icon tells that the button opens a list.
                 var chevron = Assert.Single(picker.GetVisualDescendants().OfType<Chevron>());
                 Assert.True(chevron.TranslatePoint(new Point(0, 0), screen.Window)!.Value.X >= icon.TranslatePoint(new Point(icon.Bounds.Width, 0), screen.Window)!.Value.X);
-                Assert.Equal(180, chevron.OpenAngle);
+                Assert.Equal(90, chevron.ClosedAngle);
+                Assert.Equal(0, chevron.OpenAngle);
                 Assert.False(chevron.IsOpen);
                 Assert.Empty(picker.GetVisualDescendants().OfType<TextBlock>().Where(text => !string.IsNullOrEmpty(text.Text)));
             }

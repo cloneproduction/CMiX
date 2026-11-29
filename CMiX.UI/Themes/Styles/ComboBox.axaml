@@ -61,10 +61,9 @@
                     <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">
                         <DockPanel Name="selectionBox" HorizontalSpacing="{DynamicResource SpacingIcon}">
                             <ui:Chevron
-                                ClosedAngle="0"
+                                ClosedAngle="90"
                                 DockPanel.Dock="Right"
-                                IsOpen="{TemplateBinding IsDropDownOpen}"
-                                OpenAngle="180" />
+                                IsOpen="{TemplateBinding IsDropDownOpen}" />
                             <ContentControl
                                 Name="contentPresenter"
                                 Content="{TemplateBinding SelectionBoxItem}"
@@ -138,10 +137,7 @@
                         ui:ToggleButtonWheel.IsSteppable="False"
                         Width="{DynamicResource ComboBoxToggleWidth}">
                         <ToggleButton.Content>
-                            <ui:Chevron
-                                ClosedAngle="0"
-                                OpenAngle="180"
-                                IsOpen="{TemplateBinding IsDropDownOpen}" />
+                            <ui:Chevron IsOpen="{TemplateBinding IsDropDownOpen}" />
                         </ToggleButton.Content>
                     </ToggleButton>
                     <Popup

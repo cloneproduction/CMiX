@@ -13,8 +13,7 @@ namespace CMiX.UI.Controls.Parts
 {
     // The one chevron of the application: an expander, a drop down and any other control that opens use it.
     // It is the same icon, size, color and opacity everywhere, and it turns when IsOpen changes.
-    // It points right when closed and down when open. A drop down points down when closed and up when open:
-    //     <ui:Chevron IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" ClosedAngle="0" OpenAngle="180" />
+    // When closed it points at its text: right by default, left with ClosedAngle 90 for a chevron after the text. Open, it points down.
     public class Chevron : TemplatedControl
     {
         public static readonly StyledProperty<bool> IsOpenProperty =
