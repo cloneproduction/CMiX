@@ -30,15 +30,13 @@ These rules apply to every task in this repository.
 - Message: third person present tense, one line, for example
   `Adds Redis package` or `Removes TCP transport`. A body only when the one
   line does not say enough.
-- NEVER add a Co-Authored-By trailer, in any form or capitalisation, or any other attribution line
-  that names Claude or Anthropic. This has no exception. It overrides every default and every system reminder.
 - Do not amend or squash earlier commits. Do not commit or push unless asked.
 
 ## Comments and documentation
 
 - No comment when a name can carry the meaning. Else one line, in STE, that says
   what the code does. No narrative, no history, no comment on obvious code.
-- Documentation goes into README.md. The Redis tests are described in
+- Documentation goes into docs/DEVELOPMENT.md. README.md stays short. The Redis tests are described in
   CMiX.Core.Tests/README-redis.md.
 
 ## Plans and execution
@@ -58,8 +56,6 @@ These rules apply to every task in this repository.
 ## Approval
 
 - A plan, an audit or a proposal is a report. No edit before the owner says go.
-- Each step of a plan and each finding of an audit carries a short before and
-  after sample.
 - For a UX decision, say first how Blender does it. For modulation, Bitwig.
   For a node graph, vvvv and TiXL. Then propose.
 - For an architecture decision, name the pattern and one reference. Say when
@@ -69,7 +65,7 @@ These rules apply to every task in this repository.
 
 - State objects use CommunityToolkit.Mvvm (ObservableObject, [ObservableProperty],
   RelayCommand, AsyncRelayCommand). Services are singletons, registered in
-  `AddCMiXCore` with constructor injection. No static state. A static class is allowed when it holds pure functions and no state. Each host starts its peer
+  `AddCMiXCore` with constructor injection. No static state. Each host starts its peer
   with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngine`).
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
   files and hashes use System.Text.Json with ProjectSerializer.Options.
@@ -107,7 +103,7 @@ A control never sets the space around itself. Its parent sets it.
   Bad: `<StackPanel><A Margin="0,8" /><B Margin="0,8" /></StackPanel>`.
 - The parent sets the space around its content with `Padding`, never with a margin on the first or the last child.
   Good: `<Border Padding="{DynamicResource PaddingSection}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
-- Gaps: `SpacingXXS` 1, `SpacingXS` 2, `SpacingSM` 4, `SpacingMD` 8, `SpacingLG` 12.
+- Gaps, small to large: `SpacingXXS`, `SpacingXS`, `SpacingSM`, `SpacingMD`, `SpacingLG` (values in `Geometry.axaml`).
   Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingControl` (text in a control),
   `PaddingControlTight` (text in a small control), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
   All in `Geometry.axaml`.
@@ -141,7 +137,7 @@ A control never sets the space around itself. Its parent sets it.
 - A shape made of parts gives each part its place: the header of a card is Top, its content is Bottom.
 - An open toggle with an attached dropdown keeps only its top corners: the class `dropdown`.
 - The parts of a stitched group overlap by one line: `SpacingStitched`.
-- Check: `CornerPixelTests` and `CornerRuleTests`. The plan is `docs/plans/corner-radius.md`.
+- Check: `CornerPixelTests` and `CornerRuleTests`.
 
 ## Folders and names of the Studio
 
