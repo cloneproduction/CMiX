@@ -8,9 +8,8 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Views.Modulation
 {
     // Gives the tooltip of the assign button: the modulator and the output that are assigned, as the menu names them
     // ("Random Value"). With nothing assigned it gives the title of the menu.

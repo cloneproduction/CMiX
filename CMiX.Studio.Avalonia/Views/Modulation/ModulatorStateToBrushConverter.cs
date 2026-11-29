@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.Core.Modulation.Modulators;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Views.Modulation
 {
     // Gives the brush of the assign button: ModulatorBrush, ModulatorHighlightBrush when hovered, IconMutedBrush when no modulator is bound.
     // The binding values are the bound modulator and its IsHovered, so the brush follows both.
