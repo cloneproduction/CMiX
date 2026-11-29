@@ -6,7 +6,7 @@ using Avalonia.Xaml.Interactivity;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.UI.Controls.Collection;
 
-namespace CMiX.Studio.Avalonia.Behaviors
+namespace CMiX.Studio.Avalonia.Views
 {
     // Tells the modulator of a PanelItem while the pointer is over the panel.
     // A PanelItem with another model, such as a modifier, is left alone.

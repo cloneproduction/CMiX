@@ -6,11 +6,11 @@ using Avalonia.Threading;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Studio.Avalonia.Behaviors;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Collection;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using ModulatorHoverBehavior = CMiX.Studio.Avalonia.Views.ModulatorHoverBehavior;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
