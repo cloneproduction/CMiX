@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.Core.Modulation.Modulators;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Beat
 {
     public class MultiPeriodToBeatAnimationConverter : IMultiValueConverter
     {

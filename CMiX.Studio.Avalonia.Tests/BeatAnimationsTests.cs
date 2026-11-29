@@ -2,7 +2,7 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Animations;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Studio.Avalonia.Animations;
+using CMiX.Studio.Avalonia.Beat;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

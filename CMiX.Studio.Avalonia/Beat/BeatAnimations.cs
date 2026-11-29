@@ -7,7 +7,7 @@ using System.Diagnostics;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Animations
+namespace CMiX.Studio.Avalonia.Beat
 {
     public class BeatAnimations : ObservableObject
     {

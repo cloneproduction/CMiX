@@ -3,7 +3,7 @@
 
 using CMiX.Core.Animations;
 
-namespace CMiX.Studio.Avalonia.Animations
+namespace CMiX.Studio.Avalonia.Beat
 {
     public class MasterBeatAnimationController
     {

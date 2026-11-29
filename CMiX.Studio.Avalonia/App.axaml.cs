@@ -13,7 +13,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
-using CMiX.Studio.Avalonia.Animations;
+using CMiX.Studio.Avalonia.Beat;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
