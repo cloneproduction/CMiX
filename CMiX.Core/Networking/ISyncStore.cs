@@ -3,14 +3,6 @@
 
 namespace CMiX.Core.Networking
 {
-    // The full project state, plus the stream position it was taken at.
-    public record Snapshot(byte[] Model, StreamPosition StreamId, string WrittenBy, DateTime WrittenAt);
-
-    // One serialized message envelope, with the ID the store gave it.
-    public record StreamEntry(StreamPosition Id, byte[] Envelope);
-
-    public record PeerInfo(string PeerId, string Name, string Role, string Host, StreamPosition LastAppliedId);
-
     // The store operations the sync protocol needs. Every method is asynchronous, because the UI
     // thread must never wait for the store.
     public interface ISyncStore : IAsyncDisposable

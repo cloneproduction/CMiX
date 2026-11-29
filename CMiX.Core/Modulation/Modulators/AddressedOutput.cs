@@ -3,11 +3,5 @@
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    // An output with the address it reads from.
-    public interface IAddressedOutput
-    {
-        string Address { get; }
-    }
-
     public record AddressedOutput<T>(string Name, string Address) : ModulatorOutput<T>(Name), IAddressedOutput;
 }

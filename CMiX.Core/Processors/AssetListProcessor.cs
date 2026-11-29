@@ -6,9 +6,6 @@ using CMiX.Core.Texturing.Sources;
 
 namespace CMiX.Core.Processors
 {
-    // The ID of a texture source that loads a file, and the path of the file.
-    public readonly record struct AssetEntry(Guid Id, string Path);
-
     // Gives the texture sources that load a file, in the order of the repository.
     // A hidden source is in the list, because its file must load too.
     // The list is built again only after a source or a path changed.

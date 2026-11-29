@@ -68,11 +68,4 @@ namespace CMiX.Core
             new(Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF55"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF56"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF57"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF58"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF59")),
         };
     }
-
-    public record struct OutputMappingSlotFieldIds(
-        Guid Name,
-        Guid Resolution,
-        Guid ResolutionX,
-        Guid ResolutionY,
-        Guid TexcoordSemantic);
 }

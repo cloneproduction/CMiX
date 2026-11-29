@@ -49,25 +49,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // Take an entry out when the type has its own file. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Type, string Reason)[] Allowed =
         {
-            ("CMiX.Core/Assets/AssetTypes.cs", "AssetKind", "Step 3.5"),
-            ("CMiX.Core/ManagerIDs.cs", "OutputMappingSlotFieldIds", "Step 3.5"),
-            ("CMiX.Core/Modulation/Modulators/AddressedOutput.cs", "IAddressedOutput", "Step 3.5"),
-            ("CMiX.Core/Modulation/Modulators/ModulatorOutput.cs", "IModulatorOutput", "Step 3.5"),
-            ("CMiX.Core/Networking/ISyncStore.cs", "PeerInfo", "Step 3.5"),
-            ("CMiX.Core/Networking/ISyncStore.cs", "Snapshot", "Step 3.5"),
-            ("CMiX.Core/Networking/ISyncStore.cs", "StreamEntry", "Step 3.5"),
-            ("CMiX.Core/Networking/MessageEventArgs.cs", "MessageAppliedEventArgs", "Step 3.5"),
-            ("CMiX.Core/Networking/MessageEventArgs.cs", "MessageSentEventArgs", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageAddItem", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageClearSelection", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageMoveItem", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageOnClick", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageProjectSnapshot", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageRemoveItem", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageSelectItem", "Step 3.5"),
-            ("CMiX.Core/Networking/Messages/Messages.cs", "MessageValueChanged", "Step 3.5"),
-            ("CMiX.Core/Networking/Presence.cs", "PresenceTick", "Step 3.5"),
-            ("CMiX.Core/Processors/AssetListProcessor.cs", "AssetEntry", "Step 3.5"),
         };
 
         private readonly ITestOutputHelper output;

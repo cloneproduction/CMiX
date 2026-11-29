@@ -3,10 +3,5 @@
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public interface IModulatorOutput
-    {
-        string Name { get; }
-    }
-
     public record ModulatorOutput<T>(string Name) : IModulatorOutput;
 }

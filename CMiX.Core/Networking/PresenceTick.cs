@@ -1,0 +1,9 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+namespace CMiX.Core.Networking
+{
+    // What one heartbeat tick found in the store. Position is the own position just before the tail was read.
+    public record PresenceTick(StreamPosition Tail, StreamPosition SnapshotId, StreamPosition? Oldest, IReadOnlyList<PeerInfo> Peers,
+        StreamPosition Position);
+}

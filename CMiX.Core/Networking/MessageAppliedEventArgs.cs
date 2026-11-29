@@ -17,15 +17,4 @@ namespace CMiX.Core.Networking
         public StreamEntry Entry { get; }
         public IMessage Message { get; }
     }
-
-    // Carries the message for the MessageSent event.
-    public sealed class MessageSentEventArgs : EventArgs
-    {
-        public MessageSentEventArgs(IMessage message)
-        {
-            Message = message;
-        }
-
-        public IMessage Message { get; }
-    }
 }

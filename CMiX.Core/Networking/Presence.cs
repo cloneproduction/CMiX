@@ -5,10 +5,6 @@ using System.Diagnostics;
 
 namespace CMiX.Core.Networking
 {
-    // What one heartbeat tick found in the store. Position is the own position just before the tail was read.
-    public record PresenceTick(StreamPosition Tail, StreamPosition SnapshotId, StreamPosition? Oldest, IReadOnlyList<PeerInfo> Peers,
-        StreamPosition Position);
-
     // Writes the own heartbeat and reads the stream tail, the snapshot position and, when asked,
     // the peer list, once per interval.
     public sealed class Presence
