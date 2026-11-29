@@ -53,7 +53,7 @@
          ListBoxEditable: ListEditableVisibleItems rows + the spaces of SpacingItem + ListEditablePadding.
          ComboBox: ComboBoxVisibleItems rows. -->
     <x:Int32 x:Key="ListVisibleItems">5</x:Int32>
-    <Thickness x:Key="ListScrollMargin">2</Thickness>
+    <Thickness x:Key="ListScrollMargin">8</Thickness>
     <x:Double x:Key="ListResizeHandleHeight">12</x:Double>
     <x:Int32 x:Key="ListEditableVisibleItems">4</x:Int32>
     <Thickness x:Key="ListEditablePadding">4</Thickness>

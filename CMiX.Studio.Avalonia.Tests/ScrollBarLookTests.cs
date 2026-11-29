@@ -120,9 +120,30 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(viewer.Extent.Height > viewer.Viewport.Height, "The content is not higher than the view, so the test proves nothing.");
             Assert.True(bar.IsVisible, "The bar is not shown.");
             Assert.True(bar.Bounds.Width > 0);
-            Assert.Equal(viewerBox.Width - gutter.Right, presenterBox.Width, 1);
+            Assert.Equal(viewerBox.Width - 2 * gutter.Right, presenterBox.Width, 1);
+            Assert.Equal(gutter.Right, presenterBox.Left - viewerBox.Left, 1);
             Assert.True(barBox.Left >= presenterBox.Right - 0.5, "The bar is over the content.");
             Assert.True(barBox.Right <= viewerBox.Right + 0.5, "The bar is outside the scroll viewer.");
+            window.Close();
+        }
+
+        [AvaloniaTheory]
+        [MemberData(nameof(Panels))]
+        public void Scroll_APanelToTheEnd_ShowsTheEndOfTheContent(string name)
+        {
+            var (window, viewer) = ShowPanel(name);
+            var presenter = viewer.GetVisualDescendants().OfType<ScrollContentPresenter>().First(p => p.TemplatedParent == viewer);
+            var content = presenter.Child!;
+            var margin = Assert.IsType<Thickness>(Application.Current!.FindResource("PaddingPanel"));
+
+            Assert.Equal(new Point(margin.Left, margin.Top), presenter.TranslatePoint(new Point(0, 0), viewer)!.Value);
+
+            viewer.Offset = new Vector(0, viewer.Extent.Height);
+            TestServiceProviderFactory.Pump();
+            window.UpdateLayout();
+
+            var bottom = content.TranslatePoint(new Point(0, content.Bounds.Height), presenter)!.Value.Y;
+            Assert.Equal(presenter.Bounds.Height, bottom, 1);
             window.Close();
         }
 

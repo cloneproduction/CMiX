@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List scroll margin</title>
+<!-- Mockup: the room of the scroll bar in a list box. Before: 2 on the left, 10 on the right.
+     After: the same margin on all sides, and the bar lies in the right margin. With the margin 0, the bar pushes the rows. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: #000; font-size: 12px; color: var(--Text); }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    .switches { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .switches label { display: flex; gap: 4px; align-items: center; }
+    .pair { display: flex; flex-wrap: wrap; gap: 32px; }
+    .panel { width: 260px; padding: 8px; background: var(--SurfacePanelBrush); }
+    .box { position: relative; background: var(--SurfaceSubBandBrush); border-radius: var(--CornerRadiusAll); padding: var(--pad); }
+    .view { height: 129px; overflow: hidden; display: flex; flex-direction: column; gap: 1px; }
+    .thumb { display: none; position: absolute; top: var(--pad); right: var(--right); width: 4px; height: 60px; background: var(--OutlineWidgetBrush); border-radius: var(--CornerRadiusAll); }
+    .scrolls .thumb { display: block; }
+
+    .before .box { --pad: 2px; padding-right: 10px; --right: 4px; }
+    .after .box { --pad: 4px; --right: 0px; }
+    .after.m8 .box { --pad: 8px; --right: 2px; }
+    .after.m0 .box { --pad: 0px; --right: 2px; }
+    .after.m0.scrolls .box { padding-right: 8px; }
+</style>
+</head>
+<body class="cmix">
+<div class="switches">
+  <label><input type="checkbox" id="scrolls" checked> Scroll bar</label>
+  <label><input type="radio" name="m" value="m0"> 0</label>
+  <label><input type="radio" name="m" value="m4" checked> 4</label>
+  <label><input type="radio" name="m" value="m8"> 8</label>
+</div>
+<div class="pair">
+  <section class="before scrolls"><h2>Before</h2><div class="panel" data-list></div></section>
+  <section class="after m4 scrolls" id="after"><h2>After</h2><div class="panel" data-list></div></section>
+</div>
+<script>
+    var names = ['Cube', 'Sphere', 'Torus', 'Plane', 'Cone'];
+    var rows = names.map(function (n, i) { return '<div class="ListBoxItemCMiX' + (i === 1 ? ' selected' : '') + '"><span>' + n + '</span></div>'; }).join('');
+    document.querySelectorAll('[data-list]').forEach(function (p) { p.innerHTML = '<div class="box"><div class="view">' + rows + '</div><div class="thumb"></div></div>'; });
+    document.getElementById('scrolls').addEventListener('change', function (e) {
+        document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('scrolls', e.target.checked); });
+    });
+    document.querySelectorAll('input[name="m"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+            var after = document.getElementById('after');
+            after.classList.remove('m0', 'm4', 'm8');
+            after.classList.add(r.value);
+        });
+    });
+</script>
+</body>
+</html>

@@ -42,7 +42,9 @@
         </Setter>
     </ControlTheme>
 
+    <!-- A panel: the same margin on all sides, and the bar lies in the right one. -->
     <ControlTheme x:Key="ScrollViewerOverlayKeepOffset" TargetType="ScrollViewer" BasedOn="{StaticResource ScrollViewerOverlay}">
+        <Setter Property="Padding" Value="{DynamicResource PaddingPanel}" />
         <Setter Property="(i:Interaction.Behaviors)">
             <i:BehaviorCollectionTemplate>
                 <i:BehaviorCollection>

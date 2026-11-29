@@ -46,7 +46,7 @@
                                 Name="PART_ScrollViewer"
                                 Theme="{DynamicResource ScrollViewerOverlayVertical}"
                                 Focusable="False"
-                                Margin="{DynamicResource ListScrollMargin}"
+                                Padding="{DynamicResource ListScrollMargin}"
                                 ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
                                 ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
                                 VerticalScrollBarVisibility="Auto">
@@ -77,7 +77,7 @@
                         Name="PART_ScrollViewer"
                         Theme="{DynamicResource ScrollViewerOverlayVertical}"
                         Focusable="False"
-                        Margin="{DynamicResource ListScrollMargin}"
+                        Padding="{DynamicResource ListScrollMargin}"
                         ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
                         ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
                         VerticalScrollBarVisibility="Auto">
