@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {

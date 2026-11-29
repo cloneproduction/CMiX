@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -20,7 +20,7 @@ namespace CMiX.UI.Tests
     // Most tests use a screen as big as the window, so the edges of the two are the same.
     public class DragCursorWrapTests
     {
-        private const double FineSpeed = DragEditHelper.FineSpeed;
+        private const double FineSpeed = CursorWin32.FineSpeed;
 
         private static PixelRect ScreenOf(Window window)
         {
@@ -164,7 +164,7 @@ namespace CMiX.UI.Tests
             var second = new PixelRect(first.Right, first.Y, first.Width, first.Height);
             using var keepSpy = spy;
             using var screen = new FakeScreen(first);
-            DragEditHelper.ScreenBoundsAt = (_, point) => first.Contains(point) ? first : second;
+            CursorWin32.ScreenBoundsAt = (_, point) => first.Contains(point) ? first : second;
 
             var pointer = PointerInput.NewPointer();
             var origin = wheel.TranslatePoint(new Point(0, 0), window)!.Value;
@@ -198,7 +198,7 @@ namespace CMiX.UI.Tests
             using var keepScreen = screen;
             var window = ScreenOf((Window)TopLevel.GetTopLevel(wheel)!);
             var bigScreen = new PixelRect(window.X - 800, window.Y - 300, 2000, 1200);
-            DragEditHelper.ScreenBoundsAt = (_, _) => bigScreen;
+            CursorWin32.ScreenBoundsAt = (_, _) => bigScreen;
             var big = new FakeMouse((Window)TopLevel.GetTopLevel(wheel)!, wheel, mouse.Pointer, spy, bigScreen, mouse.Cursor) { StaleMoves = 2 };
 
             for (var i = 0; i < 200; i++)
@@ -231,7 +231,7 @@ namespace CMiX.UI.Tests
             var (_, mouse, spy, screen) = WheelDrag();
             using var keepSpy = spy;
             using var keepScreen = screen;
-            DragEditHelper.ScreenBoundsAt = (_, _) => null;
+            CursorWin32.ScreenBoundsAt = (_, _) => null;
 
             for (var i = 0; i < 100; i++)
                 mouse.Move(20, 0);
@@ -336,7 +336,7 @@ namespace CMiX.UI.Tests
                 var topLeft = topLevel.PointToScreen(new Point(0, 0));
                 var size = topLevel.ClientSize;
 
-                Assert.Equal(new PixelRect(topLeft.X, topLeft.Y, (int)size.Width, (int)size.Height), DragEditHelper.WindowBoundsAt(control));
+                Assert.Equal(new PixelRect(topLeft.X, topLeft.Y, (int)size.Width, (int)size.Height), CursorWin32.WindowBoundsAt(control));
             }
         }
     }

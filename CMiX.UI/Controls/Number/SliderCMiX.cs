@@ -13,6 +13,7 @@ using Avalonia.Layout;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
 using CMiX.UI.Converters;
+using CMiX.UI.Drag;
 using CMiX.UI.Interaction;
 using CMiX.UI.Mathematics;
 using CMiX.UI.Menus;
@@ -219,7 +220,7 @@ namespace CMiX.UI.Controls.Number
             if (IsEditing || !isDragging || Border == null || e.Pointer.Captured != this)
                 return;
 
-            if (DragEditHelper.LostTheMouse(this, e))
+            if (CursorWin32.LostTheMouse(this, e))
                 return;
 
             // The position goes on when the cursor is moved to the other side of the screen.
@@ -285,7 +286,7 @@ namespace CMiX.UI.Controls.Number
             if (!DragStartRules.IsDrag(_mouseDownPoint, upPoint) && IsEditable)
             {
                 IsEditing = true;
-                DragEditHelper.PlaceCursorAt(InsideTheTrack(_mouseDownPoint));
+                CursorWin32.PlaceCursorAt(InsideTheTrack(_mouseDownPoint));
             }
             else
             {
@@ -305,7 +306,7 @@ namespace CMiX.UI.Controls.Number
             else if (Orientation == Orientation.Horizontal)
                 pointFromValue = new Point(MathHelper.Map(Value, Minimum, Maximum, 0, Border!.Bounds.Width), Border.Bounds.Height / 2);
 
-            DragEditHelper.PlaceCursorAt(InsideTheTrack(pointFromValue));
+            CursorWin32.PlaceCursorAt(InsideTheTrack(pointFromValue));
         }
 
         // The value is back at the start, so the cursor goes on the thumb at the start value.

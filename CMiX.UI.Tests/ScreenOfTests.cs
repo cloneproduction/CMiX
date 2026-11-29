@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -69,7 +69,7 @@ namespace CMiX.UI.Tests
             var (window, child) = ShowChildAtOffset();
             using var spy = new CursorSpy();
 
-            DragEditHelper.PlaceCursorAt(child, new Point(10, 5));
+            CursorWin32.PlaceCursorAt(child, new Point(10, 5));
 
             var expected = window.PointToScreen(new Point(Offset.X + 10, Offset.Y + 5));
             Assert.Equal(new[] { new Point(expected.X, expected.Y) }, spy.Placed);

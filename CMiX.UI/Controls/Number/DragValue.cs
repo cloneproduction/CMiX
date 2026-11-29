@@ -12,6 +12,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
+using CMiX.UI.Drag;
 using CMiX.UI.Menus;
 
 namespace CMiX.UI.Controls.Number
@@ -101,7 +102,7 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             _mouseDownPos = e.GetPosition(_borderValueDisplay);
-            _cursorDownScreenPos = DragEditHelper.GetMousePosition();
+            _cursorDownScreenPos = CursorWin32.GetMousePosition();
             _dragging = false;
 
             e.Pointer.Capture(_borderValueDisplay);
@@ -115,7 +116,7 @@ namespace CMiX.UI.Controls.Number
             if (_mouseDownPos == null || _borderValueDisplay == null)
                 return;
 
-            if (DragEditHelper.LostTheMouse(_borderValueDisplay, e))
+            if (CursorWin32.LostTheMouse(_borderValueDisplay, e))
                 return;
 
             // The position goes on when the cursor is moved to the other side of the screen.
@@ -158,7 +159,7 @@ namespace CMiX.UI.Controls.Number
         private void PlaceCursorBack()
         {
             if (_dragging && _cursorDownScreenPos != null)
-                DragEditHelper.PlaceCursorAt(_cursorDownScreenPos.Value);
+                CursorWin32.PlaceCursorAt(_cursorDownScreenPos.Value);
         }
 
         private void CancelDrag()

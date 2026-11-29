@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 
 namespace CMiX.UI.Tests.Support
 {
@@ -10,8 +10,8 @@ namespace CMiX.UI.Tests.Support
         [ModuleInitializer]
         internal static void Install()
         {
-            DragEditHelper.CursorPlacer = _ => { };
-            DragEditHelper.ScreenBoundsAt = (_, _) => null;
+            CursorWin32.CursorPlacer = _ => { };
+            CursorWin32.ScreenBoundsAt = (_, _) => null;
         }
     }
 }

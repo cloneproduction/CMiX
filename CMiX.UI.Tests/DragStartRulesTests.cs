@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using Xunit;
 
 namespace CMiX.UI.Tests

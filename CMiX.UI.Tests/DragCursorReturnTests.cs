@@ -15,7 +15,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

@@ -8,7 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Interaction;
 
 namespace CMiX.UI.AttachedProperties

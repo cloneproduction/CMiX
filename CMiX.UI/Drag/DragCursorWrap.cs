@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.Interaction;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Drag
 {
     // Keeps a drag going when the real cursor reaches the edge of the window, like the continuous grab of Blender.
     // The cursor of the captured element hides when the drag starts (DragStartRules), or at once when the control calls HideCursor on the press.
@@ -98,7 +98,7 @@ namespace CMiX.UI.Controls.Parts
                 arrival = destination;
                 departure = screen;
                 waited = 0;
-                DragEditHelper.PlaceCursorAt(new Point(destination.X, destination.Y));
+                CursorWin32.PlaceCursorAt(new Point(destination.X, destination.Y));
             }
 
             return last;
@@ -114,10 +114,10 @@ namespace CMiX.UI.Controls.Parts
         // The part of the window on the screen of the point. The whole screen when the window is not known.
         private PixelRect? RegionAt(PixelPoint point)
         {
-            if (DragEditHelper.ScreenBoundsAt(visual, point) is not { } screenBounds)
+            if (CursorWin32.ScreenBoundsAt(visual, point) is not { } screenBounds)
                 return null;
 
-            if (DragEditHelper.WindowBoundsAt(visual) is not { } window)
+            if (CursorWin32.WindowBoundsAt(visual) is not { } window)
                 return screenBounds;
 
             var visible = window.Intersect(screenBounds);

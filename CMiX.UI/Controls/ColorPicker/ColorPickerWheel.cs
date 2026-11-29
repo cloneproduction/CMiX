@@ -8,7 +8,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 
 namespace CMiX.UI.Controls.ColorPicker
 {
@@ -71,14 +71,14 @@ namespace CMiX.UI.Controls.ColorPicker
         {
             if (_isDragging && e.Pointer.Captured == this)
             {
-                if (DragEditHelper.LostTheMouse(this, e))
+                if (CursorWin32.LostTheMouse(this, e))
                     return;
 
                 // The position goes on when the cursor is moved to the other side of the screen.
                 var position = _wrap?.Position(e) ?? e.GetPosition(this);
 
                 if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-                    _offset += (position - _lastPointer) * (DragEditHelper.FineSpeed - 1);
+                    _offset += (position - _lastPointer) * (CursorWin32.FineSpeed - 1);
 
                 _lastPointer = position;
                 SetColor(position + _offset);
@@ -122,7 +122,7 @@ namespace CMiX.UI.Controls.ColorPicker
             if (GetColorLocation() is not { } location)
                 return;
 
-            DragEditHelper.PlaceCursorAt(this, location);
+            CursorWin32.PlaceCursorAt(this, location);
         }
 
         private void SetCursor()

@@ -4,7 +4,7 @@
 using System;
 using Avalonia;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Drag
 {
     // A press becomes a drag when the pointer moves Distance pixels or more. A shorter move is a click.
     public static class DragStartRules

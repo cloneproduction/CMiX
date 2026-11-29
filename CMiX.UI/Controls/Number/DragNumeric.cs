@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Controls.Number

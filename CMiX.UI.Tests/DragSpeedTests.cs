@@ -7,16 +7,16 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // Shift slows a drag down to DragEditHelper.FineSpeed, and Ctrl speeds it up.
+    // Shift slows a drag down to CursorWin32.FineSpeed, and Ctrl speeds it up.
     public class DragSpeedTests
     {
-        private const double FineSpeed = DragEditHelper.FineSpeed;
+        private const double FineSpeed = CursorWin32.FineSpeed;
 
         // The saturation of the wheel after a press at the given local point and the moves that follow.
         private static double SaturationAfter(Point pressAt, params (Point At, KeyModifiers Modifiers)[] moves)

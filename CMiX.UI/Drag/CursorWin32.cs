@@ -8,11 +8,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.Interaction;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Drag
 {
-    // The app is Windows only, so the cursor wrap keeps using user32.
-    // All coordinates here are physical screen pixels.
-    internal static class DragEditHelper
+    // The platform seam of the system cursor, user32. A test replaces its statics.
+    internal static class CursorWin32
     {
         [DllImport("User32.dll")]
         private static extern bool SetCursorPos(int X, int Y);

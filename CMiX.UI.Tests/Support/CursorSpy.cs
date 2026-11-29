@@ -1,5 +1,5 @@
 using Avalonia;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 
 namespace CMiX.UI.Tests.Support
 {
@@ -11,12 +11,12 @@ namespace CMiX.UI.Tests.Support
 
         public CursorSpy()
         {
-            previous = DragEditHelper.CursorPlacer;
-            DragEditHelper.CursorPlacer = Placed.Add;
+            previous = CursorWin32.CursorPlacer;
+            CursorWin32.CursorPlacer = Placed.Add;
         }
 
         public List<Point> Placed { get; } = new();
 
-        public void Dispose() => DragEditHelper.CursorPlacer = previous;
+        public void Dispose() => CursorWin32.CursorPlacer = previous;
     }
 }

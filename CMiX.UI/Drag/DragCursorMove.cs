@@ -3,7 +3,7 @@
 
 using Avalonia.Input;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Drag
 {
     // The cursor of a drag that moves an item: a card or a row of the tree.
     public static class DragCursorMove
