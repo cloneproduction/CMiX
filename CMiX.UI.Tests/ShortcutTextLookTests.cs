@@ -4,9 +4,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
-using CMiX.UI.Mathematics;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Themes;
 using Xunit;
 
 namespace CMiX.UI.Tests

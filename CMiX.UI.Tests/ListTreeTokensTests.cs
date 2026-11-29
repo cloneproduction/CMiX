@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
-using CMiX.UI.Mathematics;
+using CMiX.UI.Themes;
 using Xunit;
 
 namespace CMiX.UI.Tests

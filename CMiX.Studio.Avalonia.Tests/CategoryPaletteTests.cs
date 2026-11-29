@@ -5,7 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.UI.Mathematics;
+using CMiX.UI.Themes;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests

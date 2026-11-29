@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
-using CMiX.UI.Mathematics;
 using CMiX.UI.Themes;
 using Xunit;
 

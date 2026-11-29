@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.UI.Mathematics;
+using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Themes
 {

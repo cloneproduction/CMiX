@@ -4,7 +4,7 @@
 using System;
 using Avalonia.Media;
 
-namespace CMiX.UI.Mathematics
+namespace CMiX.UI.Themes
 {
     // The hover of Blender (widget_active_color): more saturation and more lightness in HSL. The alpha stays.
     public static class HoverRules

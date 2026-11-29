@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
-using CMiX.UI.Mathematics;
 using CMiX.UI.Themes;
 using Xunit;
 
