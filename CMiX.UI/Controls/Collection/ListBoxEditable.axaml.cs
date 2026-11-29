@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Drag;
 using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Collection

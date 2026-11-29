@@ -9,10 +9,10 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
-using CMiX.UI.Behaviors;
 using Avalonia.LogicalTree;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Views
 {

@@ -11,7 +11,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using CMiX.UI.AttachedProperties;
+using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

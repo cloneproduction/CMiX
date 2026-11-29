@@ -11,8 +11,8 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Popups;
 
 namespace CMiX.UI.Controls.Collection

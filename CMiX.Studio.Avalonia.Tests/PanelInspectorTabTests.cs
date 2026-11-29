@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
             var tree = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
             var toggle = tree.Rows.RowOf(screen.LayerNode)!.Toggles
-                .GetVisualDescendants().OfType<ToggleButton>().First(button => CMiX.UI.AttachedProperties.ToggleDrag.GetGroup(button) == "visibility");
+                .GetVisualDescendants().OfType<ToggleButton>().First(button => CMiX.UI.Drag.ToggleDrag.GetGroup(button) == "visibility");
             var point = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), screen.Window)!.Value;
 
             screen.Window.Click(point);

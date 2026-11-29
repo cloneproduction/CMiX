@@ -9,9 +9,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
-using CMiX.UI.AttachedProperties;
 
-namespace CMiX.UI.Behaviors
+namespace CMiX.UI.Drag
 {
     // A drag over toggle buttons that sets them all to one state, as the eye column of a layer list does.
     // Install it once on a window. A press on a button with a ToggleDrag.Group starts a stroke. The press itself

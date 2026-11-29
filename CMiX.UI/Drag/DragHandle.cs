@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Drag
 {
     public static class DragHandle
     {
