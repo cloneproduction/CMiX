@@ -77,12 +77,16 @@ and they win over the first rule of Answers.
 
 - State objects use CommunityToolkit.Mvvm (ObservableObject, [ObservableProperty],
   RelayCommand, AsyncRelayCommand). Services are singletons, registered in
-  `AddCMiXCore` with constructor injection. No static state. Each host starts its peer
+  `AddCMiXCore` with constructor injection. No static state. The one exception is the
+  platform seam `CursorWin32`: one system cursor per process, and its settable statics let a
+  test replace user32. Each host starts its peer
   with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngine`).
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
   files and hashes use System.Text.Json with ProjectSerializer.Options.
 - Namespaces follow the folder. The views of CMiX.Studio.Avalonia keep the one namespace
   CMiX.Studio.Avalonia.Views for the view locator (see docs/DEVELOPMENT.md).
+  A support control that is not the view of a model is in a child namespace that
+  `ViewModelToViewTemplate.ExcludedNamespaces` names: `Controls`, `Managers`, `Menus`, `Modulation`, `Windows`.
   CMiX.Core has nullable disabled; the Avalonia
   projects have it enabled.
 - The UI never waits for Redis. Every store call runs on a background task.
@@ -122,6 +126,7 @@ A control never sets the space around itself. Its parent sets it.
 - The panels that hold their gap: `StackPanelPositioned` and `DockPanelPositioned` are stitched: no gap, and the joined controls share one line (set no Spacing on them). `ExpanderIndented` has
   `PaddingSection` around its content (a card that holds cards sets `Padding="0"`). `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
+  The root of the content of a view is a `StackPanelSections`: its style holds the gap `SpacingMD` between the sections.
 - A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`Row.axaml`): use
   `MenuItemContext`, `ButtonItem` or `ContentControlRow`. A new row theme is `BasedOn` `RowItem`, or `RowItemContent`
   when it shows content. `RowItem` holds only the states. Each row theme sets its own size, and it never targets a
@@ -135,7 +140,10 @@ A control never sets the space around itself. Its parent sets it.
   (a text) or `RowNameBoxPadding` (a name box).
 - A part that hides takes its gap with it: a margin on that part is an exception.
 - An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
-- Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding` or a `Spacing` in every `.axaml` file.
+- A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
+  `VerticalAlignment` of a `TextBlock`, `Stretch`, a root `StackPanel` with `SpacingMD`. `StyleCopyTests` fails on a copy.
+- Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding`, a `Spacing`, a size (`Width`, `Height`, `Min...`,
+  `Max...`), an `Indentation`, an `Opacity` or a `StrokeThickness` in every `.axaml` file.
   A UI task is done only when this test passes:
   `dotnet test CMiX.Studio.Avalonia.Tests --filter FullyQualifiedName~SizeLiteralTests`.
 
@@ -159,7 +167,12 @@ A control never sets the space around itself. Its parent sets it.
   the code that reads the visual tree. `DependencyInjection` holds `AddCMiXStudio`.
 - A new type goes into the folder of its job. When no folder fits, make a folder with the
   name of the job. Do not put it into a folder because it is "a service".
+- The same holds for CMiX.UI. An attached property, a behavior and a converter go into the
+  folder of their job, next to the types they serve: `ClosePopupBehavior` is in `Popups`.
+  There is no AttachedProperties, Behaviors or Resources folder. A converter that serves
+  the views of many folders (`ColorToBrushConverter`) stays in `Converters`.
 - One type per file. A file has the name of its type. A private nested type is allowed.
+  `OneTypePerFileTests` keeps it so in CMiX.UI, CMiX.Studio.Avalonia and CMiX.Core.
 - A class name says what the class does. Service, Helper and Util are not names. Manager
   stays the word of the Core managers. A type that tells the user something is a `...Notice`.
   A type that asks the user a question is a `...Prompt`. A type that holds the rules of one
@@ -220,6 +233,12 @@ A control never sets the space around itself. Its parent sets it.
 - A domain view keeps the exact name of its model, for the view locator.
   Theme keys follow the same order.
   `x:Name` in XAML is camelCase.
+- A type that is not a control reads from the thing to its role: the thing first, then what it does
+  with it. Examples: `DragStartRules`, `PointerAwayCloser`, `SearchScope`, `TreeDropRules`.
+- A subclass keeps the word of its base class: `MainWindowDialogManager : DialogManager`.
+- A converter is `<Input>To<Output>Converter` when it changes one value of one type
+  (`ColorToBrushConverter`, `NullToVisibilityConverter`). Else it is `<Thing>Converter`
+  (`CategoryToneConverter`, `PeerSyncStateConverter`).
 
 ### Names that do not change without a plan
 
