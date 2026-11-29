@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources">
+    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels">
 
     <ui:StackPanelSections>
 
@@ -19,7 +19,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static Resources:EnumProviders.LightType}"
+            ItemsSource="{x:Static StudioViewModels:EnumProviders.LightType}"
             ResetCommand="{Binding LightTypeSelector.ResetCommand}"
             SelectedItem="{Binding LightTypeSelector.Value}" />
 

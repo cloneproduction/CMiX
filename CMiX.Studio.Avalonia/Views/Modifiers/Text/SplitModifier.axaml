@@ -4,12 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:TextModifiers="clr-namespace:CMiX.Core.Text.Modifiers;assembly=CMiX.Core"
-    xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources">
+    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels">
     <ui:StackPanelSections>
 
         <ui:ListBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static Resources:EnumProviders.SplitType}"
+            ItemsSource="{x:Static StudioViewModels:EnumProviders.SplitType}"
             ResetCommand="{Binding Type.ResetCommand}"
             SelectedItem="{Binding Type.Value}" />
 

@@ -5,7 +5,7 @@ using System;
 using System.Linq;
 using Avalonia.Media;
 
-namespace CMiX.Studio.Avalonia.Resources
+namespace CMiX.Studio.Avalonia.ViewModels
 {
     public static class EnumProviders
     {
