@@ -116,7 +116,7 @@ namespace CMiX.UI.Controls.Number
             AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing, () => new[] { TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty);
-            CornerRadiusToken.Follow(this, RadiusTokenProperty);
+            this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

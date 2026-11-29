@@ -30,7 +30,7 @@ namespace CMiX.UI.Controls.Parts
         // The shape is bound at style priority, so a value that the template or a local setter gives wins.
         public BorderPositioned()
         {
-            CornerRadiusToken.Follow(this, RadiusTokenProperty);
+            this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
             this.Bind(CornerRadiusProperty, this.GetObservable(PlaceCornersProperty), BindingPriority.Style);
             this.Bind(BorderThicknessProperty, this.GetResourceObservable("OutlineThickness"), BindingPriority.Style);
             this.Bind(ClipToBoundsProperty, this.GetObservable(ClipsContentProperty), BindingPriority.Style);
