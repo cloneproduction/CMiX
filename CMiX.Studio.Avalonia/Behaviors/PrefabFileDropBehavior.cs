@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.ViewModels;
-using CMiX.UI.Behaviors;
+using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.Behaviors
 {

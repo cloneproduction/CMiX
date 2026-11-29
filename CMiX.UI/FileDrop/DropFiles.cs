@@ -9,7 +9,7 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 
-namespace CMiX.UI.Behaviors
+namespace CMiX.UI.FileDrop
 {
     // The paths of one drag, classified once. DragOver reads this record and does not read the disk.
     // Data is the data object of the drag. A drag with other data is a new drag.

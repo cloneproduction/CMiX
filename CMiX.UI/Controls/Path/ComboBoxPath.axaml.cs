@@ -12,8 +12,8 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using CMiX.UI.Behaviors;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.FileDrop;
 
 namespace CMiX.UI.Controls.Path
 {

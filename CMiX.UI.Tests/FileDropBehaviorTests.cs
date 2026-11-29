@@ -5,7 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Threading;
-using CMiX.UI.Behaviors;
+using CMiX.UI.FileDrop;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Behaviors;
+using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.Behaviors.ListTree
 {

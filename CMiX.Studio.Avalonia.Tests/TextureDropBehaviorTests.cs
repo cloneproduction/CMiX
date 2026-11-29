@@ -6,9 +6,9 @@ using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Behaviors;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.UI.Behaviors;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.UI.FileDrop;
 using Image = CMiX.Core.Texturing.Sources.Image;
 
 namespace CMiX.Studio.Avalonia.Tests

@@ -4,7 +4,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace CMiX.UI.Behaviors
+namespace CMiX.UI.FileDrop
 {
     public class PathsDroppedEventArgs : EventArgs
     {

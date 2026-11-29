@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Xaml.Interactivity;
 
-namespace CMiX.UI.Behaviors
+namespace CMiX.UI.FileDrop
 {
     // Lets a control accept files dragged from the file explorer. The behavior only finds the
     // paths. What to do with them is up to the one who handles PathsDropped, or who overrides
