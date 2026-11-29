@@ -12,7 +12,7 @@ using Avalonia.Threading;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Search;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Controls.Enum
 {
     // Gives a ComboBox a search field at the top of its drop-down. The theme of the ComboBox holds the field (a TextBoxSearch named
     // PART_ComboSearch) and shows it when IsSearchable is true. The field filters the rows by their text, in any case. Down and Up move a highlight
