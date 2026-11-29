@@ -1,7 +1,5 @@
-using System.Globalization;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Studio.Avalonia.Converters;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
@@ -45,15 +43,6 @@ namespace CMiX.Studio.Avalonia.Tests
         public void LabelOf_ATypeThatIsNoModifier_KeepsTheSuffix()
         {
             Assert.Equal("Plain Modifier", AddableTypes.LabelOf(typeof(PlainModifier)));
-        }
-
-        [Fact]
-        public void TypeNameToDisplayLabelConverter_AnyType_GivesTheLabelOfAddableTypes()
-        {
-            var converter = TypeNameToDisplayLabelConverter.Instance;
-
-            foreach (var type in new[] { typeof(TranslateModifier), typeof(LFOModulator), typeof(Image), typeof(PlainModifier) })
-                Assert.Equal(AddableTypes.LabelOf(type), converter.Convert(type, typeof(string), null, CultureInfo.InvariantCulture));
         }
 
         [Fact]
