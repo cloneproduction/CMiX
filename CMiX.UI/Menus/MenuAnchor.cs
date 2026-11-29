@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using CMiX.UI.Popups;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Menus
 {
     // Which row of a menu opens under the pointer, as in Blender. The menu that opens at the pointer puts
     // the middle of the anchor row on the pointer (see PopupFrame).

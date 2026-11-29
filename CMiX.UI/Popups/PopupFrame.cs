@@ -7,7 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
-using CMiX.UI.AttachedProperties;
+using CMiX.UI.Menus;
 
 namespace CMiX.UI.Popups
 {
