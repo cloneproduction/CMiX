@@ -159,7 +159,7 @@
                         <!-- Reserves space so the popup does not resize when a message appears. -->
                         <TextBlock
                             x:Name="errorText"
-                            MinHeight="40"
+                            MinHeight="{DynamicResource SettingsSyncErrorMinHeight}"
                             Text="{Binding ErrorText}"
                             Foreground="{DynamicResource StatusDangerBrush}"
                             TextWrapping="Wrap" />

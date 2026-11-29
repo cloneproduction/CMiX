@@ -37,6 +37,8 @@
     <!-- The least width of the visible panel of a message dialog. -->
     <x:Double x:Key="DialogMinWidth">380</x:Double>
     <x:Double x:Key="ColorWheelSize">200</x:Double>
+    <!-- The width of the brightness slider at the side of the color wheel. -->
+    <x:Double x:Key="ColorWheelSliderWidth">16</x:Double>
 
     <!-- Multi line text boxes: two lines and four lines. -->
     <x:Double x:Key="TextAreaHeight2">40</x:Double>
@@ -56,6 +58,9 @@
     <x:Int32 x:Key="ListEditableVisibleItems">4</x:Int32>
     <Thickness x:Key="ListEditablePadding">4</Thickness>
     <x:Int32 x:Key="ComboBoxVisibleItems">7</x:Int32>
+    <!-- The width of the toggle with the chevron, and the width of the drop down of a ComboBox. -->
+    <x:Double x:Key="ComboBoxToggleWidth">22</x:Double>
+    <x:Double x:Key="ComboBoxDropDownWidth">266</x:Double>
 
     <!-- The size of the text: about half a row of ControlHeightMD, rounded. -->
     <x:Double x:Key="FontSizeMD">12</x:Double>
@@ -139,6 +144,10 @@
 
     <!-- The width of the list inside the Add panel, without the card around it. -->
     <x:Double x:Key="AddPanelWidth">200</x:Double>
+
+    <!-- The sync views. The least height of the list of peers, and the room for an error message, so the popup does not resize. -->
+    <x:Double x:Key="PanelSyncPeersMinHeight">50</x:Double>
+    <x:Double x:Key="SettingsSyncErrorMinHeight">40</x:Double>
 
     <!-- The project tree. Tests pin the numbers that the code also holds. -->
     <!-- The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSize) sits in it with

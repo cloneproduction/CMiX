@@ -18,7 +18,7 @@
                     Theme="{StaticResource ColorPickerWheel}" />
 
                 <ui:SliderCMiX
-                    Width="16"
+                    Width="{DynamicResource ColorWheelSliderWidth}"
                     IsEditable="False"
                     Maximum="1"
                     Minimum="0"

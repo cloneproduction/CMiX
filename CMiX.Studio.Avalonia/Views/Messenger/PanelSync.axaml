@@ -39,7 +39,7 @@
                         Text="Lag" />
                 </Grid>
                 <ItemsControl
-                    MinHeight="50"
+                    MinHeight="{DynamicResource PanelSyncPeersMinHeight}"
                     ItemsSource="{Binding Peers}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

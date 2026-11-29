@@ -136,7 +136,7 @@
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         ui:ToggleButtonWheel.IsSteppable="False"
-                        Width="22">
+                        Width="{DynamicResource ComboBoxToggleWidth}">
                         <ToggleButton.Content>
                             <ui:Chevron
                                 ClosedAngle="0"
@@ -151,7 +151,7 @@
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         PlacementTarget="{TemplateBinding}"
                         VerticalOffset="{DynamicResource SpacingStitched}"
-                        Width="266">
+                        Width="{DynamicResource ComboBoxDropDownWidth}">
                         <ui:DropdownFrame Name="DropDownBorder">
                             <Grid>
                                 <ScrollViewer Name="DropDownScrollViewer" Theme="{DynamicResource ScrollViewerDropdown}">
