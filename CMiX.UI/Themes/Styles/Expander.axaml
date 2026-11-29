@@ -107,7 +107,6 @@
                     Name="summary"
                     DockPanel.Dock="Right"
                     Padding="{DynamicResource RowNamePadding}"
-                    VerticalAlignment="Center"
                     FontSize="{DynamicResource FontSizeMD}"
                     Foreground="{DynamicResource TextQuietBrush}"
                     Text="{Binding $parent[ui:ExpanderIndented].Summary}">

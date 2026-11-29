@@ -87,8 +87,7 @@
                                 IsHitTestVisible="False"
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"
                                 Padding="{DynamicResource PaddingControl}"
-                                Text="{TemplateBinding Caption}"
-                                VerticalAlignment="Center" />
+                                Text="{TemplateBinding Caption}" />
 
                             <Label
                                 Name="textDisplay"

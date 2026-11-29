@@ -25,9 +25,7 @@
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxKeyGesture}">
         <TextBlock
             x:Name="gestureText"
-            Padding="{DynamicResource PaddingControlTight}"
-            VerticalAlignment="Center"
-            Foreground="{DynamicResource ForegroundBrush}" />
+            Padding="{DynamicResource PaddingControlTight}" />
     </ui:BorderPositioned>
 
 </UserControl>

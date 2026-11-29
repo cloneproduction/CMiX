@@ -15,7 +15,6 @@
                         IconKey="{TemplateBinding IconKey}" />
                     <TextBlock
                         Name="PART_Name"
-                        VerticalAlignment="Center"
                         TextTrimming="CharacterEllipsis"
                         Text="{TemplateBinding Text}" />
                 </DockPanel>

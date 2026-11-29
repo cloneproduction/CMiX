@@ -14,8 +14,6 @@
                         Grid.Column="0"
                         Margin="{DynamicResource GapEndMD}"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource ForegroundBrush}"
                         Text="{TemplateBinding Caption}" />
                     <ContentPresenter
                         Grid.Column="1"

@@ -10,7 +10,6 @@
                 <TextBlock
                     Name="valueDisplay"
                     HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
                     Text="{Binding}" />
             </DataTemplate>
         </Setter>

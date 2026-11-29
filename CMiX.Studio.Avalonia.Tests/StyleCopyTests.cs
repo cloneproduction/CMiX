@@ -32,16 +32,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.UI/Controls/String/TextBoxKeyGesture.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.2"),
-            ("CMiX.UI/Controls/String/TextBoxKeyGesture.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/ContentCaptioned.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/ContentCaptioned.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/ContentIconName.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/DragValue.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/Expander.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/Menu/ContextMenu.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/Sliders/Slider.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
-            ("CMiX.UI/Themes/Styles/ToolTip.axaml", "VerticalAlignment=\"Center\"", "Step 1.2"),
             ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),
             ("CMiX.Studio.Avalonia/Views/Beat/PanelBeat.axaml", "VerticalAlignment=\"Center\"", "Step 1.3"),
             ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "Step 1.3"),

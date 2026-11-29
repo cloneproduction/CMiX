@@ -58,7 +58,6 @@
                             Name="PART_InputGestureText"
                             Grid.Column="2"
                             Margin="{DynamicResource GapStartControl}"
-                            VerticalAlignment="Center"
                             Classes="shortcut"
                             IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}"
                             Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureText}}" />
