@@ -38,7 +38,6 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "StrokeThickness=\"0.2\"", "The drawing of the color wheel, not a layout."),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "StrokeThickness=\"0.5\"", "The drawing of the color wheel, not a layout."),
             ("CMiX.UI/Themes/Styles/Menu/PopupFlyout.axaml", "Property=\"Width\" Value=\"300\"", "the width of a popup flyout, to put on the scale"),
-            ("CMiX.UI/Controls/Collection/ListGroupedSearch.axaml", "Property=\"Opacity\" Value=\"0.4\"", "A disabled row is 0.4 and OpacityDisabled is 0.5. The owner decides the one value."),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),

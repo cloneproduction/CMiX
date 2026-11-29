@@ -230,7 +230,7 @@ namespace CMiX.UI.Tests
             var off = list.RowVisuals[2];
 
             Assert.Contains("disabled", off.Classes);
-            Assert.Equal(0.4, off.Opacity);
+            Assert.Equal(Tokens.Get<double>("OpacityDisabled"), off.Opacity);
             Assert.DoesNotContain("disabled", list.RowVisuals[1].Classes);
         }
 

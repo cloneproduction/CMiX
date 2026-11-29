@@ -9,7 +9,7 @@
     <UserControl.Styles>
         <!-- The look of a row is ContentControlRow. -->
         <Style Selector="ContentControl.row.disabled">
-            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
         <Style Selector="ContentControl.row.header.dimmed">
             <Setter Property="Opacity" Value="{DynamicResource OpacityHeaderDimmed}" />
