@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (provider, _, viewModel) = windows.ShowMainWindow();
 
-            Assert.Same(provider.GetRequiredService<ShortcutSettings>(), viewModel.ShortcutSettings);
+            Assert.Same(provider.GetRequiredService<SettingsShortcutViewModel>(), viewModel.SettingsShortcut);
         }
 
         [AvaloniaFact]
@@ -144,7 +144,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
             Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
-            Assert.False(viewModel.ShortcutSettings.IsSectionOpen);
+            Assert.False(viewModel.SettingsShortcut.IsSectionOpen);
         }
 
         [AvaloniaTheory]
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
             Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
-            Assert.True(viewModel.ShortcutSettings.IsSectionOpen);
+            Assert.True(viewModel.SettingsShortcut.IsSectionOpen);
         }
     }
 }

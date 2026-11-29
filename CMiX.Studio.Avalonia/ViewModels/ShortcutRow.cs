@@ -10,9 +10,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
     // One command of the shortcut map.
     public sealed class ShortcutRow : ObservableObject
     {
-        private readonly ShortcutSettings owner;
+        private readonly SettingsShortcutViewModel owner;
 
-        internal ShortcutRow(ShortcutSettings owner, string name, string label)
+        internal ShortcutRow(SettingsShortcutViewModel owner, string name, string label)
         {
             this.owner = owner;
             Name = name;

@@ -13,7 +13,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.ViewModels
 {
     // The settings panel edits the shortcut map with this. Each change goes into the map and into the file.
-    public sealed class ShortcutSettings : ObservableObject
+    public sealed class SettingsShortcutViewModel : ObservableObject
     {
         // The labels that the settings tab shows. A name that is not here shows the part after the dot.
         private static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private readonly ShortcutMap map;
         private readonly List<ShortcutRow> rows = new();
 
-        public ShortcutSettings(ShortcutMap map)
+        public SettingsShortcutViewModel(ShortcutMap map)
         {
             this.map = map;
 

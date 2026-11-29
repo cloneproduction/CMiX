@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             Assert.Same(PanelChoice.Settings, viewModel.RightPanel);
-            Assert.True(viewModel.ShortcutSettings.IsSectionOpen);
+            Assert.True(viewModel.SettingsShortcut.IsSectionOpen);
             Assert.False(PopupOf(edit).IsOpen);
         }
     }

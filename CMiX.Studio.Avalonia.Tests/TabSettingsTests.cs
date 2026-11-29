@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
             // A closed expander does not attach its content. The binding resolves when it opens.
             expander.IsExpanded = true;
             TestServiceProviderFactory.Pump();
-            Assert.Same(viewModel.ShortcutSettings, ((Control)expander.Content!).DataContext);
+            Assert.Same(viewModel.SettingsShortcut, ((Control)expander.Content!).DataContext);
         }
 
         [AvaloniaFact]
@@ -112,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scroller = expander.FindAncestorOfType<ScrollViewer>()!;
             var top = expander.TranslatePoint(new Point(0, 0), scroller)!.Value.Y;
             Assert.InRange(top, 0, scroller.Viewport.Height);
-            Assert.True(viewModel.ShortcutSettings.IsSectionOpen);
+            Assert.True(viewModel.SettingsShortcut.IsSectionOpen);
         }
 
         [AvaloniaFact]
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Click(header);
             TestServiceProviderFactory.Pump();
 
-            Assert.False(viewModel.ShortcutSettings.IsSectionOpen);
+            Assert.False(viewModel.SettingsShortcut.IsSectionOpen);
             Assert.False(expander.IsExpanded);
         }
 

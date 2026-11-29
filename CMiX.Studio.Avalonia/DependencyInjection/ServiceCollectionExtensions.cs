@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
                 shortcuts.Load();
                 return shortcuts;
             });
-            services.AddSingleton<ShortcutSettings>();
+            services.AddSingleton<SettingsShortcutViewModel>();
             services.AddSingleton<IDialogService>(provider => new DialogService(
                 new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory()),
                 viewModelFactory: type => provider.GetService(type)));

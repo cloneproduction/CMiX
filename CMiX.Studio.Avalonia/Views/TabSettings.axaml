@@ -28,9 +28,9 @@
 
             <ui:ExpanderIndented
                 Header="Shortcuts"
-                IsExpanded="{Binding ShortcutSettings.IsSectionOpen, Mode=TwoWay}"
-                ui:BringIntoView.When="{Binding ShortcutSettings.IsSectionOpen}">
-                <Views:SettingsShortcut DataContext="{Binding ShortcutSettings}" />
+                IsExpanded="{Binding SettingsShortcut.IsSectionOpen, Mode=TwoWay}"
+                ui:BringIntoView.When="{Binding SettingsShortcut.IsSectionOpen}">
+                <Views:SettingsShortcut DataContext="{Binding SettingsShortcut}" />
             </ui:ExpanderIndented>
 
         </StackPanel>

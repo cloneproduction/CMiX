@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              ControlRegistry registry,
                              UndoManager undoManager,
                              ShortcutMap shortcuts,
-                             ShortcutSettings shortcutSettings,
+                             SettingsShortcutViewModel settingsShortcut,
                              InterfaceState interfaceState,
                              PathDropRules pathDropRules,
                              ProjectTree projectTree,
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Shortcuts = shortcuts;
             Interface = interfaceState;
             interfaceState.PropertyChanged += OnInterfacePropertyChanged;
-            ShortcutSettings = shortcutSettings;
+            SettingsShortcut = settingsShortcut;
             UndoCommand = new RelayCommand(undoManager.Undo, () => undoManager.CanUndo);
             RedoCommand = new RelayCommand(undoManager.Redo, () => undoManager.CanRedo);
             undoManager.Changed += () =>
@@ -98,7 +98,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public Views.PanelFocusCycle PanelFocus { get; }
 
         // The settings panel edits the shortcuts with this.
-        public ShortcutSettings ShortcutSettings { get; }
+        public SettingsShortcutViewModel SettingsShortcut { get; }
 
         // The settings panel edits the interface settings with this. The tree uses the same object.
         public InterfaceState Interface { get; }
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         private void ShowShortcuts()
         {
             ShowChoice(PanelChoice.Settings);
-            ShortcutSettings.IsSectionOpen = true;
+            SettingsShortcut.IsSectionOpen = true;
         }
 
         // A side that shows the choice keeps it. Else the right side shows it from now on.

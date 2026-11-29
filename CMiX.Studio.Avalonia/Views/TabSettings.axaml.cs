@@ -5,7 +5,7 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The settings of the app. Its Shortcuts section opens with ShortcutSettings.IsSectionOpen.
+    // The settings of the app. Its Shortcuts section opens with SettingsShortcut.IsSectionOpen.
     public partial class TabSettings : UserControl
     {
         public TabSettings()
