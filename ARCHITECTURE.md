@@ -86,7 +86,7 @@ Classes that are several shapes at once, or none:
 | Shape | Main classes |
 |---|---|
 | View | Everything in `Views/`: one view for each Core control with the same name (`Blur`, `Layer`, `ModelEntity`, ...), `MainWindow`, `ListTreeProject`, `PanelInspector`, `PanelSync`, `AssetManager`, `MainMenu` (the view), `PanelFocusCycle` (moves the focus between the panels), the tree parts (`AddPanel`, `PrefabRowMenu`, `TogglesRow`, ...), the converters and the behaviors, among them the behaviors of the tree in `Behaviors/ListTree`. |
-| ViewModel | `MainViewModel`, `MainMenuViewModel`, `ProjectFileViewModel`, `MainWindowController`, `SettingsShortcutViewModel`, `PanelChoice`, and the tree: `ProjectTree`, `TreeNode`, `TreeGroup`, `TreeAdd`, `TreeViewHooks`. |
+| ViewModel | `MainViewModel`, `MainMenuViewModel`, `ProjectFileViewModel`, `ToolbarWindowViewModel`, `SettingsShortcutViewModel`, `PanelChoice`, and the tree: `ProjectTree`, `TreeNode`, `TreeGroup`, `TreeAdd`, `TreeViewHooks`. |
 | Service | `ShortcutMap`, `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `PathDropRules`, `UnsavedChanges`, `UnsavedChangesPrompt`, `MessageNotice`, `MoveBlockedNotice`, `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Notices`, `Settings` and `Session`, named for their job. |
 | Model, Message | None. |
 
@@ -95,7 +95,7 @@ Several at once, or none:
 | Class | What it is |
 |---|---|
 | `ManagerReorderService` | Named a service. It is a small ViewModel (observable, 2 commands), one for each list. It lives in `ViewModels` since 2026-11-24. |
-| `MainViewModel`, `MainWindowController` | ViewModels that also implement `IControl`. `ToModel` and `FromModel` throw. `MainMenuViewModel` dropped it on 2026-11-19. |
+| `MainViewModel`, `ToolbarWindowViewModel` | ViewModels that also implement `IControl`. `ToModel` and `FromModel` throw. `MainMenuViewModel` dropped it on 2026-11-19. |
 | `ViewModelToViewTemplate` | The view locator. It finds the view by the type name of the control. |
 | `TreeViewHooks` | A set of callbacks, one per tree view. `TreeViewSet` in `ProjectTree` holds them and picks the active view. See `ViewModels/Tree/README.md`. |
 | `AnimatedDouble`, `BeatAnimations` | Animation helpers. I did not read them in detail. |
@@ -212,7 +212,7 @@ Names that collide:
 | Class | What it uses |
 |---|---|
 | `MainMenuViewModel` | Clean since 2026-11-19: no Avalonia type. It holds only `QuitCommand`. |
-| `MainWindowController` | Takes an Avalonia `Window` as the command parameter and changes its state. |
+| `ToolbarWindowViewModel` | Takes an Avalonia `Window` as the command parameter and changes its state. |
 | `SettingsShortcutViewModel`, `ShortcutMap` | Avalonia input types. |
 | `PanelFocusCycle` | Uses `CMiX.Studio.Avalonia.Views` and Avalonia. |
 | `MessageNotice`, `MoveBlockedNotice`, `UnsavedChangesPrompt` | Open windows from `Views.Dialogs`. They sit behind interfaces, so their users stay clean. |
@@ -226,7 +226,7 @@ Core has no Avalonia reference.
 |---|---|---|
 | `App.MessageNotice`, `App._crashSaveProject` | Studio | A comment in `App.axaml.cs` gives the reason for each. |
 | `InteractionHost.BeginDragHandler`, `Icons.Register`, `OutsideClick.Install` | CMiX.UI | The library has no container. |
-| `Application.Current` | 2 converters, `CategoryPalette`, 3 notice services, `MainWindowController` | To find a resource or the main window. |
+| `Application.Current` | 2 converters, `CategoryPalette`, 3 notice services, `ToolbarWindowViewModel` | To find a resource or the main window. |
 
 ### Optional and hidden dependencies
 

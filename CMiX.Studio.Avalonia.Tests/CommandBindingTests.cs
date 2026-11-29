@@ -171,5 +171,17 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(viewModel.ConnectCommand, button.Command);
             editButton.Flyout.Hide();
         }
+
+        [AvaloniaFact]
+        public void Show_TheWindowButtons_HoldTheWindowCommands()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var buttons = window.GetVisualDescendants().OfType<Views.Windows.ToolbarWindow>().Single();
+            var toolbarWindow = viewModel.ToolbarWindow;
+
+            Assert.Equal(
+                new ICommand?[] { toolbarWindow.CloseWindowCommand, toolbarWindow.MaximizeWindowCommand, toolbarWindow.MinimizeWindowCommand },
+                CommandsOf(buttons));
+        }
     }
 }

@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Views
         private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
             if (e.Source is ILogical source &&
-                source.FindLogicalAncestorOfType<Windows.MainWindowController>(true) != null)
+                source.FindLogicalAncestorOfType<Windows.ToolbarWindow>(true) != null)
                 return;
 
             if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)

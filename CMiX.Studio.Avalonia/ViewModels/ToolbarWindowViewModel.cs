@@ -9,9 +9,9 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    public class MainWindowController : ObservableObject
+    public class ToolbarWindowViewModel : ObservableObject
     {
-        public MainWindowController()
+        public ToolbarWindowViewModel()
         {
             CloseWindowCommand = new RelayCommand(CloseMainWindow);
             MinimizeWindowCommand = new RelayCommand<Window>(MinimizeWindow);

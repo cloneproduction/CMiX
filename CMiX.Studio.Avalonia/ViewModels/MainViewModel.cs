@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              SyncPeer sync,
                              ControlRepository controlRepository,
                              AssetManager assetManager,
-                             MainWindowController mainWindowController,
+                             ToolbarWindowViewModel toolbarWindow,
                              MainMenuViewModel mainMenu,
                              ProjectFileViewModel projectFile,
                              SettingsSyncViewModel settingsSync,
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             PathDropRules = pathDropRules;
             ProjectTree = projectTree;
             Sync = sync;
-            MainWindowController = mainWindowController;
+            ToolbarWindow = toolbarWindow;
             AssetManager = assetManager;
             MainMenu = mainMenu;
             ProjectFile = projectFile;
@@ -169,7 +169,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public MainMenuViewModel MainMenu { get; }
         public ProjectFileViewModel ProjectFile { get; }
         public SettingsSyncViewModel SettingsSync { get; }
-        public MainWindowController MainWindowController { get; set; }
+        public ToolbarWindowViewModel ToolbarWindow { get; set; }
         public Guid ID { get; set; }
     }
 }

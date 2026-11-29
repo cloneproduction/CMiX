@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<MainViewModel>();
             services.AddSingleton<ITempoStrip, MasterBeatTempo>();
             services.AddSingleton<BeatAnimations>();
-            services.AddSingleton<MainWindowController>();
+            services.AddSingleton<ToolbarWindowViewModel>();
             services.AddSingleton<MainMenuViewModel>();
             services.AddSingleton<ProjectFileViewModel>();
             services.AddSingleton<SettingsSyncViewModel>();

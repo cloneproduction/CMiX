@@ -5,9 +5,9 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views.Windows
 {
-    public partial class MainWindowController : UserControl
+    public partial class ToolbarWindow : UserControl
     {
-        public MainWindowController()
+        public ToolbarWindow()
         {
             InitializeComponent();
         }
