@@ -8,10 +8,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using CMiX.Studio.Avalonia.Converters;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Views
 {
     // The brush of the icon of a row of the tree. The values are the node, IsCursor of the node and IsSelected of the item.
     // A selected row and the cursor row show the icon white. Any other row shows it in the colour of its kind. With the parameter
