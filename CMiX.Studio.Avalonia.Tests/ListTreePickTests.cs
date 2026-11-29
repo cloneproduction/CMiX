@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static IReadOnlyList<ListTreeCandidate> CandidatesOf(Scene scene, TreeNode source)
         {
-            var service = new TreeDropService();
+            var service = new TreeDropRules();
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
             var candidates = new ListTreeCandidates(new ListTreeSlots(service), service, ListTreeSizes.Default);
             return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));

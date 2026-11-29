@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static IReadOnlyList<ListTreeSlot> SlotsOf(ListTreeSnapshot snapshot, ListTreeBlock block)
         {
-            var service = new TreeDropService();
+            var service = new TreeDropRules();
             return new ListTreeCandidates(new ListTreeSlots(service), service, ListTreeSizes.Default).SlotsOf(snapshot, block);
         }
 

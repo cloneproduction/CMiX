@@ -292,7 +292,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var entities = Scene.Group<EntitiesGroup>(scene.LayerNode);
             var modifiers = Scene.Group<ModifiersGroup>(entities.Children[0]);
             var foreignGroup = Scene.Group<ModifiersGroup>(entities.Children[1]);
-            var service = new TreeDropService();
+            var service = new TreeDropRules();
 
             Assert.True(service.CanDrop(modifiers.Children[1], modifiers.Children[0], DropPosition.Before));
             var moved = modifiers.Children[1].Item;
@@ -318,7 +318,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var entityNode = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
             var modifier = Scene.Group<ModifiersGroup>(entityNode).Children[0];
             var filter = Scene.Group<FiltersGroup>(scene.LayerNode).Children[0];
-            var service = new TreeDropService();
+            var service = new TreeDropRules();
 
             // A modifier does not go to filters, and a filter does not go to modifiers.
             Assert.False(service.CanDrop(modifier, Scene.Group<FiltersGroup>(scene.LayerNode), DropPosition.Inside));
@@ -334,7 +334,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var other = (Layer)scene.Composition.LayerManager.ManagerData.Items[1];
             scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
             var filter = (Blur)scene.Layer.TextureModifierManager.ManagerData.Items[0];
-            var service = new TreeDropService();
+            var service = new TreeDropRules();
             var otherFilters = Scene.Group<FiltersGroup>(scene.CompositionNode.Children[0].Children[1]);
 
             Assert.True(service.CanDrop(Scene.Group<FiltersGroup>(scene.LayerNode).Children[0], otherFilters, DropPosition.Inside));

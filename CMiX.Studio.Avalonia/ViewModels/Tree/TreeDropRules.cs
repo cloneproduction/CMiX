@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
     // An item moves in its own list, or to the list of the same kind of another owner.
     // A layer moves to another composition only if it shares no item with a layer that stays.
-    public sealed class TreeDropService
+    public sealed class TreeDropRules
     {
         private static bool TakesDropOf(TreeNode source, TreeNode target) =>
             TakesDropOfByKind(source, target) && ListOfTargetAccepts(source, target);

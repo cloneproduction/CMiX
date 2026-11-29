@@ -9,13 +9,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
     // The rules of the drag look are the rules of the drop itself.
     public sealed class TreeDragState
     {
-        private readonly TreeDropService dropService;
+        private readonly TreeDropRules dropRules;
 
         private readonly List<TreeNode> marked = new();
 
-        public TreeDragState(TreeDropService dropService)
+        public TreeDragState(TreeDropRules dropRules)
         {
-            this.dropService = dropService;
+            this.dropRules = dropRules;
         }
 
         // A group has a fixed place in its layer.
@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         // The marker shows nothing over a blocked row.
         public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) =>
-            !target.IsDropBlocked && dropService.CanDrop(source, target, position);
+            !target.IsDropBlocked && dropRules.CanDrop(source, target, position);
 
         public void MarkRows(TreeNode root, TreeNode source) => MarkRows(root, new[] { source });
 
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
             var isSource = sources.Any(source => ReferenceEquals(node, source));
             var isTarget = node != root
-                && (sources.All(source => dropService.IsInsideTarget(source, node)) || sources.All(source => dropService.IsNeighbor(source, node)));
+                && (sources.All(source => dropRules.IsInsideTarget(source, node)) || sources.All(source => dropRules.IsNeighbor(source, node)));
             var reason = node != root ? ReasonOf(node, sources, isTarget) : null;
 
             node.ShowDragLook(new DragLook(isSource, below, reason));
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private string? ReasonOf(TreeNode node, IReadOnlyList<TreeNode> sources, bool isTarget)
         {
             foreach (var source in sources)
-                if ((isTarget || dropService.IsTargetByKind(source, node)) && dropService.BlockReason(source, node) is { } reason)
+                if ((isTarget || dropRules.IsTargetByKind(source, node)) && dropRules.BlockReason(source, node) is { } reason)
                     return reason;
             return null;
         }

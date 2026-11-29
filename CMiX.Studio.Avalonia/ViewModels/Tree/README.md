@@ -61,7 +61,7 @@ The parts, grouped by what the user does:
 | Edit | `TreeAddCatalogue` | What can be added under a row: `GroupsFor` for the Add panel, `ChoicesFor` for the toolbar. |
 | Edit | `TreeAddIds`, `AddableTypes`, `TreeIcons`, `TreeCategory`, `TreeGroup` | The fixed tables: add ids, labels, icons, kinds, the groups of a row. |
 | Drag | `TreeDragState` | Marks every row with a `DragLook` while a drag runs. |
-| Drag | `TreeDropService` | The rules: where a row may drop, and the drop itself. |
+| Drag | `TreeDropRules` | The rules: where a row may drop, and the drop itself. |
 | Drag | `TreeDropText` | The words of a blocked move. |
 | Drag | `TreeDrop` | The move as one undo step, the holders opened, the notice on a block. |
 | Drag | `TreeDropSlots` | The places a grab can step through with the keys. |
@@ -90,7 +90,7 @@ The look of a row is in `Views/ListTree/RowListTree.axaml`. The tokens of the tr
 |---|---|
 | What a key does | `ProjectTree.Commands.cs`, then the part the one-line method calls. Keys with the focus in the rows: `ListTreeKeyInput`. |
 | The search | `TreeSearch`. Nothing else holds search state. |
-| Which row may drop where | `TreeDropService`. The words of a refusal: `TreeDropText`. |
+| Which row may drop where | `TreeDropRules`. The words of a refusal: `TreeDropText`. |
 | How a row looks during a drag | `DragLook` and `ListTreeDragLook`, then `RowListTree.axaml`. |
 | What the Add menu offers | `TreeAddCatalogue` and `TreeAddIds`. |
 | Where a menu or the Add panel opens | `ListTreeMenus` and `ListTreeAddBeside`. |

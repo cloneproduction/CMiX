@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The candidates of a drag and the near card of a candidate.
     public class ListTreeCandidatesTests
     {
-        private readonly TreeDropService service = new();
+        private readonly TreeDropRules service = new();
 
         // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
         // B has an empty layer and a layer with one entity. Every empty list is closed.

@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The panel of the tree during a drag: the rows at the places of a candidate, the dragged row, the dimmed rows and the drop target.
     public class PanelListTreeRowsDragTests : IDisposable
     {
-        private readonly TreeDropService service = new();
+        private readonly TreeDropRules service = new();
         private readonly Scene scene;
         private readonly Window window;
         private readonly ListTreeProject view;

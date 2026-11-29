@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
     public sealed partial class ProjectTree : ObservableObject, IDisposable, TreeNodeHost
     {
         private readonly UndoManager undoManager;
-        private readonly TreeDropService dropService = new();
+        private readonly TreeDropRules dropRules = new();
         private readonly PrefabManager compositions;
         private readonly Project project;
         private readonly TreeNode root;
@@ -43,8 +43,8 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             adds = new TreeAddCatalogue(compositions);
             fileDrop = new TreeFileDropRules(pathDrop, compositions, undoManager);
             edit = new TreeEdit(undoManager);
-            dragState = new TreeDragState(dropService);
-            drop = new TreeDrop(dropService, notice);
+            dragState = new TreeDragState(dropRules);
+            drop = new TreeDrop(dropRules, notice);
             search = new TreeSearch();
             openState = new TreeOpenState(Views);
             // The one row under the root is the group of the compositions.

@@ -11,20 +11,20 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
     public sealed class TreeDrop
     {
-        private readonly TreeDropService dropService;
+        private readonly TreeDropRules dropRules;
         private readonly IMoveBlockedNotice notice;
 
-        public TreeDrop(TreeDropService dropService, IMoveBlockedNotice notice)
+        public TreeDrop(TreeDropRules dropRules, IMoveBlockedNotice notice)
         {
-            this.dropService = dropService;
+            this.dropRules = dropRules;
             this.notice = notice;
         }
 
         public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
         {
-            var inside = TreeDropService.InsideOf(source, target);
+            var inside = TreeDropRules.InsideOf(source, target);
             var movedItem = source.Item;
-            var outcome = dropService.Drop(source, target, position);
+            var outcome = dropRules.Drop(source, target, position);
             if (!outcome.Moved)
                 return new DropMove(outcome, null);
 
@@ -63,13 +63,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         // Every row of the block lands in the list of the target, so each row is read against the target before any row moves.
         private DropRefusal? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position) =>
             nodes
-                .Select(source => dropService.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, outcome) : null)
+                .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, outcome) : null)
                 .FirstOrDefault(refusal => refusal != null);
 
         // A drop in the list of the row that moves nothing and has no reason leaves the row in its place.
         private static TreeNode? StayingNodeOf(TreeNode source, TreeNode anchor, DropPosition position, DropOutcome outcome)
         {
-            var list = position == DropPosition.Inside ? TreeDropService.InsideOf(source, anchor).ChildManager : anchor.Owner;
+            var list = position == DropPosition.Inside ? TreeDropRules.InsideOf(source, anchor).ChildManager : anchor.Owner;
             return !outcome.Moved && outcome.Blocking.Count == 0 && ReferenceEquals(source.Owner, list) ? source : null;
         }
 
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             if (outcome.Moved || outcome.Blocking.Count == 0)
                 return Task.CompletedTask;
 
-            return notice.ShowAsync(dropService.DescribeBlock(source, target, outcome.Blocking));
+            return notice.ShowAsync(dropRules.DescribeBlock(source, target, outcome.Blocking));
         }
 
         private static void OpenHolders(TreeNode? owner)

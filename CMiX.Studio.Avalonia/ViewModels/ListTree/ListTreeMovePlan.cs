@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
             throw new ArgumentException("The pressed row is not a row of the block.", nameof(block));
         }
 
-        // The index is counted after the items leave their list, as in TreeDropService.
+        // The index is counted after the items leave their list, as in TreeDropRules.
         private static int IndexOf(IReadOnlyList<ListTreeMoveMember> members, ListPlace listPlace)
         {
             var items = listPlace.List.ManagerData.Items;

@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             }
         }
 
-        public TreeDropService DropService => dropService;
+        public TreeDropRules DropRules => dropRules;
 
         public bool CanDrag(TreeNode node) => !IsSearchActive && dragState.CanDrag(node);
 

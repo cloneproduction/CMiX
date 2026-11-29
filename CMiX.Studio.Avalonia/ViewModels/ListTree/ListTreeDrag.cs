@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
         // The pressed row and the selected rows that go with it, with the candidates of the live tree.
         public static ListTreeDrag Start(ProjectTree tree, TreeNode pressed, ListTreePress press, ListTreePick pick, ListTreeSizes sizes)
         {
-            var service = tree.DropService;
+            var service = tree.DropRules;
             var snapshot = ListTreeSnapshot.Of(tree.Roots);
             var nodes = ListTreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
             var drag = new ListTreeDrag(new ListTreeCandidates(new ListTreeSlots(service), service, sizes), pick, nodes, press);

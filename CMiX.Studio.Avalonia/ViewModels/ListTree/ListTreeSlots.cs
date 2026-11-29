@@ -11,11 +11,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
     // The slots of the visible tree where the source can land, in tree order, one per list and index.
     public sealed class ListTreeSlots
     {
-        private readonly TreeDropService dropService;
+        private readonly TreeDropRules dropRules;
 
-        public ListTreeSlots(TreeDropService dropService)
+        public ListTreeSlots(TreeDropRules dropRules)
         {
-            this.dropService = dropService;
+            this.dropRules = dropRules;
         }
 
         public IReadOnlyList<ListTreeSlot> Of(ListTreeSnapshot snapshot, TreeNode source)
@@ -56,13 +56,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
 
         private void Add(ListTreeRow row, TreeNode node, DropPosition position, TreeNode source, List<SlotAtDepth> slots)
         {
-            if (dropService.PlaceOf(source, node, position) is { } listPlace)
+            if (dropRules.PlaceOf(source, node, position) is { } listPlace)
                 slots.Add(new SlotAtDepth(new ListTreeSlot(node, position, listPlace, row.Key), row.Depth));
         }
 
         private void AddInside(ListTreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
-            if (dropService.PlaceOf(source, node, DropPosition.Inside) is { } listPlace)
+            if (dropRules.PlaceOf(source, node, DropPosition.Inside) is { } listPlace)
                 slots.Add(new SlotAtDepth(new ListTreeSlot(node, DropPosition.Inside, listPlace, row.Key), row.Depth));
             else
                 AddInsideHiddenGroups(row, node, source, slots);
@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
         private void AddInsideHiddenGroups(ListTreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
             foreach (var group in node.Children.Where(IsHiddenGroup))
-                if (dropService.PlaceOf(source, group, DropPosition.Inside) is { } listPlace)
+                if (dropRules.PlaceOf(source, group, DropPosition.Inside) is { } listPlace)
                     slots.Add(new SlotAtDepth(new ListTreeSlot(group, DropPosition.Inside, listPlace, row.Key), row.Depth + 1));
         }
 

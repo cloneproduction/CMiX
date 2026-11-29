@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
             return blockRows.Length == Nodes.Count && live.RowOf(Pressed) is { } pressed ? new ListTreeBlock(blockRows, pressed) : null;
         }
 
-        // The kind of an item is the kind of its group, as in TreeDropService.
+        // The kind of an item is the kind of its group, as in TreeDropRules.
         private static bool IsOneKind(IReadOnlyList<TreeNode> nodes) =>
             nodes.All(node => node.Item != null && node.Owner != null && node.Parent?.Group != null)
             && nodes.Select(node => node.Parent!.Group!.GetType()).Distinct().Count() == 1

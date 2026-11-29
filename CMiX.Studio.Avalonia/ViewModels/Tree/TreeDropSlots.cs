@@ -86,17 +86,17 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         {
             DropPosition.Before => 0,
             DropPosition.After => 1,
-            _ => ReferenceEquals(TreeDropService.InsideOf(Source, slot.Target), slot.Target) ? 2 : 3
+            _ => ReferenceEquals(TreeDropRules.InsideOf(Source, slot.Target), slot.Target) ? 2 : 3
         };
 
-        // The index is counted before the move, as TreeDropService.Resolve finds it.
+        // The index is counted before the move, as TreeDropRules.Resolve finds it.
         private SlotKey? KeyOf(DropSlot slot)
         {
             if (slot.IsStart)
                 return new SlotKey(slot, 0);
 
             if (slot.Position == DropPosition.Inside)
-                return TreeDropService.InsideOf(Source, slot.Target).ChildManager is PrefabManager inside
+                return TreeDropRules.InsideOf(Source, slot.Target).ChildManager is PrefabManager inside
                     ? new SlotKey(inside, inside.ManagerData.Items.Count)
                     : null;
 

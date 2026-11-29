@@ -12,13 +12,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
     public sealed class ListTreeCandidates
     {
         private readonly ListTreeSlots slots;
-        private readonly TreeDropService dropService;
+        private readonly TreeDropRules dropRules;
         private readonly ListTreeSizes sizes;
 
-        public ListTreeCandidates(ListTreeSlots slots, TreeDropService dropService, ListTreeSizes sizes)
+        public ListTreeCandidates(ListTreeSlots slots, TreeDropRules dropRules, ListTreeSizes sizes)
         {
             this.slots = slots;
-            this.dropService = dropService;
+            this.dropRules = dropRules;
             this.sizes = sizes;
         }
 
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.ListTree
 
         // The real drop refuses a move that shared items block, and a list can refuse an item.
         private bool IsTakenByTheDrop(TreeNode source, ListTreeSlot slot) =>
-            dropService.RefusalOf(source, slot.Target, slot.Position) == null && IsFreeFor(source, slot);
+            dropRules.RefusalOf(source, slot.Target, slot.Position) == null && IsFreeFor(source, slot);
 
         // A list that has the item already does not take it again, and a row does not land under itself.
         private static bool IsFreeFor(TreeNode source, ListTreeSlot slot)

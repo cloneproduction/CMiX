@@ -16,9 +16,9 @@ namespace CMiX.Studio.Avalonia.Tests
     }
 
     // The rules for a drag in the project tree: the same type in the same list, a layer to another composition.
-    public class TreeDropServiceTests
+    public class TreeDropRulesTests
     {
-        private readonly TreeDropService service = new();
+        private readonly TreeDropRules service = new();
 
         [Fact]
         public void Drop_ACompositionAfterAnother_ReordersTheCompositions()
@@ -510,7 +510,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
             var layerRow = scene.LayerNodeOfB(0);
 
-            Assert.Same(Scene.Group<EntitiesGroup>(layerRow), TreeDropService.InsideOf(source, layerRow));
+            Assert.Same(Scene.Group<EntitiesGroup>(layerRow), TreeDropRules.InsideOf(source, layerRow));
             Assert.True(service.IsInsideTarget(source, layerRow));
 
             var outcome = service.Drop(source, layerRow, DropPosition.Inside);

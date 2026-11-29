@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static IReadOnlyList<ListTreeSlot> SlotsOf(Scene scene, TreeNode source) =>
-            new ListTreeSlots(new TreeDropService()).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            new ListTreeSlots(new TreeDropRules()).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         private static ListTreeSnapshot MoveOf(Scene scene, TreeNode source, ListTreeSlot slot)
         {
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static ListTreeSlot InsideSlot(TreeNode source, TreeNode card) =>
-            new(card, DropPosition.Inside, new TreeDropService().PlaceOf(source, card, DropPosition.Inside)!.Value, ListTreeKeys.Of(card));
+            new(card, DropPosition.Inside, new TreeDropRules().PlaceOf(source, card, DropPosition.Inside)!.Value, ListTreeKeys.Of(card));
 
         private static ListTreeSlot SlotAt(Scene scene, TreeNode source, ListPlace place) =>
             SlotsOf(scene, source).Single(slot => slot.ListPlace == place);

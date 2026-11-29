@@ -22,7 +22,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 
 ## The drag
 
-- `ListTreeSlots` lists every place in the visible tree where the dragged row can land, from the rules of `TreeDropService`, one slot for each list and index.
+- `ListTreeSlots` lists every place in the visible tree where the dragged row can land, from the rules of `TreeDropRules`, one slot for each list and index.
 - `ListTreeCandidates` keeps the slots that the real drop takes for every row of the block, and gives each one a `ListTreeCandidate`: the slot, the place of the moved row, and the moved tree.
 - `ListTreeLiveRows` finds the rows of the live snapshot by key and by node, and the node of a model. A drag makes it once for each set of candidates.
 - `ListTreePick` picks the nearest candidate. The pointer x gives the depth: 24 px of pointer movement is one level, with a weight of 1.5 on x (`ListTreeDragNumbers`). The current candidate stays until another one is 6 px closer (hysteresis). A drag starts after 4 px.
