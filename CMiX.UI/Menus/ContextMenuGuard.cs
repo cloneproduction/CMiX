@@ -9,7 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Menus
 {
     // Blocks the context requests that must not open the menu of a control:
     // the ones that come from a popup below the control, the ones that come from its leading or trailing content,

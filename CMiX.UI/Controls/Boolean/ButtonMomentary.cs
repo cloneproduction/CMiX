@@ -5,7 +5,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Menus;
 
 namespace CMiX.UI.Controls.Boolean
 {

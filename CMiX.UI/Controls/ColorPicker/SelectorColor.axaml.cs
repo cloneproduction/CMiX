@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
+using CMiX.UI.Menus;
 
 namespace CMiX.UI.Controls.ColorPicker
 {

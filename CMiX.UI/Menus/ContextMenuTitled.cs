@@ -8,8 +8,9 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Menus
 {
     // Builds a context menu in the look of the app: the title of the owner, a line, then the rows.
     // The title and the line are hidden while the title is empty.

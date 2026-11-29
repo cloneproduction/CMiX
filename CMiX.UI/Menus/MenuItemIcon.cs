@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
+using CMiX.UI.Controls;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Menus
 {
     // The icon of a menu row. The theme of the row gives it the size of the menu icons.
     public static class MenuItemIcon

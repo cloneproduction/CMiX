@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Menus;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.String

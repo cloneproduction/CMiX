@@ -10,8 +10,9 @@ using Avalonia.Data;
 using Avalonia.Input.Platform;
 using Avalonia.Styling;
 using CMiX.UI.AttachedProperties;
+using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Menus
 {
     // The menu of a value editor. The owner must have a ResetCommand property.
     // The menu starts with the title of the owner (see ControlTitle) and a line (see ContextMenuTitled).
