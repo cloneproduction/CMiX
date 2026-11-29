@@ -29,8 +29,7 @@
 
         <ScrollViewer
             x:Name="PART_Scroll"
-            HorizontalScrollBarVisibility="Disabled"
-            Theme="{DynamicResource ScrollViewerOverlay}"
+            Theme="{DynamicResource ScrollViewerOverlayVertical}"
             VerticalScrollBarVisibility="Auto"
             ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
             ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"

@@ -290,7 +290,9 @@ namespace CMiX.UI.Tests
             var scroll = list.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "PART_Scroll");
 
             Assert.Equal(ScrollBarVisibility.Auto, scroll.VerticalScrollBarVisibility);
-            Assert.Same(Tokens.Theme("ScrollViewerOverlay"), scroll.Theme);
+            Assert.Equal(ScrollBarVisibility.Disabled, scroll.HorizontalScrollBarVisibility);
+            Assert.Same(Tokens.Theme("ScrollViewerOverlayVertical"), scroll.Theme);
+            Assert.Same(Tokens.Theme("ScrollViewerOverlay"), scroll.Theme.BasedOn);
         }
 
         [AvaloniaFact]

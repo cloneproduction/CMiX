@@ -44,9 +44,8 @@
                             MinHeight="{TemplateBinding MinHeight}">
                             <ScrollViewer
                                 Name="PART_ScrollViewer"
-                                Theme="{DynamicResource ScrollViewerOverlay}"
+                                Theme="{DynamicResource ScrollViewerOverlayVertical}"
                                 Focusable="False"
-                                HorizontalScrollBarVisibility="Disabled"
                                 Margin="{DynamicResource ListScrollMargin}"
                                 ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
                                 ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
@@ -76,9 +75,8 @@
                     CornerRadius="{DynamicResource CornerRadiusAll}">
                     <ScrollViewer
                         Name="PART_ScrollViewer"
-                        Theme="{DynamicResource ScrollViewerOverlay}"
+                        Theme="{DynamicResource ScrollViewerOverlayVertical}"
                         Focusable="False"
-                        HorizontalScrollBarVisibility="Disabled"
                         Margin="{DynamicResource ListScrollMargin}"
                         ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
                         ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"

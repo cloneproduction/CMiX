@@ -39,9 +39,8 @@
               <Border Background="{TemplateBinding Background}">
                 <ScrollViewer
                   Name="PART_ScrollViewer"
-                  Theme="{DynamicResource ScrollViewerOverlay}"
+                  Theme="{DynamicResource ScrollViewerOverlayVertical}"
                   Focusable="False"
-                  HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
                   <ItemsPresenter
                       Name="PART_ItemsPresenter"

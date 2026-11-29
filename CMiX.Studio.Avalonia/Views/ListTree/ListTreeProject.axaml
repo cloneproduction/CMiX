@@ -79,8 +79,7 @@
         <ScrollViewer
             x:Name="scroller"
             Background="Transparent"
-            HorizontalScrollBarVisibility="Disabled"
-            Theme="{DynamicResource ScrollViewerOverlay}">
+            Theme="{DynamicResource ScrollViewerOverlayVertical}">
             <StackPanel>
             <Views:PanelListTreeRows
                 x:Name="rows"

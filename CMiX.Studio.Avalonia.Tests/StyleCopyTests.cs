@@ -33,6 +33,10 @@ namespace CMiX.Studio.Avalonia.Tests
         // StackPanelSections gives this gap to the root of the content of a view.
         private const string SectionsCopy = "Spacing=\"{DynamicResource SpacingMD}\"";
 
+        // ScrollViewerOverlayVertical gives this value to a ScrollViewerOverlay.
+        private const string OverlayVerticalCopy = "HorizontalScrollBarVisibility=\"Disabled\"";
+        private const string OverlayTheme = "{DynamicResource ScrollViewerOverlay}";
+
         // The hosts of the content of a view: the root element of the file, or the element directly under it.
         private static readonly string[] ViewHosts = { "UserControl", "PanelModulatable", "PanelFilter" };
 
@@ -66,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
                         var text = $"{attribute.Name.LocalName}=\"{attribute.Value}\"";
 
-                        if (IsCopy(element.Name.LocalName, text) || IsSectionsCopy(element, text))
+                        if (IsCopy(element.Name.LocalName, text) || IsSectionsCopy(element, text) || IsOverlayVerticalCopy(element, text))
                             yield return (Relative(file), ((IXmlLineInfo)attribute).LineNumber, text);
                     }
                 }
@@ -104,6 +108,15 @@ namespace CMiX.Studio.Avalonia.Tests
                 return false;
 
             return host.Parent == null || host.Parent.Parent == null;
+        }
+
+        // A ScrollViewer with the theme ScrollViewerOverlay that turns off its horizontal bar.
+        private static bool IsOverlayVerticalCopy(XElement element, string text)
+        {
+            if (text != OverlayVerticalCopy || element.Name.LocalName != "ScrollViewer")
+                return false;
+
+            return (string)element.Attribute("Theme") == OverlayTheme;
         }
 
         private static bool IsAllowed((string File, int Line, string Text) copy) =>

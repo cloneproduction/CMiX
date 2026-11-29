@@ -52,6 +52,11 @@
         </Setter>
     </ControlTheme>
 
+    <!-- A list that scrolls only up and down. -->
+    <ControlTheme x:Key="ScrollViewerOverlayVertical" TargetType="ScrollViewer" BasedOn="{StaticResource ScrollViewerOverlay}">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    </ControlTheme>
+
     <!-- The list of a drop down: no bars, the wheel moves by whole rows, and the list is ComboBoxVisibleItems rows high. -->
     <ControlTheme x:Key="ScrollViewerDropdown" TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
         <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
