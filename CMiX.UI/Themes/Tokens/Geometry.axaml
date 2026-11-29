@@ -122,8 +122,7 @@
     <Thickness x:Key="SeparatorThicknessBottom">0,0,0,1</Thickness>
     <!-- The line under the selected tab. -->
     <Thickness x:Key="TabUnderlineThickness">0,0,0,3</Thickness>
-    <!-- The gaps between two regions: around the window content, between two panels and between two tabs. -->
-    <Thickness x:Key="WindowGapThickness">2,0,2,2</Thickness>
+    <!-- The gaps between two regions: between two panels and between two tabs. -->
     <Thickness x:Key="PanelGapThickness">2,0</Thickness>
     <Thickness x:Key="TabGapThickness">0,2</Thickness>
     <!-- The text of a search field: room for the magnifier at the left. The second one also has room for the clear button at the right. -->

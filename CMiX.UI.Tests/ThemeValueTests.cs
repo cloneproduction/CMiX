@@ -72,7 +72,6 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("WindowGapThickness", 2, 0, 2, 2)]
         [InlineData("PanelGapThickness", 2, 0, 2, 0)]
         [InlineData("TabGapThickness", 0, 2, 0, 2)]
         public void GapThickness_EveryGap_HasItsValue(string key, double left, double top, double right, double bottom)

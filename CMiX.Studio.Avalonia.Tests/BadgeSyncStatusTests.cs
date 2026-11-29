@@ -13,12 +13,13 @@ using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Menus;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The bottom bar of the main window shows the state of the connection and the state of the sync, as the Network tab does.
+    // The menu row of the main window shows the state of the connection and the state of the sync, as the Network tab does.
     // The sync dots have the same colors in the main window and in the sync settings.
     public class BadgeSyncStatusTests : IDisposable
     {
@@ -48,9 +49,27 @@ namespace CMiX.Studio.Avalonia.Tests
             peer.Dispose();
         }
 
-        // The status says "Not in sync" when the peer is connected and has not joined. The bar must not say it twice.
         [AvaloniaFact]
-        public void Show_TheBottomBar_HasOneStatusText()
+        public void Show_TheMainWindow_PutsTheBadgeAtTheRightOfTheMenuRow()
+        {
+            var (_, window, _) = windows.ShowMainWindow();
+            var badge = BoundsIn(window, window.GetVisualDescendants().OfType<BadgeSyncStatus>().Single());
+            var menu = BoundsIn(window, window.GetVisualDescendants().OfType<MenuMain>().Single());
+            var item = BoundsIn(window, window.GetVisualDescendants().OfType<MenuItem>().First());
+
+            Assert.InRange(badge.Center.Y - item.Center.Y, -1, 1);
+            Assert.True(badge.Left >= menu.Right);
+            Assert.Equal(window.ClientSize.Width - Token<Thickness>("PaddingControl").Right, badge.Right, 3);
+        }
+
+        private static Rect BoundsIn(Window window, Control control) =>
+            new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
+
+        private static T Token<T>(string key) => (T)Application.Current!.FindResource(key)!;
+
+        // The status says "Not in sync" when the peer is connected and has not joined. The row must not say it twice.
+        [AvaloniaFact]
+        public void Show_TheMenuRow_HasOneStatusText()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             var bar = window.GetVisualDescendants().OfType<BadgeSyncStatus>().Single();
@@ -61,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void TheBottomBarOfTheMainWindow_ShowsTheIndicators_AndNoNameOfTheProgramOrTheCompany()
+        public void Show_TheMainWindow_HasOneBadgeAndNoNameOfTheProgramOrTheCompany()
         {
             var (_, window, _) = windows.ShowMainWindow();
 

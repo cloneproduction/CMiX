@@ -90,9 +90,13 @@
             </DockPanel>
         </Border>
 
-        <Menus:MenuMain
-            DataContext="{Binding MainMenu}"
-            DockPanel.Dock="Top" />
+        <!-- The menu row. The sync status is at its right end. -->
+        <DockPanel DockPanel.Dock="Top">
+            <Border Padding="{DynamicResource PaddingControl}" DockPanel.Dock="Right">
+                <Views:BadgeSyncStatus DataContext="{Binding Sync}" />
+            </Border>
+            <Menus:MenuMain DataContext="{Binding MainMenu}" />
+        </DockPanel>
 
         <!-- The tempo strip, under the menu. -->
         <Border Padding="{DynamicResource PaddingPanels}" DockPanel.Dock="Top">
@@ -103,20 +107,6 @@
                 BorderBrush="{DynamicResource OutlinePanelBrush}">
                 <Views:PanelTempo DataContext="{Binding Tempo}" />
             </ui:BorderPositioned>
-        </Border>
-
-        <Border
-            Height="{DynamicResource ControlHeightXL}"
-            Background="{DynamicResource SurfaceWindowBrush}"
-            BorderBrush="{DynamicResource SurfaceWindowBrush}"
-            BorderThickness="{DynamicResource WindowGapThickness}"
-            Padding="{DynamicResource PaddingControl}"
-            DockPanel.Dock="Bottom">
-
-            <Views:BadgeSyncStatus
-                HorizontalAlignment="Right"
-                DataContext="{Binding Sync}" />
-
         </Border>
 
         <!-- The two side panels. The share of the left column comes from InterfaceState.LeftColumnShare (see MainWindow.ApplyColumnShare). -->
