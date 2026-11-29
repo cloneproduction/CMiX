@@ -38,6 +38,11 @@
         <Setter Property="Text" Value="No match" />
     </Style>
 
+    <!-- The header cell of a table column is centered in its column. -->
+    <Style Selector="TextBlock.columnHeader">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
     <Style Selector="TextBlock:disabled">
         <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
     </Style>

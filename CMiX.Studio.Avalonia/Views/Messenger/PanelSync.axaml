@@ -23,19 +23,19 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock
                         Grid.Column="0"
-                        HorizontalAlignment="Center"
+                        Classes="columnHeader"
                         Text="Name" />
                     <TextBlock
                         Grid.Column="1"
-                        HorizontalAlignment="Center"
+                        Classes="columnHeader"
                         Text="Role" />
                     <TextBlock
                         Grid.Column="2"
-                        HorizontalAlignment="Center"
+                        Classes="columnHeader"
                         Text="Host" />
                     <TextBlock
                         Grid.Column="3"
-                        HorizontalAlignment="Center"
+                        Classes="columnHeader"
                         Text="Lag" />
                 </Grid>
                 <ItemsControl
