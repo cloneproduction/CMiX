@@ -37,6 +37,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void Scan_TheStudioDialogs_IgnoresThem()
+        {
+            Assert.False(new ViewModelToViewTemplate().Match(new LocatorFixtures.Models.DialogMessage()));
+        }
+
+        [Fact]
         public void Scan_TypesThatAreNotConcreteControls_IgnoresThem()
         {
             var template = Fixture();
@@ -96,6 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests.LocatorFixtures.Models
     public class Delta { }
     public class Epsilon { }
     public class Zeta { }
+    public class DialogMessage { }
     public class Same { }
 }
 
