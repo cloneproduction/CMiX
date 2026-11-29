@@ -14,7 +14,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups;

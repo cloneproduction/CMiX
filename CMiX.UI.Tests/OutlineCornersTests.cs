@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Converters;
 using CMiX.UI.Panels;

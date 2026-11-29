@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;

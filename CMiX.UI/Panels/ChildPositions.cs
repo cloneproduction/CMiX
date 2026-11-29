@@ -8,7 +8,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Converters;
 
 namespace CMiX.UI.Panels

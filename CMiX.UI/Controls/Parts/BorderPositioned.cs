@@ -4,7 +4,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using CMiX.UI.AttachedProperties;
 using CMiX.UI.Converters;
 using CMiX.UI.Panels;
 
