@@ -8,7 +8,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using CMiX.Core;
-using CMiX.Core.Animations;
 using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking;
@@ -81,9 +80,7 @@ namespace CMiX.Studio.Avalonia
                 // The roles of theme.json shadow the theme. A key the file does not name keeps the value of the theme.
                 ThemeColors.Apply(Resources, serviceProvider.GetRequiredService<ThemeSettingsFile>().Load().Roles());
 
-                var masterBeat = serviceProvider.GetRequiredService<MasterBeat>();
-                // The master beat holds the controller through its handlers, so no field keeps it.
-                _ = new MasterBeatAnimationController(masterBeat);
+                serviceProvider.GetRequiredService<BeatAnimations>().Attach();
 
                 var mainWindow = serviceProvider.GetRequiredService<Views.MainWindow>();
                 mainWindow.DataContext = serviceProvider.GetRequiredService<MainViewModel>();

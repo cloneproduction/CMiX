@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Clock_StaysIdle_WhileNothingObservesAPosition()
         {
-            var animations = new BeatAnimations();
+            var animations = NewBeatAnimations();
 
             animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
 
@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Clock_Starts_WhenABindingObservesAPosition()
         {
-            var animations = new BeatAnimations();
+            var animations = NewBeatAnimations();
             animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
 
             PropertyChangedEventHandler handler = (s, e) => { };
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Clock_Starts_WhenABeatRandomModulatorListensForPulses()
         {
-            var animations = new BeatAnimations();
+            var animations = NewBeatAnimations();
             animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
 
             EventHandler handler = (s, e) => { };
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void MakeStoryBoard_OnAnUnchangedPeriodTable_KeepsTheInstancesAndTheirObservers()
         {
-            var animations = new BeatAnimations();
+            var animations = NewBeatAnimations();
             animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
 
             var built = animations.AnimatedDoubles.ToList();
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void MakeStoryBoard_OnAChangedPeriodTable_StillRebuilds()
         {
-            var animations = new BeatAnimations();
+            var animations = NewBeatAnimations();
             animations.MakeStoryBoard(new[] { 500f, 1000f, 2000f });
 
             var built = animations.AnimatedDoubles.ToList();
@@ -105,9 +105,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var provider = TestServiceProviderFactory.Create();
             var masterBeat = provider.GetRequiredService<MasterBeat>();
 
-            // Built before the modifier is resolved, exactly as App does at startup, so the
+            // Attached before the modifier is resolved, exactly as App does at startup, so the
             // modifier has a provider to resolve its animated double from.
-            _ = new MasterBeatAnimationController(masterBeat);
+            provider.GetRequiredService<BeatAnimations>().Attach();
             var modifier = provider.GetRequiredService<BeatRandomModulator>();
 
             var stepped = modifier.AnimatedDouble;
@@ -135,9 +135,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void BeatRandomModulator_DoesNotResubscribeItsAnimatedDouble_OnEveryPerTickPositionChange()
         {
             var provider = TestServiceProviderFactory.Create();
-            var masterBeat = provider.GetRequiredService<MasterBeat>();
-
-            _ = new MasterBeatAnimationController(masterBeat);
+            provider.GetRequiredService<BeatAnimations>().Attach();
             var modifier = provider.GetRequiredService<BeatRandomModulator>();
 
             var animatedDouble = (AnimatedDouble)modifier.AnimatedDouble;
@@ -156,6 +154,29 @@ namespace CMiX.Studio.Avalonia.Tests
             // again. Zero further firings after the initial subscribe means the count never dipped.
             Assert.Equal(0, observationStartedCount);
         }
+
+        [AvaloniaFact]
+        public void Attach_OnAPeriodChangeOfTheMasterBeat_MakesANewStoryboard()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var masterBeat = provider.GetRequiredService<MasterBeat>();
+            var animations = provider.GetRequiredService<BeatAnimations>();
+            animations.Attach();
+            var built = animations.AnimatedDoubles.ToList();
+
+            masterBeat.BPM = masterBeat.BPM / 2;
+
+            Assert.Equal(masterBeat.Periods.Length, animations.AnimatedDoubles.Count);
+            for (var i = 0; i < built.Count; i++)
+            {
+                Assert.NotSame(built[i], animations.AnimatedDoubles[i]);
+                Assert.Equal(masterBeat.Periods[i], animations.AnimatedDoubles[i].Period);
+            }
+            Assert.Contains(masterBeat.AnimatedDouble, animations.AnimatedDoubles.Cast<IAnimatedDouble>());
+        }
+
+        private static BeatAnimations NewBeatAnimations() =>
+            TestServiceProviderFactory.Create().GetRequiredService<BeatAnimations>();
 
         // One beat seen by a modifier: the position falls below the halfway mark and rises back
         // through it, which is where BeatRandomModulator advances its step.

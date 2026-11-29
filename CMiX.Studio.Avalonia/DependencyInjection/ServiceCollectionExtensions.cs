@@ -4,6 +4,7 @@
 using System.IO;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Beat;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
@@ -25,6 +26,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<Views.MainWindow>();
             services.AddSingleton<MainViewModel>();
             services.AddSingleton<ITempoStrip, MasterBeatTempo>();
+            services.AddSingleton<BeatAnimations>();
             services.AddSingleton<MainWindowController>();
             services.AddSingleton<MainMenuViewModel>();
             services.AddSingleton<ProjectFileViewModel>();

@@ -98,7 +98,7 @@ Several at once, or none:
 | `MainViewModel`, `MainWindowController` | ViewModels that also implement `IControl`. `ToModel` and `FromModel` throw. `MainMenuViewModel` dropped it on 2026-11-19. |
 | `ViewModelToViewTemplate` | The view locator. It finds the view by the type name of the control. |
 | `TreeViewHooks` | A set of callbacks, one per tree view. `TreeViewSet` in `ProjectTree` holds them and picks the active view. See `ViewModels/Tree/README.md`. |
-| `AnimatedDouble`, `BeatAnimations`, `MasterBeatAnimationController` | Animation helpers. I did not read them in detail. |
+| `AnimatedDouble`, `BeatAnimations` | Animation helpers. I did not read them in detail. |
 
 ### CMiX.UI
 
