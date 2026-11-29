@@ -8,17 +8,22 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
-    // A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth or a MaxWidth in the AXAML fails this test,
-    // unless it is in the list below with its reason. A number written as a Margin, a Padding, a Spacing or a BorderThickness fails too.
-    // A zero is not a size and is not checked. The size of a Window is not a size of the UI and is not checked.
+    // A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth, a MaxWidth, a PanelMinWidth, an Indentation,
+    // an Opacity or a StrokeThickness in the AXAML fails this test, unless it is in the list below with its reason. A 0 and a 1 pass.
+    // A number written as a Margin, a Padding, a Spacing or a BorderThickness fails too. A zero is not checked.
+    // Not checked: a ColumnDefinition, a RowDefinition, a design time attribute (d:) and the token files.
     public class SizeLiteralTests
     {
         private const string Number = @"-?\d+(?:\.\d+)?";
         private const string Numbers = Number + @"(?:\s*,\s*" + Number + ")*";
+        private const string SizeNames = "Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth|PanelMinWidth|Indentation|Opacity|StrokeThickness";
+        private const string TokenFolder = "CMiX.UI/Themes/Tokens/";
+
+        private static readonly string[] TagsNotChecked = { "ColumnDefinition", "RowDefinition" };
 
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
-        private static readonly Regex SizeAttribute = new(@"\b(Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth)\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
-        private static readonly Regex SizeSetter = new(@"Property\s*=\s*""(Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth)""\s+Value\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
+        private static readonly Regex SizeAttribute = new(@"(?<![\w:])(" + SizeNames + @")\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
+        private static readonly Regex SizeSetter = new(@"Property\s*=\s*""(" + SizeNames + @")""\s+Value\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
         private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing|BorderThickness)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
         private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing|BorderThickness)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
 
@@ -26,26 +31,45 @@ namespace CMiX.Studio.Avalonia.Tests
         // becomes a token. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"12\"", "the cursor of the color wheel is drawn, it is not a control"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"9\"", "a thumb of the color wheel is drawn, it is not a control"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"10\"", "a thumb of the color wheel is drawn, it is not a control"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml", "MinHeight=\"50\"", "room for the list of peers, to put on the scale"),
-            ("CMiX.Studio.Avalonia/Views/Messenger/SettingsSync.axaml", "MinHeight=\"40\"", "room for an error message, to put on the scale"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Width=\"12\"", "the cursor of the color wheel is drawn, it is not a control"),
-            ("CMiX.UI/Controls/ColorPicker/ColorPickerFull.axaml", "Width=\"16\"", "the slider at the side of the color wheel, to put on the scale"),
-            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Width=\"22\"", "the toggle of the combo box, to put on the scale"),
-            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Width=\"266\"", "the drop down of the combo box, to put on the scale"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"12\"", "Step 2.6"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"9\"", "Step 2.6"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"10\"", "Step 2.6"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Width=\"12\"", "Step 2.6"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "StrokeThickness=\"0.2\"", "Step 2.6"),
+            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "StrokeThickness=\"0.5\"", "Step 2.6"),
+            ("CMiX.Studio.Avalonia/Views/Messenger/PanelSync.axaml", "MinHeight=\"50\"", "Step 2.5"),
+            ("CMiX.Studio.Avalonia/Views/Messenger/SettingsSync.axaml", "MinHeight=\"40\"", "Step 2.5"),
+            ("CMiX.UI/Controls/ColorPicker/ColorPickerFull.axaml", "Width=\"16\"", "Step 2.5"),
+            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Width=\"22\"", "Step 2.5"),
+            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Width=\"266\"", "Step 2.5"),
             ("CMiX.UI/Themes/Styles/Menu/PopupFlyout.axaml", "Property=\"Width\" Value=\"300\"", "the width of a popup flyout, to put on the scale"),
-            ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "MaxWidth=\"420\"", "the line length of a message, to put on the scale"),
+            ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "MaxWidth=\"420\"", "Step 2.3"),
+            ("CMiX.Studio.Avalonia/Views/Dialogs/DialogMessage.axaml", "PanelMinWidth=\"380\"", "Step 2.3"),
+            ("CMiX.Studio.Avalonia/Themes/Styles/SectionEntityTexture.axaml", "Indentation=\"4\"", "Step 2.4"),
+            ("CMiX.Studio.Avalonia/Views/Texturing/MaskTexture.axaml", "Indentation=\"4\"", "Step 2.4"),
+            ("CMiX.Studio.Avalonia/Views/Texturing/Texture.axaml", "Indentation=\"4\"", "Step 2.4"),
+            ("CMiX.Studio.Avalonia/Views/Component/Entities/Mesh/Mesh.axaml", "Indentation=\"4\"", "Step 2.4"),
+            ("CMiX.Studio.Avalonia/Views/Inspector/PanelInspector.axaml", "Opacity=\"0.5\"", "Step 2.2"),
+            ("CMiX.UI/Themes/Styles/TextBox.axaml", "Opacity=\"0.5\"", "Step 2.2"),
+            ("CMiX.UI/Themes/Styles/Windows/Window.axaml", "Opacity=\"0.5\"", "Step 2.2"),
+            ("CMiX.UI/Controls/Collection/ListGroupedSearch.axaml", "Property=\"Opacity\" Value=\"0.5\"", "Step 2.2"),
+            ("CMiX.UI/Controls/Collection/ListGroupedSearch.axaml", "Property=\"Opacity\" Value=\"0.4\"", "A disabled row is 0.4 and OpacityDisabled is 0.5. The owner decides the one value."),
+            ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
+            ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
             ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
-            ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "MinWidth=\"240\"", "the least width of the tree and of the tabs, to put on the scale"),
         };
 
         private static bool IsZero(Match match) =>
             match.Groups[2].Value.Split(',').All(part => double.Parse(part.Trim(), CultureInfo.InvariantCulture) == 0);
+
+        private static bool IsZeroOrOne(Match match)
+        {
+            var value = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+            return value == 0 || value == 1;
+        }
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
 
@@ -53,27 +77,30 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             foreach (var file in SourceTree.AxamlFiles())
             {
-                foreach (var literal in Find(file, SizeAttribute, SizeSetter))
+                if (Relative(file).StartsWith(TokenFolder, StringComparison.Ordinal))
+                    continue;
+
+                foreach (var literal in Find(file, SizeAttribute, SizeSetter, IsZeroOrOne))
                     yield return literal;
 
-                foreach (var literal in Find(file, SpaceAttribute, SpaceSetter))
+                foreach (var literal in Find(file, SpaceAttribute, SpaceSetter, IsZero))
                     yield return literal;
             }
         }
 
-        private static IEnumerable<(string File, string Text)> Find(string file, Regex attribute, Regex setter)
+        private static IEnumerable<(string File, string Text)> Find(string file, Regex attribute, Regex setter, Func<Match, bool> passes)
         {
             var text = Comment.Replace(File.ReadAllText(file), match => new string(' ', match.Length));
 
             foreach (var match in attribute.Matches(text).Concat(setter.Matches(text)))
             {
-                if (IsZero(match))
+                if (passes(match))
                     continue;
 
                 var tagStart = text.LastIndexOf('<', match.Index);
                 var tag = Regex.Match(text.Substring(tagStart + 1), @"^[\w:.]+").Value;
 
-                if (tag == "Window")
+                if (TagsNotChecked.Contains(tag))
                     continue;
 
                 yield return (Relative(file), match.Value);
