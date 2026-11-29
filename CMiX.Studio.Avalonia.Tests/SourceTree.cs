@@ -9,6 +9,7 @@ namespace CMiX.Studio.Avalonia.Tests
     internal static class SourceTree
     {
         private static readonly string[] Projects = { "CMiX.Studio.Avalonia", "CMiX.UI" };
+        private static readonly string[] CSharpProjects = { "CMiX.Studio.Avalonia", "CMiX.UI", "CMiX.Core" };
 
         // The compiler writes the path of this file into the test assembly. The tests then find the source files
         // from any output folder, not only from a folder under the project.
@@ -25,11 +26,16 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // Every AXAML file of the Studio and of CMiX.UI, without the build folders.
-        public static IEnumerable<string> AxamlFiles()
+        public static IEnumerable<string> AxamlFiles() => FilesOf(Projects, "*.axaml");
+
+        // Every C# file of the Studio, of CMiX.UI and of CMiX.Core, without the build folders.
+        public static IEnumerable<string> CSharpFiles() => FilesOf(CSharpProjects, "*.cs");
+
+        private static IEnumerable<string> FilesOf(IEnumerable<string> projects, string pattern)
         {
             var root = Root();
-            return Projects
-                .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, project), "*.axaml", SearchOption.AllDirectories))
+            return projects
+                .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, project), pattern, SearchOption.AllDirectories))
                 .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                          && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar));
         }
