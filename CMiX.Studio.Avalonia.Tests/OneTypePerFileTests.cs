@@ -358,12 +358,46 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(stale.Count == 0, "Take these out of the list, they are gone from the files:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
         }
 
-        [Fact]
-        public void Scan_TheFilesOfTheRule_FindTheirSecondTypes()
-        {
-            var scans = ScanAll();
+        private static List<string> TopLevelTypes(string source) => Scan("Sample.cs", source).TopLevel;
 
-            Assert.Contains("MessageAddItem", scans.Single(s => s.File == "CMiX.Core/Networking/Messages/Messages.cs").TopLevel);
+        [Fact]
+        public void Scan_ABlockNamespaceWithTwoTypes_FindsBothTypes()
+        {
+            var source = "namespace A\n{\n    public class First { }\n    public record Second(int X);\n}\n";
+
+            Assert.Equal(new[] { "First", "Second" }, TopLevelTypes(source));
+        }
+
+        [Fact]
+        public void Scan_AFileScopedNamespace_FindsTheTypes()
+        {
+            var source = "namespace A;\n\npublic class First { }\npublic enum Second { One }\n";
+
+            Assert.Equal(new[] { "First", "Second" }, TopLevelTypes(source));
+        }
+
+        [Fact]
+        public void Scan_ANestedType_FindsOnlyTheOuterType()
+        {
+            var source = "namespace A\n{\n    public class Outer\n    {\n        public class Inner { }\n    }\n}\n";
+
+            Assert.Equal(new[] { "Outer" }, TopLevelTypes(source));
+        }
+
+        [Fact]
+        public void Scan_ATypeNameInACommentOrAString_IsNotFound()
+        {
+            var source = "namespace A\n{\n    // class InComment\n    /* class InBlock */\n    public class Real\n    {\n        private const string Text = \"class InString\";\n    }\n}\n";
+
+            Assert.Equal(new[] { "Real" }, TopLevelTypes(source));
+        }
+
+        [Fact]
+        public void Scan_ARecordStruct_FindsTheRecord()
+        {
+            var source = "namespace A\n{\n    public readonly record struct Point(int X, int Y);\n}\n";
+
+            Assert.Equal(new[] { "Point" }, TopLevelTypes(source));
         }
     }
 }
