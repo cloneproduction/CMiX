@@ -12,6 +12,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Menus;
 
 namespace CMiX.UI.Controls.Parts

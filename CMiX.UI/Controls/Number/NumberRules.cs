@@ -3,7 +3,7 @@
 
 using System;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Controls.Number
 {
     // The rules of a number that an integer field takes from a text or a paste.
     public static class NumberRules

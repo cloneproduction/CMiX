@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Enum;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;

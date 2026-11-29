@@ -6,7 +6,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Number;
 
 namespace CMiX.UI.Converters
 {

@@ -10,7 +10,7 @@ using Avalonia.Data;
 using Avalonia.Input.Platform;
 using Avalonia.Styling;
 using CMiX.UI.AttachedProperties;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Number;
 
 namespace CMiX.UI.Menus
 {

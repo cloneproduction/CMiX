@@ -9,7 +9,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Threading;
-using CMiX.UI.Controls.Parts;
 using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Controls.Number

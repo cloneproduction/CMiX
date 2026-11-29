@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Globalization;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Number;
 using Xunit;
 
 namespace CMiX.UI.Tests
