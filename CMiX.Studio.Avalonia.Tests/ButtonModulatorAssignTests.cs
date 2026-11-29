@@ -162,7 +162,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, _, inner) = ShowForTooltip();
 
             Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(inner));
-            Assert.Equal(CMiX.UI.Popups.PopupSide.Bottom, CMiX.UI.AttachedProperties.ToolTipDefaults.GetSide(inner));
+            Assert.Equal(CMiX.UI.Popups.PopupSide.Bottom, CMiX.UI.Popups.ToolTipDefaults.GetSide(inner));
         }
 
         [Fact]

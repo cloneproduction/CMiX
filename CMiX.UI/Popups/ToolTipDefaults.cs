@@ -5,9 +5,8 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using CMiX.UI.Popups;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Popups
 {
     // Where every tooltip of the app opens: on one side of the control that has it, 8 pixels away, never over it (see PopupPlacement).
     // The card opens at the pointer along the control, and its tip points at the pointer. It stays where it opened.

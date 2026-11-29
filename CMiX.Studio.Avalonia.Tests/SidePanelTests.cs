@@ -169,7 +169,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal("Tree", ToolTip.GetTip(picker));
             Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(picker));
-            Assert.Equal(CMiX.UI.Popups.PopupSide.Bottom, CMiX.UI.AttachedProperties.ToolTipDefaults.GetSide(picker));
+            Assert.Equal(CMiX.UI.Popups.PopupSide.Bottom, CMiX.UI.Popups.ToolTipDefaults.GetSide(picker));
 
             screen.ViewModel.LeftPanel = PanelChoice.Assets;
             TestServiceProviderFactory.Pump();
