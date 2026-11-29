@@ -7,9 +7,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Diagnostics;
 using Avalonia.Controls.Primitives;
 using Avalonia.Xaml.Interactivity;
-using CMiX.UI.Popups;
 
-namespace CMiX.UI.Behaviors
+namespace CMiX.UI.Popups
 {
     // Closes a flyout when the pointer is far from it and from the control that opened it.
     // It does not close the flyout after the user typed in a text box in it.

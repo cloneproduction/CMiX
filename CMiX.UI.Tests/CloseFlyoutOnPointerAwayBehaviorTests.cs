@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
-using CMiX.UI.Behaviors;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
 using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;

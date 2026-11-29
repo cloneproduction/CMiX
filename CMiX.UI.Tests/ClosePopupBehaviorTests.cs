@@ -8,8 +8,8 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;
-using CMiX.UI.Behaviors;
 using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

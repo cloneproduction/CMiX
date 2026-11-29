@@ -6,9 +6,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
-using CMiX.UI.Popups;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Popups
 {
     // Closes a context menu when the pointer goes away from it. The theme ContextMenuDefault switches it on,
     // so every context menu with the default theme has it. Set ClosesOnPointerAway to false on a menu to switch it off.

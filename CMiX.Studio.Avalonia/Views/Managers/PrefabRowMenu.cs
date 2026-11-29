@@ -20,6 +20,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views.Managers
 {

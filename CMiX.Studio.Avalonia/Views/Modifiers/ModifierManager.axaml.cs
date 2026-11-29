@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views
 {

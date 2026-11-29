@@ -6,11 +6,9 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using CMiX.UI.Behaviors;
-using CMiX.UI.Popups;
 using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Popups
 {
     // The standard way to open a Popup with a ToggleButton. Set it on the Popup:
     //     <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}">

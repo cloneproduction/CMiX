@@ -10,9 +10,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
-using CMiX.UI.Popups;
 
-namespace CMiX.UI.Behaviors
+namespace CMiX.UI.Popups
 {
     public class ClosePopupBehavior : Behavior<Popup>
     {

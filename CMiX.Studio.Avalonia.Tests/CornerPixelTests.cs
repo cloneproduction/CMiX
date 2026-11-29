@@ -32,6 +32,7 @@ using CMiX.UI.Controls.Vector;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.UI.Popups;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
