@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.AttachedProperties
+namespace CMiX.UI.Menus
 {
     // The name that a menu of a control shows as its title.
     // A control with a short Caption, such as "Y" in "Position Y", sets Text to the full name.
