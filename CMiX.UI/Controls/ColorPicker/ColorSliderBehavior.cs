@@ -6,10 +6,9 @@ using Avalonia;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
-using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
 
-namespace CMiX.UI.Behaviors
+namespace CMiX.UI.Controls.ColorPicker
 {
     public class ColorSliderBehavior : Behavior<SliderCMiX>, IColorStateStorage
     {
