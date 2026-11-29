@@ -9,7 +9,7 @@
     d:DesignWidth="400"
     x:Name="ascii">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
             Caption="Grid Size"
@@ -25,6 +25,6 @@
             IsChecked="{Binding Grayscale.Value}"
             ResetCommand="{Binding Grayscale.ResetCommand}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

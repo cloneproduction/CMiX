@@ -9,7 +9,7 @@
     d:DesignWidth="400"
     x:Name="triColor">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:StackPanelPositioned>
 
@@ -55,6 +55,6 @@
 
         </ui:StackPanelPositioned>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

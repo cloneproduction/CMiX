@@ -2,13 +2,14 @@
     x:Class="CMiX.Studio.Avalonia.Views.RedisBoolModulator"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Modulation:SelectorRedisAddress Caption="Address" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

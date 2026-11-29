@@ -9,7 +9,7 @@
     xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:DragValue
             Caption="Period"
@@ -28,6 +28,6 @@
 
         <Views:Quantize DataContext="{Binding Quantize}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

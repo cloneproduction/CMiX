@@ -6,7 +6,7 @@
     x:Name="listBoxRepository"
     Padding="{DynamicResource PaddingPanel}">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ListBoxCMiX
             x:Name="itemsList"
@@ -34,6 +34,6 @@
                 DataContext="{Binding SelectedItem, ElementName=listBoxRepository}" />
         </Border>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

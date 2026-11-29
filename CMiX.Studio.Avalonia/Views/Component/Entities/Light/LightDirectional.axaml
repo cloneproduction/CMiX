@@ -4,13 +4,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
         <ui:Vector3 
             Caption="Position" 
             DataContext="{Binding Position}" />
         <ui:Vector3
             Caption="Target"
             DataContext="{Binding Target}" />
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

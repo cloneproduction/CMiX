@@ -7,7 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:StackPanelPositioned>
             <Modulation:EditorFloatRange Caption="Heart Rate" DataContext="{Binding HeartRateRange}" />
@@ -20,6 +20,6 @@
 
         <ui:ContentCaptioned Caption="Count" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

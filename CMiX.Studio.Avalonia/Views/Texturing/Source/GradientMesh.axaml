@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="gradientMesh">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:StackPanelPositioned>
 
@@ -52,6 +52,6 @@
 
         <Views:TextureResolution />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Modulation:PanelModulatable>

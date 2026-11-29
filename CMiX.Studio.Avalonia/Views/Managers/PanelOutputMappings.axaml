@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ListBox
             ItemsSource="{Binding Items}"
@@ -24,6 +24,6 @@
                 DataContext="{Binding Resolution}" />
         </StackPanel>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

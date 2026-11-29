@@ -6,7 +6,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Resources="clr-namespace:CMiX.Studio.Avalonia.Resources">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <!-- Avalonia updates the Text binding on every keystroke, so UpdateSourceTrigger is not needed. -->
         <TextBox
@@ -53,6 +53,6 @@
 
         <Views:TextureResolution />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

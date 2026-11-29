@@ -7,7 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Views:PanelBeat/>
 
@@ -21,5 +21,5 @@
 
         <Views:Easing  DataContext="{Binding Easing}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

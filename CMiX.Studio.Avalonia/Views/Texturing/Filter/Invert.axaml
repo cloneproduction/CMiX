@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="invert">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Modulation:SliderModulatable
             Caption="Factor"
@@ -28,6 +28,6 @@
             IsChecked="{Binding InvertAlpha.Value}"
             ResetCommand="{Binding InvertAlpha.ResetCommand}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

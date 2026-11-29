@@ -8,7 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ComboBoxCaptioned
             Caption="Channel"
@@ -26,6 +26,6 @@
             IsChecked="{Binding KeepOriginalAlpha.Value}"
             ResetCommand="{Binding KeepOriginalAlpha.ResetCommand}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

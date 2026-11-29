@@ -7,7 +7,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="checkerBoard">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Modulation:Vector2Modulatable
             Caption="Cell Count"
@@ -31,6 +31,6 @@
 
         <Views:TextureResolution />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Modulation:PanelModulatable>

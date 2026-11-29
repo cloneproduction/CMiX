@@ -9,7 +9,7 @@
     d:DesignWidth="400"
     x:Name="shadow">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Modulation:Vector3Modulatable
             Caption="Light Position"
@@ -65,6 +65,6 @@
 
         </ui:StackPanelPositioned>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

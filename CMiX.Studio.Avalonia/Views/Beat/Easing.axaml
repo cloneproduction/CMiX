@@ -7,7 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ToggleButtonCaptioned
             IsChecked="{Binding IsEnabled.Value}"
@@ -31,5 +31,5 @@
 
         </ui:StackPanelPositioned>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

@@ -10,7 +10,7 @@
     d:DesignHeight="600"
     Padding="{DynamicResource PaddingPanel}">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ContentCaptioned Caption="Status">
             <Border>
@@ -178,5 +178,5 @@
             </Button.Flyout>
         </Button>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

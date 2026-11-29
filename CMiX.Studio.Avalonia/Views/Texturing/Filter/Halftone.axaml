@@ -10,7 +10,7 @@
     d:DesignWidth="400"
     x:Name="halftone">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ComboBoxCaptioned
             Caption="Mode"
@@ -46,6 +46,6 @@
 
         </ui:StackPanelPositioned>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

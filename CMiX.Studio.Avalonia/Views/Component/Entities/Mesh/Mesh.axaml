@@ -15,7 +15,7 @@
     d:DesignWidth="400">
 
     <!-- The fields, then the cards. The stack of the cards sets the gap between two cards. -->
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
       <StackPanel Spacing="{DynamicResource SpacingMD}">
 
@@ -152,6 +152,6 @@
 
       </StackPanel>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

@@ -6,7 +6,7 @@
     xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base">
 
     <!-- The DataContext is a ShortcutSettings. -->
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Button
             x:Name="resetAllButton"
@@ -74,5 +74,5 @@
             Text="{Binding SaveError}"
             IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

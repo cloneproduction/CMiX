@@ -10,7 +10,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Modulation:SliderModulatable
             Caption="Control"
@@ -25,6 +25,6 @@
             ResetCommand="{Binding EntityType.ResetCommand}"
             SelectedItem="{Binding EntityType.Value}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Modulation:PanelModulatable>

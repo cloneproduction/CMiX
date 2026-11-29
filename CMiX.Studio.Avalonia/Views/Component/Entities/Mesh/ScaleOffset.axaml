@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:Vector3
             Caption="Scale"
@@ -14,6 +14,6 @@
             Caption="Offset"
             DataContext="{Binding Offset}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

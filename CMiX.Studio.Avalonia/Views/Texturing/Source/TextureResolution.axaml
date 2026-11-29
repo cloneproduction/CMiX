@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The DataContext is the texture source. -->
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ToggleButtonCaptioned
             Caption="Use Composition Resolution"
@@ -18,6 +18,6 @@
                 DataContext="{Binding Resolution}" />
         </Border>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

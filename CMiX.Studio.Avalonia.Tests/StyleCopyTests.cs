@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // TopLevel, the TextBlock style and the themes of the controls give this value. It is a real value only when it stops the color of a host.
         private const string ForegroundCopy = "Foreground=\"{DynamicResource ForegroundBrush}\"";
 
-        // Avalonia gives these values to every element.
+        // The defaults of Avalonia. A TemplatedControl clips: there, ClipToBounds="False" is a real value and goes into the list below.
         private static readonly string[] DefaultCopies =
         {
             "HorizontalAlignment=\"Stretch\"",
@@ -29,6 +29,12 @@ namespace CMiX.Studio.Avalonia.Tests
             "IsVisible=\"True\"",
             "ClipToBounds=\"False\"",
         };
+
+        // StackPanelSections gives this gap to the root of the content of a view.
+        private const string SectionsCopy = "Spacing=\"{DynamicResource SpacingMD}\"";
+
+        // The hosts of the content of a view: the root element of the file, or the element directly under it.
+        private static readonly string[] ViewHosts = { "UserControl", "PanelModulatable", "PanelFilter" };
 
         // A file (the end of its path), the text, and why the copy stays. Take an entry out when the copy goes.
         // The test fails for an entry that no longer matches anything.
@@ -60,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
                         var text = $"{attribute.Name.LocalName}=\"{attribute.Value}\"";
 
-                        if (IsCopy(element.Name.LocalName, text))
+                        if (IsCopy(element.Name.LocalName, text) || IsSectionsCopy(element, text))
                             yield return (Relative(file), ((IXmlLineInfo)attribute).LineNumber, text);
                     }
                 }
@@ -82,6 +88,22 @@ namespace CMiX.Studio.Avalonia.Tests
                 return true;
 
             return DefaultCopies.Contains(text);
+        }
+
+        // A vertical StackPanel at the root of the content of a view, with the gap of StackPanelSections.
+        private static bool IsSectionsCopy(XElement element, string text)
+        {
+            if (text != SectionsCopy || element.Name.LocalName != "StackPanel")
+                return false;
+
+            if ((string)element.Attribute("Orientation") == "Horizontal")
+                return false;
+
+            var host = element.Parent;
+            if (host == null || !ViewHosts.Contains(host.Name.LocalName))
+                return false;
+
+            return host.Parent == null || host.Parent.Parent == null;
         }
 
         private static bool IsAllowed((string File, int Line, string Text) copy) =>

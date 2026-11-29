@@ -6,7 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:DragValue
             Caption="Uniform Scale"
@@ -28,6 +28,6 @@
             Caption="Translate"
             DataContext="{Binding Translate}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

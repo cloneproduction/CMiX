@@ -7,7 +7,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="bubbleNoise">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:StackPanelPositioned>
 
@@ -42,6 +42,6 @@
 
         <Views:TextureResolution />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Modulation:PanelModulatable>

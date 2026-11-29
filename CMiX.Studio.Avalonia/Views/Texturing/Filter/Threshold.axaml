@@ -9,7 +9,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-  <StackPanel Spacing="{DynamicResource SpacingMD}">
+  <ui:StackPanelSections>
 
     <ui:StackPanelPositioned>
 
@@ -49,6 +49,6 @@
         IsChecked="{Binding Antialiasing.Value}"
         ResetCommand="{Binding Antialiasing.ResetCommand}" />
 
-  </StackPanel>
+  </ui:StackPanelSections>
 
 </Views:PanelFilter>

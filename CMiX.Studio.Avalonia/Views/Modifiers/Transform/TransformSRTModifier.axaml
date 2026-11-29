@@ -9,7 +9,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Views:ModifierModeSelector
             DataContext="{Binding ModifierModeSelector}"
@@ -55,6 +55,6 @@
             YIsChecked="{Binding DirectionXYZ.DirectionY.Value}"
             ZIsChecked="{Binding DirectionXYZ.DirectionZ.Value}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Modulation:PanelModulatable>

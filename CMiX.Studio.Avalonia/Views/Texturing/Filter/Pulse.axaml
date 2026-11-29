@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="pulse">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:StackPanelPositioned>
 
@@ -42,6 +42,6 @@
             IsChecked="{Binding Invert.Value}"
             ResetCommand="{Binding Invert.ResetCommand}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

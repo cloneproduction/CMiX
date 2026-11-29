@@ -7,7 +7,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:DragValueInteger
             Caption="Track Index"
@@ -23,6 +23,6 @@
             <Modulation:EditorFloatRange Caption="High" DataContext="{Binding HighRange}" />
         </ui:StackPanelPositioned>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

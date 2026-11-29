@@ -7,7 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ListBoxCaptioned
             Caption="Mask Mode"
@@ -26,5 +26,5 @@
             IsChecked="{Binding Mask.Invert.Value}"
             ResetCommand="{Binding Mask.Invert.ResetCommand}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

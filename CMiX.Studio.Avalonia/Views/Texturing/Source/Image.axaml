@@ -2,9 +2,10 @@
     x:Class="CMiX.Studio.Avalonia.Views.Image"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <Views:ComboBoxAssetPath
             VerticalAlignment="Top"
@@ -14,6 +15,6 @@
 
         <Views:TextureResolution />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

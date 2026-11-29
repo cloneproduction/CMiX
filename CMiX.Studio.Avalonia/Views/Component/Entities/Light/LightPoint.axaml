@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:Vector3
             Caption="Position"
@@ -20,6 +20,6 @@
             Caption="Show Helper"
             IsChecked="{Binding LightHelper.Value}"
             ResetCommand="{Binding LightHelper.ResetCommand}" />
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

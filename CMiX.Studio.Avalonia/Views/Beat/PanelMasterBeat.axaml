@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}" ui:EditCycle.IsLoop="True">
+    <ui:StackPanelSections ui:EditCycle.IsLoop="True">
 
         <ui:DragValue
             Caption="BPM"
@@ -57,5 +57,5 @@
 
             </DockPanel>
         </ui:ContentCaptioned>
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

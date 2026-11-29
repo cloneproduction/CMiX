@@ -7,7 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:SliderCMiX
             Height="{DynamicResource ControlHeightMD}"
@@ -30,6 +30,6 @@
             ResetCommand="{Binding Compositing.BlendMode.ResetCommand}"
             SelectedItem="{Binding Compositing.BlendMode.Value, Mode=TwoWay}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

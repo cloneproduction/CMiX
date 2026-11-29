@@ -7,7 +7,7 @@
              d:DesignWidth="400"
              x:Class="CMiX.Studio.Avalonia.Views.TransformSRT">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:DragValue
             Caption="Uniform"
@@ -27,5 +27,5 @@
             Caption="Translate"
             DataContext="{Binding Translate}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 </UserControl>

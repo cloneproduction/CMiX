@@ -8,7 +8,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="kuwahara">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:ComboBoxCaptioned
             Caption="Type"
@@ -23,6 +23,6 @@
             Minimum="0"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kuwahara}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>

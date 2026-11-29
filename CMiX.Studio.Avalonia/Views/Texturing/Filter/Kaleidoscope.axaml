@@ -9,7 +9,7 @@
     d:DesignWidth="400"
     x:Name="kaleidoscope">
 
-    <StackPanel Spacing="{DynamicResource SpacingMD}">
+    <ui:StackPanelSections>
 
         <ui:DragValueInteger
             Caption="Divisions"
@@ -68,6 +68,6 @@
             DataContext="{Binding CellScale}"
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=kaleidoscope}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </Views:PanelFilter>
