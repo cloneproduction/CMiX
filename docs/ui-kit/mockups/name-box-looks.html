@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Name box looks</title>
+<!-- Mockup: TextBoxEditable in five places. Every box, color and position is measured from the real controls of the Studio
+     in a headless window (2026-11-29). It does not use tokens.css or cmix.css: they do not match the app here. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<script src="../icons.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: #000; color: #ccc; font: 12px Inter, sans-serif; }
+    h2 { margin: 20px 0 6px; font-size: 12px; font-weight: 600; color: #fff; }
+    label { display: inline-flex; gap: 6px; align-items: center; margin-right: 16px; }
+    .shot { position: relative; overflow: hidden; }
+    .shot div, .shot svg { position: absolute; box-sizing: border-box; white-space: pre; line-height: 16px; }
+    body.zoom .shot { zoom: 2; }
+
+</style>
+</head>
+<body class="zoom">
+<label><input type="checkbox" checked onchange="document.body.classList.toggle('zoom', this.checked)">2x</label>
+<h2>Texture selector (SelectorPrefab)</h2>
+<div class='shot' data-title='Selector in the inspector' style='width:412px;height:24px;background:linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1))'>
+<div style='left:0px;top:0px;width:22px;height:24px;background:rgba(48,48,48,1);border-style:solid;border-color:rgba(61,61,61,1);border-width:1px 1px 1px 1px;border-radius:3px 0px 0px 3px;'></div>
+<svg viewBox='0 0 24 24' data-key='Disclosure' style='transform:rotate(-90deg);left:4px;top:5px;width:14px;height:14px;fill:rgba(230,230,230,1)'><path/></svg>
+<div style='left:388px;top:0px;width:24px;height:24px;background:rgba(48,48,48,1);border-style:solid;border-color:rgba(61,61,61,1);border-width:1px 1px 1px 1px;border-radius:0px 3px 3px 0px;'></div>
+<svg viewBox='0 0 24 24' data-key='Remove' style='left:393px;top:5px;width:14px;height:14px;fill:rgba(230,230,230,0.9)'><path/></svg>
+<div style='left:21px;top:0px;width:368px;height:24px;background:rgba(48,48,48,1);border-style:solid;border-color:rgba(61,61,61,1);border-width:1px 1px 1px 1px;border-radius:0px 0px 0px 0px;'></div>
+<div style='left:151px;top:4px;width:109px;height:16px;padding:0px 0 0 0px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'>New Control Texture</div>
+<div style='left:21px;top:0px;width:368px;height:24px;background:rgba(30,30,30,1);border-style:solid;border-color:rgba(53,53,53,1);border-width:1px 1px 1px 1px;border-radius:0px 0px 0px 0px;'></div>
+<div style='left:22px;top:2px;width:85px;height:20px;padding:2px 0 0 4px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'>Checker Board</div></div>
+<h2>Project tree row (RowContent)</h2>
+<div class='shot' data-title='Project tree row' style='width:428px;height:26px;background:linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1))'>
+<div style='left:0px;top:1px;width:428px;height:24px;background:rgba(86,128,194,0);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:0px;top:1px;width:428px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<svg viewBox='0 0 24 24' data-key='MaskOff' style='left:392px;top:6px;width:14px;height:14px;fill:rgba(204,204,204,0.6)'><path/></svg>
+<svg viewBox='0 0 24 24' data-key='Visible' style='left:410px;top:6px;width:14px;height:14px;fill:rgba(204,204,204,0.9)'><path/></svg>
+<svg viewBox='0 0 24 24' data-key='Disclosure' style='left:21px;top:6px;width:14px;height:14px;fill:rgba(204,204,204,1)'><path/></svg>
+<svg viewBox='0 0 24 24' data-key='Composition' style='left:39px;top:6px;width:14px;height:14px;fill:rgba(220,137,213,1)'><path/></svg>
+<div style='left:58px;top:3px;width:76px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Composition</div>
+<div style='left:0px;top:1px;width:428px;height:24px;border-style:solid;border-color:rgba(61,61,61,1);border-width:1px 1px 1px 1px;border-radius:3px 3px 3px 3px;'></div></div>
+<h2>Entities tab (ListItemIcon)</h2>
+<div class='shot' data-title='Entities tab item' style='width:396px;height:24px;background:linear-gradient(rgba(0,0,0,0.094),rgba(0,0,0,0.094)),linear-gradient(rgba(48,48,48,1),rgba(48,48,48,1)),linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1))'>
+<div style='left:0px;top:0px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<svg viewBox='0 0 24 24' data-key='Geometry' style='left:12px;top:0px;width:14px;height:24px;fill:rgba(204,204,204,1)'><path/></svg>
+<svg viewBox='0 0 24 24' data-key='Visible' style='left:378px;top:5px;width:14px;height:14px;fill:rgba(230,230,230,0.9)'><path/></svg>
+<div style='left:30px;top:2px;width:38px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Entity</div></div>
+<h2>Settings, Redis Addresses</h2>
+<div class='shot' data-title='Redis Addresses' style='width:412px;height:110px;background:linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1))'>
+<svg viewBox='0 0 24 24' data-key='Add' style='left:393px;top:5px;width:14px;height:14px;fill:rgba(230,230,230,0.6)'><path/></svg>
+<svg viewBox='0 0 24 24' data-key='Remove' style='left:393px;top:31px;width:14px;height:14px;fill:rgba(230,230,230,0.6)'><path/></svg>
+<svg viewBox='0 0 24 24' data-key='ArrowUp' style='left:393px;top:59px;width:14px;height:14px;fill:rgba(230,230,230,0.6)'><path/></svg>
+<svg viewBox='0 0 24 24' data-key='ArrowDown' style='left:393px;top:85px;width:14px;height:14px;fill:rgba(230,230,230,0.6)'><path/></svg>
+<div style='left:0px;top:0px;width:384px;height:110px;background:rgba(0,0,0,0.094);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:4px;top:4px;width:376px;height:24px;background:rgba(255,255,255,0.122);border-radius:3px 3px 3px 3px;'></div>
+<svg viewBox='0 0 24 24' data-key='DragHandle' style='left:361px;top:9px;width:14px;height:14px;fill:rgba(230,230,230,0.9)'><path/></svg>
+<div style='left:4px;top:6px;width:59px;height:20px;padding:2px 0 0 4px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'>address 1</div>
+<svg viewBox='0 0 24 24' data-key='DragHandle' style='left:361px;top:35px;width:14px;height:14px;fill:rgba(230,230,230,0.9)'><path/></svg>
+<div style='left:4px;top:32px;width:59px;height:20px;padding:2px 0 0 4px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'>address 2</div></div>
+<h2>Settings, Output Mappings</h2>
+<div class='shot' data-title='Output Mappings' style='width:412px;height:62px;background:linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(30,30,30,1),rgba(30,30,30,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1)),linear-gradient(rgba(22,22,22,1),rgba(22,22,22,1))'>
+<div style='left:0px;top:0px;width:412px;height:248px;background:rgba(0,0,0,0.094);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:8px;top:8px;width:396px;height:24px;background:rgba(255,255,255,0.122);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:10px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(255,255,255,1);font-size:12px;font-weight:400'>Output 1</div>
+<div style='left:8px;top:34px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:36px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 2</div>
+<div style='left:8px;top:60px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:62px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 3</div>
+<div style='left:8px;top:86px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:88px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 4</div>
+<div style='left:8px;top:112px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:114px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 5</div>
+<div style='left:8px;top:138px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:140px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 6</div>
+<div style='left:8px;top:164px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:166px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 7</div>
+<div style='left:8px;top:190px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:192px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 8</div>
+<div style='left:8px;top:216px;width:396px;height:24px;background:rgba(255,255,255,0.051);border-radius:3px 3px 3px 3px;'></div>
+<div style='left:16px;top:218px;width:56px;height:20px;padding:2px 0 0 4px;color:rgba(204,204,204,1);font-size:12px;font-weight:400'>Output 9</div>
+<div style='left:87px;top:260px;width:70px;height:16px;padding:0px 0 0 0px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'> Resolution X</div>
+<div style='left:165px;top:256px;width:247px;height:24px;background:rgba(29,29,29,1);border-style:solid;border-color:rgba(53,53,53,1);border-width:1px 1px 1px 1px;border-radius:3px 3px 0px 0px;'></div>
+<div style='left:274px;top:260px;width:29px;height:16px;padding:0px 0 0 0px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'>1,920</div>
+<div style='left:150px;top:283px;width:7px;height:16px;padding:0px 0 0 0px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'>Y</div>
+<div style='left:165px;top:279px;width:247px;height:24px;background:rgba(29,29,29,1);border-style:solid;border-color:rgba(53,53,53,1);border-width:1px 1px 1px 1px;border-radius:0px 0px 3px 3px;'></div>
+<div style='left:274px;top:283px;width:29px;height:16px;padding:0px 0 0 0px;color:rgba(230,230,230,1);font-size:12px;font-weight:400'>1,080</div></div>
+<script>
+    document.querySelectorAll('.shot svg').forEach(function (svg) {
+        var found = window.CMIX_ICONS.icons.find(function (i) { return i.key === svg.getAttribute('data-key'); });
+        if (found) svg.firstElementChild.setAttribute('d', found.path); else svg.setAttribute('data-missing', '');
+    });
+</script>
+</body>
+</html>
