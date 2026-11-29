@@ -6,9 +6,9 @@
     <Styles.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/ComposableListBox.axaml" />
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/TypeWriter.axaml" />
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/StatusIndicators.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/ListBoxComposable.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/TextBoxTypeWriter.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/EllipseSync.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/SectionEntityModifiers.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/FrameMeshShape.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/SectionEntityTexture.axaml" />
