@@ -36,5 +36,26 @@ namespace CMiX.UI.Areas
             get => second;
             internal set => SetProperty(ref second, value);
         }
+
+        public AreaNode ChildAt(AreaSide side)
+        {
+            if (side == AreaSide.First)
+            {
+                return First;
+            }
+
+            return Second;
+        }
+
+        // Sets both children before it raises a change, so a view never sees a node in two places.
+        internal void SetChildren(AreaNode first, AreaNode second)
+        {
+            OnPropertyChanging(nameof(First));
+            OnPropertyChanging(nameof(Second));
+            this.first = first;
+            this.second = second;
+            OnPropertyChanged(nameof(First));
+            OnPropertyChanged(nameof(Second));
+        }
     }
 }

@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.UI.Areas
@@ -35,43 +36,36 @@ namespace CMiX.UI.Areas
         // Puts a new area with the same key after the area. The new split takes the place of the area.
         public AreaSplit SplitArea(AreaLeaf area, SplitDirection direction)
         {
-            EnsureInTree(area);
+            var parent = ParentOf(area);
+            EnsureInTree(area, parent);
             var split = new AreaSplit(direction, HalfRatio, area, new AreaLeaf(area.Key));
-            ReplaceNode(area, split);
+            ReplaceNode(parent, area, split);
             return split;
         }
 
         // Keeps one child of the split. The kept child takes the place of the split.
-        public AreaNode JoinArea(AreaSplit split, AreaSide keep)
+        public void JoinArea(AreaSplit split, AreaSide keep)
         {
-            EnsureInTree(split);
-            var kept = split.Second;
-            if (keep == AreaSide.First)
-            {
-                kept = split.First;
-            }
-
-            ReplaceNode(split, kept);
-            if (Maximized != null && !Contains(Root, Maximized))
+            var parent = ParentOf(split);
+            EnsureInTree(split, parent);
+            var removed = split.ChildAt(OtherSide(keep));
+            ReplaceNode(parent, split, split.ChildAt(keep));
+            if (Maximized != null && NodesFrom(removed).Contains(Maximized))
             {
                 RestoreAreas();
             }
-
-            return kept;
         }
 
         public void SwapAreas(AreaSplit split)
         {
-            EnsureInTree(split);
-            var first = split.First;
-            split.First = split.Second;
-            split.Second = first;
+            EnsureInTree(split, ParentOf(split));
+            split.SetChildren(split.Second, split.First);
             split.Ratio = 1 - split.Ratio;
         }
 
         public void MaximizeArea(AreaLeaf area)
         {
-            EnsureInTree(area);
+            EnsureInTree(area, ParentOf(area));
             Maximized = area;
         }
 
@@ -80,41 +74,88 @@ namespace CMiX.UI.Areas
             Maximized = null;
         }
 
-        // The leaves in reading order: the leaves of First come before the leaves of Second.
-        public IReadOnlyList<AreaLeaf> Leaves()
+        // Restores the tree when an area is maximized. Else maximizes the area.
+        public void ToggleMaximizeArea(AreaLeaf area)
         {
-            var leaves = new List<AreaLeaf>();
-            CollectLeaves(Root, leaves);
-            return leaves;
-        }
-
-        // The split that holds the node, or null when the node is the root or not in the tree.
-        public AreaSplit? ParentOf(AreaNode node) => FindParent(Root, node);
-
-        private static void CollectLeaves(AreaNode node, List<AreaLeaf> leaves)
-        {
-            if (node is AreaSplit split)
+            if (Maximized != null)
             {
-                CollectLeaves(split.First, leaves);
-                CollectLeaves(split.Second, leaves);
+                RestoreAreas();
             }
             else
             {
-                leaves.Add((AreaLeaf)node);
+                MaximizeArea(area);
             }
         }
 
-        private void EnsureInTree(AreaNode node)
+        // The parent split of the area joins and keeps the other area. The root area stays.
+        public void CloseArea(AreaLeaf area)
         {
-            if (!Contains(Root, node))
+            var parent = ParentOf(area);
+            if (parent == null)
             {
-                throw new ArgumentException("The area is not in the tree.", nameof(node));
+                return;
+            }
+
+            var keep = AreaSide.First;
+            if (parent.First == area)
+            {
+                keep = AreaSide.Second;
+            }
+
+            JoinArea(parent, keep);
+        }
+
+        // Only an area in a split can close.
+        public bool CanClose(AreaLeaf area) => ParentOf(area) != null;
+
+        // The nodes in pre-order: a split comes before its children, and the nodes of First come before the nodes of Second.
+        public IReadOnlyList<AreaNode> Nodes() => NodesFrom(Root);
+
+        // The leaves in reading order: the leaves of First come before the leaves of Second.
+        public IReadOnlyList<AreaLeaf> Leaves() => Nodes().OfType<AreaLeaf>().ToList();
+
+        // The split that holds the node, or null when the node is the root or not in the tree.
+        private AreaSplit? ParentOf(AreaNode node) => FindParent(Root, node);
+
+        private static AreaSide OtherSide(AreaSide side)
+        {
+            if (side == AreaSide.First)
+            {
+                return AreaSide.Second;
+            }
+
+            return AreaSide.First;
+        }
+
+        private static List<AreaNode> NodesFrom(AreaNode start)
+        {
+            var nodes = new List<AreaNode>();
+            AddNodes(start, nodes);
+            return nodes;
+        }
+
+        private static void AddNodes(AreaNode node, List<AreaNode> nodes)
+        {
+            nodes.Add(node);
+            if (node is AreaSplit split)
+            {
+                AddNodes(split.First, nodes);
+                AddNodes(split.Second, nodes);
             }
         }
 
-        private void ReplaceNode(AreaNode node, AreaNode replacement)
+        private void EnsureInTree(AreaNode node, AreaSplit? parent)
         {
-            var parent = FindParent(Root, node);
+            if (node == Root || parent != null)
+            {
+                return;
+            }
+
+            throw new ArgumentException("The area is not in the tree.", nameof(node));
+        }
+
+        private void ReplaceNode(AreaSplit? parent, AreaNode node, AreaNode replacement)
+        {
             if (parent == null)
             {
                 Root = replacement;
@@ -127,21 +168,6 @@ namespace CMiX.UI.Areas
             {
                 parent.Second = replacement;
             }
-        }
-
-        private static bool Contains(AreaNode current, AreaNode node)
-        {
-            if (current == node)
-            {
-                return true;
-            }
-
-            if (current is AreaSplit split)
-            {
-                return Contains(split.First, node) || Contains(split.Second, node);
-            }
-
-            return false;
         }
 
         private static AreaSplit? FindParent(AreaNode current, AreaNode node)

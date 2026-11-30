@@ -51,11 +51,11 @@ namespace CMiX.UI.Areas
             var tree = TreeOf(panel);
             var rows = SplitRows(panel, tree, area);
             rows.Add(new MenuItem { Header = LineHeader });
-            var maximize = Row(MaximizeId, "Toggle Maximize Area", () => ToggleMaximize(tree, area));
+            var maximize = Row(MaximizeId, "Toggle Maximize Area", () => tree.ToggleMaximizeArea(area));
             maximize.InputGesture = panel.MaximizeGesture;
             rows.Add(maximize);
-            var close = Row(CloseId, "Close Area", () => Close(tree, area));
-            close.IsEnabled = tree.ParentOf(area) != null;
+            var close = Row(CloseId, "Close Area", () => tree.CloseArea(area));
+            close.IsEnabled = tree.CanClose(area);
             rows.Add(close);
             return rows;
         }
@@ -102,36 +102,6 @@ namespace CMiX.UI.Areas
             var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", () => tree.SplitArea(target!, SplitDirection.Vertical));
             splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical);
             return new List<MenuItem> { splitVertical, splitHorizontal };
-        }
-
-        private static void ToggleMaximize(AreaTree tree, AreaLeaf area)
-        {
-            if (tree.Maximized != null)
-            {
-                tree.RestoreAreas();
-            }
-            else
-            {
-                tree.MaximizeArea(area);
-            }
-        }
-
-        // The parent split of the area joins and keeps the other area.
-        private static void Close(AreaTree tree, AreaLeaf area)
-        {
-            var parent = tree.ParentOf(area);
-            if (parent == null)
-            {
-                return;
-            }
-
-            var keep = AreaSide.First;
-            if (parent.First == area)
-            {
-                keep = AreaSide.Second;
-            }
-
-            tree.JoinArea(parent, keep);
         }
 
         // The side that a join keeps grows over the other side.

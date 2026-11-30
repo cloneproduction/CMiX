@@ -59,7 +59,6 @@ namespace CMiX.UI.Areas
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
         private AreaLeaf? areaUnderPointer;
-        private bool isPrunePosted;
 
         static PanelAreas()
         {
@@ -192,7 +191,7 @@ namespace CMiX.UI.Areas
             if (e.PropertyName == nameof(AreaTree.Root))
             {
                 ShowAreas(Tree);
-                PostPrune();
+                Prune();
             }
             else if (e.PropertyName == nameof(AreaTree.Maximized))
             {
@@ -207,14 +206,13 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            if (Tree.Maximized != null)
+            var area = Tree.Maximized ?? AreaUnderPointer;
+            if (area == null)
             {
-                Tree.RestoreAreas();
+                return;
             }
-            else if (AreaUnderPointer != null)
-            {
-                Tree.MaximizeArea(AreaUnderPointer);
-            }
+
+            Tree.ToggleMaximizeArea(area);
         }
 
         // Shows the tree with each host in its cell. A maximized leaf then leaves its cell and becomes the one child.
@@ -252,15 +250,16 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            PlaceHostBack(split, grid, AreaSide.First, split.First);
-            PlaceHostBack(split, grid, AreaSide.Second, split.Second);
+            PlaceHostBack(split, grid, AreaSide.First);
+            PlaceHostBack(split, grid, AreaSide.Second);
         }
 
-        private void PlaceHostBack(AreaSplit split, SplitGrid grid, AreaSide side, AreaNode child)
+        private void PlaceHostBack(AreaSplit split, SplitGrid grid, AreaSide side)
         {
+            var child = split.ChildAt(side);
             if (child is AreaLeaf leaf && hosts.TryGetValue(leaf, out var host) && host.Parent != grid.Grid)
             {
-                PlaceCell(split, grid, side, ViewOf(leaf));
+                PlaceCell(split, grid, side);
             }
 
             PlaceHostsBack(child);
@@ -275,15 +274,11 @@ namespace CMiX.UI.Areas
 
             if (e.PropertyName == nameof(AreaSplit.First))
             {
-                PlaceCell(split, grid, AreaSide.First, ViewOf(split.First));
-                ShowMaximized();
-                PostPrune();
+                OnChildChanged(split, grid, AreaSide.First);
             }
             else if (e.PropertyName == nameof(AreaSplit.Second))
             {
-                PlaceCell(split, grid, AreaSide.Second, ViewOf(split.Second));
-                ShowMaximized();
-                PostPrune();
+                OnChildChanged(split, grid, AreaSide.Second);
             }
             else if (e.PropertyName == nameof(AreaSplit.Ratio))
             {
@@ -293,6 +288,29 @@ namespace CMiX.UI.Areas
             {
                 LayOutCells(split, grid);
             }
+        }
+
+        private void OnChildChanged(AreaSplit split, SplitGrid grid, AreaSide side)
+        {
+            PlaceCell(split, grid, side);
+            ShowMaximized();
+            Prune();
+        }
+
+        // The control of the node, or null when the node has no control yet. The control stays in its place.
+        private Control? ShownViewOf(AreaNode node)
+        {
+            if (node is AreaLeaf leaf)
+            {
+                return HostOf(leaf);
+            }
+
+            if (grids.TryGetValue((AreaSplit)node, out var grid))
+            {
+                return grid.Grid;
+            }
+
+            return null;
         }
 
         // The control of the node, taken out of its old place. A node that has no control yet gets a new one.
@@ -458,8 +476,8 @@ namespace CMiX.UI.Areas
             grids[split] = grid;
             split.PropertyChanged += OnSplitChanged;
             LayOutCells(split, grid);
-            PlaceCell(split, grid, AreaSide.First, ViewOf(split.First));
-            PlaceCell(split, grid, AreaSide.Second, ViewOf(split.Second));
+            PlaceCell(split, grid, AreaSide.First);
+            PlaceCell(split, grid, AreaSide.Second);
             return grid.Grid;
         }
 
@@ -511,8 +529,8 @@ namespace CMiX.UI.Areas
 
             ApplyRatio(split, grid);
             TurnEdge(split, grid.Edge);
-            PositionCell(split, grid.First, AreaSide.First);
-            PositionCell(split, grid.Second, AreaSide.Second);
+            PositionCell(split, grid.CellAt(AreaSide.First), AreaSide.First);
+            PositionCell(split, grid.CellAt(AreaSide.Second), AreaSide.Second);
         }
 
         private static ColumnDefinition CreateColumn(SplitGrid grid)
@@ -593,33 +611,28 @@ namespace CMiX.UI.Areas
             ApplyRatio(split, grid);
         }
 
-        // The old control of the cell leaves the Grid, unless it now is in the other cell.
-        private static void PlaceCell(AreaSplit split, SplitGrid grid, AreaSide side, Control view)
+        // Puts the control of the child in the cell. A control that already is in the Grid only changes its cell, so a swap keeps both controls.
+        // Else the old control of the cell leaves the Grid.
+        private void PlaceCell(AreaSplit split, SplitGrid grid, AreaSide side)
         {
-            var old = grid.Second;
-            var other = grid.First;
-            if (side == AreaSide.First)
+            var child = split.ChildAt(side);
+            var view = ShownViewOf(child);
+            if (view == null || view.Parent != grid.Grid)
             {
-                old = grid.First;
-                other = grid.Second;
+                var old = grid.CellAt(side);
+                if (old != null && old.Parent == grid.Grid)
+                {
+                    grid.Grid.Children.Remove(old);
+                }
+
+                view = ViewOf(child);
+
+                // The edge stays the last child, so it lies over the cells.
+                grid.Grid.Children.Insert(0, view);
             }
 
-            if (old != null && old != view && old != other && old.Parent == grid.Grid)
-            {
-                grid.Grid.Children.Remove(old);
-            }
-
-            // The edge stays the last child, so it lies over the cells.
             PositionCell(split, view, side);
-            grid.Grid.Children.Insert(0, view);
-            if (side == AreaSide.First)
-            {
-                grid.First = view;
-            }
-            else
-            {
-                grid.Second = view;
-            }
+            grid.SetCellAt(side, view);
         }
 
         private static void PositionCell(AreaSplit split, Control? view, AreaSide side)
@@ -681,28 +694,14 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // A swap takes a child out of the tree for a moment, so the nodes that left are forgotten later.
-        private void PostPrune()
-        {
-            if (isPrunePosted)
-            {
-                return;
-            }
-
-            isPrunePosted = true;
-            Dispatcher.UIThread.Post(Prune, DispatcherPriority.Background);
-        }
-
         private void Prune()
         {
-            isPrunePosted = false;
             if (Tree == null)
             {
                 return;
             }
 
-            var live = new HashSet<AreaNode>();
-            AddNodes(Tree.Root, live);
+            var live = new HashSet<AreaNode>(Tree.Nodes());
             foreach (var leaf in hosts.Keys.Where(leaf => !live.Contains(leaf)).ToList())
             {
                 hosts.Remove(leaf);
@@ -733,19 +732,12 @@ namespace CMiX.UI.Areas
             AreaUnderPointer = null;
         }
 
-        private static void AddNodes(AreaNode node, HashSet<AreaNode> nodes)
-        {
-            nodes.Add(node);
-            if (node is AreaSplit split)
-            {
-                AddNodes(split.First, nodes);
-                AddNodes(split.Second, nodes);
-            }
-        }
-
         // The Grid of one split, its edge and the control in each of its two cells.
         private sealed class SplitGrid
         {
+            private Control? first;
+            private Control? second;
+
             public SplitGrid(Grid grid, GridSplitter edge)
             {
                 Grid = grid;
@@ -756,9 +748,27 @@ namespace CMiX.UI.Areas
 
             public GridSplitter Edge { get; }
 
-            public Control? First { get; set; }
+            public Control? CellAt(AreaSide side)
+            {
+                if (side == AreaSide.First)
+                {
+                    return first;
+                }
 
-            public Control? Second { get; set; }
+                return second;
+            }
+
+            public void SetCellAt(AreaSide side, Control view)
+            {
+                if (side == AreaSide.First)
+                {
+                    first = view;
+                }
+                else
+                {
+                    second = view;
+                }
+            }
         }
     }
 }
