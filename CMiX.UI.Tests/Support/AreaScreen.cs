@@ -45,7 +45,7 @@ namespace CMiX.UI.Tests.Support
 
         public Border HostOf(AreaLeaf leaf) => Assert.IsType<Border>(Panel.HostOf(leaf));
 
-        public GridSplitter EdgeOf(AreaSplit split) => Assert.IsType<GridSplitter>(Panel.EdgeOf(split));
+        public GridSplitterEdge EdgeOf(AreaSplit split) => Assert.IsType<GridSplitterEdge>(Panel.EdgeOf(split));
 
         public void MoveOver(AreaLeaf leaf) => PointerInput.Move(Window, PointerInput.CenterOf(Window, HostOf(leaf)));
 

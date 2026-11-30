@@ -797,10 +797,10 @@ Swap Areas
 ```
 
 The words of the join rows follow the direction of the split. A split row is disabled when the area is smaller than
-two `AreaMinSize`. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. Avalonia then never raises
-`ContextRequested` on it. So `PanelAreas` reads the right press with a tunnel `PointerPressed` handler on the edge,
-opens the menu and handles the press. The one line of `PressRuleTests` for this handler is in `Allowed`, with the
-reason "a Thumb takes every press". A left press drags the edge.
+two `AreaMinSize`. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So the edge is a
+`GridSplitterEdge`: it gives only a left press to the `Thumb`, and a left press drags the edge. A right press stays
+not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. `PanelAreas` handles it as on a host: it builds
+the menu and opens it.
 
 #### The Area entry of every area
 

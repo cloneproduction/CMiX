@@ -64,6 +64,27 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void RightPress_OnTheEdgeThenMove_RaisesNoDragStarted()
+        {
+            using var areas = Show();
+            var edge = areas.EdgeOf(areas.Root);
+            var drags = 0;
+            edge.DragStarted += (s, e) => drags++;
+            var start = PointerInput.CenterOf(areas.Window, edge);
+            var end = new Point(start.X + Tokens.Get<double>(PanelAreas.AreaMinSizeKey) / 2, start.Y);
+
+            areas.Window.MouseMove(start);
+            Dispatcher.UIThread.RunJobs();
+            areas.Window.MouseDown(start, MouseButton.Right);
+            areas.Window.MouseMove(end);
+            Dispatcher.UIThread.RunJobs();
+            areas.Window.MouseUp(end, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0, drags);
+        }
+
+        [AvaloniaFact]
         public void LeftDrag_OnTheEdge_ChangesTheRatio()
         {
             using var areas = Show();

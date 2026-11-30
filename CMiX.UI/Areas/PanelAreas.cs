@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -11,7 +12,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
@@ -130,7 +130,7 @@ namespace CMiX.UI.Areas
         }
 
         // The edge between the two cells of the split, or null when the split is not shown.
-        internal GridSplitter? EdgeOf(AreaSplit split)
+        internal GridSplitterEdge? EdgeOf(AreaSplit split)
         {
             if (grids.TryGetValue(split, out var grid))
             {
@@ -371,25 +371,25 @@ namespace CMiX.UI.Areas
             SetContext(host, LeafContext);
             host.Child = BuildContent(leaf);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
-            host.AddHandler(ContextRequestedEvent, (s, e) => OnHostContextRequested(leaf, host, e));
+            host.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(host, e, () => AreaOptionsMenu.BuildForArea(this, leaf, host)));
             hosts[leaf] = host;
             return host;
         }
 
-        // A right click that no content handles opens the Area menu. A text box and a popup keep their right click.
-        private void OnHostContextRequested(AreaLeaf leaf, Border host, ContextRequestedEventArgs e)
+        // A right click that no content handles opens the Area menu of the owner. A text box and a popup keep their right click.
+        private void OnAreaContextRequested(Control owner, ContextRequestedEventArgs e, Func<ContextMenu> buildMenu)
         {
             if (Tree == null)
             {
                 return;
             }
 
-            if (ContextMenuGuard.FromPopup(host, e) || FromTextBox(host, e))
+            if (ContextMenuGuard.FromPopup(owner, e) || FromTextBox(owner, e))
             {
                 return;
             }
 
-            OpenMenu(host, AreaOptionsMenu.BuildForArea(this, leaf, host));
+            OpenMenu(owner, buildMenu());
             e.Handled = true;
         }
 
@@ -490,7 +490,7 @@ namespace CMiX.UI.Areas
             var grid = new SplitGrid(new Grid(), CreateEdge());
             grid.Grid.Children.Add(grid.Edge);
             grid.Edge.DragCompleted += (s, e) => WriteRatio(split, grid);
-            grid.Edge.AddHandler(PointerPressedEvent, (s, e) => OnEdgePressed(split, grid.Edge, e), RoutingStrategies.Tunnel);
+            grid.Edge.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(grid.Edge, e, () => AreaOptionsMenu.BuildForEdge(this, split, grid.Edge)));
             grids[split] = grid;
             split.PropertyChanged += OnSplitChanged;
             LayOutCells(split, grid);
@@ -499,26 +499,9 @@ namespace CMiX.UI.Areas
             return grid.Grid;
         }
 
-        // A right press opens the Area Options. It is handled, so the edge does not start a drag.
-        private void OnEdgePressed(AreaSplit split, GridSplitter edge, PointerPressedEventArgs e)
+        private static GridSplitterEdge CreateEdge()
         {
-            if (!e.GetCurrentPoint(edge).Properties.IsRightButtonPressed)
-            {
-                return;
-            }
-
-            if (Tree == null)
-            {
-                return;
-            }
-
-            OpenMenu(edge, AreaOptionsMenu.BuildForEdge(this, split, edge));
-            e.Handled = true;
-        }
-
-        private static GridSplitter CreateEdge()
-        {
-            var edge = new GridSplitter { ResizeBehavior = GridResizeBehavior.PreviousAndNext };
+            var edge = new GridSplitterEdge { ResizeBehavior = GridResizeBehavior.PreviousAndNext };
             edge.Classes.Add(EdgeClass);
             edge.Bind(ThemeProperty, edge.GetResourceObservable(EdgeThemeKey));
             return edge;
@@ -766,7 +749,7 @@ namespace CMiX.UI.Areas
             private Control? first;
             private Control? second;
 
-            public SplitGrid(Grid grid, GridSplitter edge)
+            public SplitGrid(Grid grid, GridSplitterEdge edge)
             {
                 Grid = grid;
                 Edge = edge;
@@ -774,7 +757,7 @@ namespace CMiX.UI.Areas
 
             public Grid Grid { get; }
 
-            public GridSplitter Edge { get; }
+            public GridSplitterEdge Edge { get; }
 
             public Control? CellAt(AreaSide side)
             {

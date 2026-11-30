@@ -29,7 +29,6 @@ namespace CMiX.UI.Tests
             ("CMiX.UI/Popups/PopupPressDrag.cs", "!e.GetCurrentPoint(root).Properties.IsRightButtonPressed", "the context menu opens on a right press when nothing took it"),
             ("CMiX.UI/Controls/Number/DragValue.cs", "_contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
             ("CMiX.UI/Controls/Number/SliderCMiX.cs", "_contextMenuGuard.PointerPressed(properties.IsRightButtonPressed)", "ContextMenuGuard opens the Reset menu when no mode is on"),
-            ("CMiX.UI/Areas/PanelAreas.cs", "if (!e.GetCurrentPoint(edge).Properties.IsRightButtonPressed)", "a Thumb takes every press, so the edge reads the right press before it"),
         };
 
         // The compiler writes the path of this file into the test assembly, so the scan finds the source from any output folder.
