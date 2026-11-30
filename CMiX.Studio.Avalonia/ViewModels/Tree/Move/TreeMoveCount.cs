@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private int CountBeforePressedIn(ListTreeCountedRow holder) => plan.Members.Take(plan.PressedIndex).Sum(member => InsertCountOf(holder, member));
 
         // Every other holder gets a closed row.
-        private int InsertCountOf(ListTreeCountedRow holder, ListTreeMoveMember member) =>
+        private int InsertCountOf(ListTreeCountedRow holder, TreeMoveMember member) =>
             tree.RowOfTheItemIn(holder, member.Item) is { } own && ListTreeMovePlan.KeepsItsOwnRowOpen(member, own.Row) ? own.Count : 1;
 
         // Option E hides an empty list. The drop shows its group row with the source as its only row.

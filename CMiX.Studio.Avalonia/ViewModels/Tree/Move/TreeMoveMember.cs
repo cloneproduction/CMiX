@@ -8,5 +8,5 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // One row of a move: its item and the list that the item leaves.
-    public sealed record ListTreeMoveMember(IControl Item, PrefabManager From, ListTreeRow Row);
+    public sealed record TreeMoveMember(IControl Item, PrefabManager From, ListTreeRow Row);
 }

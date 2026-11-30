@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return rows;
         }
 
-        private static ListTreeRow MovedRowIn(ListTreeRow holder, ListTreeMoveMember member, ListTreeMovePlan plan)
+        private static ListTreeRow MovedRowIn(ListTreeRow holder, TreeMoveMember member, ListTreeMovePlan plan)
         {
             if (holder.Children.FirstOrDefault(child => ReferenceEquals(child.Key.Model, member.Item)) is { } own)
                 return ListTreeMovePlan.KeepsItsOwnRowOpen(member, own) ? own : Closed(own);
@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             plan.HidesListIn(children.Select(child => child.Key.Model)) && ListTreeRowLists.IndexOf(ListTreeRowLists.Of(row), plan.To) >= 0;
 
         // The row in the holder of the slot keeps the source node. A second holder of the same list has no node.
-        private static ListTreeRow NewRowUnder(ListTreeRowKey parent, int depth, ListTreeMoveMember member, ListTreeMovePlan plan) =>
+        private static ListTreeRow NewRowUnder(ListTreeRowKey parent, int depth, TreeMoveMember member, ListTreeMovePlan plan) =>
             parent.Equals(plan.Holder)
                 ? Closed(Moved(member.Row, parent, depth))
                 : Closed(Mirrored(member.Row, parent, depth));

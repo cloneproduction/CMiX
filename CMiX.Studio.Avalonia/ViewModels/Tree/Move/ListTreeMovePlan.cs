@@ -14,11 +14,11 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The move of a block to a slot. The holder is the row that shows the list of the slot. The index is in the list after the block leaves it.
-    public sealed record ListTreeMovePlan(IReadOnlyList<ListTreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, ListTreeRowKey Holder)
+    public sealed record ListTreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, ListTreeRowKey Holder)
     {
         public bool IsInItsOwnList => Members.All(member => ReferenceEquals(member.From, To));
 
-        public ListTreeMoveMember Pressed => Members[PressedIndex];
+        public TreeMoveMember Pressed => Members[PressedIndex];
 
         public bool IsPressedInItsOwnList => ReferenceEquals(Pressed.From, To);
 
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             owner.Node?.Children.FirstOrDefault(child => ReferenceEquals(child.Group?.Manager, To));
 
         // A holder that shows the list of the item already keeps the row that it has. The row of the member itself shows closed.
-        public static bool KeepsItsOwnRowOpen(ListTreeMoveMember member, ListTreeRow own) => !own.Key.Equals(member.Row.Key);
+        public static bool KeepsItsOwnRowOpen(TreeMoveMember member, ListTreeRow own) => !own.Key.Equals(member.Row.Key);
 
         public static ListTreeMovePlan Of(ListTreeRow source, TreeSlot slot) => Of(TreeBlock.Of(source), slot);
 
@@ -43,10 +43,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return new ListTreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot));
         }
 
-        private static ListTreeMoveMember MemberOf(ListTreeRow row)
+        private static TreeMoveMember MemberOf(ListTreeRow row)
         {
             var node = row.Node ?? throw new ArgumentException("A row of the block is not a row of the live tree.", nameof(row));
-            return new ListTreeMoveMember(node.Item!, node.Owner!, row);
+            return new TreeMoveMember(node.Item!, node.Owner!, row);
         }
 
         private static int IndexOfPressed(TreeBlock block)
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The index is counted after the items leave their list, as in TreeDropRules.
-        private static int IndexOf(IReadOnlyList<ListTreeMoveMember> members, ListPlace listPlace)
+        private static int IndexOf(IReadOnlyList<TreeMoveMember> members, ListPlace listPlace)
         {
             var items = listPlace.List.ManagerData.Items;
             return listPlace.Index - members.Count(member => ReferenceEquals(member.From, listPlace.List) && items.IndexOf(member.Item) < listPlace.Index);
