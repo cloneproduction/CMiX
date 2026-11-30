@@ -24,7 +24,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The menus of the list tree: a key opens at the cursor row, a right click at the pointer. The kind of a row gives its menu.
-    public class ListTreeMenusTests : IDisposable
+    public class TreeMenusTests : IDisposable
     {
         private sealed record Screen : ListTreeMainScreen
         {

@@ -55,9 +55,9 @@ namespace CMiX.Studio.Avalonia.Views
                 answer(active);
         }
 
-        private void OnAddRequested(object? sender, EventArgs e) => AnswerWhenActive(Part<ListTreeMenus>().OpenAddAtTarget);
+        private void OnAddRequested(object? sender, EventArgs e) => AnswerWhenActive(Part<TreeMenus>().OpenAddAtTarget);
 
-        private void OnMenuRequested(object? sender, EventArgs e) => AnswerWhenActive(Part<ListTreeMenus>().OpenMenuAtTarget);
+        private void OnMenuRequested(object? sender, EventArgs e) => AnswerWhenActive(Part<TreeMenus>().OpenMenuAtTarget);
 
         private void OnRevealRequested(object? sender, TreeNode node) => AnswerWhenActive(_ => Reveal.RevealRowToMiddle(node));
 

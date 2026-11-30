@@ -23,7 +23,7 @@
         <Views:TreeKeyInput />
         <Views:TreeAddBeside />
         <Views:TreeLastPointer />
-        <Views:ListTreeMenus />
+        <Views:TreeMenus />
         <Views:TreeHints />
         <Views:TreeFileDropInput />
         <Views:ListTreeRowReveal />
