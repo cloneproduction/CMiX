@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private PanelTreeRows Rows => Context.Rows;
 
-        private ListTreeRowReveal Reveal => Part<ListTreeRowReveal>();
+        private TreeRowReveal Reveal => Part<TreeRowReveal>();
 
         private ListTreeScrollAnchor ScrollAnchor => Part<ListTreeScrollAnchor>();
 

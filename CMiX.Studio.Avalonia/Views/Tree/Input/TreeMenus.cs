@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private AddPanel AddPanel => Context.AddPanel;
 
-        private ListTreeRowReveal Reveal => Part<ListTreeRowReveal>();
+        private TreeRowReveal Reveal => Part<TreeRowReveal>();
 
         protected override void OnWatch(ProjectTree attached)
         {

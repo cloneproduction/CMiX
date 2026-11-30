@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             var candidate = drag.Candidates[index];
             Session.ShowCandidate(candidate);
-            Part<ListTreeRowReveal>().RevealPlace(candidate.Place);
+            Part<TreeRowReveal>().RevealPlace(candidate.Place);
         }
 
         // A drop, a cancel and a cancel from the tree all end the session.

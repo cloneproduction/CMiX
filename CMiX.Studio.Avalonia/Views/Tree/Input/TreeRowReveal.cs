@@ -13,7 +13,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // Brings a row into view. The rows have known places, so a reveal needs no frame hold.
-    internal sealed class ListTreeRowReveal : TreeBehavior
+    internal sealed class TreeRowReveal : TreeBehavior
     {
         private ProjectTree? tree;
 
