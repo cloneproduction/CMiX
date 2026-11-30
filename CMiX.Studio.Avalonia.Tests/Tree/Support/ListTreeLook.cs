@@ -38,6 +38,6 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public static Color TextOf(RowListTree row) => ColorOf(row.NameText.Foreground);
 
-        public static ListTreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
+        public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
     }
 }

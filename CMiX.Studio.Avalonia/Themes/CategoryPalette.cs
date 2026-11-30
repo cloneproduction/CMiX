@@ -85,11 +85,11 @@ namespace CMiX.Studio.Avalonia.Themes
         }
 
         // The kind colours of a row of the list tree. The composable depth gives the hue of a composable.
-        public ListTreeKindColors ForListTree(TreeCategory category, int composableDepth)
+        public TreeKindColors ForListTree(TreeCategory category, int composableDepth)
         {
             var color = colorOf(ColorKey(category, composableDepth));
 
-            return new ListTreeKindColors(
+            return new TreeKindColors(
                 WithAlpha(color, ListTreeDropOutlineStrength),
                 ColorMix.Over(color, background, ListTreeRowInspectedStrength),
                 ColorMix.Over(color, background, ListTreeRowInspectedHoverStrength));

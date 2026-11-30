@@ -7,7 +7,7 @@ namespace CMiX.Studio.Avalonia.Themes
 {
     // The kind colours of a row of the list tree. The outline is the kind colour with alpha, over what is under it.
     // The inspected tints are opaque: the kind colour over the background of the tree.
-    public sealed record ListTreeKindColors(
+    public sealed record TreeKindColors(
         Color DropOutline,
         Color Inspected,
         Color InspectedHover);
