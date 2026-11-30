@@ -4,10 +4,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The snapshot as if the source or block were dropped on the slot. The live tree does not change.
     public static class ListTreeMove

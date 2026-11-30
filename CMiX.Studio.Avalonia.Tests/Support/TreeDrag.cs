@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {

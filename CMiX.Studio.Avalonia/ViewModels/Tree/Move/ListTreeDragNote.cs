@@ -4,7 +4,7 @@
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The line under the tree during a drag: where the row goes and what the grey rows mean.
     public static class ListTreeDragNote

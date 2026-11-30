@@ -5,12 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The move of a block to a slot. The holder is the row that shows the list of the slot. The index is in the list after the block leaves it.
     public sealed record ListTreeMovePlan(IReadOnlyList<ListTreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, ListTreeRowKey Holder)

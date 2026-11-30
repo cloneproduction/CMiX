@@ -3,11 +3,12 @@
 
 using System;
 using System.Collections.Generic;
+using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // One drag of a row or of a block of the tree: the candidates of the live tree and the one that the pointer picks.
     public sealed class ListTreeDrag

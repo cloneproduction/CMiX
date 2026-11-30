@@ -4,7 +4,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The keys of a grab step through the candidates of its drag, in tree order. A step stops at the first and at the last.
     public static class ListTreeGrabSteps

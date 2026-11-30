@@ -3,8 +3,9 @@
 
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.ViewModels.ListTree;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // One row of a move: its item and the list that the item leaves.
     public sealed record ListTreeMoveMember(IControl Item, PrefabManager From, ListTreeRow Row);
