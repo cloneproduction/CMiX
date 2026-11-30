@@ -21,13 +21,13 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // A double click on the name or F2 renames a row of the list tree in place. Enter or a click outside keeps the name, Escape cancels.
     // A click on the name selects only, a click on the icon of a card opens or closes it only, a click on the empty area selects and opens or closes it.
-    public class ListTreeRenameTests : IDisposable
+    public class TreeRenameTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public ListTreeRenameTests()
+        public TreeRenameTests()
         {
             (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900);
             scene.Tree.SelectedNode = Entity;
