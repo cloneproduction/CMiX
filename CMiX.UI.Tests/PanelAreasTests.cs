@@ -441,23 +441,29 @@ namespace CMiX.UI.Tests
                 rows.Select(MenuAnchor.GetId).OfType<string>());
         }
 
-        [AvaloniaFact]
-        public void Open_AContentMenuWithTwoRows_EndsWithALineAndTheAreaRow()
+        private static Border TitledContent()
         {
-            using var shown = ShowWithContent(() => new Border
-            {
-                Background = Brushes.Transparent,
-                ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "One" }, new MenuItem { Header = "Two" } } },
-            });
+            var content = new Border { Background = Brushes.Transparent };
+            var builder = new ContextMenuTitled(content, () => "Content");
+            builder.Action("content.one", "One", () => { });
+            builder.Action("content.two", "Two", () => { });
+            content.ContextMenu = builder.Build();
+            return content;
+        }
+
+        [AvaloniaFact]
+        public void Open_ATitledContentMenu_EndsWithALineAndTheAreaRow()
+        {
+            using var shown = ShowWithContent(TitledContent);
             var content = ContentOf(shown, shown.Inspector);
 
             shown.RightClick(content);
 
             var menu = Assert.IsType<ContextMenu>(content.ContextMenu);
             Assert.True(menu.IsOpen);
-            var items = menu.Items.OfType<MenuItem>().ToList();
-            Assert.Equal(new object?[] { "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
-            AssertAreaEntry(items[3]);
+            var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
+            Assert.Equal(new object?[] { "Content", "-", "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
+            AssertAreaEntry(items[^1]);
             Assert.Null(shown.HostOf(shown.Inspector).ContextMenu);
             menu.Close();
         }
@@ -465,15 +471,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Open_ATitledContentMenuTwice_HasOneAreaRow()
         {
-            using var shown = ShowWithContent(() =>
-            {
-                var content = new Border { Background = Brushes.Transparent };
-                var builder = new ContextMenuTitled(content, () => "Content");
-                builder.Action("content.one", "One", () => { });
-                builder.Action("content.two", "Two", () => { });
-                content.ContextMenu = builder.Build();
-                return content;
-            });
+            using var shown = ShowWithContent(TitledContent);
             var content = ContentOf(shown, shown.Tabs);
             shown.RightClick(content);
             content.ContextMenu!.Close();

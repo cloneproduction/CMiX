@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
@@ -20,13 +21,18 @@ namespace CMiX.UI.Menus
         // A MenuItem with this header shows as a line.
         public const string LineHeader = "-";
 
+        // Raised on the owner each time the menu opens. The rows that the handlers add go at the end of the menu until the next opening.
+        public static readonly RoutedEvent<MenuRowsRequestedEventArgs> RowsRequestedEvent =
+            RoutedEvent.Register<ContextMenuTitled, MenuRowsRequestedEventArgs>("RowsRequested", RoutingStrategies.Bubble);
+
         private readonly Control owner;
         private readonly Func<string> title;
         private readonly string? defaultAnchorId;
         private readonly MenuItem titleItem = new() { IsEnabled = false };
         private readonly MenuItem lineItem = new() { Header = LineHeader };
-        private readonly List<object> items = new();
+        private readonly AvaloniaList<object> items = new();
         private readonly List<MenuItem> actionRows = new();
+        private readonly List<MenuItem> requestedRows = new();
 
         // The title is a function, so a rename of the owner shows in the next menu.
         public ContextMenuTitled(Control owner, Func<string> title, string? defaultAnchorId = null)
@@ -94,10 +100,34 @@ namespace CMiX.UI.Menus
                 Refresh();
                 MarkAnchor();
             };
+
+            // Open raises no Opening, so the rows are requested when IsOpen changes.
+            menu.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == MenuBase.IsOpenProperty && menu.IsOpen)
+                {
+                    RequestRows();
+                }
+            };
             if (owner.TryFindResource("ContextMenuDefault", out var theme) && theme is ControlTheme controlTheme)
                 menu.Theme = controlTheme;
 
             return menu;
+        }
+
+        // The rows of the opening before go first.
+        private void RequestRows()
+        {
+            foreach (var row in requestedRows)
+            {
+                items.Remove(row);
+            }
+
+            requestedRows.Clear();
+            var args = new MenuRowsRequestedEventArgs(RowsRequestedEvent);
+            owner.RaiseEvent(args);
+            requestedRows.AddRange(args.Rows);
+            items.AddRange(args.Rows);
         }
     }
 }

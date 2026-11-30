@@ -8,7 +8,6 @@ using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -48,20 +47,11 @@ namespace CMiX.UI.Areas
         public static readonly StyledProperty<KeyGesture?> MaximizeGestureProperty =
             AvaloniaProperty.Register<PanelAreas, KeyGesture?>(nameof(MaximizeGesture));
 
-        // Marks the line and the Area row that an opening of a menu added, so the next opening replaces them.
-        private static readonly AttachedProperty<bool> IsAreaEntryProperty =
-            AvaloniaProperty.RegisterAttached<PanelAreas, MenuItem, bool>("IsAreaEntry");
-
         private static readonly StyledProperty<double> AreaMinSizeTokenProperty =
             AvaloniaProperty.Register<PanelAreas, double>("AreaMinSizeToken");
 
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
-
-        static PanelAreas()
-        {
-            MenuBase.IsOpenProperty.Changed.AddClassHandler<ContextMenu>(OnMenuIsOpenChanged);
-        }
 
         public PanelAreas()
         {
@@ -378,6 +368,7 @@ namespace CMiX.UI.Areas
             host.Child = BuildContent(leaf);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
             host.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(host, e, () => AreaOptionsMenu.BuildForArea(this, leaf, host)));
+            host.AddHandler(ContextMenuTitled.RowsRequestedEvent, (s, e) => AddAreaEntry(host, leaf, e));
             hosts[leaf] = host;
             return host;
         }
@@ -421,63 +412,21 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // A context menu inside the content of an area gets, each time it opens, a line and the Area row with the rows of that area.
-        private static void OnMenuIsOpenChanged(ContextMenu menu, AvaloniaPropertyChangedEventArgs e)
+        // A menu of a control inside the area gets, each time it opens, a line and the Area row with the rows of the area.
+        // The Area menu of the host has these rows already.
+        private void AddAreaEntry(Border host, AreaLeaf leaf, MenuRowsRequestedEventArgs e)
         {
-            if (!e.GetNewValue<bool>())
+            if (Tree == null || e.Source == host)
             {
                 return;
             }
 
-            if (menu.Parent is not Popup { Parent: Control owner })
-            {
-                return;
-            }
-
-            var panel = owner.FindAncestorOfType<PanelAreas>();
-            if (panel == null || panel.Tree == null)
-            {
-                return;
-            }
-
-            var leaf = panel.LeafOf(owner);
-            if (leaf == null || panel.HostOf(leaf) == owner)
-            {
-                return;
-            }
-
-            panel.AddAreaEntry(menu, leaf);
-        }
-
-        // The rows are built at each opening, so they follow the tree. The rows of the opening before go first.
-        private void AddAreaEntry(ContextMenu menu, AreaLeaf leaf)
-        {
-            var line = new MenuItem { Header = ContextMenuTitled.LineHeader };
-            line.SetValue(IsAreaEntryProperty, true);
+            e.AddLine();
             var entry = new MenuItem { Header = AreaOptionsMenu.Title, ItemsSource = AreaOptionsMenu.AreaRows(this, leaf) };
-            entry.SetValue(IsAreaEntryProperty, true);
             MenuAnchor.SetId(entry, AreaOptionsMenu.EntryId);
-
-            // A menu that shows a list cannot take more items, so it gets a new list.
-            if (menu.ItemsSource != null)
-            {
-                var items = menu.ItemsSource.Cast<object>().Where(item => !IsAreaEntry(item)).ToList();
-                items.Add(line);
-                items.Add(entry);
-                menu.ItemsSource = items;
-                return;
-            }
-
-            foreach (var old in menu.Items.Where(IsAreaEntry).ToList())
-            {
-                menu.Items.Remove(old);
-            }
-
-            menu.Items.Add(line);
-            menu.Items.Add(entry);
+            e.AddRow(entry);
+            e.Handled = true;
         }
-
-        private static bool IsAreaEntry(object? item) => item is MenuItem row && row.GetValue(IsAreaEntryProperty);
 
         private Control? BuildContent(AreaLeaf leaf)
         {

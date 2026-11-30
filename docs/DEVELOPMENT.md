@@ -814,9 +814,11 @@ With one area there is no edge. So the rows of the Area menu are in the context 
 
 `PanelAreas` puts the rows in two places. The content needs no attribute.
 
-1. A `ContextMenu` of a control inside an area gets a line and the row Area when it opens. The rows are its
-   submenu. The menu gets them once per opening. `PanelAreas` has a class handler on
-   `MenuBase.IsOpenProperty.Changed` for `ContextMenu`, because `Open` raises no `Opening`.
+1. A menu of `ContextMenuTitled` raises the bubbling event `ContextMenuTitled.RowsRequestedEvent` on its owner each
+   time it opens. The menu watches its own `IsOpen`, because `Open` raises no `Opening`. Each host handles the event:
+   it adds a line and the row Area, with the rows as its submenu. The next opening removes these rows first, so the
+   menu has one Area row. A menu that is not built with `ContextMenuTitled` gets no Area row. The Area menu of the
+   host gets no Area row either.
 2. A right click that no content handles bubbles to the host as `ContextRequested`. The host then opens a menu with
    the title Area and the rows.
 
