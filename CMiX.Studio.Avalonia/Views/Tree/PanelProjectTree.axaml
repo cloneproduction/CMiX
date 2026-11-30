@@ -29,7 +29,7 @@
         <Views:TreeRowReveal />
         <Views:TreeScrollAnchor />
         <Views:TreeEndRoom />
-        <Views:ListTreeTooltips />
+        <Views:TreeRowTooltips />
     </i:Interaction.Behaviors>
 
     <UserControl.Styles>

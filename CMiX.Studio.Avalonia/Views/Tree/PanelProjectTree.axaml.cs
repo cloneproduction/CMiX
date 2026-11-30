@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal Control EndRoomSpace => endRoomSpace;
 
-        internal TreeTooltips Tooltips => Context.Part<ListTreeTooltips>().Tooltips;
+        internal TreeTooltips Tooltips => Context.Part<TreeRowTooltips>().Tooltips;
 
         internal AddPanel MenuAddPanel => Context.AddPanel;
 

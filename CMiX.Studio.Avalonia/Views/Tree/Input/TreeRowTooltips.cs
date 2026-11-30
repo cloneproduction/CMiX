@@ -5,7 +5,7 @@
 namespace CMiX.Studio.Avalonia.Views
 {
     // The tooltips of the rows of the tree. It owns one TreeTooltips, made when the view first goes into the visual tree.
-    internal sealed class ListTreeTooltips : TreeBehavior
+    internal sealed class TreeRowTooltips : TreeBehavior
     {
         private TreeTooltips? tooltips;
 
