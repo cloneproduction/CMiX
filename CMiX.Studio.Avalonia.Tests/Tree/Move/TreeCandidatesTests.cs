@@ -180,7 +180,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.ExpandAll(scene.Tree);
             scene.LayerNodeOfA(1).IsExpanded = false;
             var entity = scene.Group<EntitiesGroup>(0).Children[1];
-            return TreeDrag.Start(scene.Tree, entity, press, new ListTreePick(ListTreeDragNumbers.Default), TreeSizes.Default);
+            return TreeDrag.Start(scene.Tree, entity, press, new ListTreePick(TreeDragNumbers.Default), TreeSizes.Default);
         }
 
         [Fact]

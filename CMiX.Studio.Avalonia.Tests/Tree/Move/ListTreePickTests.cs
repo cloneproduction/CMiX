@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The press on a row, the rule of a press, the nearest pick and its hysteresis.
     public class ListTreePickTests
     {
-        private readonly ListTreePick pick = new(ListTreeDragNumbers.Default);
+        private readonly ListTreePick pick = new(TreeDragNumbers.Default);
 
         // Layer 1 of A has two entities and a filter. Layer 2 of A has only a filter. Every empty list is closed.
         private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2], Fill));

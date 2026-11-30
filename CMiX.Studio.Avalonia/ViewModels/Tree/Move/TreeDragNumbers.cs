@@ -3,8 +3,8 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
-    public sealed record ListTreeDragNumbers(double PixelsPerLevel, double HorizontalWeight, double Hysteresis, double Threshold)
+    public sealed record TreeDragNumbers(double PixelsPerLevel, double HorizontalWeight, double Hysteresis, double Threshold)
     {
-        public static ListTreeDragNumbers Default { get; } = new(24, 1.5, 6, 4);
+        public static TreeDragNumbers Default { get; } = new(24, 1.5, 6, 4);
     }
 }

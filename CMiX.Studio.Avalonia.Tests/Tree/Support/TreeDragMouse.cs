@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     internal static class TreeDragMouse
     {
         // A move that starts the drag: longer than the threshold of the drag numbers.
-        private static readonly Vector Start = new(0, 2 * ListTreeDragNumbers.Default.Threshold);
+        private static readonly Vector Start = new(0, 2 * TreeDragNumbers.Default.Threshold);
 
         // The hit test of the window reads the last rendered scene. After a change of the rows it must be rendered first.
         public static void Render(Window window)
