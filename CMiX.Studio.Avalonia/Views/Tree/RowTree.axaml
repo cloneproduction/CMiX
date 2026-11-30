@@ -72,7 +72,7 @@
 
         <!-- A row that is the drop target and not a card: the surface of a hover and no left border. -->
         <Style Selector="Views|RowTree:droptarget:not(:card)">
-            <Setter Property="Background" Value="{DynamicResource ListTreeCardDropTargetBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TreeCardDropTargetBrush}" />
         </Style>
 
         <Style Selector="Border#band">

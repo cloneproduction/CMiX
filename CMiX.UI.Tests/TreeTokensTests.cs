@@ -49,7 +49,7 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData("TreeRowDraggedBrush", 0.16)]
-        [InlineData("ListTreeCardDropTargetBrush", 0.05)]
+        [InlineData("TreeCardDropTargetBrush", 0.05)]
         public void Surface_EachOpaqueKey_IsWhiteOverTheTreeBackground(string key, double strength)
         {
             Assert.Equal(WhiteOverTheTreeBackground(strength), BrushColor(key));
