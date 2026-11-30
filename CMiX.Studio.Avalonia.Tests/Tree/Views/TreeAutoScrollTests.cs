@@ -20,7 +20,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The scroll of the tree at its top and bottom edges, during a drag of a row and during a drag of files.
-    public class ListTreeAutoScrollTests : IDisposable
+    public class TreeAutoScrollTests : IDisposable
     {
         private const double PressX = 120;
 
@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly PanelProjectTree view;
 
         // Every card is open, and the window shows only a part of the rows.
-        public ListTreeAutoScrollTests()
+        public TreeAutoScrollTests()
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);

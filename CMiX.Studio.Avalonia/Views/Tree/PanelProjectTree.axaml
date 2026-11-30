@@ -19,7 +19,7 @@
         <Views:ListTreeRowDrag />
         <Views:ListTreeGrab />
         <Views:ListTreeGrabInput />
-        <Views:ListTreeAutoScroll />
+        <Views:TreeAutoScroll />
         <Views:ListTreeKeyInput />
         <Views:TreeAddBeside />
         <Views:ListTreeLastPointer />

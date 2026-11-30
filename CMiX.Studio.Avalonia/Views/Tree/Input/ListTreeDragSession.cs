@@ -96,12 +96,12 @@ namespace CMiX.Studio.Avalonia.Views
         public void TrackPointer(Point inScroller)
         {
             Track(Context.ToRows(inScroller));
-            Part<ListTreeAutoScroll>().Track(inScroller.Y);
+            Part<TreeAutoScroll>().Track(inScroller.Y);
         }
 
         public void ScrollByWheel(PointerWheelEventArgs e)
         {
-            Part<ListTreeAutoScroll>().ScrollByWheel(ListTreeAutoScroll.WheelSteps(e));
+            Part<TreeAutoScroll>().ScrollByWheel(TreeAutoScroll.WheelSteps(e));
             e.Handled = true;
         }
 
@@ -215,7 +215,7 @@ namespace CMiX.Studio.Avalonia.Views
             keyedSlot = null;
             openedByDrag.Clear();
             Rest.Rest(null);
-            Part<ListTreeAutoScroll>().Stop();
+            Part<TreeAutoScroll>().Stop();
             Rows.ShowLiveTree();
             Screen.ShowNote(null);
             tree?.EndDrag();

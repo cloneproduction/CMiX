@@ -71,11 +71,11 @@ namespace CMiX.Studio.Avalonia.Views
             Rows.Surfaces.MarkDropTarget(null);
             if (tree is not { } shown || FilesOf(e) is not { IsAccepted: true })
             {
-                Part<ListTreeAutoScroll>().Stop();
+                Part<TreeAutoScroll>().Stop();
                 return;
             }
 
-            Part<ListTreeAutoScroll>().Track(e.GetPosition(Host).Y);
+            Part<TreeAutoScroll>().Track(e.GetPosition(Host).Y);
             e.DragEffects = DragDropEffects.Copy;
             if (RowTree.Of(e.Source)?.DataContext is TreeNode hovered && shown.IsPathTarget(hovered))
                 Rows.Surfaces.MarkDropTarget(hovered);
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             dropFiles = null;
-            Part<ListTreeAutoScroll>().Stop();
+            Part<TreeAutoScroll>().Stop();
         }
 
         private void OnDrop(object? sender, DragEventArgs e)
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             e.Handled = true;
             Rows.Surfaces.MarkDropTarget(null);
-            Part<ListTreeAutoScroll>().Stop();
+            Part<TreeAutoScroll>().Stop();
             var files = FilesOf(e);
             dropFiles = null;
             if (tree is { } shown && files != null)

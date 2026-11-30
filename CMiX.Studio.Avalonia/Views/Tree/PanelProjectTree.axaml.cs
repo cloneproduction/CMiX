@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal ListTreeGrab Grab => Context.Part<ListTreeGrab>();
 
-        internal ListTreeAutoScroll AutoScroll => Context.Part<ListTreeAutoScroll>();
+        internal TreeAutoScroll AutoScroll => Context.Part<TreeAutoScroll>();
 
         internal TreeHintMode HintMode => Context.Part<ListTreeHints>().Mode;
 
