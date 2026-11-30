@@ -19,7 +19,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     // A row of the project tree. Item is null for a group row.
     public sealed partial class TreeNode : ObservableObject, IDisposable

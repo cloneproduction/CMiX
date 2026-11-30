@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views

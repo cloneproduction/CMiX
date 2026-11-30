@@ -6,6 +6,7 @@ using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Studio.Avalonia.Tests.Support

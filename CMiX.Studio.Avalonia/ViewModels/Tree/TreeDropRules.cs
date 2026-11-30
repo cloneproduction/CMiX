@@ -8,6 +8,7 @@ using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {

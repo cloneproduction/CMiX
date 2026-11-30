@@ -4,7 +4,7 @@
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     public abstract class StructureGroup : TreeGroup
     {

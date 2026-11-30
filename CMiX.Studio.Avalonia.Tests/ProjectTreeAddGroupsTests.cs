@@ -5,6 +5,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -381,7 +382,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = TreeFixtures.CreateScene();
             scene.A.LayerManager.AddItem(typeof(Layer));
             scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-            string[] Headers(CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode? node) => scene.Tree.GetAddChoices(node).Select(choice => choice.Header).ToArray();
+            string[] Headers(CMiX.Studio.Avalonia.ViewModels.Tree.Nodes.TreeNode? node) => scene.Tree.GetAddChoices(node).Select(choice => choice.Header).ToArray();
 
             Assert.Equal(new[] { "Add Composition" }, Headers(null));
             Assert.Equal(new[] { "Add Layer", "Add Filter", "Add Modifier", "Add Composition" }, Headers(scene.Tree.CompositionNodes()[0]));

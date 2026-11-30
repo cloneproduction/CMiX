@@ -10,6 +10,7 @@ using Avalonia.Media.Immutable;
 using CMiX.Core;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Converters
 {

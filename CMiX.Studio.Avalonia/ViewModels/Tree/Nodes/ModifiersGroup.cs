@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     // ListRules.CanHold picks the modifiers that the owner can take.
     public sealed class ModifiersGroup : TreeGroup

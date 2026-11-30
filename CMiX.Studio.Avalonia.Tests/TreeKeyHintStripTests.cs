@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static string[] Keys(Screen screen) => screen.View.HintStrip.Hints!.SelectMany(hint => hint.Keys).ToArray();
 
-        private static void FocusRow(Screen screen, CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode node)
+        private static void FocusRow(Screen screen, CMiX.Studio.Avalonia.ViewModels.Tree.Nodes.TreeNode node)
         {
             Assert.True(screen.View.Rows.RowOf(node)!.Focus(NavigationMethod.Tab));
             Pump(screen);

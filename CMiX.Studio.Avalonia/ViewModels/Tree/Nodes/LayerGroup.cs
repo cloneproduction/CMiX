@@ -4,7 +4,7 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     // The panels of a layer take the layer as their DataContext.
     public abstract class LayerGroup : TreeGroup

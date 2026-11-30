@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Avalonia.Headless.XUnit;
 using Xunit;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Tests

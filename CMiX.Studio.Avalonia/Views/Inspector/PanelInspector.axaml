@@ -9,7 +9,7 @@
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Tree="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree"
+    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree.Nodes"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">
@@ -100,21 +100,21 @@
 
                     <!-- A group row of a layer shows the panel of the old tab for that kind: the list of the items and the editor of the
                          one that is chosen in it. The panels take the layer as their DataContext. -->
-                    <DataTemplate DataType="{x:Type Tree:EntitiesGroup}">
+                    <DataTemplate DataType="{x:Type TreeNodes:EntitiesGroup}">
                         <Views:TabLayerEntity DataContext="{Binding Layer}" />
                     </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Tree:CamerasGroup}">
+                    <DataTemplate DataType="{x:Type TreeNodes:CamerasGroup}">
                         <Views:TabLayerCamera DataContext="{Binding Layer}" />
                     </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Tree:LightsGroup}">
+                    <DataTemplate DataType="{x:Type TreeNodes:LightsGroup}">
                         <Views:TabLayerLight DataContext="{Binding Layer}" />
                     </DataTemplate>
 
                     <!-- The groups of any item: the same panels as in the editors, for the list of the group. The panel that adds an item lists
                          what can be added to the owner, so it takes the type of the owner from the group. -->
-                    <DataTemplate DataType="{x:Type Tree:ModifiersGroup}">
+                    <DataTemplate DataType="{x:Type TreeNodes:ModifiersGroup}">
                         <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
                             <Views:ModifierManager Caption="Add Modifier" DataContext="{Binding Manager}">
                                 <Views:ModifierManager.AddContent>
@@ -124,7 +124,7 @@
                         </Border>
                     </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Tree:FiltersGroup}">
+                    <DataTemplate DataType="{x:Type TreeNodes:FiltersGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
                             <Views:ModifierManager Caption="Add Filter" DataContext="{Binding Manager}">
                                 <Views:ModifierManager.AddContent>
@@ -134,12 +134,12 @@
                         </Border>
                     </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Tree:TexturesGroup}">
+                    <DataTemplate DataType="{x:Type TreeNodes:TexturesGroup}">
                         <Views:DiffuseTexture DataContext="{Binding Owner.Texture.DiffuseTexture}" />
                     </DataTemplate>
 
                     <!-- The structure groups show a card per item. -->
-                    <DataTemplate DataType="{x:Type Tree:StructureGroup}">
+                    <DataTemplate DataType="{x:Type TreeNodes:StructureGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
                             <Views:ListCardComposable
                                 AddCaption="{Binding $parent.DataContext.AddCaption}"

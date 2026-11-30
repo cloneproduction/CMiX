@@ -7,6 +7,7 @@ using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.ViewModels.ListTree
 {

@@ -4,6 +4,7 @@
 using System;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Views
 {

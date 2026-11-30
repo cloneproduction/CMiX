@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Tree="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree"
+    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree.Nodes"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     ClipToBounds="False">
 
@@ -27,7 +27,7 @@
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type Tree:KindCount}">
+                <DataTemplate DataType="{x:Type TreeNodes:KindCount}">
                     <Panel
                         Classes="kindcount"
                         Width="{DynamicResource IconSize}"

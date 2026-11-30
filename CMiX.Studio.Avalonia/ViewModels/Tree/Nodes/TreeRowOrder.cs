@@ -4,7 +4,7 @@
 using System.Linq;
 using CMiX.Core.Compositing;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     public static class TreeRowOrder
     {

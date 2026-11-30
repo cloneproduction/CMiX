@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.Views

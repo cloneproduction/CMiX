@@ -8,7 +8,7 @@ using System.Linq;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     // A recount that changes a count recounts the row above too.
     internal sealed class RowCounts

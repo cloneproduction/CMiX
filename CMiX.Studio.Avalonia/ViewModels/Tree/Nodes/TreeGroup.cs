@@ -14,7 +14,7 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     // What the inspector shows for a group row. Each kind is its own type, so a data template picks its panel.
     public abstract class TreeGroup

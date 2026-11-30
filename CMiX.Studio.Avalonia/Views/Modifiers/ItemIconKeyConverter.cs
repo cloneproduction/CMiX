@@ -6,6 +6,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using CMiX.Core;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Views
 {

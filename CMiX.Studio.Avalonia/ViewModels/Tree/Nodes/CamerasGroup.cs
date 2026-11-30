@@ -7,7 +7,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 {
     public sealed class CamerasGroup : LayerGroup
     {

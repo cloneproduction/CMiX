@@ -11,6 +11,7 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
