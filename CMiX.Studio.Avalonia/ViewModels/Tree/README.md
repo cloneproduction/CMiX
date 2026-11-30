@@ -100,7 +100,7 @@ The look of a row is in `Views/ListTree/RowListTree.axaml`. The tokens of the tr
 ## Rules of this folder
 
 - No boolean flag parameter. Two named methods, or a small record such as `DragLook`.
-- No tuple across a method boundary. A small record, such as `TargetPlace`, `DropPlace`, `RowSizes`.
+- No tuple across a method boundary. A small record, such as `TargetPlace`, `RowSizes`.
 - A comment says why, in one or two lines. A name says what.
 - A part gets what it needs in its constructor. The constructor only assigns fields.
 - The tests are the contract. A moved member keeps its name, or the tests take the new name in the same commit.
