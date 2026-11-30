@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public bool IsInMode => IsDragging;
 
-        internal ListTreeDrag? Drag => Session.Drag;
+        internal TreeDrag? Drag => Session.Drag;
 
         private PanelListTreeRows Rows => Context.Rows;
 

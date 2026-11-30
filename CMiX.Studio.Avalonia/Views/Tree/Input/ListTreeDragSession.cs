@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly ListTreePick pick = new(ListTreeDragNumbers.Default);
 
         private ProjectTree? tree;
-        private ListTreeDrag? drag;
+        private TreeDrag? drag;
         private ListTreeDragScreen? screen;
         private TreePoint lastPoint = new(0, 0);
         private IReadOnlyList<ListTreeOpenState> openBefore = Array.Empty<ListTreeOpenState>();
@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public ListTreePick Pick => pick;
 
-        internal ListTreeDrag? Drag => drag;
+        internal TreeDrag? Drag => drag;
 
         // The slot of the row itself moves nothing, so it is no drop place.
         public bool HasDropPlace => drag is { Look: not null } running && !running.IsAtItsOwnPlace();
@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (drag != null || tree is not { } dragged)
                 return;
 
-            drag = ListTreeDrag.Start(dragged, node, press, pick, Rows.Sizes);
+            drag = TreeDrag.Start(dragged, node, press, pick, Rows.Sizes);
             openBefore = drag.Nodes.Nodes.Select(ListTreeOpenState.Of).ToArray();
             dragged.BeginDrag(drag.Nodes.Nodes);
             Screen.ShowMoveCursor();
@@ -175,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Views
             ShowAgain(running);
         }
 
-        private void ShowAgain(ListTreeDrag made)
+        private void ShowAgain(TreeDrag made)
         {
             if (keyedSlot is { } slot && made.Candidates.FirstOrDefault(candidate => candidate.Slot == slot) is { } keyed)
                 ShowCandidate(keyed);

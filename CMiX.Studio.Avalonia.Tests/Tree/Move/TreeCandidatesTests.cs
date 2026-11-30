@@ -170,7 +170,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // Layer 1 of A has three entities, layer 2 of A is a closed card, every other card is open.
-        private static ListTreeDrag NearCardDrag(ListTreePress press)
+        private static TreeDrag NearCardDrag(ListTreePress press)
         {
             var scene = TreeFixtures.CreateScene([2], s =>
             {
@@ -180,7 +180,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.ExpandAll(scene.Tree);
             scene.LayerNodeOfA(1).IsExpanded = false;
             var entity = scene.Group<EntitiesGroup>(0).Children[1];
-            return ListTreeDrag.Start(scene.Tree, entity, press, new ListTreePick(ListTreeDragNumbers.Default), TreeSizes.Default);
+            return TreeDrag.Start(scene.Tree, entity, press, new ListTreePick(ListTreeDragNumbers.Default), TreeSizes.Default);
         }
 
         [Fact]

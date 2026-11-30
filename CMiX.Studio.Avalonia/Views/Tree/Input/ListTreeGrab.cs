@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public bool IsInMode => IsGrabbing;
 
-        internal ListTreeDrag? Drag => IsGrabbing ? Session.Drag : null;
+        internal TreeDrag? Drag => IsGrabbing ? Session.Drag : null;
 
         private ListTreeDragSession Session => Part<ListTreeDragSession>();
 

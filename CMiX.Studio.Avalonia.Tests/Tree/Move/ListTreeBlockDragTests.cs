@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private PanelListTreeRows Panel => view.Rows;
 
-        private ListTreeDrag Drag => Assert.IsType<ListTreeDrag>(view.RowDrag.Drag);
+        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.RowDrag.Drag);
 
         private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
