@@ -42,11 +42,11 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - `TreeLayers` gives the ZIndex of each layer, from the bottom: card areas, rows, the cursor row, the drop outline, the dragged row. The rows take it from the styles of `RowTree`.
 - The row uses the shared parts of `Views/Tree`: `TogglesRow`, `BadgesKindCount` (the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeRowBrush`.
 
-The states of a row, from the tokens `Row...` and `ListTree...` in `CMiX.UI/Themes/Tokens`. The `Row...` tokens are shared with the lists and the menus. A row is ControlHeightMD (24) high. Each icon is in a square cell of the row height. A row with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the rows are reused.
+The states of a row, from the tokens `Row...` and `Tree...` in `CMiX.UI/Themes/Tokens`. The `Row...` tokens are shared with the lists and the menus. A row is ControlHeightMD (24) high. Each icon is in a square cell of the row height. A row with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the rows are reused.
 
 - Rest: a faint band from the indent. Only the icon has the kind colour.
 - Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.
-- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`ListTreeRowCursorFrameBrush`), also on a selected row. The frame and the drop outline frame the box of the row, not the gap. The frame hides while the view has the class `dragging`.
+- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`TreeRowCursorFrameBrush`), also on a selected row. The frame and the drop outline frame the box of the row, not the gap. The frame hides while the view has the class `dragging`.
 - Selected: the selected surface, a 3 px left mark in the full kind colour, and a white name.
 - Inspected (`TreeNode.IsInspected`): the kind colour at 18 % as the surface, 25 % on hover, and white text and toggles. A selected inspected row keeps its left mark. The header of `PanelInspector` has the same tint.
 - Search parent (`TreeNode.IsSearchParent`): a parent that the search shows only for a match below it has the dimmed look of a drag. A selected or inspected parent keeps its own look.

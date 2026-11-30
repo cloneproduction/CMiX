@@ -84,7 +84,7 @@ The view and its rows are in `Views/Tree`. Its behaviors are in `Views/Tree/Inpu
 | Panel | `ToolbarProjectTree`, `TextBoxSearchTree` | The toolbar over the rows and the search field of the side panel. |
 | Lifetime | `TreeViewLifetime` | Runs a posted action only while the view is attached. |
 
-The look of a row is in `Views/Tree/RowTree.axaml`. The tokens of the tree are the `ListTree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
+The look of a row is in `Views/Tree/RowTree.axaml`. The tokens of the tree are the `Tree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
 
 ## Where to go
 
@@ -97,7 +97,7 @@ The look of a row is in `Views/Tree/RowTree.axaml`. The tokens of the tree are t
 | What the Add menu offers | `TreeAddCatalogue` and `TreeAddIds`. |
 | Where a menu or the Add panel opens | `TreeMenus` and `TreeAddBeside`. |
 | The focus after a click or a layout | `TreeFocusKeeper` and `TreePressFocus`. |
-| The size or the pitch of the rows | `TreeSizes` and the `ListTree...` tokens in `Geometry.axaml`. |
+| The size or the pitch of the rows | `TreeSizes` and the `Tree...` tokens in `Geometry.axaml`. |
 
 ## Rules of this folder
 
