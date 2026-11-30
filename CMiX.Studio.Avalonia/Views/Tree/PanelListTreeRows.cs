@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Views
     // The rows of the tree, each one a direct child, placed by TreeLayout. Only the rows near the view of the scroller have a control.
     public sealed partial class PanelListTreeRows : Panel
     {
-        private readonly ListTreeNodeWatch watch = new();
+        private readonly TreeNodeWatch watch = new();
         private readonly ListTreeSurfaces surfaces;
         private readonly ListTreeRowControls rowControls;
         private readonly ListTreeShownLayout shown;

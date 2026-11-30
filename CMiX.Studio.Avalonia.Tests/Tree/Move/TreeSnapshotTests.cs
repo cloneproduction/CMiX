@@ -213,10 +213,10 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // A watch of the default scene. Changes gives the number of its Changed events.
-        private static (Scene Scene, ListTreeNodeWatch Watch, Func<int> Changes) Watched()
+        private static (Scene Scene, TreeNodeWatch Watch, Func<int> Changes) Watched()
         {
             var scene = CreateScene();
-            var watch = new ListTreeNodeWatch();
+            var watch = new TreeNodeWatch();
             var changes = 0;
             watch.Changed += (_, _) => changes++;
             watch.Watch(scene.Tree.Roots);
