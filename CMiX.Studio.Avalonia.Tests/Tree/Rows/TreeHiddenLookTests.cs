@@ -20,13 +20,13 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // A hidden row of the list tree, and every row under a hidden card, show a fixed grey text and icon, never an opacity.
     // TogglesRowTests measures the look of the toggles of these rows.
-    public class ListTreeHiddenLookTests : IDisposable
+    public class TreeHiddenLookTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public ListTreeHiddenLookTests()
+        public TreeHiddenLookTests()
         {
             scene.Tree.SelectedNode = null;
             var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
