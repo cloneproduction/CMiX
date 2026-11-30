@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var live = TreeSnapshot.Of(scene.Tree.Roots);
             var row = live.RowOf(source)!;
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(live, row);
-            var liveRows = ListTreeLiveRows.Of(live);
+            var liveRows = TreeLiveRows.Of(live);
             return TreeDragLook.Of(liveRows, row, candidates.First(pick), TreeBrightRows.Of(liveRows, row, candidates));
         }
 

@@ -9,12 +9,12 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The rows of one live snapshot by key, by node and the first node of each model, made once for a drag.
-    public sealed class ListTreeLiveRows
+    public sealed class TreeLiveRows
     {
         private readonly IReadOnlyDictionary<object, TreeNode> nodesByModel;
         private readonly IReadOnlyDictionary<TreeNode, ListTreeRow> rowsByNode;
 
-        private ListTreeLiveRows(IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> byKey,
+        private TreeLiveRows(IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> byKey,
             IReadOnlyDictionary<object, TreeNode> nodesByModel, IReadOnlyDictionary<TreeNode, ListTreeRow> rowsByNode)
         {
             ByKey = byKey;
@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 
         public IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> ByKey { get; }
 
-        public static ListTreeLiveRows Of(TreeSnapshot snapshot)
+        public static TreeLiveRows Of(TreeSnapshot snapshot)
         {
             var byKey = new Dictionary<ListTreeRowKey, ListTreeRow>();
             var nodesByModel = new Dictionary<object, TreeNode>(ReferenceEqualityComparer.Instance);
@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
                 }
             }
 
-            return new ListTreeLiveRows(byKey, nodesByModel, rowsByNode);
+            return new TreeLiveRows(byKey, nodesByModel, rowsByNode);
         }
 
         public TreeNode? NodeOf(object model) => nodesByModel.GetValueOrDefault(model);

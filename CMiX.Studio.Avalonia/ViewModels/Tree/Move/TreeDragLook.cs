@@ -60,10 +60,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             }
         }
 
-        public static TreeDragLook Of(ListTreeLiveRows live, ListTreeRow source, TreeCandidate candidate, TreeLight light) =>
+        public static TreeDragLook Of(TreeLiveRows live, ListTreeRow source, TreeCandidate candidate, TreeLight light) =>
             Of(live, TreeBlock.Of(source), candidate, light);
 
-        public static TreeDragLook Of(ListTreeLiveRows live, TreeBlock block, TreeCandidate candidate, TreeLight light)
+        public static TreeDragLook Of(TreeLiveRows live, TreeBlock block, TreeCandidate candidate, TreeLight light)
         {
             var rows = candidate.Snapshot.VisibleRows().Select(row => row.Node != null ? row : row with { Node = live.NodeOf(row.Key.Model) }).ToArray();
             return new TreeDragLook(candidate, rows, live.ByKey, light, block);
