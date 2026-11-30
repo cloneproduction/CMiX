@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -88,6 +91,29 @@ namespace CMiX.UI.Tests
             Assert.Equal(new[] { "Owner", "-", "One", "-", "Extra" }, shown.Headers());
             shown.Menu.Close();
             shown.Window.Close();
+        }
+
+        [AvaloniaFact]
+        public void Open_WithTheOwner_PutsTheRowUsedLastUnderThePointer()
+        {
+            var owner = new Border();
+            var window = TestWindow.Show(owner);
+            var builder = new ContextMenuTitled(owner, () => "Owner");
+            var one = builder.Action("test.one", "One", () => { });
+            var two = builder.Action("test.two", "Two", () => { });
+            var menu = builder.Build();
+            MenuAnchor.SetLastUsed(window, "test.two");
+
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(MenuAnchor.GetIsAnchor(two));
+            Assert.False(MenuAnchor.GetIsAnchor(one));
+            var frame = menu.GetVisualDescendants().OfType<PopupFrame>().Single();
+            var middle = two.TranslatePoint(new Point(two.Bounds.Width / 2, two.Bounds.Height / 2), frame)!.Value;
+            Assert.Equal(-middle.Y, frame.PointerOffset(frame.Bounds.Size).Y);
+            menu.Close();
+            window.Close();
         }
     }
 }

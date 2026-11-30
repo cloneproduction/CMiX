@@ -95,17 +95,14 @@ namespace CMiX.UI.Menus
 
             Refresh();
             MarkAnchor();
-            menu.Opening += (_, _) =>
-            {
-                Refresh();
-                MarkAnchor();
-            };
 
-            // Open raises no Opening, so the rows are requested when IsOpen changes.
+            // Open raises no Opening, so the menu does this work when IsOpen changes.
             menu.PropertyChanged += (_, e) =>
             {
                 if (e.Property == MenuBase.IsOpenProperty && menu.IsOpen)
                 {
+                    Refresh();
+                    MarkAnchor();
                     RequestRows();
                 }
             };

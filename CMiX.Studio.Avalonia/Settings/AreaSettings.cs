@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Text.Json.Serialization;
 using CMiX.UI.Areas;
 
@@ -67,7 +66,12 @@ namespace CMiX.Studio.Avalonia.Settings
             if (First == null || Second == null || !AreaSplitShare.IsShare(Ratio))
                 return new AreaLeaf(fallbackChoice);
 
-            if (!Enum.TryParse<SplitDirection>(Direction, out var direction) || !Enum.IsDefined(direction))
+            SplitDirection direction;
+            if (Direction == nameof(SplitDirection.Horizontal))
+                direction = SplitDirection.Horizontal;
+            else if (Direction == nameof(SplitDirection.Vertical))
+                direction = SplitDirection.Vertical;
+            else
                 return new AreaLeaf(fallbackChoice);
 
             return new AreaSplit(direction, Ratio, First.ToNode(fallbackChoice), Second.ToNode(fallbackChoice));

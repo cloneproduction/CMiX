@@ -92,6 +92,8 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData("Diagonal")]
         [InlineData("horizontal")]
         [InlineData("7")]
+        [InlineData("1")]
+        [InlineData("Horizontal,Vertical")]
         [InlineData("")]
         public void ToNode_AnUnknownDirection_GivesTheFallbackLeaf(string direction)
         {

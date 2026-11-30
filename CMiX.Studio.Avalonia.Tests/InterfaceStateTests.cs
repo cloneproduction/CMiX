@@ -264,6 +264,22 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void Ratio_ChangedBeforeLoad_WritesNothingAndAfterLoadWritesTheTree()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var state = new InterfaceState(file);
+
+            ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+
+            Assert.Null(file.Current.Interface.Areas);
+
+            state.Load();
+            ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+
+            Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
+        }
+
+        [Fact]
         public void MaximizeArea_ALeaf_DoesNotWrite()
         {
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));

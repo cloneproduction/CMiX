@@ -29,6 +29,7 @@ namespace CMiX.Studio.Avalonia.Settings
         private bool showKeyHints = Defaults.ShowKeyHints;
 
         // The tree of areas of the window. The Changed event of the tree writes the tree into the settings. Maximized is not saved.
+        // The default tree has no handler. Only a tree from Load writes into the settings.
         [ObservableProperty]
         private AreaTree areas = TreeOfSidePanels(Defaults);
 
