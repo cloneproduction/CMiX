@@ -9,7 +9,7 @@ namespace CMiX.UI.Areas
     public static class AreaSplitShare
     {
         // Null when the two sizes give no share.
-        public static double? RatioOf(double first, double second)
+        internal static double? RatioOf(double first, double second)
         {
             var total = first + second;
             if (total == 0)
@@ -24,8 +24,8 @@ namespace CMiX.UI.Areas
 
         public static bool IsShare(double value) => value > 0 && value < 1;
 
-        public static GridLength FirstLength(double ratio) => new GridLength(ratio, GridUnitType.Star);
+        internal static GridLength FirstLength(double ratio) => new GridLength(ratio, GridUnitType.Star);
 
-        public static GridLength SecondLength(double ratio) => new GridLength(1 - ratio, GridUnitType.Star);
+        internal static GridLength SecondLength(double ratio) => new GridLength(1 - ratio, GridUnitType.Star);
     }
 }

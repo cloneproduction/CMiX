@@ -779,7 +779,7 @@ overlap tokens of the theme cover it. The end of a drag writes the ratio into th
 whose `Choice` binds to `Key` through `NameToPanelChoiceConverter`. The window binds `LeafContext` to the
 `MainViewModel`. `PanelAreas` sets it on each host as the inherited attached property `PanelAreas.Context`. The
 `PanelSide` binds its `Context` to `$self.(ui:PanelAreas.Context)`. A split or a join moves a host out of the window for
-a moment, and the host keeps this value, so no area binds to an ancestor above its host. Each host and each grid has the token
+a moment, and the host keeps this value, so no area binds to an ancestor above its host. Each cell of a grid has the token
 `AreaMinSize` as its minimum size. A change of the tree rebuilds only the part that changed. A leaf that stays keeps
 its host and its control.
 

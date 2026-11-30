@@ -15,6 +15,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
+using CMiX.UI.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas
@@ -24,7 +25,7 @@ namespace CMiX.UI.Areas
     public class PanelAreas : Decorator
     {
         public const string AreaMinSizeKey = "AreaMinSize";
-        public const string EdgeClass = "edge";
+        internal const string EdgeClass = "edge";
         private const string EdgeThemeKey = "GridSplitterCMiX";
         private const string EdgeSizeKey = "SplitterSize";
         private const string EdgeColumnOverlapKey = "SplitterColumnOverlap";
@@ -49,16 +50,12 @@ namespace CMiX.UI.Areas
         public static readonly StyledProperty<KeyGesture?> MaximizeGestureProperty =
             AvaloniaProperty.Register<PanelAreas, KeyGesture?>(nameof(MaximizeGesture));
 
-        public static readonly DirectProperty<PanelAreas, AreaLeaf?> AreaUnderPointerProperty =
-            AvaloniaProperty.RegisterDirect<PanelAreas, AreaLeaf?>(nameof(AreaUnderPointer), o => o.AreaUnderPointer);
-
         // Marks the line and the Area row that an opening of a menu added, so the next opening replaces them.
         private static readonly AttachedProperty<bool> IsAreaEntryProperty =
             AvaloniaProperty.RegisterAttached<PanelAreas, MenuItem, bool>("IsAreaEntry");
 
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
-        private AreaLeaf? areaUnderPointer;
 
         static PanelAreas()
         {
@@ -102,17 +99,13 @@ namespace CMiX.UI.Areas
         }
 
         // The leaf whose host the pointer entered last.
-        public AreaLeaf? AreaUnderPointer
-        {
-            get => areaUnderPointer;
-            private set => SetAndRaise(AreaUnderPointerProperty, ref areaUnderPointer, value);
-        }
+        public AreaLeaf? AreaUnderPointer { get; private set; }
 
         // Restores the tree when an area is maximized. Else maximizes the area under the pointer.
         public ICommand ToggleMaximizeCommand { get; }
 
         // The host of the leaf, or null when the leaf is not shown.
-        public Border? HostOf(AreaLeaf leaf)
+        internal Border? HostOf(AreaLeaf leaf)
         {
             if (hosts.TryGetValue(leaf, out var host))
             {
@@ -123,11 +116,11 @@ namespace CMiX.UI.Areas
         }
 
         // The leaf whose host holds the control, or null when no host holds it.
-        public AreaLeaf? LeafOf(Control control)
+        internal AreaLeaf? LeafOf(Control control)
         {
             foreach (var pair in hosts)
             {
-                if (pair.Value == control || pair.Value.IsVisualAncestorOf(control))
+                if (VisualContainment.Contains(pair.Value, control))
                 {
                     return pair.Key;
                 }
@@ -137,7 +130,7 @@ namespace CMiX.UI.Areas
         }
 
         // The edge between the two cells of the split, or null when the split is not shown.
-        public GridSplitter? EdgeOf(AreaSplit split)
+        internal GridSplitter? EdgeOf(AreaSplit split)
         {
             if (grids.TryGetValue(split, out var grid))
             {
@@ -152,7 +145,7 @@ namespace CMiX.UI.Areas
             base.OnPropertyChanged(change);
             if (change.Property == TreeProperty)
             {
-                ShowTree(change.GetOldValue<AreaTree?>(), change.GetNewValue<AreaTree?>());
+                ReplaceTree(change.GetOldValue<AreaTree?>(), change.GetNewValue<AreaTree?>());
             }
             else if (change.Property == LeafTemplateProperty)
             {
@@ -164,21 +157,50 @@ namespace CMiX.UI.Areas
             }
         }
 
-        private void ShowTree(AreaTree? oldTree, AreaTree? newTree)
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
-            if (oldTree != null)
-            {
-                oldTree.PropertyChanged -= OnTreeChanged;
-            }
+            base.OnAttachedToVisualTree(e);
+            ShowTree(Tree);
+        }
 
-            ForgetAll();
-            if (newTree == null)
+        // The tree and its splits keep no reference to a detached panel, so a closed window does not stay alive.
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            HideTree(Tree);
+        }
+
+        // A panel that is not in the visual tree shows the tree when it is attached.
+        private void ReplaceTree(AreaTree? oldTree, AreaTree? newTree)
+        {
+            if (this.GetVisualRoot() == null)
             {
                 return;
             }
 
-            newTree.PropertyChanged += OnTreeChanged;
-            ShowAreas(newTree);
+            HideTree(oldTree);
+            ShowTree(newTree);
+        }
+
+        private void ShowTree(AreaTree? tree)
+        {
+            if (tree == null)
+            {
+                return;
+            }
+
+            tree.PropertyChanged += OnTreeChanged;
+            ShowAreas(tree);
+        }
+
+        private void HideTree(AreaTree? tree)
+        {
+            if (tree != null)
+            {
+                tree.PropertyChanged -= OnTreeChanged;
+            }
+
+            ForgetAll();
         }
 
         private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
@@ -217,9 +239,15 @@ namespace CMiX.UI.Areas
 
         // Shows the tree with each host in its cell. A maximized leaf then leaves its cell and becomes the one child.
         // The grids stay alive while a leaf is maximized, so a restore keeps the ratios.
+        // The view of the root stays when it already is the child, so a maximize moves only the one host.
         private void ShowAreas(AreaTree tree)
         {
-            Child = ViewOf(tree.Root);
+            var root = ShownViewOf(tree.Root);
+            if (root == null || Child != root)
+            {
+                Child = ViewOf(tree.Root);
+            }
+
             PlaceHostsBack(tree.Root);
             ShowMaximized();
         }
@@ -342,7 +370,6 @@ namespace CMiX.UI.Areas
             var host = new Border { DataContext = leaf };
             SetContext(host, LeafContext);
             host.Child = BuildContent(leaf);
-            BindMinSize(host);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
             host.AddHandler(ContextRequestedEvent, (s, e) => OnHostContextRequested(leaf, host, e));
             hosts[leaf] = host;
@@ -362,20 +389,25 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            host.ContextMenu?.Close();
-            var menu = AreaOptionsMenu.BuildForArea(this, leaf, host);
-            menu.Closed += (s, args) => Dispatcher.UIThread.Post(() => ForgetMenu(host, menu));
-            host.ContextMenu = menu;
-            menu.Open(host);
+            OpenMenu(host, AreaOptionsMenu.BuildForArea(this, leaf, host));
             e.Handled = true;
         }
 
-        // A closed Area menu leaves the host, so it does not open for a right click that the host lets pass.
-        private static void ForgetMenu(Border host, ContextMenu menu)
+        // The menu replaces the menu that the owner showed before.
+        private static void OpenMenu(Control owner, ContextMenu menu)
         {
-            if (host.ContextMenu == menu && !menu.IsOpen)
+            owner.ContextMenu?.Close();
+            menu.Closed += (s, args) => Dispatcher.UIThread.Post(() => ForgetMenu(owner, menu));
+            owner.ContextMenu = menu;
+            menu.Open(owner);
+        }
+
+        // A closed Area menu leaves its owner, so it does not open for a right click that the owner lets pass.
+        private static void ForgetMenu(Control owner, ContextMenu menu)
+        {
+            if (owner.ContextMenu == menu && !menu.IsOpen)
             {
-                host.ContextMenu = null;
+                owner.ContextMenu = null;
             }
         }
 
@@ -469,7 +501,6 @@ namespace CMiX.UI.Areas
         private Grid CreateGrid(AreaSplit split)
         {
             var grid = new SplitGrid(new Grid(), CreateEdge());
-            BindMinSize(grid.Grid);
             grid.Grid.Children.Add(grid.Edge);
             grid.Edge.DragCompleted += (s, e) => WriteRatio(split, grid);
             grid.Edge.AddHandler(PointerPressedEvent, (s, e) => OnEdgePressed(split, grid.Edge, e), RoutingStrategies.Tunnel);
@@ -494,10 +525,7 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            edge.ContextMenu?.Close();
-            var menu = AreaOptionsMenu.BuildForEdge(this, split, edge);
-            edge.ContextMenu = menu;
-            menu.Open(edge);
+            OpenMenu(edge, AreaOptionsMenu.BuildForEdge(this, split, edge));
             e.Handled = true;
         }
 
@@ -514,17 +542,16 @@ namespace CMiX.UI.Areas
         {
             grid.Grid.ColumnDefinitions.Clear();
             grid.Grid.RowDefinitions.Clear();
-            if (split.Direction == SplitDirection.Horizontal)
+            for (var cell = FirstCell; cell <= SecondCell; cell++)
             {
-                grid.Grid.ColumnDefinitions.Add(CreateColumn(grid));
-                grid.Grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-                grid.Grid.ColumnDefinitions.Add(CreateColumn(grid));
-            }
-            else
-            {
-                grid.Grid.RowDefinitions.Add(CreateRow(grid));
-                grid.Grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-                grid.Grid.RowDefinitions.Add(CreateRow(grid));
+                if (split.Direction == SplitDirection.Horizontal)
+                {
+                    grid.Grid.ColumnDefinitions.Add(CreateColumn(grid, cell));
+                }
+                else
+                {
+                    grid.Grid.RowDefinitions.Add(CreateRow(grid, cell));
+                }
             }
 
             ApplyRatio(split, grid);
@@ -533,15 +560,25 @@ namespace CMiX.UI.Areas
             PositionCell(split, grid.CellAt(AreaSide.Second), AreaSide.Second);
         }
 
-        private static ColumnDefinition CreateColumn(SplitGrid grid)
+        private static ColumnDefinition CreateColumn(SplitGrid grid, int cell)
         {
+            if (cell == EdgeCell)
+            {
+                return new ColumnDefinition(GridLength.Auto);
+            }
+
             var column = new ColumnDefinition();
             column.Bind(ColumnDefinition.MinWidthProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
             return column;
         }
 
-        private static RowDefinition CreateRow(SplitGrid grid)
+        private static RowDefinition CreateRow(SplitGrid grid, int cell)
         {
+            if (cell == EdgeCell)
+            {
+                return new RowDefinition(GridLength.Auto);
+            }
+
             var row = new RowDefinition();
             row.Bind(RowDefinition.MinHeightProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
             return row;
@@ -555,8 +592,6 @@ namespace CMiX.UI.Areas
                 edge.Bind(WidthProperty, edge.GetResourceObservable(EdgeSizeKey));
                 edge.Bind(MarginProperty, edge.GetResourceObservable(EdgeColumnOverlapKey));
                 edge.ResizeDirection = GridResizeDirection.Columns;
-                Grid.SetColumn(edge, EdgeCell);
-                Grid.SetRow(edge, FirstCell);
             }
             else
             {
@@ -564,8 +599,23 @@ namespace CMiX.UI.Areas
                 edge.Bind(HeightProperty, edge.GetResourceObservable(EdgeSizeKey));
                 edge.Bind(MarginProperty, edge.GetResourceObservable(EdgeRowOverlapKey));
                 edge.ResizeDirection = GridResizeDirection.Rows;
-                Grid.SetColumn(edge, FirstCell);
-                Grid.SetRow(edge, EdgeCell);
+            }
+
+            SetCell(edge, split.Direction, EdgeCell);
+        }
+
+        // Puts the control in the column of the cell when the direction is Horizontal, else in the row of the cell.
+        private static void SetCell(Control view, SplitDirection direction, int cell)
+        {
+            if (direction == SplitDirection.Horizontal)
+            {
+                Grid.SetColumn(view, cell);
+                Grid.SetRow(view, FirstCell);
+            }
+            else
+            {
+                Grid.SetColumn(view, FirstCell);
+                Grid.SetRow(view, cell);
             }
         }
 
@@ -607,8 +657,14 @@ namespace CMiX.UI.Areas
                 return;
             }
 
+            // An equal ratio raises no change, so the cells take the star lengths here.
+            if (split.Ratio == ratio.Value)
+            {
+                ApplyRatio(split, grid);
+                return;
+            }
+
             split.Ratio = ratio.Value;
-            ApplyRatio(split, grid);
         }
 
         // Puts the control of the child in the cell. A control that already is in the Grid only changes its cell, so a swap keeps both controls.
@@ -648,16 +704,7 @@ namespace CMiX.UI.Areas
                 cell = SecondCell;
             }
 
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                Grid.SetColumn(view, cell);
-                Grid.SetRow(view, FirstCell);
-            }
-            else
-            {
-                Grid.SetColumn(view, FirstCell);
-                Grid.SetRow(view, cell);
-            }
+            SetCell(view, split.Direction, cell);
         }
 
         private void Detach(Control view)
@@ -670,12 +717,6 @@ namespace CMiX.UI.Areas
             {
                 Child = null;
             }
-        }
-
-        private static void BindMinSize(Control view)
-        {
-            view.Bind(MinWidthProperty, view.GetResourceObservable(AreaMinSizeKey));
-            view.Bind(MinHeightProperty, view.GetResourceObservable(AreaMinSizeKey));
         }
 
         private void RebuildLeafContents()

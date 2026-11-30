@@ -25,7 +25,7 @@ namespace CMiX.UI.Areas
         private const int AreasOfASplit = 2;
 
         // The rows of an edge. The split rows split the area under the pointer.
-        public static ContextMenu BuildForEdge(PanelAreas panel, AreaSplit split, Control edge)
+        internal static ContextMenu BuildForEdge(PanelAreas panel, AreaSplit split, Control edge)
         {
             var tree = TreeOf(panel);
             var builder = new ContextMenuTitled(edge, () => Title, SplitVerticalId);
@@ -38,7 +38,7 @@ namespace CMiX.UI.Areas
         }
 
         // The Area menu of a host whose content has no menu of its own.
-        public static ContextMenu BuildForArea(PanelAreas panel, AreaLeaf area, Control owner)
+        internal static ContextMenu BuildForArea(PanelAreas panel, AreaLeaf area, Control owner)
         {
             var builder = new ContextMenuTitled(owner, () => Title, SplitVerticalId);
             AddRows(builder, AreaRows(panel, area));
@@ -46,7 +46,7 @@ namespace CMiX.UI.Areas
         }
 
         // The rows of one area, with their ids. A row with no id is a line. The split rows split this area.
-        public static List<MenuItem> AreaRows(PanelAreas panel, AreaLeaf area)
+        internal static List<MenuItem> AreaRows(PanelAreas panel, AreaLeaf area)
         {
             var tree = TreeOf(panel);
             var rows = SplitRows(panel, tree, area);
