@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public bool IsDragShown => dragLook != null;
 
-        public void Arrange(IEnumerable<TreeNode> roots, TreeSizes sizes, ListTreeSearchFilter filter)
+        public void Arrange(IEnumerable<TreeNode> roots, TreeSizes sizes, TreeSearchFilter filter)
         {
             arrangement = TreeArrangement.Of(roots, sizes, filter);
             Show();

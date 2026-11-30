@@ -18,9 +18,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public IReadOnlyList<TreeRow> Roots { get; }
 
-        public static TreeSnapshot Of(IEnumerable<TreeNode> roots) => Of(roots, ListTreeSearchFilter.None);
+        public static TreeSnapshot Of(IEnumerable<TreeNode> roots) => Of(roots, TreeSearchFilter.None);
 
-        public static TreeSnapshot Of(IEnumerable<TreeNode> roots, ListTreeSearchFilter filter) => new(RowsOf(roots, 0, null, filter));
+        public static TreeSnapshot Of(IEnumerable<TreeNode> roots, TreeSearchFilter filter) => new(RowsOf(roots, 0, null, filter));
 
         public IReadOnlyList<TreeRow> VisibleRows()
         {
@@ -61,10 +61,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             }
         }
 
-        private static IReadOnlyList<TreeRow> RowsOf(IEnumerable<TreeNode> nodes, int depth, TreeRowKey? parent, ListTreeSearchFilter filter) =>
+        private static IReadOnlyList<TreeRow> RowsOf(IEnumerable<TreeNode> nodes, int depth, TreeRowKey? parent, TreeSearchFilter filter) =>
             nodes.Where(filter.Shows).Select(node => RowOf(node, depth, TreeRowKey.Of(node, parent), filter)).Where(row => row.IsShown).ToArray();
 
-        private static TreeRow RowOf(TreeNode node, int depth, TreeRowKey key, ListTreeSearchFilter filter) =>
+        private static TreeRow RowOf(TreeNode node, int depth, TreeRowKey key, TreeSearchFilter filter) =>
             new(key, node, depth, IsCard(node), node.Group != null, filter.ShowsOpen(node), RowsOf(node.Children, depth + 1, key, filter));
 
         private static bool IsCard(TreeNode node) => node.ChildManager != null || node.Children.Count > 0;

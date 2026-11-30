@@ -17,7 +17,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // During a search the rows show only the matches and their parents, and the parents show open.
-    public class ListTreeSearchFilterTests
+    public class TreeSearchFilterTests
     {
         // A with two layers and B with one. The first layer of A holds an Echo filter named Trail.
         private static Scene WithARenamedEcho() =>
@@ -137,10 +137,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = WithARenamedEcho();
 
-            Assert.All(scene.All(), node => Assert.True(ListTreeSearchFilter.None.Shows(node)));
-            Assert.All(scene.All(), node => Assert.Equal(node.IsExpanded, ListTreeSearchFilter.None.ShowsOpen(node)));
+            Assert.All(scene.All(), node => Assert.True(TreeSearchFilter.None.Shows(node)));
+            Assert.All(scene.All(), node => Assert.Equal(node.IsExpanded, TreeSearchFilter.None.ShowsOpen(node)));
             Assert.Equal(TreeSnapshot.Of(scene.Tree.Roots).AllRows().Select(row => row.Key),
-                TreeSnapshot.Of(scene.Tree.Roots, ListTreeSearchFilter.None).AllRows().Select(row => row.Key));
+                TreeSnapshot.Of(scene.Tree.Roots, TreeSearchFilter.None).AllRows().Select(row => row.Key));
         }
 
         [Fact]
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             scene.Tree.SearchText = "NoSuchName";
 
-            Assert.Empty(TreeSnapshot.Of(scene.Tree.Roots, ListTreeSearchFilter.Matches).Roots);
+            Assert.Empty(TreeSnapshot.Of(scene.Tree.Roots, TreeSearchFilter.Matches).Roots);
         }
     }
 }

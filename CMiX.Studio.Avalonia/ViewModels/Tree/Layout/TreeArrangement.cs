@@ -13,9 +13,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
     // The shown rows of a tree and their places, in tree order.
     public sealed record TreeArrangement(IReadOnlyList<TreeRow> Rows, TreeLayout Layout)
     {
-        public static TreeArrangement Empty { get; } = Of(Array.Empty<TreeNode>(), TreeSizes.Default, ListTreeSearchFilter.None);
+        public static TreeArrangement Empty { get; } = Of(Array.Empty<TreeNode>(), TreeSizes.Default, TreeSearchFilter.None);
 
-        public static TreeArrangement Of(IEnumerable<TreeNode> roots, TreeSizes sizes, ListTreeSearchFilter filter)
+        public static TreeArrangement Of(IEnumerable<TreeNode> roots, TreeSizes sizes, TreeSearchFilter filter)
         {
             var snapshot = TreeSnapshot.Of(roots, filter);
             return new TreeArrangement(snapshot.VisibleRows(), TreeLayout.Of(snapshot, sizes));

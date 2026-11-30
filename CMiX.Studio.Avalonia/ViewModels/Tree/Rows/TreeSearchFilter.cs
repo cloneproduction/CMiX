@@ -7,18 +7,18 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // Which rows the view shows and which it shows open, with or without a search.
-    public sealed class ListTreeSearchFilter
+    public sealed class TreeSearchFilter
     {
         private readonly bool showsOnlyMatches;
 
-        private ListTreeSearchFilter(bool showsOnlyMatches)
+        private TreeSearchFilter(bool showsOnlyMatches)
         {
             this.showsOnlyMatches = showsOnlyMatches;
         }
 
-        public static ListTreeSearchFilter None { get; } = new(false);
+        public static TreeSearchFilter None { get; } = new(false);
 
-        public static ListTreeSearchFilter Matches { get; } = new(true);
+        public static TreeSearchFilter Matches { get; } = new(true);
 
         public bool Shows(TreeNode node)
         {

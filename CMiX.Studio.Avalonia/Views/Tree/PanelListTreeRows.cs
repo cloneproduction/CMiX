@@ -162,14 +162,14 @@ namespace CMiX.Studio.Avalonia.Views
             InvalidateMeasure();
         }
 
-        private ListTreeSearchFilter SearchFilter
+        private TreeSearchFilter SearchFilter
         {
             get
             {
                 if (IsSearchActive)
-                    return ListTreeSearchFilter.Matches;
+                    return TreeSearchFilter.Matches;
 
-                return ListTreeSearchFilter.None;
+                return TreeSearchFilter.None;
             }
         }
 
