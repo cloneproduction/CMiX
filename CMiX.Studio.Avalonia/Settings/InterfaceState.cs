@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using CMiX.UI.Areas;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Settings
@@ -48,13 +49,11 @@ namespace CMiX.Studio.Avalonia.Settings
             ShowKeyHints = settings.ShowKeyHints;
             LeftPanel = settings.LeftPanel;
             RightPanel = settings.RightPanel;
-            if (IsShare(settings.LeftColumnShare))
+            if (AreaSplitShare.IsShare(settings.LeftColumnShare))
                 LeftColumnShare = settings.LeftColumnShare;
             else
                 LeftColumnShare = Defaults.LeftColumnShare;
         }
-
-        public static bool IsShare(double value) => value > 0 && value < 1;
 
         partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
 

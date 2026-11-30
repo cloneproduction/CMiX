@@ -12,6 +12,7 @@ using Avalonia.Xaml.Interactivity;
 using Avalonia.LogicalTree;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.UI.Areas;
 using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -128,8 +129,8 @@ namespace CMiX.Studio.Avalonia.Views
         private void ApplyColumnShare(double leftShare)
         {
             var columns = gridPanels.ColumnDefinitions;
-            columns[0].Width = new GridLength(leftShare, GridUnitType.Star);
-            columns[2].Width = new GridLength(1 - leftShare, GridUnitType.Star);
+            columns[0].Width = AreaSplitShare.FirstLength(leftShare);
+            columns[2].Width = AreaSplitShare.SecondLength(leftShare);
         }
 
         // The share is saved once, when the drag of the splitter ends.
@@ -139,13 +140,12 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             var columns = gridPanels.ColumnDefinitions;
-            var total = columns[0].ActualWidth + columns[2].ActualWidth;
-            var leftShare = columns[0].ActualWidth / total;
-            if (!InterfaceState.IsShare(leftShare))
+            var leftShare = AreaSplitShare.RatioOf(columns[0].ActualWidth, columns[2].ActualWidth);
+            if (leftShare is null)
                 return;
 
-            ApplyColumnShare(leftShare);
-            viewModel.Interface.LeftColumnShare = leftShare;
+            ApplyColumnShare(leftShare.Value);
+            viewModel.Interface.LeftColumnShare = leftShare.Value;
         }
 
         private void OnQuitRequested(object? sender, EventArgs e) => Close();
