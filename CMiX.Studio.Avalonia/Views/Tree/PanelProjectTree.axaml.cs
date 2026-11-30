@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private void CancelDrag()
         {
-            Context.Part<ListTreeRowDrag>().Cancel();
+            Context.Part<TreeRowDrag>().Cancel();
             Context.Part<TreeGrab>().Cancel();
         }
 
@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal TextBlock DragNote => dragNote;
 
-        internal ListTreeRowDrag RowDrag => Context.Part<ListTreeRowDrag>();
+        internal TreeRowDrag RowDrag => Context.Part<TreeRowDrag>();
 
         internal TreeGrab Grab => Context.Part<TreeGrab>();
 

@@ -165,7 +165,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (!RowPressRules.ClickOpensAndCloses(part))
                 return;
 
-            if (part == RowPart.Empty && ListTreeRowDrag.ChangesTheSelection(e.KeyModifiers))
+            if (part == RowPart.Empty && TreeRowDrag.ChangesTheSelection(e.KeyModifiers))
                 return;
 
             ToggleCard();

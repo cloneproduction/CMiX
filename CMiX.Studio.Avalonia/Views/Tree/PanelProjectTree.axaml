@@ -16,7 +16,7 @@
         <Views:TreeDragSession />
         <Views:TreeDragRest />
         <Views:TreeDroppedRows />
-        <Views:ListTreeRowDrag />
+        <Views:TreeRowDrag />
         <Views:TreeGrab />
         <Views:TreeGrabInput />
         <Views:TreeAutoScroll />

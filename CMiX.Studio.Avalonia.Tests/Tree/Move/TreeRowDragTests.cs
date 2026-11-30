@@ -20,7 +20,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The pointer drag of a row of the tree: the start, the pick, the cancel and the drop. The points are in the panel of the rows.
-    public class ListTreeRowDragTests : IDisposable
+    public class TreeRowDragTests : IDisposable
     {
         private const double PressX = 120;
         private const double PixelsPerLevel = 24;
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private Point last;
 
         // Layer 1 of A has two entities, a filter and modifiers. Layer 2 of A is empty. Every card with rows is open.
-        public ListTreeRowDragTests()
+        public TreeRowDragTests()
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);
