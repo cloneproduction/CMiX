@@ -8,6 +8,7 @@ using System.Windows.Input;
 using CMiX.Core;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.UI.Menus;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
@@ -48,8 +49,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
         public static ModulatorOutputChoice Title(string text) =>
             new(text, false, new RelayCommand(() => { }, () => false), null);
 
-        // A MenuItem with the header "-" shows as a separator.
-        public static ModulatorOutputChoice Separator() => new("-", false, null, null);
+        public static ModulatorOutputChoice Separator() => new(ContextMenuTitled.LineHeader, false, null, null);
 
         public static IReadOnlyList<ModulatorOutputChoice> Build(IEnumerable<ModulatorOutputSelection> selections, IModulatorBindable? bindable)
         {

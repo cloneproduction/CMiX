@@ -402,6 +402,10 @@ namespace CMiX.UI.Areas
             menu.Open(owner);
         }
 
+        // A right click in a text box is the cancel of its edit, so the text box keeps it.
+        private static bool FromTextBox(Control host, ContextRequestedEventArgs e) =>
+            e.Source is Visual source && TextBoxAncestor.IsInside(source, host);
+
         // A closed Area menu leaves its owner, so it does not open for a right click that the owner lets pass.
         private static void ForgetMenu(Control owner, ContextMenu menu)
         {
@@ -409,23 +413,6 @@ namespace CMiX.UI.Areas
             {
                 owner.ContextMenu = null;
             }
-        }
-
-        // A right click in a text box is the cancel of its edit, so the text box keeps it.
-        private static bool FromTextBox(Control host, ContextRequestedEventArgs e)
-        {
-            var part = e.Source as Visual;
-            while (part != null && part != host)
-            {
-                if (part is TextBox)
-                {
-                    return true;
-                }
-
-                part = part.GetVisualParent();
-            }
-
-            return false;
         }
 
         // A context menu inside the content of an area gets, each time it opens, a line and the Area row with the rows of that area.
@@ -459,7 +446,7 @@ namespace CMiX.UI.Areas
         // The rows are built at each opening, so they follow the tree. The rows of the opening before go first.
         private void AddAreaEntry(ContextMenu menu, AreaLeaf leaf)
         {
-            var line = new MenuItem { Header = AreaOptionsMenu.LineHeader };
+            var line = new MenuItem { Header = ContextMenuTitled.LineHeader };
             line.SetValue(IsAreaEntryProperty, true);
             var entry = new MenuItem { Header = AreaOptionsMenu.Title, ItemsSource = AreaOptionsMenu.AreaRows(this, leaf) };
             entry.SetValue(IsAreaEntryProperty, true);

@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -80,16 +80,6 @@ namespace CMiX.Studio.Avalonia.Views
             paused.Clear();
         }
 
-        private bool IsInTextBox(object? focused)
-        {
-            if (focused is not Visual visual || !ReferenceEquals(owner, visual) && !((Visual)owner).IsVisualAncestorOf(visual))
-                return false;
-
-            for (var current = visual; current != null; current = current.GetVisualParent())
-                if (current is TextBox)
-                    return true;
-
-            return false;
-        }
+        private bool IsInTextBox(object? focused) => focused is Visual visual && TextBoxAncestor.IsInside(visual, owner);
     }
 }

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.UI.Menus;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Areas
 {
@@ -14,7 +15,6 @@ namespace CMiX.UI.Areas
     {
         public const string Title = "Area";
         public const string EntryId = "area";
-        public const string LineHeader = "-";
         public const string SplitVerticalId = "area.split-vertical";
         public const string SplitHorizontalId = "area.split-horizontal";
         public const string JoinFirstId = "area.join-first";
@@ -45,12 +45,12 @@ namespace CMiX.UI.Areas
             return builder.Build();
         }
 
-        // The rows of one area, with their ids. A row with no id is a line. The split rows split this area.
+        // The rows of one area, with their ids. A row with the header of a line is a line. The split rows split this area.
         internal static List<MenuItem> AreaRows(PanelAreas panel, AreaLeaf area)
         {
             var tree = TreeOf(panel);
             var rows = SplitRows(panel, tree, area);
-            rows.Add(new MenuItem { Header = LineHeader });
+            rows.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
             var maximize = Row(MaximizeId, "Toggle Maximize Area", () => tree.ToggleMaximizeArea(area));
             maximize.InputGesture = panel.MaximizeGesture;
             rows.Add(maximize);
@@ -64,14 +64,13 @@ namespace CMiX.UI.Areas
         {
             foreach (var row in rows)
             {
-                var id = MenuAnchor.GetId(row);
-                if (id == null)
+                if (Equals(row.Header, ContextMenuTitled.LineHeader))
                 {
                     builder.Line();
                 }
                 else
                 {
-                    builder.Action(id, row);
+                    builder.Action(MenuAnchor.GetId(row)!, row);
                 }
             }
         }
@@ -97,10 +96,11 @@ namespace CMiX.UI.Areas
         // A Vertical Split makes a vertical edge: the two areas stack side by side.
         private static List<MenuItem> SplitRows(PanelAreas panel, AreaTree tree, AreaLeaf? target)
         {
+            var least = ThemeResource.Get<double>(panel, PanelAreas.AreaMinSizeKey, 0);
             var splitVertical = Row(SplitVerticalId, "Vertical Split", () => tree.SplitArea(target!, SplitDirection.Horizontal));
-            splitVertical.IsEnabled = CanSplit(panel, target, SplitDirection.Horizontal);
+            splitVertical.IsEnabled = CanSplit(panel, target, SplitDirection.Horizontal, least);
             var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", () => tree.SplitArea(target!, SplitDirection.Vertical));
-            splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical);
+            splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical, least);
             return new List<MenuItem> { splitVertical, splitHorizontal };
         }
 
@@ -126,7 +126,7 @@ namespace CMiX.UI.Areas
         }
 
         // An area can split when it is shown and each new area gets the least size of an area.
-        private static bool CanSplit(PanelAreas panel, AreaLeaf? target, SplitDirection direction)
+        private static bool CanSplit(PanelAreas panel, AreaLeaf? target, SplitDirection direction, double least)
         {
             if (target == null)
             {
@@ -137,12 +137,6 @@ namespace CMiX.UI.Areas
             if (host == null)
             {
                 return false;
-            }
-
-            var least = 0.0;
-            if (panel.TryFindResource(PanelAreas.AreaMinSizeKey, out var value) && value is double size)
-            {
-                least = size;
             }
 
             var length = host.Bounds.Height;

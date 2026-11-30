@@ -17,11 +17,14 @@ namespace CMiX.UI.Menus
     // The title and the anchor are read each time the menu opens, because both can change after the menu is built.
     public sealed class ContextMenuTitled
     {
+        // A MenuItem with this header shows as a line.
+        public const string LineHeader = "-";
+
         private readonly Control owner;
         private readonly Func<string> title;
         private readonly string? defaultAnchorId;
         private readonly MenuItem titleItem = new() { IsEnabled = false };
-        private readonly MenuItem lineItem = new() { Header = "-" };
+        private readonly MenuItem lineItem = new() { Header = LineHeader };
         private readonly List<object> items = new();
         private readonly List<MenuItem> actionRows = new();
 
@@ -60,7 +63,7 @@ namespace CMiX.UI.Menus
         }
 
         // A thin line between two groups of rows.
-        public void Line() => items.Add(new MenuItem { Header = "-" });
+        public void Line() => items.Add(new MenuItem { Header = LineHeader });
 
         public ContextMenu Build()
         {

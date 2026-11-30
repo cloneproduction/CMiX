@@ -112,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var menu = screen.Left.GetVisualDescendants().OfType<Control>().Select(control => control.ContextMenu).OfType<ContextMenu>().Single(open => open.IsOpen);
             var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
-            Assert.Equal(AreaOptionsMenu.LineHeader, items[^2].Header);
+            Assert.Equal(ContextMenuTitled.LineHeader, items[^2].Header);
             Assert.Equal(AreaOptionsMenu.EntryId, MenuAnchor.GetId(items[^1]));
             Assert.Equal(5, items[^1].ItemsSource!.OfType<MenuItem>().Count());
             Assert.Null(HostOf(screen).ContextMenu);
