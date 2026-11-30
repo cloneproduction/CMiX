@@ -22,7 +22,7 @@ using Entity = CMiX.Core.Compositing.Entity;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A drag of several selected rows of the list tree: the rows move as one block and one undo step.
-    public class ListTreeBlockDragTests : IDisposable
+    public class TreeBlockDragTests : IDisposable
     {
         private const double PressX = 120;
 
@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private Point last;
 
         // Layer 1 of A has four entities, layer 2 of A has one. Every card is open.
-        public ListTreeBlockDragTests()
+        public TreeBlockDragTests()
         {
             TestServiceProviderFactory.ExpandAll(scene.Tree);
             scene.Tree.SelectedNode = null;
