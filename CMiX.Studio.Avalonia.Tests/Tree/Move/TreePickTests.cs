@@ -18,9 +18,9 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The press on a row, the rule of a press, the nearest pick and its hysteresis.
-    public class ListTreePickTests
+    public class TreePickTests
     {
-        private readonly ListTreePick pick = new(TreeDragNumbers.Default);
+        private readonly TreePick pick = new(TreeDragNumbers.Default);
 
         // Layer 1 of A has two entities and a filter. Layer 2 of A has only a filter. Every empty list is closed.
         private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2], Fill));
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var keyMove = new TreePoint(10, 20);
 
-            var isNearer = ListTreePick.IsNearer(keyMove, new TreePoint(10, 20 + length), 14);
+            var isNearer = TreePick.IsNearer(keyMove, new TreePoint(10, 20 + length), 14);
 
             Assert.Equal(expected, isNearer);
         }

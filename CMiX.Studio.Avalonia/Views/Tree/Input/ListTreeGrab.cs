@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             var inRows = Context.ToRows(inScroller);
             lastPointer = inRows;
-            if (isMarkFromKey && ListTreePick.IsNearer(keyMovePoint, inRows, MouseTakeOver))
+            if (isMarkFromKey && TreePick.IsNearer(keyMovePoint, inRows, MouseTakeOver))
                 return;
 
             isMarkFromKey = false;

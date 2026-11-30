@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views
     // The running drag of a row of the tree: its candidates, the look of the rows, the near card and the note.
     internal sealed class ListTreeDragSession : ListTreeBehavior
     {
-        private readonly ListTreePick pick = new(TreeDragNumbers.Default);
+        private readonly TreePick pick = new(TreeDragNumbers.Default);
 
         private ProjectTree? tree;
         private TreeDrag? drag;
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public bool IsRunning => drag != null;
 
-        public ListTreePick Pick => pick;
+        public TreePick Pick => pick;
 
         internal TreeDrag? Drag => drag;
 

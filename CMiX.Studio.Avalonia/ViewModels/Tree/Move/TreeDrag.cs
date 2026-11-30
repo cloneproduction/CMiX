@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     public sealed class TreeDrag
     {
         private readonly TreeCandidates candidates;
-        private readonly ListTreePick pick;
+        private readonly TreePick pick;
 
         private ListTreeLiveRows liveRows = ListTreeLiveRows.Of(new ListTreeSnapshot(Array.Empty<ListTreeRow>()));
         private TreeBlock? block;
@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
         private ListTreeLight? light;
 
-        public TreeDrag(TreeCandidates candidates, ListTreePick pick, TreeDragNodes nodes, ListTreePress press)
+        public TreeDrag(TreeCandidates candidates, TreePick pick, TreeDragNodes nodes, ListTreePress press)
         {
             this.candidates = candidates;
             this.pick = pick;
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The pressed row and the selected rows that go with it, with the candidates of the live tree.
-        public static TreeDrag Start(ProjectTree tree, TreeNode pressed, ListTreePress press, ListTreePick pick, TreeSizes sizes)
+        public static TreeDrag Start(ProjectTree tree, TreeNode pressed, ListTreePress press, TreePick pick, TreeSizes sizes)
         {
             var service = tree.DropRules;
             var snapshot = ListTreeSnapshot.Of(tree.Roots);

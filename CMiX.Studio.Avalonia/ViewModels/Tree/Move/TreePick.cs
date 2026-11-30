@@ -10,11 +10,11 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The pointer math of a drag: the start threshold and the candidate nearest the dragged row.
-    public sealed class ListTreePick
+    public sealed class TreePick
     {
         private readonly TreeDragNumbers numbers;
 
-        public ListTreePick(TreeDragNumbers numbers)
+        public TreePick(TreeDragNumbers numbers)
         {
             this.numbers = numbers;
         }
