@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The middle of the row of the node in the tree, in the window.
         private Point On(Screen screen, TreeNode node)
         {
-            TreeDrag.Render(screen.Window);
+            TreeDragMouse.Render(screen.Window);
             var row = View.Rows.RowOf(node)!;
             return row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), screen.Window)!.Value;
         }

@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             public Point CenterOf(ToggleButton button)
             {
-                TreeDrag.Render(Window);
+                TreeDragMouse.Render(Window);
                 return Window.CenterOf(button);
             }
 

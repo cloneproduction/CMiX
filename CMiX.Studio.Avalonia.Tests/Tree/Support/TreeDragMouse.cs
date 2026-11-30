@@ -10,7 +10,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Drives a drag of a row of the project tree with the mouse of the headless window: a press on the source row, a move past the
     // threshold, moves to the target, then a release (the drop) or an Escape (the cancel). The points are in the window.
-    internal static class TreeDrag
+    internal static class TreeDragMouse
     {
         // A move that starts the drag: longer than the threshold of the drag numbers.
         private static readonly Vector Start = new(0, 2 * ListTreeDragNumbers.Default.Threshold);

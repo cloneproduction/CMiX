@@ -73,18 +73,18 @@ namespace CMiX.Studio.Avalonia.Tests
         private void MoveTo(double x, double y)
         {
             last = InWindow(x, y);
-            TreeDrag.MoveTo(window, last);
+            TreeDragMouse.MoveTo(window, last);
         }
 
         private void DropInside(TreeNode source, TreeNode card)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var y = Panel.Layout.PlaceOf(ListTreeKeys.Of(source))!.Y + 16;
             window.MouseDown(InWindow(PressX, y), MouseButton.Left);
             MoveTo(PressX, y + 8);
             var target = Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
             MoveTo(PressX + (target.Place.Depth - Drag.Press.Depth) * 24, target.Place.Y + Drag.Press.GrabOffsetY);
-            TreeDrag.Release(window, last);
+            TreeDragMouse.Release(window, last);
             ListTreeTestScreen.Settle(window);
         }
 

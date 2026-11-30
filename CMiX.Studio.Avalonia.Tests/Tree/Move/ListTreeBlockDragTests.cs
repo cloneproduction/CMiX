@@ -72,19 +72,19 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private void Click(TreeNode node, RawInputModifiers modifiers)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             window.Click(InWindow(PressX, YOf(node)), modifiers: modifiers);
         }
 
         private void MoveTo(double x, double y)
         {
             last = InWindow(x, y);
-            TreeDrag.MoveTo(window, last);
+            TreeDragMouse.MoveTo(window, last);
         }
 
         private void Press(TreeNode node)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var y = YOf(node);
             window.MouseDown(InWindow(PressX, y), MouseButton.Left);
             MoveTo(PressX, y + 8);
@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private void Release()
         {
-            TreeDrag.Release(window, last);
+            TreeDragMouse.Release(window, last);
             window.Settle();
         }
 

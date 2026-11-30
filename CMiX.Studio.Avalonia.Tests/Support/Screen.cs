@@ -28,21 +28,21 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public static void Hover(this Window window, Point point)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             window.MouseMove(point);
             window.Settle();
         }
 
         public static void Hover(this Window window, Control control)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             window.Hover(window.CenterOf(control));
         }
 
         public static void Click(this Window window, Point point, MouseButton button = MouseButton.Left,
             RawInputModifiers modifiers = RawInputModifiers.None)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             window.MouseMove(point, modifiers);
             window.MouseDown(point, button, modifiers);
             window.MouseUp(point, button, modifiers);
@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static void Click(this Window window, Control control, MouseButton button = MouseButton.Left,
             RawInputModifiers modifiers = RawInputModifiers.None)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             window.Click(window.CenterOf(control), button, modifiers);
         }
 
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public static void DoubleClick(this Window window, Point point)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             window.MouseMove(point);
             window.MouseDown(point, MouseButton.Left);
             window.MouseUp(point, MouseButton.Left);

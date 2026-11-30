@@ -421,7 +421,7 @@ namespace CMiX.Studio.Avalonia.Tests
             RowListTree RowOf(TreeNode node) => screen.View.Rows.RowOf(node)!;
             Point Middle(RowListTree row) => row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), screen.Window)!.Value;
 
-            TreeDrag.Over(screen.Window, Middle(RowOf(rows[0])), Middle(RowOf(rows[2])));
+            TreeDragMouse.Over(screen.Window, Middle(RowOf(rows[0])), Middle(RowOf(rows[2])));
             Assert.True(screen.View.RowDrag.IsDragging);
             screen.Input.Focus();
             screen.Window.Settle();

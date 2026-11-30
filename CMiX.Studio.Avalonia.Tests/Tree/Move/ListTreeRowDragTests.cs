@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private void Press(TreeNode node)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             pressY = Panel.Layout.PlaceOf(ListTreeKeys.Of(node))!.Y + 16;
             window.MouseDown(InWindow(PressX, pressY), MouseButton.Left);
         }
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private void MoveTo(double x, double y)
         {
             last = InWindow(x, y);
-            TreeDrag.MoveTo(window, last);
+            TreeDragMouse.MoveTo(window, last);
         }
 
         private void Start(TreeNode node)
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private void MoveTo(ListTreeCandidate candidate) => MoveTo(XOf(candidate.Place.Depth), YOf(candidate));
 
-        private void Release() => TreeDrag.Release(window, last);
+        private void Release() => TreeDragMouse.Release(window, last);
 
         private ListTreeCandidate InsideOf(TreeNode card) =>
             Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Drag_DuringASearch_DoesNotStart()
         {
             scene.Tree.SearchText = Entity(0).Header;
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
 
             Start(Entity(0));
 
@@ -238,7 +238,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             Start(Entity(0));
             scene.Tree.CursorNode = Entity(1);
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var bright = Assert.IsType<RowListTree>(Panel.RowOf(Entity(1)));
 
             Assert.Contains(ListTreeProject.DraggingClass, view.Classes);
@@ -322,7 +322,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData(RawInputModifiers.Shift)]
         public void Press_WithCtrlOrShiftThenMove_StartsNoDrag(RawInputModifiers modifiers)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             pressY = Panel.Layout.PlaceOf(ListTreeKeys.Of(Entity(0)))!.Y + 16;
             window.MouseDown(InWindow(PressX, pressY), MouseButton.Left, modifiers);
 
@@ -334,16 +334,16 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Press_OnTheEmptyAreaOfACardThenMovePastTheThreshold_StartsADragAndKeepsTheCardAsItIs()
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var layer = scene.LayerNodeOfA(0);
             var row = Assert.IsType<RowListTree>(Panel.RowOf(layer));
             var blank = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
             var before = layer.IsExpanded;
             window.MouseDown(blank, MouseButton.Left);
 
-            TreeDrag.MoveTo(window, new Point(blank.X, blank.Y + 2));
+            TreeDragMouse.MoveTo(window, new Point(blank.X, blank.Y + 2));
             Assert.False(view.RowDrag.IsDragging);
-            TreeDrag.MoveTo(window, new Point(blank.X, blank.Y + 8));
+            TreeDragMouse.MoveTo(window, new Point(blank.X, blank.Y + 8));
 
             Assert.True(view.RowDrag.IsDragging);
             window.Press(PhysicalKey.Escape);
@@ -355,7 +355,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Press_OnTheTriangleOfACardThenMovePastTheThreshold_StartsNoDrag()
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
 
             AssertNoDragFrom(window.CenterOf(row.ChevronHit));
@@ -364,7 +364,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Press_OnTheKindIconOfACardThenMovePastTheThreshold_StartsNoDrag()
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
 
             AssertNoDragFrom(window.CenterOf(row.IconHit));
@@ -373,12 +373,12 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Press_OnTheNameOfACardThenMovePastTheThreshold_StartsADrag()
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
             var name = row.NameText.TranslatePoint(new Point(10, row.NameText.Bounds.Height / 2), window)!.Value;
             window.MouseDown(name, MouseButton.Left);
 
-            TreeDrag.MoveTo(window, new Point(name.X, name.Y + 8));
+            TreeDragMouse.MoveTo(window, new Point(name.X, name.Y + 8));
 
             Assert.True(view.RowDrag.IsDragging);
             window.Press(PhysicalKey.Escape);
@@ -390,7 +390,7 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.ClearUndo();
             window.MouseDown(press, MouseButton.Left);
 
-            TreeDrag.MoveTo(window, new Point(press.X, press.Y + 40));
+            TreeDragMouse.MoveTo(window, new Point(press.X, press.Y + 40));
             window.MouseUp(new Point(press.X, press.Y + 40), MouseButton.Left);
             window.Settle();
 
@@ -402,12 +402,12 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Press_WithCtrlOnTheIconOfACardThenMove_StartsNoDrag()
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
             var icon = row.IconHit.TranslatePoint(new Point(row.IconHit.Bounds.Width / 2, row.IconHit.Bounds.Height / 2), window)!.Value;
             window.MouseDown(icon, MouseButton.Left, RawInputModifiers.Control);
 
-            TreeDrag.MoveTo(window, new Point(icon.X, icon.Y + 8));
+            TreeDragMouse.MoveTo(window, new Point(icon.X, icon.Y + 8));
 
             Assert.False(view.RowDrag.IsDragging);
         }

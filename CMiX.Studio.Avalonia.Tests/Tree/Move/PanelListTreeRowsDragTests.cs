@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private void PointAt(RowListTree row)
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             window.MouseMove(row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value);
             window.Settle();
         }

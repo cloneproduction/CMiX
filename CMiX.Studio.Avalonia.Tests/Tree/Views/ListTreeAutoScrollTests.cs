@@ -55,11 +55,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private void StartDrag()
         {
-            TreeDrag.Render(window);
+            TreeDragMouse.Render(window);
             var y = Panel.Layout.PlaceOf(ListTreeKeys.Of(Entity(0)))!.Y + 16;
             var point = Panel.TranslatePoint(new Point(PressX, y), window)!.Value;
             window.MouseDown(point, MouseButton.Left);
-            TreeDrag.MoveTo(window, point + new Vector(0, 8));
+            TreeDragMouse.MoveTo(window, point + new Vector(0, 8));
         }
 
         private DataObject FileData()
@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StartDrag();
 
-            TreeDrag.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
+            TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
             var step = view.AutoScroll.ScrollStep();
 
             Assert.True(view.AutoScroll.IsRunning);
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ListTreeTestScreen.Settle(window);
             StartDrag();
 
-            TreeDrag.MoveTo(window, InScroller(4));
+            TreeDragMouse.MoveTo(window, InScroller(4));
             var step = view.AutoScroll.ScrollStep();
 
             Assert.True(step < 0);
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StartDrag();
             var point = InScroller(Scroller.Bounds.Height / 2);
-            TreeDrag.MoveTo(window, point);
+            TreeDragMouse.MoveTo(window, point);
 
             window.MouseWheel(point, new Vector(0, -1));
             ListTreeTestScreen.Settle(window);
@@ -115,7 +115,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StartDrag();
 
-            TreeDrag.MoveTo(window, InScroller(Scroller.Bounds.Height / 2));
+            TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height / 2));
 
             Assert.Equal(0, view.AutoScroll.ScrollStep());
         }
@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ScrollStep_UnderAStillPointer_PicksAgainAtTheNewPlace()
         {
             StartDrag();
-            TreeDrag.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
+            TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
             var before = view.RowDrag.Drag!.Look!.Candidate.Place.Y;
 
             for (var i = 0; i < 20; i++)
@@ -139,9 +139,9 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             StartDrag();
             var edge = InScroller(Scroller.Bounds.Height - 4);
-            TreeDrag.MoveTo(window, edge);
+            TreeDragMouse.MoveTo(window, edge);
 
-            TreeDrag.Release(window, edge);
+            TreeDragMouse.Release(window, edge);
 
             Assert.False(view.AutoScroll.IsRunning);
         }
