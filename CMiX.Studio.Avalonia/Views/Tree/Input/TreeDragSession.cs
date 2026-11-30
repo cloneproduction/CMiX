@@ -188,9 +188,9 @@ namespace CMiX.Studio.Avalonia.Views
             if (!HasDropPlace || drag is not { Look: { } look } ended || tree is not { } project)
                 return;
 
-            var dropping = Part<ListTreeDrop>().Start(project, ended.Nodes, look.Candidate.Slot, openBefore);
+            var dropping = Part<TreeDroppedRows>().Start(project, ended.Nodes, look.Candidate.Slot, openBefore);
             Finish();
-            Part<ListTreeDrop>().Show(dropping);
+            Part<TreeDroppedRows>().Show(dropping);
         }
 
         public void DropOrCancel()
