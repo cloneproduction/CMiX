@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests
             ColorMix.Over(Colors.White, Tokens.Get<Color>("SurfaceSide"), strength);
 
         [AvaloniaTheory]
-        [InlineData("ListTreeIndent", 16)]
+        [InlineData("TreeIndent", 16)]
         [InlineData("ListTreeDropOutlineThickness", 1.5)]
         [InlineData("ListTreeToggleSize", 14)]
         [InlineData("ListTreeToggleGap", 4)]

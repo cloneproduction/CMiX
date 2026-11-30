@@ -84,7 +84,7 @@
                 x:Name="rows"
                 Margin="{DynamicResource ListTreeMargin}"
                 Background="Transparent"
-                Indent="{DynamicResource ListTreeIndent}"
+                Indent="{DynamicResource TreeIndent}"
                 IsSearchActive="{Binding IsSearchActive}"
                 KeyboardNavigation.TabNavigation="Once"
                 Roots="{Binding Roots}"
