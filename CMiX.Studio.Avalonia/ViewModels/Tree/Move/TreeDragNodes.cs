@@ -12,21 +12,21 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The nodes that one drag moves, in tree order, with the pressed node among them.
-    public sealed record ListTreeDragNodes(IReadOnlyList<TreeNode> Nodes, TreeNode Pressed)
+    public sealed record TreeDragNodes(IReadOnlyList<TreeNode> Nodes, TreeNode Pressed)
     {
         public bool IsBlock => Nodes.Count > 1;
 
-        public static ListTreeDragNodes Of(TreeNode pressed) => new(new[] { pressed }, pressed);
+        public static TreeDragNodes Of(TreeNode pressed) => new(new[] { pressed }, pressed);
 
         // A press in a selection takes the top selected rows, or only the pressed row when they are not one kind of item.
-        public static ListTreeDragNodes Of(ListTreeSnapshot snapshot, TreeNode pressed, IReadOnlyCollection<TreeNode> selected)
+        public static TreeDragNodes Of(ListTreeSnapshot snapshot, TreeNode pressed, IReadOnlyCollection<TreeNode> selected)
         {
             if (selected.Count < 2 || !selected.Contains(pressed))
                 return Of(pressed);
 
             var outer = selected.Where(node => !selected.Any(other => !ReferenceEquals(other, node) && node.IsOrIsUnder(other))).ToHashSet();
             var nodes = snapshot.AllRows().Select(row => row.Node).OfType<TreeNode>().Where(outer.Contains).ToArray();
-            return nodes.Length == outer.Count && outer.Contains(pressed) && IsOneKind(nodes) ? new ListTreeDragNodes(nodes, pressed) : Of(pressed);
+            return nodes.Length == outer.Count && outer.Contains(pressed) && IsOneKind(nodes) ? new TreeDragNodes(nodes, pressed) : Of(pressed);
         }
 
         // The rows of the nodes in the snapshot. Null when a node has no row.

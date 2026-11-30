@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
         private ListTreeLight? light;
 
-        public TreeDrag(TreeCandidates candidates, ListTreePick pick, ListTreeDragNodes nodes, ListTreePress press)
+        public TreeDrag(TreeCandidates candidates, ListTreePick pick, TreeDragNodes nodes, ListTreePress press)
         {
             this.candidates = candidates;
             this.pick = pick;
@@ -35,13 +35,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         {
             var service = tree.DropRules;
             var snapshot = ListTreeSnapshot.Of(tree.Roots);
-            var nodes = ListTreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
+            var nodes = TreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
             var drag = new TreeDrag(new TreeCandidates(new TreeSlots(service), service, sizes), pick, nodes, press);
             drag.MakeCandidates(snapshot);
             return drag;
         }
 
-        public ListTreeDragNodes Nodes { get; }
+        public TreeDragNodes Nodes { get; }
 
         public TreeNode Pressed => Nodes.Pressed;
 
