@@ -24,14 +24,14 @@ namespace CMiX.UI.Areas
             private set => SetProperty(ref root, value);
         }
 
-        /// <summary>The leaf that fills the window, or null when the whole tree shows.</summary>
+        // The leaf that fills the window, or null when the whole tree shows.
         public AreaLeaf? Maximized
         {
             get => maximized;
             private set => SetProperty(ref maximized, value);
         }
 
-        /// <summary>Puts a new area with the same key after the area. The new split takes the place of the area.</summary>
+        // Puts a new area with the same key after the area. The new split takes the place of the area.
         public AreaSplit SplitArea(AreaLeaf area, SplitDirection direction)
         {
             EnsureInTree(area);
@@ -40,7 +40,7 @@ namespace CMiX.UI.Areas
             return split;
         }
 
-        /// <summary>Keeps one child of the split. The kept child takes the place of the split.</summary>
+        // Keeps one child of the split. The kept child takes the place of the split.
         public AreaNode JoinArea(AreaSplit split, AreaSide keep)
         {
             EnsureInTree(split);

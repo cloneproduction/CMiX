@@ -5,10 +5,10 @@ namespace CMiX.UI.Areas
 {
     public enum SplitDirection
     {
-        /// <summary>The two children stack side by side.</summary>
+        // The two children stack side by side.
         Horizontal,
 
-        /// <summary>The two children stack top to bottom.</summary>
+        // The two children stack top to bottom.
         Vertical,
     }
 }

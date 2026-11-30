@@ -10,7 +10,7 @@ namespace CMiX.UI.Areas
         [ObservableProperty]
         private SplitDirection direction;
 
-        /// <summary>The share of the first child, from 0 to 1.</summary>
+        // The share of the first child, from 0 to 1.
         [ObservableProperty]
         private double ratio;
 
