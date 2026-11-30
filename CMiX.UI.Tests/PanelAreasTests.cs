@@ -450,7 +450,7 @@ namespace CMiX.UI.Tests
 
             PointerInput.Click(areas.Window, center, MouseButton.Right);
 
-            Assert.Null(edge.ContextMenu);
+            Assert.Null(areas.Panel.OpenMenuOf(edge));
             Assert.Same(root, areas.Areas.Root);
             Assert.Same(areas.Tree, areas.Areas.Maximized);
         }
@@ -490,7 +490,7 @@ namespace CMiX.UI.Tests
             var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
             Assert.Equal(new object?[] { "Content", "-", "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
             AssertAreaEntry(items[^1]);
-            Assert.Null(shown.HostOf(shown.Inspector).ContextMenu);
+            Assert.Null(shown.Panel.OpenMenuOf(shown.HostOf(shown.Inspector)));
             menu.Close();
         }
 
@@ -522,12 +522,13 @@ namespace CMiX.UI.Tests
 
             shown.RightClick(ContentOf(shown, shown.Inspector));
 
-            var menu = Assert.IsType<ContextMenu>(host.ContextMenu);
+            var menu = Assert.IsType<ContextMenu>(shown.Panel.OpenMenuOf(host));
             Assert.True(menu.IsOpen);
             Assert.Equal(new object?[] { AreaOptionsMenu.Title, "-", "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
                 menu.ItemsSource!.OfType<MenuItem>().Select(row => row.Header));
             menu.Close();
             Dispatcher.UIThread.RunJobs();
+            Assert.Null(shown.Panel.OpenMenuOf(host));
             Assert.Null(host.ContextMenu);
         }
 
@@ -540,7 +541,28 @@ namespace CMiX.UI.Tests
 
             shown.RightClick(text);
 
-            Assert.Null(host.ContextMenu);
+            Assert.Null(shown.Panel.OpenMenuOf(host));
+        }
+
+        [AvaloniaFact]
+        public void MaximizeArea_WhileAHiddenHostHasTheFocus_MovesTheFocusIntoTheMaximizedHost()
+        {
+            using var shown = ShowWithContent(() => new Button());
+            var tree = shown.HostOf(shown.Tree);
+            Assert.True(Assert.IsType<Button>(tree.Child).Focus());
+            var focusManager = shown.Window.FocusManager!;
+
+            shown.Areas.MaximizeArea(shown.Inspector);
+            Dispatcher.UIThread.RunJobs();
+
+            var focused = Assert.IsAssignableFrom<Visual>(focusManager.GetFocusedElement());
+            Assert.False(tree.IsVisualAncestorOf(focused));
+            Assert.Same(shown.HostOf(shown.Inspector).Child, focused);
+
+            shown.Areas.RestoreAreas();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(shown.HostOf(shown.Inspector).Child, focusManager.GetFocusedElement());
         }
     }
 }

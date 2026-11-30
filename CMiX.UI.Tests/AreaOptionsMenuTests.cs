@@ -38,7 +38,7 @@ namespace CMiX.UI.Tests
         {
             var edge = areas.EdgeOf(split);
             areas.RightClick(edge);
-            return Assert.IsType<ContextMenu>(edge.ContextMenu);
+            return Assert.IsType<ContextMenu>(areas.Panel.OpenMenuOf(edge));
         }
 
         private static void Click(ContextMenu menu, string id) => Click(MenuRows.ById(menu.ItemsSource!, id));
@@ -59,8 +59,28 @@ namespace CMiX.UI.Tests
             areas.Window.MouseUp(end, MouseButton.Right);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(edge.ContextMenu!.IsOpen);
+            Assert.True(areas.Panel.OpenMenuOf(edge)!.IsOpen);
             Assert.Equal(TreeRatio, areas.Root.Ratio);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_OnTheEdgeWhileItsMenuIsOpen_BuildsANewMenuForTheAreaUnderThePointer()
+        {
+            using var areas = Show();
+            var edge = areas.EdgeOf(areas.Root);
+            var first = Open(areas, areas.Root);
+            Assert.False(MenuRows.ById(first.ItemsSource!, AreaOptionsMenu.SplitHorizontalId).IsEnabled);
+            areas.MoveOver(areas.Tree);
+
+            var second = Open(areas, areas.Root);
+
+            Assert.NotSame(first, second);
+            Assert.True(second.IsOpen);
+            Assert.False(first.IsOpen);
+            Assert.Same(areas.Tree, areas.Panel.AreaUnderPointer);
+            Assert.True(MenuRows.ById(second.ItemsSource!, AreaOptionsMenu.SplitHorizontalId).IsEnabled);
+            Assert.Null(edge.ContextMenu);
+            second.Close();
         }
 
         [AvaloniaFact]
@@ -101,7 +121,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(areas.Root.Ratio > TreeRatio, $"The ratio is {areas.Root.Ratio}.");
-            Assert.Null(edge.ContextMenu);
+            Assert.Null(areas.Panel.OpenMenuOf(edge));
         }
 
         [AvaloniaFact]

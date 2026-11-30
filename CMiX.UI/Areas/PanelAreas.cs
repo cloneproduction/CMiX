@@ -11,7 +11,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
 using CMiX.UI.VisualTree;
@@ -48,6 +47,7 @@ namespace CMiX.UI.Areas
         private readonly Dictionary<AreaLeaf, Control> placeholders = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
         private readonly Panel gridLayer = new();
+        private readonly Dictionary<Control, ContextMenu> openMenus = new();
 
         public PanelAreas()
         {
@@ -102,6 +102,17 @@ namespace CMiX.UI.Areas
                 {
                     return pair.Key;
                 }
+            }
+
+            return null;
+        }
+
+        // The open Area menu of a host or an edge, or null when it shows none.
+        internal ContextMenu? OpenMenuOf(Control owner)
+        {
+            if (openMenus.TryGetValue(owner, out var menu))
+            {
+                return menu;
             }
 
             return null;
@@ -287,13 +298,43 @@ namespace CMiX.UI.Areas
         private void ShowHosts()
         {
             var maximized = Tree?.Maximized;
+            var focusedLeaf = FocusedLeaf();
             gridLayer.IsVisible = maximized == null;
             foreach (var pair in hosts)
             {
                 pair.Value.IsVisible = maximized == null || pair.Key == maximized;
             }
 
+            if (maximized != null && focusedLeaf != null && focusedLeaf != maximized)
+            {
+                FocusFirstIn(maximized);
+            }
+
             InvalidateArrange();
+        }
+
+        // The leaf whose host holds the focus, or null when the focus is outside the hosts.
+        private AreaLeaf? FocusedLeaf()
+        {
+            if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Control focused)
+            {
+                return null;
+            }
+
+            return LeafOf(focused);
+        }
+
+        // A hidden control loses the focus. The focus goes to the first control of the host that can take it.
+        private void FocusFirstIn(AreaLeaf leaf)
+        {
+            if (!hosts.TryGetValue(leaf, out var host))
+            {
+                return;
+            }
+
+            var target = host.GetSelfAndVisualDescendants().OfType<InputElement>()
+                .FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible);
+            target?.Focus();
         }
 
         private void OnSplitChanged(object? sender, PropertyChangedEventArgs e)
@@ -390,27 +431,24 @@ namespace CMiX.UI.Areas
             e.Handled = true;
         }
 
-        // The menu replaces the menu that the owner showed before.
-        private static void OpenMenu(Control owner, ContextMenu menu)
+        // The menu replaces the menu that the owner showed before. The owner does not keep the menu, so each right click builds a new one.
+        private void OpenMenu(Control owner, ContextMenu menu)
         {
-            owner.ContextMenu?.Close();
-            menu.Closed += (s, args) => Dispatcher.UIThread.Post(() => ForgetMenu(owner, menu));
-            owner.ContextMenu = menu;
+            OpenMenuOf(owner)?.Close();
+            openMenus[owner] = menu;
+            menu.Closed += (s, args) =>
+            {
+                if (OpenMenuOf(owner) == menu)
+                {
+                    openMenus.Remove(owner);
+                }
+            };
             menu.Open(owner);
         }
 
         // A right click in a text box is the cancel of its edit, so the text box keeps it.
         private static bool FromTextBox(Control host, ContextRequestedEventArgs e) =>
             e.Source is Visual source && TextBoxAncestor.IsInside(source, host);
-
-        // A closed Area menu leaves its owner, so it does not open for a right click that the owner lets pass.
-        private static void ForgetMenu(Control owner, ContextMenu menu)
-        {
-            if (owner.ContextMenu == menu && !menu.IsOpen)
-            {
-                owner.ContextMenu = null;
-            }
-        }
 
         // A menu of a control inside the area gets, each time it opens, a line and the Area row with the rows of the area.
         // The Area menu of the host has these rows already.

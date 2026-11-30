@@ -86,6 +86,8 @@ namespace CMiX.Studio.Avalonia.Tests
             return panel.HostOf(panel.LeafOf(screen.Left)!)!;
         }
 
+        private static ContextMenu? AreaMenuOf(Screen screen) => screen.Left.FindAncestorOfType<PanelAreas>()!.OpenMenuOf(HostOf(screen));
+
         [AvaloniaFact]
         public void RightClick_OnTheSurfaceOfTabs_OpensTheAreaMenu()
         {
@@ -94,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             RightClick(screen, bar, new Point(bar.Bounds.Width * 3 / 4, bar.Bounds.Height / 2));
 
-            var menu = Assert.IsType<ContextMenu>(HostOf(screen).ContextMenu);
+            var menu = Assert.IsType<ContextMenu>(AreaMenuOf(screen));
             Assert.True(menu.IsOpen);
             var rows = menu.ItemsSource!.OfType<MenuItem>().ToList();
             Assert.Equal(AreaOptionsMenu.Title, rows[0].Header);
@@ -115,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(ContextMenuTitled.LineHeader, items[^2].Header);
             Assert.Equal(AreaOptionsMenu.EntryId, MenuAnchor.GetId(items[^1]));
             Assert.Equal(5, items[^1].ItemsSource!.OfType<MenuItem>().Count());
-            Assert.Null(HostOf(screen).ContextMenu);
+            Assert.Null(AreaMenuOf(screen));
             menu.Close();
         }
 
