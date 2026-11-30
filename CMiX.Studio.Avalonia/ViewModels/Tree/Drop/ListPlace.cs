@@ -3,7 +3,7 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Drop
 {
     public readonly record struct ListPlace(PrefabManager List, int Index);
 }

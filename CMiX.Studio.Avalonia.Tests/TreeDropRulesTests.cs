@@ -5,6 +5,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;

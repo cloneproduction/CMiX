@@ -7,7 +7,7 @@ using System.Linq;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Drop
 {
     // The drop places in row order. Two places that give the same index in the same list are one slot (see Rank).
     // The list is a snapshot: make a new one when a row opens or closes, or when the tree changes.

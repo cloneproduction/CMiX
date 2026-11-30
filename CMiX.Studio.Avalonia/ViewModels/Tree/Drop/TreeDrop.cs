@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Drop
 {
     public sealed class TreeDrop
     {

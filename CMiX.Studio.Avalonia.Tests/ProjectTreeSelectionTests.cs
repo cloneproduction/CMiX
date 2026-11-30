@@ -3,6 +3,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

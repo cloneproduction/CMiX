@@ -10,7 +10,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Drop
 {
     // An item moves in its own list, or to the list of the same kind of another owner.
     // A layer moves to another composition only if it shares no item with a layer that stays.

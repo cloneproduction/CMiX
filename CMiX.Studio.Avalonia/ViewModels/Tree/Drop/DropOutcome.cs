@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Drop
 {
     public sealed record DropOutcome(bool Moved, IReadOnlyList<IPrefab> Blocking)
     {
