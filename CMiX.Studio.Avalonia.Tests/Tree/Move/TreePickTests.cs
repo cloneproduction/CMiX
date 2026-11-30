@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using CMiX.UI.Rows;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeScenes;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests

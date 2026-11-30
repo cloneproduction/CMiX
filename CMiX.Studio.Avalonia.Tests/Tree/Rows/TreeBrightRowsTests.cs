@@ -13,7 +13,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeScenes;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
 

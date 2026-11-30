@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeScenes;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.TreeMoveTests;
 using Scene = CMiX.Studio.Avalonia.Tests.Support.TreeFixtures.Scene;
 using Layer = CMiX.Core.Compositing.Layer;
