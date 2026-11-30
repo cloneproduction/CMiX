@@ -15,13 +15,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     {
         private readonly IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows;
         private readonly ListTreeLight light;
-        private readonly ListTreeBlock block;
+        private readonly TreeBlock block;
         private ListTreeRowKey? holder;
         private bool isHolderRead;
         private bool? isSameParent;
 
         private ListTreeDragLook(ListTreeCandidate candidate, IReadOnlyList<ListTreeRow> rows, IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows,
-            ListTreeLight light, ListTreeBlock block)
+            ListTreeLight light, TreeBlock block)
         {
             Candidate = candidate;
             Rows = rows;
@@ -61,9 +61,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         public static ListTreeDragLook Of(ListTreeLiveRows live, ListTreeRow source, ListTreeCandidate candidate, ListTreeLight light) =>
-            Of(live, ListTreeBlock.Of(source), candidate, light);
+            Of(live, TreeBlock.Of(source), candidate, light);
 
-        public static ListTreeDragLook Of(ListTreeLiveRows live, ListTreeBlock block, ListTreeCandidate candidate, ListTreeLight light)
+        public static ListTreeDragLook Of(ListTreeLiveRows live, TreeBlock block, ListTreeCandidate candidate, ListTreeLight light)
         {
             var rows = candidate.Snapshot.VisibleRows().Select(row => row.Node != null ? row : row with { Node = live.NodeOf(row.Key.Model) }).ToArray();
             return new ListTreeDragLook(candidate, rows, live.ByKey, light, block);

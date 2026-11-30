@@ -30,10 +30,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The rows of the nodes in the snapshot. Null when a node has no row.
-        public ListTreeBlock? BlockIn(ListTreeLiveRows live)
+        public TreeBlock? BlockIn(ListTreeLiveRows live)
         {
             var blockRows = Nodes.Select(live.RowOf).OfType<ListTreeRow>().ToArray();
-            return blockRows.Length == Nodes.Count && live.RowOf(Pressed) is { } pressed ? new ListTreeBlock(blockRows, pressed) : null;
+            return blockRows.Length == Nodes.Count && live.RowOf(Pressed) is { } pressed ? new TreeBlock(blockRows, pressed) : null;
         }
 
         // The kind of an item is the kind of its group, as in TreeDropRules.

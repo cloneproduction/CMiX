@@ -26,9 +26,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             this.sizes = sizes;
         }
 
-        public IReadOnlyList<ListTreeCandidate> Of(ListTreeSnapshot snapshot, ListTreeRow source) => Of(snapshot, ListTreeBlock.Of(source));
+        public IReadOnlyList<ListTreeCandidate> Of(ListTreeSnapshot snapshot, ListTreeRow source) => Of(snapshot, TreeBlock.Of(source));
 
-        public IReadOnlyList<ListTreeCandidate> Of(ListTreeSnapshot snapshot, ListTreeBlock block)
+        public IReadOnlyList<ListTreeCandidate> Of(ListTreeSnapshot snapshot, TreeBlock block)
         {
             var counted = ListTreeCountedTree.Of(snapshot, block, sizes);
             return SlotsOf(snapshot, block)
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The slots of the pressed row that the real drop takes for every row of the block.
-        public IReadOnlyList<ListTreeSlot> SlotsOf(ListTreeSnapshot snapshot, ListTreeBlock block)
+        public IReadOnlyList<ListTreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
         {
             if (block.Pressed.Node is not { } pressed)
                 return Array.Empty<ListTreeSlot>();

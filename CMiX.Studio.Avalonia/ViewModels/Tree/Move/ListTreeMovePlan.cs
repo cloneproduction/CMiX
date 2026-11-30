@@ -35,9 +35,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         // A holder that shows the list of the item already keeps the row that it has. The row of the member itself shows closed.
         public static bool KeepsItsOwnRowOpen(ListTreeMoveMember member, ListTreeRow own) => !own.Key.Equals(member.Row.Key);
 
-        public static ListTreeMovePlan Of(ListTreeRow source, ListTreeSlot slot) => Of(ListTreeBlock.Of(source), slot);
+        public static ListTreeMovePlan Of(ListTreeRow source, ListTreeSlot slot) => Of(TreeBlock.Of(source), slot);
 
-        public static ListTreeMovePlan Of(ListTreeBlock block, ListTreeSlot slot)
+        public static ListTreeMovePlan Of(TreeBlock block, ListTreeSlot slot)
         {
             var members = block.Rows.Select(MemberOf).ToArray();
             return new ListTreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot));
@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return new ListTreeMoveMember(node.Item!, node.Owner!, row);
         }
 
-        private static int IndexOfPressed(ListTreeBlock block)
+        private static int IndexOfPressed(TreeBlock block)
         {
             for (var index = 0; index < block.Rows.Count; index++)
                 if (ReferenceEquals(block.Rows[index], block.Pressed))

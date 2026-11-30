@@ -53,19 +53,19 @@ namespace CMiX.Studio.Avalonia.Tests
             _ => new(new[] { scene.LayerNodeOfA(0), scene.LayerNodeOfB(1) }, 0)
         };
 
-        private static ListTreeBlock BlockOf(ListTreeSnapshot snapshot, BlockNodes nodes)
+        private static TreeBlock BlockOf(ListTreeSnapshot snapshot, BlockNodes nodes)
         {
             var rows = nodes.Nodes.Select(node => RowOf(snapshot, node)).ToArray();
-            return new ListTreeBlock(rows, rows[nodes.PressedIndex]);
+            return new TreeBlock(rows, rows[nodes.PressedIndex]);
         }
 
-        private static IReadOnlyList<ListTreeSlot> SlotsOf(ListTreeSnapshot snapshot, ListTreeBlock block)
+        private static IReadOnlyList<ListTreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
         {
             var service = new TreeDropRules();
             return new ListTreeCandidates(new ListTreeSlots(service), service, ListTreeSizes.Default).SlotsOf(snapshot, block);
         }
 
-        private static ListTreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeBlock block, ListTreeSlot slot)
+        private static ListTreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, ListTreeSlot slot)
         {
             var moved = ListTreeMove.Of(snapshot, block, slot);
             return moved.RowOf(block.Pressed.Node!) is { } row ? ListTreeLayout.Of(moved, ListTreeSizes.Default).PlaceOf(row.Key) : null;

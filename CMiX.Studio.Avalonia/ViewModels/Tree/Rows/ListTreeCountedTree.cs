@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     {
         private readonly Builder built;
 
-        private ListTreeCountedTree(ListTreeCountedRow root, ListTreeBlock block, ListTreeCountedRow? countedPressed, ListTreeSizes sizes, Builder built)
+        private ListTreeCountedTree(ListTreeCountedRow root, TreeBlock block, ListTreeCountedRow? countedPressed, ListTreeSizes sizes, Builder built)
         {
             Root = root;
             Block = block;
@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The root is not a row: its children are the roots of the snapshot.
         public ListTreeCountedRow Root { get; }
 
-        public ListTreeBlock Block { get; }
+        public TreeBlock Block { get; }
 
         // The counted row of the pressed row of the block.
         public ListTreeCountedRow? CountedPressed { get; }
@@ -55,9 +55,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The rows of the block in the lists that they leave, one per row that shows a list.
         public IReadOnlyList<ListTreeCountedRow> LeavingRows => built.LeavingRows;
 
-        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, ListTreeRow source, ListTreeSizes sizes) => Of(snapshot, ListTreeBlock.Of(source), sizes);
+        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, ListTreeRow source, ListTreeSizes sizes) => Of(snapshot, TreeBlock.Of(source), sizes);
 
-        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, ListTreeBlock block, ListTreeSizes sizes)
+        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, TreeBlock block, ListTreeSizes sizes)
         {
             var root = ListTreeCountedRow.Of(RootRowOf(snapshot), 0);
             var built = new Builder(ListsByItemOf(block));
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         }
 
         // A row with no node leaves no list.
-        private static IReadOnlyDictionary<object, object> ListsByItemOf(ListTreeBlock block)
+        private static IReadOnlyDictionary<object, object> ListsByItemOf(TreeBlock block)
         {
             var lists = new Dictionary<object, object>(ReferenceEqualityComparer.Instance);
             foreach (var row in block.Rows)
