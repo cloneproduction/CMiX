@@ -24,13 +24,13 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ListTreeRow ClosedCard(int node, int depth, params ListTreeRow[] children) => new(KeyOf(node), nodes[node], depth, true, false, false, children);
 
-        private static readonly double RowHeight = ListTreeSizes.Default.RowHeight;
+        private static readonly double RowHeight = TreeSizes.Default.RowHeight;
 
-        private static readonly double Gap = ListTreeSizes.Default.Gap;
+        private static readonly double Gap = TreeSizes.Default.Gap;
 
-        private static readonly double Pitch = ListTreeSizes.Default.Pitch;
+        private static readonly double Pitch = TreeSizes.Default.Pitch;
 
-        private static TreeLayout LayoutOf(params ListTreeRow[] roots) => TreeLayout.Of(new ListTreeSnapshot(roots), ListTreeSizes.Default);
+        private static TreeLayout LayoutOf(params ListTreeRow[] roots) => TreeLayout.Of(new ListTreeSnapshot(roots), TreeSizes.Default);
 
         private ListTreeRowKey KeyOf(int node) => ListTreeKeys.Of(nodes[node]);
 
@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var node in TreeWalk.AllRows(scene.Tree.Roots))
                 node.IsExpanded = true;
 
-            var layout = TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeSizes.Default);
+            var layout = TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default);
 
             Assert.Equal(5, layout.Places.Count);
             Assert.Equal(4 * Pitch, PlaceOf(layout, scene.LayerNodeOfA(1)).Y);
@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateScene([2], s => AddKinds(s.Layer));
             scene.LayerNodeOfA(0).IsExpanded = false;
 
-            var arrangement = TreeArrangement.Of(scene.Tree.Roots, ListTreeSizes.Default, ListTreeSearchFilter.None);
+            var arrangement = TreeArrangement.Of(scene.Tree.Roots, TreeSizes.Default, ListTreeSearchFilter.None);
 
             var shown = ListTreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
             Assert.Equal(shown.Select(row => row.Key), arrangement.Rows.Select(row => row.Key));
@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ArrangementOf_TheSizes_PlacesTheRowsWithThem()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
-            var sizes = new ListTreeSizes(20, 4, 10);
+            var sizes = new TreeSizes(20, 4, 10);
 
             var arrangement = TreeArrangement.Of(scene.Tree.Roots, sizes, ListTreeSearchFilter.None);
 

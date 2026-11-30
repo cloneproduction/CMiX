@@ -3,9 +3,9 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
-    public sealed record ListTreeSizes(double RowHeight, double Gap, double Indent)
+    public sealed record TreeSizes(double RowHeight, double Gap, double Indent)
     {
-        public static ListTreeSizes Default { get; } = new(24, 2, 16);
+        public static TreeSizes Default { get; } = new(24, 2, 16);
 
         public double Pitch => RowHeight + Gap;
     }

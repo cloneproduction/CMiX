@@ -12,11 +12,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     {
         private readonly ListTreeSnapshot live;
         private readonly TreeBlock block;
-        private readonly ListTreeSizes sizes;
+        private readonly TreeSizes sizes;
         private ListTreeSnapshot? snapshot;
         private TreeLayout? layout;
 
-        public ListTreeCandidate(ListTreeSlot slot, TreePlace place, ListTreeSnapshot live, TreeBlock block, ListTreeSizes sizes)
+        public ListTreeCandidate(ListTreeSlot slot, TreePlace place, ListTreeSnapshot live, TreeBlock block, TreeSizes sizes)
         {
             Slot = slot;
             Place = place;

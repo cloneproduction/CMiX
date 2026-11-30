@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     {
         private readonly Builder built;
 
-        private ListTreeCountedTree(ListTreeCountedRow root, TreeBlock block, ListTreeCountedRow? countedPressed, ListTreeSizes sizes, Builder built)
+        private ListTreeCountedTree(ListTreeCountedRow root, TreeBlock block, ListTreeCountedRow? countedPressed, TreeSizes sizes, Builder built)
         {
             Root = root;
             Block = block;
@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The counted row of the pressed row of the block.
         public ListTreeCountedRow? CountedPressed { get; }
 
-        public ListTreeSizes Sizes { get; }
+        public TreeSizes Sizes { get; }
 
         // Null when the move gives the source no visible row, as ListTreeMove and TreeLayout.
         public TreePlace? PlaceOf(ListTreeSlot slot) => ListTreeMoveCount.Of(this, ListTreeMovePlan.Of(Block, slot)).Place();
@@ -55,9 +55,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The rows of the block in the lists that they leave, one per row that shows a list.
         public IReadOnlyList<ListTreeCountedRow> LeavingRows => built.LeavingRows;
 
-        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, ListTreeRow source, ListTreeSizes sizes) => Of(snapshot, TreeBlock.Of(source), sizes);
+        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, ListTreeRow source, TreeSizes sizes) => Of(snapshot, TreeBlock.Of(source), sizes);
 
-        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, TreeBlock block, ListTreeSizes sizes)
+        public static ListTreeCountedTree Of(ListTreeSnapshot snapshot, TreeBlock block, TreeSizes sizes)
         {
             var root = ListTreeCountedRow.Of(RootRowOf(snapshot), 0);
             var built = new Builder(ListsByItemOf(block));

@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var look = Drag.Look!;
             var dragged = look.Rows.Where(row => look.LightOf(row.Key) == ListTreeRowLight.Dragged).Select(row => look.Layout.PlaceOf(row.Key)!.Y).ToArray();
-            var pitch = ListTreeSizes.Default.Pitch;
+            var pitch = TreeSizes.Default.Pitch;
             Assert.Equal(new[] { candidate.Place.Y - pitch, candidate.Place.Y, candidate.Place.Y + pitch }, dragged);
             view.RowDrag.Cancel();
         }

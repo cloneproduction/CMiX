@@ -17,9 +17,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     {
         private readonly ListTreeSlots slots;
         private readonly TreeDropRules dropRules;
-        private readonly ListTreeSizes sizes;
+        private readonly TreeSizes sizes;
 
-        public ListTreeCandidates(ListTreeSlots slots, TreeDropRules dropRules, ListTreeSizes sizes)
+        public ListTreeCandidates(ListTreeSlots slots, TreeDropRules dropRules, TreeSizes sizes)
         {
             this.slots = slots;
             this.dropRules = dropRules;

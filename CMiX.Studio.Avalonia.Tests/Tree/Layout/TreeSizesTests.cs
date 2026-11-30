@@ -10,18 +10,18 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    public class ListTreeSizesTests
+    public class TreeSizesTests
     {
         [AvaloniaFact]
         public void Default_RowHeight_IsTheTokenControlHeightMD()
         {
-            Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, ListTreeSizes.Default.RowHeight);
+            Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, TreeSizes.Default.RowHeight);
         }
 
         [AvaloniaFact]
         public void Default_Gap_IsTheTokenListTreeRowGap()
         {
-            Assert.Equal((double)Application.Current!.FindResource("ListTreeRowGap")!, ListTreeSizes.Default.Gap);
+            Assert.Equal((double)Application.Current!.FindResource("ListTreeRowGap")!, TreeSizes.Default.Gap);
         }
     }
 }

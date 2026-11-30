@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly ListTreePress Press = new(new TreePoint(120, 0), 16, 3);
 
         private ListTreeDrag DragOf(TreeNode node) =>
-            ListTreeDrag.Start(scene.Tree, node, Press, new ListTreePick(ListTreeDragNumbers.Default), ListTreeSizes.Default);
+            ListTreeDrag.Start(scene.Tree, node, Press, new ListTreePick(ListTreeDragNumbers.Default), TreeSizes.Default);
 
         // Layer 1 of A has three entities. Every card is open.
         public ListTreeDragTests() => TestServiceProviderFactory.ExpandAll(scene.Tree);
@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // A drag with the press at the left top of the row, as the keyboard grab starts it.
         private ListTreeDrag GrabOf(TreeNode node) =>
-            ListTreeDrag.Start(scene.Tree, node, new ListTreePress(new TreePoint(0, 0), 16, 0), new ListTreePick(ListTreeDragNumbers.Default), ListTreeSizes.Default);
+            ListTreeDrag.Start(scene.Tree, node, new ListTreePress(new TreePoint(0, 0), 16, 0), new ListTreePick(ListTreeDragNumbers.Default), TreeSizes.Default);
 
         [Fact]
         public void StartIndexOf_ADragWithNoPick_IsTheCandidateOfTheGrabbedRow()

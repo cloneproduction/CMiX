@@ -19,13 +19,13 @@ namespace CMiX.Studio.Avalonia.Views
             AvaloniaProperty.Register<PanelListTreeRows, IEnumerable<TreeNode>?>(nameof(Roots));
 
         public static readonly StyledProperty<double> RowHeightProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(RowHeight), ListTreeSizes.Default.RowHeight);
+            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(RowHeight), TreeSizes.Default.RowHeight);
 
         public static readonly StyledProperty<double> RowGapProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(RowGap), ListTreeSizes.Default.Gap);
+            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(RowGap), TreeSizes.Default.Gap);
 
         public static readonly StyledProperty<double> IndentProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(Indent), ListTreeSizes.Default.Indent);
+            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(Indent), TreeSizes.Default.Indent);
 
         public static readonly StyledProperty<TreeNode?> SelectedNodeProperty =
             AvaloniaProperty.Register<PanelListTreeRows, TreeNode?>(nameof(SelectedNode));

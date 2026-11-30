@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(places.Count > 3);
             for (var index = 0; index < places.Count; index++)
-                Assert.Equal(index * ListTreeSizes.Default.Pitch, BoxOf(RowOf(places[index])).Y);
+                Assert.Equal(index * TreeSizes.Default.Pitch, BoxOf(RowOf(places[index])).Y);
         }
 
         [AvaloniaFact]
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.All(Panel.Layout.Places, place =>
             {
                 var box = BoxOf(RowOf(place));
-                Assert.Equal(ListTreeSizes.Default.RowHeight, box.Height);
+                Assert.Equal(TreeSizes.Default.RowHeight, box.Height);
                 Assert.Equal(0, box.X);
                 Assert.Equal(Panel.Bounds.Width, box.Width);
             });
@@ -203,7 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Null(Panel.RowOf(ListTreeKeys.Of(layer)));
             var indexOfB = Panel.Layout.Places.ToList().FindIndex(place => place.Key == ListTreeKeys.Of(scene.NodeB));
             Assert.True(BoxOf(RowOf(scene.NodeB)).Y < topOfB);
-            Assert.Equal(indexOfB * ListTreeSizes.Default.Pitch, BoxOf(RowOf(scene.NodeB)).Y);
+            Assert.Equal(indexOfB * TreeSizes.Default.Pitch, BoxOf(RowOf(scene.NodeB)).Y);
         }
 
         [AvaloniaFact]

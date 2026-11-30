@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         // Null when the row is under a closed card or not in the snapshot.
         public TreePlace? PlaceOf(ListTreeRowKey key) => placeByKey.GetValueOrDefault(key);
 
-        public static TreeLayout Of(ListTreeSnapshot snapshot, ListTreeSizes sizes)
+        public static TreeLayout Of(ListTreeSnapshot snapshot, TreeSizes sizes)
         {
             var places = new List<TreePlace>();
             AddPlaces(snapshot.Roots, sizes, places);
@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             return new TreeLayout(places, placeByKey, TotalHeightOf(places.Count, sizes));
         }
 
-        private static void AddPlaces(IEnumerable<ListTreeRow> rows, ListTreeSizes sizes, List<TreePlace> places)
+        private static void AddPlaces(IEnumerable<ListTreeRow> rows, TreeSizes sizes, List<TreePlace> places)
         {
             foreach (var row in rows)
             {
@@ -44,13 +44,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             }
         }
 
-        private static TreePlace PlaceOf(ListTreeRow row, double y, ListTreeSizes sizes) =>
+        private static TreePlace PlaceOf(ListTreeRow row, double y, TreeSizes sizes) =>
             new(row.Key, y, sizes.RowHeight, TotalHeightOf(VisibleCountOf(row), sizes), row.Depth, row.Depth * sizes.Indent, row.Children.Count > 0);
 
         private static int VisibleCountOf(ListTreeRow row) =>
             1 + (row.IsExpanded ? row.Children.Sum(VisibleCountOf) : 0);
 
-        private static double TotalHeightOf(int rowCount, ListTreeSizes sizes) =>
+        private static double TotalHeightOf(int rowCount, TreeSizes sizes) =>
             rowCount == 0 ? 0 : rowCount * sizes.Pitch - sizes.Gap;
     }
 }

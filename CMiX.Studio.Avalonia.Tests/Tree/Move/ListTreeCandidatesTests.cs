@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private IReadOnlyList<ListTreeCandidate> CandidatesOf(Scene scene, TreeNode source)
         {
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
-            var candidates = new ListTreeCandidates(new ListTreeSlots(service), service, ListTreeSizes.Default);
+            var candidates = new ListTreeCandidates(new ListTreeSlots(service), service, TreeSizes.Default);
             return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));
         }
 
@@ -50,13 +50,13 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static ListTreeRow CopyRowOf(ListTreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
 
-        private ListTreeCandidates Candidates() => new(new ListTreeSlots(service), service, ListTreeSizes.Default);
+        private ListTreeCandidates Candidates() => new(new ListTreeSlots(service), service, TreeSizes.Default);
 
         private IReadOnlyList<ListTreeSlot> SlotsOf(Scene scene, TreeNode source) =>
             new ListTreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         private static TreePlace LivePlaceOf(Scene scene, TreeNode node) =>
-            TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;
+            TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;
 
         private static void AssertYAndDepth(TreePlace expected, TreePlace actual)
         {
@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var place = Assert.Single(candidates, candidate => candidate.Slot.ListPlace == end).Place;
             var below = LivePlaceOf(scene, entityOfB);
-            Assert.Equal(below.Y + (1 - rowsThatLeave) * ListTreeSizes.Default.Pitch, place.Y);
+            Assert.Equal(below.Y + (1 - rowsThatLeave) * TreeSizes.Default.Pitch, place.Y);
             Assert.Equal(below.Depth, place.Depth);
         }
 
@@ -180,7 +180,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.ExpandAll(scene.Tree);
             scene.LayerNodeOfA(1).IsExpanded = false;
             var entity = scene.Group<EntitiesGroup>(0).Children[1];
-            return ListTreeDrag.Start(scene.Tree, entity, press, new ListTreePick(ListTreeDragNumbers.Default), ListTreeSizes.Default);
+            return ListTreeDrag.Start(scene.Tree, entity, press, new ListTreePick(ListTreeDragNumbers.Default), TreeSizes.Default);
         }
 
         [Fact]

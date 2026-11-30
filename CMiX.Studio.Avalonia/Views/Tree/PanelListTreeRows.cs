@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Views
         // The shown rows of the live tree, in tree order, with their children.
         public IReadOnlyList<ListTreeRow> LiveRows => shown.LiveRows;
 
-        public ListTreeSizes Sizes => new(RowHeight, RowGap, Indent);
+        public TreeSizes Sizes => new(RowHeight, RowGap, Indent);
 
         public RowListTree? RowOf(ListTreeRowKey key) => rowControls.RowOf(key);
 

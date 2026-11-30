@@ -190,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeRow source, ListTreeSlot slot)
         {
             var moved = ListTreeMove.Of(snapshot, source, slot);
-            return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, ListTreeSizes.Default).PlaceOf(row.Key) : null;
+            return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;
         }
 
         [Theory]
@@ -203,7 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(snapshot, source);
             var slots = SlotsOf(scene, source);
 
-            var places = slots.Select(ListTreeCountedTree.Of(snapshot, row, ListTreeSizes.Default).PlaceOf).ToArray();
+            var places = slots.Select(ListTreeCountedTree.Of(snapshot, row, TreeSizes.Default).PlaceOf).ToArray();
 
             Assert.NotEmpty(slots);
             Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, row, slot)), places);
