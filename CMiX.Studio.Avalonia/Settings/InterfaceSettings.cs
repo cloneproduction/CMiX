@@ -24,6 +24,10 @@ namespace CMiX.Studio.Avalonia.Settings
         // The part of the width of the two side panels that the left panel takes, from 0 to 1.
         public double LeftColumnShare { get; set; } = 0.5;
 
+        // The tree of areas of the window. With no tree, InterfaceState makes one from LeftPanel, RightPanel and LeftColumnShare.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public AreaSettings? Areas { get; set; }
+
         // The keys that this build does not know. A save writes them back.
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? ExtensionData { get; set; }

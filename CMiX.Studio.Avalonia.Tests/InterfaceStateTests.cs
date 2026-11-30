@@ -4,6 +4,7 @@
 using System.IO;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.UI.Areas;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -170,6 +171,156 @@ namespace CMiX.Studio.Avalonia.Tests
             state.Load();
 
             Assert.Equal(0.5, state.LeftColumnShare);
+        }
+
+        private InterfaceState LoadFrom(string json)
+        {
+            var path = temp.File(StudioSettings.FileName, json);
+            var state = new InterfaceState(new StudioSettingsFile(path));
+            state.Load();
+            return state;
+        }
+
+        private static void AssertLeaf(string key, AreaNode node) => Assert.Equal(key, Assert.IsType<AreaLeaf>(node).Key);
+
+        [Fact]
+        public void Load_AFileWithNoAreas_GivesTheTreeOfTheSidePanels()
+        {
+            var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
+
+            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+            Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Equal(0.3, split.Ratio);
+            AssertLeaf("Assets", split.First);
+            AssertLeaf("Settings", split.Second);
+        }
+
+        [Fact]
+        public void Load_AFileWithNothing_GivesTheTreeAndTheInspectorAtHalf()
+        {
+            var state = LoadFrom("{ }");
+
+            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+            Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Equal(0.5, split.Ratio);
+            AssertLeaf("Tree", split.First);
+            AssertLeaf("Inspector", split.Second);
+        }
+
+        [Fact]
+        public void Load_AFileWithAreas_GivesThatTree()
+        {
+            var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"Areas\": { \"Direction\": \"Horizontal\", \"Ratio\": 0.25, " +
+                "\"First\": { \"Choice\": \"Tree\" }, \"Second\": { \"Direction\": \"Vertical\", \"Ratio\": 0.6, " +
+                "\"First\": { \"Choice\": \"Inspector\" }, \"Second\": { \"Choice\": \"Assets\" } } } } }");
+
+            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+            Assert.Equal(0.25, split.Ratio);
+            AssertLeaf("Tree", split.First);
+            var nested = Assert.IsType<AreaSplit>(split.Second);
+            Assert.Equal(SplitDirection.Vertical, nested.Direction);
+            Assert.Equal(0.6, nested.Ratio);
+            AssertLeaf("Inspector", nested.First);
+            AssertLeaf("Assets", nested.Second);
+        }
+
+        [Fact]
+        public void Load_AnInvalidNode_GivesTheFallbackLeaf()
+        {
+            var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Diagonal\", \"Ratio\": 0.5, " +
+                "\"First\": { \"Choice\": \"Assets\" }, \"Second\": { \"Choice\": \"Inspector\" } } } }");
+
+            AssertLeaf("Tree", state.Areas.Root);
+        }
+
+        [Fact]
+        public void SplitArea_ThroughTheTree_WritesTheNewShape()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var state = new InterfaceState(file);
+            state.Load();
+            var right = (AreaLeaf)((AreaSplit)state.Areas.Root).Second;
+
+            state.Areas.SplitArea(right, SplitDirection.Vertical);
+            file.SaveCurrent();
+
+            var loaded = new InterfaceState(file);
+            loaded.Load();
+            var nested = Assert.IsType<AreaSplit>(((AreaSplit)loaded.Areas.Root).Second);
+            Assert.Equal(SplitDirection.Vertical, nested.Direction);
+            AssertLeaf("Inspector", nested.First);
+            AssertLeaf("Inspector", nested.Second);
+        }
+
+        [Fact]
+        public void SplitArea_OfTheRoot_WritesTheNewShape()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            file.Save(new StudioSettings { Interface = new InterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
+            var state = new InterfaceState(file);
+            state.Load();
+
+            state.Areas.SplitArea((AreaLeaf)state.Areas.Root, SplitDirection.Horizontal);
+
+            var areas = file.Current.Interface.Areas!;
+            Assert.Equal("Horizontal", areas.Direction);
+            Assert.Equal("Tabs", areas.First!.Choice);
+            Assert.Equal("Tabs", areas.Second!.Choice);
+        }
+
+        [Fact]
+        public void Key_Changed_WritesTheTree()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var state = new InterfaceState(file);
+            state.Load();
+            var split = (AreaSplit)state.Areas.Root;
+            state.Areas.SplitArea((AreaLeaf)split.First, SplitDirection.Vertical);
+            var nested = (AreaSplit)split.First;
+
+            ((AreaLeaf)nested.Second).Key = "Assets";
+
+            Assert.Equal("Assets", file.Current.Interface.Areas!.First!.Second!.Choice);
+        }
+
+        [Fact]
+        public void Ratio_Changed_WritesTheTree()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var state = new InterfaceState(file);
+            state.Load();
+
+            ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+
+            Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
+        }
+
+        [Fact]
+        public void MaximizeArea_ALeaf_DoesNotWrite()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var state = new InterfaceState(file);
+            state.Load();
+
+            state.Areas.MaximizeArea((AreaLeaf)((AreaSplit)state.Areas.Root).First);
+
+            Assert.Null(file.Current.Interface.Areas);
+        }
+
+        [Fact]
+        public void Key_OfALeafThatLeftTheTree_DoesNotWrite()
+        {
+            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+            var state = new InterfaceState(file);
+            state.Load();
+            var split = (AreaSplit)state.Areas.Root;
+            var right = (AreaLeaf)split.Second;
+            state.Areas.JoinArea(split, AreaSide.First);
+            file.Current.Interface.Areas = null;
+
+            right.Key = "Assets";
+
+            Assert.Null(file.Current.Interface.Areas);
         }
     }
 }

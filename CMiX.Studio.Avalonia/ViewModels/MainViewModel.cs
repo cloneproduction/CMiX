@@ -111,6 +111,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         // What the left and the right panel of the window show. The tree can be on both sides.
         public System.Collections.Generic.IReadOnlyList<PanelChoice> PanelChoices => PanelChoice.All;
 
+        // The tree of areas of the window, from InterfaceState. A change is saved there.
+        public CMiX.UI.Areas.AreaTree Areas => Interface.Areas;
+
         // The saved choice of the side, from InterfaceState. A change is saved there.
         public PanelChoice LeftPanel
         {
@@ -140,6 +143,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
             if (e.PropertyName == nameof(InterfaceState.RightPanel))
                 OnPropertyChanged(nameof(RightPanel));
+
+            if (e.PropertyName == nameof(InterfaceState.Areas))
+                OnPropertyChanged(nameof(Areas));
         }
 
         // A side panel shows the settings: the side that shows them already, else the right side.

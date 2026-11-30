@@ -1,0 +1,76 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using System.Text.Json.Serialization;
+using CMiX.UI.Areas;
+
+namespace CMiX.Studio.Avalonia.Settings
+{
+    // One node of the tree of areas in studio-settings.json. A leaf has Choice. A split has Direction, Ratio, First and Second.
+    public class AreaSettings
+    {
+        // The Name of the PanelChoice of a leaf.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Choice { get; set; }
+
+        // "Horizontal" or "Vertical", the names of SplitDirection.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Direction { get; set; }
+
+        // The share of the first child, from 0 to 1.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public double Ratio { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public AreaSettings? First { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public AreaSettings? Second { get; set; }
+
+        public static AreaSettings From(AreaNode node)
+        {
+            if (node is AreaSplit split)
+            {
+                return new AreaSettings
+                {
+                    Direction = split.Direction.ToString(),
+                    Ratio = split.Ratio,
+                    First = From(split.First),
+                    Second = From(split.Second),
+                };
+            }
+
+            var leaf = (AreaLeaf)node;
+            return new AreaSettings { Choice = leaf.Key };
+        }
+
+        // A node that is not valid gives a leaf with the fallback choice.
+        public AreaNode ToNode(string fallbackChoice)
+        {
+            if (Direction == null)
+                return ToLeaf(fallbackChoice);
+
+            return ToSplit(fallbackChoice);
+        }
+
+        private AreaNode ToLeaf(string fallbackChoice)
+        {
+            if (string.IsNullOrEmpty(Choice))
+                return new AreaLeaf(fallbackChoice);
+
+            return new AreaLeaf(Choice);
+        }
+
+        private AreaNode ToSplit(string fallbackChoice)
+        {
+            if (First == null || Second == null || !AreaSplitShare.IsShare(Ratio))
+                return new AreaLeaf(fallbackChoice);
+
+            if (!Enum.TryParse<SplitDirection>(Direction, out var direction) || !Enum.IsDefined(direction))
+                return new AreaLeaf(fallbackChoice);
+
+            return new AreaSplit(direction, Ratio, First.ToNode(fallbackChoice), Second.ToNode(fallbackChoice));
+        }
+    }
+}
