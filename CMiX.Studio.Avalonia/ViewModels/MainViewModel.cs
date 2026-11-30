@@ -108,47 +108,19 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public IDisposable BeginUndoCapture() => _undoManager.Capture();
 
-        // What the left and the right panel of the window show. The tree can be on both sides.
+        // What an area of the window shows. The tree can be in several areas.
         public System.Collections.Generic.IReadOnlyList<PanelChoice> PanelChoices => PanelChoice.All;
 
         // The tree of areas of the window, from InterfaceState. A change is saved there.
         public CMiX.UI.Areas.AreaTree Areas => Interface.Areas;
 
-        // The saved choice of the side, from InterfaceState. A change is saved there.
-        public PanelChoice LeftPanel
-        {
-            get => PanelChoice.NamedOr(Interface.LeftPanel, PanelChoice.Tree);
-            set
-            {
-                if (value != null)
-                    Interface.LeftPanel = value.Name;
-            }
-        }
-
-        public PanelChoice RightPanel
-        {
-            get => PanelChoice.NamedOr(Interface.RightPanel, PanelChoice.Inspector);
-            set
-            {
-                if (value != null)
-                    Interface.RightPanel = value.Name;
-            }
-        }
-
-        // A change of a saved side choice raises the change of the panel choice.
         private void OnInterfacePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(InterfaceState.LeftPanel))
-                OnPropertyChanged(nameof(LeftPanel));
-
-            if (e.PropertyName == nameof(InterfaceState.RightPanel))
-                OnPropertyChanged(nameof(RightPanel));
-
             if (e.PropertyName == nameof(InterfaceState.Areas))
                 OnPropertyChanged(nameof(Areas));
         }
 
-        // A side panel shows the settings: the side that shows them already, else the right side.
+        // An area shows the settings: the area that shows them already, else the last area.
         public IRelayCommand ShowSettingsCommand { get; }
 
         // The same as ShowSettingsCommand, and the Shortcuts section opens and comes into view.
@@ -162,13 +134,17 @@ namespace CMiX.Studio.Avalonia.ViewModels
             SettingsShortcut.IsSectionOpen = true;
         }
 
-        // A side that shows the choice keeps it. Else the right side shows it from now on.
+        // An area that shows the choice keeps it. Else the last area in reading order shows it from now on.
         private void ShowChoice(PanelChoice choice)
         {
-            if (LeftPanel == choice || RightPanel == choice)
-                return;
+            var leaves = Areas.Leaves();
+            foreach (var leaf in leaves)
+            {
+                if (PanelChoice.NamedOr(leaf.Key, PanelChoice.Tree) == choice)
+                    return;
+            }
 
-            RightPanel = choice;
+            leaves[leaves.Count - 1].Key = choice.Name;
         }
 
         public AssetManager AssetManager { get; set; }

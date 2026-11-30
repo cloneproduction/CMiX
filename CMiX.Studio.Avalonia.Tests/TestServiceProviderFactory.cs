@@ -126,14 +126,26 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // Makes this side of the main window show this choice, as the user does with a pick in the list of the side.
-        public static void ShowChoice(Views.MainWindow window, PanelChoice choice, PanelSidePosition position)
+        public static void ShowChoice(Views.MainWindow window, PanelChoice choice, PanelSidePosition position) =>
+            ShowChoice((MainViewModel)window.DataContext!, choice, position);
+
+        // The area of the side is the leaf at the index of the side, in reading order: Left is the first leaf, Right the second.
+        public static void ShowChoice(MainViewModel viewModel, PanelChoice choice, PanelSidePosition position)
+        {
+            viewModel.Areas.Leaves()[(int)position].Key = choice.Name;
+            Pump();
+        }
+
+        // What the area of the side shows.
+        public static PanelChoice ChoiceAt(MainViewModel viewModel, PanelSidePosition position) =>
+            PanelChoice.NamedOr(viewModel.Areas.Leaves()[(int)position].Key, PanelChoice.Tree);
+
+        // The PanelSide of the area of the side.
+        public static Views.PanelSide PanelSideAt(Views.MainWindow window, PanelSidePosition position)
         {
             var viewModel = (MainViewModel)window.DataContext!;
-            if (position == PanelSidePosition.Left)
-                viewModel.LeftPanel = choice;
-            else
-                viewModel.RightPanel = choice;
-            Pump();
+            var areas = window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;
+            return (Views.PanelSide)areas.HostOf(viewModel.Areas.Leaves()[(int)position])!.Child!;
         }
     }
 }

@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // The side of the window that a test opens a choice on.
+    // The side of the window that a test opens a choice on. The value is the index of its area in AreaTree.Leaves.
     public enum PanelSidePosition
     {
         Left,

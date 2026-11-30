@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheAssetPanel_HasTheOpenExpandersOfTheOtherPanels()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            viewModel.RightPanel = CMiX.Studio.Avalonia.ViewModels.PanelChoice.Assets;
+            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.ViewModels.PanelChoice.Assets, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
             var assets = window.GetVisualDescendants().OfType<AssetManager>().Single();
 
@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
             var transform = ExpanderWith(entityView, "Transform");
 
-            viewModel.RightPanel = CMiX.Studio.Avalonia.ViewModels.PanelChoice.Assets;
+            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.ViewModels.PanelChoice.Assets, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
             var images = ExpanderWith(window.GetVisualDescendants().OfType<AssetManager>().Single(), "Images");
 

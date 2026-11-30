@@ -43,6 +43,7 @@
         <KeyBinding Command="{Binding PanelFocus.FocusPanel2Command}" Gesture="{Binding Shortcuts[Window.FocusPanel2]}" />
         <KeyBinding Command="{Binding PanelFocus.FocusPanel3Command}" Gesture="{Binding Shortcuts[Window.FocusPanel3]}" />
         <KeyBinding Command="{Binding PanelFocus.FocusPanel4Command}" Gesture="{Binding Shortcuts[Window.FocusPanel4]}" />
+        <KeyBinding Command="{Binding #panelAreas.ToggleMaximizeCommand}" Gesture="{Binding Shortcuts[Window.MaximizeArea]}" />
         <KeyBinding Command="{Binding PanelFocus.FocusTreeCommand}" Gesture="{Binding Shortcuts[Tree.Focus]}" />
         <KeyBinding Command="{Binding ProjectTree.AddAtTargetCommand}" Gesture="{Binding Shortcuts[List.Add]}" />
         <KeyBinding Command="{Binding ProjectTree.OpenMenuAtTargetCommand}" Gesture="{Binding Shortcuts[Tree.Menu]}" />
@@ -109,41 +110,19 @@
             </ui:BorderPositioned>
         </Border>
 
-        <!-- The two side panels. The share of the left column comes from InterfaceState.LeftColumnShare (see MainWindow.ApplyColumnShare). -->
+        <!-- The tree of areas (InterfaceState.Areas). Each area shows the PanelChoice that the user picks with the icon button at its top.
+             The leaf is the data context of the area, so the MainViewModel comes from the window. -->
         <Border Padding="{DynamicResource PaddingPanels}" DockPanel.Dock="Top">
-        <!-- The middle column is the gap between the two panels. It is as wide as the splitter in it (see SplitterColumnOverlap). -->
-        <Grid x:Name="gridPanels">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition MinWidth="240" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition MinWidth="240" />
-            </Grid.ColumnDefinitions>
-
-        <!-- Each side shows the PanelChoice that the user picks with the icon button at its top. Both sides can show the same one. -->
-        <Views:PanelSide
-            x:Name="leftPanel"
-            Grid.Column="0"
-            Choice="{Binding LeftPanel, Mode=TwoWay}"
-            Choices="{Binding PanelChoices}"
-            Context="{Binding}" />
-
-        <Views:PanelSide
-            x:Name="rightPanel"
-            Grid.Column="2"
-            Choice="{Binding RightPanel, Mode=TwoWay}"
-            Choices="{Binding PanelChoices}"
-            Context="{Binding}" />
-
-        <GridSplitter
-            x:Name="splitterPanels"
-            Grid.Column="1"
-            Width="{DynamicResource SplitterSize}"
-            Margin="{DynamicResource SplitterColumnOverlap}"
-            ResizeBehavior="PreviousAndNext"
-            ResizeDirection="Columns"
-            Theme="{StaticResource GridSplitterCMiX}" />
-
-        </Grid>
+            <ui:PanelAreas x:Name="panelAreas" Tree="{Binding Areas}">
+                <ui:PanelAreas.LeafTemplate>
+                    <DataTemplate DataType="ui:AreaLeaf">
+                        <Views:PanelSide
+                            Choice="{Binding Key, Converter={StaticResource NameToPanelChoice}, Mode=TwoWay}"
+                            Choices="{Binding $parent[Window].DataContext.PanelChoices}"
+                            Context="{Binding $parent[Window].DataContext}" />
+                    </DataTemplate>
+                </ui:PanelAreas.LeafTemplate>
+            </ui:PanelAreas>
         </Border>
     </DockPanel>
 

@@ -140,5 +140,24 @@ namespace CMiX.UI.Tests
             Assert.Throws<ArgumentException>(() => tree.SwapAreas(outsideSplit));
             Assert.Throws<ArgumentException>(() => tree.MaximizeArea(outsideLeaf));
         }
+
+        [Fact]
+        public void Leaves_NestedSplits_ListTheLeavesInReadingOrder()
+        {
+            var left = new AreaLeaf("Tree");
+            var top = new AreaLeaf("Inspector");
+            var bottom = new AreaLeaf("Assets");
+            var tree = new AreaTree(new AreaSplit(SplitDirection.Horizontal, 0.5, left, new AreaSplit(SplitDirection.Vertical, 0.5, top, bottom)));
+
+            Assert.Equal(new[] { left, top, bottom }, tree.Leaves());
+        }
+
+        [Fact]
+        public void Leaves_OneLeaf_ListThatLeaf()
+        {
+            var leaf = new AreaLeaf("Tree");
+
+            Assert.Equal(new[] { leaf }, new AreaTree(leaf).Leaves());
+        }
     }
 }

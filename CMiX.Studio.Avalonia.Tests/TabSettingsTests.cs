@@ -78,11 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static ExpanderIndented ShortcutsOf(MainWindow window, PanelSidePosition position)
         {
-            var panelName = "rightPanel";
-            if (position == PanelSidePosition.Left)
-                panelName = "leftPanel";
-
-            return window.FindControl<PanelSide>(panelName)!
+            return TestServiceProviderFactory.PanelSideAt(window, position)
                 .GetVisualDescendants().OfType<TabSettings>().Single()
                 .GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Shortcuts"));
         }
@@ -141,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             Assert.True(ShortcutsOf(window, PanelSidePosition.Left).IsExpanded);
-            Assert.Same(PanelChoice.Inspector, viewModel.RightPanel);
+            Assert.Same(PanelChoice.Inspector, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right));
         }
     }
 }

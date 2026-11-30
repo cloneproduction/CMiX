@@ -18,6 +18,7 @@ using Avalonia.Threading;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using CMiX.UI.Panels;
+using CMiX.UI.Areas;
 using Avalonia.Controls.Primitives;
 using CMiX.Studio.Avalonia.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -114,13 +115,35 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static double Left(Visual control, Visual root) => control.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
+        // The PanelSide of each area of the split, from left to right.
+        private static List<PanelSide> PanelsOf(Grid grid) =>
+            grid.GetVisualDescendants().OfType<PanelSide>().OrderBy(panel => Left(panel, grid)).ToList();
+
         private static double Size(string key) => Convert.ToDouble(Application.Current!.FindResource(key));
+
+        [AvaloniaFact]
+        public void Show_TheDefaultTree_ShowsAPanelSideInTheHostOfEachArea()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+            var leaves = viewModel.Areas.Leaves();
+
+            Assert.Same(viewModel.Areas, areas.Tree);
+            Assert.Equal(2, leaves.Count);
+            Assert.All(leaves, leaf =>
+            {
+                var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
+                Assert.Same(viewModel, panel.Context);
+                Assert.Same(viewModel.PanelChoices, panel.Choices);
+                Assert.Equal(leaf.Key, panel.Choice!.Name);
+            });
+        }
 
         [AvaloniaFact]
         public void Show_TheTwoPanels_AreSpacingSMApart()
         {
             var (window, _, grid, _, _) = Show();
-            var panels = grid.Children.OfType<PanelSide>().ToList();
+            var panels = PanelsOf(grid);
 
             Assert.Equal(Left(panels[1], window), Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingSM"), 0.5);
         }
@@ -137,7 +160,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheSplitter_LiesInTheMiddleOfTheGap()
         {
             var (window, splitter, grid, _, _) = Show();
-            var panels = grid.Children.OfType<PanelSide>().ToList();
+            var panels = PanelsOf(grid);
             var gapMiddle = Left(panels[0], window) + panels[0].Bounds.Width + Size("SpacingSM") / 2;
 
             Assert.Equal(Size("SplitterSize"), splitter.Bounds.Width);
@@ -146,8 +169,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(GridResizeDirection.Columns, splitter.ResizeDirection);
             Assert.Same(Application.Current!.FindResource("GridSplitterCMiX"), splitter.Theme);
 
-            // It is on top: it comes after the two side panels in the grid.
-            Assert.All(grid.Children.OfType<PanelSide>(), host => Assert.True(grid.Children.IndexOf(splitter) > grid.Children.IndexOf(host)));
+            // It is on top: it comes after the hosts of the two areas in the grid.
+            Assert.Equal(grid.Children.Count - 1, grid.Children.IndexOf(splitter));
+            Assert.Equal(3, grid.Children.Count);
         }
 
         [AvaloniaFact]
@@ -202,29 +226,31 @@ namespace CMiX.Studio.Avalonia.Tests
                 return state;
             }));
             shown.UpdateLayout();
-            return (shown, shown.FindControl<Grid>("gridPanels")!, file);
+            return (shown, (Grid)shown.FindControl<PanelAreas>("panelAreas")!.Child!, file);
         }
 
         private static double LeftShare(Grid grid) =>
             grid.ColumnDefinitions[0].ActualWidth / (grid.ColumnDefinitions[0].ActualWidth + grid.ColumnDefinitions[2].ActualWidth);
 
         [AvaloniaFact]
-        public void Drag_TheSplitter_SavesTheShareOfTheLeftColumn()
+        public void Drag_TheEdge_WritesTheAreasInTheFile()
         {
             var (shown, grid, file) = ShowWithSettingsFile(new StudioSettings());
-            var splitter = shown.FindControl<GridSplitter>("splitterPanels")!;
+            var splitter = grid.Children.OfType<GridSplitter>().Single();
             var start = splitter.TranslatePoint(new Point(splitter.Bounds.Width / 2, 100), shown)!.Value;
 
             shown.MouseDown(start, MouseButton.Left);
             shown.MouseMove(start + new Vector(60, 0), RawInputModifiers.LeftMouseButton);
-            Assert.Equal(0.5, file.Current.Interface.LeftColumnShare);
+            Assert.Null(file.Current.Interface.Areas);
             shown.MouseUp(start + new Vector(60, 0), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             shown.UpdateLayout();
             file.SaveCurrent();
 
+            var saved = file.Load().Interface;
             Assert.True(LeftShare(grid) > 0.5, "The drag did not move the edge.");
-            Assert.Equal(LeftShare(grid), file.Load().Interface.LeftColumnShare, 3);
+            Assert.Equal(LeftShare(grid), saved.Areas!.Ratio, 3);
+            Assert.Equal(0.5, saved.LeftColumnShare);
         }
 
         [AvaloniaFact]
@@ -235,16 +261,21 @@ namespace CMiX.Studio.Avalonia.Tests
             var provider = TestServiceProviderFactory.Create(services =>
             {
                 services.AddSingleton(_ => file);
-                services.AddSingleton(_ => new InterfaceState(file));
+                services.AddSingleton(_ =>
+                {
+                    var state = new InterfaceState(file);
+                    state.Load();
+                    return state;
+                });
             });
             var shown = TestServiceProviderFactory.CreateMainWindow(provider);
             shown.Show();
             Dispatcher.UIThread.RunJobs();
 
-            provider.GetRequiredService<InterfaceState>().LeftColumnShare = 0.3;
+            ((AreaSplit)provider.GetRequiredService<InterfaceState>().Areas.Root).Ratio = 0.3;
             shown.Close();
 
-            Assert.Equal(0.3, file.Load().Interface.LeftColumnShare);
+            Assert.Equal(0.3, file.Load().Interface.Areas!.Ratio);
         }
 
         [AvaloniaFact]
@@ -375,7 +406,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheAssetsPanel_SitsOnTheSurfaceOfTheWindow()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            viewModel.RightPanel = CMiX.Studio.Avalonia.ViewModels.PanelChoice.Assets;
+            TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.ViewModels.PanelChoice.Assets, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
 
             var view = window.GetVisualDescendants().OfType<UserControl>().First(control => control.GetType().Name == "AssetManager");

@@ -23,15 +23,16 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left);
+        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left)
+        {
+            public PanelChoice LeftChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Left);
+        }
 
         private Screen Show(PanelChoice choice)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            viewModel.LeftPanel = choice;
-            TestServiceProviderFactory.Pump();
-            var left = window.GetVisualDescendants().OfType<PanelSide>()
-                .OrderBy(host => host.TranslatePoint(default, window)!.Value.X).First();
+            TestServiceProviderFactory.ShowChoice(viewModel, choice, PanelSidePosition.Left);
+            var left = TestServiceProviderFactory.PanelSideAt(window, PanelSidePosition.Left);
             return new Screen(window, viewModel, left);
         }
 
@@ -51,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             WheelOverPicker(screen, RawInputModifiers.Control, -1);
 
-            Assert.Same(PanelChoice.Assets, screen.ViewModel.LeftPanel);
+            Assert.Same(PanelChoice.Assets, screen.LeftChoice);
             Assert.Single(screen.Left.GetVisualDescendants().OfType<AssetManager>());
         }
 
@@ -62,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             WheelOverPicker(screen, RawInputModifiers.Control, 1);
 
-            Assert.Same(PanelChoice.Tree, screen.ViewModel.LeftPanel);
+            Assert.Same(PanelChoice.Tree, screen.LeftChoice);
         }
 
         [AvaloniaFact]
@@ -72,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             WheelOverPicker(screen, RawInputModifiers.None, -1);
 
-            Assert.Same(PanelChoice.Tabs, screen.ViewModel.LeftPanel);
+            Assert.Same(PanelChoice.Tabs, screen.LeftChoice);
         }
     }
 }

@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
             if (panel != null)
-                viewModel.LeftPanel = panel;
+                TestServiceProviderFactory.ShowChoice(viewModel, panel, PanelSidePosition.Left);
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             var composition = (Composition)viewModel.Project.CompositionManager.ManagerData.Items[0];
             for (var i = 0; i < layers; i++)

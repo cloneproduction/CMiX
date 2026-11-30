@@ -12,6 +12,7 @@
     <Views:SyncStatusIsConnectingConverter x:Key="SyncStatusIsConnecting" />
     <Views:SyncStatusConnectTextConverter x:Key="SyncStatusConnectText" />
     <Views:PeerSyncStateConverter x:Key="PeerSyncState" />
+    <Views:NameToPanelChoiceConverter x:Key="NameToPanelChoice" />
 
     <!-- The tones of a row of the tree by its kind (see CategoryPalette). -->
     <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />

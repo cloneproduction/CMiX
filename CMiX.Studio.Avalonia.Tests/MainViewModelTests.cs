@@ -6,11 +6,12 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.UI.Areas;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The settings show in a side panel: a side that shows them keeps them, else the right side shows them.
+    // The settings show in an area: an area that shows them keeps them, else the last area shows them.
     public class MainViewModelTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -39,11 +40,14 @@ namespace CMiX.Studio.Avalonia.Tests
         private MainViewModel Show(PanelChoice left, PanelChoice right)
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
-            viewModel.LeftPanel = left;
-            viewModel.RightPanel = right;
-            TestServiceProviderFactory.Pump();
+            TestServiceProviderFactory.ShowChoice(viewModel, left, PanelSidePosition.Left);
+            TestServiceProviderFactory.ShowChoice(viewModel, right, PanelSidePosition.Right);
             return viewModel;
         }
+
+        private static PanelChoice LeftOf(MainViewModel viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left);
+
+        private static PanelChoice RightOf(MainViewModel viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right);
 
         private static PanelChoice ChoiceOf(string name) => PanelChoice.All.Single(choice => choice.Name == name);
 
@@ -63,8 +67,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
 
-            Assert.Same(PanelChoice.Tree, viewModel.LeftPanel);
-            Assert.Same(PanelChoice.Inspector, viewModel.RightPanel);
+            Assert.Same(PanelChoice.Tree, LeftOf(viewModel));
+            Assert.Same(PanelChoice.Inspector, RightOf(viewModel));
         }
 
         [AvaloniaFact]
@@ -80,8 +84,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (viewModel, _) = ShowWithSettingsFile(new InterfaceSettings { LeftPanel = "Assets", RightPanel = "Tree" });
 
-            Assert.Same(PanelChoice.Assets, viewModel.LeftPanel);
-            Assert.Same(PanelChoice.Tree, viewModel.RightPanel);
+            Assert.Same(PanelChoice.Assets, LeftOf(viewModel));
+            Assert.Same(PanelChoice.Tree, RightOf(viewModel));
         }
 
         [AvaloniaFact]
@@ -89,49 +93,60 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (viewModel, _) = ShowWithSettingsFile(new InterfaceSettings { LeftPanel = "Timeline", RightPanel = null! });
 
-            Assert.Same(PanelChoice.Tree, viewModel.LeftPanel);
-            Assert.Same(PanelChoice.Inspector, viewModel.RightPanel);
+            Assert.Same(PanelChoice.Tree, LeftOf(viewModel));
+            Assert.Same(PanelChoice.Inspector, RightOf(viewModel));
         }
 
         [AvaloniaFact]
-        public void LeftPanel_Changed_IsSavedAndKeepsTheOtherInterfaceSettings()
-        {
-            var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings { ShowKeyHints = false, RightPanel = "Settings", LeftColumnShare = 0.4 });
-
-            viewModel.LeftPanel = PanelChoice.Tabs;
-            file.SaveCurrent();
-
-            var saved = file.Load().Interface;
-            Assert.Equal("Tabs", saved.LeftPanel);
-            Assert.Equal("Settings", saved.RightPanel);
-            Assert.False(saved.ShowKeyHints);
-            Assert.Equal(0.4, saved.LeftColumnShare);
-        }
-
-        [AvaloniaFact]
-        public void LeftPanel_InterfaceStateChanges_RaisesPropertyChanged()
+        public void Areas_InterfaceStateChanges_RaisesPropertyChanged()
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
             var raised = new List<string?>();
             viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+            var areas = new AreaTree(new AreaLeaf(PanelChoice.Assets.Name));
 
-            viewModel.Interface.LeftPanel = PanelChoice.Assets.Name;
+            viewModel.Interface.Areas = areas;
 
-            Assert.Contains(nameof(MainViewModel.LeftPanel), raised);
-            Assert.DoesNotContain(nameof(MainViewModel.RightPanel), raised);
-            Assert.Same(PanelChoice.Assets, viewModel.LeftPanel);
+            Assert.Contains(nameof(MainViewModel.Areas), raised);
+            Assert.Same(areas, viewModel.Areas);
         }
 
         [AvaloniaFact]
-        public void ShowSettingsCommand_TheTreeAndTheInspector_SavesTheSettingsOnTheRight()
+        public void ShowSettingsCommand_TheTreeAndTheInspector_SavesTheSettingsInTheSecondArea()
         {
             var (viewModel, file) = ShowWithSettingsFile(new InterfaceSettings());
 
             viewModel.ShowSettingsCommand.Execute(null);
             file.SaveCurrent();
 
-            Assert.Equal("Tree", file.Load().Interface.LeftPanel);
-            Assert.Equal("Settings", file.Load().Interface.RightPanel);
+            var areas = file.Load().Interface.Areas!;
+            Assert.Equal("Tree", areas.First!.Choice);
+            Assert.Equal("Settings", areas.Second!.Choice);
+        }
+
+        [AvaloniaFact]
+        public void ShowSettingsCommand_ThreeAreas_ShowsTheSettingsInTheLastArea()
+        {
+            var (_, _, viewModel) = windows.ShowMainWindow();
+            var leaves = viewModel.Areas.Leaves();
+            viewModel.Areas.SplitArea(leaves[0], SplitDirection.Vertical);
+
+            viewModel.ShowSettingsCommand.Execute(null);
+
+            Assert.Equal(new[] { "Tree", "Tree", "Settings" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
+        }
+
+        [AvaloniaFact]
+        public void ShowSettingsCommand_AnAreaThatShowsTheSettings_KeepsEveryArea()
+        {
+            var (_, _, viewModel) = windows.ShowMainWindow();
+            var leaves = viewModel.Areas.Leaves();
+            var split = viewModel.Areas.SplitArea(leaves[0], SplitDirection.Vertical);
+            ((AreaLeaf)split.Second).Key = PanelChoice.Settings.Name;
+
+            viewModel.ShowSettingsCommand.Execute(null);
+
+            Assert.Equal(new[] { "Tree", "Settings", "Inspector" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
         }
 
         [AvaloniaTheory]
@@ -142,8 +157,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             viewModel.ShowSettingsCommand.Execute(null);
 
-            Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
-            Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
+            Assert.Same(ChoiceOf(expectedLeft), LeftOf(viewModel));
+            Assert.Same(ChoiceOf(expectedRight), RightOf(viewModel));
             Assert.False(viewModel.SettingsShortcut.IsSectionOpen);
         }
 
@@ -156,8 +171,8 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.ShowShortcutsCommand.Execute(null);
             TestServiceProviderFactory.Pump();
 
-            Assert.Same(ChoiceOf(expectedLeft), viewModel.LeftPanel);
-            Assert.Same(ChoiceOf(expectedRight), viewModel.RightPanel);
+            Assert.Same(ChoiceOf(expectedLeft), LeftOf(viewModel));
+            Assert.Same(ChoiceOf(expectedRight), RightOf(viewModel));
             Assert.True(viewModel.SettingsShortcut.IsSectionOpen);
         }
     }

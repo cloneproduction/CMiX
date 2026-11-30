@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
 
-        private static string RightChoice(PanelInspectorScreen screen) => screen.ViewModel.RightPanel.Name;
+        private static string RightChoice(PanelInspectorScreen screen) => TestServiceProviderFactory.ChoiceAt(screen.ViewModel, PanelSidePosition.Right).Name;
 
         [AvaloniaFact]
         public void MiddleClick_ARow_KeepsTheTabAndTheInspectorHoldsThatItem()

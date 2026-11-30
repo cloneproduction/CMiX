@@ -36,24 +36,24 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void LeftPanel_ByDefault_ShowsOnePanelProjectTreeOfTheProjectTree()
+        public void Show_ByDefault_ShowsOnePanelProjectTreeOfTheProjectTree()
         {
             (_, var mainWindow, var viewModel) = windows.ShowMainWindow();
             window = mainWindow;
             TestServiceProviderFactory.Pump();
 
-            Assert.Equal(PanelChoice.Tree, viewModel.LeftPanel);
+            Assert.Equal(PanelChoice.Tree, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left));
             var view = Assert.Single(mainWindow.GetVisualDescendants().OfType<PanelProjectTree>());
             Assert.Same(viewModel.ProjectTree, view.DataContext);
         }
 
         [AvaloniaFact]
-        public void RightPanel_TheTree_ShowsTwoPanelProjectTreesOfOneProjectTree()
+        public void ShowChoice_TheTreeOnTheRight_ShowsTwoPanelProjectTreesOfOneProjectTree()
         {
             (_, var mainWindow, var viewModel) = windows.ShowMainWindow();
             window = mainWindow;
 
-            viewModel.RightPanel = PanelChoice.Tree;
+            TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
 
             var views = mainWindow.GetVisualDescendants().OfType<PanelProjectTree>().ToList();
@@ -236,7 +236,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, mainWindow, viewModel) = windows.ShowMainWindow();
             window = mainWindow;
             viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
-            viewModel.RightPanel = PanelChoice.Tree;
+            TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
             var hosts = mainWindow.GetVisualDescendants().OfType<PanelSide>().ToList();
             Assert.Equal(2, hosts.Count);
@@ -259,7 +259,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, mainWindow, viewModel) = windows.ShowMainWindow();
             window = mainWindow;
             viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
-            viewModel.RightPanel = PanelChoice.Tree;
+            TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
             var hosts = mainWindow.GetVisualDescendants().OfType<PanelSide>().ToList();
             Assert.Equal(2, hosts.Count);

@@ -12,7 +12,6 @@ using Avalonia.Xaml.Interactivity;
 using Avalonia.LogicalTree;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
-using CMiX.UI.Areas;
 using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -48,7 +47,6 @@ namespace CMiX.Studio.Avalonia.Views
         {
             InitializeComponent();
             Closing += OnClosing;
-            splitterPanels.DragCompleted += OnSplitterPanelsDragCompleted;
             InstallToggleDrag();
             // A text box gets Ctrl+Z first. A key that it does not handle still undoes or redoes the project (see OnKeyDownAfterTextBox).
             textGuard = KeyBindingTextGuard.Install(this);
@@ -121,31 +119,6 @@ namespace CMiX.Studio.Avalonia.Views
             _menu = (DataContext as MainViewModel)?.MainMenu;
             if (_menu != null)
                 _menu.QuitRequested += OnQuitRequested;
-            if (DataContext is MainViewModel viewModel)
-                ApplyColumnShare(viewModel.Interface.LeftColumnShare);
-        }
-
-        // The columns keep the share in star units, so the share stays the same when the window changes its size.
-        private void ApplyColumnShare(double leftShare)
-        {
-            var columns = gridPanels.ColumnDefinitions;
-            columns[0].Width = AreaSplitShare.FirstLength(leftShare);
-            columns[2].Width = AreaSplitShare.SecondLength(leftShare);
-        }
-
-        // The share is saved once, when the drag of the splitter ends.
-        private void OnSplitterPanelsDragCompleted(object? sender, VectorEventArgs e)
-        {
-            if (DataContext is not MainViewModel viewModel)
-                return;
-
-            var columns = gridPanels.ColumnDefinitions;
-            var leftShare = AreaSplitShare.RatioOf(columns[0].ActualWidth, columns[2].ActualWidth);
-            if (leftShare is null)
-                return;
-
-            ApplyColumnShare(leftShare.Value);
-            viewModel.Interface.LeftColumnShare = leftShare.Value;
         }
 
         private void OnQuitRequested(object? sender, EventArgs e) => Close();

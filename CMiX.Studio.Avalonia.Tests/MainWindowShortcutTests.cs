@@ -8,13 +8,14 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Areas;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The undo and redo keys of the main window. The gestures come from the shortcut map.
+    // The keys of the main window: undo, redo, the panels and the maximize of an area. The gestures come from the shortcut map.
     public class MainWindowShortcutTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -83,6 +84,58 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Shortcuts.Set("Tree.Focus", gesture);
             TestServiceProviderFactory.Pump();
             Assert.Same(panelFocus.FocusTreeCommand, For("Tree.Focus").Command);
+        }
+
+        [AvaloniaFact]
+        public void KeyBindings_OfTheWindow_HoldTheMaximizeOfTheAreasOnCtrlSpace()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+
+            var maximize = window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts["Window.MaximizeArea"]));
+
+            Assert.Equal(new KeyGesture(Key.Space, KeyModifiers.Control), viewModel.Shortcuts["Window.MaximizeArea"]);
+            Assert.Same(areas.ToggleMaximizeCommand, maximize.Command);
+        }
+
+        // The pointer is over the PanelSide of the right area.
+        private (MainWindow Window, PanelAreas Areas, AreaLeaf Right) ShowPointerOverTheRightArea()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+            var right = viewModel.Areas.Leaves()[1];
+            var panel = TestServiceProviderFactory.PanelSideAt(window, PanelSidePosition.Right);
+            window.MouseMove(panel.TranslatePoint(new Point(panel.Bounds.Width / 2, panel.Bounds.Height / 2), window)!.Value);
+            TestServiceProviderFactory.Pump();
+            return (window, areas, right);
+        }
+
+        [AvaloniaFact]
+        public void Press_CtrlSpaceTwiceOverAnArea_MaximizesTheAreaThenRestoresTheTree()
+        {
+            var (window, areas, right) = ShowPointerOverTheRightArea();
+            window.Focus();
+
+            window.Press(PhysicalKey.Space, RawInputModifiers.Control);
+            Assert.Same(right, areas.Tree!.Maximized);
+            Assert.Same(areas.HostOf(right), areas.Child);
+
+            window.Press(PhysicalKey.Space, RawInputModifiers.Control);
+            Assert.Null(areas.Tree!.Maximized);
+            Assert.IsType<Grid>(areas.Child);
+        }
+
+        [AvaloniaFact]
+        public void Press_CtrlSpaceInATextBox_MaximizesTheAreaUnderThePointer()
+        {
+            var (window, areas, right) = ShowPointerOverTheRightArea();
+            var box = window.GetVisualDescendants().OfType<TextBoxSearchTree>().First().GetVisualDescendants().OfType<TextBox>().First();
+            Assert.True(box.Focus());
+            TestServiceProviderFactory.Pump();
+
+            window.Press(PhysicalKey.Space, RawInputModifiers.Control);
+
+            Assert.Same(right, areas.Tree!.Maximized);
         }
 
         [AvaloniaFact]

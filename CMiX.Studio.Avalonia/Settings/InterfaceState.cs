@@ -30,18 +30,6 @@ namespace CMiX.Studio.Avalonia.Settings
         [ObservableProperty]
         private bool showKeyHints = Defaults.ShowKeyHints;
 
-        // The Name of the PanelChoice of the left side panel. MainViewModel gives the tree for a name that it does not know.
-        [ObservableProperty]
-        private string leftPanel = Defaults.LeftPanel;
-
-        // The Name of the PanelChoice of the right side panel. MainViewModel gives the inspector for a name that it does not know.
-        [ObservableProperty]
-        private string rightPanel = Defaults.RightPanel;
-
-        // The part of the width of the two side panels that the left panel takes, from 0 to 1. MainWindow applies it.
-        [ObservableProperty]
-        private double leftColumnShare = Defaults.LeftColumnShare;
-
         // The tree of areas of the window. A change of a node writes the tree into the settings. Maximized is not saved.
         [ObservableProperty]
         private AreaTree areas = TreeOfSidePanels(Defaults);
@@ -56,13 +44,6 @@ namespace CMiX.Studio.Avalonia.Settings
 
             var settings = file.Load().Interface ?? new InterfaceSettings();
             ShowKeyHints = settings.ShowKeyHints;
-            LeftPanel = settings.LeftPanel;
-            RightPanel = settings.RightPanel;
-            if (AreaSplitShare.IsShare(settings.LeftColumnShare))
-                LeftColumnShare = settings.LeftColumnShare;
-            else
-                LeftColumnShare = Defaults.LeftColumnShare;
-
             if (settings.Areas != null)
                 Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Name));
             else
@@ -136,12 +117,6 @@ namespace CMiX.Studio.Avalonia.Settings
         }
 
         partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
-
-        partial void OnLeftPanelChanged(string value) => Change(settings => settings.LeftPanel = value);
-
-        partial void OnRightPanelChanged(string value) => Change(settings => settings.RightPanel = value);
-
-        partial void OnLeftColumnShareChanged(double value) => Change(settings => settings.LeftColumnShare = value);
 
         // Changes one key of the current interface settings. The other keys keep their values.
         private void Change(Action<InterfaceSettings> change)

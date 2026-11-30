@@ -31,6 +31,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             ["Window.FocusPanel2"] = "Panel 2",
             ["Window.FocusPanel3"] = "Panel 3",
             ["Window.FocusPanel4"] = "Panel 4",
+            ["Window.MaximizeArea"] = "Maximize the area",
             ["Tree.Focus"] = "Focus the tree",
             ["Tree.Menu"] = "Context menu",
             ["Tree.Expand"] = "Expand or collapse",

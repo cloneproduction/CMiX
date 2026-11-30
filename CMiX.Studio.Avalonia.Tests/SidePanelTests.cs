@@ -35,6 +35,8 @@ namespace CMiX.Studio.Avalonia.Tests
             public List<PanelSide> Hosts => Window.GetVisualDescendants().OfType<PanelSide>().OrderBy(host => host.TranslatePoint(new Point(0, 0), Window)!.Value.X).ToList();
             public PanelSide Left => Hosts[0];
             public PanelSide Right => Hosts[1];
+            public PanelChoice LeftChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Left);
+            public PanelChoice RightChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Right);
             public List<PanelProjectTree> Trees => Window.GetVisualDescendants().OfType<PanelProjectTree>().ToList();
             public List<PanelMainTabs> Tabs => Window.GetVisualDescendants().OfType<PanelMainTabs>().ToList();
             public List<AssetManager> Assets => Window.GetVisualDescendants().OfType<AssetManager>().ToList();
@@ -84,8 +86,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Single(screen.Trees);
             Assert.Single(screen.Inspectors);
             Assert.Empty(screen.Tabs);
-            Assert.Same(PanelChoice.Tree, screen.ViewModel.LeftPanel);
-            Assert.Same(PanelChoice.Inspector, screen.ViewModel.RightPanel);
+            Assert.Same(PanelChoice.Tree, screen.LeftChoice);
+            Assert.Same(PanelChoice.Inspector, screen.RightChoice);
             Assert.True(screen.Trees[0].TranslatePoint(new Point(0, 0), screen.Window)!.Value.X < screen.Inspectors[0].TranslatePoint(new Point(0, 0), screen.Window)!.Value.X);
         }
 
@@ -171,8 +173,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(picker));
             Assert.Equal(CMiX.UI.Popups.PopupSide.Bottom, CMiX.UI.Popups.ToolTipDefaults.GetSide(picker));
 
-            screen.ViewModel.LeftPanel = PanelChoice.Assets;
-            TestServiceProviderFactory.Pump();
+            TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Assets, PanelSidePosition.Left);
             Assert.Equal("Assets", ToolTip.GetTip(picker));
         }
 
@@ -214,7 +215,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Pick(screen, left: false, PanelChoice.Tree);
 
-            Assert.Same(PanelChoice.Tree, screen.ViewModel.RightPanel);
+            Assert.Same(PanelChoice.Tree, screen.RightChoice);
             Assert.False(Screen.PickerOf(screen.Right).IsDropDownOpen);
             Assert.Equal(2, screen.Trees.Count);
         }
@@ -227,8 +228,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Pick(screen, left: true, PanelChoice.Tabs);
             Pick(screen, left: false, PanelChoice.Tree);
 
-            Assert.Same(PanelChoice.Tabs, screen.ViewModel.LeftPanel);
-            Assert.Same(PanelChoice.Tree, screen.ViewModel.RightPanel);
+            Assert.Same(PanelChoice.Tabs, screen.LeftChoice);
+            Assert.Same(PanelChoice.Tree, screen.RightChoice);
             var tree = Assert.Single(screen.Trees);
             var tabs = Assert.Single(screen.Tabs);
             Assert.True(tabs.TranslatePoint(new Point(0, 0), screen.Window)!.Value.X < tree.TranslatePoint(new Point(0, 0), screen.Window)!.Value.X);
@@ -323,13 +324,12 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = Show();
 
-            screen.ViewModel.RightPanel = PanelChoice.Tree;
-            TestServiceProviderFactory.Pump();
+            TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Tree, PanelSidePosition.Right);
             Assert.Contains(Screen.PickerOf(screen.Right).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Tree");
             Assert.Equal(2, screen.Trees.Count);
 
             Pick(screen, left: false, PanelChoice.Tabs);
-            Assert.Same(PanelChoice.Tabs, screen.ViewModel.RightPanel);
+            Assert.Same(PanelChoice.Tabs, screen.RightChoice);
             Assert.Single(screen.Tabs);
         }
 
@@ -349,7 +349,7 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.MouseUp(point, MouseButton.Left);
             TestServiceProviderFactory.Pump();
 
-            Assert.Same(PanelChoice.Settings, screen.ViewModel.LeftPanel);
+            Assert.Same(PanelChoice.Settings, screen.LeftChoice);
             Assert.True(screen.Left.IsVisualAncestorOf(Assert.Single(screen.Settings)));
         }
 

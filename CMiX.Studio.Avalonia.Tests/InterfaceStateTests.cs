@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void LeftPanel_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
+        public void Key_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
         {
             var path = temp.File(StudioSettings.FileName,
                 "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"LeftPanel\": \"Tree\", \"Zoom\": 2.5 } }");
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var state = new InterfaceState(file);
             state.Load();
 
-            state.LeftPanel = "Assets";
+            state.Areas.Leaves()[0].Key = "Assets";
             file.SaveCurrent();
 
             var text = File.ReadAllText(path);
@@ -113,48 +113,16 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void SidePanels_ChangedThenLoaded_RoundTripThroughTheFile()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            var state = new InterfaceState(file);
-            state.Load();
-
-            state.LeftPanel = "Tabs";
-            state.RightPanel = "Tree";
-            state.LeftColumnShare = 0.62;
-            file.SaveCurrent();
-            var loaded = new InterfaceState(file);
-            loaded.Load();
-
-            Assert.Equal("Tabs", loaded.LeftPanel);
-            Assert.Equal("Tree", loaded.RightPanel);
-            Assert.Equal(0.62, loaded.LeftColumnShare);
-            Assert.True(loaded.ShowKeyHints);
-        }
-
-        [Fact]
-        public void Load_AFileWithNoSidePanelKeys_GivesTheDefaults()
-        {
-            var path = temp.File(StudioSettings.FileName, "{ \"Interface\": { \"ShowKeyHints\": false } }");
-            var state = new InterfaceState(new StudioSettingsFile(path));
-
-            state.Load();
-
-            Assert.Equal("Tree", state.LeftPanel);
-            Assert.Equal("Inspector", state.RightPanel);
-            Assert.Equal(0.5, state.LeftColumnShare);
-        }
-
-        [Fact]
         public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
         {
             var state = new InterfaceState();
             var settings = new InterfaceSettings();
 
             Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
-            Assert.Equal(settings.LeftPanel, state.LeftPanel);
-            Assert.Equal(settings.RightPanel, state.RightPanel);
-            Assert.Equal(settings.LeftColumnShare, state.LeftColumnShare);
+            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+            Assert.Equal(settings.LeftColumnShare, split.Ratio);
+            AssertLeaf(settings.LeftPanel, split.First);
+            AssertLeaf(settings.RightPanel, split.Second);
         }
 
         [Theory]
@@ -170,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             state.Load();
 
-            Assert.Equal(0.5, state.LeftColumnShare);
+            Assert.Equal(0.5, Assert.IsType<AreaSplit>(state.Areas.Root).Ratio);
         }
 
         private InterfaceState LoadFrom(string json)

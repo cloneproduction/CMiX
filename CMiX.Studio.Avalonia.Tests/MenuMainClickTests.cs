@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             ClickRow(row);
 
-            Assert.Same(PanelChoice.Settings, viewModel.RightPanel);
+            Assert.Same(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right));
             Assert.False(PopupOf(edit).IsOpen);
         }
 
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TopLevel.GetTopLevel(row)!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             TestServiceProviderFactory.Pump();
 
-            Assert.Same(PanelChoice.Settings, viewModel.RightPanel);
+            Assert.Same(PanelChoice.Settings, TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right));
             Assert.True(viewModel.SettingsShortcut.IsSectionOpen);
             Assert.False(PopupOf(edit).IsOpen);
         }

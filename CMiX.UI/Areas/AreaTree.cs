@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.UI.Areas
@@ -77,6 +78,27 @@ namespace CMiX.UI.Areas
         public void RestoreAreas()
         {
             Maximized = null;
+        }
+
+        // The leaves in reading order: the leaves of First come before the leaves of Second.
+        public IReadOnlyList<AreaLeaf> Leaves()
+        {
+            var leaves = new List<AreaLeaf>();
+            CollectLeaves(Root, leaves);
+            return leaves;
+        }
+
+        private static void CollectLeaves(AreaNode node, List<AreaLeaf> leaves)
+        {
+            if (node is AreaSplit split)
+            {
+                CollectLeaves(split.First, leaves);
+                CollectLeaves(split.Second, leaves);
+            }
+            else
+            {
+                leaves.Add((AreaLeaf)node);
+            }
         }
 
         private void EnsureInTree(AreaNode node)

@@ -39,6 +39,7 @@ namespace CMiX.Studio.Avalonia.Settings
             ("Window.FocusPanel2", "Ctrl+D2"),
             ("Window.FocusPanel3", "Ctrl+D3"),
             ("Window.FocusPanel4", "Ctrl+D4"),
+            ("Window.MaximizeArea", "Ctrl+Space"),
             ("Tree.Focus", ""),
             ("Tree.Inspect", "Space"),
             ("Tree.Menu", "W"),

@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(
                 new[] { "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel", "Window.FocusPanel1",
-                    "Window.FocusPanel2", "Window.FocusPanel3", "Window.FocusPanel4", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
+                    "Window.FocusPanel2", "Window.FocusPanel3", "Window.FocusPanel4", "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab",
                     "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown" },
                 map.Names);
             // Tree.Focus has no default: Ctrl+1 to Ctrl+4 go to the panels.
@@ -35,6 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new KeyGesture(Key.Tab, KeyModifiers.Control | KeyModifiers.Shift), map["Window.PreviousPanel"]);
             Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control), map["Window.FocusPanel1"]);
             Assert.Equal(new KeyGesture(Key.D4, KeyModifiers.Control), map["Window.FocusPanel4"]);
+            Assert.Equal(new KeyGesture(Key.Space, KeyModifiers.Control), map["Window.MaximizeArea"]);
 
             Assert.Equal(new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift), map["Edit.Redo"]);
             Assert.Equal(new KeyGesture(Key.Up, KeyModifiers.Alt), map["List.MoveUp"]);
