@@ -14,7 +14,7 @@ using CMiX.UI.Interaction;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The grab of a row (Tree.Grab): the keys step through the candidates, a pointer move past MouseTakeOver takes the mark.
-    internal sealed class ListTreeGrab : ListTreeBehavior, IModeTemporary
+    internal sealed class ListTreeGrab : TreeBehavior, IModeTemporary
     {
         // The distance in pixels that the pointer moves before it takes the mark from the keys.
         public const double MouseTakeOver = 14;

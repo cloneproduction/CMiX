@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each row.
-    internal sealed class ListTreeDrop : ListTreeBehavior
+    internal sealed class ListTreeDrop : TreeBehavior
     {
         public Dropping Start(ProjectTree project, TreeDragNodes nodes, TreeSlot slot, IReadOnlyList<TreeCardOpenState> openBefore)
         {

@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The running drag of a row of the tree: its candidates, the look of the rows, the near card and the note.
-    internal sealed class ListTreeDragSession : ListTreeBehavior
+    internal sealed class ListTreeDragSession : TreeBehavior
     {
         private readonly TreePick pick = new(TreeDragNumbers.Default);
 

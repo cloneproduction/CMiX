@@ -17,7 +17,7 @@ using CMiX.UI.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The pointer drag of a row of the tree. The scroller captures the pointer, so the moves and the release come on every platform.
-    internal sealed class ListTreeRowDrag : ListTreeBehavior, IModeTemporary
+    internal sealed class ListTreeRowDrag : TreeBehavior, IModeTemporary
     {
         private ProjectTree? tree;
         private PressedRow? pressed;

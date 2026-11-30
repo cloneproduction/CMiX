@@ -60,6 +60,6 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void ScrollTo(double y) => Scroller.Offset = Scroller.Offset.WithY(ClampOffset(y));
 
-        public T Part<T>() where T : ListTreeBehavior => Interaction.GetBehaviors(Owner).OfType<T>().Single();
+        public T Part<T>() where T : TreeBehavior => Interaction.GetBehaviors(Owner).OfType<T>().Single();
     }
 }

@@ -11,7 +11,7 @@ using CMiX.UI.Popups;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The one Add panel of the tree. Open puts it beside the cursor row.
-    internal sealed class TreeAddBeside : ListTreeBehavior
+    internal sealed class TreeAddBeside : TreeBehavior
     {
         private const string AddTitle = "Add";
 

@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 namespace CMiX.Studio.Avalonia.Views
 {
     // Scrolls the tree while a drag holds the pointer near its top or bottom edge.
-    internal sealed class TreeAutoScroll : ListTreeBehavior
+    internal sealed class TreeAutoScroll : TreeBehavior
     {
         // The zone at the top and at the bottom edge, and the biggest step of one tick, in pixels.
         internal const double EdgeZone = 28.0;

@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Views
 {
     // A rest of the pointer next to a closed card during a drag of the tree. After the delay the session opens the card.
-    internal sealed class ListTreeDragRest : ListTreeBehavior
+    internal sealed class ListTreeDragRest : TreeBehavior
     {
         public static readonly TimeSpan RestDelay = TimeSpan.FromMilliseconds(500);
 

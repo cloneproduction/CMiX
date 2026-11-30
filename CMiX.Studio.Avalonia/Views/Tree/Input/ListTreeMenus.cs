@@ -12,7 +12,7 @@ using CMiX.UI.Popups;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The menus of the tree: a right click, the Menu key, W and Shift+A.
-    internal sealed class ListTreeMenus : ListTreeBehavior
+    internal sealed class ListTreeMenus : TreeBehavior
     {
         private const string AddTitle = "Add";
 

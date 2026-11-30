@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The focus after a press in the tree: a press beside the rows focuses the cursor row, a row button gives the focus back.
-    internal sealed class ListTreePressFocus : ListTreeBehavior
+    internal sealed class ListTreePressFocus : TreeBehavior
     {
         private sealed record FocusBefore(IInputElement? Control);
 
