@@ -6,7 +6,7 @@ using Avalonia;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The places of a row where a popup opens.
-    internal static class ListTreeRowAnchor
+    internal static class TreeRowAnchor
     {
         public static Point? CenterOf(RowTree row, Visual relativeTo)
         {

@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Views
         // With no target, or a target row that is not shown, the panel opens under the pointer.
         public void OpenAddAtTarget(ProjectTree target)
         {
-            var point = target.TargetNode is { } node && Reveal.ShownRowOf(node) is { } row ? ListTreeRowAnchor.CenterOf(row, Host) : null;
+            var point = target.TargetNode is { } node && Reveal.ShownRowOf(node) is { } row ? TreeRowAnchor.CenterOf(row, Host) : null;
             AddPanel.OpenAtPoint(Host, point ?? Part<TreeLastPointer>().Last, target.GetAddGroups(target.TargetNode), AddTitle);
         }
 
@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (PrepareMenu(row) is not { } menu)
                 return false;
 
-            if (row != null && ListTreeRowAnchor.FromNameOf(row, Host) is { } name)
+            if (row != null && TreeRowAnchor.FromNameOf(row, Host) is { } name)
             {
                 // The popup is larger than the panel by the margin of the shadow.
                 menu.PlacementTarget = Host;
