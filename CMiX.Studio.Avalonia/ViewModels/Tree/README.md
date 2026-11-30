@@ -2,7 +2,7 @@
 
 The tree shows the project: compositions, layers, entities, cameras, lights, textures, filters and modifiers as rows. The modulators are not rows: the inspector of their owner shows and adds them. The user selects, searches, adds, removes, moves and drags rows. This page says how the code is organized. Read it before you change the tree.
 
-The view is `ListTreeProject`, described in `../../Views/Tree/README.md`. This page describes the model half and the parts of the folder `Views/Tree` that the view shares.
+The view is `PanelProjectTree`, described in `../../Views/Tree/README.md`. This page describes the model half and the parts of the folder `Views/Tree` that the view shares.
 
 ## The one pattern
 
@@ -13,22 +13,22 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
             |  bind to
             v
  +------------------------------+     requests (8 events)     +------------------------------+
- |  ProjectTree  (model hub)    | --------------------------> |  ListTreeProject (screen hub)|
+ |  ProjectTree  (model hub)    | --------------------------> |  PanelProjectTree (screen hub)|
  |  ViewModels/Tree             | <-------------------------- |  Views/Tree                  |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,            |
  |  six partial files           |      one set per view)      |  parts in Tree/Input         |
  +------------------------------+                             +------------------------------+
             |  owns                                                       |  owns
             v                                                             v
-   TreeSearch, TreeEdit, TreeOpenState, ...                 ListTreeKeyInput, ListTreeRowClick, ListTreeMenus, ...
+   TreeSearch, TreeEdit, TreeOpenState, ...                 TreeKeyInput, TreeRowClick, TreeMenus, ...
             |  read and write                                             |  read
             v                                                             v
-   Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelListTreeRows, RowListTree rows
+   Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelTreeRows, RowTree rows
 ```
 
 - `ProjectTree` is the model hub. It is the one object that XAML binds. Its surface is split into partial files, one per concern. It holds the bound state and the commands. The logic is in the parts.
-- `ListTreeProject` is the screen hub. It builds one `ListTreeContext`, and its XAML declares the behaviors that do the work. It holds no logic.
-- The model never touches the screen. When it needs the screen to do something (reveal a row, open a menu, start a rename, start a grab) it raises a request event. `ListTreeScreenRequests` answers them, in the active view only.
+- `PanelProjectTree` is the screen hub. It builds one `TreeContext`, and its XAML declares the behaviors that do the work. It holds no logic.
+- The model never touches the screen. When it needs the screen to do something (reveal a row, open a menu, start a rename, start a grab) it raises a request event. `TreeScreenRequests` answers them, in the active view only.
 - The screen tells the model facts (is the pointer over the tree, is the tree focused, is a text box focused) through `TreeViewHooks`. Each view gives its own set. `TreeViewSet` holds them and picks the active view. Two views can show one tree.
 - Every key command goes through one gate, `CanRunTreeKey`, in `ProjectTree.Commands.cs`.
 
@@ -84,20 +84,20 @@ The view and its rows are in `Views/Tree`. Its behaviors are in `Views/Tree/Inpu
 | Panel | `ToolbarProjectTree`, `TextBoxSearchTree` | The toolbar over the rows and the search field of the side panel. |
 | Lifetime | `TreeViewLifetime` | Runs a posted action only while the view is attached. |
 
-The look of a row is in `Views/Tree/RowListTree.axaml`. The tokens of the tree are the `ListTree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
+The look of a row is in `Views/Tree/RowTree.axaml`. The tokens of the tree are the `ListTree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
 
 ## Where to go
 
 | To change | Open |
 |---|---|
-| What a key does | `ProjectTree.Commands.cs`, then the part the one-line method calls. Keys with the focus in the rows: `ListTreeKeyInput`. |
+| What a key does | `ProjectTree.Commands.cs`, then the part the one-line method calls. Keys with the focus in the rows: `TreeKeyInput`. |
 | The search | `TreeSearch`. Nothing else holds search state. |
 | Which row may drop where | `TreeDropRules`. The words of a refusal: `TreeDropText`. |
-| How a row looks during a drag | `DragLook` and `ListTreeDragLook`, then `RowListTree.axaml`. |
+| How a row looks during a drag | `DragLook` and `TreeDragLook`, then `RowTree.axaml`. |
 | What the Add menu offers | `TreeAddCatalogue` and `TreeAddIds`. |
-| Where a menu or the Add panel opens | `ListTreeMenus` and `ListTreeAddBeside`. |
-| The focus after a click or a layout | `ListTreeFocusKeeper` and `ListTreePressFocus`. |
-| The size or the pitch of the rows | `ListTreeSizes` and the `ListTree...` tokens in `Geometry.axaml`. |
+| Where a menu or the Add panel opens | `TreeMenus` and `TreeAddBeside`. |
+| The focus after a click or a layout | `TreeFocusKeeper` and `TreePressFocus`. |
+| The size or the pitch of the rows | `TreeSizes` and the `ListTree...` tokens in `Geometry.axaml`. |
 
 ## Rules of this folder
 
