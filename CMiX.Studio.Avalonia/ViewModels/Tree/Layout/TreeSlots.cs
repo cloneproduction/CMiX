@@ -13,11 +13,11 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // The slots of the visible tree where the source can land, in tree order, one per list and index.
-    public sealed class ListTreeSlots
+    public sealed class TreeSlots
     {
         private readonly TreeDropRules dropRules;
 
-        public ListTreeSlots(TreeDropRules dropRules)
+        public TreeSlots(TreeDropRules dropRules)
         {
             this.dropRules = dropRules;
         }

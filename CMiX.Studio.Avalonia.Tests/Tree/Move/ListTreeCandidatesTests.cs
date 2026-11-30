@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private IReadOnlyList<ListTreeCandidate> CandidatesOf(Scene scene, TreeNode source)
         {
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
-            var candidates = new ListTreeCandidates(new ListTreeSlots(service), service, TreeSizes.Default);
+            var candidates = new ListTreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
             return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));
         }
 
@@ -50,10 +50,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static ListTreeRow CopyRowOf(ListTreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
 
-        private ListTreeCandidates Candidates() => new(new ListTreeSlots(service), service, TreeSizes.Default);
+        private ListTreeCandidates Candidates() => new(new TreeSlots(service), service, TreeSizes.Default);
 
         private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
-            new ListTreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            new TreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         private static TreePlace LivePlaceOf(Scene scene, TreeNode node) =>
             TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;

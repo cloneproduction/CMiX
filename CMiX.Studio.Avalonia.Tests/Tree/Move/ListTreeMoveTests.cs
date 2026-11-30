@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
-            new ListTreeSlots(new TreeDropRules()).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            new TreeSlots(new TreeDropRules()).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         private static ListTreeSnapshot MoveOf(Scene scene, TreeNode source, TreeSlot slot)
         {

@@ -15,11 +15,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // One candidate per slot that the real drop takes for every row of the block, in tree order.
     public sealed class ListTreeCandidates
     {
-        private readonly ListTreeSlots slots;
+        private readonly TreeSlots slots;
         private readonly TreeDropRules dropRules;
         private readonly TreeSizes sizes;
 
-        public ListTreeCandidates(ListTreeSlots slots, TreeDropRules dropRules, TreeSizes sizes)
+        public ListTreeCandidates(TreeSlots slots, TreeDropRules dropRules, TreeSizes sizes)
         {
             this.slots = slots;
             this.dropRules = dropRules;

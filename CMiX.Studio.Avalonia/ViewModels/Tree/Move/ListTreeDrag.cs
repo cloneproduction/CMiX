@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             var service = tree.DropRules;
             var snapshot = ListTreeSnapshot.Of(tree.Roots);
             var nodes = ListTreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
-            var drag = new ListTreeDrag(new ListTreeCandidates(new ListTreeSlots(service), service, sizes), pick, nodes, press);
+            var drag = new ListTreeDrag(new ListTreeCandidates(new TreeSlots(service), service, sizes), pick, nodes, press);
             drag.MakeCandidates(snapshot);
             return drag;
         }

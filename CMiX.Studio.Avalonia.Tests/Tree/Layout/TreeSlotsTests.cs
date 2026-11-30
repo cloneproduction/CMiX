@@ -16,7 +16,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    public class ListTreeSlotsTests
+    public class TreeSlotsTests
     {
         private readonly TreeDropRules service = new();
 
@@ -46,14 +46,14 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var live = ListTreeSnapshot.Of(scene.Tree.Roots);
             var place = new ListPlace(((Entity)Entity(scene, 0, 1).Item!).ModifierManager, 1);
-            var slot = new ListTreeSlots(service).Of(live, source).Single(found => found.ListPlace == place);
+            var slot = new TreeSlots(service).Of(live, source).Single(found => found.ListPlace == place);
             return ListTreeMove.Of(live, live.VisibleRows().Single(row => ReferenceEquals(row.Node, source)), slot);
         }
 
         private static TreeNode Entity(Scene scene, int layer, int index) => scene.Group<EntitiesGroup>(layer).Children[index];
 
         private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
-            new ListTreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            new TreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         [Fact]
         public void Of_AnEntity_GivesASlotInEveryOpenLayerAndInAnEmptyEntitiesList()
@@ -196,7 +196,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var moved = MovedIntoTheSharedEntity(scene, source);
             var noNode = AllRows(moved.Roots).Single(row => row.Node == null);
 
-            var slots = new ListTreeSlots(service).Of(moved, source);
+            var slots = new TreeSlots(service).Of(moved, source);
 
             Assert.NotEmpty(slots);
             Assert.DoesNotContain(slots, slot => slot.ShownTarget.Equals(noNode.Key));
