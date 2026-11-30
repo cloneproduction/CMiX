@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The keys of the tree that need the focus in its rows. They move the cursor and select nothing.
-    internal sealed class ListTreeKeyInput : TreeBehavior
+    internal sealed class TreeKeyInput : TreeBehavior
     {
         private ProjectTree? tree;
         private TreeCursor? cursor;

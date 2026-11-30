@@ -20,7 +20,7 @@
         <Views:TreeGrab />
         <Views:TreeGrabInput />
         <Views:TreeAutoScroll />
-        <Views:ListTreeKeyInput />
+        <Views:TreeKeyInput />
         <Views:TreeAddBeside />
         <Views:ListTreeLastPointer />
         <Views:ListTreeMenus />
