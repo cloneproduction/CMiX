@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal TreeAutoScroll AutoScroll => Context.Part<TreeAutoScroll>();
 
-        internal TreeHintMode HintMode => Context.Part<ListTreeHints>().Mode;
+        internal TreeHintMode HintMode => Context.Part<TreeHints>().Mode;
 
         protected override void OnDataContextChanged(EventArgs e)
         {

@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Views
             return menu;
         }
 
-        private void OnMenuOpenedOrClosed(object? sender, RoutedEventArgs e) => Part<ListTreeHints>().Update();
+        private void OnMenuOpenedOrClosed(object? sender, RoutedEventArgs e) => Part<TreeHints>().Update();
 
         private ContextMenu CreateSpaceMenu(ProjectTree project) =>
             PrefabRowMenu.Create(Host, RowMenuKind.Group, () => null, Array.Empty<RowMenuAdd>(), () => "Project",

@@ -24,7 +24,7 @@
         <Views:TreeAddBeside />
         <Views:ListTreeLastPointer />
         <Views:ListTreeMenus />
-        <Views:ListTreeHints />
+        <Views:TreeHints />
         <Views:TreeFileDropInput />
         <Views:ListTreeRowReveal />
         <Views:ListTreeScrollAnchor />

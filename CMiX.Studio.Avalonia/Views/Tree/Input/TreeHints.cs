@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The key hint strip under the rows of the tree, one set of hints per mode (TreeHintMode).
-    internal sealed class ListTreeHints : TreeBehavior
+    internal sealed class TreeHints : TreeBehavior
     {
         private ProjectTree? tree;
         private TopLevel? window;
