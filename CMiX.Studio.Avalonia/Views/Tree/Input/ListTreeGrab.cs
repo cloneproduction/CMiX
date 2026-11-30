@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Views
             Session.TrackPointer(inScroller);
         }
 
-        private ListTreePlace? PlaceOf(TreeNode node)
+        private TreePlace? PlaceOf(TreeNode node)
         {
             Rows.ApplyTreeChanges();
             return Rows.RowOf(node)?.Place;

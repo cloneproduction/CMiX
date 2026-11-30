@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
             _ => SourceOf(scene, name)
         };
 
-        private static ListTreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeRow source, ListTreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeRow source, ListTreeSlot slot)
         {
             var moved = ListTreeMove.Of(snapshot, source, slot);
             return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, ListTreeSizes.Default).PlaceOf(row.Key) : null;

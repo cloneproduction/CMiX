@@ -6,5 +6,5 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // A row spans the full width of the panel, so the place has no x and no width.
-    public sealed record ListTreePlace(ListTreeRowKey Key, double Y, double RowHeight, double AreaHeight, int Depth, double Indent, bool CanToggle);
+    public sealed record TreePlace(ListTreeRowKey Key, double Y, double RowHeight, double AreaHeight, int Depth, double Indent, bool CanToggle);
 }

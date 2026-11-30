@@ -55,10 +55,10 @@ namespace CMiX.Studio.Avalonia.Tests
         private IReadOnlyList<ListTreeSlot> SlotsOf(Scene scene, TreeNode source) =>
             new ListTreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
-        private static ListTreePlace LivePlaceOf(Scene scene, TreeNode node) =>
+        private static TreePlace LivePlaceOf(Scene scene, TreeNode node) =>
             TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;
 
-        private static void AssertYAndDepth(ListTreePlace expected, ListTreePlace actual)
+        private static void AssertYAndDepth(TreePlace expected, TreePlace actual)
         {
             Assert.Equal(expected.Y, actual.Y);
             Assert.Equal(expected.Depth, actual.Depth);

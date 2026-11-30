@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public RowListTree? RowOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? RowOf(key) : null;
 
-        public ListTreePlace? PlaceOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? layout.PlaceOf(key) : null;
+        public TreePlace? PlaceOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? layout.PlaceOf(key) : null;
 
         public void Show(IReadOnlyList<ListTreeRow> rows, TreeLayout shown)
         {
@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Views
             }
         }
 
-        private bool IsKept(RowListTree control, ListTreePlace place) =>
+        private bool IsKept(RowListTree control, TreePlace place) =>
             Window.Overlaps(place.Y, place.RowHeight) || Window.Overlaps(ListTreeRowSlide.ShownTopOf(control), place.RowHeight) || control.IsKeyboardFocusWithin;
 
         // A control whose row is gone or leaves the window loses its key and can take a row that comes into the window.
@@ -130,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // The dragged row snaps into its landing place. Another row slides from where it shows, unless its top stays.
-        private void ShowRow(RowListTree control, ListTreeRow row, ListTreePlace place)
+        private void ShowRow(RowListTree control, ListTreeRow row, TreePlace place)
         {
             var light = dragLook?.LightOf(row.Key) ?? ListTreeRowLight.Rest;
             var shownTop = ListTreeRowSlide.ShownTopOf(control);
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // A spare control, else a new control. It starts at the place its row had in the last layout, or at its place when the row is new in the tree.
-        private RowListTree TakeRow(ListTreeRowKey key, ListTreePlace start)
+        private RowListTree TakeRow(ListTreeRowKey key, TreePlace start)
         {
             var control = spareRows.Take() ?? AddRow();
             PanelListTreeRows.SetTop(control, start.Y);

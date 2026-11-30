@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return new ListTreeCandidates(new ListTreeSlots(service), service, ListTreeSizes.Default).SlotsOf(snapshot, block);
         }
 
-        private static ListTreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, ListTreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, ListTreeSlot slot)
         {
             var moved = ListTreeMove.Of(snapshot, block, slot);
             return moved.RowOf(block.Pressed.Node!) is { } row ? TreeLayout.Of(moved, ListTreeSizes.Default).PlaceOf(row.Key) : null;

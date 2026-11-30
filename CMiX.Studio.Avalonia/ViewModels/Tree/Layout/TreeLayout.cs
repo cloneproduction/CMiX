@@ -10,31 +10,31 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     public sealed class TreeLayout
     {
-        private readonly IReadOnlyDictionary<ListTreeRowKey, ListTreePlace> placeByKey;
+        private readonly IReadOnlyDictionary<ListTreeRowKey, TreePlace> placeByKey;
 
-        private TreeLayout(IReadOnlyList<ListTreePlace> places, IReadOnlyDictionary<ListTreeRowKey, ListTreePlace> placeByKey, double totalHeight)
+        private TreeLayout(IReadOnlyList<TreePlace> places, IReadOnlyDictionary<ListTreeRowKey, TreePlace> placeByKey, double totalHeight)
         {
             Places = places;
             this.placeByKey = placeByKey;
             TotalHeight = totalHeight;
         }
 
-        public IReadOnlyList<ListTreePlace> Places { get; }
+        public IReadOnlyList<TreePlace> Places { get; }
 
         public double TotalHeight { get; }
 
         // Null when the row is under a closed card or not in the snapshot.
-        public ListTreePlace? PlaceOf(ListTreeRowKey key) => placeByKey.GetValueOrDefault(key);
+        public TreePlace? PlaceOf(ListTreeRowKey key) => placeByKey.GetValueOrDefault(key);
 
         public static TreeLayout Of(ListTreeSnapshot snapshot, ListTreeSizes sizes)
         {
-            var places = new List<ListTreePlace>();
+            var places = new List<TreePlace>();
             AddPlaces(snapshot.Roots, sizes, places);
             var placeByKey = places.ToDictionary(place => place.Key);
             return new TreeLayout(places, placeByKey, TotalHeightOf(places.Count, sizes));
         }
 
-        private static void AddPlaces(IEnumerable<ListTreeRow> rows, ListTreeSizes sizes, List<ListTreePlace> places)
+        private static void AddPlaces(IEnumerable<ListTreeRow> rows, ListTreeSizes sizes, List<TreePlace> places)
         {
             foreach (var row in rows)
             {
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             }
         }
 
-        private static ListTreePlace PlaceOf(ListTreeRow row, double y, ListTreeSizes sizes) =>
+        private static TreePlace PlaceOf(ListTreeRow row, double y, ListTreeSizes sizes) =>
             new(row.Key, y, sizes.RowHeight, TotalHeightOf(VisibleCountOf(row), sizes), row.Depth, row.Depth * sizes.Indent, row.Children.Count > 0);
 
         private static int VisibleCountOf(ListTreeRow row) =>

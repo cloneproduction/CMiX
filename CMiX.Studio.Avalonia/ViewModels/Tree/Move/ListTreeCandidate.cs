@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private ListTreeSnapshot? snapshot;
         private TreeLayout? layout;
 
-        public ListTreeCandidate(ListTreeSlot slot, ListTreePlace place, ListTreeSnapshot live, TreeBlock block, ListTreeSizes sizes)
+        public ListTreeCandidate(ListTreeSlot slot, TreePlace place, ListTreeSnapshot live, TreeBlock block, ListTreeSizes sizes)
         {
             Slot = slot;
             Place = place;
@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public ListTreeSlot Slot { get; }
 
-        public ListTreePlace Place { get; init; }
+        public TreePlace Place { get; init; }
 
         public ListTreeSnapshot Snapshot => snapshot ??= ListTreeMove.Of(live, block, Slot);
 

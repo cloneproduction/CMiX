@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
-        private ListTreePlace LastPlace => Panel.Layout.Places[^1];
+        private TreePlace LastPlace => Panel.Layout.Places[^1];
 
         // The window is the view and half a view above and below it.
         private int MostRowsInTheWindow => (int)Math.Ceiling(2 * Scroller.Viewport.Height / Panel.Sizes.Pitch) + 2;

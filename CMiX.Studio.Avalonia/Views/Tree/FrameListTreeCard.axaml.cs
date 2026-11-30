@@ -15,15 +15,15 @@ namespace CMiX.Studio.Avalonia.Views
     {
         public const string DropTargetClass = ":droptarget";
 
-        public static readonly StyledProperty<ListTreePlace?> PlaceProperty =
-            AvaloniaProperty.Register<FrameListTreeCard, ListTreePlace?>(nameof(Place));
+        public static readonly StyledProperty<TreePlace?> PlaceProperty =
+            AvaloniaProperty.Register<FrameListTreeCard, TreePlace?>(nameof(Place));
 
         public FrameListTreeCard()
         {
             InitializeComponent();
         }
 
-        public ListTreePlace? Place
+        public TreePlace? Place
         {
             get => GetValue(PlaceProperty);
             set => SetValue(PlaceProperty, value);

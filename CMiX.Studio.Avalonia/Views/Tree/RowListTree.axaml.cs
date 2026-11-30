@@ -29,8 +29,8 @@ namespace CMiX.Studio.Avalonia.Views
 
         public static RowListTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<RowListTree>(includeSelf: true);
 
-        public static readonly StyledProperty<ListTreePlace?> PlaceProperty =
-            AvaloniaProperty.Register<RowListTree, ListTreePlace?>(nameof(Place));
+        public static readonly StyledProperty<TreePlace?> PlaceProperty =
+            AvaloniaProperty.Register<RowListTree, TreePlace?>(nameof(Place));
 
         public static readonly StyledProperty<string?> IconKeyProperty =
             AvaloniaProperty.Register<RowListTree, string?>(nameof(IconKey));
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Views
             DoubleTapped += OnRowTapped;
         }
 
-        public ListTreePlace? Place
+        public TreePlace? Place
         {
             get => GetValue(PlaceProperty);
             set => SetValue(PlaceProperty, value);
@@ -118,14 +118,14 @@ namespace CMiX.Studio.Avalonia.Views
             if (change.Property == PlaceProperty)
             {
                 ShowPlace(Place);
-                if (change.GetOldValue<ListTreePlace?>()?.Key != Place?.Key)
+                if (change.GetOldValue<TreePlace?>()?.Key != Place?.Key)
                     ShowOpenStateAtOnce();
             }
             else if (change.Property == IsSelectedProperty)
                 PseudoClasses.Set(SelectedClass, IsSelected);
         }
 
-        private void ShowPlace(ListTreePlace? place)
+        private void ShowPlace(TreePlace? place)
         {
             IndentPadding = new Thickness(place?.Indent ?? 0, 0, 0, 0);
             PseudoClasses.Set(CardClass, place?.CanToggle == true);

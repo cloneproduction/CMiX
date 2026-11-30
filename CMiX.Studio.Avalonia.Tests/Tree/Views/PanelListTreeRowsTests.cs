@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(Panel.RowOf(ListTreeKeys.Of(node)));
 
-        private RowListTree RowOf(ListTreePlace place) => Assert.IsType<RowListTree>(Panel.RowOf(place.Key));
+        private RowListTree RowOf(TreePlace place) => Assert.IsType<RowListTree>(Panel.RowOf(place.Key));
 
         private static T Named<T>(Control root, string name) where T : Control =>
             root.GetVisualDescendants().OfType<T>().First(control => control.Name == name);

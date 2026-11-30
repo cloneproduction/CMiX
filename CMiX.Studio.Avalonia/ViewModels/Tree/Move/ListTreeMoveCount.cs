@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public static ListTreeMoveCount Of(ListTreeCountedTree tree, ListTreeMovePlan plan) => new(tree, plan, ListTreeMoveChanges.Of(tree, plan));
 
         // Null when the move gives the pressed row no visible row.
-        public ListTreePlace? Place()
+        public TreePlace? Place()
         {
             if (tree.CountedPressed is not { } pressed || tree.ParentOf(pressed) is not { } list || !IsLeaving(list, pressed))
                 return null;
@@ -38,11 +38,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // Every row that shows the list keeps its own row. The row of the pressed row shows closed.
-        private ListTreePlace? PlaceInItsOwnList(ListTreeCountedRow list) =>
+        private TreePlace? PlaceInItsOwnList(ListTreeCountedRow list) =>
             IndexAt(list, Math.Clamp(plan.Index, 0, KeptCountOf(list))) is { } index ? PlaceAt(Pressed.Key, index + CountBeforePressedIn(list), Pressed.Depth) : null;
 
         // A list that already has the item gives the pressed row no row.
-        private ListTreePlace? PlaceInHolder()
+        private TreePlace? PlaceInHolder()
         {
             if (tree.RowOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.RowOfTheItemIn(holder, plan.Pressed.Item) != null)
                 return null;
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             tree.RowOfTheItemIn(holder, member.Item) is { } own && ListTreeMovePlan.KeepsItsOwnRowOpen(member, own.Row) ? own.Count : 1;
 
         // Option E hides an empty list. The drop shows its group row with the source as its only row.
-        private ListTreePlace? PlaceInHiddenList()
+        private TreePlace? PlaceInHiddenList()
         {
             var owner = changes.HiddenListOwners.FirstOrDefault(candidate => changes.GroupKeyOf(candidate).Equals(plan.Holder));
             if (owner == null || !IsGroupOpen(owner) || IndexAt(owner, GroupIndexIn(owner)) is not { } groupIndex)
@@ -71,10 +71,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return PlaceAt(new ListTreeRowKey(Pressed.Key.Model, changes.GroupKeyOf(owner)), groupIndex + 1 + plan.PressedIndex, owner.Row.Depth + 2);
         }
 
-        private ListTreePlace PlaceAt(ListTreeRowKey key, int index, int depth)
+        private TreePlace PlaceAt(ListTreeRowKey key, int index, int depth)
         {
             var sizes = tree.Sizes;
-            return new ListTreePlace(key, index * sizes.Pitch, sizes.RowHeight, sizes.Pitch - sizes.Gap, depth, depth * sizes.Indent, Pressed.Children.Count > 0);
+            return new TreePlace(key, index * sizes.Pitch, sizes.RowHeight, sizes.Pitch - sizes.Gap, depth, depth * sizes.Indent, Pressed.Children.Count > 0);
         }
 
         // The visible index of a kept row of the live tree, -1 for the root. Null when a closed row hides it.

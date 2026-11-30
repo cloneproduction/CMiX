@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void Show(IReadOnlyList<ListTreeRow> rows, TreeLayout shown)
         {
             var window = panel.RowWindow;
-            var cards = new List<(ListTreeRow Row, ListTreePlace Place)>();
+            var cards = new List<(ListTreeRow Row, TreePlace Place)>();
             var cardKeys = new HashSet<ListTreeRowKey>();
             foreach (var row in rows)
             {
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // An area that stays in the window keeps its control. A card that comes into the window takes a spare control first.
-        private FrameListTreeCard AreaOf(Dictionary<ListTreeRowKey, FrameListTreeCard> kept, ListTreeRow row, ListTreePlace place)
+        private FrameListTreeCard AreaOf(Dictionary<ListTreeRowKey, FrameListTreeCard> kept, ListTreeRow row, TreePlace place)
         {
             if (!kept.Remove(place.Key, out var area))
                 area = spareAreas.Take() ?? AddArea();

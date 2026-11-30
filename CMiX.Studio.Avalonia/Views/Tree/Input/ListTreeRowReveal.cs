@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // During a drag the rows show a candidate, so the place comes from its layout and not from a row control.
-        public void RevealPlace(ListTreePlace place)
+        public void RevealPlace(TreePlace place)
         {
             var scroller = Context.Scroller;
             scroller.UpdateLayout();

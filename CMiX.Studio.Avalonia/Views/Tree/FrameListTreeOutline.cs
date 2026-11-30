@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private readonly ListTreeKindBrushConverter kindBrush = new();
 
-        public ListTreePlace? Place { get; private set; }
+        public TreePlace? Place { get; private set; }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Views
             CornerRadius = this.TryFindResource(CornerKey, out var corner) && corner is CornerRadius radius ? radius : default;
         }
 
-        public void Show(TreeNode? target, ListTreePlace? place)
+        public void Show(TreeNode? target, TreePlace? place)
         {
             Place = target != null ? place : null;
             IsVisible = Place != null;
