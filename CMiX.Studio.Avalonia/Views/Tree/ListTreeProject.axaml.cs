@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal bool IsActiveView => watched?.IsActiveView(hooks) == true;
 
-        internal ListTreeViewState State => Context.State;
+        internal TreeViewState State => Context.State;
 
         internal PanelListTreeRows Rows => rows;
 

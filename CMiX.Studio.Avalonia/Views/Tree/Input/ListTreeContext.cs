@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Views
             EndRoomSpace = owner.EndRoomSpace;
             DragNote = owner.DragNote;
             Lifetime = new TreeViewLifetime();
-            State = new ListTreeViewState();
+            State = new TreeViewState();
             Focus = new ListTreeFocus(owner);
             AddPanel = new AddPanel();
         }
@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeViewLifetime Lifetime { get; }
 
-        public ListTreeViewState State { get; }
+        public TreeViewState State { get; }
 
         public ListTreeFocus Focus { get; }
 

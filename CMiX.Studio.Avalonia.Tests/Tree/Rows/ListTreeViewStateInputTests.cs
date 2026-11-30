@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => window.Close();
 
-        private ListTreeViewState State => view.State;
+        private TreeViewState State => view.State;
 
         private TreeNode Layer => scene.LayerNodeOfA(0);
 
