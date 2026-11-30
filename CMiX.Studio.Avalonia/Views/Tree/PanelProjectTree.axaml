@@ -14,7 +14,7 @@
         <Views:ListTreePressFocus />
         <Views:ListTreeRowClick />
         <Views:ListTreeDragSession />
-        <Views:ListTreeDragRest />
+        <Views:TreeDragRest />
         <Views:ListTreeDrop />
         <Views:ListTreeRowDrag />
         <Views:ListTreeGrab />

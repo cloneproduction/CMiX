@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private ListTreeDragScreen Screen => screen ??= new ListTreeDragScreen(Context.Scroller, Context.DragNote);
 
-        private ListTreeDragRest Rest => Part<ListTreeDragRest>();
+        private TreeDragRest Rest => Part<TreeDragRest>();
 
         protected override void OnWatch(ProjectTree attached)
         {
