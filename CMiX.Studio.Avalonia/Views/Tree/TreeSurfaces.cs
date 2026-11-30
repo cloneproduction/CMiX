@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The card areas and the marks on rows and areas (selection, hover, drop target), in tree order.
-    internal sealed class ListTreeSurfaces
+    internal sealed class TreeSurfaces
     {
         private readonly PanelListTreeRows panel;
         private readonly List<FrameTreeCard> areas = new();
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeNode? dropTarget;
         private bool isDragging;
 
-        public ListTreeSurfaces(PanelListTreeRows panel)
+        public TreeSurfaces(PanelListTreeRows panel)
         {
             this.panel = panel;
         }

@@ -12,7 +12,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The card frames of a big tree while it scrolls.
-    public class ListTreeSurfacesTests : IDisposable
+    public class TreeSurfacesTests : IDisposable
     {
         private const int Compositions = 40;
 
@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public ListTreeSurfacesTests()
+        public TreeSurfacesTests()
         {
             TestServiceProviderFactory.ExpandAll(scene.Tree);
             var screen = ListTreeTestScreen.Show(scene.Tree, 400, 600);

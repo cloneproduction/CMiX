@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views
     internal sealed class TreeRowControls
     {
         private readonly PanelListTreeRows panel;
-        private readonly ListTreeSurfaces surfaces;
+        private readonly TreeSurfaces surfaces;
         private readonly Dictionary<TreeRowKey, RowListTree> rowsByKey = new();
         private readonly Dictionary<TreeRowKey, TreeRow> shownRows = new();
         private readonly Dictionary<TreeNode, TreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeLayout layout = TreeArrangement.Empty.Layout;
         private TreeDragLook? dragLook;
 
-        public TreeRowControls(PanelListTreeRows panel, ListTreeSurfaces surfaces)
+        public TreeRowControls(PanelListTreeRows panel, TreeSurfaces surfaces)
         {
             this.panel = panel;
             this.surfaces = surfaces;

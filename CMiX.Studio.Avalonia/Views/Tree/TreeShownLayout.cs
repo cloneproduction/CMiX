@@ -14,12 +14,12 @@ namespace CMiX.Studio.Avalonia.Views
     internal sealed class TreeShownLayout
     {
         private readonly TreeRowControls rowControls;
-        private readonly ListTreeSurfaces surfaces;
+        private readonly TreeSurfaces surfaces;
 
         private TreeArrangement arrangement = TreeArrangement.Empty;
         private TreeDragLook? dragLook;
 
-        public TreeShownLayout(TreeRowControls rowControls, ListTreeSurfaces surfaces)
+        public TreeShownLayout(TreeRowControls rowControls, TreeSurfaces surfaces)
         {
             this.rowControls = rowControls;
             this.surfaces = surfaces;

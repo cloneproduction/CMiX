@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views
     public sealed partial class PanelListTreeRows : Panel
     {
         private readonly TreeNodeWatch watch = new();
-        private readonly ListTreeSurfaces surfaces;
+        private readonly TreeSurfaces surfaces;
         private readonly TreeRowControls rowControls;
         private readonly TreeShownLayout shown;
         private readonly TreeRebuildQueue rebuildQueue;
@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public PanelListTreeRows()
         {
-            surfaces = new ListTreeSurfaces(this);
+            surfaces = new TreeSurfaces(this);
             rowControls = new TreeRowControls(this, surfaces);
             shown = new TreeShownLayout(rowControls, surfaces);
             rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Views
         // Before the first layout the scroller has no viewport, so the window height stands for it.
         private double ViewHeight => scroller is { Viewport.Height: > 0 } shown ? shown.Viewport.Height : TopLevel.GetTopLevel(this)?.ClientSize.Height ?? 0;
 
-        internal ListTreeSurfaces Surfaces => surfaces;
+        internal TreeSurfaces Surfaces => surfaces;
 
         public void ShowDrag(TreeDragLook look)
         {
