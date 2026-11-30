@@ -197,7 +197,7 @@
     <x:Double x:Key="TreeDropOutlineThickness">1.5</x:Double>
     <!-- The toggles at the right of a row: two slots and the gap between them make the column. -->
     <!-- The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step. -->
-    <StaticResource x:Key="ListTreeToggleSize" ResourceKey="ControlHeightXS" />
+    <StaticResource x:Key="TreeToggleSize" ResourceKey="ControlHeightXS" />
     <StaticResource x:Key="ListTreeToggleGap" ResourceKey="SpacingIcons" />
     <x:Double x:Key="ListTreeToggleColumnWidth">32</x:Double>
 
