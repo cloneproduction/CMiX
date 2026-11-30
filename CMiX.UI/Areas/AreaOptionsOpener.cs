@@ -39,7 +39,7 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            if (ContextMenuGuard.FromPopup(control, e) || FromFocusablePart(control, e))
+            if (ContextMenuGuard.FromPopup(control, e) || FromTextBox(control, e))
             {
                 return;
             }
@@ -63,13 +63,13 @@ namespace CMiX.UI.Areas
             e.Handled = true;
         }
 
-        // A right click on a part that takes the focus, such as a picker or a text box, keeps the behavior of that part.
-        private static bool FromFocusablePart(Control control, ContextRequestedEventArgs e)
+        // A right click in a text box is the cancel of its edit, so the text box keeps it. The picker and the empty bar open the menu.
+        private static bool FromTextBox(Control control, ContextRequestedEventArgs e)
         {
             var part = e.Source as Visual;
             while (part != null && part != control)
             {
-                if (part is InputElement { Focusable: true })
+                if (part is TextBox)
                 {
                     return true;
                 }

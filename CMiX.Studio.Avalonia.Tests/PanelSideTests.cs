@@ -95,15 +95,17 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void RightClick_OnThePicker_OpensNoAreaMenu()
+        public void RightClick_OnThePicker_OpensTheAreaMenu()
         {
-            var screen = Show(PanelChoice.Tabs);
+            var screen = Show(PanelChoice.Tree);
             var bar = screen.Left.FindControl<Border>("bar")!;
             var picker = screen.Left.FindControl<ComboBox>("picker")!;
 
             RightClick(screen, picker, new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2));
 
-            Assert.Null(bar.ContextMenu);
+            var menu = Assert.IsType<ContextMenu>(bar.ContextMenu);
+            Assert.True(menu.IsOpen);
+            menu.Close();
         }
 
         [AvaloniaFact]
