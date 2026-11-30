@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private void DropInside(TreeNode source, TreeNode card)
         {
             TreeDragMouse.Render(window);
-            var y = Panel.Layout.PlaceOf(ListTreeKeys.Of(source))!.Y + 16;
+            var y = Panel.Layout.PlaceOf(TreeKeys.Of(source))!.Y + 16;
             window.MouseDown(InWindow(PressX, y), MouseButton.Left);
             MoveTo(PressX, y + 8);
             var target = Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));

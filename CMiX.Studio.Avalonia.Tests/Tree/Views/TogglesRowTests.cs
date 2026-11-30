@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode Entity => scene.Group<EntitiesGroup>(0).Children[0];
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(ListTreeKeys.Of(node)));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(TreeKeys.Of(node)));
 
         private static IReadOnlyList<ToggleLook> LookOf(TogglesRow toggles) =>
             toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible)

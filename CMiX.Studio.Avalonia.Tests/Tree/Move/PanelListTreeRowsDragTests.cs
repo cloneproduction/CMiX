@@ -113,9 +113,9 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ShowDrag_ARowThatCanNotTakeTheDrop_IsAReadableGreyWithNoOpacity()
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var modifier = RowOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
+            var modifier = RowOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
-            Assert.Equal(TreeRowLight.Dimmed, look.LightOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
+            Assert.Equal(TreeRowLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
             Assert.Equal(Token("IconMutedBrush"), IconOf(modifier));
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ShowDrag_ADimmedRowUnderThePointer_ShowsNoHover()
         {
             Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var modifier = RowOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
+            var modifier = RowOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
             PointAt(modifier);
 
@@ -160,9 +160,9 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ShowDrag_ARowThatCanTakeTheDrop_StaysBright()
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var sibling = RowOf(ListTreeKeys.Of(Entity(1)));
+            var sibling = RowOf(TreeKeys.Of(Entity(1)));
 
-            Assert.Equal(TreeRowLight.Rest, look.LightOf(ListTreeKeys.Of(Entity(1))));
+            Assert.Equal(TreeRowLight.Rest, look.LightOf(TreeKeys.Of(Entity(1))));
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(sibling.Band.Background));
             Assert.Equal(Token("TextQuietBrush"), TextOf(sibling));
         }
@@ -175,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(target, Panel.Surfaces.DropTarget);
             Assert.True(Panel.Surfaces.Outline.IsVisible);
-            Assert.Equal(ListTreeKeys.Of(target), Panel.Surfaces.Outline.Place!.Key);
+            Assert.Equal(TreeKeys.Of(target), Panel.Surfaces.Outline.Place!.Key);
         }
 
         [AvaloniaFact]
@@ -211,7 +211,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void ShowDrag_ANewCandidate_KeepsTheAreaOfACardThatStays()
         {
-            var composition = ListTreeKeys.Of(scene.NodeA);
+            var composition = TreeKeys.Of(scene.NodeA);
             Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var area = Panel.Surfaces.CardAreaOf(composition);
 
@@ -227,7 +227,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var look = Show(LookOf(Entity(0), candidate => candidate.Slot.Position == DropPosition.After && ReferenceEquals(candidate.Slot.Target, Entity(1))));
 
-            Assert.Equal(ListTreeKeys.Of(Entity(0)).Parent, look.Dragged.Parent);
+            Assert.Equal(TreeKeys.Of(Entity(0)).Parent, look.Dragged.Parent);
             Assert.Null(Panel.Surfaces.DropTarget);
             Assert.False(Panel.Surfaces.Outline.IsVisible);
         }
@@ -240,7 +240,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
 
-            Assert.False(RowOf(ListTreeKeys.Of(Entity(1))).IsSelected);
+            Assert.False(RowOf(TreeKeys.Of(Entity(1))).IsSelected);
         }
 
         [AvaloniaFact]
@@ -256,7 +256,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(RowOf(place.Key))));
             Assert.All(Panel.Layout.Places, place => Assert.DoesNotContain(RowTree.DimmedClass, RowOf(place.Key).Classes));
             Assert.Null(Panel.Surfaces.DropTarget);
-            Assert.True(RowOf(ListTreeKeys.Of(selected)).IsSelected);
+            Assert.True(RowOf(TreeKeys.Of(selected)).IsSelected);
         }
     }
 }

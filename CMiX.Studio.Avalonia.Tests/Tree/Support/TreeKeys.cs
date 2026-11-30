@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // The key that a snapshot of the live tree gives to a node. The roots are the children of the hidden root.
-    internal static class ListTreeKeys
+    internal static class TreeKeys
     {
         public static TreeRowKey Of(TreeNode node) =>
             TreeRowKey.Of(node, node.Parent is { Parent: not null } parent ? Of(parent) : null);

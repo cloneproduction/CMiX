@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window!.Settle();
         }
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view!.Rows.RowOf(ListTreeKeys.Of(node)));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view!.Rows.RowOf(TreeKeys.Of(node)));
 
         // The badges of a row follow its name.
         private BadgesKindCount BadgesOf(TreeNode node) => RowOf(node).GetVisualDescendants().OfType<BadgesKindCount>().Single();

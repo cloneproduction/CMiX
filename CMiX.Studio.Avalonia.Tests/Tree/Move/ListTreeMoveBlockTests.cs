@@ -214,10 +214,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var moved = TreeMove.Of(snapshot, block, slot);
 
-            var holder = ListTreeKeys.Of(scene.Group<EntitiesGroup>(1));
+            var holder = TreeKeys.Of(scene.Group<EntitiesGroup>(1));
             var items = entities.Select(entity => (object)entity.Item!).Append(target.Item!);
             Assert.Equal(items, RowOf(moved, holder).Children.Select(row => row.Key.Model));
-            Assert.DoesNotContain(RowOf(moved, ListTreeKeys.Of(scene.LayerNodeOfA(0))).Children, row => ReferenceEquals(row.Key.Model, scene.Layer.ModelEntityManager));
+            Assert.DoesNotContain(RowOf(moved, TreeKeys.Of(scene.LayerNodeOfA(0))).Children, row => ReferenceEquals(row.Key.Model, scene.Layer.ModelEntityManager));
         }
 
         private static void AddThreeEntitiesAndOne(Scene scene)

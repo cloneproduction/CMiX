@@ -151,14 +151,14 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Drag(RowPoint(layer), FilesOf(temp.File("one.png")), RawDragEventType.DragOver);
 
-            var place = Rows.Layout.PlaceOf(ListTreeKeys.Of(layer))!;
+            var place = Rows.Layout.PlaceOf(TreeKeys.Of(layer))!;
             var outline = Rows.Surfaces.Outline;
             Assert.True(outline.IsVisible);
             Assert.Equal(new Rect(0, place.Y, Rows.Bounds.Width, place.AreaHeight), outline.Bounds);
             Assert.Equal(new Thickness(1.5), outline.BorderThickness);
             var expected = CategoryPalette.FromApplication().ForListTree(layer.Category!.Value, layer.ComposableDepth).DropOutline;
             Assert.Equal(expected, ((ISolidColorBrush)outline.BorderBrush!).Color);
-            Assert.Contains(FrameTreeCard.DropTargetClass, Rows.Surfaces.CardAreaOf(ListTreeKeys.Of(layer))!.Classes);
+            Assert.Contains(FrameTreeCard.DropTargetClass, Rows.Surfaces.CardAreaOf(TreeKeys.Of(layer))!.Classes);
         }
 
         [AvaloniaFact]

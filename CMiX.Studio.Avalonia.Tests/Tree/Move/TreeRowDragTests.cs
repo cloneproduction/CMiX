@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private void Press(TreeNode node)
         {
             TreeDragMouse.Render(window);
-            pressY = Panel.Layout.PlaceOf(ListTreeKeys.Of(node))!.Y + 16;
+            pressY = Panel.Layout.PlaceOf(TreeKeys.Of(node))!.Y + 16;
             window.MouseDown(InWindow(PressX, pressY), MouseButton.Left);
         }
 
@@ -175,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             Start(Entity(0));
 
-            MoveTo(PressX, Panel.Layout.PlaceOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0)))!.Y + 16);
+            MoveTo(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0)))!.Y + 16);
 
             Assert.DoesNotContain(Panel.RealizedRows, row => row.IsPointerOver);
             Assert.NotNull(scene.Tree.SelectedNode);
@@ -227,7 +227,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Release();
             ListTreeTestScreen.Settle(window);
 
-            window.RightClick(InWindow(PressX, Panel.Layout.PlaceOf(ListTreeKeys.Of(Entity(1)))!.Y + 16));
+            window.RightClick(InWindow(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(Entity(1)))!.Y + 16));
 
             Assert.True(view.Menu?.IsOpen);
         }
@@ -323,7 +323,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Press_WithCtrlOrShiftThenMove_StartsNoDrag(RawInputModifiers modifiers)
         {
             TreeDragMouse.Render(window);
-            pressY = Panel.Layout.PlaceOf(ListTreeKeys.Of(Entity(0)))!.Y + 16;
+            pressY = Panel.Layout.PlaceOf(TreeKeys.Of(Entity(0)))!.Y + 16;
             window.MouseDown(InWindow(PressX, pressY), MouseButton.Left, modifiers);
 
             MoveTo(PressX, pressY + 8);

@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // The keys of the list tree move the cursor and the focus, open the add panel and run the Tree keys of the main window.
     // The arrow keys move the cursor only. The key bindings come from the shortcut map.
-    public class ListTreeKeysTests : IDisposable
+    public class TreeKeysTests : IDisposable
     {
         public enum Start
         {

@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static TreeSlot InsideSlot(TreeNode source, TreeNode card) =>
-            new(card, DropPosition.Inside, new TreeDropRules().PlaceOf(source, card, DropPosition.Inside)!.Value, ListTreeKeys.Of(card));
+            new(card, DropPosition.Inside, new TreeDropRules().PlaceOf(source, card, DropPosition.Inside)!.Value, TreeKeys.Of(card));
 
         private static TreeSlot SlotAt(Scene scene, TreeNode source, ListPlace place) =>
             SlotsOf(scene, source).Single(slot => slot.ListPlace == place);
@@ -218,8 +218,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var moved = TreeMove.Of(snapshot, RowOf(snapshot, source), InsideSlot(source, scene.LayerNodeOfA(1)));
 
-            Assert.Same(RowOf(snapshot, scene.NodeB), RowOf(moved, ListTreeKeys.Of(scene.NodeB)));
-            Assert.NotSame(RowOf(snapshot, scene.NodeA), RowOf(moved, ListTreeKeys.Of(scene.NodeA)));
+            Assert.Same(RowOf(snapshot, scene.NodeB), RowOf(moved, TreeKeys.Of(scene.NodeB)));
+            Assert.NotSame(RowOf(snapshot, scene.NodeA), RowOf(moved, TreeKeys.Of(scene.NodeA)));
         }
 
         [Fact]
@@ -230,9 +230,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var moved = MoveOf(scene, Entity(scene, 0), InsideSlot(Entity(scene, 0), card));
 
-            var entities = RowOf(moved, new TreeRowKey(LayerOfB(scene, 0).ModelEntityManager, ListTreeKeys.Of(card)));
+            var entities = RowOf(moved, new TreeRowKey(LayerOfB(scene, 0).ModelEntityManager, TreeKeys.Of(card)));
             Assert.True(entities.IsExpanded);
-            Assert.True(RowOf(moved, ListTreeKeys.Of(card)).IsExpanded);
+            Assert.True(RowOf(moved, TreeKeys.Of(card)).IsExpanded);
             Assert.Contains(moved.VisibleRows(), row => ReferenceEquals(row.Node, Entity(scene, 0)));
         }
 
@@ -289,7 +289,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var moved = RowOf(MoveOf(scene, source, slot), source);
 
             Assert.False(moved.IsExpanded);
-            Assert.Equal(new TreeRowKey(source.Item!, ListTreeKeys.Of(Scene.LayersOf(scene.NodeB))), moved.Key);
+            Assert.Equal(new TreeRowKey(source.Item!, TreeKeys.Of(Scene.LayersOf(scene.NodeB))), moved.Key);
             Assert.Equal(AllRows(before.Children).Select(row => row.Node), AllRows(moved.Children).Select(row => row.Node));
             Assert.Equal(AllRows(before.Children).Select(row => row.IsExpanded), AllRows(moved.Children).Select(row => row.IsExpanded));
             Assert.All(moved.Children, row => Assert.Equal(4, row.Depth));

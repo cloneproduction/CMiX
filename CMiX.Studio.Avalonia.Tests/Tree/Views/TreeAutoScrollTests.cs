@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private void StartDrag()
         {
             TreeDragMouse.Render(window);
-            var y = Panel.Layout.PlaceOf(ListTreeKeys.Of(Entity(0)))!.Y + 16;
+            var y = Panel.Layout.PlaceOf(TreeKeys.Of(Entity(0)))!.Y + 16;
             var point = Panel.TranslatePoint(new Point(PressX, y), window)!.Value;
             window.MouseDown(point, MouseButton.Left);
             TreeDragMouse.MoveTo(window, point + new Vector(0, 8));

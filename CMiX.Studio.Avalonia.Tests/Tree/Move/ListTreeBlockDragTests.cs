@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
 
-        private double YOf(TreeNode node) => Panel.Layout.PlaceOf(ListTreeKeys.Of(node))!.Y + 16;
+        private double YOf(TreeNode node) => Panel.Layout.PlaceOf(TreeKeys.Of(node))!.Y + 16;
 
         private void Click(TreeNode node, RawInputModifiers modifiers)
         {

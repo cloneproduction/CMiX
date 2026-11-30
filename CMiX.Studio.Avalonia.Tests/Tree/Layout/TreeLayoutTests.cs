@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static TreeLayout LayoutOf(params TreeRow[] roots) => TreeLayout.Of(new TreeSnapshot(roots), TreeSizes.Default);
 
-        private TreeRowKey KeyOf(int node) => ListTreeKeys.Of(nodes[node]);
+        private TreeRowKey KeyOf(int node) => TreeKeys.Of(nodes[node]);
 
         private TreePlace PlaceOf(TreeLayout layout, int node) => Assert.IsType<TreePlace>(layout.PlaceOf(KeyOf(node)));
 
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(4 * Pitch, PlaceOf(layout, scene.LayerNodeOfA(1)).Y);
         }
 
-        private static TreePlace PlaceOf(TreeLayout layout, TreeNode node) => Assert.IsType<TreePlace>(layout.PlaceOf(ListTreeKeys.Of(node)));
+        private static TreePlace PlaceOf(TreeLayout layout, TreeNode node) => Assert.IsType<TreePlace>(layout.PlaceOf(TreeKeys.Of(node)));
 
         [Fact]
         public void ArrangementOf_ATreeWithAClosedCard_GivesTheShownRowsInOrderWithTheirPlaces()

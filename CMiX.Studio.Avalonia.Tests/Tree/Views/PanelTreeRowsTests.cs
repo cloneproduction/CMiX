@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private PanelTreeRows Panel => view.Rows;
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(Panel.RowOf(ListTreeKeys.Of(node)));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(Panel.RowOf(TreeKeys.Of(node)));
 
         private RowTree RowOf(TreePlace place) => Assert.IsType<RowTree>(Panel.RowOf(place.Key));
 
@@ -200,8 +200,8 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.NodeA.IsExpanded = false;
             window.Settle();
 
-            Assert.Null(Panel.RowOf(ListTreeKeys.Of(layer)));
-            var indexOfB = Panel.Layout.Places.ToList().FindIndex(place => place.Key == ListTreeKeys.Of(scene.NodeB));
+            Assert.Null(Panel.RowOf(TreeKeys.Of(layer)));
+            var indexOfB = Panel.Layout.Places.ToList().FindIndex(place => place.Key == TreeKeys.Of(scene.NodeB));
             Assert.True(BoxOf(RowOf(scene.NodeB)).Y < topOfB);
             Assert.Equal(indexOfB * TreeSizes.Default.Pitch, BoxOf(RowOf(scene.NodeB)).Y);
         }

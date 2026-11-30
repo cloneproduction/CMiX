@@ -53,9 +53,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ProjectTree Tree => scene.Tree;
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(ListTreeKeys.Of(node)));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(TreeKeys.Of(node)));
 
-        private FrameTreeCard AreaOf(TreeNode node) => Assert.IsType<FrameTreeCard>(view.Rows.Surfaces.CardAreaOf(ListTreeKeys.Of(node)));
+        private FrameTreeCard AreaOf(TreeNode node) => Assert.IsType<FrameTreeCard>(view.Rows.Surfaces.CardAreaOf(TreeKeys.Of(node)));
 
         private Point BlankOf(RowTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
 

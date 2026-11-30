@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = TreeSnapshot.Of(scene.Tree.Roots).RowOf(scene.LayerNodeOfA(1));
 
             Assert.Same(scene.LayerNodeOfA(1), row?.Node);
-            Assert.Equal(ListTreeKeys.Of(scene.LayerNodeOfA(1)), row?.Key);
+            Assert.Equal(TreeKeys.Of(scene.LayerNodeOfA(1)), row?.Key);
         }
 
         [Fact]
@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(2, rows.Length);
             Assert.NotEqual(rows[0].Key, rows[1].Key);
-            Assert.Equal(ListTreeKeys.Of(rows[0].Node!), rows[0].Key);
+            Assert.Equal(TreeKeys.Of(rows[0].Node!), rows[0].Key);
             Assert.Same(scene.LayerOfA(1).ModelEntityManager, rows[1].Key.Parent!.Model);
         }
 
