@@ -12,7 +12,7 @@ using CMiX.UI.Interaction;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The input of the window during a grab. It takes every click and every key.
-    internal sealed class ListTreeGrabInput : TreeBehavior
+    internal sealed class TreeGrabInput : TreeBehavior
     {
         private TopLevel? top;
         private PressEndsMode? press;

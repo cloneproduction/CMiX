@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private TreeDragSession Session => Part<TreeDragSession>();
 
-        private ListTreeGrabInput Input => Part<ListTreeGrabInput>();
+        private TreeGrabInput Input => Part<TreeGrabInput>();
 
         // While the grab holds the input, no press starts a pointer drag.
         private bool HoldsTheInput => Context.InputOwner == ListTreeInputOwner.Grab;

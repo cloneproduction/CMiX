@@ -18,7 +18,7 @@
         <Views:TreeDroppedRows />
         <Views:ListTreeRowDrag />
         <Views:TreeGrab />
-        <Views:ListTreeGrabInput />
+        <Views:TreeGrabInput />
         <Views:TreeAutoScroll />
         <Views:ListTreeKeyInput />
         <Views:TreeAddBeside />
