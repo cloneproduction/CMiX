@@ -25,7 +25,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The look of the rows during a search: a match keeps its look with its matched letters in the highlight, a parent shown for a match is dimmed.
-    public class ListTreeSearchLookTests : IDisposable
+    public class TreeSearchLookTests : IDisposable
     {
         // A with two layers and B with one. The first layer of A holds an Echo filter named Trail.
         private readonly Scene scene = CreateScene([2, 1], s =>
@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public ListTreeSearchLookTests()
+        public TreeSearchLookTests()
         {
             scene.Tree.SelectedNode = null;
             var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
