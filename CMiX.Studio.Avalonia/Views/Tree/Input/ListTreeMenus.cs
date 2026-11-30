@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             return PrefabRowMenu.Create(
                 row,
-                ListTreeMenuKind.Of(node),
+                TreeMenuKind.Of(node),
                 () => node.Owner != null && node.Item != null ? (node.Owner, node.Item) : null,
                 Array.Empty<RowMenuAdd>(),
                 () => node.Header,

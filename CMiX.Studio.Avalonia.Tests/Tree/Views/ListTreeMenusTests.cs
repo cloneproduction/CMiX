@@ -234,7 +234,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
 
-            Assert.Equal(RowMenuKind.Group, ListTreeMenuKind.Of(scene.Group<EntitiesGroup>(0)));
+            Assert.Equal(RowMenuKind.Group, TreeMenuKind.Of(scene.Group<EntitiesGroup>(0)));
         }
 
         [Fact]
@@ -242,8 +242,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
 
-            Assert.Equal(RowMenuKind.Composable, ListTreeMenuKind.Of(scene.LayerNodeOfA(0)));
-            Assert.Equal(RowMenuKind.Composable, ListTreeMenuKind.Of(scene.NodeA));
+            Assert.Equal(RowMenuKind.Composable, TreeMenuKind.Of(scene.LayerNodeOfA(0)));
+            Assert.Equal(RowMenuKind.Composable, TreeMenuKind.Of(scene.NodeA));
         }
 
         [Fact]
@@ -251,7 +251,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
 
-            Assert.Equal(RowMenuKind.Slot, ListTreeMenuKind.Of(scene.Group<EntitiesGroup>(0).Children[0]));
+            Assert.Equal(RowMenuKind.Slot, TreeMenuKind.Of(scene.Group<EntitiesGroup>(0).Children[0]));
         }
     }
 }

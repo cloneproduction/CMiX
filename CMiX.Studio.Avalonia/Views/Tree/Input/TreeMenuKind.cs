@@ -9,7 +9,7 @@ using LayerModel = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    internal static class ListTreeMenuKind
+    internal static class TreeMenuKind
     {
         // A group row gets the inert menu, a layer or a composition the menu of a composable, every other item the menu of a slot.
         public static RowMenuKind Of(TreeNode node) =>
