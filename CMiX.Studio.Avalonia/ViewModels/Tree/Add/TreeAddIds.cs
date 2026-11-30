@@ -3,7 +3,7 @@
 
 using System;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Add
 {
     public static class TreeAddIds
     {

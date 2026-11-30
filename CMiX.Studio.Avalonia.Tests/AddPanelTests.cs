@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Popups;
 using Xunit;

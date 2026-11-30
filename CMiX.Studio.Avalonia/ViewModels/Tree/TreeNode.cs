@@ -15,6 +15,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using CMiX.UI.Search;
 using CommunityToolkit.Mvvm.ComponentModel;
 

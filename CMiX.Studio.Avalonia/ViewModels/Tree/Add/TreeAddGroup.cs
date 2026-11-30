@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Add
 {
     // The id has the prefix group. Category is null when the items have different kinds.
     public sealed record TreeAddGroup(string Id, string Header, TreeCategory? Category, IReadOnlyList<TreeAdd> Items);

@@ -18,6 +18,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         public override string Header => Title;
         public override string IconKey => TreeIcons.FilterKey;
         public override TreeCategory Category => TreeCategory.Filter;
-        public override IReadOnlyList<Type> AddableTypes => Tree.AddableTypes.ForInterface(typeof(ITextureFilter));
+        public override IReadOnlyList<Type> AddableTypes => Tree.Add.AddableTypes.ForInterface(typeof(ITextureFilter));
     }
 }

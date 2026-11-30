@@ -3,7 +3,7 @@
 
 using System;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Tree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Add
 {
     // Enabled is false for an entry that the node cannot take: it has no action and the Add panel hides it.
     public sealed record TreeAdd(string Id, string Header, Action? Execute = null, TreeCategory? Category = null, bool Enabled = true);

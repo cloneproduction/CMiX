@@ -18,6 +18,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         public override string Header => Title;
         public override string IconKey => TreeIcons.ModifierKey;
         public override TreeCategory Category => TreeCategory.Modifier;
-        public override IReadOnlyList<Type> AddableTypes => Tree.AddableTypes.ForOwner(OwnerType);
+        public override IReadOnlyList<Type> AddableTypes => Tree.Add.AddableTypes.ForOwner(OwnerType);
     }
 }
