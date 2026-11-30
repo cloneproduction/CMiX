@@ -26,7 +26,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The panel of the tree during a drag: the rows at the places of a candidate, the dragged row, the dimmed rows and the drop target.
-    public class PanelListTreeRowsDragTests : IDisposable
+    public class PanelTreeRowsDragTests : IDisposable
     {
         private readonly TreeDropRules service = new();
         private readonly Scene scene;
@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly PanelProjectTree view;
 
         // Layer 1 of A has two entities, a filter and modifiers. Layer 2 of A is empty. Every card with rows is open.
-        public PanelListTreeRowsDragTests()
+        public PanelTreeRowsDragTests()
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);
