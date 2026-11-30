@@ -18,14 +18,14 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // The screen requests of the tree in the list tree: the reveal brings a row to the middle, a close keeps the anchor row still,
     // a selection by a program shows its row.
-    public class ListTreeScreenRequestsTests : IDisposable
+    public class TreeScreenRequestsTests : IDisposable
     {
         private readonly Scene scene;
         private readonly Window window;
         private readonly PanelProjectTree view;
 
         // A with twelve layers. Each layer holds an Echo filter. Every card is open.
-        public ListTreeScreenRequestsTests()
+        public TreeScreenRequestsTests()
         {
             scene = CreateScene([12], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
             for (var i = 1; i < 12; i++)

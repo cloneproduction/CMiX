@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private void CloseRowsInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
-            Context.Part<ListTreeScreenRequests>().CloseRowsInView(node, close);
+            Context.Part<TreeScreenRequests>().CloseRowsInView(node, close);
 
         internal TreeContext Context { get; }
 

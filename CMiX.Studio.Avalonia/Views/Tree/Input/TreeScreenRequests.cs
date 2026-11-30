@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The requests of the tree that the view answers while it is the active view.
-    internal sealed class ListTreeScreenRequests : TreeBehavior
+    internal sealed class TreeScreenRequests : TreeBehavior
     {
         private ProjectTree? tree;
 
