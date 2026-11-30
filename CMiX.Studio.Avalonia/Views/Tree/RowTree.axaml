@@ -89,7 +89,7 @@
         </Style>
         <Style Selector="Views|RowTree.cursor Border#cursorFrame">
             <Setter Property="IsVisible" Value="True" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ListTreeRowCursorFrameBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TreeRowCursorFrameBrush}" />
         </Style>
         <Style Selector="Views|PanelProjectTree.dragging Views|RowTree Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
