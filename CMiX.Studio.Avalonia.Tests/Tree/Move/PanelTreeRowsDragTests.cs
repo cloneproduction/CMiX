@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var modifier = RowOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
             Assert.Equal(TreeRowLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
-            Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
+            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
             Assert.Equal(Token("IconMutedBrush"), IconOf(modifier));
             Assert.All(modifier.Toggles.GetVisualDescendants().OfType<ToggleButton>(),
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(modifier.IsPointerOver);
             Assert.Equal(Colors.Transparent, ColorOf(modifier.Background));
-            Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
+            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
         }
 
         [AvaloniaFact]

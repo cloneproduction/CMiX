@@ -114,7 +114,7 @@
         <!-- During a drag, a row that can not take the drop is a readable grey, never an opacity.
              During a search, a parent shown only for a match has the same look, unless it is selected or inspected. -->
         <Style Selector="Views|RowTree:dimmed Border#band">
-            <Setter Property="Background" Value="{DynamicResource ListTreeRowDimmedBandBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TreeRowDimmedBandBrush}" />
         </Style>
         <Style Selector="Views|RowTree:dimmed ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
@@ -124,7 +124,7 @@
         </Style>
         <Style Selector="Views|RowTree.searchparent:not(:selected):not(.inspected)">
             <Style Selector="^ Border#band">
-                <Setter Property="Background" Value="{DynamicResource ListTreeRowDimmedBandBrush}" />
+                <Setter Property="Background" Value="{DynamicResource TreeRowDimmedBandBrush}" />
             </Style>
             <Style Selector="^ ui|RowContent#content, ^ Views|TogglesRow ToggleButton">
                 <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />

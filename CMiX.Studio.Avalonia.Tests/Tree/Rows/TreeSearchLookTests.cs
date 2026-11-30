@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(Layer);
 
             Assert.Contains("searchparent", row.Classes);
-            Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
+            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
             Assert.Equal(Token("IconMutedBrush"), IconOf(row));
             Assert.NotEmpty(TogglesOf(row));
@@ -199,7 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static void AssertDimmedSurface(RowTree row)
         {
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
-            Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
+            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
         }
 
