@@ -121,6 +121,21 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Brush("ActiveForegroundBrush"), DrawnTextOf(row));
         }
 
+        [AvaloniaFact]
+        public void Show_AHiddenCompositionInTheCompositionList_MutesItsName()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var compositions = viewModel.Project.CompositionManager;
+            compositions.AddItem(typeof(Composition));
+            TestServiceProviderFactory.SelectMainTab(window, "Composition");
+            var row = window.GetVisualDescendants().OfType<RowComposable>().Single();
+
+            ((Composition)compositions.ManagerData.Items[0]).PrefabService.Visibility.Value = true;
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(Brush("TextMutedBrush"), DrawnTextOf(row));
+        }
+
         private (Window Window, TextBoxEditable Name) ShowName()
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));

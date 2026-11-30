@@ -14,6 +14,7 @@
         IconBrush="{Binding $parent[Views:RowComposable].IconBrush}"
         PointerPressed="Content_PointerPressed"
         PointerReleased="Content_PointerReleased"
+        ui:RowState.IsHidden="{Binding PrefabService.Visibility.Value}"
         Text="{Binding PrefabService.Name.Value, Mode=TwoWay}">
         <ui:RowContent.Toggles>
             <Views:TogglesComposable />
