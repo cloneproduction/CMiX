@@ -186,7 +186,7 @@
     <!-- The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property. -->
     <x:Int32 x:Key="ExpanderIndent">4</x:Int32>
     <!-- An alias of SpacingItem between two rows of the tree. Each row takes half of the gap above and below its box. -->
-    <StaticResource x:Key="ListTreeRowGap" ResourceKey="SpacingItem" />
+    <StaticResource x:Key="TreeRowGap" ResourceKey="SpacingItem" />
     <!-- The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
     <Thickness x:Key="ListTreeMargin">8,8,0,8</Thickness>
     <!-- The space inside the toolbar: SpacingSM. -->

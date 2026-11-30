@@ -71,9 +71,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ListTreeRowGap_Token_IsSpacingItem()
+        public void TreeRowGap_Token_IsSpacingItem()
         {
-            Assert.Equal(Size("SpacingItem"), Size("ListTreeRowGap"));
+            Assert.Equal(Size("SpacingItem"), Size("TreeRowGap"));
         }
 
         [AvaloniaFact]
