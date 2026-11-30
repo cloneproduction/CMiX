@@ -61,11 +61,9 @@ The start check reports "Not in sync" when you open a project on a machine other
 
 A project file saved before version 1.0.0 stores the Gamma of a gradient, the Frequency and Contrast of a bubble noise and the Cell Count of a checker board as plain values. `ModulatableValueUpgradeJsonConverter` reads that shape into the modulatable shape when the file opens, and the next save writes the new shape. Remove the class, its line in `ProjectSerializer.Options`, its test class and this note when no project file from before that version needs to open.
 
-## Side panels
+## Areas
 
-The window has a left and a right side panel. Each panel has one picker, the icon at the top of the panel. The picker has the same five choices on both sides: Tree, Tabs, Assets, Inspector and Settings. The left panel shows the Tree and the right panel shows the Inspector at first. A panel can switch from one choice to another. The Settings and Shortcuts rows of the Edit menu show the settings. The Shortcuts row also opens the Shortcuts section. A side that shows the settings already keeps them. Else the right panel shows them.
-
-The Studio keeps the choices and the width of the panels in `studio-settings.json`, in the object `Interface`: `ShowKeyHints`, `LeftPanel`, `RightPanel` and `LeftColumnShare` (the part of the width that the left panel takes, from 0 to 1). A save of one of them keeps the other keys of the file. A name of a choice that the Studio does not know gives the Tree on the left and the Inspector on the right.
+The window is a tree of areas, like Blender. Each area has one picker, the icon at the top of the area. The picker has five choices: Tree, Tabs, Assets, Inspector and Settings. At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. The Settings and Shortcuts rows of the Edit menu show the settings. The Studio keeps the tree in `studio-settings.json`, in `Interface.Areas`. `docs/DEVELOPMENT.md` describes the model, the menus and the file.
 
 The Studio reads the colors of its theme from `theme.json`, next to `studio-settings.json`. A key that the file does not name keeps the color of the theme. The section "The theme file" of `docs/DEVELOPMENT.md` lists the keys.
 

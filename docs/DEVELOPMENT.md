@@ -725,20 +725,123 @@ reads wrong. Example:
 The same file holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
 
 ```json
-{ "Interface": { "ShowKeyHints": true, "LeftPanel": "Tree", "RightPanel": "Inspector", "LeftColumnShare": 0.5 } }
+{ "Interface": { "ShowKeyHints": true, "Areas": { "Choice": "Tree" } } }
 ```
 
-`LeftPanel` and `RightPanel` are the `Name` of a `PanelChoice`. A name that no choice has gives the Tree on the left
-and the Inspector on the right. `LeftColumnShare` is the part of the width that the left panel takes. A save of one
-key keeps the other keys of the file, also the `Redis` object.
+`Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
+file, also the `Redis` object.
 
-### The side panels
+### The areas
 
-Each side panel of the main window shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector` or `Settings`
-(`PanelChoice.All`). Each choice is its own type, and `PanelSide` picks the view with a data template. To add a
-choice, add a type, add it to `All` and add a data template. `MainViewModel.LeftPanel` and `RightPanel` hold the
-choices. `ShowSettingsCommand` and `ShowShortcutsCommand` (the Edit menu) keep the side that shows the settings,
-else the right side shows them. `ShowShortcutsCommand` also opens the Shortcuts section of `TabSettings`.
+The main window shows a tree of areas, like Blender. The words:
+
+| Word | Meaning |
+|---|---|
+| Area | One leaf of the tree. One `PanelSide` with its picker at the top. |
+| Choice | What the area shows: a `PanelChoice`. The tree holds only its `Name`. |
+| Split | One branch of the tree: a direction, a ratio and two children. |
+| Edge | The line between the two children of a split. Drag it to resize. Right click it for the Area Options. |
+| Area menu | The Area rows in the context menu of an area. |
+| Maximize | The area under the pointer fills the window. |
+
+A workspace (a saved tree with a name) is not part of the code yet.
+
+Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector` or `Settings` (`PanelChoice.All`). Each
+choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to
+`All` and add a data template. `ShowSettingsCommand` and `ShowShortcutsCommand` (the Edit menu) keep an area that
+shows the settings. Else the last area in reading order shows them. `ShowShortcutsCommand` also opens the Shortcuts
+section of `TabSettings`.
+
+#### The model
+
+`CMiX.UI/Areas` holds the model. `AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an
+`AreaSplit`. A leaf holds only a `Key`, the `Name` of a choice. The tree never knows what an area shows. A split has a
+`SplitDirection`, a `Ratio` (the share of the first child) and two children. `SplitDirection.Horizontal` puts the
+children side by side. `SplitDirection.Vertical` puts one above the other. The menu words follow Blender: a Vertical
+Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
+
+| Operation | Result |
+|---|---|
+| `SplitArea(area, direction)` | A new area with the same key goes after the area. The ratio is 0.5. |
+| `JoinArea(split, keep)` | One child of the split takes the place of the split. |
+| `SwapAreas(split)` | The two children change places and the ratio turns around. |
+| `MaximizeArea(area)` | `Maximized` is the area. The root does not change. |
+| `RestoreAreas()` | `Maximized` is empty. |
+
+`AreaSplitShare` holds the pure functions of the ratio: the ratio from two sizes and the grid lengths from a ratio.
+
+#### The view
+
+`PanelAreas` (a `Decorator`) builds its visual tree from `Tree`. A split is a `Grid` with the two children and the
+edge. The edge is a `GridSplitter` with the theme `GridSplitterCMiX` and the class `edge`. It takes no room: the
+overlap tokens of the theme cover it. The end of a drag writes the ratio into the split. A leaf is a host that shows
+`LeafTemplate`. The leaf is the data context of the host. In `MainWindow.axaml` the template makes a `PanelSide`
+whose `Choice` binds to `Key` through `NameToPanelChoiceConverter`. Each host and each grid has the token
+`AreaMinSize` as its minimum size. A change of the tree rebuilds only the part that changed. A leaf that stays keeps
+its host and its control.
+
+#### The Area Options of an edge
+
+A right click on an edge opens the Area Options (`AreaOptionsMenu.BuildForEdge`), a menu with the title Area:
+
+```
+Vertical Split          splits the area under the pointer, side by side
+Horizontal Split        splits the area under the pointer, top to bottom
+----
+Join Left / Join Up     keeps the first child
+Join Right / Join Down  keeps the second child
+Swap Areas
+```
+
+The words of the join rows follow the direction of the split. A split row is disabled when the area is smaller than
+two `AreaMinSize`. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. Avalonia then never raises
+`ContextRequested` on it. So `PanelAreas` reads the right press with a tunnel `PointerPressed` handler on the edge,
+opens the menu and handles the press. The one line of `PressRuleTests` for this handler is in `Allowed`, with the
+reason "a Thumb takes every press". A left press drags the edge.
+
+#### The Area entry of every area
+
+With one area there is no edge. So the rows of the Area menu are in the context menu of every area:
+
+- Vertical Split and Horizontal Split.
+- A line.
+- Toggle Maximize Area, with the gesture of `PanelAreas.MaximizeGesture`.
+- Close Area. The other child of the parent split takes the place. The row is disabled on the root.
+
+`PanelAreas` puts the rows in two places. The content needs no attribute.
+
+1. A `ContextMenu` of a control inside an area gets a line and the row Area when it opens. The rows are its
+   submenu. The menu gets them once per opening. `PanelAreas` has a class handler on
+   `MenuBase.IsOpenProperty.Changed` for `ContextMenu`, because `Open` raises no `Opening`.
+2. A right click that no content handles bubbles to the host as `ContextRequested`. The host then opens a menu with
+   the title Area and the rows.
+
+A text box keeps its right click, because that click cancels its edit. A popup keeps its right click too.
+
+#### Maximize
+
+Ctrl+Space is `Window.MaximizeArea` in `ShortcutMap`. `MainWindow.axaml` binds it to `ToggleMaximizeCommand` of
+`PanelAreas`. The command maximizes the area under the pointer (`AreaUnderPointer`, the host that the pointer entered
+last). When an area is maximized, the command restores the tree. The maximized area keeps its control and fills the
+`PanelAreas`, so the menu and the tempo strip stay. The grids stay alive, so a restore keeps the ratios. `Maximized`
+is not saved.
+
+#### The JSON of the areas
+
+`InterfaceSettings.Areas` is an `AreaSettings`. A leaf has `Choice`. A split has `Direction` (`Horizontal` or
+`Vertical`), `Ratio`, `First` and `Second`. `InterfaceState` writes the file at each change of a node of the tree.
+
+```json
+{ "Interface": { "Areas": { "Direction": "Horizontal", "Ratio": 0.3,
+    "First": { "Choice": "Tree" }, "Second": { "Choice": "Inspector" } } } }
+```
+
+A node that is not valid gives a leaf with the Tree. A name that no choice has gives the Tree.
+
+`LeftPanel`, `RightPanel` and `LeftColumnShare` are the three old keys. `InterfaceSettings` keeps them, so an old
+file opens, and `InterfaceState.Load` reads them only when the file has no `Areas`. Then the tree is a horizontal
+split of the leaf `LeftPanel` and the leaf `RightPanel` with the ratio `LeftColumnShare`. The three keys are no
+longer the truth: the Studio does not write them.
 
 ### Load
 
