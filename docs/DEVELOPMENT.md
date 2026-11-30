@@ -772,17 +772,21 @@ Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
 
 #### The view
 
-`PanelAreas` (a `Decorator`) builds its visual tree from `Tree`. A split is a `Grid` with the two children and the
-edge. The edge is a `GridSplitterEdge` with the class `edge`, and the class `horizontal` or `vertical` of the direction
+`PanelAreas` (a `Panel`) shows `Tree` in two layers, like the areas of Blender: a flat list of hosts, and a grid layer
+that only lays them out. Each leaf has a host that shows `LeafTemplate`. The host is a child of `PanelAreas` from the
+time its leaf comes into the tree to the time its leaf leaves it. Nothing of an area is ever detached: a split, a join,
+a swap and a maximize do not move a host. The grid layer lies over the hosts. In the grid layer a split is a `Grid`
+with the two children and the edge, and a leaf is an empty placeholder. The placeholder has no background, so a
+pointer goes through it to the host below. `ArrangeOverride` arranges the grid layer first, then gives each host the
+bounds of the placeholder of its leaf. The edge is a `GridSplitterEdge` with the class `edge`, and the class `horizontal` or `vertical` of the direction
 of the split. The styles in `Themes/Styles/PanelAreas.axaml` give it the theme `GridSplitterCMiX`, its size and its
-overlap. It takes no room: the overlap tokens cover it. The end of a drag writes the ratio into the split. A leaf is a host that shows
-`LeafTemplate`. The leaf is the data context of the host. In `MainWindow.axaml` the template makes a `PanelSide`
-whose `Choice` binds to `Key` through `NameToPanelChoiceConverter`. The window binds `LeafContext` to the
-`MainViewModel`. `PanelAreas` sets it on each host as the inherited attached property `PanelAreas.Context`. The
-`PanelSide` binds its `Context` to `$self.(ui:PanelAreas.Context)`. A split or a join moves a host out of the window for
-a moment, and the host keeps this value, so no area binds to an ancestor above its host. Each cell of a grid has the token
-`AreaMinSize` as its minimum size. `PanelAreas` reads the token once and sets it on the cells of every split. A change of the tree rebuilds only the part that changed. A leaf that stays keeps
-its host and its control.
+overlap. It takes no room: the overlap tokens cover it. The end of a drag writes the ratio into the split. The leaf is the data context of
+its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
+`NameToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `MainViewModel`.
+The host never leaves the window, so this binding, the focus and the attach hooks of the content stay. Each cell of a
+grid has the token `AreaMinSize` as its minimum size. `PanelAreas` reads the token once and sets it on the cells of
+every split. A change of the tree rebuilds only the part of the grid layer that changed. A leaf that stays keeps its
+host and its control.
 
 #### The Area Options of an edge
 
@@ -828,8 +832,9 @@ A text box keeps its right click, because that click cancels its edit. A popup k
 
 Ctrl+Space is `Window.MaximizeArea` in `ShortcutMap`. `MainWindow.axaml` binds it to `ToggleMaximizeCommand` of
 `PanelAreas`. The command maximizes the area under the pointer (`AreaUnderPointer`, the host that the pointer entered
-last). When an area is maximized, the command restores the tree. The maximized area keeps its control and fills the
-`PanelAreas`, so the menu and the tempo strip stay. The grids stay alive, so a restore keeps the ratios. `Maximized`
+last). When an area is maximized, the command restores the tree. The host of the maximized area fills the
+`PanelAreas`, so the menu and the tempo strip stay. The other hosts and the grid layer hide, and no edge shows. They stay
+in the window, and the grids stay alive, so a restore keeps the ratios. `Maximized`
 is not saved.
 
 #### The JSON of the areas

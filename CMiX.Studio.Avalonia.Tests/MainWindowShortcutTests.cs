@@ -118,11 +118,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.Press(PhysicalKey.Space, RawInputModifiers.Control);
             Assert.Same(right, areas.Tree!.Maximized);
-            Assert.Same(areas.HostOf(right), areas.Child);
+            Assert.True(areas.HostOf(right)!.IsVisible);
+            Assert.False(areas.HostOf(areas.Tree!.Leaves()[0])!.IsVisible);
 
             window.Press(PhysicalKey.Space, RawInputModifiers.Control);
             Assert.Null(areas.Tree!.Maximized);
-            Assert.IsType<Grid>(areas.Child);
+            Assert.True(areas.HostOf(areas.Tree!.Leaves()[0])!.IsVisible);
         }
 
         [AvaloniaFact]

@@ -143,7 +143,7 @@ namespace CMiX.UI.Tests
             areas.Areas.JoinArea((AreaSplit)areas.Areas.Root, AreaSide.First);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Same(tree, areas.Panel.Child);
+            Assert.Same(areas.Panel, tree.Parent);
             Assert.Null(areas.Panel.HostOf(areas.Inspector));
             Assert.Equal(areas.Panel.Bounds.Width, tree.Bounds.Width, Tolerance);
         }
@@ -153,19 +153,43 @@ namespace CMiX.UI.Tests
         {
             using var areas = Show(0.3);
             var tree = areas.HostOf(areas.Tree);
+            var inspector = areas.HostOf(areas.Inspector);
             var split = (AreaSplit)areas.Areas.Root;
-            var right = ((Grid)areas.Panel.Child!).Children.Single(c => c != tree && c is not GridSplitter);
+            var edge = areas.EdgeOf(split);
 
             areas.Areas.SwapAreas(split);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Same(tree, areas.Panel.HostOf(areas.Tree));
-            Assert.Same(right, ((Grid)areas.Panel.Child!).Children.Single(c => c != tree && c is not GridSplitter));
-            Assert.Equal(2, Grid.GetColumn(tree));
-            Assert.Equal(0, Grid.GetColumn(right));
+            Assert.Same(inspector, areas.Panel.HostOf(areas.Inspector));
             Assert.Equal(areas.Panel.Bounds.Width * 0.3, tree.Bounds.Width, ColumnTolerance);
             Assert.Equal(areas.Panel.Bounds.Width * 0.7, tree.Bounds.X, ColumnTolerance);
-            Assert.Same(areas.Panel.EdgeOf(split), ((Grid)areas.Panel.Child!).Children.Last());
+            Assert.Equal(0, inspector.Bounds.X, Tolerance);
+            Assert.Same(edge, Assert.IsType<Grid>(edge.Parent).Children.Last());
+        }
+
+        [AvaloniaFact]
+        public void TreeChanges_SplitJoinSwapMaximizeAndRestore_DetachNoHost()
+        {
+            using var areas = Show(0.3);
+            var detached = 0;
+            foreach (var leaf in new[] { areas.Tree, areas.Inspector, areas.Tabs })
+            {
+                areas.HostOf(leaf).DetachedFromVisualTree += (s, e) => detached++;
+            }
+
+            var split = areas.Areas.SplitArea(areas.Inspector, SplitDirection.Horizontal);
+            Dispatcher.UIThread.RunJobs();
+            areas.Areas.JoinArea(split, AreaSide.First);
+            Dispatcher.UIThread.RunJobs();
+            areas.Areas.SwapAreas(areas.Root);
+            Dispatcher.UIThread.RunJobs();
+            areas.Areas.MaximizeArea(areas.Tabs);
+            Dispatcher.UIThread.RunJobs();
+            areas.Areas.RestoreAreas();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0, detached);
         }
 
         [AvaloniaFact]
@@ -325,14 +349,14 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Same(inspector, areas.Panel.HostOf(areas.Inspector));
-            Assert.Same(inspector, areas.Panel.Child);
+            Assert.True(inspector.IsVisible);
             Assert.Same(content, inspector.Child);
             Assert.Equal(areas.Panel.Bounds.Width, inspector.Bounds.Width, Tolerance);
             Assert.Equal(areas.Panel.Bounds.Height, inspector.Bounds.Height, Tolerance);
-            Assert.Null(areas.HostOf(areas.Tree).GetVisualRoot());
-            Assert.Null(areas.HostOf(areas.Tabs).GetVisualRoot());
-            Assert.Single(areas.Panel.GetVisualDescendants().OfType<Border>(), b => b.DataContext is AreaLeaf);
-            Assert.Empty(areas.Panel.GetVisualDescendants().OfType<GridSplitter>());
+            Assert.False(areas.HostOf(areas.Tree).IsVisible);
+            Assert.False(areas.HostOf(areas.Tabs).IsVisible);
+            Assert.Single(areas.Panel.GetVisualDescendants().OfType<Border>(), b => b.DataContext is AreaLeaf && b.IsVisible);
+            Assert.DoesNotContain(areas.Panel.GetVisualDescendants().OfType<GridSplitter>(), edge => edge.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -352,6 +376,7 @@ namespace CMiX.UI.Tests
             {
                 Assert.Same(hosts[i], areas.Panel.HostOf(leaves[i]));
                 Assert.NotNull(hosts[i].GetVisualRoot());
+                Assert.True(hosts[i].IsVisible);
                 Assert.Equal(bounds[i], hosts[i].Bounds);
             }
 
@@ -369,13 +394,15 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Same(areas.Tabs, areas.Areas.Maximized);
-            Assert.Same(tabs, areas.Panel.Child);
+            Assert.True(tabs.IsVisible);
+            Assert.False(areas.HostOf(areas.Tree).IsVisible);
 
             areas.Panel.ToggleMaximizeCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Null(areas.Areas.Maximized);
-            Assert.IsType<Grid>(areas.Panel.Child);
+            Assert.True(tabs.IsVisible);
+            Assert.True(areas.HostOf(areas.Tree).IsVisible);
             Assert.NotNull(tabs.GetVisualRoot());
         }
 
@@ -383,14 +410,13 @@ namespace CMiX.UI.Tests
         public void ToggleMaximizeCommand_NoAreaUnderThePointer_DoesNothing()
         {
             using var areas = Show(0.3);
-            var root = areas.Panel.Child;
 
             areas.Panel.ToggleMaximizeCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Null(areas.Panel.AreaUnderPointer);
             Assert.Null(areas.Areas.Maximized);
-            Assert.Same(root, areas.Panel.Child);
+            Assert.All(new[] { areas.Tree, areas.Inspector, areas.Tabs }, leaf => Assert.True(areas.HostOf(leaf).IsVisible));
         }
 
         [AvaloniaFact]
@@ -405,7 +431,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Null(areas.Areas.Maximized);
-            Assert.IsType<Grid>(areas.Panel.Child);
+            Assert.True(tree.IsVisible);
             Assert.NotNull(tree.GetVisualRoot());
             Assert.NotNull(areas.HostOf(areas.Tabs).GetVisualRoot());
             Assert.Null(areas.Panel.HostOf(areas.Inspector));

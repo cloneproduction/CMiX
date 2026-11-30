@@ -56,8 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheTreeAndTheTabs_HaveTheSameWidth()
         {
             var (_, window, _) = windows.ShowMainWindow();
-            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var columns = tree.GetVisualAncestors().OfType<Grid>().First(grid => grid.ColumnDefinitions.Count == 3).ColumnDefinitions;
+            var columns = RootGridOf(window).ColumnDefinitions;
 
             Assert.True(columns[0].ActualWidth > 0);
             Assert.Equal(columns[0].ActualWidth, columns[2].ActualWidth);
@@ -108,16 +107,23 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, _) = windows.ShowMainWindow();
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var grid = tree.GetVisualAncestors().OfType<Grid>().First(g => g.ColumnDefinitions.Count == 3);
+            var grid = RootGridOf(window);
             var splitter = grid.Children.OfType<GridSplitter>().Single();
             return (window, splitter, grid, tree, TestServiceProviderFactory.MainTabControl(window));
         }
 
         private static double Left(Visual control, Visual root) => control.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
+        // The Grid of the split at the root of the areas.
+        private static Grid RootGridOf(Window window)
+        {
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+            return Assert.IsType<Grid>(areas.EdgeOf((AreaSplit)areas.Tree!.Root)!.Parent);
+        }
+
         // The PanelSide of each area of the split, from left to right.
         private static List<PanelSide> PanelsOf(Grid grid) =>
-            grid.GetVisualDescendants().OfType<PanelSide>().OrderBy(panel => Left(panel, grid)).ToList();
+            grid.FindAncestorOfType<PanelAreas>()!.GetVisualDescendants().OfType<PanelSide>().OrderBy(panel => Left(panel, grid)).ToList();
 
         private static double Size(string key) => Convert.ToDouble(Application.Current!.FindResource(key));
 
@@ -211,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(GridResizeDirection.Columns, splitter.ResizeDirection);
             Assert.Same(Application.Current!.FindResource("GridSplitterCMiX"), splitter.Theme);
 
-            // It is on top: it comes after the hosts of the two areas in the grid.
+            // It is on top: it comes after the cells of the two areas in the grid.
             Assert.Equal(grid.Children.Count - 1, grid.Children.IndexOf(splitter));
             Assert.Equal(3, grid.Children.Count);
         }
@@ -268,7 +274,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 return state;
             }));
             shown.UpdateLayout();
-            return (shown, (Grid)shown.FindControl<PanelAreas>("panelAreas")!.Child!, file);
+            return (shown, RootGridOf(shown), file);
         }
 
         private static double LeftShare(Grid grid) =>

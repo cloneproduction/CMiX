@@ -19,9 +19,10 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas
 {
-    // The view of a tree of areas. A split is a Grid with two cells and the edge between them. A leaf is a host that shows the LeafTemplate.
-    // A change of the tree rebuilds only the part that changed. A leaf that stays keeps its host and its content.
-    public class PanelAreas : Decorator
+    // The view of a tree of areas. Each leaf has a host that shows the LeafTemplate. A host stays a child of the panel until its leaf leaves the tree.
+    // The grid layer lies over the hosts: a split is a Grid with two cells and the edge between them, and a leaf is an empty placeholder.
+    // Each host takes the bounds of the placeholder of its leaf. A change of the tree rebuilds only the part of the grid layer that changed.
+    public class PanelAreas : Panel
     {
         public const string AreaMinSizeKey = "AreaMinSize";
         internal const string EdgeClass = "edge";
@@ -37,13 +38,6 @@ namespace CMiX.UI.Areas
         public static readonly StyledProperty<IDataTemplate?> LeafTemplateProperty =
             AvaloniaProperty.Register<PanelAreas, IDataTemplate?>(nameof(LeafTemplate));
 
-        public static readonly StyledProperty<object?> LeafContextProperty =
-            AvaloniaProperty.Register<PanelAreas, object?>(nameof(LeafContext));
-
-        // The LeafContext, set on each host. The content inherits it, so a move of the host does not break it.
-        public static readonly AttachedProperty<object?> ContextProperty =
-            AvaloniaProperty.RegisterAttached<PanelAreas, Control, object?>("Context", inherits: true);
-
         public static readonly StyledProperty<KeyGesture?> MaximizeGestureProperty =
             AvaloniaProperty.Register<PanelAreas, KeyGesture?>(nameof(MaximizeGesture));
 
@@ -51,11 +45,14 @@ namespace CMiX.UI.Areas
             AvaloniaProperty.Register<PanelAreas, double>("AreaMinSizeToken");
 
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
+        private readonly Dictionary<AreaLeaf, Control> placeholders = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
+        private readonly Panel gridLayer = new();
 
         public PanelAreas()
         {
             ToggleMaximizeCommand = new RelayCommand(ToggleMaximize);
+            Children.Add(gridLayer);
             this.Bind(AreaMinSizeTokenProperty, this.GetResourceObservable(AreaMinSizeKey));
         }
 
@@ -72,17 +69,6 @@ namespace CMiX.UI.Areas
             set => SetValue(LeafTemplateProperty, value);
         }
 
-        // The data that the content of every leaf reads through PanelAreas.Context.
-        public object? LeafContext
-        {
-            get => GetValue(LeafContextProperty);
-            set => SetValue(LeafContextProperty, value);
-        }
-
-        public static object? GetContext(Control control) => control.GetValue(ContextProperty);
-
-        public static void SetContext(Control control, object? value) => control.SetValue(ContextProperty, value);
-
         // The gesture of ToggleMaximizeCommand. The Area menu shows it on its row.
         public KeyGesture? MaximizeGesture
         {
@@ -96,7 +82,7 @@ namespace CMiX.UI.Areas
         // Restores the tree when an area is maximized. Else maximizes the area under the pointer.
         public ICommand ToggleMaximizeCommand { get; }
 
-        // The host of the leaf, or null when the leaf is not shown.
+        // The host of the leaf, or null when the leaf is not in the tree.
         internal Border? HostOf(AreaLeaf leaf)
         {
             if (hosts.TryGetValue(leaf, out var host))
@@ -121,7 +107,7 @@ namespace CMiX.UI.Areas
             return null;
         }
 
-        // The edge between the two cells of the split, or null when the split is not shown.
+        // The edge between the two cells of the split, or null when the split is not in the tree.
         internal GridSplitterEdge? EdgeOf(AreaSplit split)
         {
             if (grids.TryGetValue(split, out var grid))
@@ -143,10 +129,6 @@ namespace CMiX.UI.Areas
             {
                 RebuildLeafContents();
             }
-            else if (change.Property == LeafContextProperty)
-            {
-                SetLeafContexts();
-            }
             else if (change.Property == AreaMinSizeTokenProperty)
             {
                 ApplyAreaMinSizes();
@@ -164,6 +146,66 @@ namespace CMiX.UI.Areas
         {
             base.OnDetachedFromVisualTree(e);
             HideTree(Tree);
+        }
+
+        // The grid layer gives the size. A host takes the size of its cell.
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            gridLayer.Measure(availableSize);
+            return gridLayer.DesiredSize;
+        }
+
+        // The grid layer is arranged first, so each placeholder has its bounds when its host is arranged.
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            var all = new Rect(finalSize);
+            gridLayer.Arrange(all);
+            foreach (var pair in hosts)
+            {
+                var bounds = HostBoundsOf(pair.Key, all);
+                pair.Value.Measure(bounds.Size);
+                pair.Value.Arrange(bounds);
+            }
+
+            return finalSize;
+        }
+
+        // The maximized leaf fills the panel. Another leaf takes the bounds of its placeholder.
+        private Rect HostBoundsOf(AreaLeaf leaf, Rect all)
+        {
+            if (leaf == Tree?.Maximized)
+            {
+                return all;
+            }
+
+            if (!placeholders.TryGetValue(leaf, out var placeholder))
+            {
+                return default;
+            }
+
+            return BoundsInPanel(placeholder);
+        }
+
+        private Rect BoundsInPanel(Visual placeholder)
+        {
+            var position = placeholder.Bounds.Position;
+            var parent = placeholder.GetVisualParent();
+            while (parent != null && parent != this)
+            {
+                position += parent.Bounds.Position;
+                parent = parent.GetVisualParent();
+            }
+
+            return new Rect(position, placeholder.Bounds.Size);
+        }
+
+        // A grid or a placeholder that moves moves the host of its leaf.
+        private void OnCellPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == BoundsProperty)
+            {
+                InvalidateArrange();
+            }
         }
 
         // A panel that is not in the visual tree shows the tree when it is attached.
@@ -186,7 +228,8 @@ namespace CMiX.UI.Areas
             }
 
             tree.PropertyChanged += OnTreeChanged;
-            ShowAreas(tree);
+            ShowRoot(tree);
+            ShowHosts();
         }
 
         private void HideTree(AreaTree? tree)
@@ -208,12 +251,13 @@ namespace CMiX.UI.Areas
 
             if (e.PropertyName == nameof(AreaTree.Root))
             {
-                ShowAreas(Tree);
+                ShowRoot(Tree);
                 Prune();
+                ShowHosts();
             }
             else if (e.PropertyName == nameof(AreaTree.Maximized))
             {
-                ShowAreas(Tree);
+                ShowHosts();
             }
         }
 
@@ -233,60 +277,23 @@ namespace CMiX.UI.Areas
             Tree.ToggleMaximizeArea(area);
         }
 
-        // Shows the tree with each host in its cell. A maximized leaf then leaves its cell and becomes the one child.
-        // The grids stay alive while a leaf is maximized, so a restore keeps the ratios.
-        // The view of the root stays when it already is the child, so a maximize moves only the one host.
-        private void ShowAreas(AreaTree tree)
+        private void ShowRoot(AreaTree tree)
         {
-            var root = ShownViewOf(tree.Root);
-            if (root == null || Child != root)
-            {
-                Child = ViewOf(tree.Root);
-            }
-
-            PlaceHostsBack(tree.Root);
-            ShowMaximized();
+            gridLayer.Children.Clear();
+            gridLayer.Children.Add(ViewOf(tree.Root));
         }
 
-        private void ShowMaximized()
+        // When a leaf is maximized, only its host shows and the grid layer hides. The grids stay alive, so a restore keeps the ratios.
+        private void ShowHosts()
         {
-            var leaf = Tree?.Maximized;
-            if (leaf == null)
+            var maximized = Tree?.Maximized;
+            gridLayer.IsVisible = maximized == null;
+            foreach (var pair in hosts)
             {
-                return;
+                pair.Value.IsVisible = maximized == null || pair.Key == maximized;
             }
 
-            var host = HostOf(leaf);
-            if (host == null || host.Parent == this)
-            {
-                return;
-            }
-
-            Detach(host);
-            Child = host;
-        }
-
-        // Puts each host that left its cell back into the cell of its leaf.
-        private void PlaceHostsBack(AreaNode node)
-        {
-            if (node is not AreaSplit split || !grids.TryGetValue(split, out var grid))
-            {
-                return;
-            }
-
-            PlaceHostBack(split, grid, AreaSide.First);
-            PlaceHostBack(split, grid, AreaSide.Second);
-        }
-
-        private void PlaceHostBack(AreaSplit split, SplitGrid grid, AreaSide side)
-        {
-            var child = split.ChildAt(side);
-            if (child is AreaLeaf leaf && hosts.TryGetValue(leaf, out var host) && host.Parent != grid.Grid)
-            {
-                PlaceCell(split, grid, side);
-            }
-
-            PlaceHostsBack(child);
+            InvalidateArrange();
         }
 
         private void OnSplitChanged(object? sender, PropertyChangedEventArgs e)
@@ -296,13 +303,11 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            if (e.PropertyName == nameof(AreaSplit.First))
+            if (e.PropertyName == nameof(AreaSplit.First) || e.PropertyName == nameof(AreaSplit.Second))
             {
-                OnChildChanged(split, grid, AreaSide.First);
-            }
-            else if (e.PropertyName == nameof(AreaSplit.Second))
-            {
-                OnChildChanged(split, grid, AreaSide.Second);
+                PlaceCells(split, grid);
+                Prune();
+                ShowHosts();
             }
             else if (e.PropertyName == nameof(AreaSplit.Ratio))
             {
@@ -314,63 +319,58 @@ namespace CMiX.UI.Areas
             }
         }
 
-        private void OnChildChanged(AreaSplit split, SplitGrid grid, AreaSide side)
-        {
-            PlaceCell(split, grid, side);
-            ShowMaximized();
-            Prune();
-        }
-
-        // The control of the node, or null when the node has no control yet. The control stays in its place.
-        private Control? ShownViewOf(AreaNode node)
-        {
-            if (node is AreaLeaf leaf)
-            {
-                return HostOf(leaf);
-            }
-
-            if (grids.TryGetValue((AreaSplit)node, out var grid))
-            {
-                return grid.Grid;
-            }
-
-            return null;
-        }
-
-        // The control of the node, taken out of its old place. A node that has no control yet gets a new one.
+        // The view of the node in the grid layer, taken out of its old place. A node that has no view yet gets a new one.
         private Control ViewOf(AreaNode node)
         {
             if (node is AreaLeaf leaf)
             {
-                if (hosts.TryGetValue(leaf, out var host))
+                if (placeholders.TryGetValue(leaf, out var placeholder))
                 {
-                    Detach(host);
-                    return host;
+                    return Detached(placeholder);
                 }
 
-                return CreateHost(leaf);
+                return CreateLeaf(leaf);
             }
 
             var split = (AreaSplit)node;
             if (grids.TryGetValue(split, out var grid))
             {
-                Detach(grid.Grid);
-                return grid.Grid;
+                return Detached(grid.Grid);
             }
 
             return CreateGrid(split);
         }
 
-        private Border CreateHost(AreaLeaf leaf)
+        private static Control Detached(Control view)
+        {
+            if (view.Parent is Panel panel)
+            {
+                panel.Children.Remove(view);
+            }
+
+            return view;
+        }
+
+        // Makes the host of the leaf and the placeholder that gives the host its bounds.
+        private Control CreateLeaf(AreaLeaf leaf)
+        {
+            CreateHost(leaf);
+            var placeholder = new Control();
+            placeholder.PropertyChanged += OnCellPropertyChanged;
+            placeholders[leaf] = placeholder;
+            return placeholder;
+        }
+
+        // The grid layer stays the last child, so it lies over the hosts.
+        private void CreateHost(AreaLeaf leaf)
         {
             var host = new Border { DataContext = leaf };
-            SetContext(host, LeafContext);
             host.Child = BuildContent(leaf);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
             host.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(host, e, () => AreaOptionsMenu.BuildForArea(this, leaf, host)));
             host.AddHandler(ContextMenuTitled.RowsRequestedEvent, (s, e) => AddAreaEntry(host, leaf, e));
             hosts[leaf] = host;
-            return host;
+            Children.Insert(0, host);
         }
 
         // A right click that no content handles opens the Area menu of the owner. A text box and a popup keep their right click.
@@ -444,13 +444,13 @@ namespace CMiX.UI.Areas
         {
             var grid = new SplitGrid(new Grid(), CreateEdge());
             grid.Grid.Children.Add(grid.Edge);
+            grid.Grid.PropertyChanged += OnCellPropertyChanged;
             grid.Edge.DragCompleted += (s, e) => WriteRatio(split, grid);
             grid.Edge.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(grid.Edge, e, () => AreaOptionsMenu.BuildForEdge(this, split, grid.Edge)));
             grids[split] = grid;
             split.PropertyChanged += OnSplitChanged;
             LayOutCells(split, grid);
-            PlaceCell(split, grid, AreaSide.First);
-            PlaceCell(split, grid, AreaSide.Second);
+            PlaceCells(split, grid);
             return grid.Grid;
         }
 
@@ -610,27 +610,19 @@ namespace CMiX.UI.Areas
             split.Ratio = ratio.Value;
         }
 
-        // Puts the control of the child in the cell. A control that already is in the Grid only changes its cell, so a swap keeps both controls.
-        // Else the old control of the cell leaves the Grid.
+        // Puts the view of each child in its cell. The edge stays the last child, so it lies over the cells.
+        private void PlaceCells(AreaSplit split, SplitGrid grid)
+        {
+            grid.Grid.Children.RemoveAll(grid.Grid.Children.Where(child => child != grid.Edge).ToList());
+            PlaceCell(split, grid, AreaSide.First);
+            PlaceCell(split, grid, AreaSide.Second);
+        }
+
         private void PlaceCell(AreaSplit split, SplitGrid grid, AreaSide side)
         {
-            var child = split.ChildAt(side);
-            var view = ShownViewOf(child);
-            if (view == null || view.Parent != grid.Grid)
-            {
-                var old = grid.CellAt(side);
-                if (old != null && old.Parent == grid.Grid)
-                {
-                    grid.Grid.Children.Remove(old);
-                }
-
-                view = ViewOf(child);
-
-                // The edge stays the last child, so it lies over the cells.
-                grid.Grid.Children.Insert(0, view);
-            }
-
+            var view = ViewOf(split.ChildAt(side));
             PositionCell(split, view, side);
+            grid.Grid.Children.Insert(0, view);
             grid.SetCellAt(side, view);
         }
 
@@ -650,18 +642,6 @@ namespace CMiX.UI.Areas
             SetCell(view, split.Direction, cell);
         }
 
-        private void Detach(Control view)
-        {
-            if (view.Parent is Panel panel)
-            {
-                panel.Children.Remove(view);
-            }
-            else if (view.Parent == this)
-            {
-                Child = null;
-            }
-        }
-
         private void RebuildLeafContents()
         {
             foreach (var pair in hosts)
@@ -670,14 +650,7 @@ namespace CMiX.UI.Areas
             }
         }
 
-        private void SetLeafContexts()
-        {
-            foreach (var host in hosts.Values)
-            {
-                SetContext(host, LeafContext);
-            }
-        }
-
+        // A host whose leaf left the tree leaves the panel.
         private void Prune()
         {
             if (Tree == null)
@@ -688,7 +661,7 @@ namespace CMiX.UI.Areas
             var live = new HashSet<AreaNode>(Tree.Nodes());
             foreach (var leaf in hosts.Keys.Where(leaf => !live.Contains(leaf)).ToList())
             {
-                hosts.Remove(leaf);
+                ForgetLeaf(leaf);
             }
 
             foreach (var split in grids.Keys.Where(split => !live.Contains(split)).ToList())
@@ -703,6 +676,13 @@ namespace CMiX.UI.Areas
             }
         }
 
+        private void ForgetLeaf(AreaLeaf leaf)
+        {
+            Children.Remove(hosts[leaf]);
+            hosts.Remove(leaf);
+            placeholders.Remove(leaf);
+        }
+
         private void ForgetAll()
         {
             foreach (var split in grids.Keys)
@@ -710,9 +690,13 @@ namespace CMiX.UI.Areas
                 split.PropertyChanged -= OnSplitChanged;
             }
 
-            hosts.Clear();
+            foreach (var leaf in hosts.Keys.ToList())
+            {
+                ForgetLeaf(leaf);
+            }
+
             grids.Clear();
-            Child = null;
+            gridLayer.Children.Clear();
             AreaUnderPointer = null;
         }
 
