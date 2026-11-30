@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly ListTreeRowControls rowControls;
         private readonly ListTreeSurfaces surfaces;
 
-        private ListTreeArrangement arrangement = ListTreeArrangement.Empty;
+        private TreeArrangement arrangement = TreeArrangement.Empty;
         private ListTreeDragLook? dragLook;
 
         public ListTreeShownLayout(ListTreeRowControls rowControls, ListTreeSurfaces surfaces)
@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void Arrange(IEnumerable<TreeNode> roots, ListTreeSizes sizes, ListTreeSearchFilter filter)
         {
-            arrangement = ListTreeArrangement.Of(roots, sizes, filter);
+            arrangement = TreeArrangement.Of(roots, sizes, filter);
             Show();
         }
 

@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly Dictionary<TreeNode, ListTreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
         private readonly ListTreeSpareControls<RowListTree> spareRows = new();
 
-        private ListTreeLayout layout = ListTreeArrangement.Empty.Layout;
+        private ListTreeLayout layout = TreeArrangement.Empty.Layout;
         private ListTreeDragLook? dragLook;
 
         public ListTreeRowControls(PanelListTreeRows panel, ListTreeSurfaces surfaces)
