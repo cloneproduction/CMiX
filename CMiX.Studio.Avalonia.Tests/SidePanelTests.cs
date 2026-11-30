@@ -343,7 +343,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var tree = Assert.Single(screen.Trees);
             var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
             var row = tree.Rows.RowOf(layerNode)!;
-            Support.ListTreeTestScreen.Settle(screen.Window);
+            Support.TreeTestScreen.Settle(screen.Window);
             var point = row.TranslatePoint(new Point(row.Bounds.Width * 0.5, row.Bounds.Height / 2), screen.Window)!.Value;
             screen.Window.MouseDown(point, MouseButton.Left);
             screen.Window.MouseUp(point, MouseButton.Left);
@@ -361,7 +361,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
             var tree = screen.Trees[1];
             var row = tree.Rows.RowOf(layerNode)!;
-            Support.ListTreeTestScreen.Settle(screen.Window);
+            Support.TreeTestScreen.Settle(screen.Window);
             var point = row.TranslatePoint(new Point(row.Bounds.Width * 0.5, row.Bounds.Height / 2), screen.Window)!.Value;
 
             screen.Window.MouseDown(point, MouseButton.Left);

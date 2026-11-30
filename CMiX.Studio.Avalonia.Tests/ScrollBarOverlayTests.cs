@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 composition.LayerManager.AddItem(typeof(Layer));
             TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
             TestServiceProviderFactory.Pump();
-            Support.ListTreeTestScreen.Settle(window);
+            Support.TreeTestScreen.Settle(window);
 
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var row = tree.Rows.RealizedRows.First();

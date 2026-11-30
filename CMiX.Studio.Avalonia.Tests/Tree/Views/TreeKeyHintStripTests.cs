@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (Screen Screen, Scene Scene) Show()
         {
             var scene = CreateScene([3]);
-            var (shown, box) = ListTreeTestScreen.ShowWithSearch(scene.Tree, PanelWidth, 500);
+            var (shown, box) = TreeTestScreen.ShowWithSearch(scene.Tree, PanelWidth, 500);
             window = shown.Window;
             return (new Screen(shown.Window, box, shown.View), scene);
         }
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static void Pump(Screen screen)
         {
             Dispatcher.UIThread.RunJobs();
-            ListTreeTestScreen.Settle(screen.Window);
+            TreeTestScreen.Settle(screen.Window);
         }
 
         private static string[] Words(Screen screen) => screen.View.HintStrip.Hints!.Select(hint => hint.Words).ToArray();

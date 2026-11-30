@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 more?.Invoke(s);
             });
             scene.Tree.SelectedNode = null;
-            (window, view) = ListTreeTestScreen.Show(scene.Tree, 500, 800);
+            (window, view) = TreeTestScreen.Show(scene.Tree, 500, 800);
         }
 
         private TreeNode Composition => scene!.NodeA;

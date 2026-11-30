@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene();
 
-            (window, var view) = ListTreeTestScreen.Show(scene.Tree, 400, 600);
+            (window, var view) = TreeTestScreen.Show(scene.Tree, 400, 600);
 
             Assert.True(view.IsActiveView);
             Assert.NotNull(scene.Tree.Views.ActiveView());
@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void OnDetachedFromVisualTree_TheOnlyView_LeavesTheTreeWithNoView()
         {
             var scene = CreateScene();
-            (window, var view) = ListTreeTestScreen.Show(scene.Tree, 400, 600);
+            (window, var view) = TreeTestScreen.Show(scene.Tree, 400, 600);
 
             window.Content = null;
             Dispatcher.UIThread.RunJobs();
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene();
 
-            (window, var first, var second) = ListTreeTestScreen.ShowTwoViews(scene.Tree);
+            (window, var first, var second) = TreeTestScreen.ShowTwoViews(scene.Tree);
 
             Assert.True(first.IsActiveView);
             Assert.False(second.IsActiveView);
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // Two views of the tree side by side. Each view has its own height.
         private (PanelProjectTree First, PanelProjectTree Second) Show(Scene scene, double firstHeight = 600, double secondHeight = 600)
         {
-            (window, var first, var second) = ListTreeTestScreen.ShowTwoViews(scene.Tree, firstHeight, secondHeight);
+            (window, var first, var second) = TreeTestScreen.ShowTwoViews(scene.Tree, firstHeight, secondHeight);
             return (first, second);
         }
 
@@ -139,7 +139,7 @@ namespace CMiX.Studio.Avalonia.Tests
             FocusView(Pick(first, second, active), scene.NodeA);
 
             scene.Tree.AddAtTargetCommand.Execute(null);
-            ListTreeTestScreen.Settle(window!);
+            TreeTestScreen.Settle(window!);
 
             Assert.True(Pick(first, second, active).MenuAddPanel.IsOpen);
             Assert.False(Pick(first, second, 1 - active).MenuAddPanel.IsOpen);
@@ -154,11 +154,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateScene();
             var (first, second) = Show(scene);
             scene.Tree.SelectedNode = scene.NodeA;
-            ListTreeTestScreen.Settle(window!);
+            TreeTestScreen.Settle(window!);
             FocusView(Pick(first, second, active), scene.NodeA);
 
             scene.Tree.OpenMenuAtTargetCommand.Execute(null);
-            ListTreeTestScreen.Settle(window!);
+            TreeTestScreen.Settle(window!);
 
             var menu = Pick(first, second, active).Menu;
             Assert.True(menu?.IsOpen);
@@ -174,11 +174,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateScene();
             var (first, second) = Show(scene);
             scene.Tree.SelectedNode = scene.NodeA;
-            ListTreeTestScreen.Settle(window!);
+            TreeTestScreen.Settle(window!);
             FocusView(Pick(first, second, active), scene.NodeA);
 
             scene.Tree.RenameSelectedCommand.Execute(null);
-            ListTreeTestScreen.Settle(window!);
+            TreeTestScreen.Settle(window!);
 
             Assert.True(NameBoxOf(Pick(first, second, active), scene.NodeA).IsEditing);
             Assert.False(NameBoxOf(Pick(first, second, 1 - active), scene.NodeA).IsEditing);
@@ -212,16 +212,16 @@ namespace CMiX.Studio.Avalonia.Tests
             var (first, second) = Show(scene, firstHeight: 150, secondHeight: 880);
             var target = scene.All().Last(node => node.Item is Echo);
             scene.Tree.SelectedNode = target;
-            ListTreeTestScreen.Settle(window!);
+            TreeTestScreen.Settle(window!);
             var scroller = first.Scroller;
             scroller.Offset = scroller.Offset.WithY(0);
-            ListTreeTestScreen.Settle(window!);
+            TreeTestScreen.Settle(window!);
             FocusView(second, scene.NodeA);
 
             scene.Tree.CollapseOthersCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
             for (var i = 0; i < 10; i++)
-                ListTreeTestScreen.Settle(window!);
+                TreeTestScreen.Settle(window!);
 
             Assert.False(scene.LayerNodeOfA(0).IsExpanded);
             Assert.Equal(0, scroller.Offset.Y);

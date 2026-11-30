@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 300);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 300);
             view = screen.View;
             window = screen.Window;
         }
@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ScrollStep_ADragNearTheTopEdge_ScrollsUp()
         {
             Scroller.Offset = new Vector(0, 100);
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
             StartDrag();
 
             TreeDragMouse.MoveTo(window, InScroller(4));
@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TreeDragMouse.MoveTo(window, point);
 
             window.MouseWheel(point, new Vector(0, -1));
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             Assert.True(Scroller.Offset.Y > 0);
             Assert.True(view.RowDrag.IsDragging);
@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             for (var i = 0; i < 20; i++)
                 view.AutoScroll.ScrollStep();
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             Assert.True(view.RowDrag.Drag!.Look!.Candidate.Place.Y > before);
         }

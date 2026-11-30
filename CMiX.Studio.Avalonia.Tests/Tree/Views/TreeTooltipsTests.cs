@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public TreeTooltipsTests()
         {
-            (window, view) = ListTreeTestScreen.Show(scene.Tree, 900, 700);
+            (window, view) = TreeTestScreen.Show(scene.Tree, 900, 700);
         }
 
         public void Dispose() => window.Close();
@@ -216,7 +216,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_TheMaskOfEachRow_HasTheHoverFillOfTheKindOfItsNode()
         {
-            var masked = ListTreeTestScreen.All(Tree.Roots).Where(HasMask).ToList();
+            var masked = TreeTestScreen.All(Tree.Roots).Where(HasMask).ToList();
             Assert.NotEmpty(masked);
             var palette = CategoryPalette.FromApplication();
             foreach (var node in masked)

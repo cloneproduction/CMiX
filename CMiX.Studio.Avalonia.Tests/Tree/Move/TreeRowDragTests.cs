@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             view = screen.View;
             window = screen.Window;
         }
@@ -190,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests
             MoveTo(InsideOf(scene.LayerNodeOfA(1)));
 
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             Assert.False(scene.Tree.IsDragging);
             Assert.False(view.DragNote.IsVisible);
@@ -207,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window.MouseDown(last, MouseButton.Right);
             window.MouseUp(last, MouseButton.Right);
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             Assert.False(view.RowDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
@@ -225,7 +225,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.MouseDown(last, MouseButton.Right);
             window.MouseUp(last, MouseButton.Right);
             Release();
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             window.RightClick(InWindow(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(Entity(1)))!.Y + 16));
 
@@ -255,7 +255,7 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.Tree.CursorNode = Entity(1);
 
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
             Assert.True(TreeLook.Named(Assert.IsType<RowTree>(Panel.RowOf(Entity(1))), "cursorFrame").IsEffectivelyVisible);
@@ -269,7 +269,7 @@ namespace CMiX.Studio.Avalonia.Tests
             MoveTo(InsideOf(scene.LayerNodeOfA(1)));
 
             Release();
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             Assert.False(scene.Tree.IsDragging);
             Assert.Contains(entity, scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);

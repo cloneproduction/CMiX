@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ((Layer)a.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity));
 
             var tree = TreeFixtures.CreateTree(provider);
-            var (window, view) = ListTreeTestScreen.Show(tree, 400, 900);
+            var (window, view) = TreeTestScreen.Show(tree, 400, 900);
             windows.Add(window);
             return new Screen { Window = window, View = view, Tree = tree, Project = project, A = a };
         }

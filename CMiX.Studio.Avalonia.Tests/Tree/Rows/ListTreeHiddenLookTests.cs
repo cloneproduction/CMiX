@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public ListTreeHiddenLookTests()
         {
             scene.Tree.SelectedNode = null;
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             view = screen.View;
             window = screen.Window;
         }

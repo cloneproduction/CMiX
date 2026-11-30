@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public TreeFocusTests()
         {
-            (window, view) = ListTreeTestScreen.Show(scene.Tree, 400, 900, outside);
+            (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900, outside);
             scene.Tree.SelectedNode = Layer;
             window.Settle();
         }

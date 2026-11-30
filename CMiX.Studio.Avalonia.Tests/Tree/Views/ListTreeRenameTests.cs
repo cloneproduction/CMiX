@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public ListTreeRenameTests()
         {
-            (window, view) = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900);
             scene.Tree.SelectedNode = Entity;
             window.Settle();
         }

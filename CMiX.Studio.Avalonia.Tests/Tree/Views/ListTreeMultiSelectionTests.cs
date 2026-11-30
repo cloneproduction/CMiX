@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var node in scene.All())
                 node.IsExpanded = true;
             scene.Tree.SelectedNode = null;
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             view = screen.View;
             window = screen.Window;
         }

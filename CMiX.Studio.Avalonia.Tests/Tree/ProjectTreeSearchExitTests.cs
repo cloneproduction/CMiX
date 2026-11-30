@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Panels;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

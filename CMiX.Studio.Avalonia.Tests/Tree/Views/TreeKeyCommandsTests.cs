@@ -19,7 +19,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
 using Echo = CMiX.Core.Texturing.Filters.Echo;
@@ -278,7 +278,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(view.IsKeyboardFocusWithin);
         }
 
-        private static IEnumerable<TreeNode> RowsWithChildren(ProjectTree tree) => ListTreeTestScreen.All(tree.Roots).Where(node => node.Children.Count > 0);
+        private static IEnumerable<TreeNode> RowsWithChildren(ProjectTree tree) => TreeTestScreen.All(tree.Roots).Where(node => node.Children.Count > 0);
 
         [AvaloniaFact]
         public void Press_ShiftEInTheTree_OpensTheBranchOfTheCursorRow()
@@ -293,7 +293,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             mainWindow.Press(PhysicalKey.E, RawInputModifiers.Shift);
 
-            Assert.All(ListTreeTestScreen.All(new[] { composition }).Where(node => node.Children.Count > 0), node => Assert.True(node.IsExpanded));
+            Assert.All(TreeTestScreen.All(new[] { composition }).Where(node => node.Children.Count > 0), node => Assert.True(node.IsExpanded));
         }
 
         [AvaloniaFact]

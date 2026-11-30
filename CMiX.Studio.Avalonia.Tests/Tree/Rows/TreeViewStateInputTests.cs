@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public TreeViewStateInputTests()
         {
-            (window, view) = ListTreeTestScreen.Show(scene.Tree, 400, 900, outside, outsideText);
+            (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900, outside, outsideText);
         }
 
         public void Dispose() => window.Close();

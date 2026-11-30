@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (Screen Screen, Scene Scene) Show()
         {
             var scene = CreateScene([3]);
-            var (shown, box) = ListTreeTestScreen.ShowWithSearch(scene.Tree, 400, 700);
+            var (shown, box) = TreeTestScreen.ShowWithSearch(scene.Tree, 400, 700);
             window = shown.Window;
             return (new Screen(shown.Window, box, shown.View), scene);
         }

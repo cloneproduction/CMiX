@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             public static string[] Headers(TreeNode node) => node.Children.Where(child => child.Item == null).Select(child => child.Header).ToArray();
 
             // Every node of the tree, in tree order.
-            public IEnumerable<TreeNode> All() => ListTreeTestScreen.All(Tree.Roots);
+            public IEnumerable<TreeNode> All() => TreeTestScreen.All(Tree.Roots);
         }
 
         // Adds one composition per value of layers, with that number of layers. The default is A with two layers and B with one.

@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 entity.ModifierManager.AddItem(typeof(ScaleModifier));
             });
             TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, height);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, height);
             view = screen.View;
             window = screen.Window;
         }
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var target = Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
             MoveTo(PressX + (target.Place.Depth - Drag.Press.Depth) * 24, target.Place.Y + Drag.Press.GrabOffsetY);
             TreeDragMouse.Release(window, last);
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
         }
 
         [AvaloniaFact]
@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Show(900);
             var entity = Entity(0).Item!;
             ModifiersOf(Entity(0)).IsExpanded = false;
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
 
             DropInside(Entity(0), scene.LayerNodeOfA(1));
 

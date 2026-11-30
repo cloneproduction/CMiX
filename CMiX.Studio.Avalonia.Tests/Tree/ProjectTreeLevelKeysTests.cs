@@ -13,7 +13,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 using Echo = CMiX.Core.Texturing.Filters.Echo;
 using Layer = CMiX.Core.Compositing.Layer;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             scene.Tree.ExpandBranch();
 
-            Assert.All(WithChildren(ListTreeTestScreen.All(new[] { scene.NodeA })), node => Assert.True(node.IsExpanded));
+            Assert.All(WithChildren(TreeTestScreen.All(new[] { scene.NodeA })), node => Assert.True(node.IsExpanded));
             Assert.False(scene.NodeB.IsExpanded);
             AssertCursorShows(scene.Tree);
         }
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.Tree.ExpandBranch();
             scene.Tree.SearchText = string.Empty;
 
-            Assert.All(WithChildren(ListTreeTestScreen.All(new[] { target })), node => Assert.True(node.IsExpanded));
+            Assert.All(WithChildren(TreeTestScreen.All(new[] { target })), node => Assert.True(node.IsExpanded));
         }
 
         // ---------------------------------------------------------------- Tree.CloseLevel

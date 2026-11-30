@@ -61,8 +61,8 @@ namespace CMiX.Studio.Avalonia.Tests
         // Every card is closed but the path to the entities of the first layer. The first layer is selected, the cursor is on the start row.
         private void Begin(Start start)
         {
-            (window, newView) = ListTreeTestScreen.Show(Tree, 900, 900);
-            foreach (var node in ListTreeTestScreen.All(Tree.Roots))
+            (window, newView) = TreeTestScreen.Show(Tree, 900, 900);
+            foreach (var node in TreeTestScreen.All(Tree.Roots))
                 node.IsExpanded = false;
             foreach (var parent in TreeWalk.ParentsOf(Entity))
                 parent.IsExpanded = true;
@@ -200,7 +200,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var layers = CreateScene([3]);
             var (tree, undo, composition) = (layers.Tree, layers.Undo, layers.A);
-            (window, var view) = ListTreeTestScreen.Show(tree, 500, 700);
+            (window, var view) = TreeTestScreen.Show(tree, 500, 700);
             tree.CompositionNodes()[0].IsExpanded = true;
             tree.CompositionNodes()[0].Children[0].IsExpanded = true;
             foreach (var layer in tree.CompositionNodes()[0].Children[0].Children)

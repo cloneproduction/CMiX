@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             TestServiceProviderFactory.Pump();
-            Support.ListTreeTestScreen.Settle(window);
+            Support.TreeTestScreen.Settle(window);
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var box = tree.Rows.GetVisualDescendants().OfType<TextBoxEditable>().First(name => name.IsEffectivelyVisible && !name.IsReadOnly);
 

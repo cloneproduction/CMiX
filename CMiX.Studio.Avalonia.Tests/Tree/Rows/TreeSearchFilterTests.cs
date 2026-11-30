@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Filter_ASearch_ShowsOnlyTheMatchesAndTheirParents()
         {
             var scene = WithARenamedEcho();
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
 
             scene.Tree.SearchText = "Trail";
             screen.Settle();
@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Search_NoMatch_ShowsTheNoMatchLine()
         {
             var scene = WithARenamedEcho();
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
 
             scene.Tree.SearchText = "NothingHoldsThis";
             screen.Settle();
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Search_AMatch_HidesTheNoMatchLine()
         {
             var scene = WithARenamedEcho();
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             Assert.False(NoMatchLine(screen.View).IsEffectivelyVisible);
 
             scene.Tree.SearchText = "Trail";
@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Filter_ASearch_ShowsTheParentsOpenAndKeepsIsExpanded()
         {
             var scene = WithARenamedEcho();
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             scene.Tree.CollapseAll();
             screen.Settle();
 
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Filter_TheEndOfTheSearch_ShowsTheOwnOpenState()
         {
             var scene = WithARenamedEcho();
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             scene.Tree.SearchText = "Trail";
             screen.Settle();
 
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Search_AFocusedRowThatHides_GivesTheFocusToTheCursorRow()
         {
             var scene = WithARenamedEcho();
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             screen.Settle();
             screen.View.Rows.RowOf(scene.NodeB)!.Focus();
             screen.Settle();

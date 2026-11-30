@@ -18,7 +18,7 @@ using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Popups;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests

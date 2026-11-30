@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             view = screen.View;
             window = screen.Window;
         }

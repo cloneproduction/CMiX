@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static double[] LeftsInTreeRow()
         {
             var scene = CreateScene([1]);
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 600);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 600);
             try
             {
                 var node = scene.Tree.Roots[0];

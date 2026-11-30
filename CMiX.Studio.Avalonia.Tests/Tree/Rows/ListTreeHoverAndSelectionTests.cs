@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public ListTreeHoverAndSelectionTests()
         {
             scene.Tree.SelectedNode = null;
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             view = screen.View;
             window = screen.Window;
         }

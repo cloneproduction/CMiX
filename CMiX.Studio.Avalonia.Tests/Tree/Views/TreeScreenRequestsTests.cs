@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 scene.LayerOfA(i).TextureModifierManager.AddItem(typeof(Echo));
             foreach (var node in scene.All())
                 node.IsExpanded = true;
-            (window, view) = ListTreeTestScreen.Show(scene.Tree, 400, 400);
+            (window, view) = TreeTestScreen.Show(scene.Tree, 400, 400);
             Settle();
         }
 
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private void Settle()
         {
             for (var i = 0; i < 10; i++)
-                ListTreeTestScreen.Settle(window);
+                TreeTestScreen.Settle(window);
         }
 
         private TreeNode EchoOf(int layer) =>

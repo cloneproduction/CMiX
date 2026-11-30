@@ -24,12 +24,12 @@ namespace CMiX.Studio.Avalonia.Tests
                     AddKinds(layer);
         });
 
-        private readonly ListTreeTestScreen screen;
+        private readonly TreeTestScreen screen;
 
         public TreeRowControlsTests()
         {
             scene.Tree.CollapseAll();
-            screen = ListTreeTestScreen.Show(scene.Tree, 400, 600);
+            screen = TreeTestScreen.Show(scene.Tree, 400, 600);
         }
 
         public void Dispose() => screen.Window.Close();

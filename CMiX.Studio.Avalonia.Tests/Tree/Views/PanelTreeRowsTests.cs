@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public PanelTreeRowsTests()
         {
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             view = screen.View;
             window = screen.Window;
         }
@@ -279,7 +279,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var other = new PanelProjectTree { DataContext = moved.Tree };
             var screen = new Window { Content = other, Width = 400, Height = 600 };
             screen.Show();
-            ListTreeTestScreen.Settle(screen);
+            TreeTestScreen.Settle(screen);
             var row = Assert.IsType<RowTree>(other.Rows.RowOf(moved.Tree.CompositionNodes()[1]));
             var before = PanelTreeRows.GetTop(row);
 

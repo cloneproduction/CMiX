@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             scene = CreateScene(layers, s => { if (layers.Length > 0) AddKinds(s.Layer); });
             TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 700);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 700);
             view = screen.View;
             window = screen.Window;
             scene.ClearUndo();
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests
             if (last != RawDragEventType.DragOver)
                 window.DragDrop(point, last, data, effects);
             Dispatcher.UIThread.RunJobs();
-            ListTreeTestScreen.Settle(window);
+            TreeTestScreen.Settle(window);
         }
 
         private Point RowPoint(TreeNode node)

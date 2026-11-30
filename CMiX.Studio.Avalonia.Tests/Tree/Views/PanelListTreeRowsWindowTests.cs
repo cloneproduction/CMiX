@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public PanelListTreeRowsWindowTests()
         {
             TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = ListTreeTestScreen.Show(scene.Tree, 400, 600);
+            var screen = TreeTestScreen.Show(scene.Tree, 400, 600);
             view = screen.View;
             window = screen.Window;
         }

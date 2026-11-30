@@ -10,14 +10,14 @@ using CMiX.Studio.Avalonia.Views;
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // A headless window that shows the list tree. The rows move with no animation.
-    internal sealed record ListTreeTestScreen(Window Window, PanelProjectTree View)
+    internal sealed record TreeTestScreen(Window Window, PanelProjectTree View)
     {
         // The controls below go under the tree, the first one at the bottom.
-        public static ListTreeTestScreen Show(ProjectTree tree, double width, double height, params Control[] below)
+        public static TreeTestScreen Show(ProjectTree tree, double width, double height, params Control[] below)
         {
             var view = NewView(tree);
             if (below.Length == 0)
-                return new ListTreeTestScreen(ShowWindow(view, width, height), view);
+                return new TreeTestScreen(ShowWindow(view, width, height), view);
 
             var panel = new DockPanel();
             foreach (var control in below)
@@ -26,17 +26,17 @@ namespace CMiX.Studio.Avalonia.Tests.Support
                 panel.Children.Add(control);
             }
             panel.Children.Add(view);
-            return new ListTreeTestScreen(ShowWindow(panel, width, height), view);
+            return new TreeTestScreen(ShowWindow(panel, width, height), view);
         }
 
         // The search box over the tree, as in the side panel.
-        public static (ListTreeTestScreen Screen, TextBoxSearchTree Box) ShowWithSearch(ProjectTree tree, double width, double height)
+        public static (TreeTestScreen Screen, TextBoxSearchTree Box) ShowWithSearch(ProjectTree tree, double width, double height)
         {
             var box = new TextBoxSearchTree { DataContext = tree };
             var view = NewView(tree);
             DockPanel.SetDock(box, Dock.Top);
             var window = ShowWindow(new DockPanel { Children = { box, view } }, width, height);
-            return (new ListTreeTestScreen(window, view), box);
+            return (new TreeTestScreen(window, view), box);
         }
 
         // Two views of one tree side by side, each with its own height.

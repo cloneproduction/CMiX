@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             scene.Tree.SelectedNode = null;
             scene.LayerNodeOfA(0).IsExpanded = false;
-            (window, view) = ListTreeTestScreen.Show(scene.Tree, 500, 800);
+            (window, view) = TreeTestScreen.Show(scene.Tree, 500, 800);
         }
 
         public void Dispose()

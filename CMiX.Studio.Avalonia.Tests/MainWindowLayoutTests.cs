@@ -21,7 +21,7 @@ using CMiX.UI.Panels;
 using Avalonia.Controls.Primitives;
 using CMiX.Studio.Avalonia.Settings;
 using Microsoft.Extensions.DependencyInjection;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests
             composition.LayerManager.AddItem(typeof(Layer));
             TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
             TestServiceProviderFactory.Pump();
-            Support.ListTreeTestScreen.Settle(window);
+            Support.TreeTestScreen.Settle(window);
 
             // The group Compositions, the composition, its group Layers and the layer. The tree does not show an empty group.
             Assert.Equal(before + 4, tree.Rows.RealizedRows.Count());
