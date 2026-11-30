@@ -87,14 +87,14 @@ namespace CMiX.Studio.Avalonia.Views
                     continue;
                 }
 
-                ListTreeRowSlide.Snap(control);
+                TreeRowSlide.Snap(control);
                 control.StopFlash();
                 spareRows.Keep(control);
             }
         }
 
         private bool IsKept(RowListTree control, TreePlace place) =>
-            Window.Overlaps(place.Y, place.RowHeight) || Window.Overlaps(ListTreeRowSlide.ShownTopOf(control), place.RowHeight) || control.IsKeyboardFocusWithin;
+            Window.Overlaps(place.Y, place.RowHeight) || Window.Overlaps(TreeRowSlide.ShownTopOf(control), place.RowHeight) || control.IsKeyboardFocusWithin;
 
         // A control whose row is gone or leaves the window loses its key and can take a row that comes into the window.
         private List<RowListTree> TakeLeavingRows(TreeLayout shown)
@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Views
         private void ShowRow(RowListTree control, TreeRow row, TreePlace place)
         {
             var light = dragLook?.LightOf(row.Key) ?? TreeRowLight.Rest;
-            var shownTop = ListTreeRowSlide.ShownTopOf(control);
+            var shownTop = TreeRowSlide.ShownTopOf(control);
             var moves = PanelListTreeRows.GetTop(control) != place.Y;
 
             control.DataContext = row.Node;
@@ -144,9 +144,9 @@ namespace CMiX.Studio.Avalonia.Views
             control.ShowLight(light);
             PanelListTreeRows.SetTop(control, place.Y);
             if (light == TreeRowLight.Dragged)
-                ListTreeRowSlide.Snap(control);
+                TreeRowSlide.Snap(control);
             else if (moves)
-                ListTreeRowSlide.From(control, shownTop, panel.MoveDuration);
+                TreeRowSlide.From(control, shownTop, panel.MoveDuration);
         }
 
         // A spare control, else a new control. It starts at the place its row had in the last layout, or at its place when the row is new in the tree.

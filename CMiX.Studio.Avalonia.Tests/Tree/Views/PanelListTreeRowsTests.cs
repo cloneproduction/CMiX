@@ -288,7 +288,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var transition = Assert.Single(row.Transitions!.OfType<TransformOperationsTransition>());
             var top = PanelListTreeRows.GetTop(row);
-            var shown = ListTreeRowSlide.ShownTopOf(row);
+            var shown = TreeRowSlide.ShownTopOf(row);
             screen.Close();
 
             Assert.Same(Visual.RenderTransformProperty, transition.Property);

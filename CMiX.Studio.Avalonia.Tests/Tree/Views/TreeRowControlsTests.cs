@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 Assert.False(row.IsVisible);
                 Assert.Null(row.DataContext);
-                Assert.Equal(0, ListTreeRowSlide.OffsetOf(row));
+                Assert.Equal(0, TreeRowSlide.OffsetOf(row));
             });
             Assert.All(Rows.RealizedRows, row => Assert.True(row.IsVisible));
         }
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.Equal(Rows.Layout.PlaceOf(row.Place.Key), row.Place);
                 Assert.Same(row, Rows.RowOf(node));
                 Assert.Equal(row.Place.Y, PanelListTreeRows.GetTop(row));
-                Assert.Equal(0, ListTreeRowSlide.OffsetOf(row));
+                Assert.Equal(0, TreeRowSlide.OffsetOf(row));
             });
         }
 
