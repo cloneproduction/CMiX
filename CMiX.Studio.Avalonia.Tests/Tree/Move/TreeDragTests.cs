@@ -159,10 +159,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var drag = GrabOf(EntityAt(1));
 
-            var index = ListTreeGrabSteps.StartIndexOf(drag);
+            var index = TreeGrabSteps.StartIndexOf(drag);
 
             Assert.Same(EntityAt(1), drag.Candidates[index].Slot.Target);
-            Assert.Equal(index, ListTreeGrabSteps.ShownIndexOf(drag));
+            Assert.Equal(index, TreeGrabSteps.ShownIndexOf(drag));
         }
 
         [Fact]
@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var drag = GrabOf(EntityAt(1));
             drag.PickCandidate(drag.Candidates[2]);
 
-            var index = ListTreeGrabSteps.ShownIndexOf(drag);
+            var index = TreeGrabSteps.ShownIndexOf(drag);
 
             Assert.Equal(2, index);
         }
@@ -183,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var last = drag.Candidates.Count - 1;
             drag.PickCandidate(drag.Candidates[last]);
 
-            var index = ListTreeGrabSteps.IndexBelow(drag);
+            var index = TreeGrabSteps.IndexBelow(drag);
 
             Assert.Equal(last, index);
         }
@@ -194,7 +194,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var drag = GrabOf(EntityAt(1));
             drag.PickCandidate(drag.Candidates[0]);
 
-            var index = ListTreeGrabSteps.IndexAbove(drag);
+            var index = TreeGrabSteps.IndexAbove(drag);
 
             Assert.Equal(0, index);
         }
@@ -205,8 +205,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var drag = GrabOf(EntityAt(1));
             drag.PickCandidate(drag.Candidates[2]);
 
-            var above = ListTreeGrabSteps.IndexAbove(drag);
-            var below = ListTreeGrabSteps.IndexBelow(drag);
+            var above = TreeGrabSteps.IndexAbove(drag);
+            var below = TreeGrabSteps.IndexBelow(drag);
 
             Assert.Equal(1, above);
             Assert.Equal(3, below);

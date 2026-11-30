@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Views
             keyMovePoint = pointer;
             lastPointer = pointer;
             Input.AttachToWindow(window);
-            ShowAt(Session.Drag is { } drag ? ListTreeGrabSteps.StartIndexOf(drag) : -1);
+            ShowAt(Session.Drag is { } drag ? TreeGrabSteps.StartIndexOf(drag) : -1);
             ShowGrabbing();
         }
 
@@ -92,13 +92,13 @@ namespace CMiX.Studio.Avalonia.Views
         public void StepUp()
         {
             if (Session.Drag is { Candidates.Count: > 0 } drag)
-                StepTo(ListTreeGrabSteps.IndexAbove(drag));
+                StepTo(TreeGrabSteps.IndexAbove(drag));
         }
 
         public void StepDown()
         {
             if (Session.Drag is { Candidates.Count: > 0 } drag)
-                StepTo(ListTreeGrabSteps.IndexBelow(drag));
+                StepTo(TreeGrabSteps.IndexBelow(drag));
         }
 
         // At the start place a confirm ends the grab with no move, as in Blender.
