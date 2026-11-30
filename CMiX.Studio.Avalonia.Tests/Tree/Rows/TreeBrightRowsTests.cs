@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ((Layer)scene.B.LayerManager.ManagerData.Items[1]).ModelEntityManager.AddItem(typeof(Entity));
         }
 
-        private static ListTreeRowKey Key(TreeNode node) => ListTreeKeys.Of(node);
+        private static TreeRowKey Key(TreeNode node) => ListTreeKeys.Of(node);
 
         private TreeLight LightOf(Scene scene, TreeNode source)
         {

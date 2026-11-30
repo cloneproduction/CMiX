@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static bool IsInside(TreeCandidate candidate, TreeNode target) =>
             candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, target.Item);
 
-        private RowListTree RowOf(ListTreeRowKey key) => Assert.IsType<RowListTree>(Panel.RowOf(key));
+        private RowListTree RowOf(TreeRowKey key) => Assert.IsType<RowListTree>(Panel.RowOf(key));
 
         private static Color ColorOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.Transparent;
 

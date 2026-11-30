@@ -37,13 +37,13 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeNode? DropTarget => dropTarget;
 
-        public FrameListTreeCard? CardAreaOf(ListTreeRowKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
+        public FrameListTreeCard? CardAreaOf(TreeRowKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
 
         public void Show(IReadOnlyList<TreeRow> rows, TreeLayout shown)
         {
             var window = panel.RowWindow;
             var cards = new List<(TreeRow Row, TreePlace Place)>();
-            var cardKeys = new HashSet<ListTreeRowKey>();
+            var cardKeys = new HashSet<TreeRowKey>();
             foreach (var row in rows)
             {
                 if (shown.PlaceOf(row.Key) is { CanToggle: true } place && window.Overlaps(place.Y, place.AreaHeight))
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Views
                 }
             }
 
-            var kept = new Dictionary<ListTreeRowKey, FrameListTreeCard>();
+            var kept = new Dictionary<TreeRowKey, FrameListTreeCard>();
             foreach (var area in areas)
             {
                 if (cardKeys.Contains(area.Place!.Key))
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // An area that stays in the window keeps its control. A card that comes into the window takes a spare control first.
-        private FrameListTreeCard AreaOf(Dictionary<ListTreeRowKey, FrameListTreeCard> kept, TreeRow row, TreePlace place)
+        private FrameListTreeCard AreaOf(Dictionary<TreeRowKey, FrameListTreeCard> kept, TreeRow row, TreePlace place)
         {
             if (!kept.Remove(place.Key, out var area))
                 area = spareAreas.Take() ?? AddArea();

@@ -17,20 +17,20 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
             return new TreeLight(targets, BrightRowsOf(rows, targets, source));
         }
 
-        private static IReadOnlySet<ListTreeRowKey> PossibleTargetsOf(
-            IReadOnlyDictionary<ListTreeRowKey, TreeRow> rows, TreeRow source, IEnumerable<TreeCandidate> candidates)
+        private static IReadOnlySet<TreeRowKey> PossibleTargetsOf(
+            IReadOnlyDictionary<TreeRowKey, TreeRow> rows, TreeRow source, IEnumerable<TreeCandidate> candidates)
         {
-            var targets = candidates.Select(candidate => candidate.LiveHolderIn(rows)).OfType<ListTreeRowKey>().ToHashSet();
+            var targets = candidates.Select(candidate => candidate.LiveHolderIn(rows)).OfType<TreeRowKey>().ToHashSet();
             if (source.Key.Parent is { } parent)
                 targets.Add(parent);
 
             return targets;
         }
 
-        private static IReadOnlySet<ListTreeRowKey> BrightRowsOf(
-            IReadOnlyDictionary<ListTreeRowKey, TreeRow> rows, IReadOnlySet<ListTreeRowKey> targets, TreeRow source)
+        private static IReadOnlySet<TreeRowKey> BrightRowsOf(
+            IReadOnlyDictionary<TreeRowKey, TreeRow> rows, IReadOnlySet<TreeRowKey> targets, TreeRow source)
         {
-            var bright = new HashSet<ListTreeRowKey>(targets) { source.Key };
+            var bright = new HashSet<TreeRowKey>(targets) { source.Key };
             bright.UnionWith(CardsOfLists(rows, targets));
             foreach (var target in targets)
                 if (rows.TryGetValue(target, out var row))
@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         }
 
         // The card that owns a target list stays bright, but its other lists do not.
-        private static IEnumerable<ListTreeRowKey> CardsOfLists(IReadOnlyDictionary<ListTreeRowKey, TreeRow> rows, IEnumerable<ListTreeRowKey> targets) =>
-            targets.Where(target => rows.TryGetValue(target, out var row) && row.IsGroup).Select(target => target.Parent).OfType<ListTreeRowKey>();
+        private static IEnumerable<TreeRowKey> CardsOfLists(IReadOnlyDictionary<TreeRowKey, TreeRow> rows, IEnumerable<TreeRowKey> targets) =>
+            targets.Where(target => rows.TryGetValue(target, out var row) && row.IsGroup).Select(target => target.Parent).OfType<TreeRowKey>();
     }
 }

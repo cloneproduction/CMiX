@@ -18,19 +18,19 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public static TreeSnapshot Of(TreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
         {
             var plan = TreeMovePlan.Of(block, slot);
-            var holders = new List<ListTreeRowKey>();
+            var holders = new List<TreeRowKey>();
             var moved = RowsOf(snapshot.Roots, plan, holders);
             return new TreeSnapshot(Opened(moved, OpenedBy(HoldersToOpen(plan, holders))));
         }
 
         // A move in its own list opens only the holder of the slot. A move to another list opens every holder of that list.
-        private static IReadOnlyList<ListTreeRowKey> HoldersToOpen(TreeMovePlan plan, IReadOnlyList<ListTreeRowKey> holders) =>
+        private static IReadOnlyList<TreeRowKey> HoldersToOpen(TreeMovePlan plan, IReadOnlyList<TreeRowKey> holders) =>
             plan.IsInItsOwnList ? new[] { plan.Holder } : holders;
 
-        private static IReadOnlyList<TreeRow> RowsOf(IReadOnlyList<TreeRow> rows, TreeMovePlan plan, List<ListTreeRowKey> holders) =>
+        private static IReadOnlyList<TreeRow> RowsOf(IReadOnlyList<TreeRow> rows, TreeMovePlan plan, List<TreeRowKey> holders) =>
             SameOr(rows, rows.Select(row => RowOf(row, plan, holders)).Where(row => row.IsShown).ToArray());
 
-        private static TreeRow RowOf(TreeRow row, TreeMovePlan plan, List<ListTreeRowKey> holders)
+        private static TreeRow RowOf(TreeRow row, TreeMovePlan plan, List<TreeRowKey> holders)
         {
             var children = RowsOf(ChildrenWithoutSource(row, plan), plan, holders);
             if (ReferenceEquals(row.Key.Model, plan.To))
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private static IReadOnlyList<TreeRow> SameOr(IReadOnlyList<TreeRow> before, IReadOnlyList<TreeRow> after) =>
             after.SequenceEqual(before, ReferenceEqualityComparer.Instance) ? before : after;
 
-        private static IReadOnlyList<TreeRow> WithMovedRow(TreeRow holder, IReadOnlyList<TreeRow> children, TreeMovePlan plan, List<ListTreeRowKey> holders)
+        private static IReadOnlyList<TreeRow> WithMovedRow(TreeRow holder, IReadOnlyList<TreeRow> children, TreeMovePlan plan, List<TreeRowKey> holders)
         {
             holders.Add(holder.Key);
             var rows = children.ToList();
@@ -68,9 +68,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The list has no row yet because option E hides an empty list.
-        private static IReadOnlyList<TreeRow> WithGroupRow(TreeRow parent, IReadOnlyList<TreeRow> children, TreeMovePlan plan, List<ListTreeRowKey> holders)
+        private static IReadOnlyList<TreeRow> WithGroupRow(TreeRow parent, IReadOnlyList<TreeRow> children, TreeMovePlan plan, List<TreeRowKey> holders)
         {
-            var key = new ListTreeRowKey(plan.To, parent.Key);
+            var key = new TreeRowKey(plan.To, parent.Key);
             holders.Add(key);
             var group = plan.GroupNodeOf(parent);
             var groupRow = new TreeRow(key, group, parent.Depth + 1, IsCard: true, IsGroup: true, group?.IsExpanded ?? false,
@@ -84,29 +84,29 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             plan.HidesListIn(children.Select(child => child.Key.Model)) && ListTreeRowLists.IndexOf(ListTreeRowLists.Of(row), plan.To) >= 0;
 
         // The row in the holder of the slot keeps the source node. A second holder of the same list has no node.
-        private static TreeRow NewRowUnder(ListTreeRowKey parent, int depth, TreeMoveMember member, TreeMovePlan plan) =>
+        private static TreeRow NewRowUnder(TreeRowKey parent, int depth, TreeMoveMember member, TreeMovePlan plan) =>
             parent.Equals(plan.Holder)
                 ? Closed(Moved(member.Row, parent, depth))
                 : Closed(Mirrored(member.Row, parent, depth));
 
         private static TreeRow Closed(TreeRow row) => row with { IsExpanded = false };
 
-        private static TreeRow Moved(TreeRow row, ListTreeRowKey parent, int depth)
+        private static TreeRow Moved(TreeRow row, TreeRowKey parent, int depth)
         {
-            var key = new ListTreeRowKey(row.Key.Model, parent);
+            var key = new TreeRowKey(row.Key.Model, parent);
             return row with { Key = key, Depth = depth, Children = row.Children.Select(child => Moved(child, key, depth + 1)).ToArray() };
         }
 
-        private static TreeRow Mirrored(TreeRow row, ListTreeRowKey parent, int depth)
+        private static TreeRow Mirrored(TreeRow row, TreeRowKey parent, int depth)
         {
-            var key = new ListTreeRowKey(row.Key.Model, parent);
+            var key = new TreeRowKey(row.Key.Model, parent);
             return row with { Key = key, Node = null, Depth = depth, Children = row.Children.Select(child => Mirrored(child, key, depth + 1)).ToArray() };
         }
 
         // A drop opens every row on the path to a list that gets the row.
-        private static IReadOnlySet<ListTreeRowKey> OpenedBy(IEnumerable<ListTreeRowKey> holders)
+        private static IReadOnlySet<TreeRowKey> OpenedBy(IEnumerable<TreeRowKey> holders)
         {
-            var opened = new HashSet<ListTreeRowKey>();
+            var opened = new HashSet<TreeRowKey>();
             foreach (var holder in holders)
                 for (var key = holder; key != null; key = key.Parent)
                     opened.Add(key);
@@ -114,10 +114,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return opened;
         }
 
-        private static IReadOnlyList<TreeRow> Opened(IReadOnlyList<TreeRow> rows, IReadOnlySet<ListTreeRowKey> opened) =>
+        private static IReadOnlyList<TreeRow> Opened(IReadOnlyList<TreeRow> rows, IReadOnlySet<TreeRowKey> opened) =>
             SameOr(rows, rows.Select(row => Opened(row, opened)).ToArray());
 
-        private static TreeRow Opened(TreeRow row, IReadOnlySet<ListTreeRowKey> opened)
+        private static TreeRow Opened(TreeRow row, IReadOnlySet<TreeRowKey> opened)
         {
             var children = Opened(row.Children, opened);
             var isExpanded = row.IsExpanded || opened.Contains(row.Key);

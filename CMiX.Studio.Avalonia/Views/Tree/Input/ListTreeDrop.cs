@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private static TreeCardOpenState? OpenStateOf(IReadOnlyList<TreeCardOpenState> states, TreeNode node) =>
-            states.FirstOrDefault(state => ReferenceEquals(state.Model, ListTreeRowKey.ModelOf(node)));
+            states.FirstOrDefault(state => ReferenceEquals(state.Model, TreeRowKey.ModelOf(node)));
 
         private static async Task ObserveAsync(Task drop)
         {

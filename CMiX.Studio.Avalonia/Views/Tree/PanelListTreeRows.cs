@@ -47,12 +47,12 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeSizes Sizes => new(RowHeight, RowGap, Indent);
 
-        public RowListTree? RowOf(ListTreeRowKey key) => rowControls.RowOf(key);
+        public RowListTree? RowOf(TreeRowKey key) => rowControls.RowOf(key);
 
         public RowListTree? RowOf(TreeNode node) => rowControls.RowOf(node);
 
         // Null for a row outside the row window: no control is made.
-        public RowListTree? RealizedRowOf(ListTreeRowKey key) => rowControls.RealizedRowOf(key);
+        public RowListTree? RealizedRowOf(TreeRowKey key) => rowControls.RealizedRowOf(key);
 
         public IEnumerable<RowListTree> RealizedRows => rowControls.RealizedRows;
 

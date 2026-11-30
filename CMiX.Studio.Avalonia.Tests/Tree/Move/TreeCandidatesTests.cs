@@ -36,14 +36,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // A row with no node at the end of the list, as a copy that the live tree does not have yet.
-        private static TreeSnapshot WithACopyRow(TreeSnapshot live, ListTreeRowKey list) =>
+        private static TreeSnapshot WithACopyRow(TreeSnapshot live, TreeRowKey list) =>
             new(live.Roots.Select(row => WithACopyRowIn(row, list)).ToArray());
 
-        private static TreeRow WithACopyRowIn(TreeRow row, ListTreeRowKey list)
+        private static TreeRow WithACopyRowIn(TreeRow row, TreeRowKey list)
         {
             var children = row.Children.Select(child => WithACopyRowIn(child, list)).ToList();
             if (row.Key.Equals(list))
-                children.Add(new TreeRow(new ListTreeRowKey(new object(), row.Key), null, row.Depth + 1, false, false, false, []));
+                children.Add(new TreeRow(new TreeRowKey(new object(), row.Key), null, row.Depth + 1, false, false, false, []));
 
             return row with { Children = children };
         }

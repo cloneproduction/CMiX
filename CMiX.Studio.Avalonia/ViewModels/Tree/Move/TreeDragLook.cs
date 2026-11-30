@@ -13,14 +13,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // The tree during a drag: the rows and the layout of the current candidate, the light of each row and the drop target.
     public sealed class TreeDragLook
     {
-        private readonly IReadOnlyDictionary<ListTreeRowKey, TreeRow> liveRows;
+        private readonly IReadOnlyDictionary<TreeRowKey, TreeRow> liveRows;
         private readonly TreeLight light;
         private readonly TreeBlock block;
-        private ListTreeRowKey? holder;
+        private TreeRowKey? holder;
         private bool isHolderRead;
         private bool? isSameParent;
 
-        private TreeDragLook(TreeCandidate candidate, IReadOnlyList<TreeRow> rows, IReadOnlyDictionary<ListTreeRowKey, TreeRow> liveRows,
+        private TreeDragLook(TreeCandidate candidate, IReadOnlyList<TreeRow> rows, IReadOnlyDictionary<TreeRowKey, TreeRow> liveRows,
             TreeLight light, TreeBlock block)
         {
             Candidate = candidate;
@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public TreeLayout Layout => Candidate.Layout;
 
-        public ListTreeRowKey Dragged => Candidate.Place.Key;
+        public TreeRowKey Dragged => Candidate.Place.Key;
 
         // Null for a reorder in the same parent: the moving row shows the place.
         public TreeNode? DropTarget => IsSameParent ? null : HolderNode;
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         private bool IsSameParent => isSameParent ??= Equals(Dragged.Parent, block.Pressed.Key.Parent);
 
-        private ListTreeRowKey? Holder
+        private TreeRowKey? Holder
         {
             get
             {
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // A row that the live tree does not have is new in the candidate: the moved row or its list. It stays bright.
-        public ListTreeRowLight LightOf(ListTreeRowKey key)
+        public ListTreeRowLight LightOf(TreeRowKey key)
         {
             if (key.Equals(Dragged) || IsOtherRowOfTheBlock(key))
                 return ListTreeRowLight.Dragged;
@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The other rows of the block land next to the pressed row, under the same parent.
-        private bool IsOtherRowOfTheBlock(ListTreeRowKey key) =>
+        private bool IsOtherRowOfTheBlock(TreeRowKey key) =>
             block.Rows.Count > 1 && Equals(key.Parent, Dragged.Parent) && block.Rows.Any(row => ReferenceEquals(row.Key.Model, key.Model));
     }
 }

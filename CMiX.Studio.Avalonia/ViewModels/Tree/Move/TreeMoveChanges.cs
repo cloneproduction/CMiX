@@ -37,20 +37,20 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public bool IsOpened(TreeCountedRow row) => opened.Rows.Contains(row);
 
         // A key with no live row is the group row of a hidden list.
-        public bool IsOpened(ListTreeRowKey key) => opened.Keys.Contains(key);
+        public bool IsOpened(TreeRowKey key) => opened.Keys.Contains(key);
 
         // In tree order: the changed children and the rows of the source that leave.
         public IReadOnlyList<TreeCountedRow> ChangedChildrenOf(TreeCountedRow row) =>
             changed.Children.TryGetValue(row, out var children) ? children : Array.Empty<TreeCountedRow>();
 
-        public ListTreeRowKey GroupKeyOf(TreeCountedRow owner) => GroupKeyOf(owner, plan);
+        public TreeRowKey GroupKeyOf(TreeCountedRow owner) => GroupKeyOf(owner, plan);
 
         public static TreeMoveChanges Of(TreeCountedTree tree, TreeMovePlan plan)
         {
             var holders = new HashSet<TreeCountedRow>(tree.RowsOf(plan.To));
             var hiddenListOwners = new HashSet<TreeCountedRow>(tree.OwnersOf(plan.To).Where(owner => IsHiddenListOwner(owner, plan, holders)));
             var openedRows = new HashSet<TreeCountedRow>();
-            var openedKeys = new HashSet<ListTreeRowKey>();
+            var openedKeys = new HashSet<TreeRowKey>();
             if (plan.IsInItsOwnList)
                 OpenKey(tree, plan.Holder, openedRows, openedKeys);
             else
@@ -71,11 +71,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private static bool IsHiddenListOwner(TreeCountedRow owner, TreeMovePlan plan, IReadOnlySet<TreeCountedRow> holders) =>
             !holders.Contains(owner) && plan.HidesListIn(owner.Children.Select(child => child.Model));
 
-        private static ListTreeRowKey GroupKeyOf(TreeCountedRow owner, TreeMovePlan plan) => new(plan.To, owner.Row.Key);
+        private static TreeRowKey GroupKeyOf(TreeCountedRow owner, TreeMovePlan plan) => new(plan.To, owner.Row.Key);
 
         // A move to another list opens every row that shows that list. A move in its own list opens only the holder of the slot.
         private static void OpenHolders(TreeCountedTree tree, TreeMovePlan plan, IEnumerable<TreeCountedRow> holders, IEnumerable<TreeCountedRow> hiddenListOwners,
-            HashSet<TreeCountedRow> openedRows, HashSet<ListTreeRowKey> openedKeys)
+            HashSet<TreeCountedRow> openedRows, HashSet<TreeRowKey> openedKeys)
         {
             foreach (var holder in holders)
                 AddWithParents(tree, holder, openedRows);
@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             }
         }
 
-        private static void OpenKey(TreeCountedTree tree, ListTreeRowKey? key, HashSet<TreeCountedRow> openedRows, HashSet<ListTreeRowKey> openedKeys)
+        private static void OpenKey(TreeCountedTree tree, TreeRowKey? key, HashSet<TreeCountedRow> openedRows, HashSet<TreeRowKey> openedKeys)
         {
             for (; key != null; key = key.Parent)
             {
@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The rows that the drop opens, and the keys of the group rows of hidden lists that it opens.
-        private sealed record Opened(IReadOnlySet<TreeCountedRow> Rows, IReadOnlySet<ListTreeRowKey> Keys);
+        private sealed record Opened(IReadOnlySet<TreeCountedRow> Rows, IReadOnlySet<TreeRowKey> Keys);
 
         // The rows that the move changes, and for each the changed children.
         private sealed record Changed(IReadOnlySet<TreeCountedRow> Rows, IReadOnlyDictionary<TreeCountedRow, List<TreeCountedRow>> Children);

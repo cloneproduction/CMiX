@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
                 return null;
 
             return IndexAt(holder, InsertOf(holder)!.Index) is { } index
-                ? PlaceAt(new ListTreeRowKey(Pressed.Key.Model, holder.Row.Key), index + CountBeforePressedIn(holder), holder.Row.Depth + 1)
+                ? PlaceAt(new TreeRowKey(Pressed.Key.Model, holder.Row.Key), index + CountBeforePressedIn(holder), holder.Row.Depth + 1)
                 : null;
         }
 
@@ -68,10 +68,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             if (owner == null || !IsGroupOpen(owner) || IndexAt(owner, GroupIndexIn(owner)) is not { } groupIndex)
                 return null;
 
-            return PlaceAt(new ListTreeRowKey(Pressed.Key.Model, changes.GroupKeyOf(owner)), groupIndex + 1 + plan.PressedIndex, owner.Row.Depth + 2);
+            return PlaceAt(new TreeRowKey(Pressed.Key.Model, changes.GroupKeyOf(owner)), groupIndex + 1 + plan.PressedIndex, owner.Row.Depth + 2);
         }
 
-        private TreePlace PlaceAt(ListTreeRowKey key, int index, int depth)
+        private TreePlace PlaceAt(TreeRowKey key, int index, int depth)
         {
             var sizes = tree.Sizes;
             return new TreePlace(key, index * sizes.Pitch, sizes.RowHeight, sizes.Pitch - sizes.Gap, depth, depth * sizes.Indent, Pressed.Children.Count > 0);

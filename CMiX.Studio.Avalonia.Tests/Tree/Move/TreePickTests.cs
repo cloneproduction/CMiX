@@ -198,7 +198,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(kept, picked);
         }
 
-        private static readonly TreePlace RowPlace = new(new ListTreeRowKey(new object(), null), 70, 32, 32, 2, 32, false);
+        private static readonly TreePlace RowPlace = new(new TreeRowKey(new object(), null), 70, 32, 32, 2, 32, false);
 
         [Fact]
         public void At_APointerOnARow_KeepsThePointerAndItsOffsetInTheRow()

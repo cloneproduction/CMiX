@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public TreeLayout Layout => layout ??= TreeLayout.Of(Snapshot, sizes);
 
         // The live row that gets the dropped row, null at the root. Option E hides an empty list, so its card is the holder that the live tree shows.
-        public ListTreeRowKey? LiveHolderIn(IReadOnlyDictionary<ListTreeRowKey, TreeRow> liveRows)
+        public TreeRowKey? LiveHolderIn(IReadOnlyDictionary<TreeRowKey, TreeRow> liveRows)
         {
             var parent = Place.Key.Parent;
             return parent == null || liveRows.ContainsKey(parent) ? parent : Slot.ShownTarget;

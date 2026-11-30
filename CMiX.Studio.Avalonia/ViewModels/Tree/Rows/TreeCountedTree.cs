@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 
         public TreeCountedRow? ParentOf(TreeCountedRow row) => built.Parents.GetValueOrDefault(row);
 
-        public TreeCountedRow? RowOf(ListTreeRowKey? key) => key != null ? built.RowsByKey.GetValueOrDefault(key) : null;
+        public TreeCountedRow? RowOf(TreeRowKey? key) => key != null ? built.RowsByKey.GetValueOrDefault(key) : null;
 
         // Only the rows that the move keeps: the row of the source in the list that it leaves goes out, with its rows.
         public IEnumerable<TreeCountedRow> RowsOf(object model) => built.RowsByModel.GetValueOrDefault(model) ?? Enumerable.Empty<TreeCountedRow>();
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         }
 
         private static TreeRow RootRowOf(TreeSnapshot snapshot) =>
-            new(new ListTreeRowKey(snapshot, null), null, -1, IsCard: false, IsGroup: false, IsExpanded: true, snapshot.Roots);
+            new(new TreeRowKey(snapshot, null), null, -1, IsCard: false, IsGroup: false, IsExpanded: true, snapshot.Roots);
 
         private sealed class Builder
         {
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 
             public Dictionary<TreeCountedRow, TreeCountedRow> Parents { get; } = new();
 
-            public Dictionary<ListTreeRowKey, TreeCountedRow> RowsByKey { get; } = new();
+            public Dictionary<TreeRowKey, TreeCountedRow> RowsByKey { get; } = new();
 
             public Dictionary<object, List<TreeCountedRow>> RowsByModel { get; } = new(ReferenceEqualityComparer.Instance);
 

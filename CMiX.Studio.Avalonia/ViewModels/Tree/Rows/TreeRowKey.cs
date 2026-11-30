@@ -9,13 +9,13 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The model is the item of an item row or the list of a group row. A copy can later get a marker model.
-    public sealed record ListTreeRowKey(object Model, ListTreeRowKey? Parent)
+    public sealed record TreeRowKey(object Model, TreeRowKey? Parent)
     {
-        public static ListTreeRowKey Of(TreeNode node, ListTreeRowKey? parent) => new(ModelOf(node), parent);
+        public static TreeRowKey Of(TreeNode node, TreeRowKey? parent) => new(ModelOf(node), parent);
 
         public static object ModelOf(TreeNode node) => (object?)node.Item ?? (object?)node.ChildManager ?? node;
 
-        public bool Equals(ListTreeRowKey? other) =>
+        public bool Equals(TreeRowKey? other) =>
             other is not null && ReferenceEquals(Model, other.Model) && Equals(Parent, other.Parent);
 
         public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(Model), Parent);

@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The move of a block to a slot. The holder is the row that shows the list of the slot. The index is in the list after the block leaves it.
-    public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, ListTreeRowKey Holder)
+    public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, TreeRowKey Holder)
     {
         public bool IsInItsOwnList => Members.All(member => ReferenceEquals(member.From, To));
 
@@ -65,12 +65,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return listPlace.Index - members.Count(member => ReferenceEquals(member.From, listPlace.List) && items.IndexOf(member.Item) < listPlace.Index);
         }
 
-        private static ListTreeRowKey HolderOf(TreeSlot slot)
+        private static TreeRowKey HolderOf(TreeSlot slot)
         {
             if (slot.Position != DropPosition.Inside)
                 return slot.ShownTarget.Parent!;
 
-            return ReferenceEquals(slot.ShownTarget.Model, slot.ListPlace.List) ? slot.ShownTarget : new ListTreeRowKey(slot.ListPlace.List, slot.ShownTarget);
+            return ReferenceEquals(slot.ShownTarget.Model, slot.ListPlace.List) ? slot.ShownTarget : new TreeRowKey(slot.ListPlace.List, slot.ShownTarget);
         }
     }
 }

@@ -18,9 +18,9 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private readonly PanelListTreeRows panel;
         private readonly ListTreeSurfaces surfaces;
-        private readonly Dictionary<ListTreeRowKey, RowListTree> rowsByKey = new();
-        private readonly Dictionary<ListTreeRowKey, TreeRow> shownRows = new();
-        private readonly Dictionary<TreeNode, ListTreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<TreeRowKey, RowListTree> rowsByKey = new();
+        private readonly Dictionary<TreeRowKey, TreeRow> shownRows = new();
+        private readonly Dictionary<TreeNode, TreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
         private readonly ListTreeSpareControls<RowListTree> spareRows = new();
 
         private TreeLayout layout = TreeArrangement.Empty.Layout;
@@ -36,10 +36,10 @@ namespace CMiX.Studio.Avalonia.Views
 
         public IEnumerable<RowListTree> RealizedRows => rowsByKey.Values;
 
-        public RowListTree? RealizedRowOf(ListTreeRowKey key) => rowsByKey.GetValueOrDefault(key);
+        public RowListTree? RealizedRowOf(TreeRowKey key) => rowsByKey.GetValueOrDefault(key);
 
         // A shown row outside the window gets its control now, so a reveal, a focus or a rename finds it.
-        public RowListTree? RowOf(ListTreeRowKey key) => RealizedRowOf(key) ?? RealizeOutsideWindow(key);
+        public RowListTree? RowOf(TreeRowKey key) => RealizedRowOf(key) ?? RealizeOutsideWindow(key);
 
         public RowListTree? RowOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? RowOf(key) : null;
 
@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Views
             }
         }
 
-        private RowListTree? RealizeOutsideWindow(ListTreeRowKey key)
+        private RowListTree? RealizeOutsideWindow(TreeRowKey key)
         {
             if (!shownRows.TryGetValue(key, out var row) || layout.PlaceOf(key) is not { } place)
                 return null;
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // A spare control, else a new control. It starts at the place its row had in the last layout, or at its place when the row is new in the tree.
-        private RowListTree TakeRow(ListTreeRowKey key, TreePlace start)
+        private RowListTree TakeRow(TreeRowKey key, TreePlace start)
         {
             var control = spareRows.Take() ?? AddRow();
             PanelListTreeRows.SetTop(control, start.Y);

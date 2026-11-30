@@ -11,13 +11,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     // The open state of a card and of every card under it, by model: a move to another list builds new nodes for the same models.
     public sealed record TreeCardOpenState(object Model, bool IsExpanded, IReadOnlyList<TreeCardOpenState> Children)
     {
-        public static TreeCardOpenState Of(TreeNode node) => new(ListTreeRowKey.ModelOf(node), node.IsExpanded, node.Children.Select(Of).ToArray());
+        public static TreeCardOpenState Of(TreeNode node) => new(TreeRowKey.ModelOf(node), node.IsExpanded, node.Children.Select(Of).ToArray());
 
         public void RestoreOn(TreeNode node)
         {
             node.IsExpanded = IsExpanded;
             foreach (var child in node.Children)
-                if (Children.FirstOrDefault(state => ReferenceEquals(state.Model, ListTreeRowKey.ModelOf(child))) is { } state)
+                if (Children.FirstOrDefault(state => ReferenceEquals(state.Model, TreeRowKey.ModelOf(child))) is { } state)
                     state.RestoreOn(child);
         }
     }

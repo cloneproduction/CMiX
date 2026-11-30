@@ -10,9 +10,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     public sealed class TreeLayout
     {
-        private readonly IReadOnlyDictionary<ListTreeRowKey, TreePlace> placeByKey;
+        private readonly IReadOnlyDictionary<TreeRowKey, TreePlace> placeByKey;
 
-        private TreeLayout(IReadOnlyList<TreePlace> places, IReadOnlyDictionary<ListTreeRowKey, TreePlace> placeByKey, double totalHeight)
+        private TreeLayout(IReadOnlyList<TreePlace> places, IReadOnlyDictionary<TreeRowKey, TreePlace> placeByKey, double totalHeight)
         {
             Places = places;
             this.placeByKey = placeByKey;
@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         public double TotalHeight { get; }
 
         // Null when the row is under a closed card or not in the snapshot.
-        public TreePlace? PlaceOf(ListTreeRowKey key) => placeByKey.GetValueOrDefault(key);
+        public TreePlace? PlaceOf(TreeRowKey key) => placeByKey.GetValueOrDefault(key);
 
         public static TreeLayout Of(TreeSnapshot snapshot, TreeSizes sizes)
         {

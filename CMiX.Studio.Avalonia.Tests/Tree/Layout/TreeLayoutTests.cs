@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static TreeLayout LayoutOf(params TreeRow[] roots) => TreeLayout.Of(new TreeSnapshot(roots), TreeSizes.Default);
 
-        private ListTreeRowKey KeyOf(int node) => ListTreeKeys.Of(nodes[node]);
+        private TreeRowKey KeyOf(int node) => ListTreeKeys.Of(nodes[node]);
 
         private TreePlace PlaceOf(TreeLayout layout, int node) => Assert.IsType<TreePlace>(layout.PlaceOf(KeyOf(node)));
 

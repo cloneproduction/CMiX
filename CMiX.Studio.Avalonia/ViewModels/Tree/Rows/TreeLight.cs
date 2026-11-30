@@ -8,16 +8,16 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     // The keys are rows of the live snapshot. Every row that is not bright is dimmed.
     public sealed class TreeLight
     {
-        public TreeLight(IReadOnlySet<ListTreeRowKey> possibleTargets, IReadOnlySet<ListTreeRowKey> brightRows)
+        public TreeLight(IReadOnlySet<TreeRowKey> possibleTargets, IReadOnlySet<TreeRowKey> brightRows)
         {
             PossibleTargets = possibleTargets;
             BrightRows = brightRows;
         }
 
-        public IReadOnlySet<ListTreeRowKey> PossibleTargets { get; }
+        public IReadOnlySet<TreeRowKey> PossibleTargets { get; }
 
-        public IReadOnlySet<ListTreeRowKey> BrightRows { get; }
+        public IReadOnlySet<TreeRowKey> BrightRows { get; }
 
-        public bool IsBright(ListTreeRowKey key) => BrightRows.Contains(key);
+        public bool IsBright(TreeRowKey key) => BrightRows.Contains(key);
     }
 }
