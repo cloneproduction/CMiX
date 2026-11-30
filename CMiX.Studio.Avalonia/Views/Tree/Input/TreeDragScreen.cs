@@ -8,14 +8,14 @@ using CMiX.UI.Drag;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The cursor of the rows and the note under them during a drag of the tree.
-    internal sealed class ListTreeDragScreen
+    internal sealed class TreeDragScreen
     {
         private readonly Cursor moveCursor = DragCursorMove.Create();
         private readonly ScrollViewer scroller;
         private readonly TextBlock note;
         private Cursor? cursorBefore;
 
-        public ListTreeDragScreen(ScrollViewer scroller, TextBlock note)
+        public TreeDragScreen(ScrollViewer scroller, TextBlock note)
         {
             this.scroller = scroller;
             this.note = note;

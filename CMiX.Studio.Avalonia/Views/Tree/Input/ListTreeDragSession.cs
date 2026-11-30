@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private ProjectTree? tree;
         private TreeDrag? drag;
-        private ListTreeDragScreen? screen;
+        private TreeDragScreen? screen;
         private TreePoint lastPoint = new(0, 0);
         private IReadOnlyList<TreeCardOpenState> openBefore = Array.Empty<TreeCardOpenState>();
         private TreeSlot? keyedSlot;
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private PanelTreeRows Rows => Context.Rows;
 
-        private ListTreeDragScreen Screen => screen ??= new ListTreeDragScreen(Context.Scroller, Context.DragNote);
+        private TreeDragScreen Screen => screen ??= new TreeDragScreen(Context.Scroller, Context.DragNote);
 
         private TreeDragRest Rest => Part<TreeDragRest>();
 
