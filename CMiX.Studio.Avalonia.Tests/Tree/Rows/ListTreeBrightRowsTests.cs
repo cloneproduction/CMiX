@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
             var row = snapshot.VisibleRows().Single(visible => ReferenceEquals(visible.Node, source));
-            var candidates = new ListTreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(snapshot, row);
+            var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(snapshot, row);
             return ListTreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), row, candidates);
         }
 

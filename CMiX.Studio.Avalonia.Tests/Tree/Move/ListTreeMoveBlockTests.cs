@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static IReadOnlyList<TreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
         {
             var service = new TreeDropRules();
-            return new ListTreeCandidates(new TreeSlots(service), service, TreeSizes.Default).SlotsOf(snapshot, block);
+            return new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).SlotsOf(snapshot, block);
         }
 
         private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, TreeSlot slot)

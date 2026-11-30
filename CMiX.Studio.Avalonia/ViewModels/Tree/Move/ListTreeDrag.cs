@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // One drag of a row or of a block of the tree: the candidates of the live tree and the one that the pointer picks.
     public sealed class ListTreeDrag
     {
-        private readonly ListTreeCandidates candidates;
+        private readonly TreeCandidates candidates;
         private readonly ListTreePick pick;
 
         private ListTreeLiveRows liveRows = ListTreeLiveRows.Of(new ListTreeSnapshot(Array.Empty<ListTreeRow>()));
@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
         private ListTreeLight? light;
 
-        public ListTreeDrag(ListTreeCandidates candidates, ListTreePick pick, ListTreeDragNodes nodes, ListTreePress press)
+        public ListTreeDrag(TreeCandidates candidates, ListTreePick pick, ListTreeDragNodes nodes, ListTreePress press)
         {
             this.candidates = candidates;
             this.pick = pick;
@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             var service = tree.DropRules;
             var snapshot = ListTreeSnapshot.Of(tree.Roots);
             var nodes = ListTreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
-            var drag = new ListTreeDrag(new ListTreeCandidates(new TreeSlots(service), service, sizes), pick, nodes, press);
+            var drag = new ListTreeDrag(new TreeCandidates(new TreeSlots(service), service, sizes), pick, nodes, press);
             drag.MakeCandidates(snapshot);
             return drag;
         }

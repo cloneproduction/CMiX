@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var service = new TreeDropRules();
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
-            var candidates = new ListTreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
+            var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
             return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));
         }
 

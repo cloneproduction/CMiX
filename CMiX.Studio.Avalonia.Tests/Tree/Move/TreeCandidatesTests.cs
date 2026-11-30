@@ -17,7 +17,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The candidates of a drag and the near card of a candidate.
-    public class ListTreeCandidatesTests
+    public class TreeCandidatesTests
     {
         private readonly TreeDropRules service = new();
 
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
         {
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
-            var candidates = new ListTreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
+            var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
             return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));
         }
 
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static ListTreeRow CopyRowOf(ListTreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
 
-        private ListTreeCandidates Candidates() => new(new TreeSlots(service), service, TreeSizes.Default);
+        private TreeCandidates Candidates() => new(new TreeSlots(service), service, TreeSizes.Default);
 
         private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
             new TreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
