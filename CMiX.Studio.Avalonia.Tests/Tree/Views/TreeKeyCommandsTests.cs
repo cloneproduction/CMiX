@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed record HideScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel, ListTreeProject View)
+        private sealed record HideScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public UndoManager Undo => Provider.GetRequiredService<UndoManager>();
@@ -251,7 +251,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Contains(tree.CursorNode!, tree.VisibleNodes());
 
         // One composition with three layers, each with an Echo filter. Every row is open. The composition is selected.
-        private (Views.MainWindow Window, MainViewModel ViewModel, ListTreeProject View) ShowLevels()
+        private (Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View) ShowLevels()
         {
             var (_, mainWindow, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -265,13 +265,13 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
             TestServiceProviderFactory.Pump();
-            var view = mainWindow.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = mainWindow.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             viewModel.ProjectTree.SelectedNode = viewModel.ProjectTree.CompositionNodes()[0];
             Settle(mainWindow);
             return (mainWindow, viewModel, view);
         }
 
-        private static void FocusTheCursorRow(Views.MainWindow mainWindow, ListTreeProject view, ProjectTree tree)
+        private static void FocusTheCursorRow(Views.MainWindow mainWindow, PanelProjectTree view, ProjectTree tree)
         {
             view.Rows.RowOf(tree.CursorNode!)!.Focus();
             Settle(mainWindow);
@@ -377,14 +377,14 @@ namespace CMiX.Studio.Avalonia.Tests
         // The pointer on the middle of the tree, or beside it.
         private static void PointOnTree(Window window)
         {
-            var view = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             window.MouseMove(view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), window)!.Value);
             Dispatcher.UIThread.RunJobs();
         }
 
         private static void PointBesideTree(Window window)
         {
-            var view = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var right = view.TranslatePoint(new Point(view.Bounds.Width, 0), window)!.Value.X;
             window.MouseMove(new Point(right + 10, 10));
             Dispatcher.UIThread.RunJobs();
@@ -420,7 +420,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Press(PhysicalKey.A, RawInputModifiers.Shift);
 
             // The panel opens at once, with no context menu first.
-            var view = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             TestServiceProviderFactory.Pump();
             Assert.True(view.MenuAddPanel.IsOpen);
             var groups = view.MenuAddPanel.List.Groups!.ToList();
@@ -446,7 +446,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Press(PhysicalKey.A, RawInputModifiers.Shift);
 
             Assert.Equal(before, viewModel.Project.CompositionManager.ManagerData.Items.Count);
-            Assert.False(window.GetVisualDescendants().OfType<ListTreeProject>().Single().MenuAddPanel.IsOpen);
+            Assert.False(window.GetVisualDescendants().OfType<PanelProjectTree>().Single().MenuAddPanel.IsOpen);
         }
 
         [AvaloniaFact]
@@ -462,7 +462,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Press(PhysicalKey.A, RawInputModifiers.Shift);
             TestServiceProviderFactory.Pump();
 
-            var view = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             Assert.Equal(before, viewModel.Project.CompositionManager.ManagerData.Items.Count);
             Assert.True(view.MenuAddPanel.IsOpen);
             Assert.Equal(new[] { "Project" }, view.MenuAddPanel.List.Groups!.Select(group => group.Header));
@@ -472,7 +472,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The menu of the tree, and the texts that it shows.
         private static (ContextMenu? Menu, IReadOnlyList<string> Texts) MenuOf(Window window)
         {
-            var menu = window.GetVisualDescendants().OfType<ListTreeProject>().Single().Menu;
+            var menu = window.GetVisualDescendants().OfType<PanelProjectTree>().Single().Menu;
             var texts = menu?.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text ?? "").ToList() ?? new List<string>();
             return (menu, texts);
         }
@@ -635,7 +635,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Press(PhysicalKey.A, RawInputModifiers.Shift);
 
             Assert.True(node.IsExpanded);
-            Assert.False(window.GetVisualDescendants().OfType<ListTreeProject>().Single().MenuAddPanel.IsOpen);
+            Assert.False(window.GetVisualDescendants().OfType<PanelProjectTree>().Single().MenuAddPanel.IsOpen);
         }
 
         [AvaloniaFact]
@@ -649,7 +649,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             window.Focus();
             PointOnTree(window);
-            var view = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
 
             window.Press(PhysicalKey.A, RawInputModifiers.Shift);
             TestServiceProviderFactory.Pump();

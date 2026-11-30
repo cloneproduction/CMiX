@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
         private readonly Button outside = new() { Content = "Outside" };
         private readonly TextBox outsideText = new();
 

@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     internal record ListTreeMainScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel)
     {
         public ProjectTree Tree => ViewModel.ProjectTree;
-        public ListTreeProject View => Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+        public PanelProjectTree View => Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
         public Composition Composition => (Composition)ViewModel.Project.CompositionManager.ManagerData.Items[0];
         public TreeNode CompositionNode => Tree.CompositionNodes()[0];
         public TreeNode LayerNode(int index) => CompositionNode.Children[0].Children[index];
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             TestServiceProviderFactory.Pump();
             TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
             TestServiceProviderFactory.Pump();
-            foreach (var view in window.GetVisualDescendants().OfType<ListTreeProject>())
+            foreach (var view in window.GetVisualDescendants().OfType<PanelProjectTree>())
                 view.Rows.MoveDuration = TimeSpan.Zero;
             return new ListTreeMainScreen(provider, window, viewModel);
         }

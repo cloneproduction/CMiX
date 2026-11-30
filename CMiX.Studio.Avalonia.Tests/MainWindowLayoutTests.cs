@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
 
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var tabs = TestServiceProviderFactory.MainTabControl(window);
 
             Assert.Same(viewModel.ProjectTree, tree.DataContext);
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheTreeAndTheTabs_HaveTheSameWidth()
         {
             var (_, window, _) = windows.ShowMainWindow();
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var columns = tree.GetVisualAncestors().OfType<Grid>().First(grid => grid.ColumnDefinitions.Count == 3).ColumnDefinitions;
 
             Assert.True(columns[0].ActualWidth > 0);
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheTempoStrip_IsAboveBothSidePanels()
         {
             var (_, window, _) = windows.ShowMainWindow();
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var strip = window.GetVisualDescendants().OfType<PanelTempo>().Single();
 
             var stripBottom = strip.TranslatePoint(new(0, strip.Bounds.Height), window)!.Value.Y;
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Add_ACompositionAndALayer_ShowsThemInTheTree()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var before = tree.Rows.RealizedRows.Count();
 
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -103,10 +103,10 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(before + 4, tree.Rows.RealizedRows.Count());
         }
 
-        private (Window Window, GridSplitter Splitter, Grid Grid, ListTreeProject Tree, TabControl Tabs) Show()
+        private (Window Window, GridSplitter Splitter, Grid Grid, PanelProjectTree Tree, TabControl Tabs) Show()
         {
             var (_, window, _) = windows.ShowMainWindow();
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var grid = tree.GetVisualAncestors().OfType<Grid>().First(g => g.ColumnDefinitions.Count == 3);
             var splitter = grid.Children.OfType<GridSplitter>().Single();
             return (window, splitter, grid, tree, TestServiceProviderFactory.MainTabControl(window));
@@ -414,7 +414,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Settle(window);
             var sides = window.GetVisualDescendants().OfType<PanelSide>()
                 .OrderBy(side => side.TranslatePoint(default, window)!.Value.X).ToList();
-            var layerItem = sides[0].GetVisualDescendants().OfType<ListTreeProject>().Single().Rows.RowOf(layerNode)!;
+            var layerItem = sides[0].GetVisualDescendants().OfType<PanelProjectTree>().Single().Rows.RowOf(layerNode)!;
             layerItem.Focus();
             Settle(window);
             sides[1].FindControl<ComboBox>("picker")!.Focus();

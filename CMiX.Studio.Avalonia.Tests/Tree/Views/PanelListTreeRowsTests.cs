@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private readonly Scene scene = CreateScene();
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         public PanelListTreeRowsTests()
         {
@@ -276,7 +276,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_ARowThatMovesWithTheDefaultTime_SlidesItsRenderIn160MillisecondsAndNotItsTop()
         {
             var moved = CreateScene([1, 1]);
-            var other = new ListTreeProject { DataContext = moved.Tree };
+            var other = new PanelProjectTree { DataContext = moved.Tree };
             var screen = new Window { Content = other, Width = 400, Height = 600 };
             screen.Show();
             ListTreeTestScreen.Settle(screen);

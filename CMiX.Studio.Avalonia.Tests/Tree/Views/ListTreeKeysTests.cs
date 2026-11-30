@@ -35,12 +35,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
         private Window? window;
-        private ListTreeProject? newView;
+        private PanelProjectTree? newView;
         private readonly TestWindows windows = new();
 
         public void Dispose()
         {
-            foreach (var view in window?.GetVisualDescendants().OfType<ListTreeProject>() ?? Enumerable.Empty<ListTreeProject>())
+            foreach (var view in window?.GetVisualDescendants().OfType<PanelProjectTree>() ?? Enumerable.Empty<PanelProjectTree>())
                 view.MenuAddPanel.Close();
             window?.Close();
             windows.Dispose();
@@ -193,7 +193,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(Tree.IsSearchActive);
         }
 
-        private sealed record LayersScreen(ListTreeProject View, ProjectTree Tree, UndoManager Undo, Composition Composition);
+        private sealed record LayersScreen(PanelProjectTree View, ProjectTree Tree, UndoManager Undo, Composition Composition);
 
         // One composition with three closed layers. The first layer is selected and its row has the focus, the undo history is empty.
         private LayersScreen ShowLayers()
@@ -261,7 +261,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, layers.View.KeyBindings.Count);
         }
 
-        private static bool InTree(IInputElement? element, ListTreeProject view) => element is Visual visual && view.Rows.GetVisualDescendants().Contains(visual);
+        private static bool InTree(IInputElement? element, PanelProjectTree view) => element is Visual visual && view.Rows.GetVisualDescendants().Contains(visual);
 
         [AvaloniaFact]
         public void ShiftTab_FromOutsideTheTree_ComesBackToTheTreeInOneStep()

@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Views
             openBefore = drag.Nodes.Nodes.Select(TreeCardOpenState.Of).ToArray();
             dragged.BeginDrag(drag.Nodes.Nodes);
             Screen.ShowMoveCursor();
-            Context.Owner.Classes.Set(ListTreeProject.DraggingClass, true);
+            Context.Owner.Classes.Set(PanelProjectTree.DraggingClass, true);
             Began?.Invoke(this, EventArgs.Empty);
         }
 
@@ -220,7 +220,7 @@ namespace CMiX.Studio.Avalonia.Views
             Screen.ShowNote(null);
             tree?.EndDrag();
             Screen.RestoreCursor();
-            Context.Owner.Classes.Set(ListTreeProject.DraggingClass, false);
+            Context.Owner.Classes.Set(PanelProjectTree.DraggingClass, false);
             Ended?.Invoke(this, EventArgs.Empty);
         }
     }

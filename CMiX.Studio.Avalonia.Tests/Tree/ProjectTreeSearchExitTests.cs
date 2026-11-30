@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests
     public class ProjectTreeSearchExitTests : IDisposable
     {
         private readonly TestWindows windows = new();
-        private ListTreeProject? view;
+        private PanelProjectTree? view;
 
         // A grab that a test leaves running would take the input of the next tests, so it ends here.
         public void Dispose()
@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
             view?.Grab.Detach();
         }
 
-        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, ListTreeProject View, TextBoxSearchTree Box)
+        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public TreeNode LayerNode(int index) => Tree.CompositionNodes()[0].Children[0].Children[index];
@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = Show();
             SearchOneLayer(screen);
             var other = screen.Window.GetVisualDescendants().OfType<PanelSide>()
-                .First(host => host.IsEffectivelyVisible && !host.GetVisualDescendants().OfType<ListTreeProject>().Any());
+                .First(host => host.IsEffectivelyVisible && !host.GetVisualDescendants().OfType<PanelProjectTree>().Any());
             screen.ViewModel.PanelFocus.FocusPanel(other);
             Settle(screen.Window);
             Assert.True(other.IsKeyboardFocusWithin);

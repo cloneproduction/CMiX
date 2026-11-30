@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Views
     // What the behaviors of the tree share: the named controls of the view, its lifetime, its state and its Add panel.
     internal sealed class ListTreeContext
     {
-        public ListTreeContext(ListTreeProject owner)
+        public ListTreeContext(PanelProjectTree owner)
         {
             Owner = owner;
             Rows = owner.Rows;
@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Views
             AddPanel = new AddPanel();
         }
 
-        public ListTreeProject Owner { get; }
+        public PanelProjectTree Owner { get; }
 
         public PanelListTreeRows Rows { get; }
 

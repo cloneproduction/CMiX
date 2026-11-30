@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
 
             Assert.False(viewModel.Interface.ShowKeyHints);
-            Assert.False(mainWindow.GetVisualDescendants().OfType<ListTreeProject>().First().HintStrip.IsVisible);
+            Assert.False(mainWindow.GetVisualDescendants().OfType<PanelProjectTree>().First().HintStrip.IsVisible);
         }
 
         private static ExpanderIndented ShortcutsOf(MainWindow window, PanelSidePosition position)

@@ -27,9 +27,9 @@ namespace CMiX.Studio.Avalonia.Tests
                 ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).PrefabService.Name.Value = "Trail";
             });
 
-        private static IReadOnlyList<TreeNode> ShownNodes(ListTreeProject view) => view.Rows.ShownNodes();
+        private static IReadOnlyList<TreeNode> ShownNodes(PanelProjectTree view) => view.Rows.ShownNodes();
 
-        private static TextBlock NoMatchLine(ListTreeProject view) =>
+        private static TextBlock NoMatchLine(PanelProjectTree view) =>
             view.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "noMatchLine");
 
         private static TreeNode[] MatchesAndParents(Scene scene) => scene.All().Where(node => node.IsSearchMatch || node.HasSearchMatchBelow).ToArray();

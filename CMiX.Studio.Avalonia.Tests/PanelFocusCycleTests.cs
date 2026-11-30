@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
-            public ListTreeProject View => Left.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
             public RowListTree LayerItem => View.Rows.RowOf(LayerNode)!;
             public ComboBox RightPicker => Right.FindControl<ComboBox>("picker")!;

@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private readonly CategoryPalette palette = CategoryPalette.FromApplication();
         private Window? window;
-        private ListTreeProject? view;
+        private PanelProjectTree? view;
         private Scene? scene;
 
         public void Dispose() => window?.Close();

@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly TreeDropRules service = new();
         private readonly Scene scene;
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         // Layer 1 of A has two entities, a filter and modifiers. Layer 2 of A is empty. Every card with rows is open.
         public PanelListTreeRowsDragTests()

@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 foreach (var toolbar in window.GetVisualDescendants().OfType<ToolbarProjectTree>())
                     toolbar.Panel.Close();
 
-                if (window.GetVisualDescendants().OfType<ListTreeProject>().FirstOrDefault() is { } view)
+                if (window.GetVisualDescendants().OfType<PanelProjectTree>().FirstOrDefault() is { } view)
                     view.MenuAddPanel.Close();
 
                 foreach (var control in window.GetVisualDescendants().OfType<Control>())
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private sealed class Screen
         {
             public Window Window { get; init; } = null!;
-            public ListTreeProject View { get; init; } = null!;
+            public PanelProjectTree View { get; init; } = null!;
             public ProjectTree Tree { get; init; } = null!;
             public Project Project { get; init; } = null!;
             public Composition A { get; init; } = null!;

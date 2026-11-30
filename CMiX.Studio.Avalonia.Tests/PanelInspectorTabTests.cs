@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static Point CenterOfRow(PanelInspectorScreen screen, TreeNode node)
         {
-            var tree = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             screen.Window.UpdateLayout();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             Dispatcher.UIThread.RunJobs();
@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = PanelInspectorScreen.Show(windows);
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
-            var tree = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var toggle = tree.Rows.RowOf(screen.LayerNode)!.Toggles
                 .GetVisualDescendants().OfType<ToggleButton>().First(button => CMiX.UI.Drag.ToggleDrag.GetGroup(button) == "visibility");
             var point = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), screen.Window)!.Value;

@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private readonly Scene scene;
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         private double pressY;
         private Point last;
@@ -212,7 +212,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(view.RowDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
             Assert.False(view.DragNote.IsVisible);
-            Assert.DoesNotContain(ListTreeProject.DraggingClass, view.Classes);
+            Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
             AssertRowsAt(before);
             Assert.Equal(2, scene.Layer.ModelEntityManager.ManagerData.Items.Count);
             Assert.NotEqual(true, view.Menu?.IsOpen);
@@ -241,7 +241,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TreeDragMouse.Render(window);
             var bright = Assert.IsType<RowListTree>(Panel.RowOf(Entity(1)));
 
-            Assert.Contains(ListTreeProject.DraggingClass, view.Classes);
+            Assert.Contains(PanelProjectTree.DraggingClass, view.Classes);
             Assert.Contains("cursor", bright.Classes);
             Assert.DoesNotContain(RowListTree.DimmedClass, bright.Classes);
             Assert.DoesNotContain(RowListTree.DraggedClass, bright.Classes);
@@ -257,7 +257,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             ListTreeTestScreen.Settle(window);
 
-            Assert.DoesNotContain(ListTreeProject.DraggingClass, view.Classes);
+            Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
             Assert.True(ListTreeLook.Named(Assert.IsType<RowListTree>(Panel.RowOf(Entity(1))), "cursorFrame").IsEffectivelyVisible);
         }
 

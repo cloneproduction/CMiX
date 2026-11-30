@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Views
             }
             catch (Exception exception)
             {
-                Debug.WriteLine($"ListTreeProject: the drop failed. {exception}");
+                Debug.WriteLine($"PanelProjectTree: the drop failed. {exception}");
             }
         }
 

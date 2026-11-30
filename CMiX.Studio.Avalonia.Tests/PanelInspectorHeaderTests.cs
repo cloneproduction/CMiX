@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = PanelInspectorScreen.Show(windows);
             var palette = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication();
-            var tree = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             foreach (var node in new[] { screen.CompositionNode, screen.LayerNode, screen.Group<EntitiesGroup>(), screen.Group<LightsGroup>() })
             {
                 screen.Select(node);
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests
             // The eye has the same distance to the right edge as the eye of the tree row.
             var eye = visibility.GetVisualDescendants().OfType<AppIcon>().First();
             var eyeRight = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), screen.Header)!.Value.X;
-            var row = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single().Rows.RowOf(screen.LayerNode)!;
+            var row = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single().Rows.RowOf(screen.LayerNode)!;
             var treeEye = row.Toggles.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "visibilityToggle")
                 .GetVisualDescendants().OfType<AppIcon>().First();
             var treeEyeRight = treeEye.TranslatePoint(new Point(treeEye.Bounds.Width, 0), row)!.Value.X;
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = PanelInspectorScreen.Show(windows);
             screen.Select(screen.LayerNode);
 
-            var tree = screen.Window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var treeToggles = tree.Rows.RowOf(screen.LayerNode)!.Toggles;
             var treeSlots = treeToggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot") && border.IsEffectivelyVisible).ToList();
             var treeButtons = treeToggles.GetVisualDescendants().OfType<ToggleButton>().Where(button => button.IsEffectivelyVisible).ToList();

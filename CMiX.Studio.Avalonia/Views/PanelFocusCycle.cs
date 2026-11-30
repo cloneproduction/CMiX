@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             return ReferenceEquals(focused.GetVisualRoot(), window)
                 && focused is not TextBox && focused.FindAncestorOfType<TextBox>() == null
-                && focused is not ListTreeProject && focused.FindAncestorOfType<ListTreeProject>() == null;
+                && focused is not PanelProjectTree && focused.FindAncestorOfType<PanelProjectTree>() == null;
         }
 
         // The visible side panels, from left to right.
@@ -162,7 +162,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (first == null || !first.Focus(NavigationMethod.Tab))
                 return;
 
-            if (panel.GetVisualDescendants().OfType<ListTreeProject>().Any())
+            if (panel.GetVisualDescendants().OfType<PanelProjectTree>().Any())
                 tree.FocusTree();
         }
 

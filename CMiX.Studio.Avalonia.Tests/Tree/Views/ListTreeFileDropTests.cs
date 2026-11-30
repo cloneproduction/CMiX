@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private readonly TempFolder temp = new("list-tree-drop");
         private Window? window;
-        private ListTreeProject? view;
+        private PanelProjectTree? view;
         private Scene? scene;
 
         public void Dispose()
@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
             temp.Dispose();
         }
 
-        private ListTreeProject View => view!;
+        private PanelProjectTree View => view!;
 
         private Scene Shown => scene!;
 

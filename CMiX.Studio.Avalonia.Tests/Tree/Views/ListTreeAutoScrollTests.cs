@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly TempFolder temp = new("list-tree-scroll");
         private readonly Scene scene;
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         // Every card is open, and the window shows only a part of the rows.
         public ListTreeAutoScrollTests()

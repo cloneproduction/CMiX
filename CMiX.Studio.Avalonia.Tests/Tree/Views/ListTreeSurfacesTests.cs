@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private readonly Scene scene = CreateScene(Enumerable.Repeat(2, Compositions).ToArray());
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         public ListTreeSurfacesTests()
         {

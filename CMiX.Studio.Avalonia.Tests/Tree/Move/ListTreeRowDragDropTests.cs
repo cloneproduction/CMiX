@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private Scene scene = null!;
         private Window window = null!;
-        private ListTreeProject view = null!;
+        private PanelProjectTree view = null!;
         private Point last;
 
         public void Dispose() => window.Close();

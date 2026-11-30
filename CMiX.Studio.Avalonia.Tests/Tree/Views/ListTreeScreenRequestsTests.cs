@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private readonly Scene scene;
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         // A with twelve layers. Each layer holds an Echo filter. Every card is open.
         public ListTreeScreenRequestsTests()

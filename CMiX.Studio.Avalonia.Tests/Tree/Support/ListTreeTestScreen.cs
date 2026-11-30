@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Views;
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // A headless window that shows the list tree. The rows move with no animation.
-    internal sealed record ListTreeTestScreen(Window Window, ListTreeProject View)
+    internal sealed record ListTreeTestScreen(Window Window, PanelProjectTree View)
     {
         // The controls below go under the tree, the first one at the bottom.
         public static ListTreeTestScreen Show(ProjectTree tree, double width, double height, params Control[] below)
@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         }
 
         // Two views of one tree side by side, each with its own height.
-        public static (Window Window, ListTreeProject First, ListTreeProject Second) ShowTwoViews(ProjectTree tree,
+        public static (Window Window, PanelProjectTree First, PanelProjectTree Second) ShowTwoViews(ProjectTree tree,
             double firstHeight = 600, double secondHeight = 600)
         {
             var first = NewView(tree);
@@ -64,9 +64,9 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static IEnumerable<TreeNode> All(IEnumerable<TreeNode> nodes) =>
             nodes.SelectMany(node => new[] { node }.Concat(All(node.Children)));
 
-        private static ListTreeProject NewView(ProjectTree tree)
+        private static PanelProjectTree NewView(ProjectTree tree)
         {
-            var view = new ListTreeProject { DataContext = tree };
+            var view = new PanelProjectTree { DataContext = tree };
             view.Rows.MoveDuration = TimeSpan.Zero;
             return view;
         }

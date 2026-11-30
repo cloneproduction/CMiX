@@ -55,8 +55,8 @@ namespace CMiX.Studio.Avalonia.Views
             }, DispatcherPriority.Loaded);
         }
 
-        private ListTreeProject? TreeOfPanel() =>
-            this.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<ListTreeProject>().FirstOrDefault();
+        private PanelProjectTree? TreeOfPanel() =>
+            this.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<PanelProjectTree>().FirstOrDefault();
 
         private void OnFieldKeyDown(object? sender, KeyEventArgs e)
         {

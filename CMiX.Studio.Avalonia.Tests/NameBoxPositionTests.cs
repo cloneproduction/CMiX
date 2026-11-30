@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             TestServiceProviderFactory.Pump();
             Support.ListTreeTestScreen.Settle(window);
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var box = tree.Rows.GetVisualDescendants().OfType<TextBoxEditable>().First(name => name.IsEffectivelyVisible && !name.IsReadOnly);
 
             AssertSamePlace(Take(window, box));
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             TestServiceProviderFactory.SelectMainTab(window, "Composition");
             TestServiceProviderFactory.Pump();
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var box = window.GetVisualDescendants().OfType<RowComposable>().First()
                 .GetVisualDescendants().OfType<TextBoxEditable>().First();
             Assert.False(tree.IsVisualAncestorOf(box));

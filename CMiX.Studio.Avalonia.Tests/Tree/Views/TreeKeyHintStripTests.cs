@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The setting InterfaceState.ShowKeyHints hides it. It takes no click and no focus.
     public class TreeKeyHintStripTests : IDisposable
     {
-        private sealed record Screen(Window Window, TextBoxSearchTree Box, ListTreeProject View);
+        private sealed record Screen(Window Window, TextBoxSearchTree Box, PanelProjectTree View);
 
         private Window? window;
         private readonly TempFolder temp = new("interface", create: false);

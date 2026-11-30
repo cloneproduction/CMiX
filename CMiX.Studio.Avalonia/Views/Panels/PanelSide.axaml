@@ -78,7 +78,7 @@
             <ContentControl.DataTemplates>
 
                 <DataTemplate DataType="{x:Type StudioViewModels:TreePanelChoice}">
-                    <Views:ListTreeProject DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                    <Views:PanelProjectTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioViewModels:TabsPanelChoice}">

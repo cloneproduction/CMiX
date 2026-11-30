@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
     public class ListTreeGrabTests : IDisposable
     {
         private readonly TestWindows windows = new();
-        private ListTreeProject? view;
+        private PanelProjectTree? view;
 
         // A grab that a test leaves running would take the input of the next tests, so it ends here first.
         public void Dispose() => CloseWindow();
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return screen;
         }
 
-        private ListTreeProject View => view!;
+        private PanelProjectTree View => view!;
 
         private static void Press(Screen screen, string keys)
         {
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tests
             GrabFirstLayer(screen);
             Settle(screen.Window);
 
-            Assert.Contains(ListTreeProject.DraggingClass, View.Classes);
+            Assert.Contains(PanelProjectTree.DraggingClass, View.Classes);
             Assert.Contains("cursor", View.Rows.RowOf(screen.LayerNode(0))!.Classes);
             Assert.False(View.Rows.RowOf(screen.LayerNode(0))!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "cursorFrame").IsEffectivelyVisible);
         }
@@ -201,7 +201,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(before, screen.Layers);
             Assert.Equal(0, screen.UndoSteps);
             Assert.False(View.Classes.Contains(ListTreeGrab.GrabbingClass));
-            Assert.False(View.Classes.Contains(ListTreeProject.DraggingClass));
+            Assert.False(View.Classes.Contains(PanelProjectTree.DraggingClass));
             Assert.Equal(TreeHintMode.Idle, View.HintMode);
             Assert.DoesNotContain(View.Rows.RealizedRows, row => row.Classes.Contains(RowListTree.DraggedClass));
         }

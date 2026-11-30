@@ -130,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             Support.ListTreeTestScreen.Settle(window);
 
-            var tree = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             var row = tree.Rows.RealizedRows.First();
             var result = (row.Bounds.Width, VerticalBarOf(tree.Scroller).IsVisible);
             window.Close();

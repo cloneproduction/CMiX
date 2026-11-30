@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // row. There is no search during a drag.
     public class TextBoxSearchTreeTests : IDisposable
     {
-        private sealed record Screen(Window Window, TextBoxSearchTree Box, ListTreeProject View)
+        private sealed record Screen(Window Window, TextBoxSearchTree Box, PanelProjectTree View)
         {
             // The text box inside the search field.
             public TextBox Input => Box.Field.GetVisualDescendants().OfType<TextBox>().First();
@@ -493,7 +493,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             TestServiceProviderFactory.Pump();
             window.Focus();
-            var view = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             window.MouseMove(view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), window)!.Value);
             Dispatcher.UIThread.RunJobs();
 
@@ -511,7 +511,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             TestServiceProviderFactory.Pump();
             window.Focus();
-            var view = window.GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             window.MouseMove(view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), window)!.Value);
             Dispatcher.UIThread.RunJobs();
             viewModel.ProjectTree.BeginDrag(viewModel.ProjectTree.CompositionNodes()[0]);

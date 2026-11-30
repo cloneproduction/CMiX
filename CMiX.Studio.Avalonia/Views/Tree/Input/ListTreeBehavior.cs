@@ -7,7 +7,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 namespace CMiX.Studio.Avalonia.Views
 {
     // A behavior of the tree. It watches the tree in the DataContext while the view is in the visual tree.
-    internal abstract class ListTreeBehavior : Behavior<ListTreeProject>
+    internal abstract class ListTreeBehavior : Behavior<PanelProjectTree>
     {
         private ProjectTree? watched;
 

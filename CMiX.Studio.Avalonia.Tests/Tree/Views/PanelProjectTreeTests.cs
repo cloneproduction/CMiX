@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The list tree in the side panels: attach and detach, and the active view of two views. One request of the tree has one answer:
     // the active view answers it (ProjectTree.IsActiveView: the view with the focus in its rows, else the view with the focus in its
     // side panel, else the view under the pointer, else the first view).
-    public class ListTreeProjectTests : IDisposable
+    public class PanelProjectTreeTests : IDisposable
     {
         private Window? window;
         private readonly TestWindows windows = new();
@@ -36,19 +36,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void LeftPanel_ByDefault_ShowsOneListTreeProjectOfTheProjectTree()
+        public void LeftPanel_ByDefault_ShowsOnePanelProjectTreeOfTheProjectTree()
         {
             (_, var mainWindow, var viewModel) = windows.ShowMainWindow();
             window = mainWindow;
             TestServiceProviderFactory.Pump();
 
             Assert.Equal(PanelChoice.Tree, viewModel.LeftPanel);
-            var view = Assert.Single(mainWindow.GetVisualDescendants().OfType<ListTreeProject>());
+            var view = Assert.Single(mainWindow.GetVisualDescendants().OfType<PanelProjectTree>());
             Assert.Same(viewModel.ProjectTree, view.DataContext);
         }
 
         [AvaloniaFact]
-        public void RightPanel_TheTree_ShowsTwoListTreeProjectsOfOneProjectTree()
+        public void RightPanel_TheTree_ShowsTwoPanelProjectTreesOfOneProjectTree()
         {
             (_, var mainWindow, var viewModel) = windows.ShowMainWindow();
             window = mainWindow;
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.RightPanel = PanelChoice.Tree;
             TestServiceProviderFactory.Pump();
 
-            var views = mainWindow.GetVisualDescendants().OfType<ListTreeProject>().ToList();
+            var views = mainWindow.GetVisualDescendants().OfType<PanelProjectTree>().ToList();
             Assert.Equal(2, views.Count);
             Assert.All(views, view => Assert.Same(viewModel.ProjectTree, view.DataContext));
         }
@@ -97,23 +97,23 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // Two views of the tree side by side. Each view has its own height.
-        private (ListTreeProject First, ListTreeProject Second) Show(Scene scene, double firstHeight = 600, double secondHeight = 600)
+        private (PanelProjectTree First, PanelProjectTree Second) Show(Scene scene, double firstHeight = 600, double secondHeight = 600)
         {
             (window, var first, var second) = ListTreeTestScreen.ShowTwoViews(scene.Tree, firstHeight, secondHeight);
             return (first, second);
         }
 
-        private static ListTreeProject Pick(ListTreeProject first, ListTreeProject second, int index) => index == 0 ? first : second;
+        private static PanelProjectTree Pick(PanelProjectTree first, PanelProjectTree second, int index) => index == 0 ? first : second;
 
         // The focus goes to a row of the view, so the view is the active view.
-        private void FocusView(ListTreeProject view, TreeNode node)
+        private void FocusView(PanelProjectTree view, TreeNode node)
         {
             Assert.True(view.Rows.RowOf(node)!.Focus(NavigationMethod.Tab));
             Dispatcher.UIThread.RunJobs();
             Assert.True(view.IsActiveView);
         }
 
-        private static TextBoxEditable NameBoxOf(ListTreeProject view, TreeNode node) =>
+        private static TextBoxEditable NameBoxOf(PanelProjectTree view, TreeNode node) =>
             view.Rows.RowOf(node)!.GetVisualDescendants().OfType<TextBoxEditable>().First();
 
         [AvaloniaTheory]
@@ -240,7 +240,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             var hosts = mainWindow.GetVisualDescendants().OfType<PanelSide>().ToList();
             Assert.Equal(2, hosts.Count);
-            var view = hosts[active].GetVisualDescendants().OfType<ListTreeProject>().Single();
+            var view = hosts[active].GetVisualDescendants().OfType<PanelProjectTree>().Single();
             Assert.True(view.Rows.RowOf(viewModel.ProjectTree.Roots[0])!.Focus(NavigationMethod.Tab));
             Dispatcher.UIThread.RunJobs();
 
@@ -274,7 +274,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return (mainWindow, hosts, viewModel);
         }
 
-        private static ListTreeProject ViewOf(PanelSide host) => host.GetVisualDescendants().OfType<ListTreeProject>().Single();
+        private static PanelProjectTree ViewOf(PanelSide host) => host.GetVisualDescendants().OfType<PanelProjectTree>().Single();
 
         private static TextBoxSearchTree BoxOf(PanelSide host) => host.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
 

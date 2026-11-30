@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // A composition with a layer that has two entities, a filter and three modifiers.
         private readonly Scene scene = CreateScene([1], s => AddKinds(s.Layer));
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         public TreeTooltipsTests()
         {

@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
         });
 
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
 
         public ListTreeSearchLookTests()
         {

@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private readonly Scene scene = CreateScene([2], AddEntities);
         private readonly Window window;
-        private readonly ListTreeProject view;
+        private readonly PanelProjectTree view;
         private Point last;
 
         // Layer 1 of A has four entities, layer 2 of A has one. Every card is open.
