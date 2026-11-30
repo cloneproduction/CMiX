@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void AttachToWindow(TopLevel window)
         {
             top = window;
-            Context.InputOwner = ListTreeInputOwner.Grab;
+            Context.InputOwner = TreeInputOwner.Grab;
             window.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
             window.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
             press = PressEndsMode.StartTakingClick(Context.Owner, Grab);
@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (window is Window closable)
                 closable.Closed -= OnDeactivated;
             top = null;
-            Context.InputOwner = ListTreeInputOwner.None;
+            Context.InputOwner = TreeInputOwner.None;
         }
 
         private void OnKeyDown(object? sender, KeyEventArgs e)

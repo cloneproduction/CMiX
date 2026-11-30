@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Views
         private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
         {
             pressed = null;
-            if (e.Handled || tree is not { } pressedTree || Session.IsRunning || Context.InputOwner != ListTreeInputOwner.None || !e.GetCurrentPoint(Rows).Properties.IsLeftButtonPressed
+            if (e.Handled || tree is not { } pressedTree || Session.IsRunning || Context.InputOwner != TreeInputOwner.None || !e.GetCurrentPoint(Rows).Properties.IsLeftButtonPressed
                 || ChangesTheSelection(e.KeyModifiers) || ListTreeRowClick.IsEditor(e.Source))
                 return;
 
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             pointer = captured;
-            Context.InputOwner = ListTreeInputOwner.Drag;
+            Context.InputOwner = TreeInputOwner.Drag;
             captured.Capture(Scroller);
             pressEnds = PressEndsMode.StartTakingClick(Context.Owner, this);
             Session.Track(point);
@@ -164,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Views
             pressEnds?.Dispose();
             pressEnds = null;
             if (captured != null)
-                Context.InputOwner = ListTreeInputOwner.None;
+                Context.InputOwner = TreeInputOwner.None;
             if (ReferenceEquals(captured?.Captured, Scroller))
                 captured.Capture(null);
         }

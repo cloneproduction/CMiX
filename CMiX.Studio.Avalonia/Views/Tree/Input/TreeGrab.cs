@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeGrabInput Input => Part<TreeGrabInput>();
 
         // While the grab holds the input, no press starts a pointer drag.
-        private bool HoldsTheInput => Context.InputOwner == ListTreeInputOwner.Grab;
+        private bool HoldsTheInput => Context.InputOwner == TreeInputOwner.Grab;
 
         private PanelTreeRows Rows => Context.Rows;
 
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void Start(TreeNode node)
         {
-            if (Context.InputOwner != ListTreeInputOwner.None || Session.IsRunning || tree is not { } project || !project.CanDrag(node)
+            if (Context.InputOwner != TreeInputOwner.None || Session.IsRunning || tree is not { } project || !project.CanDrag(node)
                 || TopLevel.GetTopLevel(Context.Owner) is not { } window || PlaceOf(node) is not { } place)
                 return;
 

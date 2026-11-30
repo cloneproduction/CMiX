@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public AddPanel AddPanel { get; }
 
-        public ListTreeInputOwner InputOwner { get; set; }
+        public TreeInputOwner InputOwner { get; set; }
 
         public bool IsMenuOpen => Scroller.ContextMenu?.IsOpen == true || AddPanel.IsOpen;
 

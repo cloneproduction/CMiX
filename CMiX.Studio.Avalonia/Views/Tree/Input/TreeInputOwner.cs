@@ -4,7 +4,7 @@
 namespace CMiX.Studio.Avalonia.Views
 {
     // The part of the tree that holds the pointer and the keys. A grab holds them until the release of its last click.
-    internal enum ListTreeInputOwner
+    internal enum TreeInputOwner
     {
         None,
         Drag,
