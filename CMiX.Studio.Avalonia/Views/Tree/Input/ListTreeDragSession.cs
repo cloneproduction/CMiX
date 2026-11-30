@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Views
             tree = null;
         }
 
-        public void Begin(TreeNode node, ListTreePress press)
+        public void Begin(TreeNode node, TreePress press)
         {
             if (drag != null || tree is not { } dragged)
                 return;

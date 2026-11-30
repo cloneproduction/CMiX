@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             var pointer = Context.ToRows(Part<ListTreeLastPointer>().Last);
-            Session.Begin(node, ListTreePress.AtMiddleOf(place, pointer.X));
+            Session.Begin(node, TreePress.AtMiddleOf(place, pointer.X));
             if (!Session.IsRunning)
                 return;
 

@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static TreeCandidate At(TreeCandidate candidate, double y) => candidate with { Place = candidate.Place with { Y = y, Depth = 0 } };
 
-        private static ListTreePress PressAt(double x, double y) => new(new TreePoint(x, y), 0, 0);
+        private static TreePress PressAt(double x, double y) => new(new TreePoint(x, y), 0, 0);
 
         [Theory]
         [InlineData(0, 0, false)]
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateScene();
             var candidates = CandidatesOf(scene, scene.Group<EntitiesGroup>(0).Children[1]);
             var first = candidates[0];
-            var press = new ListTreePress(new TreePoint(100, 400), 10, first.Place.Depth);
+            var press = new TreePress(new TreePoint(100, 400), 10, first.Place.Depth);
 
             var nearest = pick.Nearest(candidates, press, new TreePoint(102, first.Place.Y + 10 + 3));
 
@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var candidates = CandidatesOf(scene, source);
             var current = Assert.Single(candidates, candidate => ReferenceEquals(candidate.Slot.Target, source));
             var parentEnd = Assert.Single(candidates, candidate => candidate.Place.Y == current.Place.Y && candidate.Place.Depth < current.Place.Depth);
-            var press = new ListTreePress(new TreePoint(100, current.Place.Y), 0, current.Place.Depth);
+            var press = new TreePress(new TreePoint(100, current.Place.Y), 0, current.Place.Depth);
             var levelsUp = current.Place.Depth - parentEnd.Place.Depth;
 
             var atTheStart = pick.Nearest(candidates, press, new TreePoint(100, current.Place.Y));
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var cardEnd = CandidateAt(70, 3);
             var parentEnd = CandidateAt(70, 2);
             var candidates = new[] { parentEnd, cardEnd };
-            var press = new ListTreePress(new TreePoint(100, 70), 0, 2);
+            var press = new TreePress(new TreePoint(100, 70), 0, 2);
 
             var atThePress = pick.Nearest(candidates, press, new TreePoint(100, 70));
             var toTheRight = pick.Nearest(candidates, press, new TreePoint(124, 70));
@@ -205,17 +205,17 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var pointer = new TreePoint(120, 80);
 
-            var press = ListTreePress.At(pointer, RowPlace);
+            var press = TreePress.At(pointer, RowPlace);
 
-            Assert.Equal(new ListTreePress(pointer, 10, 2), press);
+            Assert.Equal(new TreePress(pointer, 10, 2), press);
         }
 
         [Fact]
         public void AtMiddleOf_ARow_PressesAtTheMiddleOfTheRow()
         {
-            var press = ListTreePress.AtMiddleOf(RowPlace, 120);
+            var press = TreePress.AtMiddleOf(RowPlace, 120);
 
-            Assert.Equal(new ListTreePress(new TreePoint(120, 86), 16, 2), press);
+            Assert.Equal(new TreePress(new TreePoint(120, 86), 16, 2), press);
         }
 
         [Fact]

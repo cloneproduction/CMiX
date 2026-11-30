@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             if (RowListTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && RowPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
-                pressed = new PressedRow(node, ListTreePress.At(PointOf(e), place));
+                pressed = new PressedRow(node, TreePress.At(PointOf(e), place));
         }
 
         // The scroller holds the pointer during a drag, so its own wheel scroll does not run.
@@ -174,6 +174,6 @@ namespace CMiX.Studio.Avalonia.Views
 
         private TreePoint PointOf(PointerEventArgs e) => Context.ToRows(e.GetPosition(Scroller));
 
-        private sealed record PressedRow(TreeNode Node, ListTreePress Press);
+        private sealed record PressedRow(TreeNode Node, TreePress Press);
     }
 }

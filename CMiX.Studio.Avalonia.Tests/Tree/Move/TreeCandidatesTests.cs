@@ -170,7 +170,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // Layer 1 of A has three entities, layer 2 of A is a closed card, every other card is open.
-        private static TreeDrag NearCardDrag(ListTreePress press)
+        private static TreeDrag NearCardDrag(TreePress press)
         {
             var scene = TreeFixtures.CreateScene([2], s =>
             {
@@ -186,7 +186,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void OfKey_EveryCandidate_IsTheNearCardOfAPointerAtThePlaceOfTheCandidate()
         {
-            var press = new ListTreePress(new TreePoint(120, 0), 16, 3);
+            var press = new TreePress(new TreePoint(120, 0), 16, 3);
             var drag = NearCardDrag(press);
 
             foreach (var candidate in drag.Candidates)

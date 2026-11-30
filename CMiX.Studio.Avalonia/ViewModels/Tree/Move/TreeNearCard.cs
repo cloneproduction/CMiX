@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     public static class TreeNearCard
     {
         // Null when no closed card that can take the row is less than one row height from the dragged row.
-        public static TreeNode? Of(TreeDragLook look, ListTreePress press, TreePoint pointer)
+        public static TreeNode? Of(TreeDragLook look, TreePress press, TreePoint pointer)
         {
             var center = pointer.Y - press.GrabOffsetY + look.Candidate.Place.RowHeight / 2;
             TreeNode? near = null;
@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // A key puts the dragged row at the place of the candidate, with no pointer.
-        public static TreeNode? OfKey(TreeDragLook look, ListTreePress press) =>
+        public static TreeNode? OfKey(TreeDragLook look, TreePress press) =>
             Of(look, press, new TreePoint(press.Pointer.X, look.Candidate.Place.Y + press.GrabOffsetY));
 
         private static bool IsClosedCardWithATarget(TreeDragLook look, ListTreeRow row) =>
