@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Views
         private ProjectTree? tree;
         private ListTreeDrag? drag;
         private ListTreeDragScreen? screen;
-        private ListTreePoint lastPoint = new(0, 0);
+        private TreePoint lastPoint = new(0, 0);
         private IReadOnlyList<ListTreeOpenState> openBefore = Array.Empty<ListTreeOpenState>();
         private ListTreeSlot? keyedSlot;
         private readonly List<TreeNode> openedByDrag = new();
@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Views
             Began?.Invoke(this, EventArgs.Empty);
         }
 
-        public void Track(ListTreePoint point)
+        public void Track(TreePoint point)
         {
             lastPoint = point;
             keyedSlot = null;

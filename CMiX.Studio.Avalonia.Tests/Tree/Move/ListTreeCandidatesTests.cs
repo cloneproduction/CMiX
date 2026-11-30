@@ -186,13 +186,13 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void OfKey_EveryCandidate_IsTheNearCardOfAPointerAtThePlaceOfTheCandidate()
         {
-            var press = new ListTreePress(new ListTreePoint(120, 0), 16, 3);
+            var press = new ListTreePress(new TreePoint(120, 0), 16, 3);
             var drag = NearCardDrag(press);
 
             foreach (var candidate in drag.Candidates)
             {
                 var look = drag.PickCandidate(candidate)!;
-                var atPlace = new ListTreePoint(press.Pointer.X, candidate.Place.Y + press.GrabOffsetY);
+                var atPlace = new TreePoint(press.Pointer.X, candidate.Place.Y + press.GrabOffsetY);
 
                 Assert.Same(ListTreeNearCard.Of(look, press, atPlace), ListTreeNearCard.OfKey(look, press));
             }

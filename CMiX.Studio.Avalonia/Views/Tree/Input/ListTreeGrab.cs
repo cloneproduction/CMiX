@@ -24,8 +24,8 @@ namespace CMiX.Studio.Avalonia.Views
 
         private ProjectTree? tree;
         private bool isMarkFromKey;
-        private ListTreePoint keyMovePoint = new(0, 0);
-        private ListTreePoint lastPointer = new(0, 0);
+        private TreePoint keyMovePoint = new(0, 0);
+        private TreePoint lastPointer = new(0, 0);
 
         public event EventHandler? GrabbingChanged;
 

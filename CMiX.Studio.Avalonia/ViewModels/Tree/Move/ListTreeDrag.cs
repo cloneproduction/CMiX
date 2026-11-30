@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The look stays the same object while the pick does not change.
-        public ListTreeDragLook? PickAt(ListTreePoint pointer)
+        public ListTreeDragLook? PickAt(TreePoint pointer)
         {
             if (block == null || light == null || made.Count == 0)
                 return Look = null;

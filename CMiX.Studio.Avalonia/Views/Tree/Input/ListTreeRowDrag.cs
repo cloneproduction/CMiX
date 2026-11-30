@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Views
                 Begin(press, e.Pointer, point);
         }
 
-        private void Begin(PressedRow press, IPointer captured, ListTreePoint point)
+        private void Begin(PressedRow press, IPointer captured, TreePoint point)
         {
             pressed = null;
             if (tree is { IsSearchActive: true })
@@ -172,7 +172,7 @@ namespace CMiX.Studio.Avalonia.Views
         // Ctrl or Shift changes the selection instead of the card.
         public static bool ChangesTheSelection(KeyModifiers modifiers) => modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Shift);
 
-        private ListTreePoint PointOf(PointerEventArgs e) => Context.ToRows(e.GetPosition(Scroller));
+        private TreePoint PointOf(PointerEventArgs e) => Context.ToRows(e.GetPosition(Scroller));
 
         private sealed record PressedRow(TreeNode Node, ListTreePress Press);
     }

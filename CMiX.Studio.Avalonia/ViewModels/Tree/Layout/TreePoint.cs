@@ -3,5 +3,5 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
-    public sealed record ListTreePoint(double X, double Y);
+    public sealed record TreePoint(double X, double Y);
 }

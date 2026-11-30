@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Views
         public bool IsMenuOpen => Scroller.ContextMenu?.IsOpen == true || AddPanel.IsOpen;
 
         // The offset of the scroller is read now, so the point is right also in a scroll that the layout has not shown yet.
-        public ListTreePoint ToRows(Point inScroller) => new(inScroller.X - Rows.Bounds.X, inScroller.Y + Scroller.Offset.Y - Rows.Bounds.Y);
+        public TreePoint ToRows(Point inScroller) => new(inScroller.X - Rows.Bounds.X, inScroller.Y + Scroller.Offset.Y - Rows.Bounds.Y);
 
         public double ClampOffset(double y) => Math.Clamp(y, 0, Math.Max(0, Scroller.Extent.Height - Scroller.Viewport.Height));
 

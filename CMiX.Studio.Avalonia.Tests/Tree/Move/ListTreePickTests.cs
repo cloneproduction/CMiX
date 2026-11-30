@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static ListTreeCandidate At(ListTreeCandidate candidate, double y) => candidate with { Place = candidate.Place with { Y = y, Depth = 0 } };
 
-        private static ListTreePress PressAt(double x, double y) => new(new ListTreePoint(x, y), 0, 0);
+        private static ListTreePress PressAt(double x, double y) => new(new TreePoint(x, y), 0, 0);
 
         [Theory]
         [InlineData(0, 0, false)]
@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var press = PressAt(10, 10);
 
-            var passed = pick.HasPassedThreshold(press, new ListTreePoint(10 + dx, 10 + dy));
+            var passed = pick.HasPassedThreshold(press, new TreePoint(10 + dx, 10 + dy));
 
             Assert.Equal(expected, passed);
         }
@@ -83,9 +83,9 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData(14, false)]
         public void IsNearer_AMoveNearTheDistance_IsTrueOnlyUnderIt(double length, bool expected)
         {
-            var keyMove = new ListTreePoint(10, 20);
+            var keyMove = new TreePoint(10, 20);
 
-            var isNearer = ListTreePick.IsNearer(keyMove, new ListTreePoint(10, 20 + length), 14);
+            var isNearer = ListTreePick.IsNearer(keyMove, new TreePoint(10, 20 + length), 14);
 
             Assert.Equal(expected, isNearer);
         }
@@ -96,9 +96,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateScene();
             var candidates = CandidatesOf(scene, scene.Group<EntitiesGroup>(0).Children[1]);
             var first = candidates[0];
-            var press = new ListTreePress(new ListTreePoint(100, 400), 10, first.Place.Depth);
+            var press = new ListTreePress(new TreePoint(100, 400), 10, first.Place.Depth);
 
-            var nearest = pick.Nearest(candidates, press, new ListTreePoint(102, first.Place.Y + 10 + 3));
+            var nearest = pick.Nearest(candidates, press, new TreePoint(102, first.Place.Y + 10 + 3));
 
             Assert.Same(first, nearest);
         }
@@ -111,11 +111,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var candidates = CandidatesOf(scene, source);
             var current = Assert.Single(candidates, candidate => ReferenceEquals(candidate.Slot.Target, source));
             var parentEnd = Assert.Single(candidates, candidate => candidate.Place.Y == current.Place.Y && candidate.Place.Depth < current.Place.Depth);
-            var press = new ListTreePress(new ListTreePoint(100, current.Place.Y), 0, current.Place.Depth);
+            var press = new ListTreePress(new TreePoint(100, current.Place.Y), 0, current.Place.Depth);
             var levelsUp = current.Place.Depth - parentEnd.Place.Depth;
 
-            var atTheStart = pick.Nearest(candidates, press, new ListTreePoint(100, current.Place.Y));
-            var toTheLeft = pick.Nearest(candidates, press, new ListTreePoint(100 - levelsUp * 24, current.Place.Y));
+            var atTheStart = pick.Nearest(candidates, press, new TreePoint(100, current.Place.Y));
+            var toTheLeft = pick.Nearest(candidates, press, new TreePoint(100 - levelsUp * 24, current.Place.Y));
 
             Assert.Same(current, atTheStart);
             Assert.Same(parentEnd, toTheLeft);
@@ -127,10 +127,10 @@ namespace CMiX.Studio.Avalonia.Tests
             var cardEnd = CandidateAt(70, 3);
             var parentEnd = CandidateAt(70, 2);
             var candidates = new[] { parentEnd, cardEnd };
-            var press = new ListTreePress(new ListTreePoint(100, 70), 0, 2);
+            var press = new ListTreePress(new TreePoint(100, 70), 0, 2);
 
-            var atThePress = pick.Nearest(candidates, press, new ListTreePoint(100, 70));
-            var toTheRight = pick.Nearest(candidates, press, new ListTreePoint(124, 70));
+            var atThePress = pick.Nearest(candidates, press, new TreePoint(100, 70));
+            var toTheRight = pick.Nearest(candidates, press, new TreePoint(124, 70));
 
             Assert.Same(parentEnd, atThePress);
             Assert.Same(cardEnd, toTheRight);
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var candidates = Array.Empty<ListTreeCandidate>();
 
-            var nearest = () => pick.Nearest(candidates, PressAt(0, 0), new ListTreePoint(0, 10));
+            var nearest = () => pick.Nearest(candidates, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Throws<ArgumentException>(nearest);
         }
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var current = At(slots[0], 20);
             var other = At(slots[1], 14.5);
 
-            var picked = pick.NearestOrCurrent(new[] { current, other }, current, PressAt(0, 0), new ListTreePoint(0, 10));
+            var picked = pick.NearestOrCurrent(new[] { current, other }, current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(current, picked);
         }
@@ -165,7 +165,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var current = At(slots[0], 20);
             var other = At(slots[1], 14);
 
-            var picked = pick.NearestOrCurrent(new[] { current, other }, current, PressAt(0, 0), new ListTreePoint(0, 10));
+            var picked = pick.NearestOrCurrent(new[] { current, other }, current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(other, picked);
         }
@@ -178,7 +178,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var far = At(slots[1], 40);
             var near = At(slots[2], 12);
 
-            var picked = pick.NearestOrCurrent(new[] { far, near }, current, PressAt(0, 0), new ListTreePoint(0, 10));
+            var picked = pick.NearestOrCurrent(new[] { far, near }, current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(near, picked);
         }
@@ -193,7 +193,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var kept = At(rebuilt[0], 20);
             var other = At(rebuilt[1], 14.5);
 
-            var picked = pick.NearestOrCurrent(new[] { kept, other }, current, PressAt(0, 0), new ListTreePoint(0, 10));
+            var picked = pick.NearestOrCurrent(new[] { kept, other }, current, PressAt(0, 0), new TreePoint(0, 10));
 
             Assert.Same(kept, picked);
         }
@@ -203,7 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void At_APointerOnARow_KeepsThePointerAndItsOffsetInTheRow()
         {
-            var pointer = new ListTreePoint(120, 80);
+            var pointer = new TreePoint(120, 80);
 
             var press = ListTreePress.At(pointer, RowPlace);
 
@@ -215,7 +215,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var press = ListTreePress.AtMiddleOf(RowPlace, 120);
 
-            Assert.Equal(new ListTreePress(new ListTreePoint(120, 86), 16, 2), press);
+            Assert.Equal(new ListTreePress(new TreePoint(120, 86), 16, 2), press);
         }
 
         [Fact]

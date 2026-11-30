@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
-        private static readonly ListTreePress Press = new(new ListTreePoint(120, 0), 16, 3);
+        private static readonly ListTreePress Press = new(new TreePoint(120, 0), 16, 3);
 
         private ListTreeDrag DragOf(TreeNode node) =>
             ListTreeDrag.Start(scene.Tree, node, Press, new ListTreePick(ListTreeDragNumbers.Default), ListTreeSizes.Default);
@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // A drag with the press at the left top of the row, as the keyboard grab starts it.
         private ListTreeDrag GrabOf(TreeNode node) =>
-            ListTreeDrag.Start(scene.Tree, node, new ListTreePress(new ListTreePoint(0, 0), 16, 0), new ListTreePick(ListTreeDragNumbers.Default), ListTreeSizes.Default);
+            ListTreeDrag.Start(scene.Tree, node, new ListTreePress(new TreePoint(0, 0), 16, 0), new ListTreePick(ListTreeDragNumbers.Default), ListTreeSizes.Default);
 
         [Fact]
         public void StartIndexOf_ADragWithNoPick_IsTheCandidateOfTheGrabbedRow()
