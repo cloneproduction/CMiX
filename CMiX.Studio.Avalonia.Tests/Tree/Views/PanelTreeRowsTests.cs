@@ -260,7 +260,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(TokenSize("TreeToggleSize"), visibility.Bounds.Width);
             Assert.Equal(TokenSize("TreeToggleSize"), mask.Bounds.Width);
             Assert.Equal(row.Bounds.Width - TokenThickness("RowContentMargin").Right, visibilityLeft + visibility.Bounds.Width, 0.5);
-            Assert.Equal(TokenSize("ListTreeToggleGap"), visibilityLeft - (maskLeft + mask.Bounds.Width), 0.5);
+            Assert.Equal(TokenSize("TreeToggleGap"), visibilityLeft - (maskLeft + mask.Bounds.Width), 0.5);
         }
 
         [AvaloniaFact]

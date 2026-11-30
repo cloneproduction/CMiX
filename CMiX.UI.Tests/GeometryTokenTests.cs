@@ -49,9 +49,9 @@ namespace CMiX.UI.Tests
         public void TreeToggles_EachToken_IsTheIconButtonOfEveryRow()
         {
             Assert.Equal(Size("ControlHeightXS"), Size("TreeToggleSize"));
-            Assert.Equal(Size("SpacingIcons"), Size("ListTreeToggleGap"));
+            Assert.Equal(Size("SpacingIcons"), Size("TreeToggleGap"));
             Assert.Equal(2 * Size("ControlHeightXS") + Size("SpacingIcons"), Size("ListTreeToggleColumnWidth"));
-            Assert.Equal(Size("ListTreeToggleGap") + Size("ListTreeToggleColumnWidth"), Size("TreeToggleWidth"));
+            Assert.Equal(Size("TreeToggleGap") + Size("ListTreeToggleColumnWidth"), Size("TreeToggleWidth"));
         }
 
         [AvaloniaFact]
