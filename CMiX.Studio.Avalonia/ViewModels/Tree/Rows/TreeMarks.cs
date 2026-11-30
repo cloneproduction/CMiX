@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The selected node and the drop target, and what they mean for each row and each card area.
-    public sealed record ListTreeMarks(TreeNode? Selected, TreeNode? DropTarget)
+    public sealed record TreeMarks(TreeNode? Selected, TreeNode? DropTarget)
     {
         // The other selected rows, which look the same as the selected node.
         public IReadOnlySet<TreeNode> AlsoSelected { get; init; } = ImmutableHashSet<TreeNode>.Empty;

@@ -192,7 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void IsHidden_ARowAtRest_IsFalse()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
-            var marks = new ListTreeMarks(null, null);
+            var marks = new TreeMarks(null, null);
 
             Assert.False(marks.IsHidden(scene.LayerNodeOfA(0)));
             Assert.False(marks.IsHidden(scene.Group<EntitiesGroup>(0).Children[0]));
@@ -203,7 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void IsHidden_AHiddenLayer_IsTrueForTheLayerAndEveryRowUnderIt()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
-            var marks = new ListTreeMarks(null, null);
+            var marks = new TreeMarks(null, null);
 
             scene.Layer.PrefabService.Visibility.Value = true;
 

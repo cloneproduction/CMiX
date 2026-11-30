@@ -31,6 +31,6 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal Border Surface => surface;
 
-        public void ShowMarks(ListTreeMarks marks) => PseudoClasses.Set(DropTargetClass, marks.IsDropTarget(DataContext as TreeNode));
+        public void ShowMarks(TreeMarks marks) => PseudoClasses.Set(DropTargetClass, marks.IsDropTarget(DataContext as TreeNode));
     }
 }

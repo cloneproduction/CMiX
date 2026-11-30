@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private void ShowOpenStateAtOnce() => content.ShowOpenStateAtOnce();
 
-        public void ShowMarks(ListTreeMarks marks)
+        public void ShowMarks(TreeMarks marks)
         {
             var node = DataContext as TreeNode;
             IsSelected = marks.IsSelected(node);

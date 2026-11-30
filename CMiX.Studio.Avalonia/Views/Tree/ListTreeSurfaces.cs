@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void ShowMarks()
         {
             var rows = panel.RealizedRows.ToList();
-            var marks = isDragging ? new ListTreeMarks(null, dropTarget) : new ListTreeMarks(selected, dropTarget) { AlsoSelected = alsoSelected };
+            var marks = isDragging ? new TreeMarks(null, dropTarget) : new TreeMarks(selected, dropTarget) { AlsoSelected = alsoSelected };
             foreach (var row in rows)
                 row.ShowMarks(marks);
             foreach (var area in areas)
