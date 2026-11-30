@@ -7,7 +7,7 @@
 
     <!-- The area of a card, on the tree node. The panel sets the drop target state. -->
     <UserControl.Styles>
-        <!-- The drop target: the surface of a hover and no left border. FrameListTreeOutline draws its outline. -->
+        <!-- The drop target: the surface of a hover and no left border. FrameTreeOutline draws its outline. -->
         <Style Selector="Views|FrameTreeCard:droptarget Border#surface">
             <Setter Property="Background" Value="{DynamicResource ListTreeCardDropTargetBrush}" />
         </Style>

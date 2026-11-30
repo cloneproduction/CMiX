@@ -191,7 +191,7 @@ namespace CMiX.Studio.Avalonia.Views
         protected override Size ArrangeOverride(Size finalSize)
         {
             foreach (var child in Children)
-                child.Arrange(child is FrameListTreeOutline outline ? outline.RectIn(finalSize.Width) : new Rect(0, ArrangeTopOf(child), finalSize.Width, HeightOf(child)));
+                child.Arrange(child is FrameTreeOutline outline ? outline.RectIn(finalSize.Width) : new Rect(0, ArrangeTopOf(child), finalSize.Width, HeightOf(child)));
 
             return finalSize;
         }
