@@ -20,13 +20,13 @@ using Entity = CMiX.Core.Compositing.Entity;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // Ctrl and Shift clicks of the list tree: the selected rows, the selected node, and their look.
-    public class ListTreeMultiSelectionTests : IDisposable
+    public class TreeMultiSelectionTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], AddEntities);
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public ListTreeMultiSelectionTests()
+        public TreeMultiSelectionTests()
         {
             foreach (var node in scene.All())
                 node.IsExpanded = true;
