@@ -55,7 +55,7 @@
         <Views:ToolbarProjectTree
             Background="{DynamicResource SurfaceToolbarBrush}"
             DockPanel.Dock="Top"
-            Padding="{DynamicResource ListTreeToolbarPaddingSides}" />
+            Padding="{DynamicResource TreeToolbarPaddingSides}" />
 
         <!-- The keys of the mode of the tree, under the rows. -->
         <ui:KeyHintStrip
