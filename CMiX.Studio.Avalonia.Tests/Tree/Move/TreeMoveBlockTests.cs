@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // The move of a block of rows against the real block drop, and the blocks that a list refuses.
     // The scenes are the scenes of TreeMoveTests.
-    public class ListTreeMoveBlockTests
+    public class TreeMoveBlockTests
     {
         private static readonly string[] Blocks =
             { "two entities", "an entity of each composition", "two modifiers of one entity", "modifiers of two entities", "two layers" };

@@ -20,7 +20,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The move of one row against the real drop. ListTreeMoveBlockTests moves a block.
+    // The move of one row against the real drop. TreeMoveBlockTests moves a block.
     public class TreeMoveTests
     {
         // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
