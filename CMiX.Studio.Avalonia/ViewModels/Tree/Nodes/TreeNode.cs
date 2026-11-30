@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
             get
             {
                 if (Group != null)
-                    return ListTreeIcons.GroupKey;
+                    return TreeRowIcons.GroupKey;
 
                 return IconKey;
             }

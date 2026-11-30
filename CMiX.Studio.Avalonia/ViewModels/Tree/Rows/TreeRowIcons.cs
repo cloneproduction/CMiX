@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
-    public static class ListTreeIcons
+    public static class TreeRowIcons
     {
         public const string GroupKey = "Folder";
 

@@ -28,8 +28,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var group = Scene.LayersOf(CreateScene().NodeA);
 
-            Assert.NotEqual(ListTreeIcons.GroupKey, group.IconKey);
-            Assert.Equal(ListTreeIcons.GroupKey, group.RowIconKey);
+            Assert.NotEqual(TreeRowIcons.GroupKey, group.IconKey);
+            Assert.Equal(TreeRowIcons.GroupKey, group.RowIconKey);
         }
 
         [Fact]

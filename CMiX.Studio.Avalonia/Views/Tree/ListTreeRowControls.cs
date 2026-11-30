@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Views
             var moves = PanelListTreeRows.GetTop(control) != place.Y;
 
             control.DataContext = row.Node;
-            control.IconKey = ListTreeIcons.KeyOf(row);
+            control.IconKey = TreeRowIcons.KeyOf(row);
             control.ItemCount = row.Node?.Children.Count ?? 0;
             control.Place = place;
             control.Padding = new Thickness(0, panel.RowGap / 2);
