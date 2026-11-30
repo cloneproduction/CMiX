@@ -70,7 +70,7 @@
             FontSize="{DynamicResource FontSizeMD}"
             Foreground="{DynamicResource TextQuietBrush}"
             IsVisible="False"
-            Padding="{DynamicResource ListTreeToolbarPadding}"
+            Padding="{DynamicResource TreeToolbarPadding}"
             TextTrimming="CharacterEllipsis" />
 
         <Panel>
@@ -99,7 +99,7 @@
                 FontSize="{DynamicResource FontSizeMD}"
                 Foreground="{DynamicResource TextQuietBrush}"
                 IsVisible="{Binding HasNoSearchMatch}"
-                Padding="{DynamicResource ListTreeToolbarPadding}"
+                Padding="{DynamicResource TreeToolbarPadding}"
                 Text="No match" />
 
             <!-- The room under the rows (TreeEndRoom). -->
