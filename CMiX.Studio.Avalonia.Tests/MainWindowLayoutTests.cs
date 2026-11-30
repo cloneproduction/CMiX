@@ -139,6 +139,48 @@ namespace CMiX.Studio.Avalonia.Tests
             });
         }
 
+        // The area shows the Tree with the context of the window, and the tree view has the tree of the project.
+        private static void AssertShowsTheTree(PanelAreas areas, AreaLeaf leaf, ViewModels.MainViewModel viewModel)
+        {
+            var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
+            Assert.Same(viewModel, panel.Context);
+            Assert.Same(viewModel.PanelChoices, panel.Choices);
+            Assert.Same(ViewModels.PanelChoice.Tree, panel.Choice);
+            Assert.Equal(ViewModels.PanelChoice.Tree.Name, leaf.Key);
+            var tree = panel.GetVisualDescendants().OfType<PanelProjectTree>().Single();
+            Assert.Same(viewModel.ProjectTree, tree.DataContext);
+        }
+
+        [AvaloniaFact]
+        public void SplitArea_TheTreeArea_ShowsTheTreeWithItsContextInBothAreas()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+            var first = viewModel.Areas.Leaves()[0];
+            Assert.Equal(ViewModels.PanelChoice.Tree.Name, first.Key);
+
+            var split = viewModel.Areas.SplitArea(first, SplitDirection.Horizontal);
+            TestServiceProviderFactory.Pump();
+
+            AssertShowsTheTree(areas, first, viewModel);
+            AssertShowsTheTree(areas, (AreaLeaf)split.Second, viewModel);
+        }
+
+        [AvaloniaFact]
+        public void JoinArea_TheSplitOfTheTreeArea_KeepsTheTreeWithItsContext()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+            var first = viewModel.Areas.Leaves()[0];
+            var split = viewModel.Areas.SplitArea(first, SplitDirection.Horizontal);
+            TestServiceProviderFactory.Pump();
+
+            viewModel.Areas.JoinArea(split, AreaSide.First);
+            TestServiceProviderFactory.Pump();
+
+            AssertShowsTheTree(areas, first, viewModel);
+        }
+
         [AvaloniaFact]
         public void Show_TheTwoPanels_AreSpacingSMApart()
         {

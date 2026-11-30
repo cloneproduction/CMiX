@@ -39,6 +39,13 @@ namespace CMiX.UI.Areas
         public static readonly StyledProperty<IDataTemplate?> LeafTemplateProperty =
             AvaloniaProperty.Register<PanelAreas, IDataTemplate?>(nameof(LeafTemplate));
 
+        public static readonly StyledProperty<object?> LeafContextProperty =
+            AvaloniaProperty.Register<PanelAreas, object?>(nameof(LeafContext));
+
+        // The LeafContext, set on each host. The content inherits it, so a move of the host does not break it.
+        public static readonly AttachedProperty<object?> ContextProperty =
+            AvaloniaProperty.RegisterAttached<PanelAreas, Control, object?>("Context", inherits: true);
+
         public static readonly StyledProperty<KeyGesture?> MaximizeGestureProperty =
             AvaloniaProperty.Register<PanelAreas, KeyGesture?>(nameof(MaximizeGesture));
 
@@ -76,6 +83,17 @@ namespace CMiX.UI.Areas
             get => GetValue(LeafTemplateProperty);
             set => SetValue(LeafTemplateProperty, value);
         }
+
+        // The data that the content of every leaf reads through PanelAreas.Context.
+        public object? LeafContext
+        {
+            get => GetValue(LeafContextProperty);
+            set => SetValue(LeafContextProperty, value);
+        }
+
+        public static object? GetContext(Control control) => control.GetValue(ContextProperty);
+
+        public static void SetContext(Control control, object? value) => control.SetValue(ContextProperty, value);
 
         // The gesture of ToggleMaximizeCommand. The Area menu shows it on its row.
         public KeyGesture? MaximizeGesture
@@ -140,6 +158,10 @@ namespace CMiX.UI.Areas
             else if (change.Property == LeafTemplateProperty)
             {
                 RebuildLeafContents();
+            }
+            else if (change.Property == LeafContextProperty)
+            {
+                SetLeafContexts();
             }
         }
 
@@ -299,7 +321,9 @@ namespace CMiX.UI.Areas
 
         private Border CreateHost(AreaLeaf leaf)
         {
-            var host = new Border { DataContext = leaf, Child = BuildContent(leaf) };
+            var host = new Border { DataContext = leaf };
+            SetContext(host, LeafContext);
+            host.Child = BuildContent(leaf);
             BindMinSize(host);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
             host.AddHandler(ContextRequestedEvent, (s, e) => OnHostContextRequested(leaf, host, e));
@@ -646,6 +670,14 @@ namespace CMiX.UI.Areas
             foreach (var pair in hosts)
             {
                 pair.Value.Child = BuildContent(pair.Key);
+            }
+        }
+
+        private void SetLeafContexts()
+        {
+            foreach (var host in hosts.Values)
+            {
+                SetContext(host, LeafContext);
             }
         }
 

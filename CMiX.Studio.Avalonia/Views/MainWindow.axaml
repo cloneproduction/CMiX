@@ -111,18 +111,19 @@
         </Border>
 
         <!-- The tree of areas (InterfaceState.Areas). Each area shows the PanelChoice that the user picks with the icon button at its top.
-             The leaf is the data context of the area, so the MainViewModel comes from the window. -->
+             The leaf is the data context of the area. The MainViewModel comes from PanelAreas.Context, a value of the host that a move keeps. -->
         <Border Padding="{DynamicResource PaddingPanels}" DockPanel.Dock="Top">
             <ui:PanelAreas
                 x:Name="panelAreas"
                 Tree="{Binding Areas}"
+                LeafContext="{Binding}"
                 MaximizeGesture="{Binding Shortcuts[Window.MaximizeArea]}">
                 <ui:PanelAreas.LeafTemplate>
                     <DataTemplate DataType="ui:AreaLeaf">
                         <Views:PanelSide
                             Choice="{Binding Key, Converter={StaticResource NameToPanelChoice}, Mode=TwoWay}"
-                            Choices="{Binding $parent[Window].DataContext.PanelChoices}"
-                            Context="{Binding $parent[Window].DataContext}" />
+                            Choices="{Binding $self.Context.PanelChoices}"
+                            Context="{Binding $self.(ui:PanelAreas.Context)}" />
                     </DataTemplate>
                 </ui:PanelAreas.LeafTemplate>
             </ui:PanelAreas>
