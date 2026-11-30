@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             block = Nodes.BlockIn(liveRows);
             source = block?.Pressed;
             made = block != null ? candidates.Of(snapshot, block) : Array.Empty<TreeCandidate>();
-            light = source != null ? ListTreeBrightRows.Of(liveRows, source, made) : null;
+            light = source != null ? TreeBrightRows.Of(liveRows, source, made) : null;
         }
 
         // The look stays the same object while the pick does not change.

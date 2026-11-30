@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // During a drag, the rows where the source can land and the rows next to it stay bright.
-    public static class ListTreeBrightRows
+    public static class TreeBrightRows
     {
         public static ListTreeLight Of(ListTreeLiveRows live, ListTreeRow source, IEnumerable<TreeCandidate> candidates)
         {

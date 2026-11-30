@@ -19,7 +19,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    public class ListTreeBrightRowsTests
+    public class TreeBrightRowsTests
     {
         private readonly TreeDropRules service = new();
 
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var row = snapshot.VisibleRows().Single(visible => ReferenceEquals(visible.Node, source));
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(snapshot, row);
-            return ListTreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), row, candidates);
+            return TreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), row, candidates);
         }
 
         [Fact]
@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var source = snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, Entity(scene, 1)));
 
-            var light = ListTreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), source, Array.Empty<TreeCandidate>());
+            var light = TreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), source, Array.Empty<TreeCandidate>());
 
             Assert.Equal(new[] { Key(scene.Group<EntitiesGroup>(0)) }, light.PossibleTargets);
             Assert.True(light.IsBright(source.Key));
