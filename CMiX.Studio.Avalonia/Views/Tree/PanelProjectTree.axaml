@@ -17,7 +17,7 @@
         <Views:TreeDragRest />
         <Views:TreeDroppedRows />
         <Views:ListTreeRowDrag />
-        <Views:ListTreeGrab />
+        <Views:TreeGrab />
         <Views:ListTreeGrabInput />
         <Views:TreeAutoScroll />
         <Views:ListTreeKeyInput />
@@ -33,7 +33,7 @@
     </i:Interaction.Behaviors>
 
     <UserControl.Styles>
-        <!-- The frame of a grab shows while the view has the class grabbing (ListTreeGrab). -->
+        <!-- The frame of a grab shows while the view has the class grabbing (TreeGrab). -->
         <Style Selector="Border#grabFrame">
             <Setter Property="IsVisible" Value="False" />
         </Style>

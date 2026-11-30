@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TopLevel? top;
         private PressEndsMode? press;
 
-        private ListTreeGrab Grab => Part<ListTreeGrab>();
+        private TreeGrab Grab => Part<TreeGrab>();
 
         private TreeDragSession Session => Part<TreeDragSession>();
 

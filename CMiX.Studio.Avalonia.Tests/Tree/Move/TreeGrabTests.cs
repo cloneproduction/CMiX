@@ -22,7 +22,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.ListTreeTestScreen;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // Tree.Grab (G) steps through the candidates of the pointer drag with the arrow keys and drops with Enter.
-    public class ListTreeGrabTests : IDisposable
+    public class TreeGrabTests : IDisposable
     {
         private readonly TestWindows windows = new();
         private PanelProjectTree? view;
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests
             GrabFirstLayer(screen);
 
             Assert.True(screen.Tree.IsDragging);
-            Assert.True(View.Classes.Contains(ListTreeGrab.GrabbingClass));
+            Assert.True(View.Classes.Contains(TreeGrab.GrabbingClass));
             Assert.True(View.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "grabFrame").IsEffectivelyVisible);
             Assert.Equal(TreeHintMode.Grab, View.HintMode);
             Assert.True(View.Grab.Drag!.IsAtItsOwnPlace());
@@ -200,7 +200,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(screen.Tree.IsDragging);
             Assert.Equal(before, screen.Layers);
             Assert.Equal(0, screen.UndoSteps);
-            Assert.False(View.Classes.Contains(ListTreeGrab.GrabbingClass));
+            Assert.False(View.Classes.Contains(TreeGrab.GrabbingClass));
             Assert.False(View.Classes.Contains(PanelProjectTree.DraggingClass));
             Assert.Equal(TreeHintMode.Idle, View.HintMode);
             Assert.DoesNotContain(View.Rows.RealizedRows, row => row.Classes.Contains(RowTree.DraggedClass));
@@ -285,7 +285,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var marked = View.Grab.Drag!.Look!.Candidate.Slot;
             var start = On(screen, screen.CompositionNode);
 
-            screen.Window.MouseMove(start + new Vector(0, ListTreeGrab.MouseTakeOver / 2));
+            screen.Window.MouseMove(start + new Vector(0, TreeGrab.MouseTakeOver / 2));
             Settle(screen.Window);
 
             Assert.Equal(marked, View.Grab.Drag!.Look!.Candidate.Slot);

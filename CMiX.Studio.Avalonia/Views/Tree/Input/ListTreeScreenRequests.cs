@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private void OnRevealRequested(object? sender, TreeNode node) => AnswerWhenActive(_ => Reveal.RevealRowToMiddle(node));
 
-        private void OnGrabRequested(object? sender, TreeNode node) => AnswerWhenActive(_ => Part<ListTreeGrab>().Start(node));
+        private void OnGrabRequested(object? sender, TreeNode node) => AnswerWhenActive(_ => Part<TreeGrab>().Start(node));
 
         private void OnTreeFocusRequested(object? sender, EventArgs e) => AnswerWhenActive(FocusTree);
 

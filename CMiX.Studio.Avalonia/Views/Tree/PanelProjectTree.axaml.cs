@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Views
         private void CancelDrag()
         {
             Context.Part<ListTreeRowDrag>().Cancel();
-            Context.Part<ListTreeGrab>().Cancel();
+            Context.Part<TreeGrab>().Cancel();
         }
 
         private void CloseRowsInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal ListTreeRowDrag RowDrag => Context.Part<ListTreeRowDrag>();
 
-        internal ListTreeGrab Grab => Context.Part<ListTreeGrab>();
+        internal TreeGrab Grab => Context.Part<TreeGrab>();
 
         internal TreeAutoScroll AutoScroll => Context.Part<TreeAutoScroll>();
 

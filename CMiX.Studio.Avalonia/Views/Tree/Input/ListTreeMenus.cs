@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Views
         // A menu set during the event does not open on that event, so it opens here.
         private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
         {
-            if (Part<ListTreeGrab>().IsGrabbing)
+            if (Part<TreeGrab>().IsGrabbing)
             {
                 e.Handled = true;
                 return;
