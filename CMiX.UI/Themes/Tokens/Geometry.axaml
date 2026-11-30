@@ -188,7 +188,7 @@
     <!-- An alias of SpacingItem between two rows of the tree. Each row takes half of the gap above and below its box. -->
     <StaticResource x:Key="TreeRowGap" ResourceKey="SpacingItem" />
     <!-- The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
-    <Thickness x:Key="ListTreeMargin">8,8,0,8</Thickness>
+    <Thickness x:Key="TreeMargin">8,8,0,8</Thickness>
     <!-- The space inside the toolbar: SpacingSM. -->
     <Thickness x:Key="ListTreeToolbarPadding">4</Thickness>
     <!-- The space at the two sides of the toolbar of the tree. The toolbar is one row of ControlHeightMD. -->

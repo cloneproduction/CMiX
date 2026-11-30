@@ -82,7 +82,7 @@
             <StackPanel>
             <Views:PanelTreeRows
                 x:Name="rows"
-                Margin="{DynamicResource ListTreeMargin}"
+                Margin="{DynamicResource TreeMargin}"
                 Background="Transparent"
                 Indent="{DynamicResource TreeIndent}"
                 IsSearchActive="{Binding IsSearchActive}"

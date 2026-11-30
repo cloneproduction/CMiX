@@ -35,7 +35,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("IconCellMargin"));
             Assert.Equal(new Thickness(4, 0, 6, 0), Tokens.Get<Thickness>("RowNamePadding"));
             Assert.Equal(new Thickness(0, 0, 6, 0), Tokens.Get<Thickness>("RowNameBoxPadding"));
-            Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("ListTreeMargin"));
+            Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));
             Assert.Equal(new Thickness(4), Tokens.Get<Thickness>("ListTreeToolbarPadding"));
         }
 
