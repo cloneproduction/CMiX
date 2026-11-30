@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly ListTreeSurfaces surfaces;
         private readonly ListTreeRowControls rowControls;
         private readonly ListTreeShownLayout shown;
-        private readonly ListTreeRebuildQueue rebuildQueue;
+        private readonly TreeRebuildQueue rebuildQueue;
 
         private bool isAttached;
         private ScrollViewer? scroller;
@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Views
             surfaces = new ListTreeSurfaces(this);
             rowControls = new ListTreeRowControls(this, surfaces);
             shown = new ListTreeShownLayout(rowControls, surfaces);
-            rebuildQueue = new ListTreeRebuildQueue(RebuildWhenAttached);
+            rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
         }
 
         public TreeLayout Layout => shown.LiveLayout;

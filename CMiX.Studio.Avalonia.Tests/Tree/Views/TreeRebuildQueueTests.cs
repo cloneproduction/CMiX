@@ -8,11 +8,11 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    public class ListTreeRebuildQueueTests
+    public class TreeRebuildQueueTests
     {
         private int rebuilds;
 
-        private ListTreeRebuildQueue CreateQueue() => new(() => rebuilds++);
+        private TreeRebuildQueue CreateQueue() => new(() => rebuilds++);
 
         [AvaloniaFact]
         public void Post_TwoChanges_RebuildsOnceAfterTheDispatcher()
