@@ -133,9 +133,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var look = LookOf(EntityAt(1));
             var card = scene.LayerNodeOfA(1);
 
-            var note = ListTreeDragNote.WithNearCard(look, card, "E");
+            var note = TreeDragNote.WithNearCard(look, card, "E");
 
-            Assert.Equal(ListTreeDragNote.OfNearCard(look, card, "E"), note);
+            Assert.Equal(TreeDragNote.OfNearCard(look, card, "E"), note);
         }
 
         [Fact]
@@ -143,11 +143,11 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var look = LookOf(EntityAt(1));
 
-            var noCard = ListTreeDragNote.WithNearCard(look, null, "E");
-            var noKey = ListTreeDragNote.WithNearCard(look, scene.LayerNodeOfA(1), null);
+            var noCard = TreeDragNote.WithNearCard(look, null, "E");
+            var noKey = TreeDragNote.WithNearCard(look, scene.LayerNodeOfA(1), null);
 
-            Assert.Equal(ListTreeDragNote.Of(look), noCard);
-            Assert.Equal(ListTreeDragNote.Of(look), noKey);
+            Assert.Equal(TreeDragNote.Of(look), noCard);
+            Assert.Equal(TreeDragNote.Of(look), noKey);
         }
 
         // A drag with the press at the left top of the row, as the keyboard grab starts it.
