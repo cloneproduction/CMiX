@@ -4,11 +4,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // The slots of the visible tree where the source can land, in tree order, one per list and index.
     public sealed class ListTreeSlots

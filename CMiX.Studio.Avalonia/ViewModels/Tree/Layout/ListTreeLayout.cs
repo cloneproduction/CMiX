@@ -3,8 +3,9 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.ViewModels.ListTree;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     public sealed class ListTreeLayout
     {

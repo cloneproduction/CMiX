@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.ViewModels.ListTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.UI.Interaction;
 

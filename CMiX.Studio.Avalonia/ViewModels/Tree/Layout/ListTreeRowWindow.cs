@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // The band of the panel where the rows have a control: the view, and half a view above and below it.
     public sealed record ListTreeRowWindow(double Top, double Bottom)

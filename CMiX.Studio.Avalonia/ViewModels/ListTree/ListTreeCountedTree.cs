@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 
 namespace CMiX.Studio.Avalonia.ViewModels.ListTree
 {
