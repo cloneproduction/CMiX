@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         // Only a key on the header runs a row. A key in a text box, or while a mode of the card or of its list runs, does nothing.
         private void RunRowOfKey(PanelItem card, KeyEventArgs e)
         {
-            if (e.Handled || _menu == null || !card.IsInHeader(e.Source) || ListTreeFocus.IsInTextBox(e.Source) || IsInMode(card))
+            if (e.Handled || _menu == null || !card.IsInHeader(e.Source) || TreeFocus.IsInTextBox(e.Source) || IsInMode(card))
                 return;
 
             if (_gestureOf?.Invoke("List.Add")?.Matches(e) == true && card.FindAncestorOfType<ListPanelItem>() is { } list)

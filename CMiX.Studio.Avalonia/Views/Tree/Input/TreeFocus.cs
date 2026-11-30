@@ -10,11 +10,11 @@ using CMiX.UI.VisualTree;
 namespace CMiX.Studio.Avalonia.Views
 {
     // Where the keyboard focus is, seen from the tree: in a text box, in its side panel, or in another panel.
-    internal sealed class ListTreeFocus
+    internal sealed class TreeFocus
     {
         private readonly Control owner;
 
-        public ListTreeFocus(Control owner)
+        public TreeFocus(Control owner)
         {
             this.owner = owner;
         }

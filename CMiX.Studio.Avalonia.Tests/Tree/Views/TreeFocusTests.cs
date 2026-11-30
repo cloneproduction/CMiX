@@ -20,14 +20,14 @@ using static CMiX.Studio.Avalonia.Tests.Support.ListTreeLook;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The focus of the list tree stays in its rows after a click and a row button. The cursor has a frame of its own.
-    public class ListTreeFocusTests : IDisposable
+    public class TreeFocusTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
         private readonly Window window;
         private readonly PanelProjectTree view;
         private readonly Button outside = new() { Content = "Outside" };
 
-        public ListTreeFocusTests()
+        public TreeFocusTests()
         {
             (window, view) = ListTreeTestScreen.Show(scene.Tree, 400, 900, outside);
             scene.Tree.SelectedNode = Layer;
