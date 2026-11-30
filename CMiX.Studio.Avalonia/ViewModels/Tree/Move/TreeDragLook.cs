@@ -13,14 +13,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // The tree during a drag: the rows and the layout of the current candidate, the light of each row and the drop target.
     public sealed class TreeDragLook
     {
-        private readonly IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows;
+        private readonly IReadOnlyDictionary<ListTreeRowKey, TreeRow> liveRows;
         private readonly TreeLight light;
         private readonly TreeBlock block;
         private ListTreeRowKey? holder;
         private bool isHolderRead;
         private bool? isSameParent;
 
-        private TreeDragLook(TreeCandidate candidate, IReadOnlyList<ListTreeRow> rows, IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows,
+        private TreeDragLook(TreeCandidate candidate, IReadOnlyList<TreeRow> rows, IReadOnlyDictionary<ListTreeRowKey, TreeRow> liveRows,
             TreeLight light, TreeBlock block)
         {
             Candidate = candidate;
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public TreeCandidate Candidate { get; }
 
         // The visible rows of the candidate. A row that the live tree does not have shows the node of its model.
-        public IReadOnlyList<ListTreeRow> Rows { get; }
+        public IReadOnlyList<TreeRow> Rows { get; }
 
         public TreeLayout Layout => Candidate.Layout;
 
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             }
         }
 
-        public static TreeDragLook Of(TreeLiveRows live, ListTreeRow source, TreeCandidate candidate, TreeLight light) =>
+        public static TreeDragLook Of(TreeLiveRows live, TreeRow source, TreeCandidate candidate, TreeLight light) =>
             Of(live, TreeBlock.Of(source), candidate, light);
 
         public static TreeDragLook Of(TreeLiveRows live, TreeBlock block, TreeCandidate candidate, TreeLight light)

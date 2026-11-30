@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     // The lists of the model of a row, in the order of their group rows.
     public static class ListTreeRowLists
     {
-        public static IReadOnlyList<PrefabManager> Of(ListTreeRow row) =>
+        public static IReadOnlyList<PrefabManager> Of(TreeRow row) =>
             row.Key.Model is IControl owner ? TreeGroup.GroupsOf(owner).Select(group => group.Manager).ToArray() : Array.Empty<PrefabManager>();
 
         // -1 when the model is not one of the lists.

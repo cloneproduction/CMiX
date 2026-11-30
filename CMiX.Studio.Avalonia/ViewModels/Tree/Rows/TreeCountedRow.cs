@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     {
         private readonly int[] countsBefore;
 
-        private TreeCountedRow(ListTreeRow row, int index, IReadOnlyList<TreeCountedRow> children, int[] countsBefore)
+        private TreeCountedRow(TreeRow row, int index, IReadOnlyList<TreeCountedRow> children, int[] countsBefore)
         {
             Row = row;
             Index = index;
@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
             this.countsBefore = countsBefore;
         }
 
-        public ListTreeRow Row { get; }
+        public TreeRow Row { get; }
 
         public object Model => Row.Key.Model;
 
@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The rows that the children before the index show.
         public int CountBefore(int index) => countsBefore[index];
 
-        public static TreeCountedRow Of(ListTreeRow row, int index)
+        public static TreeCountedRow Of(TreeRow row, int index)
         {
             var children = row.Children.Select(Of).ToArray();
             return new TreeCountedRow(row, index, children, CountsBeforeOf(children));

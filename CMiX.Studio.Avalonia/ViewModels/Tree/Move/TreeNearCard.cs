@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public static TreeNode? OfKey(TreeDragLook look, TreePress press) =>
             Of(look, press, new TreePoint(press.Pointer.X, look.Candidate.Place.Y + press.GrabOffsetY));
 
-        private static bool IsClosedCardWithATarget(TreeDragLook look, ListTreeRow row) =>
+        private static bool IsClosedCardWithATarget(TreeDragLook look, TreeRow row) =>
             !row.IsExpanded && row.Children.Count > 0 && !row.Key.Equals(look.Dragged) && row.Node is { HasDropTargetBelow: true };
     }
 }

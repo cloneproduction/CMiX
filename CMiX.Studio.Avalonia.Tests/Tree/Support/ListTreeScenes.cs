@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static TreeNode EntityOfB(Scene scene) => Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1)).Children[0];
 
         // The rows and every row under them, in tree order.
-        public static IEnumerable<ListTreeRow> AllRows(IEnumerable<ListTreeRow> rows) =>
+        public static IEnumerable<TreeRow> AllRows(IEnumerable<TreeRow> rows) =>
             rows.SelectMany(row => AllRows(row.Children).Prepend(row));
     }
 }

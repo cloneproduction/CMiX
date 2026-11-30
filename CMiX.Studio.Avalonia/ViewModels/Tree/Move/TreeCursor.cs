@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     public sealed class TreeCursor
     {
         private readonly ProjectTree tree;
-        private readonly Func<IReadOnlyList<ListTreeRow>> shownRows;
+        private readonly Func<IReadOnlyList<TreeRow>> shownRows;
 
         // With no view, the shown rows come from a snapshot of the tree.
         public TreeCursor(ProjectTree tree)
@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The view gives its shown rows, so a key builds no snapshot.
-        public TreeCursor(ProjectTree tree, Func<IReadOnlyList<ListTreeRow>> shownRows)
+        public TreeCursor(ProjectTree tree, Func<IReadOnlyList<TreeRow>> shownRows)
         {
             this.tree = tree;
             this.shownRows = shownRows;

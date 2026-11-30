@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The rows of the block in the lists that they leave, one per row that shows a list.
         public IReadOnlyList<TreeCountedRow> LeavingRows => built.LeavingRows;
 
-        public static TreeCountedTree Of(TreeSnapshot snapshot, ListTreeRow source, TreeSizes sizes) => Of(snapshot, TreeBlock.Of(source), sizes);
+        public static TreeCountedTree Of(TreeSnapshot snapshot, TreeRow source, TreeSizes sizes) => Of(snapshot, TreeBlock.Of(source), sizes);
 
         public static TreeCountedTree Of(TreeSnapshot snapshot, TreeBlock block, TreeSizes sizes)
         {
@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
             return lists;
         }
 
-        private static ListTreeRow RootRowOf(TreeSnapshot snapshot) =>
+        private static TreeRow RootRowOf(TreeSnapshot snapshot) =>
             new(new ListTreeRowKey(snapshot, null), null, -1, IsCard: false, IsGroup: false, IsExpanded: true, snapshot.Roots);
 
         private sealed class Builder

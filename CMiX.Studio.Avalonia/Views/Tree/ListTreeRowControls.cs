@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly PanelListTreeRows panel;
         private readonly ListTreeSurfaces surfaces;
         private readonly Dictionary<ListTreeRowKey, RowListTree> rowsByKey = new();
-        private readonly Dictionary<ListTreeRowKey, ListTreeRow> shownRows = new();
+        private readonly Dictionary<ListTreeRowKey, TreeRow> shownRows = new();
         private readonly Dictionary<TreeNode, ListTreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
         private readonly ListTreeSpareControls<RowListTree> spareRows = new();
 
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreePlace? PlaceOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? layout.PlaceOf(key) : null;
 
-        public void Show(IReadOnlyList<ListTreeRow> rows, TreeLayout shown)
+        public void Show(IReadOnlyList<TreeRow> rows, TreeLayout shown)
         {
             dragLook = null;
             ShowRows(rows, shown);
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // A row that leaves the window slides out before its control goes. A row that comes in slides from its last place.
-        private void ShowRows(IReadOnlyList<ListTreeRow> rows, TreeLayout shown)
+        private void ShowRows(IReadOnlyList<TreeRow> rows, TreeLayout shown)
         {
             var before = layout;
             layout = shown;
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Views
             return leaving.Select(entry => entry.Value).ToList();
         }
 
-        private void Remember(IReadOnlyList<ListTreeRow> rows)
+        private void Remember(IReadOnlyList<TreeRow> rows)
         {
             shownRows.Clear();
             keyByNode.Clear();
@@ -130,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // The dragged row snaps into its landing place. Another row slides from where it shows, unless its top stays.
-        private void ShowRow(RowListTree control, ListTreeRow row, TreePlace place)
+        private void ShowRow(RowListTree control, TreeRow row, TreePlace place)
         {
             var light = dragLook?.LightOf(row.Key) ?? ListTreeRowLight.Rest;
             var shownTop = ListTreeRowSlide.ShownTopOf(control);

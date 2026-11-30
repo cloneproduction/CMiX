@@ -64,10 +64,10 @@ namespace CMiX.Studio.Avalonia.Tests
         private static TreeSlot SlotAt(Scene scene, TreeNode source, ListPlace place) =>
             SlotsOf(scene, source).Single(slot => slot.ListPlace == place);
 
-        internal static ListTreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
+        internal static TreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
             AllRows(snapshot.Roots).Single(row => ReferenceEquals(row.Node, node));
 
-        internal static ListTreeRow RowOf(TreeSnapshot snapshot, ListTreeRowKey key) =>
+        internal static TreeRow RowOf(TreeSnapshot snapshot, ListTreeRowKey key) =>
             AllRows(snapshot.Roots).Single(row => row.Key.Equals(key));
 
         internal sealed record Shown(ListTreeRowKey Key, int Depth);
@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
             _ => SourceOf(scene, name)
         };
 
-        private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, ListTreeRow source, TreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeRow source, TreeSlot slot)
         {
             var moved = TreeMove.Of(snapshot, source, slot);
             return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;

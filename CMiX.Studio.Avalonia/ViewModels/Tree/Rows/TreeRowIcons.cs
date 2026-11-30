@@ -7,6 +7,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     {
         public const string GroupKey = "Folder";
 
-        public static string KeyOf(ListTreeRow row) => row.IsGroup ? GroupKey : row.Node?.RowIconKey ?? GroupKey;
+        public static string KeyOf(TreeRow row) => row.IsGroup ? GroupKey : row.Node?.RowIconKey ?? GroupKey;
     }
 }

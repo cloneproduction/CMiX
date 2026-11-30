@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
                 : null;
         }
 
-        private ListTreeRow Pressed => plan.Pressed.Row;
+        private TreeRow Pressed => plan.Pressed.Row;
 
         // The rows that the members before the pressed member show in the holder.
         private int CountBeforePressedIn(TreeCountedRow holder) => plan.Members.Take(plan.PressedIndex).Sum(member => InsertCountOf(holder, member));
@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return count;
         }
 
-        // The rule of ListTreeRow.IsShown, on the counts.
+        // The rule of TreeRow.IsShown, on the counts.
         private bool IsKeptIn(TreeCountedRow parent, TreeCountedRow child)
         {
             if (IsLeaving(parent, child))

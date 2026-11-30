@@ -12,23 +12,23 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     public sealed class TreeLiveRows
     {
         private readonly IReadOnlyDictionary<object, TreeNode> nodesByModel;
-        private readonly IReadOnlyDictionary<TreeNode, ListTreeRow> rowsByNode;
+        private readonly IReadOnlyDictionary<TreeNode, TreeRow> rowsByNode;
 
-        private TreeLiveRows(IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> byKey,
-            IReadOnlyDictionary<object, TreeNode> nodesByModel, IReadOnlyDictionary<TreeNode, ListTreeRow> rowsByNode)
+        private TreeLiveRows(IReadOnlyDictionary<ListTreeRowKey, TreeRow> byKey,
+            IReadOnlyDictionary<object, TreeNode> nodesByModel, IReadOnlyDictionary<TreeNode, TreeRow> rowsByNode)
         {
             ByKey = byKey;
             this.nodesByModel = nodesByModel;
             this.rowsByNode = rowsByNode;
         }
 
-        public IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> ByKey { get; }
+        public IReadOnlyDictionary<ListTreeRowKey, TreeRow> ByKey { get; }
 
         public static TreeLiveRows Of(TreeSnapshot snapshot)
         {
-            var byKey = new Dictionary<ListTreeRowKey, ListTreeRow>();
+            var byKey = new Dictionary<ListTreeRowKey, TreeRow>();
             var nodesByModel = new Dictionary<object, TreeNode>(ReferenceEqualityComparer.Instance);
-            var rowsByNode = new Dictionary<TreeNode, ListTreeRow>();
+            var rowsByNode = new Dictionary<TreeNode, TreeRow>();
             foreach (var row in snapshot.AllRows())
             {
                 byKey.Add(row.Key, row);
@@ -44,6 +44,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 
         public TreeNode? NodeOf(object model) => nodesByModel.GetValueOrDefault(model);
 
-        public ListTreeRow? RowOf(TreeNode node) => rowsByNode.GetValueOrDefault(node);
+        public TreeRow? RowOf(TreeNode node) => rowsByNode.GetValueOrDefault(node);
     }
 }

@@ -39,16 +39,16 @@ namespace CMiX.Studio.Avalonia.Tests
         private static TreeSnapshot WithACopyRow(TreeSnapshot live, ListTreeRowKey list) =>
             new(live.Roots.Select(row => WithACopyRowIn(row, list)).ToArray());
 
-        private static ListTreeRow WithACopyRowIn(ListTreeRow row, ListTreeRowKey list)
+        private static TreeRow WithACopyRowIn(TreeRow row, ListTreeRowKey list)
         {
             var children = row.Children.Select(child => WithACopyRowIn(child, list)).ToList();
             if (row.Key.Equals(list))
-                children.Add(new ListTreeRow(new ListTreeRowKey(new object(), row.Key), null, row.Depth + 1, false, false, false, []));
+                children.Add(new TreeRow(new ListTreeRowKey(new object(), row.Key), null, row.Depth + 1, false, false, false, []));
 
             return row with { Children = children };
         }
 
-        private static ListTreeRow CopyRowOf(TreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
+        private static TreeRow CopyRowOf(TreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
 
         private TreeCandidates Candidates() => new(new TreeSlots(service), service, TreeSizes.Default);
 

@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // The shown rows of a tree and their places, in tree order.
-    public sealed record TreeArrangement(IReadOnlyList<ListTreeRow> Rows, TreeLayout Layout)
+    public sealed record TreeArrangement(IReadOnlyList<TreeRow> Rows, TreeLayout Layout)
     {
         public static TreeArrangement Empty { get; } = Of(Array.Empty<TreeNode>(), TreeSizes.Default, ListTreeSearchFilter.None);
 

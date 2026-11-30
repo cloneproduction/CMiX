@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             this.sizes = sizes;
         }
 
-        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, ListTreeRow source) => Of(snapshot, TreeBlock.Of(source));
+        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeRow source) => Of(snapshot, TreeBlock.Of(source));
 
         public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeBlock block)
         {

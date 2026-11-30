@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             return OnePerListPlace(slots);
         }
 
-        private void AddRows(IEnumerable<ListTreeRow> rows, TreeNode source, List<SlotAtDepth> slots)
+        private void AddRows(IEnumerable<TreeRow> rows, TreeNode source, List<SlotAtDepth> slots)
         {
             foreach (var row in rows)
             {
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             }
         }
 
-        private void AddRow(ListTreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
+        private void AddRow(TreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
             Add(row, node, DropPosition.Before, source, slots);
             if (OffersInside(row))
@@ -58,13 +58,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             Add(row, node, DropPosition.After, source, slots);
         }
 
-        private void Add(ListTreeRow row, TreeNode node, DropPosition position, TreeNode source, List<SlotAtDepth> slots)
+        private void Add(TreeRow row, TreeNode node, DropPosition position, TreeNode source, List<SlotAtDepth> slots)
         {
             if (dropRules.PlaceOf(source, node, position) is { } listPlace)
                 slots.Add(new SlotAtDepth(new TreeSlot(node, position, listPlace, row.Key), row.Depth));
         }
 
-        private void AddInside(ListTreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
+        private void AddInside(TreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
             if (dropRules.PlaceOf(source, node, DropPosition.Inside) is { } listPlace)
                 slots.Add(new SlotAtDepth(new TreeSlot(node, DropPosition.Inside, listPlace, row.Key), row.Depth));
@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         }
 
         // A drop Inside the card lands in its empty list of the kind of the source.
-        private void AddInsideHiddenGroups(ListTreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
+        private void AddInsideHiddenGroups(TreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
             foreach (var group in node.Children.Where(IsHiddenGroup))
                 if (dropRules.PlaceOf(source, group, DropPosition.Inside) is { } listPlace)
@@ -83,10 +83,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         private static bool IsHiddenGroup(TreeNode node) => node.Group != null && node.Children.Count == 0;
 
         // The drag opens a closed card with rows first, then the slots are made again.
-        private static bool OffersInside(ListTreeRow row) =>
+        private static bool OffersInside(TreeRow row) =>
             row.IsCard && (row.IsExpanded || row.Children.Count == 0);
 
-        private static SlotAtDepth CurrentSlotOf(ListTreeRow row, TreeNode source)
+        private static SlotAtDepth CurrentSlotOf(TreeRow row, TreeNode source)
         {
             var owner = source.Owner!;
             var listPlace = new ListPlace(owner, owner.ManagerData.Items.IndexOf(source.Item!));

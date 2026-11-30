@@ -18,11 +18,11 @@ namespace CMiX.Studio.Avalonia.Tests
         // The nodes only give the identity of the rows. The tests build the rows by hand.
         private readonly TreeNode[] nodes = CreateScene([8]).All().ToArray();
 
-        private ListTreeRow Item(int node, int depth) => new(KeyOf(node), nodes[node], depth, false, false, false, []);
+        private TreeRow Item(int node, int depth) => new(KeyOf(node), nodes[node], depth, false, false, false, []);
 
-        private ListTreeRow OpenCard(int node, int depth, params ListTreeRow[] children) => new(KeyOf(node), nodes[node], depth, true, false, true, children);
+        private TreeRow OpenCard(int node, int depth, params TreeRow[] children) => new(KeyOf(node), nodes[node], depth, true, false, true, children);
 
-        private ListTreeRow ClosedCard(int node, int depth, params ListTreeRow[] children) => new(KeyOf(node), nodes[node], depth, true, false, false, children);
+        private TreeRow ClosedCard(int node, int depth, params TreeRow[] children) => new(KeyOf(node), nodes[node], depth, true, false, false, children);
 
         private static readonly double RowHeight = TreeSizes.Default.RowHeight;
 
@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static readonly double Pitch = TreeSizes.Default.Pitch;
 
-        private static TreeLayout LayoutOf(params ListTreeRow[] roots) => TreeLayout.Of(new TreeSnapshot(roots), TreeSizes.Default);
+        private static TreeLayout LayoutOf(params TreeRow[] roots) => TreeLayout.Of(new TreeSnapshot(roots), TreeSizes.Default);
 
         private ListTreeRowKey KeyOf(int node) => ListTreeKeys.Of(nodes[node]);
 

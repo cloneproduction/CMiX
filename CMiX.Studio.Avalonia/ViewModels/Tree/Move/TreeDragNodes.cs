@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         // The rows of the nodes in the snapshot. Null when a node has no row.
         public TreeBlock? BlockIn(TreeLiveRows live)
         {
-            var blockRows = Nodes.Select(live.RowOf).OfType<ListTreeRow>().ToArray();
+            var blockRows = Nodes.Select(live.RowOf).OfType<TreeRow>().ToArray();
             return blockRows.Length == Nodes.Count && live.RowOf(Pressed) is { } pressed ? new TreeBlock(blockRows, pressed) : null;
         }
 

@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Views
         public TreeLayout Layout => shown.LiveLayout;
 
         // The shown rows of the live tree, in tree order, with their children.
-        public IReadOnlyList<ListTreeRow> LiveRows => shown.LiveRows;
+        public IReadOnlyList<TreeRow> LiveRows => shown.LiveRows;
 
         public TreeSizes Sizes => new(RowHeight, RowGap, Indent);
 
@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void ApplyTreeChanges() => rebuildQueue.Run();
 
         // The shown rows, after a posted rebuild.
-        public IReadOnlyList<ListTreeRow> ShownRows()
+        public IReadOnlyList<TreeRow> ShownRows()
         {
             ApplyTreeChanges();
             return LiveRows;

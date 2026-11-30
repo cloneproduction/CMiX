@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeLayout LiveLayout => arrangement.Layout;
 
-        public IReadOnlyList<ListTreeRow> LiveRows => arrangement.Rows;
+        public IReadOnlyList<TreeRow> LiveRows => arrangement.Rows;
 
         public TreeLayout Layout => dragLook?.Layout ?? arrangement.Layout;
 

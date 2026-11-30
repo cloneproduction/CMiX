@@ -16,9 +16,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private readonly TreeCandidates candidates;
         private readonly TreePick pick;
 
-        private TreeLiveRows liveRows = TreeLiveRows.Of(new TreeSnapshot(Array.Empty<ListTreeRow>()));
+        private TreeLiveRows liveRows = TreeLiveRows.Of(new TreeSnapshot(Array.Empty<TreeRow>()));
         private TreeBlock? block;
-        private ListTreeRow? source;
+        private TreeRow? source;
         private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
         private TreeLight? light;
 

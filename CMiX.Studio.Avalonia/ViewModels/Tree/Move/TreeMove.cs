@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // The snapshot as if the source or block were dropped on the slot. The live tree does not change.
     public static class TreeMove
     {
-        public static TreeSnapshot Of(TreeSnapshot snapshot, ListTreeRow source, TreeSlot slot) => Of(snapshot, TreeBlock.Of(source), slot);
+        public static TreeSnapshot Of(TreeSnapshot snapshot, TreeRow source, TreeSlot slot) => Of(snapshot, TreeBlock.Of(source), slot);
 
         public static TreeSnapshot Of(TreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
         {
@@ -27,10 +27,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private static IReadOnlyList<ListTreeRowKey> HoldersToOpen(TreeMovePlan plan, IReadOnlyList<ListTreeRowKey> holders) =>
             plan.IsInItsOwnList ? new[] { plan.Holder } : holders;
 
-        private static IReadOnlyList<ListTreeRow> RowsOf(IReadOnlyList<ListTreeRow> rows, TreeMovePlan plan, List<ListTreeRowKey> holders) =>
+        private static IReadOnlyList<TreeRow> RowsOf(IReadOnlyList<TreeRow> rows, TreeMovePlan plan, List<ListTreeRowKey> holders) =>
             SameOr(rows, rows.Select(row => RowOf(row, plan, holders)).Where(row => row.IsShown).ToArray());
 
-        private static ListTreeRow RowOf(ListTreeRow row, TreeMovePlan plan, List<ListTreeRowKey> holders)
+        private static TreeRow RowOf(TreeRow row, TreeMovePlan plan, List<ListTreeRowKey> holders)
         {
             var children = RowsOf(ChildrenWithoutSource(row, plan), plan, holders);
             if (ReferenceEquals(row.Key.Model, plan.To))
@@ -42,16 +42,16 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return ReferenceEquals(children, row.Children) ? row : row with { Children = children };
         }
 
-        private static IReadOnlyList<ListTreeRow> ChildrenWithoutSource(ListTreeRow row, TreeMovePlan plan) =>
+        private static IReadOnlyList<TreeRow> ChildrenWithoutSource(TreeRow row, TreeMovePlan plan) =>
             row.Children.Any(child => IsSourceIn(row, child, plan)) ? row.Children.Where(child => !IsSourceIn(row, child, plan)).ToArray() : row.Children;
 
-        private static bool IsSourceIn(ListTreeRow row, ListTreeRow child, TreeMovePlan plan) => plan.IsLeaving(row.Key.Model, child.Key.Model);
+        private static bool IsSourceIn(TreeRow row, TreeRow child, TreeMovePlan plan) => plan.IsLeaving(row.Key.Model, child.Key.Model);
 
         // The rows before the move when every row is the same object.
-        private static IReadOnlyList<ListTreeRow> SameOr(IReadOnlyList<ListTreeRow> before, IReadOnlyList<ListTreeRow> after) =>
+        private static IReadOnlyList<TreeRow> SameOr(IReadOnlyList<TreeRow> before, IReadOnlyList<TreeRow> after) =>
             after.SequenceEqual(before, ReferenceEqualityComparer.Instance) ? before : after;
 
-        private static IReadOnlyList<ListTreeRow> WithMovedRow(ListTreeRow holder, IReadOnlyList<ListTreeRow> children, TreeMovePlan plan, List<ListTreeRowKey> holders)
+        private static IReadOnlyList<TreeRow> WithMovedRow(TreeRow holder, IReadOnlyList<TreeRow> children, TreeMovePlan plan, List<ListTreeRowKey> holders)
         {
             holders.Add(holder.Key);
             var rows = children.ToList();
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return rows;
         }
 
-        private static ListTreeRow MovedRowIn(ListTreeRow holder, TreeMoveMember member, TreeMovePlan plan)
+        private static TreeRow MovedRowIn(TreeRow holder, TreeMoveMember member, TreeMovePlan plan)
         {
             if (holder.Children.FirstOrDefault(child => ReferenceEquals(child.Key.Model, member.Item)) is { } own)
                 return TreeMovePlan.KeepsItsOwnRowOpen(member, own) ? own : Closed(own);
@@ -68,36 +68,36 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The list has no row yet because option E hides an empty list.
-        private static IReadOnlyList<ListTreeRow> WithGroupRow(ListTreeRow parent, IReadOnlyList<ListTreeRow> children, TreeMovePlan plan, List<ListTreeRowKey> holders)
+        private static IReadOnlyList<TreeRow> WithGroupRow(TreeRow parent, IReadOnlyList<TreeRow> children, TreeMovePlan plan, List<ListTreeRowKey> holders)
         {
             var key = new ListTreeRowKey(plan.To, parent.Key);
             holders.Add(key);
             var group = plan.GroupNodeOf(parent);
-            var groupRow = new ListTreeRow(key, group, parent.Depth + 1, IsCard: true, IsGroup: true, group?.IsExpanded ?? false,
+            var groupRow = new TreeRow(key, group, parent.Depth + 1, IsCard: true, IsGroup: true, group?.IsExpanded ?? false,
                 plan.Members.Select(member => NewRowUnder(key, parent.Depth + 2, member, plan)).ToArray());
             var rows = children.ToList();
             rows.Insert(ListTreeRowLists.GroupIndexIn(ListTreeRowLists.Of(parent), plan.To, children.Select(child => child.Key.Model)), groupRow);
             return rows;
         }
 
-        private static bool HasHiddenList(ListTreeRow row, IReadOnlyList<ListTreeRow> children, TreeMovePlan plan) =>
+        private static bool HasHiddenList(TreeRow row, IReadOnlyList<TreeRow> children, TreeMovePlan plan) =>
             plan.HidesListIn(children.Select(child => child.Key.Model)) && ListTreeRowLists.IndexOf(ListTreeRowLists.Of(row), plan.To) >= 0;
 
         // The row in the holder of the slot keeps the source node. A second holder of the same list has no node.
-        private static ListTreeRow NewRowUnder(ListTreeRowKey parent, int depth, TreeMoveMember member, TreeMovePlan plan) =>
+        private static TreeRow NewRowUnder(ListTreeRowKey parent, int depth, TreeMoveMember member, TreeMovePlan plan) =>
             parent.Equals(plan.Holder)
                 ? Closed(Moved(member.Row, parent, depth))
                 : Closed(Mirrored(member.Row, parent, depth));
 
-        private static ListTreeRow Closed(ListTreeRow row) => row with { IsExpanded = false };
+        private static TreeRow Closed(TreeRow row) => row with { IsExpanded = false };
 
-        private static ListTreeRow Moved(ListTreeRow row, ListTreeRowKey parent, int depth)
+        private static TreeRow Moved(TreeRow row, ListTreeRowKey parent, int depth)
         {
             var key = new ListTreeRowKey(row.Key.Model, parent);
             return row with { Key = key, Depth = depth, Children = row.Children.Select(child => Moved(child, key, depth + 1)).ToArray() };
         }
 
-        private static ListTreeRow Mirrored(ListTreeRow row, ListTreeRowKey parent, int depth)
+        private static TreeRow Mirrored(TreeRow row, ListTreeRowKey parent, int depth)
         {
             var key = new ListTreeRowKey(row.Key.Model, parent);
             return row with { Key = key, Node = null, Depth = depth, Children = row.Children.Select(child => Mirrored(child, key, depth + 1)).ToArray() };
@@ -114,10 +114,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return opened;
         }
 
-        private static IReadOnlyList<ListTreeRow> Opened(IReadOnlyList<ListTreeRow> rows, IReadOnlySet<ListTreeRowKey> opened) =>
+        private static IReadOnlyList<TreeRow> Opened(IReadOnlyList<TreeRow> rows, IReadOnlySet<ListTreeRowKey> opened) =>
             SameOr(rows, rows.Select(row => Opened(row, opened)).ToArray());
 
-        private static ListTreeRow Opened(ListTreeRow row, IReadOnlySet<ListTreeRowKey> opened)
+        private static TreeRow Opened(TreeRow row, IReadOnlySet<ListTreeRowKey> opened)
         {
             var children = Opened(row.Children, opened);
             var isExpanded = row.IsExpanded || opened.Contains(row.Key);

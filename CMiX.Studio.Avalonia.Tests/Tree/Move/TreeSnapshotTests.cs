@@ -32,10 +32,10 @@ namespace CMiX.Studio.Avalonia.Tests
                 node.IsExpanded = true;
         }
 
-        private static ListTreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
+        private static TreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
             AllRows(snapshot.Roots).Single(row => ReferenceEquals(row.Node, node));
 
-        private static IEnumerable<ListTreeRow> AllRows(IEnumerable<ListTreeRow> rows) =>
+        private static IEnumerable<TreeRow> AllRows(IEnumerable<TreeRow> rows) =>
             rows.SelectMany(row => AllRows(row.Children).Prepend(row));
 
         [Fact]

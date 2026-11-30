@@ -29,13 +29,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public bool HidesListIn(IEnumerable<object> childModels) => !childModels.Any(model => ReferenceEquals(model, To));
 
         // A second row of a shared card has no node, so its group row has none.
-        public TreeNode? GroupNodeOf(ListTreeRow owner) =>
+        public TreeNode? GroupNodeOf(TreeRow owner) =>
             owner.Node?.Children.FirstOrDefault(child => ReferenceEquals(child.Group?.Manager, To));
 
         // A holder that shows the list of the item already keeps the row that it has. The row of the member itself shows closed.
-        public static bool KeepsItsOwnRowOpen(TreeMoveMember member, ListTreeRow own) => !own.Key.Equals(member.Row.Key);
+        public static bool KeepsItsOwnRowOpen(TreeMoveMember member, TreeRow own) => !own.Key.Equals(member.Row.Key);
 
-        public static TreeMovePlan Of(ListTreeRow source, TreeSlot slot) => Of(TreeBlock.Of(source), slot);
+        public static TreeMovePlan Of(TreeRow source, TreeSlot slot) => Of(TreeBlock.Of(source), slot);
 
         public static TreeMovePlan Of(TreeBlock block, TreeSlot slot)
         {
@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return new TreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot));
         }
 
-        private static TreeMoveMember MemberOf(ListTreeRow row)
+        private static TreeMoveMember MemberOf(TreeRow row)
         {
             var node = row.Node ?? throw new ArgumentException("A row of the block is not a row of the live tree.", nameof(row));
             return new TreeMoveMember(node.Item!, node.Owner!, row);
