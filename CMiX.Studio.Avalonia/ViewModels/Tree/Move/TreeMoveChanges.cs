@@ -9,13 +9,13 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The live rows that one move changes, as TreeMove changes them. Every other row keeps its live count.
-    internal sealed class ListTreeMoveChanges
+    internal sealed class TreeMoveChanges
     {
         private readonly ListTreeMovePlan plan;
         private readonly Opened opened;
         private readonly Changed changed;
 
-        private ListTreeMoveChanges(ListTreeMovePlan plan, IReadOnlySet<ListTreeCountedRow> holders, IReadOnlySet<ListTreeCountedRow> hiddenListOwners,
+        private TreeMoveChanges(ListTreeMovePlan plan, IReadOnlySet<ListTreeCountedRow> holders, IReadOnlySet<ListTreeCountedRow> hiddenListOwners,
             Opened opened, Changed changed)
         {
             this.plan = plan;
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public ListTreeRowKey GroupKeyOf(ListTreeCountedRow owner) => GroupKeyOf(owner, plan);
 
-        public static ListTreeMoveChanges Of(ListTreeCountedTree tree, ListTreeMovePlan plan)
+        public static TreeMoveChanges Of(ListTreeCountedTree tree, ListTreeMovePlan plan)
         {
             var holders = new HashSet<ListTreeCountedRow>(tree.RowsOf(plan.To));
             var hiddenListOwners = new HashSet<ListTreeCountedRow>(tree.OwnersOf(plan.To).Where(owner => IsHiddenListOwner(owner, plan, holders)));
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             foreach (var children in changedChildren.Values)
                 children.Sort((first, second) => first.Index.CompareTo(second.Index));
 
-            return new ListTreeMoveChanges(plan, holders, hiddenListOwners, new Opened(openedRows, openedKeys), new Changed(changed, changedChildren));
+            return new TreeMoveChanges(plan, holders, hiddenListOwners, new Opened(openedRows, openedKeys), new Changed(changed, changedChildren));
         }
 
         private static bool IsHiddenListOwner(ListTreeCountedRow owner, ListTreeMovePlan plan, IReadOnlySet<ListTreeCountedRow> holders) =>

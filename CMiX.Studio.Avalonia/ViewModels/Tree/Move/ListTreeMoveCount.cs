@@ -15,18 +15,18 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     {
         private readonly ListTreeCountedTree tree;
         private readonly ListTreeMovePlan plan;
-        private readonly ListTreeMoveChanges changes;
+        private readonly TreeMoveChanges changes;
         private readonly Dictionary<ListTreeCountedRow, int> counts = new();
         private readonly Dictionary<ListTreeCountedRow, int> keptCounts = new();
 
-        private ListTreeMoveCount(ListTreeCountedTree tree, ListTreeMovePlan plan, ListTreeMoveChanges changes)
+        private ListTreeMoveCount(ListTreeCountedTree tree, ListTreeMovePlan plan, TreeMoveChanges changes)
         {
             this.tree = tree;
             this.plan = plan;
             this.changes = changes;
         }
 
-        public static ListTreeMoveCount Of(ListTreeCountedTree tree, ListTreeMovePlan plan) => new(tree, plan, ListTreeMoveChanges.Of(tree, plan));
+        public static ListTreeMoveCount Of(ListTreeCountedTree tree, ListTreeMovePlan plan) => new(tree, plan, TreeMoveChanges.Of(tree, plan));
 
         // Null when the move gives the pressed row no visible row.
         public TreePlace? Place()
