@@ -16,8 +16,8 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private readonly ListTreeCountedTree tree;
         private readonly TreeMovePlan plan;
         private readonly TreeMoveChanges changes;
-        private readonly Dictionary<ListTreeCountedRow, int> counts = new();
-        private readonly Dictionary<ListTreeCountedRow, int> keptCounts = new();
+        private readonly Dictionary<TreeCountedRow, int> counts = new();
+        private readonly Dictionary<TreeCountedRow, int> keptCounts = new();
 
         private TreeMoveCount(ListTreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
         {
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // Every row that shows the list keeps its own row. The row of the pressed row shows closed.
-        private TreePlace? PlaceInItsOwnList(ListTreeCountedRow list) =>
+        private TreePlace? PlaceInItsOwnList(TreeCountedRow list) =>
             IndexAt(list, Math.Clamp(plan.Index, 0, KeptCountOf(list))) is { } index ? PlaceAt(Pressed.Key, index + CountBeforePressedIn(list), Pressed.Depth) : null;
 
         // A list that already has the item gives the pressed row no row.
@@ -55,10 +55,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private ListTreeRow Pressed => plan.Pressed.Row;
 
         // The rows that the members before the pressed member show in the holder.
-        private int CountBeforePressedIn(ListTreeCountedRow holder) => plan.Members.Take(plan.PressedIndex).Sum(member => InsertCountOf(holder, member));
+        private int CountBeforePressedIn(TreeCountedRow holder) => plan.Members.Take(plan.PressedIndex).Sum(member => InsertCountOf(holder, member));
 
         // Every other holder gets a closed row.
-        private int InsertCountOf(ListTreeCountedRow holder, TreeMoveMember member) =>
+        private int InsertCountOf(TreeCountedRow holder, TreeMoveMember member) =>
             tree.RowOfTheItemIn(holder, member.Item) is { } own && TreeMovePlan.KeepsItsOwnRowOpen(member, own.Row) ? own.Count : 1;
 
         // Option E hides an empty list. The drop shows its group row with the source as its only row.
@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The visible index of a kept row of the live tree, -1 for the root. Null when a closed row hides it.
-        private int? IndexOf(ListTreeCountedRow row)
+        private int? IndexOf(TreeCountedRow row)
         {
             if (tree.ParentOf(row) is not { } parent)
                 return -1;
@@ -88,14 +88,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The visible index of a row at the kept index in the children of the parent, before any inserted row.
-        private int? IndexAt(ListTreeCountedRow parent, int keptIndex) =>
+        private int? IndexAt(TreeCountedRow parent, int keptIndex) =>
             IsOpen(parent) && IndexOf(parent) is { } parentIndex ? parentIndex + 1 + CountBefore(parent, LiveIndexOf(parent, keptIndex)) : null;
 
-        private int InsertedBefore(ListTreeCountedRow parent, int keptIndex) =>
+        private int InsertedBefore(TreeCountedRow parent, int keptIndex) =>
             InsertOf(parent) is { } insert && insert.Index <= keptIndex ? insert.Count : 0;
 
         // The rows that the kept children before the live index show.
-        private int CountBefore(ListTreeCountedRow parent, int liveIndex)
+        private int CountBefore(TreeCountedRow parent, int liveIndex)
         {
             var count = parent.CountBefore(liveIndex);
             foreach (var child in changes.ChangedChildrenOf(parent))
@@ -105,9 +105,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return count;
         }
 
-        private int ShownCountOf(ListTreeCountedRow parent, ListTreeCountedRow child) => IsKeptIn(parent, child) ? CountOf(child) : 0;
+        private int ShownCountOf(TreeCountedRow parent, TreeCountedRow child) => IsKeptIn(parent, child) ? CountOf(child) : 0;
 
-        private int CountOf(ListTreeCountedRow row)
+        private int CountOf(TreeCountedRow row)
         {
             if (!changes.IsChanged(row))
                 return row.Count;
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return count;
         }
 
-        private int KeptIndexOf(ListTreeCountedRow parent, int liveIndex)
+        private int KeptIndexOf(TreeCountedRow parent, int liveIndex)
         {
             var keptIndex = liveIndex;
             foreach (var child in changes.ChangedChildrenOf(parent))
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return keptIndex;
         }
 
-        private int LiveIndexOf(ListTreeCountedRow parent, int keptIndex)
+        private int LiveIndexOf(TreeCountedRow parent, int keptIndex)
         {
             var liveIndex = keptIndex;
             foreach (var child in changes.ChangedChildrenOf(parent))
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return liveIndex;
         }
 
-        private int KeptCountOf(ListTreeCountedRow row)
+        private int KeptCountOf(TreeCountedRow row)
         {
             if (!keptCounts.TryGetValue(row, out var count))
                 keptCounts.Add(row, count = KeptIndexOf(row, row.Children.Count));
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The rule of ListTreeRow.IsShown, on the counts.
-        private bool IsKeptIn(ListTreeCountedRow parent, ListTreeCountedRow child)
+        private bool IsKeptIn(TreeCountedRow parent, TreeCountedRow child)
         {
             if (IsLeaving(parent, child))
                 return false;
@@ -155,12 +155,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return !changes.IsChanged(child) || !child.Row.IsGroup || KeptCountOf(child) + (InsertOf(child) != null ? 1 : 0) > 0;
         }
 
-        private bool IsLeaving(ListTreeCountedRow parent, ListTreeCountedRow child) => plan.IsLeaving(parent.Model, child.Model);
+        private bool IsLeaving(TreeCountedRow parent, TreeCountedRow child) => plan.IsLeaving(parent.Model, child.Model);
 
-        private bool IsOpen(ListTreeCountedRow row) => row.Row.IsExpanded || changes.IsOpened(row);
+        private bool IsOpen(TreeCountedRow row) => row.Row.IsExpanded || changes.IsOpened(row);
 
         // The rows that the move inserts in a row: the moved rows in a row of the list, or the group row of a hidden list.
-        private Insert? InsertOf(ListTreeCountedRow row)
+        private Insert? InsertOf(TreeCountedRow row)
         {
             if (changes.Holders.Contains(row))
                 return new Insert(Math.Clamp(plan.Index, 0, KeptCountOf(row)), plan.Members.Sum(member => InsertCountOf(row, member)));
@@ -168,10 +168,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return changes.HiddenListOwners.Contains(row) ? new Insert(GroupIndexIn(row), IsGroupOpen(row) ? 1 + plan.Members.Count : 1) : null;
         }
 
-        private int GroupIndexIn(ListTreeCountedRow owner) =>
+        private int GroupIndexIn(TreeCountedRow owner) =>
             ListTreeRowLists.GroupIndexIn(tree.ListsOf(owner), plan.To, owner.Children.Where(child => IsKeptIn(owner, child)).Select(child => child.Model));
 
-        private bool IsGroupOpen(ListTreeCountedRow owner) =>
+        private bool IsGroupOpen(TreeCountedRow owner) =>
             (plan.GroupNodeOf(owner.Row)?.IsExpanded ?? false) || changes.IsOpened(changes.GroupKeyOf(owner));
 
         private sealed record Insert(int Index, int Count);

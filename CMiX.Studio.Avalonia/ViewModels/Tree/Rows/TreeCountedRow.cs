@@ -7,11 +7,11 @@ using System.Linq;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // A row of the live snapshot with the counts of its visible rows, as TreeLayout gives them.
-    public sealed class ListTreeCountedRow
+    public sealed class TreeCountedRow
     {
         private readonly int[] countsBefore;
 
-        private ListTreeCountedRow(ListTreeRow row, int index, IReadOnlyList<ListTreeCountedRow> children, int[] countsBefore)
+        private TreeCountedRow(ListTreeRow row, int index, IReadOnlyList<TreeCountedRow> children, int[] countsBefore)
         {
             Row = row;
             Index = index;
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The index of the row in the children of its parent.
         public int Index { get; }
 
-        public IReadOnlyList<ListTreeCountedRow> Children { get; }
+        public IReadOnlyList<TreeCountedRow> Children { get; }
 
         // The row and the rows that show under it, when the row shows.
         public int Count => 1 + (Row.IsExpanded ? countsBefore[^1] : 0);
@@ -34,13 +34,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The rows that the children before the index show.
         public int CountBefore(int index) => countsBefore[index];
 
-        public static ListTreeCountedRow Of(ListTreeRow row, int index)
+        public static TreeCountedRow Of(ListTreeRow row, int index)
         {
             var children = row.Children.Select(Of).ToArray();
-            return new ListTreeCountedRow(row, index, children, CountsBeforeOf(children));
+            return new TreeCountedRow(row, index, children, CountsBeforeOf(children));
         }
 
-        private static int[] CountsBeforeOf(IReadOnlyList<ListTreeCountedRow> children)
+        private static int[] CountsBeforeOf(IReadOnlyList<TreeCountedRow> children)
         {
             var counts = new int[children.Count + 1];
             for (var index = 0; index < children.Count; index++)
