@@ -3,7 +3,7 @@
 
 using CMiX.UI.Rows;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     public static class ListTreeRowPressRule
     {

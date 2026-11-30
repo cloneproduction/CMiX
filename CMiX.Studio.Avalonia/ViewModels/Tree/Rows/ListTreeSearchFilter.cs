@@ -4,7 +4,7 @@
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // Which rows the view shows and which it shows open, with or without a search.
     public sealed class ListTreeSearchFilter

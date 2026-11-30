@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The rows of one live snapshot by key, by node and the first node of each model, made once for a drag.
     public sealed class ListTreeLiveRows

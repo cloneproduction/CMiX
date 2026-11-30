@@ -3,7 +3,7 @@
 
 using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The grab offset is the pointer y minus the top of the pressed row. The depth is the depth of the pressed row.
     public sealed record ListTreePress(ListTreePoint Pointer, double GrabOffsetY, int Depth)

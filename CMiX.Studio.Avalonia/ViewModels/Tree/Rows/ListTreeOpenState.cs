@@ -6,7 +6,7 @@ using System.Linq;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The open state of a card and of every card under it, by model: a move to another list builds new nodes for the same models.
     public sealed record ListTreeOpenState(object Model, bool IsExpanded, IReadOnlyList<ListTreeOpenState> Children)

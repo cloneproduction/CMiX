@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The key is the identity. The node is null for a row that the live tree does not have.
     public sealed record ListTreeRow(ListTreeRowKey Key, TreeNode? Node, int Depth, bool IsCard, bool IsGroup, bool IsExpanded, IReadOnlyList<ListTreeRow> Children)

@@ -9,7 +9,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The lists of the model of a row, in the order of their group rows.
     public static class ListTreeRowLists

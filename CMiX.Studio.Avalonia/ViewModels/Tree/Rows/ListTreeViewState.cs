@@ -3,7 +3,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The view pushes its pointer and its focus here. The hooks of TreeViewSet read it.
     public sealed partial class ListTreeViewState : ObservableObject

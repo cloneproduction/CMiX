@@ -6,7 +6,7 @@ using System.Collections.Immutable;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The selected node and the drop target, and what they mean for each row and each card area.
     public sealed record ListTreeMarks(TreeNode? Selected, TreeNode? DropTarget)

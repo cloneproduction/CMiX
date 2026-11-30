@@ -3,7 +3,7 @@
 
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Studio.Avalonia.ViewModels.ListTree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {

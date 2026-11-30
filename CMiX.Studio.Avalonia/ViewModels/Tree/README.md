@@ -2,7 +2,7 @@
 
 The tree shows the project: compositions, layers, entities, cameras, lights, textures, filters and modifiers as rows. The modulators are not rows: the inspector of their owner shows and adds them. The user selects, searches, adds, removes, moves and drags rows. This page says how the code is organized. Read it before you change the tree.
 
-The view is `ListTreeProject`, described in `../ListTree/README.md`. This page describes the model half and the parts of the folder `Views/Tree` that the view shares.
+The view is `ListTreeProject`, described in `../../Views/Tree/README.md`. This page describes the model half and the parts of the folder `Views/Tree` that the view shares.
 
 ## The one pattern
 
@@ -72,7 +72,7 @@ A row, `TreeNode`, with its small types: `RowCounts` (the kind counts, the hidde
 
 ## The shared parts, folder `Views/Tree`
 
-The view and its rows are in `Views/ListTree`. Its behaviors are in `Views/ListTree/Input` (see `../ListTree/README.md`). These parts of `Views/Tree` serve the rows and the panels around them:
+The view and its rows are in `Views/ListTree`. Its behaviors are in `Views/ListTree/Input` (see `../../Views/Tree/README.md`). These parts of `Views/Tree` serve the rows and the panels around them:
 
 | Group | Part | One job |
 |---|---|---|

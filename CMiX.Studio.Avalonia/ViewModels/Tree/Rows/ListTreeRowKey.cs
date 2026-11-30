@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The model is the item of an item row or the list of a group row. A copy can later get a marker model.
     public sealed record ListTreeRowKey(object Model, ListTreeRowKey? Parent)

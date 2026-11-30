@@ -1,6 +1,6 @@
 # The project tree view
 
-`ListTreeProject` is the view of the project tree. It is a flat list of rows: every visible row is a direct child of one panel, and a pure function gives the place of each row. The design and the plan of the port are in `docs/tree-port-plan.md`. The model half and the shared parts are in `../Tree/README.md`.
+`ListTreeProject` is the view of the project tree. It is a flat list of rows: every visible row is a direct child of one panel, and a pure function gives the place of each row. The design and the plan of the port are in `docs/tree-port-plan.md`. The model half and the shared parts are in `../../ViewModels/Tree/README.md`.
 
 The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side.
 

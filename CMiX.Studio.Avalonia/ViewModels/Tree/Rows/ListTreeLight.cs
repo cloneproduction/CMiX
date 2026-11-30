@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The keys are rows of the live snapshot. Every row that is not bright is dimmed.
     public sealed class ListTreeLight

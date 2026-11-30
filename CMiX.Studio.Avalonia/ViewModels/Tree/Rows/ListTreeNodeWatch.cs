@@ -8,7 +8,7 @@ using System.ComponentModel;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // Raises Changed when a row comes, goes, moves, a card opens or closes or a search mark changes, and HiddenChanged when a row is hidden or shown. Call Watch again after a change.
     public sealed class ListTreeNodeWatch

@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 
-namespace CMiX.Studio.Avalonia.ViewModels.ListTree
+namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The live rows of one drag, counted once. A slot then gets the place of the pressed row of the block without a moved tree.
     public sealed class ListTreeCountedTree
