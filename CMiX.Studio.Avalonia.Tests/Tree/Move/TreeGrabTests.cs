@@ -37,9 +37,9 @@ namespace CMiX.Studio.Avalonia.Tests
             view = null;
         }
 
-        private sealed record Screen : ListTreeMainScreen
+        private sealed record Screen : TreeMainScreen
         {
-            public Screen(ListTreeMainScreen shown) : base(shown) { }
+            public Screen(TreeMainScreen shown) : base(shown) { }
 
             public Layer[] Layers => Enumerable.Range(0, 3).Select(Layer).ToArray();
             public int UndoSteps => UndoCounts.StepsOf(Undo);
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // One composition with three empty layers, in the tree of the left panel. The layer rows are closed. The composition is selected.
         private Screen Show()
         {
-            var screen = new Screen(ListTreeMainScreen.Show(windows, panel: PanelChoice.Tree));
+            var screen = new Screen(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
             foreach (var panelCollapse in screen.Window.GetVisualDescendants().OfType<CMiX.UI.Panels.PanelCollapse>())
                 panelCollapse.Duration = TimeSpan.Zero;
             for (var i = 0; i < 3; i++)

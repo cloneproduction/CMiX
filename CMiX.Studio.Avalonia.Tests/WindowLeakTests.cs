@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static WeakReference ShowAndClose(bool openMenu)
         {
             var windows = new TestWindows();
-            var screen = ListTreeMainScreen.Show(windows);
+            var screen = TreeMainScreen.Show(windows);
             screen.Window.Settle();
             screen.Window.Click(screen.Window.CenterOf(screen.Window));
             if (openMenu)

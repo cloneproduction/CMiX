@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // the focus is on the layer row.
         private Screen Show(bool focusTree = true)
         {
-            var (_, window, viewModel) = ListTreeMainScreen.Show(windows, layers: 1);
+            var (_, window, viewModel) = TreeMainScreen.Show(windows, layers: 1);
 
             var hosts = window.GetVisualDescendants().OfType<PanelSide>()
                 .OrderBy(host => host.TranslatePoint(default, window)!.Value.X).ToList();

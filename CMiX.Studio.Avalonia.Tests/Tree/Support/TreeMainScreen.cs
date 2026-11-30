@@ -14,7 +14,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // The main window with one composition of empty layers, all rows open. A list tree moves its rows with no animation.
-    internal record ListTreeMainScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel)
+    internal record TreeMainScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel)
     {
         public ProjectTree Tree => ViewModel.ProjectTree;
         public PanelProjectTree View => Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public UndoManager Undo => Provider.GetRequiredService<UndoManager>();
 
         // The fill adds items to the composition before the rows open. The panel replaces the left panel.
-        public static ListTreeMainScreen Show(TestWindows windows, int layers = 3, Action<Composition>? fill = null, PanelChoice? panel = null)
+        public static TreeMainScreen Show(TestWindows windows, int layers = 3, Action<Composition>? fill = null, PanelChoice? panel = null)
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
             if (panel != null)
@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             TestServiceProviderFactory.Pump();
             foreach (var view in window.GetVisualDescendants().OfType<PanelProjectTree>())
                 view.Rows.MoveDuration = TimeSpan.Zero;
-            return new ListTreeMainScreen(provider, window, viewModel);
+            return new TreeMainScreen(provider, window, viewModel);
         }
     }
 }

@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // One composition with three layers. Every row is open. The first layer is selected. The undo history is empty.
         private HideScreen ShowHide()
         {
-            var main = ListTreeMainScreen.Show(windows);
+            var main = TreeMainScreen.Show(windows);
             var screen = new HideScreen(main.Provider, main.Window, main.ViewModel, main.View);
             screen.Tree.SelectedNode = screen.LayerNode(0);
             Settle(main.Window);

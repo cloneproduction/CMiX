@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // One composition with four layers.
         private Screen Show()
         {
-            var main = ListTreeMainScreen.Show(windows, layers: 4);
+            var main = TreeMainScreen.Show(windows, layers: 4);
             var screen = new Screen { Window = main.Window, ViewModel = main.ViewModel, Undo = main.Undo, View = main.View };
             screen.Layers.AddRange(main.Composition.LayerManager.ManagerData.Items.Cast<Layer>());
             main.Window.Settle();

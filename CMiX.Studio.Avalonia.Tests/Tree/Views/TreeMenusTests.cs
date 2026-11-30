@@ -26,9 +26,9 @@ namespace CMiX.Studio.Avalonia.Tests
     // The menus of the list tree: a key opens at the cursor row, a right click at the pointer. The kind of a row gives its menu.
     public class TreeMenusTests : IDisposable
     {
-        private sealed record Screen : ListTreeMainScreen
+        private sealed record Screen : TreeMainScreen
         {
-            public Screen(ListTreeMainScreen shown) : base(shown) { }
+            public Screen(TreeMainScreen shown) : base(shown) { }
 
             public ContextMenu? Menu => View.Menu;
             public RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(View.Rows.RowOf(node));
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // One composition with three layers. The first layer is selected. The focus is on its row.
         private Screen Show()
         {
-            screen = new Screen(ListTreeMainScreen.Show(windows, panel: PanelChoice.Tree));
+            screen = new Screen(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
             screen.Tree.SelectedNode = screen.LayerNode(0);
             Settle(screen.Window);
             screen.RowOf(screen.LayerNode(0)).Focus();

@@ -279,7 +279,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The Tree keys of the window run through CanRunTreeKey: with the focus in the list tree, its hooks let them run.
         private WindowScreen ShowMainWindow()
         {
-            var screen = new WindowScreen(ListTreeMainScreen.Show(windows, panel: PanelChoice.Tree));
+            var screen = new WindowScreen(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
             window = screen.Window;
             screen.Tree.SelectedNode = screen.LayerNode(0);
             screen.Window.Settle();
@@ -290,9 +290,9 @@ namespace CMiX.Studio.Avalonia.Tests
             return screen;
         }
 
-        private sealed record WindowScreen : ListTreeMainScreen
+        private sealed record WindowScreen : TreeMainScreen
         {
-            public WindowScreen(ListTreeMainScreen shown) : base(shown) { }
+            public WindowScreen(TreeMainScreen shown) : base(shown) { }
 
             public IList<IControl> Layers => Composition.LayerManager.ManagerData.Items;
         }

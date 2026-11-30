@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         // A composition with a layer. The layer has one of each kind of item. The right side shows the inspector.
         public static PanelInspectorScreen Show(TestWindows windows)
         {
-            var main = ListTreeMainScreen.Show(windows, layers: 1, fill: composition =>
+            var main = TreeMainScreen.Show(windows, layers: 1, fill: composition =>
             {
                 var first = (Layer)composition.LayerManager.ManagerData.Items[0];
                 first.ModelEntityManager.AddItem(typeof(Entity));

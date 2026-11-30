@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // One composition with three layers. Every row is open. The composition is selected.
         private Screen Show()
         {
-            var main = ListTreeMainScreen.Show(windows);
+            var main = TreeMainScreen.Show(windows);
             view = main.View;
             var box = main.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
             var screen = new Screen(main.Window, main.ViewModel, main.View, box);
