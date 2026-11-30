@@ -28,7 +28,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The tree after a drop of a drag: the open cards, the flash and the scroll to the dropped row.
-    public class ListTreeRowDragDropTests : IDisposable
+    public class TreeRowDragDropTests : IDisposable
     {
         // A point on the empty area of a row at every depth: a drag from the triangle or the kind icon does not start.
         private const double PressX = 260;
