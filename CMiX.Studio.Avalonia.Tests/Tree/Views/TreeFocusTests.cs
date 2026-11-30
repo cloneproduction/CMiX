@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeLook;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

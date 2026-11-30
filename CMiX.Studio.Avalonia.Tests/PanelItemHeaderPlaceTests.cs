@@ -14,7 +14,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Rows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeLook;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
 

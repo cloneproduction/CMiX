@@ -20,7 +20,7 @@ using CMiX.UI.Controls.String;
 using Xunit;
 using EchoFilter = CMiX.Core.Texturing.Filters.Echo;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeLook;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

@@ -23,7 +23,7 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.String;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
-using static CMiX.Studio.Avalonia.Tests.Support.ListTreeLook;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -520,7 +520,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var indent = row.Place!.Indent;
 
             Assert.True(indent > 0);
-            Assert.Equal(Colors.Transparent, ListTreeLook.FillOf(row.Background));
+            Assert.Equal(Colors.Transparent, TreeLook.FillOf(row.Background));
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(band.Background));
             Assert.Equal(0, band.Bounds.X);
             Assert.Equal(row.Bounds.Width, band.Bounds.Width);
@@ -539,7 +539,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(row.Place!.Indent > 0);
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(row.Background));
-            Assert.Equal(Colors.Transparent, ListTreeLook.FillOf(Named<Border>(row, "band").Background));
+            Assert.Equal(Colors.Transparent, TreeLook.FillOf(Named<Border>(row, "band").Background));
             Assert.Equal(0, row.Bounds.X);
             Assert.Equal(Panel.Bounds.Width, row.Bounds.Width);
         }

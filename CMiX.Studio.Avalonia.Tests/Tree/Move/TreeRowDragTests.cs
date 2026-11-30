@@ -245,7 +245,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Contains("cursor", bright.Classes);
             Assert.DoesNotContain(RowTree.DimmedClass, bright.Classes);
             Assert.DoesNotContain(RowTree.DraggedClass, bright.Classes);
-            Assert.False(ListTreeLook.Named(bright, "cursorFrame").IsEffectivelyVisible);
+            Assert.False(TreeLook.Named(bright, "cursorFrame").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -258,7 +258,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ListTreeTestScreen.Settle(window);
 
             Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
-            Assert.True(ListTreeLook.Named(Assert.IsType<RowTree>(Panel.RowOf(Entity(1))), "cursorFrame").IsEffectivelyVisible);
+            Assert.True(TreeLook.Named(Assert.IsType<RowTree>(Panel.RowOf(Entity(1))), "cursorFrame").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
