@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal TreeDrag? Drag => Session.Drag;
 
-        private PanelListTreeRows Rows => Context.Rows;
+        private PanelTreeRows Rows => Context.Rows;
 
         private ScrollViewer Scroller => Context.Scroller;
 

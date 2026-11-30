@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => window.Close();
 
-        private PanelListTreeRows Panel => view.Rows;
+        private PanelTreeRows Panel => view.Rows;
 
         private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
 
-            Assert.All(look.Layout.Places, place => Assert.Equal(place.Y, PanelListTreeRows.GetTop(RowOf(place.Key))));
+            Assert.All(look.Layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(RowOf(place.Key))));
             Assert.Equal(look.Layout.TotalHeight, Panel.Bounds.Height);
         }
 
@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var dragged = RowOf(look.Dragged);
 
-            Assert.Equal(look.Candidate.Place.Y, PanelListTreeRows.GetTop(dragged));
+            Assert.Equal(look.Candidate.Place.Y, PanelTreeRows.GetTop(dragged));
             Assert.Equal(look.Candidate.Place.Indent, dragged.IndentPadding.Left);
             Assert.Equal(TreeLayers.DraggedRow, dragged.ZIndex);
             Assert.Null(dragged.Transitions);
@@ -253,7 +253,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Panel.ShowLiveTree();
             window.Settle();
 
-            Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, PanelListTreeRows.GetTop(RowOf(place.Key))));
+            Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(RowOf(place.Key))));
             Assert.All(Panel.Layout.Places, place => Assert.DoesNotContain(RowListTree.DimmedClass, RowOf(place.Key).Classes));
             Assert.Null(Panel.Surfaces.DropTarget);
             Assert.True(RowOf(ListTreeKeys.Of(selected)).IsSelected);

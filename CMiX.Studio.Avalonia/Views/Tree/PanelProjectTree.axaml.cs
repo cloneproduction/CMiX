@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal TreeViewState State => Context.State;
 
-        internal PanelListTreeRows Rows => rows;
+        internal PanelTreeRows Rows => rows;
 
         internal ScrollViewer Scroller => scroller;
 

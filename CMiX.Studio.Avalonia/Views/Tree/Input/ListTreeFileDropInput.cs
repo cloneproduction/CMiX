@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private Control Host => Context.Scroller;
 
-        private PanelListTreeRows Rows => Context.Rows;
+        private PanelTreeRows Rows => Context.Rows;
 
         protected override void OnWatch(ProjectTree attached)
         {

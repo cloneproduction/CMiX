@@ -13,37 +13,37 @@ using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public sealed partial class PanelListTreeRows
+    public sealed partial class PanelTreeRows
     {
         public static readonly StyledProperty<IEnumerable<TreeNode>?> RootsProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, IEnumerable<TreeNode>?>(nameof(Roots));
+            AvaloniaProperty.Register<PanelTreeRows, IEnumerable<TreeNode>?>(nameof(Roots));
 
         public static readonly StyledProperty<double> RowHeightProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(RowHeight), TreeSizes.Default.RowHeight);
+            AvaloniaProperty.Register<PanelTreeRows, double>(nameof(RowHeight), TreeSizes.Default.RowHeight);
 
         public static readonly StyledProperty<double> RowGapProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(RowGap), TreeSizes.Default.Gap);
+            AvaloniaProperty.Register<PanelTreeRows, double>(nameof(RowGap), TreeSizes.Default.Gap);
 
         public static readonly StyledProperty<double> IndentProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, double>(nameof(Indent), TreeSizes.Default.Indent);
+            AvaloniaProperty.Register<PanelTreeRows, double>(nameof(Indent), TreeSizes.Default.Indent);
 
         public static readonly StyledProperty<TreeNode?> SelectedNodeProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, TreeNode?>(nameof(SelectedNode));
+            AvaloniaProperty.Register<PanelTreeRows, TreeNode?>(nameof(SelectedNode));
 
         public static readonly StyledProperty<IReadOnlyList<TreeNode>?> SelectedNodesProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, IReadOnlyList<TreeNode>?>(nameof(SelectedNodes));
+            AvaloniaProperty.Register<PanelTreeRows, IReadOnlyList<TreeNode>?>(nameof(SelectedNodes));
 
         // During a search the rows show only the matches and their parents.
         public static readonly StyledProperty<bool> IsSearchActiveProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, bool>(nameof(IsSearchActive));
+            AvaloniaProperty.Register<PanelTreeRows, bool>(nameof(IsSearchActive));
 
         // The time of a row move. A test sets zero, so the rows are at their place at once.
         public static readonly StyledProperty<TimeSpan> MoveDurationProperty =
-            AvaloniaProperty.Register<PanelListTreeRows, TimeSpan>(nameof(MoveDuration), Motion.Duration);
+            AvaloniaProperty.Register<PanelTreeRows, TimeSpan>(nameof(MoveDuration), Motion.Duration);
 
         // The top of a row in the layout. TreeRowSlide slides its render to it.
         public static readonly AttachedProperty<double> TopProperty =
-            AvaloniaProperty.RegisterAttached<PanelListTreeRows, Control, double>("Top");
+            AvaloniaProperty.RegisterAttached<PanelTreeRows, Control, double>("Top");
 
         public IEnumerable<TreeNode>? Roots
         {

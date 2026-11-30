@@ -27,13 +27,13 @@ using static CMiX.Studio.Avalonia.Tests.Support.ListTreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    public class PanelListTreeRowsTests : IDisposable
+    public class PanelTreeRowsTests : IDisposable
     {
         private readonly Scene scene = CreateScene();
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public PanelListTreeRowsTests()
+        public PanelTreeRowsTests()
         {
             var screen = ListTreeTestScreen.Show(scene.Tree, 400, 900);
             view = screen.View;
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => window.Close();
 
-        private PanelListTreeRows Panel => view.Rows;
+        private PanelTreeRows Panel => view.Rows;
 
         private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(Panel.RowOf(ListTreeKeys.Of(node)));
 
@@ -281,13 +281,13 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Show();
             ListTreeTestScreen.Settle(screen);
             var row = Assert.IsType<RowListTree>(other.Rows.RowOf(moved.Tree.CompositionNodes()[1]));
-            var before = PanelListTreeRows.GetTop(row);
+            var before = PanelTreeRows.GetTop(row);
 
             moved.Tree.CompositionNodes()[0].IsExpanded = false;
             other.Rows.ApplyTreeChanges();
 
             var transition = Assert.Single(row.Transitions!.OfType<TransformOperationsTransition>());
-            var top = PanelListTreeRows.GetTop(row);
+            var top = PanelTreeRows.GetTop(row);
             var shown = TreeRowSlide.ShownTopOf(row);
             screen.Close();
 

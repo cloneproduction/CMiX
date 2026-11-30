@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The rows of the tree, each one a direct child, placed by TreeLayout. Only the rows near the view of the scroller have a control.
-    public sealed partial class PanelListTreeRows : Panel
+    public sealed partial class PanelTreeRows : Panel
     {
         private readonly TreeNodeWatch watch = new();
         private readonly TreeSurfaces surfaces;
@@ -27,12 +27,12 @@ namespace CMiX.Studio.Avalonia.Views
         private bool isAttached;
         private ScrollViewer? scroller;
 
-        static PanelListTreeRows()
+        static PanelTreeRows()
         {
-            AffectsParentArrange<PanelListTreeRows>(TopProperty);
+            AffectsParentArrange<PanelTreeRows>(TopProperty);
         }
 
-        public PanelListTreeRows()
+        public PanelTreeRows()
         {
             surfaces = new TreeSurfaces(this);
             rowControls = new TreeRowControls(this, surfaces);

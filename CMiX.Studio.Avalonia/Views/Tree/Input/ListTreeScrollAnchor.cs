@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private readonly FrameHold hold = new();
 
-        private PanelListTreeRows Rows => Context.Rows;
+        private PanelTreeRows Rows => Context.Rows;
 
         private ScrollViewer Scroller => Context.Scroller;
 

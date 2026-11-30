@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public PanelProjectTree Owner { get; }
 
-        public PanelListTreeRows Rows { get; }
+        public PanelTreeRows Rows { get; }
 
         public ScrollViewer Scroller { get; }
 

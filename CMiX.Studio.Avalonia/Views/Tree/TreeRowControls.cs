@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views
     // The row controls of the tree by the key of their row. Only the rows in the row window of the panel have a control.
     internal sealed class TreeRowControls
     {
-        private readonly PanelListTreeRows panel;
+        private readonly PanelTreeRows panel;
         private readonly TreeSurfaces surfaces;
         private readonly Dictionary<TreeRowKey, RowListTree> rowsByKey = new();
         private readonly Dictionary<TreeRowKey, TreeRow> shownRows = new();
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeLayout layout = TreeArrangement.Empty.Layout;
         private TreeDragLook? dragLook;
 
-        public TreeRowControls(PanelListTreeRows panel, TreeSurfaces surfaces)
+        public TreeRowControls(PanelTreeRows panel, TreeSurfaces surfaces)
         {
             this.panel = panel;
             this.surfaces = surfaces;
@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             var light = dragLook?.LightOf(row.Key) ?? TreeRowLight.Rest;
             var shownTop = TreeRowSlide.ShownTopOf(control);
-            var moves = PanelListTreeRows.GetTop(control) != place.Y;
+            var moves = PanelTreeRows.GetTop(control) != place.Y;
 
             control.DataContext = row.Node;
             control.IconKey = TreeRowIcons.KeyOf(row);
@@ -142,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Views
             control.Place = place;
             control.Padding = new Thickness(0, panel.RowGap / 2);
             control.ShowLight(light);
-            PanelListTreeRows.SetTop(control, place.Y);
+            PanelTreeRows.SetTop(control, place.Y);
             if (light == TreeRowLight.Dragged)
                 TreeRowSlide.Snap(control);
             else if (moves)
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Views
         private RowListTree TakeRow(TreeRowKey key, TreePlace start)
         {
             var control = spareRows.Take() ?? AddRow();
-            PanelListTreeRows.SetTop(control, start.Y);
+            PanelTreeRows.SetTop(control, start.Y);
             rowsByKey[key] = control;
             return control;
         }

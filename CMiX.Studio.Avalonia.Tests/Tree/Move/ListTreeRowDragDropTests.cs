@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window = screen.Window;
         }
 
-        private PanelListTreeRows Panel => view.Rows;
+        private PanelTreeRows Panel => view.Rows;
 
         private TreeDrag Drag => Assert.IsType<TreeDrag>(view.RowDrag.Drag);
 
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
             DropInside(Entity(0), scene.LayerNodeOfB(0));
 
             var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.Tree.SelectedNode!));
-            var top = Panel.Bounds.Y + PanelListTreeRows.GetTop(row) - Scroller.Offset.Y;
+            var top = Panel.Bounds.Y + PanelTreeRows.GetTop(row) - Scroller.Offset.Y;
             Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.ModelEntityManager.ManagerData.Items);
             Assert.True(Scroller.Offset.Y > 0);
             Assert.InRange(top, 0, Scroller.Viewport.Height - row.Box.Bounds.Height);

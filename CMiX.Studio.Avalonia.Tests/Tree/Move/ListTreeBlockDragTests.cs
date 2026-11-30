@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ProjectTree Tree => scene.Tree;
 
-        private PanelListTreeRows Panel => view.Rows;
+        private PanelTreeRows Panel => view.Rows;
 
         private TreeDrag Drag => Assert.IsType<TreeDrag>(view.RowDrag.Drag);
 

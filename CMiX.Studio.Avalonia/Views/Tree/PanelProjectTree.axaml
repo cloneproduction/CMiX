@@ -80,7 +80,7 @@
             Background="Transparent"
             Theme="{DynamicResource ScrollViewerOverlayVertical}">
             <StackPanel>
-            <Views:PanelListTreeRows
+            <Views:PanelTreeRows
                 x:Name="rows"
                 Margin="{DynamicResource ListTreeMargin}"
                 Background="Transparent"

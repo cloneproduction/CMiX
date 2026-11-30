@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => window.Close();
 
-        private PanelListTreeRows Panel => view.Rows;
+        private PanelTreeRows Panel => view.Rows;
 
         private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 

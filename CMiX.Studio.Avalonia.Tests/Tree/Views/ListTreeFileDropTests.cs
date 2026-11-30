@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private Scene Shown => scene!;
 
-        private PanelListTreeRows Rows => View.Rows;
+        private PanelTreeRows Rows => View.Rows;
 
         // One layer with entities, a texture modifier and modifiers, every card open.
         private void Show(int[] layers)

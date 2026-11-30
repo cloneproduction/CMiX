@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views
     // The card areas and the marks on rows and areas (selection, hover, drop target), in tree order.
     internal sealed class TreeSurfaces
     {
-        private readonly PanelListTreeRows panel;
+        private readonly PanelTreeRows panel;
         private readonly List<FrameTreeCard> areas = new();
         private readonly TreeSpareControls<FrameTreeCard> spareAreas = new();
         private readonly FrameTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = TreeLayers.DropOutline };
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeNode? dropTarget;
         private bool isDragging;
 
-        public TreeSurfaces(PanelListTreeRows panel)
+        public TreeSurfaces(PanelTreeRows panel)
         {
             this.panel = panel;
         }

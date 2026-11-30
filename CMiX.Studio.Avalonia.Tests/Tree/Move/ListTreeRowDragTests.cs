@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => window.Close();
 
-        private PanelListTreeRows Panel => view.Rows;
+        private PanelTreeRows Panel => view.Rows;
 
         private TreeDrag Drag => Assert.IsType<TreeDrag>(view.RowDrag.Drag);
 
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
 
         private void AssertRowsAt(TreeLayout layout) =>
-            Assert.All(layout.Places, place => Assert.Equal(place.Y, PanelListTreeRows.GetTop(Assert.IsType<RowListTree>(Panel.RowOf(place.Key)))));
+            Assert.All(layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(Assert.IsType<RowListTree>(Panel.RowOf(place.Key)))));
 
         [AvaloniaFact]
         public void Move_PastTheThreshold_StartsTheDragAndShowsTheDraggedRow()

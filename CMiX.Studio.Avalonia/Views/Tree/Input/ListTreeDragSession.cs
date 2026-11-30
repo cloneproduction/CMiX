@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Views
         // The slot of the row itself moves nothing, so it is no drop place.
         public bool HasDropPlace => drag is { Look: not null } running && !running.IsAtItsOwnPlace();
 
-        private PanelListTreeRows Rows => Context.Rows;
+        private PanelTreeRows Rows => Context.Rows;
 
         private ListTreeDragScreen Screen => screen ??= new ListTreeDragScreen(Context.Scroller, Context.DragNote);
 

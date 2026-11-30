@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => screen.Window.Close();
 
-        private PanelListTreeRows Rows => screen.View.Rows;
+        private PanelTreeRows Rows => screen.View.Rows;
 
         private List<RowListTree> AllRowControls() => Rows.Children.OfType<RowListTree>().ToList();
 
@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.Same(row, Rows.RealizedRowOf(row.Place!.Key));
                 Assert.Equal(Rows.Layout.PlaceOf(row.Place.Key), row.Place);
                 Assert.Same(row, Rows.RowOf(node));
-                Assert.Equal(row.Place.Y, PanelListTreeRows.GetTop(row));
+                Assert.Equal(row.Place.Y, PanelTreeRows.GetTop(row));
                 Assert.Equal(0, TreeRowSlide.OffsetOf(row));
             });
         }

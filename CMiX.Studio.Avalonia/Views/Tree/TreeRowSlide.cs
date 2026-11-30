@@ -17,12 +17,12 @@ namespace CMiX.Studio.Avalonia.Views
         public static double OffsetOf(Visual row) => row.RenderTransform?.Value.M32 ?? 0;
 
         // The top where the row shows now.
-        public static double ShownTopOf(Control row) => PanelListTreeRows.GetTop(row) + OffsetOf(row);
+        public static double ShownTopOf(Control row) => PanelTreeRows.GetTop(row) + OffsetOf(row);
 
         // The row shows at shownTop at once, then slides to its top in the given time.
         public static void From(Control row, double shownTop, TimeSpan duration)
         {
-            var offset = shownTop - PanelListTreeRows.GetTop(row);
+            var offset = shownTop - PanelTreeRows.GetTop(row);
             row.Transitions = null;
             if (duration <= TimeSpan.Zero || offset == 0)
             {

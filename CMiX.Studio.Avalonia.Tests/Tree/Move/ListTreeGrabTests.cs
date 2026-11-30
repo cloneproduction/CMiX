@@ -217,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.Press(PhysicalKey.ArrowDown);
 
             Assert.Equal(drag.Candidates[start + 1].Slot, drag.Look!.Candidate.Slot);
-            Assert.Equal(drag.Candidates[start + 1].Place.Y, PanelListTreeRows.GetTop(View.Rows.RowOf(screen.LayerNode(0))!));
+            Assert.Equal(drag.Candidates[start + 1].Place.Y, PanelTreeRows.GetTop(View.Rows.RowOf(screen.LayerNode(0))!));
         }
 
         [AvaloniaFact]
