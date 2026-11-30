@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Views
                 IsTextBoxFocused = () => Context.State.IsTextBoxFocused,
                 IsFocusInOtherPanel = () => Context.State.IsFocusInOtherPanel,
                 IsPanelFocused = () => Context.State.IsPanelFocused,
-                ToggleDragRow = () => Context.Part<ListTreeDragSession>().ToggleNearCard(),
+                ToggleDragRow = () => Context.Part<TreeDragSession>().ToggleNearCard(),
                 CancelDrag = CancelDrag,
                 CloseRowsInView = CloseRowsInView
             };

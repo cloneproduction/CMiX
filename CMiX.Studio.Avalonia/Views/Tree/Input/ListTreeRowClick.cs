@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Views
             Context.Scroller.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
             Context.Scroller.AddHandler(InputElement.PointerPressedEvent, OnPointerPressedDone, RoutingStrategies.Bubble, handledEventsToo: true);
             Context.Scroller.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
-            Part<ListTreeDragSession>().Began += OnDragBegan;
+            Part<TreeDragSession>().Began += OnDragBegan;
         }
 
         protected override void OnUnwatch()
@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Views
             Context.Scroller.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressed);
             Context.Scroller.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressedDone);
             Context.Scroller.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
-            Part<ListTreeDragSession>().Began -= OnDragBegan;
+            Part<TreeDragSession>().Began -= OnDragBegan;
             pressedInSelection = null;
             tree = null;
         }
@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             var pressed = pressedInSelection;
             pressedInSelection = null;
-            if (pressed != null && tree != null && !Part<ListTreeDragSession>().IsRunning)
+            if (pressed != null && tree != null && !Part<TreeDragSession>().IsRunning)
                 tree.SelectByClick(pressed);
         }
 

@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private ListTreeGrab Grab => Part<ListTreeGrab>();
 
-        private ListTreeDragSession Session => Part<ListTreeDragSession>();
+        private TreeDragSession Session => Part<TreeDragSession>();
 
         protected override void OnUnwatch() => DetachFromWindow();
 

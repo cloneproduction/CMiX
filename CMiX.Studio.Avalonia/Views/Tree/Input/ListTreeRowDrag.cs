@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private ScrollViewer Scroller => Context.Scroller;
 
-        private ListTreeDragSession Session => Part<ListTreeDragSession>();
+        private TreeDragSession Session => Part<TreeDragSession>();
 
         protected override void OnWatch(ProjectTree attached)
         {

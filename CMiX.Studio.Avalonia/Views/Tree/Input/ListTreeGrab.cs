@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal TreeDrag? Drag => IsGrabbing ? Session.Drag : null;
 
-        private ListTreeDragSession Session => Part<ListTreeDragSession>();
+        private TreeDragSession Session => Part<TreeDragSession>();
 
         private ListTreeGrabInput Input => Part<ListTreeGrabInput>();
 

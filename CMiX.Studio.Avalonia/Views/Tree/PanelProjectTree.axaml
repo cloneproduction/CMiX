@@ -13,7 +13,7 @@
         <Views:ListTreeFocusKeeper />
         <Views:ListTreePressFocus />
         <Views:ListTreeRowClick />
-        <Views:ListTreeDragSession />
+        <Views:TreeDragSession />
         <Views:TreeDragRest />
         <Views:ListTreeDrop />
         <Views:ListTreeRowDrag />
@@ -63,7 +63,7 @@
             DockPanel.Dock="Bottom"
             IsVisible="{Binding Interface.ShowKeyHints}" />
 
-        <!-- One line during a drag: where the row goes (ListTreeDragSession). -->
+        <!-- One line during a drag: where the row goes (TreeDragSession). -->
         <TextBlock
             x:Name="dragNote"
             DockPanel.Dock="Bottom"
