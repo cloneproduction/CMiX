@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The closed card next to the landing place, read from the layout of the candidate, because the rows on the screen still slide.
-    public static class ListTreeNearCard
+    public static class TreeNearCard
     {
         // Null when no closed card that can take the row is less than one row height from the dragged row.
         public static TreeNode? Of(TreeDragLook look, ListTreePress press, TreePoint pointer)

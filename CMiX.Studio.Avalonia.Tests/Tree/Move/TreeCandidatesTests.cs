@@ -194,7 +194,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 var look = drag.PickCandidate(candidate)!;
                 var atPlace = new TreePoint(press.Pointer.X, candidate.Place.Y + press.GrabOffsetY);
 
-                Assert.Same(ListTreeNearCard.Of(look, press, atPlace), ListTreeNearCard.OfKey(look, press));
+                Assert.Same(TreeNearCard.Of(look, press, atPlace), TreeNearCard.OfKey(look, press));
             }
         }
     }

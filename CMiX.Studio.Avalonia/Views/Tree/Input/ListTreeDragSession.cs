@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (!ReferenceEquals(look, shown))
                 Rows.ShowDrag(look);
 
-            var near = ListTreeNearCard.Of(look, dragging.Press, point);
+            var near = TreeNearCard.Of(look, dragging.Press, point);
             Rest.Rest(near);
             Screen.ShowNote(NoteOf(look, near));
         }
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private TreeNode? KeyNearCard() =>
-            keyedSlot != null && drag is { Look: { } look } keyed ? ListTreeNearCard.OfKey(look, keyed.Press) : null;
+            keyedSlot != null && drag is { Look: { } look } keyed ? TreeNearCard.OfKey(look, keyed.Press) : null;
 
         private string NoteOf(TreeDragLook look, TreeNode? near) =>
             TreeDragNote.WithNearCard(look, near, tree?.Shortcuts["Tree.Expand"]?.ToString());
