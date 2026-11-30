@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The last place of the pointer over the tree, in the control that holds its menus.
-    internal sealed class ListTreeLastPointer : TreeBehavior
+    internal sealed class TreeLastPointer : TreeBehavior
     {
         public Point Last { get; private set; }
 

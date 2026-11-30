@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Views
                 || TopLevel.GetTopLevel(Context.Owner) is not { } window || PlaceOf(node) is not { } place)
                 return;
 
-            var pointer = Context.ToRows(Part<ListTreeLastPointer>().Last);
+            var pointer = Context.ToRows(Part<TreeLastPointer>().Last);
             Session.Begin(node, TreePress.AtMiddleOf(place, pointer.X));
             if (!Session.IsRunning)
                 return;

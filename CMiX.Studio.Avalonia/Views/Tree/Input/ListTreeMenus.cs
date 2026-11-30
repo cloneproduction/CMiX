@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void OpenAddAtTarget(ProjectTree target)
         {
             var point = target.TargetNode is { } node && Reveal.ShownRowOf(node) is { } row ? ListTreeRowAnchor.CenterOf(row, Host) : null;
-            AddPanel.OpenAtPoint(Host, point ?? Part<ListTreeLastPointer>().Last, target.GetAddGroups(target.TargetNode), AddTitle);
+            AddPanel.OpenAtPoint(Host, point ?? Part<TreeLastPointer>().Last, target.GetAddGroups(target.TargetNode), AddTitle);
         }
 
         // A target row that is not shown opens no menu.
