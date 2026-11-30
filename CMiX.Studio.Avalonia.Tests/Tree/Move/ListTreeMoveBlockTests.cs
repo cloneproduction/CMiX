@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var block = BlockOf(snapshot, BlockNodesOf(scene, blockName));
             var slots = SlotsOf(snapshot, block);
 
-            var places = slots.Select(ListTreeCountedTree.Of(snapshot, block, TreeSizes.Default).PlaceOf).ToArray();
+            var places = slots.Select(TreeCountedTree.Of(snapshot, block, TreeSizes.Default).PlaceOf).ToArray();
 
             Assert.NotEmpty(slots);
             Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, block, slot)), places);

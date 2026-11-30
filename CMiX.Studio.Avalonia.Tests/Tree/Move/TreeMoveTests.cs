@@ -203,7 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var row = RowOf(snapshot, source);
             var slots = SlotsOf(scene, source);
 
-            var places = slots.Select(ListTreeCountedTree.Of(snapshot, row, TreeSizes.Default).PlaceOf).ToArray();
+            var places = slots.Select(TreeCountedTree.Of(snapshot, row, TreeSizes.Default).PlaceOf).ToArray();
 
             Assert.NotEmpty(slots);
             Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, row, slot)), places);

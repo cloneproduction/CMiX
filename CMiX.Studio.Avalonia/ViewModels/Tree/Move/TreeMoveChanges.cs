@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public ListTreeRowKey GroupKeyOf(TreeCountedRow owner) => GroupKeyOf(owner, plan);
 
-        public static TreeMoveChanges Of(ListTreeCountedTree tree, TreeMovePlan plan)
+        public static TreeMoveChanges Of(TreeCountedTree tree, TreeMovePlan plan)
         {
             var holders = new HashSet<TreeCountedRow>(tree.RowsOf(plan.To));
             var hiddenListOwners = new HashSet<TreeCountedRow>(tree.OwnersOf(plan.To).Where(owner => IsHiddenListOwner(owner, plan, holders)));
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private static ListTreeRowKey GroupKeyOf(TreeCountedRow owner, TreeMovePlan plan) => new(plan.To, owner.Row.Key);
 
         // A move to another list opens every row that shows that list. A move in its own list opens only the holder of the slot.
-        private static void OpenHolders(ListTreeCountedTree tree, TreeMovePlan plan, IEnumerable<TreeCountedRow> holders, IEnumerable<TreeCountedRow> hiddenListOwners,
+        private static void OpenHolders(TreeCountedTree tree, TreeMovePlan plan, IEnumerable<TreeCountedRow> holders, IEnumerable<TreeCountedRow> hiddenListOwners,
             HashSet<TreeCountedRow> openedRows, HashSet<ListTreeRowKey> openedKeys)
         {
             foreach (var holder in holders)
@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             }
         }
 
-        private static void OpenKey(ListTreeCountedTree tree, ListTreeRowKey? key, HashSet<TreeCountedRow> openedRows, HashSet<ListTreeRowKey> openedKeys)
+        private static void OpenKey(TreeCountedTree tree, ListTreeRowKey? key, HashSet<TreeCountedRow> openedRows, HashSet<ListTreeRowKey> openedKeys)
         {
             for (; key != null; key = key.Parent)
             {
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             }
         }
 
-        private static void AddWithParents(ListTreeCountedTree tree, TreeCountedRow row, HashSet<TreeCountedRow> rows)
+        private static void AddWithParents(TreeCountedTree tree, TreeCountedRow row, HashSet<TreeCountedRow> rows)
         {
             TreeCountedRow? next = row;
             while (next != null && rows.Add(next))
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // A row changes when a row under it changes, so the root always changes. An opened row changes.
-        private static void AddChanged(ListTreeCountedTree tree, TreeCountedRow row, HashSet<TreeCountedRow> changed,
+        private static void AddChanged(TreeCountedTree tree, TreeCountedRow row, HashSet<TreeCountedRow> changed,
             Dictionary<TreeCountedRow, List<TreeCountedRow>> changedChildren)
         {
             TreeCountedRow? next = row;
@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // A row of the source that leaves its list counts as a changed child of that list.
-        private static void AddLeavingRows(ListTreeCountedTree tree, HashSet<TreeCountedRow> changed, Dictionary<TreeCountedRow, List<TreeCountedRow>> changedChildren)
+        private static void AddLeavingRows(TreeCountedTree tree, HashSet<TreeCountedRow> changed, Dictionary<TreeCountedRow, List<TreeCountedRow>> changedChildren)
         {
             foreach (var row in tree.LeavingRows)
             {

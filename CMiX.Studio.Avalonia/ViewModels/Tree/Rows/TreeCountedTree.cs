@@ -11,11 +11,11 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The live rows of one drag, counted once. A slot then gets the place of the pressed row of the block without a moved tree.
-    public sealed class ListTreeCountedTree
+    public sealed class TreeCountedTree
     {
         private readonly Builder built;
 
-        private ListTreeCountedTree(TreeCountedRow root, TreeBlock block, TreeCountedRow? countedPressed, TreeSizes sizes, Builder built)
+        private TreeCountedTree(TreeCountedRow root, TreeBlock block, TreeCountedRow? countedPressed, TreeSizes sizes, Builder built)
         {
             Root = root;
             Block = block;
@@ -55,14 +55,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         // The rows of the block in the lists that they leave, one per row that shows a list.
         public IReadOnlyList<TreeCountedRow> LeavingRows => built.LeavingRows;
 
-        public static ListTreeCountedTree Of(TreeSnapshot snapshot, ListTreeRow source, TreeSizes sizes) => Of(snapshot, TreeBlock.Of(source), sizes);
+        public static TreeCountedTree Of(TreeSnapshot snapshot, ListTreeRow source, TreeSizes sizes) => Of(snapshot, TreeBlock.Of(source), sizes);
 
-        public static ListTreeCountedTree Of(TreeSnapshot snapshot, TreeBlock block, TreeSizes sizes)
+        public static TreeCountedTree Of(TreeSnapshot snapshot, TreeBlock block, TreeSizes sizes)
         {
             var root = TreeCountedRow.Of(RootRowOf(snapshot), 0);
             var built = new Builder(ListsByItemOf(block));
             built.AddKeptChildren(root);
-            return new ListTreeCountedTree(root, block, built.RowsByKey.GetValueOrDefault(block.Pressed.Key), sizes, built);
+            return new TreeCountedTree(root, block, built.RowsByKey.GetValueOrDefault(block.Pressed.Key), sizes, built);
         }
 
         // A row with no node leaves no list.

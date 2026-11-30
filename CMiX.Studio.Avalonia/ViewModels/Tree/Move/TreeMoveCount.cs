@@ -13,20 +13,20 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // The rows of one move, counted on the live rows. Only the rows that the move changes are counted again.
     internal sealed class TreeMoveCount
     {
-        private readonly ListTreeCountedTree tree;
+        private readonly TreeCountedTree tree;
         private readonly TreeMovePlan plan;
         private readonly TreeMoveChanges changes;
         private readonly Dictionary<TreeCountedRow, int> counts = new();
         private readonly Dictionary<TreeCountedRow, int> keptCounts = new();
 
-        private TreeMoveCount(ListTreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
+        private TreeMoveCount(TreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
         {
             this.tree = tree;
             this.plan = plan;
             this.changes = changes;
         }
 
-        public static TreeMoveCount Of(ListTreeCountedTree tree, TreeMovePlan plan) => new(tree, plan, TreeMoveChanges.Of(tree, plan));
+        public static TreeMoveCount Of(TreeCountedTree tree, TreeMovePlan plan) => new(tree, plan, TreeMoveChanges.Of(tree, plan));
 
         // Null when the move gives the pressed row no visible row.
         public TreePlace? Place()

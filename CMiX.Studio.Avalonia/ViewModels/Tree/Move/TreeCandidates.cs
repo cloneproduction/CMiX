@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeBlock block)
         {
-            var counted = ListTreeCountedTree.Of(snapshot, block, sizes);
+            var counted = TreeCountedTree.Of(snapshot, block, sizes);
             return SlotsOf(snapshot, block)
                 .Select(slot => CandidateOf(snapshot, counted, slot))
                 .OfType<TreeCandidate>()
@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The moved tree is made only for the candidate that a drag shows.
-        private TreeCandidate? CandidateOf(TreeSnapshot snapshot, ListTreeCountedTree counted, TreeSlot slot) =>
+        private TreeCandidate? CandidateOf(TreeSnapshot snapshot, TreeCountedTree counted, TreeSlot slot) =>
             counted.PlaceOf(slot) is { } place ? new TreeCandidate(slot, place, snapshot, counted.Block, sizes) : null;
     }
 }
