@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private TreeRowReveal Reveal => Part<TreeRowReveal>();
 
-        private ListTreeScrollAnchor ScrollAnchor => Part<ListTreeScrollAnchor>();
+        private TreeScrollAnchor ScrollAnchor => Part<TreeScrollAnchor>();
 
         protected override void OnWatch(ProjectTree watched)
         {

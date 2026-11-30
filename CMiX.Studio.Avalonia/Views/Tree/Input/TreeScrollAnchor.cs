@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Views
 {
     // Keeps one row still on the screen while cards close above it, and puts the anchor back in each frame of the slide.
-    internal sealed class ListTreeScrollAnchor : TreeBehavior
+    internal sealed class TreeScrollAnchor : TreeBehavior
     {
         // At a scale of 125% or 150% the scroll rounds to pixels, so a smaller change would scroll again at each frame.
         private const double MinMove = 0.5;

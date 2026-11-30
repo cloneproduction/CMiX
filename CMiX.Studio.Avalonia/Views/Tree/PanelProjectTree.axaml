@@ -27,7 +27,7 @@
         <Views:TreeHints />
         <Views:TreeFileDropInput />
         <Views:TreeRowReveal />
-        <Views:ListTreeScrollAnchor />
+        <Views:TreeScrollAnchor />
         <Views:TreeEndRoom />
         <Views:ListTreeTooltips />
     </i:Interaction.Behaviors>
