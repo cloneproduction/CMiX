@@ -94,6 +94,33 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Brush("SurfaceSelectedBrush"), Background(row));
         }
 
+        private static Color DrawnTextOf(RowComposable row) =>
+            ((ISolidColorBrush)row.GetVisualDescendants().OfType<TextBlockHighlighted>().Single().Foreground!).Color;
+
+        // The name of a composition in the Composition tab has the text colors of a row of the tree.
+        [AvaloniaFact]
+        public void Show_ANameInTheCompositionList_HasTheTextColorsOfTheTree()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var compositions = viewModel.Project.CompositionManager;
+            compositions.AddItem(typeof(Composition));
+            compositions.ClearSelection();
+            TestServiceProviderFactory.SelectMainTab(window, "Composition");
+            var row = window.GetVisualDescendants().OfType<RowComposable>().Single();
+            var item = row.FindAncestorOfType<ListBoxItem>()!;
+
+            var rest = DrawnTextOf(row);
+            Pointer(item, true);
+            var hover = DrawnTextOf(row);
+            Pointer(item, false);
+            compositions.SelectAt(0);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(Brush("TextQuietBrush"), rest);
+            Assert.Equal(Brush("ForegroundBrush"), hover);
+            Assert.Equal(Brush("ActiveForegroundBrush"), DrawnTextOf(row));
+        }
+
         private (Window Window, TextBoxEditable Name) ShowName()
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));

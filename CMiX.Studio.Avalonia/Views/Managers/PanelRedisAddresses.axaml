@@ -16,9 +16,7 @@
 
         <ui:ListBoxEditable.ItemTemplate>
             <DataTemplate DataType="{x:Type Animations:RedisAddress}">
-                <ui:TextBoxEditable
-                    Foreground="{DynamicResource ForegroundBrush}"
-                    Text="{Binding Value, Mode=TwoWay}" />
+                <ui:TextBoxEditable Text="{Binding Value, Mode=TwoWay}" />
             </DataTemplate>
         </ui:ListBoxEditable.ItemTemplate>
 

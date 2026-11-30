@@ -10,7 +10,6 @@
     <ui:RowContent
         x:Name="content"
         Background="Transparent"
-        Foreground="{DynamicResource ForegroundBrush}"
         IconKey="{Binding $parent[Views:RowComposable].IconKey}"
         IconBrush="{Binding $parent[Views:RowComposable].IconBrush}"
         PointerPressed="Content_PointerPressed"

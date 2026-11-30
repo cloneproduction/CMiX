@@ -46,6 +46,57 @@ namespace CMiX.UI.Tests
 
         private static void Show(ListBoxEditable list) => TestWindow.Show(list, 400, 500);
 
+        private static ListBoxEditable ShowNameList()
+        {
+            var list = new ListBoxEditable
+            {
+                ItemsSource = new ObservableCollection<string>(new[] { "a", "b" }),
+                ItemTemplate = new FuncDataTemplate<string>((text, _) => new CMiX.UI.Controls.String.TextBoxEditable { Text = text }),
+            };
+            Show(list);
+            return list;
+        }
+
+        private static ListBoxItem FirstRow(ListBoxEditable list) => list.GetVisualDescendants().OfType<ListBoxItem>().First();
+
+        private static Color NameColorOf(ListBoxItem row) =>
+            ((ISolidColorBrush)row.GetVisualDescendants().OfType<CMiX.UI.Controls.String.TextBlockHighlighted>().Single().Foreground!).Color;
+
+        // A name in a row has the text colors of a row of the tree.
+        [AvaloniaFact]
+        public void Show_ANameInARowAtRest_HasTheQuietText()
+        {
+            var row = FirstRow(ShowNameList());
+
+            Assert.Equal(Tokens.Color("TextQuietBrush"), NameColorOf(row));
+        }
+
+        [AvaloniaFact]
+        public void Hover_ANameInARow_HasTheForegroundText()
+        {
+            var row = FirstRow(ShowNameList());
+
+            PseudoClassInput.Set(row, ":pointerover");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Color("ForegroundBrush"), NameColorOf(row));
+        }
+
+        [AvaloniaFact]
+        public void Select_ANameInARow_HasTheWhiteTextAlsoUnderThePointer()
+        {
+            var row = FirstRow(ShowNameList());
+
+            row.IsSelected = true;
+            Dispatcher.UIThread.RunJobs();
+            var selected = NameColorOf(row);
+            PseudoClassInput.Set(row, ":pointerover");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), selected);
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), NameColorOf(row));
+        }
+
         // The add button has the icon Add ("+"), the remove button has the icon Remove ("-").
         private static Button ButtonWith(ListBoxEditable list, string? content) =>
             list.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ButtonIcon>().First(b => b.IconKey == (content == "+" ? "Add" : "Remove"));

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Animations;
@@ -47,8 +48,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(2, panel.GetVisualDescendants().OfType<TextBoxEditable>().Count());
         }
 
-        [AvaloniaFact]
-        public void Show_AnAddressInARowThatIsNotSelected_DrawsItsTextInTheForegroundColor()
+        // Two addresses in the Settings of the main window. The first address is selected.
+        private List<TextBlockHighlighted> ShowAddressTextsInSettings()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             var registry = viewModel.Project.RedisAddressRegistry;
@@ -64,11 +65,29 @@ namespace CMiX.Studio.Avalonia.Tests
                 TestServiceProviderFactory.Pump();
             }
             var panel = window.GetVisualDescendants().OfType<PanelRedisAddresses>().Single();
+            return panel.GetVisualDescendants().OfType<TextBoxEditable>()
+                .Select(box => box.GetVisualDescendants().OfType<TextBlockHighlighted>().Single())
+                .ToList();
+        }
 
-            var box = panel.GetVisualDescendants().OfType<TextBoxEditable>().Last();
-            var text = box.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
+        private static Color Token(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
 
-            Assert.Same(Application.Current!.FindResource("ForegroundBrush"), text.Foreground);
+        private static Color ColorOf(TextBlock text) => Assert.IsAssignableFrom<ISolidColorBrush>(text.Foreground).Color;
+
+        [AvaloniaFact]
+        public void Show_AnAddressInARowThatIsNotSelected_DrawsItsTextInTheQuietColor()
+        {
+            var texts = ShowAddressTextsInSettings();
+
+            Assert.Equal(Token("TextQuietBrush"), ColorOf(texts.Last()));
+        }
+
+        [AvaloniaFact]
+        public void Select_AnAddress_DrawsItsTextInWhite()
+        {
+            var texts = ShowAddressTextsInSettings();
+
+            Assert.Equal(Token("ActiveForegroundBrush"), ColorOf(texts.First()));
         }
 
         [AvaloniaFact]

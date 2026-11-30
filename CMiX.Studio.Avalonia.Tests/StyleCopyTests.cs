@@ -44,8 +44,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.Studio.Avalonia/Views/Component/Composable/RowComposable.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The selected row of ListBoxItemComposable sets ActiveForegroundBrush. The name keeps ForegroundBrush."),
-            ("CMiX.Studio.Avalonia/Views/Managers/PanelRedisAddresses.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The selected row of ListBoxItemBasic sets ActiveForegroundBrush. The address keeps ForegroundBrush."),
             ("CMiX.Studio.Avalonia/Views/ListTree/RowListTree.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The row turns it off, as BadgesKindCount does."),
             ("CMiX.Studio.Avalonia/Views/Tree/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The count sticks out of the icon. BadgesKindCountTests keeps it so."),
             ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
