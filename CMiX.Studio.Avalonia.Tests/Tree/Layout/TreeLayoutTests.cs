@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static readonly double Pitch = TreeSizes.Default.Pitch;
 
-        private static TreeLayout LayoutOf(params ListTreeRow[] roots) => TreeLayout.Of(new ListTreeSnapshot(roots), TreeSizes.Default);
+        private static TreeLayout LayoutOf(params ListTreeRow[] roots) => TreeLayout.Of(new TreeSnapshot(roots), TreeSizes.Default);
 
         private ListTreeRowKey KeyOf(int node) => ListTreeKeys.Of(nodes[node]);
 
@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var node in TreeWalk.AllRows(scene.Tree.Roots))
                 node.IsExpanded = true;
 
-            var layout = TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default);
+            var layout = TreeLayout.Of(TreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default);
 
             Assert.Equal(5, layout.Places.Count);
             Assert.Equal(4 * Pitch, PlaceOf(layout, scene.LayerNodeOfA(1)).Y);
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var arrangement = TreeArrangement.Of(scene.Tree.Roots, TreeSizes.Default, ListTreeSearchFilter.None);
 
-            var shown = ListTreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
+            var shown = TreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
             Assert.Equal(shown.Select(row => row.Key), arrangement.Rows.Select(row => row.Key));
             Assert.Equal(arrangement.Rows.Select(row => row.Key), arrangement.Layout.Places.Select(place => place.Key));
             Assert.DoesNotContain(arrangement.Rows, row => row.Node != null && row.Node.Parent == scene.LayerNodeOfA(0));

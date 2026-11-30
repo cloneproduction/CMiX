@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private TreeNode EntityOfLayer2 => NodesScene.Group<EntitiesGroup>(1).Children[0];
 
         private TreeDragNodes NodesOf(TreeNode pressed, params TreeNode[] selected) =>
-            TreeDragNodes.Of(ListTreeSnapshot.Of(NodesScene.Tree.Roots), pressed, selected);
+            TreeDragNodes.Of(TreeSnapshot.Of(NodesScene.Tree.Roots), pressed, selected);
 
         [Fact]
         public void DragNodesOf_SelectedRowsOfOneKind_TakesThemInTreeOrder()

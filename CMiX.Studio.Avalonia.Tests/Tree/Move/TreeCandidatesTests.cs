@@ -30,13 +30,13 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
         {
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
             return candidates.Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, source)));
         }
 
         // A row with no node at the end of the list, as a copy that the live tree does not have yet.
-        private static ListTreeSnapshot WithACopyRow(ListTreeSnapshot live, ListTreeRowKey list) =>
+        private static TreeSnapshot WithACopyRow(TreeSnapshot live, ListTreeRowKey list) =>
             new(live.Roots.Select(row => WithACopyRowIn(row, list)).ToArray());
 
         private static ListTreeRow WithACopyRowIn(ListTreeRow row, ListTreeRowKey list)
@@ -48,15 +48,15 @@ namespace CMiX.Studio.Avalonia.Tests
             return row with { Children = children };
         }
 
-        private static ListTreeRow CopyRowOf(ListTreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
+        private static ListTreeRow CopyRowOf(TreeSnapshot snapshot) => snapshot.VisibleRows().Single(row => row.Node == null);
 
         private TreeCandidates Candidates() => new(new TreeSlots(service), service, TreeSizes.Default);
 
         private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
-            new TreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            new TreeSlots(service).Of(TreeSnapshot.Of(scene.Tree.Roots), source);
 
         private static TreePlace LivePlaceOf(Scene scene, TreeNode node) =>
-            TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;
+            TreeLayout.Of(TreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;
 
         private static void AssertYAndDepth(TreePlace expected, TreePlace actual)
         {
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Of_ASnapshotWithARowWithNoNode_SkipsThatRow()
         {
             var scene = CreateScene();
-            var snapshot = WithACopyRow(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeKeys.Of(scene.Group<EntitiesGroup>(0)));
+            var snapshot = WithACopyRow(TreeSnapshot.Of(scene.Tree.Roots), ListTreeKeys.Of(scene.Group<EntitiesGroup>(0)));
             var copy = CopyRowOf(snapshot);
 
             var candidates = Candidates().Of(snapshot, snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, Entity(scene, 0))));
@@ -149,7 +149,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Of_ASourceWithNoNode_GivesNoCandidate()
         {
             var scene = CreateScene();
-            var snapshot = WithACopyRow(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeKeys.Of(scene.Group<EntitiesGroup>(0)));
+            var snapshot = WithACopyRow(TreeSnapshot.Of(scene.Tree.Roots), ListTreeKeys.Of(scene.Group<EntitiesGroup>(0)));
 
             var candidates = Candidates().Of(snapshot, CopyRowOf(snapshot));
 

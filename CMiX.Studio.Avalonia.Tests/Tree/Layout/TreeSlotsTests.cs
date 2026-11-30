@@ -42,9 +42,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The drop into the modifiers of the shared entity gives its second row a child with no node.
-        private ListTreeSnapshot MovedIntoTheSharedEntity(Scene scene, TreeNode source)
+        private TreeSnapshot MovedIntoTheSharedEntity(Scene scene, TreeNode source)
         {
-            var live = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var live = TreeSnapshot.Of(scene.Tree.Roots);
             var place = new ListPlace(((Entity)Entity(scene, 0, 1).Item!).ModifierManager, 1);
             var slot = new TreeSlots(service).Of(live, source).Single(found => found.ListPlace == place);
             return TreeMove.Of(live, live.VisibleRows().Single(row => ReferenceEquals(row.Node, source)), slot);
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static TreeNode Entity(Scene scene, int layer, int index) => scene.Group<EntitiesGroup>(layer).Children[index];
 
         private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
-            new TreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            new TreeSlots(service).Of(TreeSnapshot.Of(scene.Tree.Roots), source);
 
         [Fact]
         public void Of_AnEntity_GivesASlotInEveryOpenLayerAndInAnEmptyEntitiesList()

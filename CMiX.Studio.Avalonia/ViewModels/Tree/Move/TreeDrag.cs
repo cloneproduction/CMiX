@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private readonly TreeCandidates candidates;
         private readonly TreePick pick;
 
-        private ListTreeLiveRows liveRows = ListTreeLiveRows.Of(new ListTreeSnapshot(Array.Empty<ListTreeRow>()));
+        private ListTreeLiveRows liveRows = ListTreeLiveRows.Of(new TreeSnapshot(Array.Empty<ListTreeRow>()));
         private TreeBlock? block;
         private ListTreeRow? source;
         private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public static TreeDrag Start(ProjectTree tree, TreeNode pressed, ListTreePress press, TreePick pick, TreeSizes sizes)
         {
             var service = tree.DropRules;
-            var snapshot = ListTreeSnapshot.Of(tree.Roots);
+            var snapshot = TreeSnapshot.Of(tree.Roots);
             var nodes = TreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
             var drag = new TreeDrag(new TreeCandidates(new TreeSlots(service), service, sizes), pick, nodes, press);
             drag.MakeCandidates(snapshot);
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public TreeDragLook? Look { get; private set; }
 
         // A card that opens during the drag has new places, so the candidates are made again.
-        public void MakeCandidates(ListTreeSnapshot snapshot)
+        public void MakeCandidates(TreeSnapshot snapshot)
         {
             liveRows = ListTreeLiveRows.Of(snapshot);
             block = Nodes.BlockIn(liveRows);

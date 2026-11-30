@@ -50,11 +50,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
-            new TreeSlots(new TreeDropRules()).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            new TreeSlots(new TreeDropRules()).Of(TreeSnapshot.Of(scene.Tree.Roots), source);
 
-        private static ListTreeSnapshot MoveOf(Scene scene, TreeNode source, TreeSlot slot)
+        private static TreeSnapshot MoveOf(Scene scene, TreeNode source, TreeSlot slot)
         {
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             return TreeMove.Of(snapshot, RowOf(snapshot, source), slot);
         }
 
@@ -64,16 +64,16 @@ namespace CMiX.Studio.Avalonia.Tests
         private static TreeSlot SlotAt(Scene scene, TreeNode source, ListPlace place) =>
             SlotsOf(scene, source).Single(slot => slot.ListPlace == place);
 
-        internal static ListTreeRow RowOf(ListTreeSnapshot snapshot, TreeNode node) =>
+        internal static ListTreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
             AllRows(snapshot.Roots).Single(row => ReferenceEquals(row.Node, node));
 
-        internal static ListTreeRow RowOf(ListTreeSnapshot snapshot, ListTreeRowKey key) =>
+        internal static ListTreeRow RowOf(TreeSnapshot snapshot, ListTreeRowKey key) =>
             AllRows(snapshot.Roots).Single(row => row.Key.Equals(key));
 
         internal sealed record Shown(ListTreeRowKey Key, int Depth);
 
         // The real tree opens the rows of a moved card. The view restores them after the drop.
-        private static Shown[] ShownRows(ListTreeSnapshot snapshot, IControl moved) =>
+        private static Shown[] ShownRows(TreeSnapshot snapshot, IControl moved) =>
             snapshot.VisibleRows().Where(row => !IsUnder(row.Key.Parent, moved)).Select(row => new Shown(row.Key, row.Depth)).ToArray();
 
         internal static bool IsUnder(ListTreeRowKey? key, IControl moved)
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 var expected = ShownRows(MoveOf(scene, source, slot), moved);
                 await scene.Tree.DropAsync(source, slot.Target, slot.Position);
 
-                Assert.Equal(expected, ShownRows(ListTreeSnapshot.Of(scene.Tree.Roots), moved));
+                Assert.Equal(expected, ShownRows(TreeSnapshot.Of(scene.Tree.Roots), moved));
             }
 
             return count;
@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
             _ => SourceOf(scene, name)
         };
 
-        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeRow source, TreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, ListTreeRow source, TreeSlot slot)
         {
             var moved = TreeMove.Of(snapshot, source, slot);
             return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;
@@ -199,7 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = SceneOf(sceneName);
             var source = AnySourceOf(scene, sourceName);
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var row = RowOf(snapshot, source);
             var slots = SlotsOf(scene, source);
 
@@ -214,7 +214,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene();
             var source = Entity(scene, 0);
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
             var moved = TreeMove.Of(snapshot, RowOf(snapshot, source), InsideSlot(source, scene.LayerNodeOfA(1)));
 
@@ -283,7 +283,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene();
             var source = scene.LayerNodeOfA(0);
-            var before = RowOf(ListTreeSnapshot.Of(scene.Tree.Roots), source);
+            var before = RowOf(TreeSnapshot.Of(scene.Tree.Roots), source);
             var slot = SlotAt(scene, source, new ListPlace(scene.B.LayerManager, 2));
 
             var moved = RowOf(MoveOf(scene, source, slot), source);
@@ -310,7 +310,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var lists = AllRows(moved.Roots).Where(row => ReferenceEquals(row.Key.Model, modifiers)).ToArray();
             Assert.Equal(2, lists.Length);
             Assert.All(lists, list => Assert.Same(item, Assert.Single(list.Children).Key.Model));
-            Assert.Equal(ShownRows(ListTreeSnapshot.Of(scene.Tree.Roots), item), ShownRows(moved, item));
+            Assert.Equal(ShownRows(TreeSnapshot.Of(scene.Tree.Roots), item), ShownRows(moved, item));
         }
 
         [Fact]

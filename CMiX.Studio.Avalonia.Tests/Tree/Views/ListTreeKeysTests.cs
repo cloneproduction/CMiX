@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window!.Press(PhysicalKey.End);
 
-            var last = ListTreeSnapshot.Of(Tree.Roots).VisibleRows()[^1].Node;
+            var last = TreeSnapshot.Of(Tree.Roots).VisibleRows()[^1].Node;
             Assert.Same(last, Tree.CursorNode);
             Assert.NotNull(newView!.Rows.RowOf(last!));
         }
@@ -155,7 +155,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Press_Down_SkipsTheEmptyListsThatItDoesNotShow()
         {
             Begin(Start.OpenEntities);
-            var shown = ListTreeSnapshot.Of(Tree.Roots).VisibleRows().Select(row => row.Node).ToArray();
+            var shown = TreeSnapshot.Of(Tree.Roots).VisibleRows().Select(row => row.Node).ToArray();
             RowOf(Entities).Focus();
             window!.Settle();
 

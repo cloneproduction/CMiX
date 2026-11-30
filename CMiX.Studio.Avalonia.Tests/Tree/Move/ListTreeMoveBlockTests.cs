@@ -53,19 +53,19 @@ namespace CMiX.Studio.Avalonia.Tests
             _ => new(new[] { scene.LayerNodeOfA(0), scene.LayerNodeOfB(1) }, 0)
         };
 
-        private static TreeBlock BlockOf(ListTreeSnapshot snapshot, BlockNodes nodes)
+        private static TreeBlock BlockOf(TreeSnapshot snapshot, BlockNodes nodes)
         {
             var rows = nodes.Nodes.Select(node => RowOf(snapshot, node)).ToArray();
             return new TreeBlock(rows, rows[nodes.PressedIndex]);
         }
 
-        private static IReadOnlyList<TreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
+        private static IReadOnlyList<TreeSlot> SlotsOf(TreeSnapshot snapshot, TreeBlock block)
         {
             var service = new TreeDropRules();
             return new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).SlotsOf(snapshot, block);
         }
 
-        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
         {
             var moved = TreeMove.Of(snapshot, block, slot);
             return moved.RowOf(block.Pressed.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;
@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void PlaceOf_EverySlotOfABlock_EqualsThePlaceOfThePressedRowInTheLayoutOfTheMove(string sceneName, string blockName)
         {
             var scene = SceneOf(sceneName);
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var block = BlockOf(snapshot, BlockNodesOf(scene, blockName));
             var slots = SlotsOf(snapshot, block);
 
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public static TheoryData<string> BlockNames => new(Blocks);
 
         // The real tree opens the rows of a moved card. The view restores them after the drop.
-        private static Shown[] ShownRowsOutsideTheBlock(ListTreeSnapshot snapshot, IReadOnlyList<IControl> block) =>
+        private static Shown[] ShownRowsOutsideTheBlock(TreeSnapshot snapshot, IReadOnlyList<IControl> block) =>
             snapshot.VisibleRows().Where(row => !block.Any(item => IsUnder(row.Key.Parent, item))).Select(row => new Shown(row.Key, row.Depth)).ToArray();
 
         [Theory]
@@ -97,12 +97,12 @@ namespace CMiX.Studio.Avalonia.Tests
         public async Task Of_EverySlotOfABlock_GivesTheRowsOfTheRealBlockDrop(string name)
         {
             var first = CreateScene();
-            var firstSnapshot = ListTreeSnapshot.Of(first.Tree.Roots);
+            var firstSnapshot = TreeSnapshot.Of(first.Tree.Roots);
             var count = SlotsOf(firstSnapshot, BlockOf(firstSnapshot, BlockNodesOf(first, name))).Count;
             for (var index = 0; index < count; index++)
             {
                 var scene = CreateScene();
-                var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+                var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
                 var nodes = BlockNodesOf(scene, name);
                 var block = BlockOf(snapshot, nodes);
                 var slot = SlotsOf(snapshot, block)[index];
@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 var expected = ShownRowsOutsideTheBlock(TreeMove.Of(snapshot, block, slot), items);
                 await scene.Tree.DropBlockAsync(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
 
-                Assert.Equal(expected, ShownRowsOutsideTheBlock(ListTreeSnapshot.Of(scene.Tree.Roots), items));
+                Assert.Equal(expected, ShownRowsOutsideTheBlock(TreeSnapshot.Of(scene.Tree.Roots), items));
             }
 
             Assert.True(count > 1, name);
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void SlotsOf_ABlockWithASharedEntity_OffersNoSlotInTheOtherComposition()
         {
             var scene = CreateSharedScene();
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
             var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes(new[] { Entity(scene, 0), Entity(scene, 1) }, 0)));
 
@@ -192,7 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene();
             var modifiers = ModifiersOfALightOfB(scene);
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
             var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes(new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) }, 0)));
 
@@ -206,7 +206,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = TreeFixtures.CreateScene([2], AddThreeEntitiesAndOne);
             foreach (var node in scene.All())
                 node.IsExpanded = true;
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var entities = scene.Group<EntitiesGroup>(0).Children.ToArray();
             var target = scene.Group<EntitiesGroup>(1).Children[0];
             var block = BlockOf(snapshot, new BlockNodes(entities, 1));

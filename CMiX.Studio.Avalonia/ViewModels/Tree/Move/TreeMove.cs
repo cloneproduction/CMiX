@@ -13,14 +13,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // The snapshot as if the source or block were dropped on the slot. The live tree does not change.
     public static class TreeMove
     {
-        public static ListTreeSnapshot Of(ListTreeSnapshot snapshot, ListTreeRow source, TreeSlot slot) => Of(snapshot, TreeBlock.Of(source), slot);
+        public static TreeSnapshot Of(TreeSnapshot snapshot, ListTreeRow source, TreeSlot slot) => Of(snapshot, TreeBlock.Of(source), slot);
 
-        public static ListTreeSnapshot Of(ListTreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
+        public static TreeSnapshot Of(TreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
         {
             var plan = TreeMovePlan.Of(block, slot);
             var holders = new List<ListTreeRowKey>();
             var moved = RowsOf(snapshot.Roots, plan, holders);
-            return new ListTreeSnapshot(Opened(moved, OpenedBy(HoldersToOpen(plan, holders))));
+            return new TreeSnapshot(Opened(moved, OpenedBy(HoldersToOpen(plan, holders))));
         }
 
         // A move in its own list opens only the holder of the slot. A move to another list opens every holder of that list.

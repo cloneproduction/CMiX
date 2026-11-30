@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public static TreeDragNodes Of(TreeNode pressed) => new(new[] { pressed }, pressed);
 
         // A press in a selection takes the top selected rows, or only the pressed row when they are not one kind of item.
-        public static TreeDragNodes Of(ListTreeSnapshot snapshot, TreeNode pressed, IReadOnlyCollection<TreeNode> selected)
+        public static TreeDragNodes Of(TreeSnapshot snapshot, TreeNode pressed, IReadOnlyCollection<TreeNode> selected)
         {
             if (selected.Count < 2 || !selected.Contains(pressed))
                 return Of(pressed);

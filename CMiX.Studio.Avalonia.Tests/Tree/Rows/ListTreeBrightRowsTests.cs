@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ListTreeLight LightOf(Scene scene, TreeNode source)
         {
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var row = snapshot.VisibleRows().Single(visible => ReferenceEquals(visible.Node, source));
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(snapshot, row);
             return ListTreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), row, candidates);
@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Of_NoCandidate_KeepsTheSourceAndItsSiblingsBright()
         {
             var scene = CreateScene();
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var source = snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, Entity(scene, 1)));
 
             var light = ListTreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), source, Array.Empty<TreeCandidate>());

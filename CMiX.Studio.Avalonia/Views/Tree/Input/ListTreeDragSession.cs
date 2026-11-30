@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             card.IsExpanded = isOpen;
             Rows.ApplyTreeChanges();
-            running.MakeCandidates(ListTreeSnapshot.Of(opened.Roots));
+            running.MakeCandidates(TreeSnapshot.Of(opened.Roots));
             ShowAgain(running);
         }
 

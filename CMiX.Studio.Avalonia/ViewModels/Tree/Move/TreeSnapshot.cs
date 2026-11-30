@@ -9,18 +9,18 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
-    public sealed class ListTreeSnapshot
+    public sealed class TreeSnapshot
     {
-        public ListTreeSnapshot(IReadOnlyList<ListTreeRow> roots)
+        public TreeSnapshot(IReadOnlyList<ListTreeRow> roots)
         {
             Roots = roots;
         }
 
         public IReadOnlyList<ListTreeRow> Roots { get; }
 
-        public static ListTreeSnapshot Of(IEnumerable<TreeNode> roots) => Of(roots, ListTreeSearchFilter.None);
+        public static TreeSnapshot Of(IEnumerable<TreeNode> roots) => Of(roots, ListTreeSearchFilter.None);
 
-        public static ListTreeSnapshot Of(IEnumerable<TreeNode> roots, ListTreeSearchFilter filter) => new(RowsOf(roots, 0, null, filter));
+        public static TreeSnapshot Of(IEnumerable<TreeNode> roots, ListTreeSearchFilter filter) => new(RowsOf(roots, 0, null, filter));
 
         public IReadOnlyList<ListTreeRow> VisibleRows()
         {

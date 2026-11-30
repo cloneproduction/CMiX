@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         // With no view, the shown rows come from a snapshot of the tree.
         public TreeCursor(ProjectTree tree)
-            : this(tree, () => ListTreeSnapshot.Of(tree.Roots).VisibleRows())
+            : this(tree, () => TreeSnapshot.Of(tree.Roots).VisibleRows())
         {
         }
 
@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         // A cursor row under a closed card is not shown, so its row comes from a snapshot.
         private IReadOnlyList<TreeNode> ShownChildrenOf(TreeNode node)
         {
-            var row = shownRows().FirstOrDefault(shown => ReferenceEquals(shown.Node, node)) ?? ListTreeSnapshot.Of(tree.Roots).RowOf(node);
+            var row = shownRows().FirstOrDefault(shown => ReferenceEquals(shown.Node, node)) ?? TreeSnapshot.Of(tree.Roots).RowOf(node);
             return row?.Children.Select(child => child.Node).OfType<TreeNode>().ToArray() ?? Array.Empty<TreeNode>();
         }
     }

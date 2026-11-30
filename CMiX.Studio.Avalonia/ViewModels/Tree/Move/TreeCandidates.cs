@@ -26,9 +26,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             this.sizes = sizes;
         }
 
-        public IReadOnlyList<TreeCandidate> Of(ListTreeSnapshot snapshot, ListTreeRow source) => Of(snapshot, TreeBlock.Of(source));
+        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, ListTreeRow source) => Of(snapshot, TreeBlock.Of(source));
 
-        public IReadOnlyList<TreeCandidate> Of(ListTreeSnapshot snapshot, TreeBlock block)
+        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeBlock block)
         {
             var counted = ListTreeCountedTree.Of(snapshot, block, sizes);
             return SlotsOf(snapshot, block)
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The slots of the pressed row that the real drop takes for every row of the block.
-        public IReadOnlyList<TreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
+        public IReadOnlyList<TreeSlot> SlotsOf(TreeSnapshot snapshot, TreeBlock block)
         {
             if (block.Pressed.Node is not { } pressed)
                 return Array.Empty<TreeSlot>();
@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The moved tree is made only for the candidate that a drag shows.
-        private TreeCandidate? CandidateOf(ListTreeSnapshot snapshot, ListTreeCountedTree counted, TreeSlot slot) =>
+        private TreeCandidate? CandidateOf(TreeSnapshot snapshot, ListTreeCountedTree counted, TreeSlot slot) =>
             counted.PlaceOf(slot) is { } place ? new TreeCandidate(slot, place, snapshot, counted.Block, sizes) : null;
     }
 }

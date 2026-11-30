@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             this.dropRules = dropRules;
         }
 
-        public IReadOnlyList<TreeSlot> Of(ListTreeSnapshot snapshot, TreeNode source)
+        public IReadOnlyList<TreeSlot> Of(TreeSnapshot snapshot, TreeNode source)
         {
             if (source.Item == null || source.Owner == null)
                 return Array.Empty<TreeSlot>();

@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.Tree.SearchText = "";
             screen.Settle();
 
-            var own = ListTreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
+            var own = TreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
             Assert.Equal(own.Select(row => row.Node), ShownNodes(screen.View));
             Assert.All(screen.View.Rows.LiveRows, row => Assert.Equal(row.Node!.IsExpanded, row.IsExpanded));
             Assert.Contains(scene.NodeB, ShownNodes(screen.View));
@@ -139,8 +139,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.All(scene.All(), node => Assert.True(ListTreeSearchFilter.None.Shows(node)));
             Assert.All(scene.All(), node => Assert.Equal(node.IsExpanded, ListTreeSearchFilter.None.ShowsOpen(node)));
-            Assert.Equal(ListTreeSnapshot.Of(scene.Tree.Roots).AllRows().Select(row => row.Key),
-                ListTreeSnapshot.Of(scene.Tree.Roots, ListTreeSearchFilter.None).AllRows().Select(row => row.Key));
+            Assert.Equal(TreeSnapshot.Of(scene.Tree.Roots).AllRows().Select(row => row.Key),
+                TreeSnapshot.Of(scene.Tree.Roots, ListTreeSearchFilter.None).AllRows().Select(row => row.Key));
         }
 
         [Fact]
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             scene.Tree.SearchText = "NoSuchName";
 
-            Assert.Empty(ListTreeSnapshot.Of(scene.Tree.Roots, ListTreeSearchFilter.Matches).Roots);
+            Assert.Empty(TreeSnapshot.Of(scene.Tree.Roots, ListTreeSearchFilter.Matches).Roots);
         }
     }
 }

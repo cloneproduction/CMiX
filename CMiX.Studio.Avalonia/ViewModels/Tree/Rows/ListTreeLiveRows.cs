@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 
         public IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> ByKey { get; }
 
-        public static ListTreeLiveRows Of(ListTreeSnapshot snapshot)
+        public static ListTreeLiveRows Of(TreeSnapshot snapshot)
         {
             var byKey = new Dictionary<ListTreeRowKey, ListTreeRow>();
             var nodesByModel = new Dictionary<object, TreeNode>(ReferenceEqualityComparer.Instance);

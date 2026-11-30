@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void VisibleNodes_ATreeWithAClosedCard_GivesTheShownNodesInTreeOrder()
         {
             scene.LayerNodeOfA(0).IsExpanded = false;
-            var snapshot = ListTreeSnapshot.Of(Tree.Roots);
+            var snapshot = TreeSnapshot.Of(Tree.Roots);
 
             var nodes = snapshot.VisibleNodes();
 

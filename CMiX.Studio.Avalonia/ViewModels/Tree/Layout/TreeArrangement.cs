@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 
         public static TreeArrangement Of(IEnumerable<TreeNode> roots, TreeSizes sizes, ListTreeSearchFilter filter)
         {
-            var snapshot = ListTreeSnapshot.Of(roots, filter);
+            var snapshot = TreeSnapshot.Of(roots, filter);
             return new TreeArrangement(snapshot.VisibleRows(), TreeLayout.Of(snapshot, sizes));
         }
     }

@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         // Null when the row is under a closed card or not in the snapshot.
         public TreePlace? PlaceOf(ListTreeRowKey key) => placeByKey.GetValueOrDefault(key);
 
-        public static TreeLayout Of(ListTreeSnapshot snapshot, TreeSizes sizes)
+        public static TreeLayout Of(TreeSnapshot snapshot, TreeSizes sizes)
         {
             var places = new List<TreePlace>();
             AddPlaces(snapshot.Roots, sizes, places);

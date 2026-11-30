@@ -16,7 +16,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The snapshot of the tree, the keys of its rows, the hidden marks and the watch of the nodes.
-    public class ListTreeSnapshotTests
+    public class TreeSnapshotTests
     {
         // A composition with two layers. Every row is open.
         private static Scene CreateOpenScene()
@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 node.IsExpanded = true;
         }
 
-        private static ListTreeRow RowOf(ListTreeSnapshot snapshot, TreeNode node) =>
+        private static ListTreeRow RowOf(TreeSnapshot snapshot, TreeNode node) =>
             AllRows(snapshot.Roots).Single(row => ReferenceEquals(row.Node, node));
 
         private static IEnumerable<ListTreeRow> AllRows(IEnumerable<ListTreeRow> rows) =>
@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateOpenScene();
 
-            var rows = ListTreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
+            var rows = TreeSnapshot.Of(scene.Tree.Roots).VisibleRows();
 
             var expected = new[] { scene.Tree.Roots[0], scene.NodeA, Scene.LayersOf(scene.NodeA), scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
             Assert.Equal(expected, rows.Select(row => row.Node));
@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateOpenScene();
             scene.NodeA.IsExpanded = false;
 
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
             var card = RowOf(snapshot, scene.NodeA);
             Assert.True(card.IsCard);
@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateOpenScene();
             scene.NodeA.IsExpanded = false;
 
-            var rows = ListTreeSnapshot.Of(scene.Tree.Roots).AllRows();
+            var rows = TreeSnapshot.Of(scene.Tree.Roots).AllRows();
 
             var expected = new[] { scene.Tree.Roots[0], scene.NodeA, Scene.LayersOf(scene.NodeA), scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
             Assert.Equal(expected, rows.Select(row => row.Node));
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scene = CreateOpenScene();
             scene.NodeA.IsExpanded = false;
 
-            var row = ListTreeSnapshot.Of(scene.Tree.Roots).RowOf(scene.LayerNodeOfA(1));
+            var row = TreeSnapshot.Of(scene.Tree.Roots).RowOf(scene.LayerNodeOfA(1));
 
             Assert.Same(scene.LayerNodeOfA(1), row?.Node);
             Assert.Equal(ListTreeKeys.Of(scene.LayerNodeOfA(1)), row?.Key);
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateOpenScene();
 
-            var row = ListTreeSnapshot.Of(scene.Tree.Roots).RowOf(scene.Group<EntitiesGroup>(0));
+            var row = TreeSnapshot.Of(scene.Tree.Roots).RowOf(scene.Group<EntitiesGroup>(0));
 
             Assert.Null(row);
         }
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateOpenScene();
 
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
             Assert.Equal(new[] { "Layers" }, RowOf(snapshot, scene.NodeA).Children.Select(row => row.Node!.Header));
             var layer = RowOf(snapshot, scene.LayerNodeOfA(0));
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.Composition.TextureModifierManager.AddItem(typeof(Blur));
             var filters = Scene.Group<FiltersGroup>(scene.NodeA);
 
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
             Assert.Equal(new[] { "Layers", "Filters" }, RowOf(snapshot, scene.NodeA).Children.Select(row => row.Node!.Header));
             var group = RowOf(snapshot, filters);
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateOpenScene();
 
-            var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
             Assert.True(RowOf(snapshot, Scene.LayersOf(scene.NodeA)).IsGroup);
             Assert.False(RowOf(snapshot, scene.NodeA).IsGroup);
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
 
-            var rows = AllRows(ListTreeSnapshot.Of(scene.Tree.Roots).Roots).Where(row => ReferenceEquals(row.Node!.Item, entity)).ToArray();
+            var rows = AllRows(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(row => ReferenceEquals(row.Node!.Item, entity)).ToArray();
 
             Assert.Equal(2, rows.Length);
             Assert.NotSame(rows[0].Node, rows[1].Node);
@@ -167,7 +167,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
             scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
 
-            var rows = AllRows(ListTreeSnapshot.Of(scene.Tree.Roots).Roots).Where(row => ReferenceEquals(row.Key.Model, entity)).ToArray();
+            var rows = AllRows(TreeSnapshot.Of(scene.Tree.Roots).Roots).Where(row => ReferenceEquals(row.Key.Model, entity)).ToArray();
 
             Assert.Equal(2, rows.Length);
             Assert.NotEqual(rows[0].Key, rows[1].Key);
@@ -179,11 +179,11 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Of_ARowAfterTheTreeIsMadeAgain_GivesAnEqualKey()
         {
             var scene = CreateOpenScene();
-            var before = RowOf(ListTreeSnapshot.Of(scene.Tree.Roots), scene.LayerNodeOfA(1)).Key;
+            var before = RowOf(TreeSnapshot.Of(scene.Tree.Roots), scene.LayerNodeOfA(1)).Key;
 
             var again = CreateTree(scene.Provider);
 
-            var layer = AllRows(ListTreeSnapshot.Of(again.Roots).Roots).Single(row => ReferenceEquals(row.Key.Model, scene.LayerOfA(1)));
+            var layer = AllRows(TreeSnapshot.Of(again.Roots).Roots).Single(row => ReferenceEquals(row.Key.Model, scene.LayerOfA(1)));
             Assert.NotSame(scene.LayerNodeOfA(1), layer.Node);
             Assert.Equal(before, layer.Key);
         }

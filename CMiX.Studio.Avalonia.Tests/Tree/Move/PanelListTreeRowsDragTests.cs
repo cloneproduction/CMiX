@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeDragLook LookOf(TreeNode source, Func<TreeCandidate, bool> pick)
         {
-            var live = ListTreeSnapshot.Of(scene.Tree.Roots);
+            var live = TreeSnapshot.Of(scene.Tree.Roots);
             var row = live.RowOf(source)!;
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(live, row);
             var liveRows = ListTreeLiveRows.Of(live);
