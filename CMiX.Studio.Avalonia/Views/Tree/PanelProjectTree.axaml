@@ -28,7 +28,7 @@
         <Views:ListTreeFileDropInput />
         <Views:ListTreeRowReveal />
         <Views:ListTreeScrollAnchor />
-        <Views:ListTreeEndRoom />
+        <Views:TreeEndRoom />
         <Views:ListTreeTooltips />
     </i:Interaction.Behaviors>
 
@@ -102,7 +102,7 @@
                 Padding="{DynamicResource ListTreeToolbarPadding}"
                 Text="No match" />
 
-            <!-- The room under the rows (ListTreeEndRoom). -->
+            <!-- The room under the rows (TreeEndRoom). -->
             <Border x:Name="endRoomSpace" Height="0" />
             </StackPanel>
         </ScrollViewer>

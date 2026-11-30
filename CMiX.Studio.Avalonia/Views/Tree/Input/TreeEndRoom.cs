@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 namespace CMiX.Studio.Avalonia.Views
 {
     // Room under the rows lets the view stay where it was when a close takes rows away.
-    internal sealed class ListTreeEndRoom : TreeBehavior
+    internal sealed class TreeEndRoom : TreeBehavior
     {
         private const int RowsInView = 3;
 
