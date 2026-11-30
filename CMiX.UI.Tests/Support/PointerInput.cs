@@ -102,7 +102,10 @@ namespace CMiX.UI.Tests.Support
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static Point Position(Window window, Control target, Point? at) =>
-            at ?? target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), window)!.Value;
+        // The center of the control in the coordinates of the window.
+        public static Point CenterOf(Window window, Control control) =>
+            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+        private static Point Position(Window window, Control target, Point? at) => at ?? CenterOf(window, target);
     }
 }
