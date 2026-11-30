@@ -11,7 +11,7 @@
         <Views:ListTreeViewStateInput />
         <Views:ListTreeScreenRequests />
         <Views:TreeFocusKeeper />
-        <Views:ListTreePressFocus />
+        <Views:TreePressFocus />
         <Views:ListTreeRowClick />
         <Views:TreeDragSession />
         <Views:TreeDragRest />

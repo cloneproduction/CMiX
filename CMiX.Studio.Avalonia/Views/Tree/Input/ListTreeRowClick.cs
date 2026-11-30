@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views
         private ProjectTree? tree;
         private TreeNode? pressedInSelection;
 
-        private ListTreePressFocus PressFocus => Part<ListTreePressFocus>();
+        private TreePressFocus PressFocus => Part<TreePressFocus>();
 
         protected override void OnWatch(ProjectTree attached)
         {
