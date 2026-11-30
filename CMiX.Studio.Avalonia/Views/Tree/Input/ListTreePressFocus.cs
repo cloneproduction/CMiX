@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Views
             {
                 pressWasBesideRows = false;
                 if (tree?.CursorNode is { } cursor)
-                    Part<ListTreeFocusKeeper>().FocusRowLater(cursor, DispatcherPriority.Input);
+                    Part<TreeFocusKeeper>().FocusRowLater(cursor, DispatcherPriority.Input);
                 return;
             }
 

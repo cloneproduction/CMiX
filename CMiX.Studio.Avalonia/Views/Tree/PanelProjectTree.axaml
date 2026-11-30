@@ -10,7 +10,7 @@
     <i:Interaction.Behaviors>
         <Views:ListTreeViewStateInput />
         <Views:ListTreeScreenRequests />
-        <Views:ListTreeFocusKeeper />
+        <Views:TreeFocusKeeper />
         <Views:ListTreePressFocus />
         <Views:ListTreeRowClick />
         <Views:TreeDragSession />

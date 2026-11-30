@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             MoveCursor(cursor, e.Key);
             if (tree.CursorNode is { } node)
-                Part<ListTreeFocusKeeper>().FocusRowLater(node, DispatcherPriority.Loaded);
+                Part<TreeFocusKeeper>().FocusRowLater(node, DispatcherPriority.Loaded);
         }
 
         private static bool IsNavigationKey(Key key) =>
