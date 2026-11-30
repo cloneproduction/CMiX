@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new Thickness(1.5), outline.BorderThickness);
             var expected = CategoryPalette.FromApplication().ForListTree(layer.Category!.Value, layer.ComposableDepth).DropOutline;
             Assert.Equal(expected, ((ISolidColorBrush)outline.BorderBrush!).Color);
-            Assert.Contains(FrameListTreeCard.DropTargetClass, Rows.Surfaces.CardAreaOf(ListTreeKeys.Of(layer))!.Classes);
+            Assert.Contains(FrameTreeCard.DropTargetClass, Rows.Surfaces.CardAreaOf(ListTreeKeys.Of(layer))!.Classes);
         }
 
         [AvaloniaFact]

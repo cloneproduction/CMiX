@@ -196,7 +196,7 @@ namespace CMiX.Studio.Avalonia.Views
             return finalSize;
         }
 
-        private static double TopOf(Control child) => child is FrameListTreeCard { Place: { } place } ? place.Y : GetTop(child);
+        private static double TopOf(Control child) => child is FrameTreeCard { Place: { } place } ? place.Y : GetTop(child);
 
         // A row takes half of the gap above its box and half below it.
         private double ArrangeTopOf(Control child) => child is RowListTree ? TopOf(child) - RowGap / 2 : TopOf(child);
@@ -210,7 +210,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private double HeightOf(Control child)
         {
-            if (child is FrameListTreeCard { Place: { } place })
+            if (child is FrameTreeCard { Place: { } place })
                 return place.AreaHeight;
             if (child is RowListTree)
                 return RowHeight + RowGap;

@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Scroller.Offset = new Vector(0, Scroller.Extent.Height);
             window.Settle();
             var cardsBefore = Panel.Surfaces.Areas.ToDictionary(area => area, area => area.Place!.Key);
-            var detached = new List<FrameListTreeCard>();
+            var detached = new List<FrameTreeCard>();
             foreach (var area in cardsBefore.Keys)
                 area.DetachedFromVisualTree += (_, _) => detached.Add(area);
 
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Show_ScrollDown_ReusesTheCardFrames()
         {
-            var seen = new HashSet<FrameListTreeCard>();
+            var seen = new HashSet<FrameTreeCard>();
             var most = 0;
 
             for (var view = 0; view < 4; view++)
@@ -94,6 +94,6 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
         }
 
-        private List<FrameListTreeCard> AllFrames() => Panel.Children.OfType<FrameListTreeCard>().ToList();
+        private List<FrameTreeCard> AllFrames() => Panel.Children.OfType<FrameTreeCard>().ToList();
     }
 }

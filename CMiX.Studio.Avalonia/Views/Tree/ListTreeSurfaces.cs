@@ -17,8 +17,8 @@ namespace CMiX.Studio.Avalonia.Views
     internal sealed class ListTreeSurfaces
     {
         private readonly PanelListTreeRows panel;
-        private readonly List<FrameListTreeCard> areas = new();
-        private readonly ListTreeSpareControls<FrameListTreeCard> spareAreas = new();
+        private readonly List<FrameTreeCard> areas = new();
+        private readonly ListTreeSpareControls<FrameTreeCard> spareAreas = new();
         private readonly FrameListTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = ListTreeLayers.DropOutline };
 
         private TreeNode? selected;
@@ -31,13 +31,13 @@ namespace CMiX.Studio.Avalonia.Views
             this.panel = panel;
         }
 
-        public IReadOnlyList<FrameListTreeCard> Areas => areas;
+        public IReadOnlyList<FrameTreeCard> Areas => areas;
 
         public FrameListTreeOutline Outline => outline;
 
         public TreeNode? DropTarget => dropTarget;
 
-        public FrameListTreeCard? CardAreaOf(TreeRowKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
+        public FrameTreeCard? CardAreaOf(TreeRowKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
 
         public void Show(IReadOnlyList<TreeRow> rows, TreeLayout shown)
         {
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Views
                 }
             }
 
-            var kept = new Dictionary<TreeRowKey, FrameListTreeCard>();
+            var kept = new Dictionary<TreeRowKey, FrameTreeCard>();
             foreach (var area in areas)
             {
                 if (cardKeys.Contains(area.Place!.Key))
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // An area that stays in the window keeps its control. A card that comes into the window takes a spare control first.
-        private FrameListTreeCard AreaOf(Dictionary<TreeRowKey, FrameListTreeCard> kept, TreeRow row, TreePlace place)
+        private FrameTreeCard AreaOf(Dictionary<TreeRowKey, FrameTreeCard> kept, TreeRow row, TreePlace place)
         {
             if (!kept.Remove(place.Key, out var area))
                 area = spareAreas.Take() ?? AddArea();
@@ -129,9 +129,9 @@ namespace CMiX.Studio.Avalonia.Views
             return area;
         }
 
-        private FrameListTreeCard AddArea()
+        private FrameTreeCard AddArea()
         {
-            var area = new FrameListTreeCard();
+            var area = new FrameTreeCard();
             panel.Children.Add(area);
             return area;
         }

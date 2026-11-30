@@ -11,14 +11,14 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The area of a card of the tree, under its rows: from the top of the header to the bottom of its last shown row.
-    public partial class FrameListTreeCard : UserControl
+    public partial class FrameTreeCard : UserControl
     {
         public const string DropTargetClass = ":droptarget";
 
         public static readonly StyledProperty<TreePlace?> PlaceProperty =
-            AvaloniaProperty.Register<FrameListTreeCard, TreePlace?>(nameof(Place));
+            AvaloniaProperty.Register<FrameTreeCard, TreePlace?>(nameof(Place));
 
-        public FrameListTreeCard()
+        public FrameTreeCard()
         {
             InitializeComponent();
         }
