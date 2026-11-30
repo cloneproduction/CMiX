@@ -4,11 +4,11 @@
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // The band of the panel where the rows have a control: the view, and half a view above and below it.
-    public sealed record ListTreeRowWindow(double Top, double Bottom)
+    public sealed record TreeRowWindow(double Top, double Bottom)
     {
-        public static ListTreeRowWindow All { get; } = new(double.NegativeInfinity, double.PositiveInfinity);
+        public static TreeRowWindow All { get; } = new(double.NegativeInfinity, double.PositiveInfinity);
 
-        public static ListTreeRowWindow Around(double viewTop, double viewHeight) =>
+        public static TreeRowWindow Around(double viewTop, double viewHeight) =>
             new(viewTop - viewHeight / 2, viewTop + viewHeight * 1.5);
 
         // A quarter of a view stays at each side, so a small scroll keeps the controls.

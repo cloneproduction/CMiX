@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Views
         public TreePlace? ShownPlaceOf(TreeNode node) => rowControls.PlaceOf(node);
 
         // With no scroller, every row has a control.
-        public ListTreeRowWindow RowWindow => scroller == null ? ListTreeRowWindow.All : ListTreeRowWindow.Around(ViewTop, ViewHeight);
+        public TreeRowWindow RowWindow => scroller == null ? TreeRowWindow.All : TreeRowWindow.Around(ViewTop, ViewHeight);
 
         private double ViewTop => (scroller?.Offset.Y ?? 0) - Bounds.Y;
 

@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Views
             this.surfaces = surfaces;
         }
 
-        public ListTreeRowWindow Window { get; private set; } = ListTreeRowWindow.All;
+        public TreeRowWindow Window { get; private set; } = TreeRowWindow.All;
 
         public IEnumerable<RowListTree> RealizedRows => rowsByKey.Values;
 
