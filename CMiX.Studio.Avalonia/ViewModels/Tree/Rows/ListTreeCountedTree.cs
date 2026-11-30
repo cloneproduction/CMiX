@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         public TreeSizes Sizes { get; }
 
         // Null when the move gives the source no visible row, as ListTreeMove and TreeLayout.
-        public TreePlace? PlaceOf(ListTreeSlot slot) => ListTreeMoveCount.Of(this, ListTreeMovePlan.Of(Block, slot)).Place();
+        public TreePlace? PlaceOf(TreeSlot slot) => ListTreeMoveCount.Of(this, ListTreeMovePlan.Of(Block, slot)).Place();
 
         public ListTreeCountedRow? ParentOf(ListTreeCountedRow row) => built.Parents.GetValueOrDefault(row);
 

@@ -22,10 +22,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
             this.dropRules = dropRules;
         }
 
-        public IReadOnlyList<ListTreeSlot> Of(ListTreeSnapshot snapshot, TreeNode source)
+        public IReadOnlyList<TreeSlot> Of(ListTreeSnapshot snapshot, TreeNode source)
         {
             if (source.Item == null || source.Owner == null)
-                return Array.Empty<ListTreeSlot>();
+                return Array.Empty<TreeSlot>();
 
             var slots = new List<SlotAtDepth>();
             AddRows(snapshot.Roots, source, slots);
@@ -61,13 +61,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         private void Add(ListTreeRow row, TreeNode node, DropPosition position, TreeNode source, List<SlotAtDepth> slots)
         {
             if (dropRules.PlaceOf(source, node, position) is { } listPlace)
-                slots.Add(new SlotAtDepth(new ListTreeSlot(node, position, listPlace, row.Key), row.Depth));
+                slots.Add(new SlotAtDepth(new TreeSlot(node, position, listPlace, row.Key), row.Depth));
         }
 
         private void AddInside(ListTreeRow row, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
         {
             if (dropRules.PlaceOf(source, node, DropPosition.Inside) is { } listPlace)
-                slots.Add(new SlotAtDepth(new ListTreeSlot(node, DropPosition.Inside, listPlace, row.Key), row.Depth));
+                slots.Add(new SlotAtDepth(new TreeSlot(node, DropPosition.Inside, listPlace, row.Key), row.Depth));
             else
                 AddInsideHiddenGroups(row, node, source, slots);
         }
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         {
             foreach (var group in node.Children.Where(IsHiddenGroup))
                 if (dropRules.PlaceOf(source, group, DropPosition.Inside) is { } listPlace)
-                    slots.Add(new SlotAtDepth(new ListTreeSlot(group, DropPosition.Inside, listPlace, row.Key), row.Depth + 1));
+                    slots.Add(new SlotAtDepth(new TreeSlot(group, DropPosition.Inside, listPlace, row.Key), row.Depth + 1));
         }
 
         private static bool IsHiddenGroup(TreeNode node) => node.Group != null && node.Children.Count == 0;
@@ -90,10 +90,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         {
             var owner = source.Owner!;
             var listPlace = new ListPlace(owner, owner.ManagerData.Items.IndexOf(source.Item!));
-            return new SlotAtDepth(new ListTreeSlot(source, DropPosition.Before, listPlace, row.Key), row.Depth);
+            return new SlotAtDepth(new TreeSlot(source, DropPosition.Before, listPlace, row.Key), row.Depth);
         }
 
-        private static IReadOnlyList<ListTreeSlot> OnePerListPlace(List<SlotAtDepth> slots)
+        private static IReadOnlyList<TreeSlot> OnePerListPlace(List<SlotAtDepth> slots)
         {
             var kept = slots.GroupBy(atDepth => atDepth.Slot.ListPlace).Select(Deepest).ToHashSet();
             return slots.Where(kept.Contains).Select(atDepth => atDepth.Slot).ToArray();
@@ -103,6 +103,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         private static SlotAtDepth Deepest(IEnumerable<SlotAtDepth> sameListPlace) =>
             sameListPlace.OrderByDescending(atDepth => atDepth.Depth).ThenBy(atDepth => atDepth.Slot.Position).First();
 
-        private sealed record SlotAtDepth(ListTreeSlot Slot, int Depth);
+        private sealed record SlotAtDepth(TreeSlot Slot, int Depth);
     }
 }

@@ -38,21 +38,21 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The slots of the pressed row that the real drop takes for every row of the block.
-        public IReadOnlyList<ListTreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
+        public IReadOnlyList<TreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
         {
             if (block.Pressed.Node is not { } pressed)
-                return Array.Empty<ListTreeSlot>();
+                return Array.Empty<TreeSlot>();
 
             var nodes = block.Rows.Select(row => row.Node).OfType<TreeNode>().ToArray();
             return slots.Of(snapshot, pressed).Where(slot => nodes.All(node => IsTakenByTheDrop(node, slot))).ToArray();
         }
 
         // The real drop refuses a move that shared items block, and a list can refuse an item.
-        private bool IsTakenByTheDrop(TreeNode source, ListTreeSlot slot) =>
+        private bool IsTakenByTheDrop(TreeNode source, TreeSlot slot) =>
             dropRules.RefusalOf(source, slot.Target, slot.Position) == null && IsFreeFor(source, slot);
 
         // A list that has the item already does not take it again, and a row does not land under itself.
-        private static bool IsFreeFor(TreeNode source, ListTreeSlot slot)
+        private static bool IsFreeFor(TreeNode source, TreeSlot slot)
         {
             var list = slot.ListPlace.List;
             var isNewInTheList = ReferenceEquals(source.Owner, list) || !list.ManagerData.Items.Contains(source.Item!);
@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The moved tree is made only for the candidate that a drag shows.
-        private ListTreeCandidate? CandidateOf(ListTreeSnapshot snapshot, ListTreeCountedTree counted, ListTreeSlot slot) =>
+        private ListTreeCandidate? CandidateOf(ListTreeSnapshot snapshot, ListTreeCountedTree counted, TreeSlot slot) =>
             counted.PlaceOf(slot) is { } place ? new ListTreeCandidate(slot, place, snapshot, counted.Block, sizes) : null;
     }
 }

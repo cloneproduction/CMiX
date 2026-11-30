@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static TreeNode Entity(Scene scene, int layer, int index) => scene.Group<EntitiesGroup>(layer).Children[index];
 
-        private IReadOnlyList<ListTreeSlot> SlotsOf(Scene scene, TreeNode source) =>
+        private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
             new ListTreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         [Fact]
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Contains(scene.LayerOfA(1).ModelEntityManager, lists);
             Assert.Contains(LayerOfB(scene, 0).ModelEntityManager, lists);
             Assert.Contains(LayerOfB(scene, 1).ModelEntityManager, lists);
-            Assert.Contains(new ListTreeSlot(scene.LayerNodeOfA(1), DropPosition.Inside, new ListPlace(scene.LayerOfA(1).ModelEntityManager, 0), ListTreeKeys.Of(scene.LayerNodeOfA(1))), slots);
+            Assert.Contains(new TreeSlot(scene.LayerNodeOfA(1), DropPosition.Inside, new ListPlace(scene.LayerOfA(1).ModelEntityManager, 0), ListTreeKeys.Of(scene.LayerNodeOfA(1))), slots);
         }
 
         [Fact]
@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var slots = SlotsOf(scene, Modifier(scene, 1, 0));
 
             Assert.Null(service.PlaceOf(Modifier(scene, 1, 0), entity, DropPosition.Inside));
-            Assert.Contains(new ListTreeSlot(modifiers, DropPosition.Inside, place, ListTreeKeys.Of(entity)), slots);
+            Assert.Contains(new TreeSlot(modifiers, DropPosition.Inside, place, ListTreeKeys.Of(entity)), slots);
         }
 
         [Fact]
@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var slots = SlotsOf(scene, Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0]);
 
-            Assert.Contains(new ListTreeSlot(filters, DropPosition.Inside, place, ListTreeKeys.Of(scene.NodeA)), slots);
+            Assert.Contains(new TreeSlot(filters, DropPosition.Inside, place, ListTreeKeys.Of(scene.NodeA)), slots);
         }
 
         [Fact]
@@ -117,8 +117,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var slots = SlotsOf(scene, scene.LayerNodeOfB(0));
 
-            Assert.Contains(new ListTreeSlot(closed, DropPosition.Before, new ListPlace(scene.A.LayerManager, 1), ListTreeKeys.Of(closed)), slots);
-            Assert.Contains(new ListTreeSlot(closed, DropPosition.After, new ListPlace(scene.A.LayerManager, 2), ListTreeKeys.Of(closed)), slots);
+            Assert.Contains(new TreeSlot(closed, DropPosition.Before, new ListPlace(scene.A.LayerManager, 1), ListTreeKeys.Of(closed)), slots);
+            Assert.Contains(new TreeSlot(closed, DropPosition.After, new ListPlace(scene.A.LayerManager, 2), ListTreeKeys.Of(closed)), slots);
         }
 
         [Fact]
@@ -143,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var slots = SlotsOf(scene, source);
 
-            Assert.Equal(new ListTreeSlot(source, DropPosition.Before, current, ListTreeKeys.Of(source)), Assert.Single(slots, slot => slot.ListPlace == current));
+            Assert.Equal(new TreeSlot(source, DropPosition.Before, current, ListTreeKeys.Of(source)), Assert.Single(slots, slot => slot.ListPlace == current));
         }
 
         [Fact]
@@ -158,7 +158,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(service.CanDrop(Entity(scene, 0, 0), layer, DropPosition.Inside));
             Assert.Equal(slots.Count, slots.Select(slot => slot.ListPlace).Distinct().Count());
             var last = Scene.Group<EntitiesGroup>(layer).Children[0];
-            Assert.Equal(new ListTreeSlot(last, DropPosition.After, end, ListTreeKeys.Of(last)), Assert.Single(slots, slot => slot.ListPlace == end));
+            Assert.Equal(new TreeSlot(last, DropPosition.After, end, ListTreeKeys.Of(last)), Assert.Single(slots, slot => slot.ListPlace == end));
         }
 
         [Fact]

@@ -59,13 +59,13 @@ namespace CMiX.Studio.Avalonia.Tests
             return new TreeBlock(rows, rows[nodes.PressedIndex]);
         }
 
-        private static IReadOnlyList<ListTreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
+        private static IReadOnlyList<TreeSlot> SlotsOf(ListTreeSnapshot snapshot, TreeBlock block)
         {
             var service = new TreeDropRules();
             return new ListTreeCandidates(new ListTreeSlots(service), service, TreeSizes.Default).SlotsOf(snapshot, block);
         }
 
-        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, ListTreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
         {
             var moved = ListTreeMove.Of(snapshot, block, slot);
             return moved.RowOf(block.Pressed.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;

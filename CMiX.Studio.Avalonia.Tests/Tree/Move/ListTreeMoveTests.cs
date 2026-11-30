@@ -49,19 +49,19 @@ namespace CMiX.Studio.Avalonia.Tests
             LayerOfB(scene, 0).ModelEntityManager.AddExistingItem((IPrefab)LayerOfB(scene, 1).ModelEntityManager.ManagerData.Items[0]);
         }
 
-        private static IReadOnlyList<ListTreeSlot> SlotsOf(Scene scene, TreeNode source) =>
+        private static IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
             new ListTreeSlots(new TreeDropRules()).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
-        private static ListTreeSnapshot MoveOf(Scene scene, TreeNode source, ListTreeSlot slot)
+        private static ListTreeSnapshot MoveOf(Scene scene, TreeNode source, TreeSlot slot)
         {
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
             return ListTreeMove.Of(snapshot, RowOf(snapshot, source), slot);
         }
 
-        private static ListTreeSlot InsideSlot(TreeNode source, TreeNode card) =>
+        private static TreeSlot InsideSlot(TreeNode source, TreeNode card) =>
             new(card, DropPosition.Inside, new TreeDropRules().PlaceOf(source, card, DropPosition.Inside)!.Value, ListTreeKeys.Of(card));
 
-        private static ListTreeSlot SlotAt(Scene scene, TreeNode source, ListPlace place) =>
+        private static TreeSlot SlotAt(Scene scene, TreeNode source, ListPlace place) =>
             SlotsOf(scene, source).Single(slot => slot.ListPlace == place);
 
         internal static ListTreeRow RowOf(ListTreeSnapshot snapshot, TreeNode node) =>
@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
             _ => SourceOf(scene, name)
         };
 
-        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeRow source, ListTreeSlot slot)
+        private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeRow source, TreeSlot slot)
         {
             var moved = ListTreeMove.Of(snapshot, source, slot);
             return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;

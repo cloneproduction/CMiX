@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Views
         private ListTreeDragScreen? screen;
         private TreePoint lastPoint = new(0, 0);
         private IReadOnlyList<ListTreeOpenState> openBefore = Array.Empty<ListTreeOpenState>();
-        private ListTreeSlot? keyedSlot;
+        private TreeSlot? keyedSlot;
         private readonly List<TreeNode> openedByDrag = new();
 
         public event EventHandler? Began;

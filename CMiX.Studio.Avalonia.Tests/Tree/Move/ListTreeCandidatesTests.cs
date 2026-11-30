@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ListTreeCandidates Candidates() => new(new ListTreeSlots(service), service, TreeSizes.Default);
 
-        private IReadOnlyList<ListTreeSlot> SlotsOf(Scene scene, TreeNode source) =>
+        private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
             new ListTreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         private static TreePlace LivePlaceOf(Scene scene, TreeNode node) =>
@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(expected.Depth, actual.Depth);
         }
 
-        private static bool IsInComposition(ListTreeSlot slot, Composition composition) =>
+        private static bool IsInComposition(TreeSlot slot, Composition composition) =>
             ReferenceEquals(slot.ListPlace.List, composition.LayerManager)
             || composition.LayerManager.ManagerData.Items.OfType<Layer>().Any(layer => ReferenceEquals(slot.ListPlace.List, layer.ModelEntityManager));
 

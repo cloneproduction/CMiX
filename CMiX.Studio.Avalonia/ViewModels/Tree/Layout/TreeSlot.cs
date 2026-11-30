@@ -9,5 +9,5 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // The shown target is the key of the visible card when the target is a group row that option E hides.
-    public sealed record ListTreeSlot(TreeNode Target, DropPosition Position, ListPlace ListPlace, ListTreeRowKey ShownTarget);
+    public sealed record TreeSlot(TreeNode Target, DropPosition Position, ListPlace ListPlace, ListTreeRowKey ShownTarget);
 }
