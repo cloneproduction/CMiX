@@ -21,7 +21,7 @@
         <Views:ListTreeGrabInput />
         <Views:ListTreeAutoScroll />
         <Views:ListTreeKeyInput />
-        <Views:ListTreeAddBeside />
+        <Views:TreeAddBeside />
         <Views:ListTreeLastPointer />
         <Views:ListTreeMenus />
         <Views:ListTreeHints />

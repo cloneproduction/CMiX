@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (e.Key == Key.Right && (e.KeyModifiers == KeyModifiers.Control
                                        || (e.KeyModifiers == KeyModifiers.None && cursor.IsCursorOnLeaf())))
             {
-                Part<ListTreeAddBeside>().Open();
+                Part<TreeAddBeside>().Open();
                 e.Handled = true;
                 return;
             }
