@@ -70,12 +70,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // A row that the live tree does not have is new in the candidate: the moved row or its list. It stays bright.
-        public ListTreeRowLight LightOf(TreeRowKey key)
+        public TreeRowLight LightOf(TreeRowKey key)
         {
             if (key.Equals(Dragged) || IsOtherRowOfTheBlock(key))
-                return ListTreeRowLight.Dragged;
+                return TreeRowLight.Dragged;
 
-            return liveRows.ContainsKey(key) && !light.IsBright(key) ? ListTreeRowLight.Dimmed : ListTreeRowLight.Rest;
+            return liveRows.ContainsKey(key) && !light.IsBright(key) ? TreeRowLight.Dimmed : TreeRowLight.Rest;
         }
 
         // The other rows of the block land next to the pressed row, under the same parent.

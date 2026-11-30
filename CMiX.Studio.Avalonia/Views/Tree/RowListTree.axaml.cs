@@ -141,10 +141,10 @@ namespace CMiX.Studio.Avalonia.Views
             RowState.SetIsHidden(content, marks.IsHidden(node));
         }
 
-        public void ShowLight(ListTreeRowLight light)
+        public void ShowLight(TreeRowLight light)
         {
-            PseudoClasses.Set(DimmedClass, light == ListTreeRowLight.Dimmed);
-            PseudoClasses.Set(DraggedClass, light == ListTreeRowLight.Dragged);
+            PseudoClasses.Set(DimmedClass, light == TreeRowLight.Dimmed);
+            PseudoClasses.Set(DraggedClass, light == TreeRowLight.Dragged);
         }
 
         // A dropped row flashes once in the accent colour.

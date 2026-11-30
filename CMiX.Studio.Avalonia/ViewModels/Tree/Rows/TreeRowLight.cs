@@ -4,7 +4,7 @@
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The look of a row during a drag. A row outside a drag is at rest.
-    public enum ListTreeRowLight
+    public enum TreeRowLight
     {
         Rest,
         Dimmed,

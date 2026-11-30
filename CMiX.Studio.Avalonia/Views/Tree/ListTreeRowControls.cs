@@ -132,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Views
         // The dragged row snaps into its landing place. Another row slides from where it shows, unless its top stays.
         private void ShowRow(RowListTree control, TreeRow row, TreePlace place)
         {
-            var light = dragLook?.LightOf(row.Key) ?? ListTreeRowLight.Rest;
+            var light = dragLook?.LightOf(row.Key) ?? TreeRowLight.Rest;
             var shownTop = ListTreeRowSlide.ShownTopOf(control);
             var moves = PanelListTreeRows.GetTop(control) != place.Y;
 
@@ -143,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Views
             control.Padding = new Thickness(0, panel.RowGap / 2);
             control.ShowLight(light);
             PanelListTreeRows.SetTop(control, place.Y);
-            if (light == ListTreeRowLight.Dragged)
+            if (light == TreeRowLight.Dragged)
                 ListTreeRowSlide.Snap(control);
             else if (moves)
                 ListTreeRowSlide.From(control, shownTop, panel.MoveDuration);

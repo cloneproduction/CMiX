@@ -115,7 +115,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var modifier = RowOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
-            Assert.Equal(ListTreeRowLight.Dimmed, look.LightOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
+            Assert.Equal(TreeRowLight.Dimmed, look.LightOf(ListTreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
             Assert.Equal(Token("IconMutedBrush"), IconOf(modifier));
@@ -162,7 +162,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var sibling = RowOf(ListTreeKeys.Of(Entity(1)));
 
-            Assert.Equal(ListTreeRowLight.Rest, look.LightOf(ListTreeKeys.Of(Entity(1))));
+            Assert.Equal(TreeRowLight.Rest, look.LightOf(ListTreeKeys.Of(Entity(1))));
             Assert.Equal(Token("RowRestBandBrush"), ColorOf(sibling.Band.Background));
             Assert.Equal(Token("TextQuietBrush"), TextOf(sibling));
         }
