@@ -18,7 +18,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public partial class RowListTree : UserControl
+    public partial class RowTree : UserControl
     {
         public const string CardClass = ":card";
         public const string SelectedClass = ":selected";
@@ -27,28 +27,28 @@ namespace CMiX.Studio.Avalonia.Views
         public const string DraggedClass = ":dragged";
         public const string FlashClass = ":flash";
 
-        public static RowListTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<RowListTree>(includeSelf: true);
+        public static RowTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<RowTree>(includeSelf: true);
 
         public static readonly StyledProperty<TreePlace?> PlaceProperty =
-            AvaloniaProperty.Register<RowListTree, TreePlace?>(nameof(Place));
+            AvaloniaProperty.Register<RowTree, TreePlace?>(nameof(Place));
 
         public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<RowListTree, string?>(nameof(IconKey));
+            AvaloniaProperty.Register<RowTree, string?>(nameof(IconKey));
 
         // TreeRowBrush reads IsSelected and ItemCount.
         public static readonly StyledProperty<bool> IsSelectedProperty =
-            AvaloniaProperty.Register<RowListTree, bool>(nameof(IsSelected));
+            AvaloniaProperty.Register<RowTree, bool>(nameof(IsSelected));
 
         public static readonly StyledProperty<int> ItemCountProperty =
-            AvaloniaProperty.Register<RowListTree, int>(nameof(ItemCount));
+            AvaloniaProperty.Register<RowTree, int>(nameof(ItemCount));
 
         public static readonly StyledProperty<Thickness> IndentPaddingProperty =
-            AvaloniaProperty.Register<RowListTree, Thickness>(nameof(IndentPadding));
+            AvaloniaProperty.Register<RowTree, Thickness>(nameof(IndentPadding));
 
         public static readonly StyledProperty<IBrush?> IconForegroundProperty =
-            AvaloniaProperty.Register<RowListTree, IBrush?>(nameof(IconForeground));
+            AvaloniaProperty.Register<RowTree, IBrush?>(nameof(IconForeground));
 
-        public RowListTree()
+        public RowTree()
         {
             InitializeComponent();
             Tapped += OnRowTapped;

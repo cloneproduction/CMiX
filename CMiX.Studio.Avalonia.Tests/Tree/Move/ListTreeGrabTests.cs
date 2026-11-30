@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(View.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "grabFrame").IsEffectivelyVisible);
             Assert.Equal(TreeHintMode.Grab, View.HintMode);
             Assert.True(View.Grab.Drag!.IsAtItsOwnPlace());
-            Assert.Contains(RowListTree.DraggedClass, View.Rows.RowOf(screen.LayerNode(0))!.Classes);
+            Assert.Contains(RowTree.DraggedClass, View.Rows.RowOf(screen.LayerNode(0))!.Classes);
         }
 
         [AvaloniaFact]
@@ -203,7 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(View.Classes.Contains(ListTreeGrab.GrabbingClass));
             Assert.False(View.Classes.Contains(PanelProjectTree.DraggingClass));
             Assert.Equal(TreeHintMode.Idle, View.HintMode);
-            Assert.DoesNotContain(View.Rows.RealizedRows, row => row.Classes.Contains(RowListTree.DraggedClass));
+            Assert.DoesNotContain(View.Rows.RealizedRows, row => row.Classes.Contains(RowTree.DraggedClass));
         }
 
         [AvaloniaFact]

@@ -67,20 +67,20 @@ namespace CMiX.Studio.Avalonia.Views
 
             if (e.TryGetPosition(Host, out _))
             {
-                if (RowListTree.Of(e.Source)?.DataContext is TreeNode node && tree != null)
+                if (RowTree.Of(e.Source)?.DataContext is TreeNode node && tree != null)
                     tree.CursorNode = node;
 
-                if (OpenMenuAtPointer(RowListTree.Of(e.Source)))
+                if (OpenMenuAtPointer(RowTree.Of(e.Source)))
                     e.Handled = true;
                 return;
             }
 
-            var row = RowListTree.Of(e.Source) ?? (tree?.TargetNode is { } target ? Reveal.ShownRowOf(target) : null);
+            var row = RowTree.Of(e.Source) ?? (tree?.TargetNode is { } target ? Reveal.ShownRowOf(target) : null);
             if (OpenMenuUnderRow(row))
                 e.Handled = true;
         }
 
-        private bool OpenMenuAtPointer(RowListTree? row)
+        private bool OpenMenuAtPointer(RowTree? row)
         {
             if (PrepareMenu(row) is not { } menu)
                 return false;
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // No row opens the menu of the project at the pointer.
-        private bool OpenMenuUnderRow(RowListTree? row)
+        private bool OpenMenuUnderRow(RowTree? row)
         {
             if (PrepareMenu(row) is not { } menu)
                 return false;
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Views
             return true;
         }
 
-        private ContextMenu? PrepareMenu(RowListTree? row)
+        private ContextMenu? PrepareMenu(RowTree? row)
         {
             Host.ContextMenu?.Close();
 
@@ -132,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Views
                 addRow: new AddMenuRow(AddPanel, () => project.GetAddGroups(null)),
                 gestureOf: command => project.Shortcuts[command]);
 
-        private ContextMenu CreateMenu(RowListTree row, TreeNode node, ProjectTree project)
+        private ContextMenu CreateMenu(RowTree row, TreeNode node, ProjectTree project)
         {
             return PrefabRowMenu.Create(
                 row,

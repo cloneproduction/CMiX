@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode Layer => Composition.Children[0].Children[0];
 
-        private RowListTree RowOf(TreeNode node) => view.Rows.RowOf(node)!;
+        private RowTree RowOf(TreeNode node) => view.Rows.RowOf(node)!;
 
         private static bool IsMask(ToggleButton toggle) => Equals(ToolTip.GetTip(toggle), "Mask") && toggle.IsEffectivelyVisible;
 

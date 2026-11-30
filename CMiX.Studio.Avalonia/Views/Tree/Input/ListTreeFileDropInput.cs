@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             Part<ListTreeAutoScroll>().Track(e.GetPosition(Host).Y);
             e.DragEffects = DragDropEffects.Copy;
-            if (RowListTree.Of(e.Source)?.DataContext is TreeNode hovered && shown.IsPathTarget(hovered))
+            if (RowTree.Of(e.Source)?.DataContext is TreeNode hovered && shown.IsPathTarget(hovered))
                 Rows.Surfaces.MarkDropTarget(hovered);
         }
 
@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Views
             var files = FilesOf(e);
             dropFiles = null;
             if (tree is { } shown && files != null)
-                shown.DropPaths(RowListTree.Of(e.Source)?.DataContext as TreeNode, files.Accepted);
+                shown.DropPaths(RowTree.Of(e.Source)?.DataContext as TreeNode, files.Accepted);
         }
     }
 }

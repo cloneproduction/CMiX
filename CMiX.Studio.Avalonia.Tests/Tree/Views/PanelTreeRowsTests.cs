@@ -44,14 +44,14 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private PanelTreeRows Panel => view.Rows;
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(Panel.RowOf(ListTreeKeys.Of(node)));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(Panel.RowOf(ListTreeKeys.Of(node)));
 
-        private RowListTree RowOf(TreePlace place) => Assert.IsType<RowListTree>(Panel.RowOf(place.Key));
+        private RowTree RowOf(TreePlace place) => Assert.IsType<RowTree>(Panel.RowOf(place.Key));
 
         private static T Named<T>(Control root, string name) where T : Control =>
             root.GetVisualDescendants().OfType<T>().First(control => control.Name == name);
 
-        private Rect BoxOf(RowListTree row) => new(row.Box.TranslatePoint(new Point(0, 0), Panel)!.Value, row.Box.Bounds.Size);
+        private Rect BoxOf(RowTree row) => new(row.Box.TranslatePoint(new Point(0, 0), Panel)!.Value, row.Box.Bounds.Size);
 
         private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
 
@@ -280,7 +280,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = new Window { Content = other, Width = 400, Height = 600 };
             screen.Show();
             ListTreeTestScreen.Settle(screen);
-            var row = Assert.IsType<RowListTree>(other.Rows.RowOf(moved.Tree.CompositionNodes()[1]));
+            var row = Assert.IsType<RowTree>(other.Rows.RowOf(moved.Tree.CompositionNodes()[1]));
             var before = PanelTreeRows.GetTop(row);
 
             moved.Tree.CompositionNodes()[0].IsExpanded = false;
@@ -334,7 +334,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(5, row.Box.Bounds.Height - (origin.Y + icon.Bounds.Height), 0.5);
         }
 
-        private static Chevron ChevronOf(RowListTree row) => row.GetVisualDescendants().OfType<Chevron>().Single();
+        private static Chevron ChevronOf(RowTree row) => row.GetVisualDescendants().OfType<Chevron>().Single();
 
         private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
@@ -423,7 +423,7 @@ namespace CMiX.Studio.Avalonia.Tests
             scene.LayerNodeOfB(0).IsExpanded = true;
             scene.NodeB.IsExpanded = false;
             window.Settle();
-            var rowsOfA = Panel.Children.OfType<RowListTree>().Where(row => row.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
+            var rowsOfA = Panel.Children.OfType<RowTree>().Where(row => row.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
             scene.NodeA.IsExpanded = false;
             window.Settle();
 
@@ -478,7 +478,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var layerOfA = scene.LayerNodeOfA(0);
             scene.Tree.CursorNode = layerOfA;
             window.Settle();
-            var rowsOfA = Panel.Children.OfType<RowListTree>().Where(row => row.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
+            var rowsOfA = Panel.Children.OfType<RowTree>().Where(row => row.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
             Assert.Contains("cursor", RowOf(layerOfA).Classes);
 
             scene.NodeA.IsExpanded = false;
@@ -492,7 +492,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var reused = RowOf(layerOfB);
             Assert.Contains(reused, rowsOfA);
             Assert.Contains("cursor", reused.Classes);
-            Assert.All(Panel.Children.OfType<RowListTree>().Where(row => row.IsVisible),
+            Assert.All(Panel.Children.OfType<RowTree>().Where(row => row.IsVisible),
                 row => Assert.Equal(((TreeNode)row.DataContext!).IsCursor, row.Classes.Contains("cursor")));
         }
 

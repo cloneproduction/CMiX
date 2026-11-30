@@ -112,8 +112,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             DropInside(Entity(1), scene.LayerNodeOfA(1));
 
-            var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.Tree.SelectedNode!));
-            Assert.Contains(RowListTree.FlashClass, row.Classes);
+            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.Tree.SelectedNode!));
+            Assert.Contains(RowTree.FlashClass, row.Classes);
             Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("AccentBrush")!).Color, ((ISolidColorBrush)row.FlashSurface.Background!).Color);
         }
 
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Flash_TheStyleOfARow_FadesFromTheTokenInTheFlashTime()
         {
             Show(900);
-            var row = new RowListTree();
+            var row = new RowTree();
 
             var animation = row.Styles.OfType<Style>().SelectMany(style => style.Animations).OfType<Animation>().Single();
 
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             DropInside(Entity(0), scene.LayerNodeOfB(0));
 
-            var row = Assert.IsType<RowListTree>(Panel.RowOf(scene.Tree.SelectedNode!));
+            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.Tree.SelectedNode!));
             var top = Panel.Bounds.Y + PanelTreeRows.GetTop(row) - Scroller.Offset.Y;
             Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.ModelEntityManager.ManagerData.Items);
             Assert.True(Scroller.Offset.Y > 0);

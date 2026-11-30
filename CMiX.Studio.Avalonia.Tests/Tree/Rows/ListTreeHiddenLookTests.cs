@@ -48,9 +48,9 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
         }
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(node));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
 
-        private static AppIcon IconOf(RowListTree row) => row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
+        private static AppIcon IconOf(RowTree row) => row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
 
         private double OpacityOf(Visual visual)
         {
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return opacity;
         }
 
-        private void AssertHiddenLook(RowListTree row)
+        private void AssertHiddenLook(RowTree row)
         {
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
             Assert.Equal(Token("IconMutedBrush"), ColorOf(IconOf(row).Foreground));

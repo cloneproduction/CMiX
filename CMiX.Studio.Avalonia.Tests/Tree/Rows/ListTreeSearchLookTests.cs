@@ -51,9 +51,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode Layer => scene.LayerNodeOfA(0);
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(node));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
 
-        private static IEnumerable<ToggleButton> TogglesOf(RowListTree row) =>
+        private static IEnumerable<ToggleButton> TogglesOf(RowTree row) =>
             row.Toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible);
 
         private void Search(string text)
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
         }
 
-        private static TextBlockHighlighted ShownNameOf(RowListTree row) =>
+        private static TextBlockHighlighted ShownNameOf(RowTree row) =>
             row.GetVisualDescendants().OfType<TextBlockHighlighted>().First(text => text.IsEffectivelyVisible);
 
         private static string[] RunTextsOf(TextBlock text) => text.Inlines?.OfType<Run>().Select(run => run.Text ?? "").ToArray() ?? [];
@@ -196,7 +196,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AssertDimmedSurface(row);
         }
 
-        private static void AssertDimmedSurface(RowListTree row)
+        private static void AssertDimmedSurface(RowTree row)
         {
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
             Assert.Equal(Token("ListTreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));

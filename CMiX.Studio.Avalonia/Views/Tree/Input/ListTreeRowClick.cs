@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private static void InspectByMiddleClick(ProjectTree clicked, PointerPressedEventArgs e)
         {
-            if (IsEditor(e.Source) || RowListTree.Of(e.Source) is not { DataContext: TreeNode node })
+            if (IsEditor(e.Source) || RowTree.Of(e.Source) is not { DataContext: TreeNode node })
                 return;
 
             clicked.SelectByClick(node);
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
             }
 
-            var row = RowListTree.Of(e.Source);
+            var row = RowTree.Of(e.Source);
             if (row?.DataContext is not TreeNode node)
             {
                 PressBesideRows(clicked);

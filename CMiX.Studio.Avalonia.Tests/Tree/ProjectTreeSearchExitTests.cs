@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(screen.Tree.IsSearchActive);
             foreach (var node in All(screen.Tree.Roots))
                 Assert.False(node.IsSearchMatch, $"{node.Header} is a match.");
-            Assert.All(screen.View.Rows.RealizedRows, row => Assert.DoesNotContain(RowListTree.DimmedClass, row.Classes));
+            Assert.All(screen.View.Rows.RealizedRows, row => Assert.DoesNotContain(RowTree.DimmedClass, row.Classes));
         }
 
         private static void AssertFocusOnCursorRow(Screen screen)

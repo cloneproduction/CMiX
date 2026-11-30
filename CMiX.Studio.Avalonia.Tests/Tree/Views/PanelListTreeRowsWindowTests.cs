@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void RowOf_ARowOutsideTheWindow_MakesItsControlAtItsPlace()
         {
-            var row = Assert.IsType<RowListTree>(Panel.RowOf(LastPlace.Key));
+            var row = Assert.IsType<RowTree>(Panel.RowOf(LastPlace.Key));
 
             Assert.Same(row, Panel.RealizedRowOf(LastPlace.Key));
             Assert.Equal(LastPlace.Y, row.Box.TranslatePoint(default, Panel)!.Value.Y);

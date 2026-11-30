@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.Click(screen.Window.CenterOf(screen.Window));
             if (openMenu)
             {
-                var row = screen.View.GetVisualDescendants().OfType<RowListTree>().First();
+                var row = screen.View.GetVisualDescendants().OfType<RowTree>().First();
                 screen.Window.RightClick(screen.Window.CenterOf(row));
                 Assert.True(screen.View.Menu?.IsOpen);
             }

@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Views
         // The next focus is known only after the event.
         private void OnLostFocusInTree(object? sender, RoutedEventArgs e)
         {
-            var node = RowListTree.Of(e.Source)?.DataContext as TreeNode;
+            var node = RowTree.Of(e.Source)?.DataContext as TreeNode;
             Context.Lifetime.Post(() => GiveTheFocusBack(node), DispatcherPriority.Input);
         }
 

@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new[] { kept }, ItemsOfLayer(0));
             Assert.Equal(block, Tree.SelectedNodes.Select(node => node.Item!));
             Assert.Same(block[1], Tree.SelectedNode!.Item);
-            Assert.All(Tree.SelectedNodes, node => Assert.Contains(RowListTree.FlashClass, Panel.RowOf(node)!.Classes));
+            Assert.All(Tree.SelectedNodes, node => Assert.Contains(RowTree.FlashClass, Panel.RowOf(node)!.Classes));
 
             scene.Undo.Undo();
 

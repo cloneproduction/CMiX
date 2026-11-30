@@ -31,12 +31,12 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         public static Thickness TokenThickness(string key) => (Thickness)Application.Current!.FindResource(key)!;
 
-        public static Color IconOf(RowListTree row) =>
+        public static Color IconOf(RowTree row) =>
             ColorOf(row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon").Foreground);
 
-        public static Control NameOf(RowListTree row) => row.NameText;
+        public static Control NameOf(RowTree row) => row.NameText;
 
-        public static Color TextOf(RowListTree row) => ColorOf(row.NameText.Foreground);
+        public static Color TextOf(RowTree row) => ColorOf(row.NameText.Foreground);
 
         public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
     }

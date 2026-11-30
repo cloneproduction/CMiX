@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Views
                 || ChangesTheSelection(e.KeyModifiers) || ListTreeRowClick.IsEditor(e.Source))
                 return;
 
-            if (RowListTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && RowPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
+            if (RowTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && RowPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
                 pressed = new PressedRow(node, TreePress.At(PointOf(e), place));
         }
 

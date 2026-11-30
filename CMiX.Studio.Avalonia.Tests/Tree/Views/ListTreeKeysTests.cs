@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode Entity => Entities.Children[0];
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(newView!.Rows.RowOf(node));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(newView!.Rows.RowOf(node));
 
         private IInputElement? Focused() => window!.FocusManager!.GetFocusedElement();
 
@@ -272,7 +272,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             window!.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
 
-            Assert.IsType<RowListTree>(window.FocusManager!.GetFocusedElement());
+            Assert.IsType<RowTree>(window.FocusManager!.GetFocusedElement());
         }
 
         // The main window with one composition with three layers. The first layer is selected, and its row has the focus.

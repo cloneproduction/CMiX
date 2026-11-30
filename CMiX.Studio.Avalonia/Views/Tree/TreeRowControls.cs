@@ -18,10 +18,10 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private readonly PanelTreeRows panel;
         private readonly TreeSurfaces surfaces;
-        private readonly Dictionary<TreeRowKey, RowListTree> rowsByKey = new();
+        private readonly Dictionary<TreeRowKey, RowTree> rowsByKey = new();
         private readonly Dictionary<TreeRowKey, TreeRow> shownRows = new();
         private readonly Dictionary<TreeNode, TreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
-        private readonly TreeSpareControls<RowListTree> spareRows = new();
+        private readonly TreeSpareControls<RowTree> spareRows = new();
 
         private TreeLayout layout = TreeArrangement.Empty.Layout;
         private TreeDragLook? dragLook;
@@ -34,14 +34,14 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeRowWindow Window { get; private set; } = TreeRowWindow.All;
 
-        public IEnumerable<RowListTree> RealizedRows => rowsByKey.Values;
+        public IEnumerable<RowTree> RealizedRows => rowsByKey.Values;
 
-        public RowListTree? RealizedRowOf(TreeRowKey key) => rowsByKey.GetValueOrDefault(key);
+        public RowTree? RealizedRowOf(TreeRowKey key) => rowsByKey.GetValueOrDefault(key);
 
         // A shown row outside the window gets its control now, so a reveal, a focus or a rename finds it.
-        public RowListTree? RowOf(TreeRowKey key) => RealizedRowOf(key) ?? RealizeOutsideWindow(key);
+        public RowTree? RowOf(TreeRowKey key) => RealizedRowOf(key) ?? RealizeOutsideWindow(key);
 
-        public RowListTree? RowOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? RowOf(key) : null;
+        public RowTree? RowOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? RowOf(key) : null;
 
         public TreePlace? PlaceOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? layout.PlaceOf(key) : null;
 
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // A control with the focus goes, so the focus keeper sees the lost focus. Every other control waits hidden for a row.
-        private void KeepSpare(List<RowListTree> leaving)
+        private void KeepSpare(List<RowTree> leaving)
         {
             foreach (var control in leaving)
             {
@@ -93,11 +93,11 @@ namespace CMiX.Studio.Avalonia.Views
             }
         }
 
-        private bool IsKept(RowListTree control, TreePlace place) =>
+        private bool IsKept(RowTree control, TreePlace place) =>
             Window.Overlaps(place.Y, place.RowHeight) || Window.Overlaps(TreeRowSlide.ShownTopOf(control), place.RowHeight) || control.IsKeyboardFocusWithin;
 
         // A control whose row is gone or leaves the window loses its key and can take a row that comes into the window.
-        private List<RowListTree> TakeLeavingRows(TreeLayout shown)
+        private List<RowTree> TakeLeavingRows(TreeLayout shown)
         {
             var leaving = rowsByKey.Where(entry => !shownRows.ContainsKey(entry.Key) || !IsKept(entry.Value, shown.PlaceOf(entry.Key)!)).ToList();
             foreach (var entry in leaving)
@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Views
             }
         }
 
-        private RowListTree? RealizeOutsideWindow(TreeRowKey key)
+        private RowTree? RealizeOutsideWindow(TreeRowKey key)
         {
             if (!shownRows.TryGetValue(key, out var row) || layout.PlaceOf(key) is not { } place)
                 return null;
@@ -130,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // The dragged row snaps into its landing place. Another row slides from where it shows, unless its top stays.
-        private void ShowRow(RowListTree control, TreeRow row, TreePlace place)
+        private void ShowRow(RowTree control, TreeRow row, TreePlace place)
         {
             var light = dragLook?.LightOf(row.Key) ?? TreeRowLight.Rest;
             var shownTop = TreeRowSlide.ShownTopOf(control);
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // A spare control, else a new control. It starts at the place its row had in the last layout, or at its place when the row is new in the tree.
-        private RowListTree TakeRow(TreeRowKey key, TreePlace start)
+        private RowTree TakeRow(TreeRowKey key, TreePlace start)
         {
             var control = spareRows.Take() ?? AddRow();
             PanelTreeRows.SetTop(control, start.Y);
@@ -158,14 +158,14 @@ namespace CMiX.Studio.Avalonia.Views
             return control;
         }
 
-        private RowListTree AddRow()
+        private RowTree AddRow()
         {
-            var control = new RowListTree();
+            var control = new RowTree();
             panel.Children.Add(control);
             return control;
         }
 
-        private void RemoveRow(RowListTree control)
+        private void RemoveRow(RowTree control)
         {
             panel.Children.Remove(control);
         }

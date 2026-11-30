@@ -44,11 +44,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode Entity => Entities.Children[0];
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(node));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
 
         private IInputElement? Focused() => window.FocusManager!.GetFocusedElement();
 
-        private static ToggleButton VisibilityToggleOf(RowListTree row) =>
+        private static ToggleButton VisibilityToggleOf(RowTree row) =>
             row.Toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "visibilityToggle" && toggle.IsEffectivelyVisible);
 
         private void FocusRow(TreeNode node)
@@ -205,7 +205,7 @@ namespace CMiX.Studio.Avalonia.Tests
             panel.Children.Add(view);
             window.Settle();
 
-            Assert.False(Focused() is RowListTree, $"focused: {Focused()?.GetType().Name ?? "nothing"}");
+            Assert.False(Focused() is RowTree, $"focused: {Focused()?.GetType().Name ?? "nothing"}");
         }
     }
 }

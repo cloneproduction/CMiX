@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public ProjectTree Tree => ViewModel.ProjectTree;
             public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
-            public RowListTree LayerItem => View.Rows.RowOf(LayerNode)!;
+            public RowTree LayerItem => View.Rows.RowOf(LayerNode)!;
             public ComboBox RightPicker => Right.FindControl<ComboBox>("picker")!;
             public object? Focused => Window.FocusManager!.GetFocusedElement();
         }

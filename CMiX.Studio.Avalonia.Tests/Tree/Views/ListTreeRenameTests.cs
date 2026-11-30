@@ -44,23 +44,23 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static string NameOf(TreeNode node) => ((IPrefab)node.Item!).PrefabService.Name.Value;
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(node));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
 
-        private static TextBoxEditable NameBoxOf(RowListTree row) => row.GetVisualDescendants().OfType<TextBoxEditable>().First(box => box.Name == "PART_Name");
+        private static TextBoxEditable NameBoxOf(RowTree row) => row.GetVisualDescendants().OfType<TextBoxEditable>().First(box => box.Name == "PART_Name");
 
-        private static TextBox? InputOf(RowListTree row) => NameBoxOf(row).GetVisualDescendants().OfType<TextBox>().FirstOrDefault(input => input.IsVisible);
+        private static TextBox? InputOf(RowTree row) => NameBoxOf(row).GetVisualDescendants().OfType<TextBox>().FirstOrDefault(input => input.IsVisible);
 
-        private static bool IsRenaming(RowListTree row) => InputOf(row) != null;
+        private static bool IsRenaming(RowTree row) => InputOf(row) != null;
 
         private IInputElement? Focused() => window.FocusManager!.GetFocusedElement();
 
-        private Point OnTheName(RowListTree row)
+        private Point OnTheName(RowTree row)
         {
             var box = NameBoxOf(row);
             return box.TranslatePoint(new Point(10, box.Bounds.Height / 2), window)!.Value;
         }
 
-        private Point BlankOf(RowListTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
+        private Point BlankOf(RowTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
 
         private TextBox StartRenameByF2(TreeNode node)
         {

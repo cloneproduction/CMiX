@@ -47,14 +47,14 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeSizes Sizes => new(RowHeight, RowGap, Indent);
 
-        public RowListTree? RowOf(TreeRowKey key) => rowControls.RowOf(key);
+        public RowTree? RowOf(TreeRowKey key) => rowControls.RowOf(key);
 
-        public RowListTree? RowOf(TreeNode node) => rowControls.RowOf(node);
+        public RowTree? RowOf(TreeNode node) => rowControls.RowOf(node);
 
         // Null for a row outside the row window: no control is made.
-        public RowListTree? RealizedRowOf(TreeRowKey key) => rowControls.RealizedRowOf(key);
+        public RowTree? RealizedRowOf(TreeRowKey key) => rowControls.RealizedRowOf(key);
 
-        public IEnumerable<RowListTree> RealizedRows => rowControls.RealizedRows;
+        public IEnumerable<RowTree> RealizedRows => rowControls.RealizedRows;
 
         public TreePlace? ShownPlaceOf(TreeNode node) => rowControls.PlaceOf(node);
 
@@ -199,10 +199,10 @@ namespace CMiX.Studio.Avalonia.Views
         private static double TopOf(Control child) => child is FrameTreeCard { Place: { } place } ? place.Y : GetTop(child);
 
         // A row takes half of the gap above its box and half below it.
-        private double ArrangeTopOf(Control child) => child is RowListTree ? TopOf(child) - RowGap / 2 : TopOf(child);
+        private double ArrangeTopOf(Control child) => child is RowTree ? TopOf(child) - RowGap / 2 : TopOf(child);
 
         // A row made outside a layout pass gets its bounds at once.
-        internal void PlaceRowNow(RowListTree row)
+        internal void PlaceRowNow(RowTree row)
         {
             row.Measure(new Size(Bounds.Width, HeightOf(row)));
             row.Arrange(new Rect(0, ArrangeTopOf(row), Bounds.Width, HeightOf(row)));
@@ -212,7 +212,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             if (child is FrameTreeCard { Place: { } place })
                 return place.AreaHeight;
-            if (child is RowListTree)
+            if (child is RowTree)
                 return RowHeight + RowGap;
 
             return RowHeight;

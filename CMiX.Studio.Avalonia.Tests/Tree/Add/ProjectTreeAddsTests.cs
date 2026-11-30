@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public AddPanel Panel => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First().Panel;
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
 
-            public RowListTree RowOf(TreeNode node) => View.Rows.RowOf(node)!;
+            public RowTree RowOf(TreeNode node) => View.Rows.RowOf(node)!;
 
             public void Click(Control control) => Window.Click(control);
         }

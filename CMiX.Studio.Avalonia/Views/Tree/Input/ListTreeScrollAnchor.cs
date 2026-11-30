@@ -72,10 +72,10 @@ namespace CMiX.Studio.Avalonia.Views
         private bool IsSliding(AnchoredRow kept) =>
             Rows.RowOf(kept.Node) is { Place: { } place } row && Math.Abs(TreeRowSlide.ShownTopOf(row) - place.Y) >= MinMove;
 
-        private IEnumerable<RowListTree> RowsInOrder() =>
-            Rows.Layout.Places.Select(place => Rows.RealizedRowOf(place.Key)).OfType<RowListTree>();
+        private IEnumerable<RowTree> RowsInOrder() =>
+            Rows.Layout.Places.Select(place => Rows.RealizedRowOf(place.Key)).OfType<RowTree>();
 
         // From the top of the row and the offset, not from the screen, so a step before the next layout reads the new offset.
-        private double TopInView(RowListTree row) => Rows.Bounds.Y + TreeRowSlide.ShownTopOf(row) - Scroller.Offset.Y;
+        private double TopInView(RowTree row) => Rows.Bounds.Y + TreeRowSlide.ShownTopOf(row) - Scroller.Offset.Y;
     }
 }

@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             if (before.Control is InputElement { IsEffectivelyVisible: true } control && focus.IsInPanel(control) && control.GetVisualRoot() != null)
-                control.Focus(control is RowListTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
+                control.Focus(control is RowTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
             else if (tree?.CursorNode is { } cursor)
                 Context.Rows.RowOf(cursor)?.Focus(NavigationMethod.Tab);
         }

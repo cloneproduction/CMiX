@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private Point RowPoint(TreeNode node)
         {
-            var row = Assert.IsType<RowListTree>(Rows.RowOf(node));
+            var row = Assert.IsType<RowTree>(Rows.RowOf(node));
             return row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window!)!.Value;
         }
 

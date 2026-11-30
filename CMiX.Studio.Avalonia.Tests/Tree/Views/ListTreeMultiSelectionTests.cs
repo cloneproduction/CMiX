@@ -53,11 +53,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ProjectTree Tree => scene.Tree;
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(ListTreeKeys.Of(node)));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(ListTreeKeys.Of(node)));
 
         private FrameTreeCard AreaOf(TreeNode node) => Assert.IsType<FrameTreeCard>(view.Rows.Surfaces.CardAreaOf(ListTreeKeys.Of(node)));
 
-        private Point BlankOf(RowListTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
+        private Point BlankOf(RowTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
 
         private void Click(TreeNode node, RawInputModifiers modifiers = RawInputModifiers.None) =>
             window.Click(BlankOf(RowOf(node)), modifiers: modifiers);

@@ -36,9 +36,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private PanelTreeRows Rows => screen.View.Rows;
 
-        private List<RowListTree> AllRowControls() => Rows.Children.OfType<RowListTree>().ToList();
+        private List<RowTree> AllRowControls() => Rows.Children.OfType<RowTree>().ToList();
 
-        private List<RowListTree> RowControls() => Rows.RealizedRows.ToList();
+        private List<RowTree> RowControls() => Rows.RealizedRows.ToList();
 
         private void Search(string text)
         {

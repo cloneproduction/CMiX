@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public Screen(ListTreeMainScreen shown) : base(shown) { }
 
             public ContextMenu? Menu => View.Menu;
-            public RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(View.Rows.RowOf(node));
+            public RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(View.Rows.RowOf(node));
         }
 
         private Screen? screen;

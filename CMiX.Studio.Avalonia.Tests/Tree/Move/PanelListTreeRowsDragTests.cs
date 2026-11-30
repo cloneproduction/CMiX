@@ -68,13 +68,13 @@ namespace CMiX.Studio.Avalonia.Tests
         private static bool IsInside(TreeCandidate candidate, TreeNode target) =>
             candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, target.Item);
 
-        private RowListTree RowOf(TreeRowKey key) => Assert.IsType<RowListTree>(Panel.RowOf(key));
+        private RowTree RowOf(TreeRowKey key) => Assert.IsType<RowTree>(Panel.RowOf(key));
 
         private static Color ColorOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.Transparent;
 
         private static Color Token(string key) => ColorOf((IBrush)Application.Current!.FindResource(key)!);
 
-        private static Color TextOf(RowListTree row) => ColorOf(row.NameText.Foreground);
+        private static Color TextOf(RowTree row) => ColorOf(row.NameText.Foreground);
 
         [AvaloniaFact]
         public void ShowDrag_ACandidate_PlacesEveryRowAtItsPlaceInTheCandidate()
@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(1, modifier.Opacity);
         }
 
-        private void PointAt(RowListTree row)
+        private void PointAt(RowTree row)
         {
             TreeDragMouse.Render(window);
             window.MouseMove(row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value);
@@ -254,7 +254,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
 
             Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(RowOf(place.Key))));
-            Assert.All(Panel.Layout.Places, place => Assert.DoesNotContain(RowListTree.DimmedClass, RowOf(place.Key).Classes));
+            Assert.All(Panel.Layout.Places, place => Assert.DoesNotContain(RowTree.DimmedClass, RowOf(place.Key).Classes));
             Assert.Null(Panel.Surfaces.DropTarget);
             Assert.True(RowOf(ListTreeKeys.Of(selected)).IsSelected);
         }

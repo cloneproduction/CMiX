@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private TreeNode EchoOf(int layer) =>
             scene.All().Single(node => node.Item is Echo && ReferenceEquals(node.Item, scene.LayerOfA(layer).TextureModifierManager.ManagerData.Items[0]));
 
-        private RowListTree RowOf(TreeNode node) => Assert.IsType<RowListTree>(view.Rows.RowOf(node));
+        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
 
         private double TopOf(TreeNode node) => RowOf(node).TranslatePoint(default, Scroller)!.Value.Y;
 

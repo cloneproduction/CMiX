@@ -8,14 +8,14 @@ namespace CMiX.Studio.Avalonia.Views
     // The places of a row where a popup opens.
     internal static class ListTreeRowAnchor
     {
-        public static Point? CenterOf(RowListTree row, Visual relativeTo)
+        public static Point? CenterOf(RowTree row, Visual relativeTo)
         {
             var content = row.IndentedContent;
             return content.TranslatePoint(new Point(content.Bounds.Width / 2, content.Bounds.Height / 2), relativeTo);
         }
 
         // A popup placed under it starts at the name.
-        public static Rect? FromNameOf(RowListTree row, Visual relativeTo)
+        public static Rect? FromNameOf(RowTree row, Visual relativeTo)
         {
             var band = row.Band;
             if (band.TranslatePoint(default, relativeTo) is not { } topLeft)

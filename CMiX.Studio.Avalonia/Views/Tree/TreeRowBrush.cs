@@ -66,14 +66,14 @@ namespace CMiX.Studio.Avalonia.Views
             {
                 ToRow(element, "DataContext"),
                 ToRow(element, "DataContext.IsCursor"),
-                ToRow(element, nameof(RowListTree.IsSelected)),
-                ToRow(element, nameof(RowListTree.ItemCount)),
+                ToRow(element, nameof(RowTree.IsSelected)),
+                ToRow(element, nameof(RowTree.ItemCount)),
             },
         };
 
         private static Binding ToRow(Control element, string path) => new(path)
         {
-            RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(RowListTree) },
+            RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(RowTree) },
         };
     }
 }

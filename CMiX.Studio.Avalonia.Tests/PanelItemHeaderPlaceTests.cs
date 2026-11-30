@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 var node = scene.Tree.Roots[0];
                 node.IsExpanded = false;
                 screen.Window.Settle();
-                var row = Assert.IsType<RowListTree>(screen.View.Rows.RowOf(node));
+                var row = Assert.IsType<RowTree>(screen.View.Rows.RowOf(node));
                 Assert.Equal(0, row.Place!.Depth);
                 Assert.True(row.Place.CanToggle);
                 return [LeftOf(row.ChevronHit, row), LeftOf(row.IconHit, row), LeftOf(row.NameText, row)];

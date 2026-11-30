@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void RevealRow(TreeNode node) => ShownRowOf(node);
 
         // A row under a closed card is not shown, so it gives null.
-        public RowListTree? ShownRowOf(TreeNode node)
+        public RowTree? ShownRowOf(TreeNode node)
         {
             var rows = Context.Rows;
             rows.ApplyTreeChanges();
