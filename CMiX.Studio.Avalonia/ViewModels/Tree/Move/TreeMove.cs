@@ -76,12 +76,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             var groupRow = new TreeRow(key, group, parent.Depth + 1, IsCard: true, IsGroup: true, group?.IsExpanded ?? false,
                 plan.Members.Select(member => NewRowUnder(key, parent.Depth + 2, member, plan)).ToArray());
             var rows = children.ToList();
-            rows.Insert(ListTreeRowLists.GroupIndexIn(ListTreeRowLists.Of(parent), plan.To, children.Select(child => child.Key.Model)), groupRow);
+            rows.Insert(TreeRowLists.GroupIndexIn(TreeRowLists.Of(parent), plan.To, children.Select(child => child.Key.Model)), groupRow);
             return rows;
         }
 
         private static bool HasHiddenList(TreeRow row, IReadOnlyList<TreeRow> children, TreeMovePlan plan) =>
-            plan.HidesListIn(children.Select(child => child.Key.Model)) && ListTreeRowLists.IndexOf(ListTreeRowLists.Of(row), plan.To) >= 0;
+            plan.HidesListIn(children.Select(child => child.Key.Model)) && TreeRowLists.IndexOf(TreeRowLists.Of(row), plan.To) >= 0;
 
         // The row in the holder of the slot keeps the source node. A second holder of the same list has no node.
         private static TreeRow NewRowUnder(TreeRowKey parent, int depth, TreeMoveMember member, TreeMovePlan plan) =>

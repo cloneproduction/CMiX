@@ -139,7 +139,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
             private void AddKept(TreeCountedRow row)
             {
                 AddTo(RowsByModel, row.Model, row);
-                var lists = ListTreeRowLists.Of(row.Row);
+                var lists = TreeRowLists.Of(row.Row);
                 if (lists.Count == 0)
                     return;
 

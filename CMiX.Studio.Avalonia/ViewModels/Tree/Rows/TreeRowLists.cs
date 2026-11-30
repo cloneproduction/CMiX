@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The lists of the model of a row, in the order of their group rows.
-    public static class ListTreeRowLists
+    public static class TreeRowLists
     {
         public static IReadOnlyList<PrefabManager> Of(TreeRow row) =>
             row.Key.Model is IControl owner ? TreeGroup.GroupsOf(owner).Select(group => group.Manager).ToArray() : Array.Empty<PrefabManager>();

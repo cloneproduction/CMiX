@@ -169,7 +169,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         private int GroupIndexIn(TreeCountedRow owner) =>
-            ListTreeRowLists.GroupIndexIn(tree.ListsOf(owner), plan.To, owner.Children.Where(child => IsKeptIn(owner, child)).Select(child => child.Model));
+            TreeRowLists.GroupIndexIn(tree.ListsOf(owner), plan.To, owner.Children.Where(child => IsKeptIn(owner, child)).Select(child => child.Model));
 
         private bool IsGroupOpen(TreeCountedRow owner) =>
             (plan.GroupNodeOf(owner.Row)?.IsExpanded ?? false) || changes.IsOpened(changes.GroupKeyOf(owner));
