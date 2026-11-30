@@ -13,7 +13,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The places of the rows, the arrangement that the tree shows and the window of the realized rows.
-    public class ListTreeLayoutTests
+    public class TreeLayoutTests
     {
         // The nodes only give the identity of the rows. The tests build the rows by hand.
         private readonly TreeNode[] nodes = CreateScene([8]).All().ToArray();
@@ -30,11 +30,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static readonly double Pitch = ListTreeSizes.Default.Pitch;
 
-        private static ListTreeLayout LayoutOf(params ListTreeRow[] roots) => ListTreeLayout.Of(new ListTreeSnapshot(roots), ListTreeSizes.Default);
+        private static TreeLayout LayoutOf(params ListTreeRow[] roots) => TreeLayout.Of(new ListTreeSnapshot(roots), ListTreeSizes.Default);
 
         private ListTreeRowKey KeyOf(int node) => ListTreeKeys.Of(nodes[node]);
 
-        private ListTreePlace PlaceOf(ListTreeLayout layout, int node) => Assert.IsType<ListTreePlace>(layout.PlaceOf(KeyOf(node)));
+        private ListTreePlace PlaceOf(TreeLayout layout, int node) => Assert.IsType<ListTreePlace>(layout.PlaceOf(KeyOf(node)));
 
         [Fact]
         public void Of_RowsInOrder_PutsEachRowOnePitchBelowTheOneBefore()
@@ -131,13 +131,13 @@ namespace CMiX.Studio.Avalonia.Tests
             foreach (var node in TreeWalk.AllRows(scene.Tree.Roots))
                 node.IsExpanded = true;
 
-            var layout = ListTreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeSizes.Default);
+            var layout = TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeSizes.Default);
 
             Assert.Equal(5, layout.Places.Count);
             Assert.Equal(4 * Pitch, PlaceOf(layout, scene.LayerNodeOfA(1)).Y);
         }
 
-        private static ListTreePlace PlaceOf(ListTreeLayout layout, TreeNode node) => Assert.IsType<ListTreePlace>(layout.PlaceOf(ListTreeKeys.Of(node)));
+        private static ListTreePlace PlaceOf(TreeLayout layout, TreeNode node) => Assert.IsType<ListTreePlace>(layout.PlaceOf(ListTreeKeys.Of(node)));
 
         [Fact]
         public void ArrangementOf_ATreeWithAClosedCard_GivesTheShownRowsInOrderWithTheirPlaces()

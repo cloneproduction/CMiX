@@ -11,14 +11,14 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
     // The shown rows of a tree and their places, in tree order.
-    public sealed record TreeArrangement(IReadOnlyList<ListTreeRow> Rows, ListTreeLayout Layout)
+    public sealed record TreeArrangement(IReadOnlyList<ListTreeRow> Rows, TreeLayout Layout)
     {
         public static TreeArrangement Empty { get; } = Of(Array.Empty<TreeNode>(), ListTreeSizes.Default, ListTreeSearchFilter.None);
 
         public static TreeArrangement Of(IEnumerable<TreeNode> roots, ListTreeSizes sizes, ListTreeSearchFilter filter)
         {
             var snapshot = ListTreeSnapshot.Of(roots, filter);
-            return new TreeArrangement(snapshot.VisibleRows(), ListTreeLayout.Of(snapshot, sizes));
+            return new TreeArrangement(snapshot.VisibleRows(), TreeLayout.Of(snapshot, sizes));
         }
     }
 }

@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public FrameListTreeCard? CardAreaOf(ListTreeRowKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
 
-        public void Show(IReadOnlyList<ListTreeRow> rows, ListTreeLayout shown)
+        public void Show(IReadOnlyList<ListTreeRow> rows, TreeLayout shown)
         {
             var window = panel.RowWindow;
             var cards = new List<(ListTreeRow Row, ListTreePlace Place)>();

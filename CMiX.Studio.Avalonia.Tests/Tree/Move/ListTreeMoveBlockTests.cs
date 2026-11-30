@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static ListTreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, ListTreeSlot slot)
         {
             var moved = ListTreeMove.Of(snapshot, block, slot);
-            return moved.RowOf(block.Pressed.Node!) is { } row ? ListTreeLayout.Of(moved, ListTreeSizes.Default).PlaceOf(row.Key) : null;
+            return moved.RowOf(block.Pressed.Node!) is { } row ? TreeLayout.Of(moved, ListTreeSizes.Default).PlaceOf(row.Key) : null;
         }
 
         [Theory]

@@ -8,11 +8,11 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
 {
-    public sealed class ListTreeLayout
+    public sealed class TreeLayout
     {
         private readonly IReadOnlyDictionary<ListTreeRowKey, ListTreePlace> placeByKey;
 
-        private ListTreeLayout(IReadOnlyList<ListTreePlace> places, IReadOnlyDictionary<ListTreeRowKey, ListTreePlace> placeByKey, double totalHeight)
+        private TreeLayout(IReadOnlyList<ListTreePlace> places, IReadOnlyDictionary<ListTreeRowKey, ListTreePlace> placeByKey, double totalHeight)
         {
             Places = places;
             this.placeByKey = placeByKey;
@@ -26,12 +26,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Layout
         // Null when the row is under a closed card or not in the snapshot.
         public ListTreePlace? PlaceOf(ListTreeRowKey key) => placeByKey.GetValueOrDefault(key);
 
-        public static ListTreeLayout Of(ListTreeSnapshot snapshot, ListTreeSizes sizes)
+        public static TreeLayout Of(ListTreeSnapshot snapshot, ListTreeSizes sizes)
         {
             var places = new List<ListTreePlace>();
             AddPlaces(snapshot.Roots, sizes, places);
             var placeByKey = places.ToDictionary(place => place.Key);
-            return new ListTreeLayout(places, placeByKey, TotalHeightOf(places.Count, sizes));
+            return new TreeLayout(places, placeByKey, TotalHeightOf(places.Count, sizes));
         }
 
         private static void AddPlaces(IEnumerable<ListTreeRow> rows, ListTreeSizes sizes, List<ListTreePlace> places)

@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private ListTreeCandidate InsideOf(TreeNode card) =>
             Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
 
-        private void AssertRowsAt(ListTreeLayout layout) =>
+        private void AssertRowsAt(TreeLayout layout) =>
             Assert.All(layout.Places, place => Assert.Equal(place.Y, PanelListTreeRows.GetTop(Assert.IsType<RowListTree>(Panel.RowOf(place.Key)))));
 
         [AvaloniaFact]

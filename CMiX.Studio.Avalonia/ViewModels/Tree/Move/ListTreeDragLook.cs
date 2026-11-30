@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         // The visible rows of the candidate. A row that the live tree does not have shows the node of its model.
         public IReadOnlyList<ListTreeRow> Rows { get; }
 
-        public ListTreeLayout Layout => Candidate.Layout;
+        public TreeLayout Layout => Candidate.Layout;
 
         public ListTreeRowKey Dragged => Candidate.Place.Key;
 

@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
-    // A row of the live snapshot with the counts of its visible rows, as ListTreeLayout gives them.
+    // A row of the live snapshot with the counts of its visible rows, as TreeLayout gives them.
     public sealed class ListTreeCountedRow
     {
         private readonly int[] countsBefore;

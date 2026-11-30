@@ -25,11 +25,11 @@ namespace CMiX.Studio.Avalonia.Views
             this.surfaces = surfaces;
         }
 
-        public ListTreeLayout LiveLayout => arrangement.Layout;
+        public TreeLayout LiveLayout => arrangement.Layout;
 
         public IReadOnlyList<ListTreeRow> LiveRows => arrangement.Rows;
 
-        public ListTreeLayout Layout => dragLook?.Layout ?? arrangement.Layout;
+        public TreeLayout Layout => dragLook?.Layout ?? arrangement.Layout;
 
         public bool IsDragShown => dragLook != null;
 

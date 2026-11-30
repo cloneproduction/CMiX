@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly Dictionary<TreeNode, ListTreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
         private readonly ListTreeSpareControls<RowListTree> spareRows = new();
 
-        private ListTreeLayout layout = TreeArrangement.Empty.Layout;
+        private TreeLayout layout = TreeArrangement.Empty.Layout;
         private ListTreeDragLook? dragLook;
 
         public ListTreeRowControls(PanelListTreeRows panel, ListTreeSurfaces surfaces)
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public ListTreePlace? PlaceOf(TreeNode node) => keyByNode.TryGetValue(node, out var key) ? layout.PlaceOf(key) : null;
 
-        public void Show(IReadOnlyList<ListTreeRow> rows, ListTreeLayout shown)
+        public void Show(IReadOnlyList<ListTreeRow> rows, TreeLayout shown)
         {
             dragLook = null;
             ShowRows(rows, shown);
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // A row that leaves the window slides out before its control goes. A row that comes in slides from its last place.
-        private void ShowRows(IReadOnlyList<ListTreeRow> rows, ListTreeLayout shown)
+        private void ShowRows(IReadOnlyList<ListTreeRow> rows, TreeLayout shown)
         {
             var before = layout;
             layout = shown;
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Views
             Window.Overlaps(place.Y, place.RowHeight) || Window.Overlaps(ListTreeRowSlide.ShownTopOf(control), place.RowHeight) || control.IsKeyboardFocusWithin;
 
         // A control whose row is gone or leaves the window loses its key and can take a row that comes into the window.
-        private List<RowListTree> TakeLeavingRows(ListTreeLayout shown)
+        private List<RowListTree> TakeLeavingRows(TreeLayout shown)
         {
             var leaving = rowsByKey.Where(entry => !shownRows.ContainsKey(entry.Key) || !IsKept(entry.Value, shown.PlaceOf(entry.Key)!)).ToList();
             foreach (var entry in leaving)

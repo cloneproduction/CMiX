@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The rows of the tree, each one a direct child, placed by ListTreeLayout. Only the rows near the view of the scroller have a control.
+    // The rows of the tree, each one a direct child, placed by TreeLayout. Only the rows near the view of the scroller have a control.
     public sealed partial class PanelListTreeRows : Panel
     {
         private readonly ListTreeNodeWatch watch = new();
@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Views
             rebuildQueue = new ListTreeRebuildQueue(RebuildWhenAttached);
         }
 
-        public ListTreeLayout Layout => shown.LiveLayout;
+        public TreeLayout Layout => shown.LiveLayout;
 
         // The shown rows of the live tree, in tree order, with their children.
         public IReadOnlyList<ListTreeRow> LiveRows => shown.LiveRows;

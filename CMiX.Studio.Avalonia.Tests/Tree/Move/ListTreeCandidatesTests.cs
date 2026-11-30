@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
             new ListTreeSlots(service).Of(ListTreeSnapshot.Of(scene.Tree.Roots), source);
 
         private static ListTreePlace LivePlaceOf(Scene scene, TreeNode node) =>
-            ListTreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;
+            TreeLayout.Of(ListTreeSnapshot.Of(scene.Tree.Roots), ListTreeSizes.Default).PlaceOf(ListTreeKeys.Of(node))!;
 
         private static void AssertYAndDepth(ListTreePlace expected, ListTreePlace actual)
         {

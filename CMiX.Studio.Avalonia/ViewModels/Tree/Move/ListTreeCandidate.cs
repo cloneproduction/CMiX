@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private readonly TreeBlock block;
         private readonly ListTreeSizes sizes;
         private ListTreeSnapshot? snapshot;
-        private ListTreeLayout? layout;
+        private TreeLayout? layout;
 
         public ListTreeCandidate(ListTreeSlot slot, ListTreePlace place, ListTreeSnapshot live, TreeBlock block, ListTreeSizes sizes)
         {
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public ListTreeSnapshot Snapshot => snapshot ??= ListTreeMove.Of(live, block, Slot);
 
-        public ListTreeLayout Layout => layout ??= ListTreeLayout.Of(Snapshot, sizes);
+        public TreeLayout Layout => layout ??= TreeLayout.Of(Snapshot, sizes);
 
         // The live row that gets the dropped row, null at the root. Option E hides an empty list, so its card is the holder that the live tree shows.
         public ListTreeRowKey? LiveHolderIn(IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows)
