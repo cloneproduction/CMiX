@@ -5,7 +5,7 @@ using CMiX.UI.Rows;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
-    public static class ListTreeRowPressRule
+    public static class TreeRowPressRule
     {
         // The keys that are down when a row is pressed.
         public sealed record Keys(bool IsControlDown, bool IsShiftDown);

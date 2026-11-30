@@ -84,15 +84,15 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
             }
 
-            var keys = new ListTreeRowPressRule.Keys(e.KeyModifiers.HasFlag(KeyModifiers.Control), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-            var action = ListTreeRowPressRule.ActionOf(keys, row.PressPartOf(e.Source));
-            if (action == ListTreeRowPressRule.Action.Select)
+            var keys = new TreeRowPressRule.Keys(e.KeyModifiers.HasFlag(KeyModifiers.Control), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            var action = TreeRowPressRule.ActionOf(keys, row.PressPartOf(e.Source));
+            if (action == TreeRowPressRule.Action.Select)
                 SelectByPress(clicked, node);
-            else if (action == ListTreeRowPressRule.Action.AddOrRemove)
+            else if (action == TreeRowPressRule.Action.AddOrRemove)
                 clicked.AddOrRemoveFromSelection(node);
-            else if (action == ListTreeRowPressRule.Action.SelectRange)
+            else if (action == TreeRowPressRule.Action.SelectRange)
                 clicked.SelectRange(node, Context.Rows.ShownNodes());
-            else if (action == ListTreeRowPressRule.Action.Stop)
+            else if (action == TreeRowPressRule.Action.Stop)
                 e.Handled = true;
         }
 
