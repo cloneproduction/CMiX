@@ -11,19 +11,19 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The arrow keys of the tree. They move the cursor of ProjectTree, but only over the rows that the tree shows.
-    public sealed class ListTreeCursor
+    public sealed class TreeCursor
     {
         private readonly ProjectTree tree;
         private readonly Func<IReadOnlyList<ListTreeRow>> shownRows;
 
         // With no view, the shown rows come from a snapshot of the tree.
-        public ListTreeCursor(ProjectTree tree)
+        public TreeCursor(ProjectTree tree)
             : this(tree, () => ListTreeSnapshot.Of(tree.Roots).VisibleRows())
         {
         }
 
         // The view gives its shown rows, so a key builds no snapshot.
-        public ListTreeCursor(ProjectTree tree, Func<IReadOnlyList<ListTreeRow>> shownRows)
+        public TreeCursor(ProjectTree tree, Func<IReadOnlyList<ListTreeRow>> shownRows)
         {
             this.tree = tree;
             this.shownRows = shownRows;

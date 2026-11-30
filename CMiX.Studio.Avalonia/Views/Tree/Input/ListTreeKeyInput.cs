@@ -17,12 +17,12 @@ namespace CMiX.Studio.Avalonia.Views
     internal sealed class ListTreeKeyInput : ListTreeBehavior
     {
         private ProjectTree? tree;
-        private ListTreeCursor? cursor;
+        private TreeCursor? cursor;
 
         protected override void OnWatch(ProjectTree attached)
         {
             tree = attached;
-            cursor = new ListTreeCursor(attached, Context.Rows.ShownRows);
+            cursor = new TreeCursor(attached, Context.Rows.ShownRows);
             Context.Scroller.AddHandler(InputElement.KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel);
         }
 
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Views
         private static bool IsNavigationKey(Key key) =>
             key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End or Key.Left or Key.Right;
 
-        private void MoveCursor(ListTreeCursor moving, Key key)
+        private void MoveCursor(TreeCursor moving, Key key)
         {
             switch (key)
             {
