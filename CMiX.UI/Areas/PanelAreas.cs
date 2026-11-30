@@ -8,6 +8,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 namespace CMiX.UI.Areas
@@ -201,12 +203,33 @@ namespace CMiX.UI.Areas
             BindMinSize(grid.Grid);
             grid.Grid.Children.Add(grid.Edge);
             grid.Edge.DragCompleted += (s, e) => WriteRatio(split, grid);
+            grid.Edge.AddHandler(PointerPressedEvent, (s, e) => OnEdgePressed(split, grid.Edge, e), RoutingStrategies.Tunnel);
             grids[split] = grid;
             split.PropertyChanged += OnSplitChanged;
             LayOutCells(split, grid);
             PlaceCell(split, grid, AreaSide.First, ViewOf(split.First));
             PlaceCell(split, grid, AreaSide.Second, ViewOf(split.Second));
             return grid.Grid;
+        }
+
+        // A right press opens the Area Options. It is handled, so the edge does not start a drag.
+        private void OnEdgePressed(AreaSplit split, GridSplitter edge, PointerPressedEventArgs e)
+        {
+            if (!e.GetCurrentPoint(edge).Properties.IsRightButtonPressed)
+            {
+                return;
+            }
+
+            if (Tree == null)
+            {
+                return;
+            }
+
+            edge.ContextMenu?.Close();
+            var menu = AreaOptionsMenu.Build(this, Tree, split, edge);
+            edge.ContextMenu = menu;
+            menu.Open(edge);
+            e.Handled = true;
         }
 
         private static GridSplitter CreateEdge()
