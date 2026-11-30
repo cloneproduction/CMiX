@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static ListTreeRowKey Key(TreeNode node) => ListTreeKeys.Of(node);
 
-        private ListTreeLight LightOf(Scene scene, TreeNode source)
+        private TreeLight LightOf(Scene scene, TreeNode source)
         {
             var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
             var row = snapshot.VisibleRows().Single(visible => ReferenceEquals(visible.Node, source));

@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private TreeBlock? block;
         private ListTreeRow? source;
         private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
-        private ListTreeLight? light;
+        private TreeLight? light;
 
         public TreeDrag(TreeCandidates candidates, TreePick pick, TreeDragNodes nodes, ListTreePress press)
         {

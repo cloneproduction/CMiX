@@ -6,9 +6,9 @@ using System.Collections.Generic;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 {
     // The keys are rows of the live snapshot. Every row that is not bright is dimmed.
-    public sealed class ListTreeLight
+    public sealed class TreeLight
     {
-        public ListTreeLight(IReadOnlySet<ListTreeRowKey> possibleTargets, IReadOnlySet<ListTreeRowKey> brightRows)
+        public TreeLight(IReadOnlySet<ListTreeRowKey> possibleTargets, IReadOnlySet<ListTreeRowKey> brightRows)
         {
             PossibleTargets = possibleTargets;
             BrightRows = brightRows;
