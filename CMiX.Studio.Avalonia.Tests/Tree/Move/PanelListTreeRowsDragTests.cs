@@ -49,16 +49,16 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
-        private ListTreeDragLook LookOf(TreeNode source, Func<TreeCandidate, bool> pick)
+        private TreeDragLook LookOf(TreeNode source, Func<TreeCandidate, bool> pick)
         {
             var live = ListTreeSnapshot.Of(scene.Tree.Roots);
             var row = live.RowOf(source)!;
             var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(live, row);
             var liveRows = ListTreeLiveRows.Of(live);
-            return ListTreeDragLook.Of(liveRows, row, candidates.First(pick), ListTreeBrightRows.Of(liveRows, row, candidates));
+            return TreeDragLook.Of(liveRows, row, candidates.First(pick), ListTreeBrightRows.Of(liveRows, row, candidates));
         }
 
-        private ListTreeDragLook Show(ListTreeDragLook look)
+        private TreeDragLook Show(TreeDragLook look)
         {
             Panel.ShowDrag(look);
             window.Settle();

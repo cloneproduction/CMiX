@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // During a drag, the hover and the selection marks hide and the holder of the candidate is the drop target.
-        public void ShowDrag(ListTreeDragLook look)
+        public void ShowDrag(TreeDragLook look)
         {
             isDragging = true;
             dropTarget = look.DropTarget;

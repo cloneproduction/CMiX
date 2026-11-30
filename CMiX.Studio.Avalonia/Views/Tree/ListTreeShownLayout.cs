@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly ListTreeSurfaces surfaces;
 
         private TreeArrangement arrangement = TreeArrangement.Empty;
-        private ListTreeDragLook? dragLook;
+        private TreeDragLook? dragLook;
 
         public ListTreeShownLayout(ListTreeRowControls rowControls, ListTreeSurfaces surfaces)
         {
@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // The rows take the places of the candidate of a drag, until the drag ends.
-        public void ShowDrag(ListTreeDragLook look)
+        public void ShowDrag(TreeDragLook look)
         {
             dragLook = look;
             Show();

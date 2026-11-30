@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(new[] { NodeEntityAt(0) }, nodes.Nodes);
         }
 
-        private ListTreeDragLook LookOf(TreeNode node)
+        private TreeDragLook LookOf(TreeNode node)
         {
             var drag = DragOf(node);
             return drag.PickCandidate(drag.Candidates[0])!;

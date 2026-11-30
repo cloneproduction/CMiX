@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly ListTreeSpareControls<RowListTree> spareRows = new();
 
         private TreeLayout layout = TreeArrangement.Empty.Layout;
-        private ListTreeDragLook? dragLook;
+        private TreeDragLook? dragLook;
 
         public ListTreeRowControls(PanelListTreeRows panel, ListTreeSurfaces surfaces)
         {
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Views
             ShowRows(rows, shown);
         }
 
-        public void ShowDrag(ListTreeDragLook look)
+        public void ShowDrag(TreeDragLook look)
         {
             dragLook = look;
             ShowRows(look.Rows, look.Layout);

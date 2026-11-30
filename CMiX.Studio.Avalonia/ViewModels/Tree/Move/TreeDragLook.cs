@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The tree during a drag: the rows and the layout of the current candidate, the light of each row and the drop target.
-    public sealed class ListTreeDragLook
+    public sealed class TreeDragLook
     {
         private readonly IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows;
         private readonly ListTreeLight light;
@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private bool isHolderRead;
         private bool? isSameParent;
 
-        private ListTreeDragLook(TreeCandidate candidate, IReadOnlyList<ListTreeRow> rows, IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows,
+        private TreeDragLook(TreeCandidate candidate, IReadOnlyList<ListTreeRow> rows, IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> liveRows,
             ListTreeLight light, TreeBlock block)
         {
             Candidate = candidate;
@@ -60,13 +60,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             }
         }
 
-        public static ListTreeDragLook Of(ListTreeLiveRows live, ListTreeRow source, TreeCandidate candidate, ListTreeLight light) =>
+        public static TreeDragLook Of(ListTreeLiveRows live, ListTreeRow source, TreeCandidate candidate, ListTreeLight light) =>
             Of(live, TreeBlock.Of(source), candidate, light);
 
-        public static ListTreeDragLook Of(ListTreeLiveRows live, TreeBlock block, TreeCandidate candidate, ListTreeLight light)
+        public static TreeDragLook Of(ListTreeLiveRows live, TreeBlock block, TreeCandidate candidate, ListTreeLight light)
         {
             var rows = candidate.Snapshot.VisibleRows().Select(row => row.Node != null ? row : row with { Node = live.NodeOf(row.Key.Model) }).ToArray();
-            return new ListTreeDragLook(candidate, rows, live.ByKey, light, block);
+            return new TreeDragLook(candidate, rows, live.ByKey, light, block);
         }
 
         // A row that the live tree does not have is new in the candidate: the moved row or its list. It stays bright.

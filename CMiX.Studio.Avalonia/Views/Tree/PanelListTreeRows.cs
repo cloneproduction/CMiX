@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal ListTreeSurfaces Surfaces => surfaces;
 
-        public void ShowDrag(ListTreeDragLook look)
+        public void ShowDrag(TreeDragLook look)
         {
             shown.ShowDrag(look);
             InvalidateMeasure();

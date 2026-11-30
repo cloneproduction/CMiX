@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeNode? KeyNearCard() =>
             keyedSlot != null && drag is { Look: { } look } keyed ? ListTreeNearCard.OfKey(look, keyed.Press) : null;
 
-        private string NoteOf(ListTreeDragLook look, TreeNode? near) =>
+        private string NoteOf(TreeDragLook look, TreeNode? near) =>
             ListTreeDragNote.WithNearCard(look, near, tree?.Shortcuts["Tree.Expand"]?.ToString());
 
         private void OnRested(object? sender, EventArgs e) => OpenNearCard();

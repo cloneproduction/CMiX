@@ -9,15 +9,15 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // The line under the tree during a drag: where the row goes and what the grey rows mean.
     public static class ListTreeDragNote
     {
-        public static string Of(ListTreeDragLook look) => $"Move into {NameOf(look)}. Grey rows can not take it.";
+        public static string Of(TreeDragLook look) => $"Move into {NameOf(look)}. Grey rows can not take it.";
 
         // The key is the gesture that opens the card at once.
-        public static string OfNearCard(ListTreeDragLook look, TreeNode card, string key) => $"{Of(look)} {key} opens {card.Header} now.";
+        public static string OfNearCard(TreeDragLook look, TreeNode card, string key) => $"{Of(look)} {key} opens {card.Header} now.";
 
         // With no near card or no key, the note is the plain note.
-        public static string WithNearCard(ListTreeDragLook look, TreeNode? card, string? key) =>
+        public static string WithNearCard(TreeDragLook look, TreeNode? card, string? key) =>
             card != null && key != null ? OfNearCard(look, card, key) : Of(look);
 
-        private static string NameOf(ListTreeDragLook look) => look.HolderNode?.Header ?? "the project";
+        private static string NameOf(TreeDragLook look) => look.HolderNode?.Header ?? "the project";
     }
 }

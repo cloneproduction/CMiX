@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         public IReadOnlyList<TreeCandidate> Candidates => made;
 
         // Null before the first pick, and when no place takes the row.
-        public ListTreeDragLook? Look { get; private set; }
+        public TreeDragLook? Look { get; private set; }
 
         // A card that opens during the drag has new places, so the candidates are made again.
         public void MakeCandidates(ListTreeSnapshot snapshot)
@@ -63,26 +63,26 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // The look stays the same object while the pick does not change.
-        public ListTreeDragLook? PickAt(TreePoint pointer)
+        public TreeDragLook? PickAt(TreePoint pointer)
         {
             if (block == null || light == null || made.Count == 0)
                 return Look = null;
 
             var picked = Look is { } shown ? pick.NearestOrCurrent(made, shown.Candidate, Press, pointer) : pick.Nearest(made, Press, pointer);
             if (!ReferenceEquals(picked, Look?.Candidate))
-                Look = ListTreeDragLook.Of(liveRows, block, picked, light);
+                Look = TreeDragLook.Of(liveRows, block, picked, light);
 
             return Look;
         }
 
         // A key of the grab picks the candidate itself, with no pointer.
-        public ListTreeDragLook? PickCandidate(TreeCandidate candidate)
+        public TreeDragLook? PickCandidate(TreeCandidate candidate)
         {
             if (block == null || light == null)
                 return Look = null;
 
             if (!ReferenceEquals(candidate, Look?.Candidate))
-                Look = ListTreeDragLook.Of(liveRows, block, candidate, light);
+                Look = TreeDragLook.Of(liveRows, block, candidate, light);
 
             return Look;
         }
