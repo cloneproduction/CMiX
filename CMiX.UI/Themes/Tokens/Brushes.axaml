@@ -29,7 +29,7 @@
 
     <!-- The tree. -->
     <SolidColorBrush x:Key="ListTreeRowDraggedBrush" Color="{DynamicResource TreeRowDragged}" />
-    <SolidColorBrush x:Key="ListTreeRowDimmedBandBrush" Color="{DynamicResource ListTreeRowDimmedBand}" />
+    <SolidColorBrush x:Key="ListTreeRowDimmedBandBrush" Color="{DynamicResource TreeRowDimmedBand}" />
     <SolidColorBrush x:Key="ListTreeRowCursorFrameBrush" Color="{DynamicResource ListTreeRowCursorFrame}" />
     <SolidColorBrush x:Key="ListTreeCardDropTargetBrush" Color="{DynamicResource ListTreeCardDropTarget}" />
 
