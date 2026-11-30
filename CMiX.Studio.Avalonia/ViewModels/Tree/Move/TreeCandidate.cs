@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // A legal slot with the tree as if the source were dropped on it. The place is the box of the moved row.
-    public sealed record ListTreeCandidate
+    public sealed record TreeCandidate
     {
         private readonly ListTreeSnapshot live;
         private readonly TreeBlock block;
@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private ListTreeSnapshot? snapshot;
         private TreeLayout? layout;
 
-        public ListTreeCandidate(TreeSlot slot, TreePlace place, ListTreeSnapshot live, TreeBlock block, TreeSizes sizes)
+        public TreeCandidate(TreeSlot slot, TreePlace place, ListTreeSnapshot live, TreeBlock block, TreeSizes sizes)
         {
             Slot = slot;
             Place = place;

@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
-        private ListTreeDragLook LookOf(TreeNode source, Func<ListTreeCandidate, bool> pick)
+        private ListTreeDragLook LookOf(TreeNode source, Func<TreeCandidate, bool> pick)
         {
             var live = ListTreeSnapshot.Of(scene.Tree.Roots);
             var row = live.RowOf(source)!;
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return look;
         }
 
-        private static bool IsInside(ListTreeCandidate candidate, TreeNode target) =>
+        private static bool IsInside(TreeCandidate candidate, TreeNode target) =>
             candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, target.Item);
 
         private RowListTree RowOf(ListTreeRowKey key) => Assert.IsType<RowListTree>(Panel.RowOf(key));

@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
             var source = snapshot.VisibleRows().Single(row => ReferenceEquals(row.Node, Entity(scene, 1)));
 
-            var light = ListTreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), source, Array.Empty<ListTreeCandidate>());
+            var light = ListTreeBrightRows.Of(ListTreeLiveRows.Of(snapshot), source, Array.Empty<TreeCandidate>());
 
             Assert.Equal(new[] { Key(scene.Group<EntitiesGroup>(0)) }, light.PossibleTargets);
             Assert.True(light.IsBright(source.Key));

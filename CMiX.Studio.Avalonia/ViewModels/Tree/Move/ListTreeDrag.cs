@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         private ListTreeLiveRows liveRows = ListTreeLiveRows.Of(new ListTreeSnapshot(Array.Empty<ListTreeRow>()));
         private TreeBlock? block;
         private ListTreeRow? source;
-        private IReadOnlyList<ListTreeCandidate> made = Array.Empty<ListTreeCandidate>();
+        private IReadOnlyList<TreeCandidate> made = Array.Empty<TreeCandidate>();
         private ListTreeLight? light;
 
         public ListTreeDrag(ListTreeCandidates candidates, ListTreePick pick, ListTreeDragNodes nodes, ListTreePress press)
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public ListTreePress Press { get; }
 
-        public IReadOnlyList<ListTreeCandidate> Candidates => made;
+        public IReadOnlyList<TreeCandidate> Candidates => made;
 
         // Null before the first pick, and when no place takes the row.
         public ListTreeDragLook? Look { get; private set; }
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             liveRows = ListTreeLiveRows.Of(snapshot);
             block = Nodes.BlockIn(liveRows);
             source = block?.Pressed;
-            made = block != null ? candidates.Of(snapshot, block) : Array.Empty<ListTreeCandidate>();
+            made = block != null ? candidates.Of(snapshot, block) : Array.Empty<TreeCandidate>();
             light = source != null ? ListTreeBrightRows.Of(liveRows, source, made) : null;
         }
 
@@ -76,7 +76,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // A key of the grab picks the candidate itself, with no pointer.
-        public ListTreeDragLook? PickCandidate(ListTreeCandidate candidate)
+        public ListTreeDragLook? PickCandidate(TreeCandidate candidate)
         {
             if (block == null || light == null)
                 return Look = null;

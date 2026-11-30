@@ -10,7 +10,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
     // During a drag, the rows where the source can land and the rows next to it stay bright.
     public static class ListTreeBrightRows
     {
-        public static ListTreeLight Of(ListTreeLiveRows live, ListTreeRow source, IEnumerable<ListTreeCandidate> candidates)
+        public static ListTreeLight Of(ListTreeLiveRows live, ListTreeRow source, IEnumerable<TreeCandidate> candidates)
         {
             var rows = live.ByKey;
             var targets = PossibleTargetsOf(rows, source, candidates);
@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         }
 
         private static IReadOnlySet<ListTreeRowKey> PossibleTargetsOf(
-            IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> rows, ListTreeRow source, IEnumerable<ListTreeCandidate> candidates)
+            IReadOnlyDictionary<ListTreeRowKey, ListTreeRow> rows, ListTreeRow source, IEnumerable<TreeCandidate> candidates)
         {
             var targets = candidates.Select(candidate => candidate.LiveHolderIn(rows)).OfType<ListTreeRowKey>().ToHashSet();
             if (source.Key.Parent is { } parent)

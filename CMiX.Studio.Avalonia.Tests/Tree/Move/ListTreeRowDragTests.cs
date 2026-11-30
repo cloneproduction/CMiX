@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private ListTreeDrag Drag => Assert.IsType<ListTreeDrag>(view.RowDrag.Drag);
 
-        private ListTreeCandidate Picked => Drag.Look!.Candidate;
+        private TreeCandidate Picked => Drag.Look!.Candidate;
 
         private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
@@ -78,13 +78,13 @@ namespace CMiX.Studio.Avalonia.Tests
         // The point where the candidate is at the distance zero.
         private double XOf(int depth) => PressX + (depth - Drag.Press.Depth) * PixelsPerLevel;
 
-        private double YOf(ListTreeCandidate candidate) => candidate.Place.Y + Drag.Press.GrabOffsetY;
+        private double YOf(TreeCandidate candidate) => candidate.Place.Y + Drag.Press.GrabOffsetY;
 
-        private void MoveTo(ListTreeCandidate candidate) => MoveTo(XOf(candidate.Place.Depth), YOf(candidate));
+        private void MoveTo(TreeCandidate candidate) => MoveTo(XOf(candidate.Place.Depth), YOf(candidate));
 
         private void Release() => TreeDragMouse.Release(window, last);
 
-        private ListTreeCandidate InsideOf(TreeNode card) =>
+        private TreeCandidate InsideOf(TreeNode card) =>
             Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
 
         private void AssertRowsAt(TreeLayout layout) =>

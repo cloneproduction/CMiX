@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static TreeNode FilterOfTheSecondLayer(Scene scene) => scene.Group<FiltersGroup>(1).Children[0];
 
-        private static IReadOnlyList<ListTreeCandidate> CandidatesOf(Scene scene, TreeNode source)
+        private static IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
         {
             var service = new TreeDropRules();
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // A candidate whose moved row is at the place. The pick reads only the place.
-        private static ListTreeCandidate CandidateAt(double y, int depth)
+        private static TreeCandidate CandidateAt(double y, int depth)
         {
             var scene = CreateScene();
             var candidate = CandidatesOf(scene, FilterOfTheSecondLayer(scene))[0];
@@ -52,13 +52,13 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The candidates of one scene, each of its own slot. The pick reads only the place.
-        private static IReadOnlyList<ListTreeCandidate> SlotsOfOneScene()
+        private static IReadOnlyList<TreeCandidate> SlotsOfOneScene()
         {
             var scene = CreateScene();
             return CandidatesOf(scene, FilterOfTheSecondLayer(scene));
         }
 
-        private static ListTreeCandidate At(ListTreeCandidate candidate, double y) => candidate with { Place = candidate.Place with { Y = y, Depth = 0 } };
+        private static TreeCandidate At(TreeCandidate candidate, double y) => candidate with { Place = candidate.Place with { Y = y, Depth = 0 } };
 
         private static ListTreePress PressAt(double x, double y) => new(new TreePoint(x, y), 0, 0);
 
@@ -139,7 +139,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Nearest_NoCandidate_ThrowsAnArgumentException()
         {
-            var candidates = Array.Empty<ListTreeCandidate>();
+            var candidates = Array.Empty<TreeCandidate>();
 
             var nearest = () => pick.Nearest(candidates, PressAt(0, 0), new TreePoint(0, 10));
 

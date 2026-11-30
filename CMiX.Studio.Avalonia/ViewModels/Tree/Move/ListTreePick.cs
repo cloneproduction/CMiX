@@ -32,12 +32,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return dx * dx + dy * dy;
         }
 
-        public ListTreeCandidate Nearest(IReadOnlyList<ListTreeCandidate> candidates, ListTreePress press, TreePoint pointer) =>
+        public TreeCandidate Nearest(IReadOnlyList<TreeCandidate> candidates, ListTreePress press, TreePoint pointer) =>
             candidates.MinBy(candidate => DistanceOf(candidate, press, pointer))
             ?? throw new ArgumentException("No candidates.", nameof(candidates));
 
         // A hand that shakes does not change the pick.
-        public ListTreeCandidate NearestOrCurrent(IReadOnlyList<ListTreeCandidate> candidates, ListTreeCandidate current, ListTreePress press, TreePoint pointer)
+        public TreeCandidate NearestOrCurrent(IReadOnlyList<TreeCandidate> candidates, TreeCandidate current, ListTreePress press, TreePoint pointer)
         {
             var nearest = Nearest(candidates, press, pointer);
             if (candidates.FirstOrDefault(candidate => candidate.Slot == current.Slot) is not { } kept)
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         }
 
         // Every row has the full width, so the pointer x gives the depth.
-        public double DistanceOf(ListTreeCandidate candidate, ListTreePress press, TreePoint pointer)
+        public double DistanceOf(TreeCandidate candidate, ListTreePress press, TreePoint pointer)
         {
             var dx = pointer.X - press.Pointer.X;
             var dy = pointer.Y - press.GrabOffsetY - candidate.Place.Y;

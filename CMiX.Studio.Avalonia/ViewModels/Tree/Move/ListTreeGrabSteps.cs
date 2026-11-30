@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return index < 0 ? drag.Candidates.Count - 1 : Math.Max(index - 1, 0);
         }
 
-        private static int IndexOf(IReadOnlyList<ListTreeCandidate> candidates, Func<ListTreeCandidate, bool> match)
+        private static int IndexOf(IReadOnlyList<TreeCandidate> candidates, Func<TreeCandidate, bool> match)
         {
             for (var i = 0; i < candidates.Count; i++)
                 if (match(candidates[i]))

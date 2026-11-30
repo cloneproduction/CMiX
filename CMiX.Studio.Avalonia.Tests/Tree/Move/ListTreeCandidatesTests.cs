@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The second entity of layer 1 of A shows under layer 2 of A too.
         private static Scene CreateSharedScene() => Opened(TreeFixtures.CreateScene([2, 2], ShareAnEntity));
 
-        private IReadOnlyList<ListTreeCandidate> CandidatesOf(Scene scene, TreeNode source)
+        private IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
         {
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
             var candidates = new ListTreeCandidates(new TreeSlots(service), service, TreeSizes.Default);

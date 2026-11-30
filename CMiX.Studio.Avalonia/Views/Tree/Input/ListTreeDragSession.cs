@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // The near card of a key waits for the key Tree.Expand: a rest needs the pointer.
-        public void ShowCandidate(ListTreeCandidate candidate)
+        public void ShowCandidate(TreeCandidate candidate)
         {
             var shown = drag?.Look;
             if (drag?.PickCandidate(candidate) is not { } look)

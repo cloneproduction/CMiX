@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
             MoveTo(PressX, y + 8);
         }
 
-        private void MoveOnto(ListTreeCandidate candidate) =>
+        private void MoveOnto(TreeCandidate candidate) =>
             MoveTo(PressX + (candidate.Place.Depth - Drag.Press.Depth) * 24, candidate.Place.Y + Drag.Press.GrabOffsetY);
 
         private void Release()
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
         }
 
-        private static bool IsBefore(ListTreeCandidate candidate, TreeNode node) =>
+        private static bool IsBefore(TreeCandidate candidate, TreeNode node) =>
             ReferenceEquals(candidate.Slot.Target, node) && candidate.Slot.Position == DropPosition.Before;
 
         // Entities 1, 2 and 4 of layer 1, and entity 2 is the selected node.
