@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public TreePlace Place { get; init; }
 
-        public ListTreeSnapshot Snapshot => snapshot ??= ListTreeMove.Of(live, block, Slot);
+        public ListTreeSnapshot Snapshot => snapshot ??= TreeMove.Of(live, block, Slot);
 
         public TreeLayout Layout => layout ??= TreeLayout.Of(Snapshot, sizes);
 

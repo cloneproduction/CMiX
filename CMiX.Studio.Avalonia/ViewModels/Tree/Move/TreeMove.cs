@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The snapshot as if the source or block were dropped on the slot. The live tree does not change.
-    public static class ListTreeMove
+    public static class TreeMove
     {
         public static ListTreeSnapshot Of(ListTreeSnapshot snapshot, ListTreeRow source, TreeSlot slot) => Of(snapshot, TreeBlock.Of(source), slot);
 

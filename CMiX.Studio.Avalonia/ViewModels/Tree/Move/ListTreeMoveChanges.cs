@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
-    // The live rows that one move changes, as ListTreeMove changes them. Every other row keeps its live count.
+    // The live rows that one move changes, as TreeMove changes them. Every other row keeps its live count.
     internal sealed class ListTreeMoveChanges
     {
         private readonly ListTreeMovePlan plan;

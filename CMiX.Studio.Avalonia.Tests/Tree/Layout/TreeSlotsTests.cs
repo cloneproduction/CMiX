@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var live = ListTreeSnapshot.Of(scene.Tree.Roots);
             var place = new ListPlace(((Entity)Entity(scene, 0, 1).Item!).ModifierManager, 1);
             var slot = new TreeSlots(service).Of(live, source).Single(found => found.ListPlace == place);
-            return ListTreeMove.Of(live, live.VisibleRows().Single(row => ReferenceEquals(row.Node, source)), slot);
+            return TreeMove.Of(live, live.VisibleRows().Single(row => ReferenceEquals(row.Node, source)), slot);
         }
 
         private static TreeNode Entity(Scene scene, int layer, int index) => scene.Group<EntitiesGroup>(layer).Children[index];

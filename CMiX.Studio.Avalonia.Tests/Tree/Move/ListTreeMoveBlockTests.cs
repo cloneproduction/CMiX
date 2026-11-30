@@ -15,14 +15,14 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.ListTreeScenes;
-using static CMiX.Studio.Avalonia.Tests.ListTreeMoveTests;
+using static CMiX.Studio.Avalonia.Tests.TreeMoveTests;
 using Scene = CMiX.Studio.Avalonia.Tests.Support.TreeFixtures.Scene;
 using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The move of a block of rows against the real block drop, and the blocks that a list refuses.
-    // The scenes are the scenes of ListTreeMoveTests.
+    // The scenes are the scenes of TreeMoveTests.
     public class ListTreeMoveBlockTests
     {
         private static readonly string[] Blocks =
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
         {
-            var moved = ListTreeMove.Of(snapshot, block, slot);
+            var moved = TreeMove.Of(snapshot, block, slot);
             return moved.RowOf(block.Pressed.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;
         }
 
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 var slot = SlotsOf(snapshot, block)[index];
                 var items = nodes.Nodes.Select(node => node.Item!).ToArray();
 
-                var expected = ShownRowsOutsideTheBlock(ListTreeMove.Of(snapshot, block, slot), items);
+                var expected = ShownRowsOutsideTheBlock(TreeMove.Of(snapshot, block, slot), items);
                 await scene.Tree.DropBlockAsync(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
 
                 Assert.Equal(expected, ShownRowsOutsideTheBlock(ListTreeSnapshot.Of(scene.Tree.Roots), items));
@@ -212,7 +212,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var block = BlockOf(snapshot, new BlockNodes(entities, 1));
             var slot = SlotsOf(snapshot, block).Single(slot => ReferenceEquals(slot.Target, target) && slot.Position == DropPosition.Before);
 
-            var moved = ListTreeMove.Of(snapshot, block, slot);
+            var moved = TreeMove.Of(snapshot, block, slot);
 
             var holder = ListTreeKeys.Of(scene.Group<EntitiesGroup>(1));
             var items = entities.Select(entity => (object)entity.Item!).Append(target.Item!);

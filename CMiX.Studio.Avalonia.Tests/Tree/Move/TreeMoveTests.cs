@@ -21,7 +21,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The move of one row against the real drop. ListTreeMoveBlockTests moves a block.
-    public class ListTreeMoveTests
+    public class TreeMoveTests
     {
         // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
         // B has an empty layer that is closed and a layer with one entity. Every empty list is closed.
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static ListTreeSnapshot MoveOf(Scene scene, TreeNode source, TreeSlot slot)
         {
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
-            return ListTreeMove.Of(snapshot, RowOf(snapshot, source), slot);
+            return TreeMove.Of(snapshot, RowOf(snapshot, source), slot);
         }
 
         private static TreeSlot InsideSlot(TreeNode source, TreeNode card) =>
@@ -189,7 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static TreePlace? PlaceByMoveOf(ListTreeSnapshot snapshot, ListTreeRow source, TreeSlot slot)
         {
-            var moved = ListTreeMove.Of(snapshot, source, slot);
+            var moved = TreeMove.Of(snapshot, source, slot);
             return moved.RowOf(source.Node!) is { } row ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(row.Key) : null;
         }
 
@@ -216,7 +216,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var source = Entity(scene, 0);
             var snapshot = ListTreeSnapshot.Of(scene.Tree.Roots);
 
-            var moved = ListTreeMove.Of(snapshot, RowOf(snapshot, source), InsideSlot(source, scene.LayerNodeOfA(1)));
+            var moved = TreeMove.Of(snapshot, RowOf(snapshot, source), InsideSlot(source, scene.LayerNodeOfA(1)));
 
             Assert.Same(RowOf(snapshot, scene.NodeB), RowOf(moved, ListTreeKeys.Of(scene.NodeB)));
             Assert.NotSame(RowOf(snapshot, scene.NodeA), RowOf(moved, ListTreeKeys.Of(scene.NodeA)));
