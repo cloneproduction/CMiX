@@ -12,11 +12,11 @@ namespace CMiX.UI.Areas
     public static class AreaOptionsMenu
     {
         public const string Title = "Area";
-        public const string SplitVerticalId = "split-vertical";
-        public const string SplitHorizontalId = "split-horizontal";
-        public const string JoinFirstId = "join-first";
-        public const string JoinSecondId = "join-second";
-        public const string SwapId = "swap";
+        public const string SplitVerticalId = "area.split-vertical";
+        public const string SplitHorizontalId = "area.split-horizontal";
+        public const string JoinFirstId = "area.join-first";
+        public const string JoinSecondId = "area.join-second";
+        public const string SwapId = "area.swap";
         private const int AreasOfASplit = 2;
 
         public static ContextMenu Build(PanelAreas panel, AreaTree tree, AreaSplit split, Control edge)

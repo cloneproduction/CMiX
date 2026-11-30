@@ -145,6 +145,8 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(new object?[] { AreaOptionsMenu.Title, "-", "Vertical Split", "Horizontal Split", "-", "Join Left", "Join Right", "Swap Areas" },
                 rows.Select(row => row.Header));
+            Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.join-first", "area.join-second", "area.swap" },
+                rows.Select(MenuAnchor.GetId).OfType<string>());
             Assert.Equal("Join Left", Row(menu, AreaOptionsMenu.JoinFirstId).Header);
             Assert.Equal("Join Right", Row(menu, AreaOptionsMenu.JoinSecondId).Header);
             Assert.True(MenuAnchor.GetIsAnchor(Row(menu, AreaOptionsMenu.SplitVerticalId)));
