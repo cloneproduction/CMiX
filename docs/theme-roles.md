@@ -110,8 +110,8 @@ The size tokens follow the same grammar, with no state: `PaddingControl`, `Paddi
 | `RowHover` | `SurfaceRowHover` |
 | `RowSelected` | `SurfaceRowSelected` |
 | `RowSelectedHover` | `SurfaceRowSelectedHover` |
-| `ListTreeRowDragged` | `SurfaceRowDragged` |
-| `ListTreeRowDimmedBand` | `SurfaceRowMuted` |
+| `TreeRowDragged` | `SurfaceRowDragged` |
+| `TreeRowDimmedBand` | `SurfaceRowMuted` |
 | `SliderFill` | `SurfaceFill` |
 | `PanelBackgroundLevel1Brush` to `3` | remove, use `SurfacePanel`, `SurfaceCard`, `SurfaceControl` |
 | `HintStripBackgroundBrush`, `ListTreeToolbarBackgroundBrush` | `SurfaceToolbar`, one value for both |
@@ -124,7 +124,7 @@ The size tokens follow the same grammar, with no state: `PaddingControl`, `Paddi
 | `OutlineWidget` | `OutlineControl` |
 | `Separator` | `OutlineSeparator` |
 | `PanelSideOutline` | `OutlineSide` |
-| `ListTreeRowCursorFrame` | `OutlineRowCursor` (open: Cursor is not in a list yet) |
+| `TreeRowCursorFrame` | `OutlineRowCursor` (open: Cursor is not in a list yet) |
 | `KeyCapBorderBrush` | open: a `KeyCap` place |
 
 ### Text
