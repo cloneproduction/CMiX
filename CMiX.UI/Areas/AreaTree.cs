@@ -17,15 +17,24 @@ namespace CMiX.UI.Areas
 
         private AreaNode root;
         private AreaLeaf? maximized;
+        private EventHandler? changed;
 
         public AreaTree(AreaNode root)
         {
             this.root = root;
-            WatchNodes();
         }
 
         // Raised at a change of Root or of a property of a node in the tree. A change of Maximized raises nothing.
-        public event EventHandler? Changed;
+        // The tree watches its nodes from the first handler on.
+        public event EventHandler? Changed
+        {
+            add
+            {
+                WatchNodes();
+                changed += value;
+            }
+            remove => changed -= value;
+        }
 
         public AreaNode Root
         {
@@ -135,7 +144,7 @@ namespace CMiX.UI.Areas
         private void OnTreeChanged()
         {
             WatchNodes();
-            Changed?.Invoke(this, EventArgs.Empty);
+            changed?.Invoke(this, EventArgs.Empty);
         }
 
         // Watches the nodes in the tree and stops to watch the nodes that left it.

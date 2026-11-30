@@ -40,20 +40,28 @@ namespace CMiX.UI.Areas
         public static readonly StyledProperty<KeyGesture?> MaximizeGestureProperty =
             AvaloniaProperty.Register<PanelAreas, KeyGesture?>(nameof(MaximizeGesture));
 
+        private const string SplitterColumnOverlapKey = "SplitterColumnOverlap";
+        private const string SplitterRowOverlapKey = "SplitterRowOverlap";
+
         private static readonly StyledProperty<double> AreaMinSizeTokenProperty =
             AvaloniaProperty.Register<PanelAreas, double>("AreaMinSizeToken");
+
+        private static readonly StyledProperty<Thickness> SplitterColumnOverlapTokenProperty =
+            AvaloniaProperty.Register<PanelAreas, Thickness>("SplitterColumnOverlapToken");
+
+        private static readonly StyledProperty<Thickness> SplitterRowOverlapTokenProperty =
+            AvaloniaProperty.Register<PanelAreas, Thickness>("SplitterRowOverlapToken");
 
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaLeaf, Control> placeholders = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
         private readonly Panel gridLayer = new();
         private readonly Dictionary<Control, ContextMenu> openMenus = new();
+        private bool prepared;
 
         public PanelAreas()
         {
             ToggleMaximizeCommand = new RelayCommand(ToggleMaximize);
-            Children.Add(gridLayer);
-            this.Bind(AreaMinSizeTokenProperty, this.GetResourceObservable(AreaMinSizeKey));
         }
 
         public AreaTree? Tree
@@ -144,25 +152,38 @@ namespace CMiX.UI.Areas
             {
                 ApplyAreaMinSizes();
             }
+            else if (change.Property == SplitterColumnOverlapTokenProperty || change.Property == SplitterRowOverlapTokenProperty)
+            {
+                ApplyOverlaps();
+            }
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
+            Prepare();
             ShowTree(Tree);
         }
 
         // The tree and its splits keep no reference to a detached panel, so a closed window does not stay alive.
+        // The hosts, the placeholders and the grids stay, so a panel that is attached again shows the same hosts.
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
-            HideTree(Tree);
+            Unwatch(Tree);
         }
 
-        // The grid layer gives the size. A host takes the size of its cell.
+        // The grid layer gives the size. A host takes the size of its cell. When a leaf is maximized, its host gives the size.
         protected override Size MeasureOverride(Size availableSize)
         {
             gridLayer.Measure(availableSize);
+            var maximized = Tree?.Maximized;
+            if (maximized != null && hosts.TryGetValue(maximized, out var host))
+            {
+                host.Measure(availableSize);
+                return host.DesiredSize;
+            }
+
             return gridLayer.DesiredSize;
         }
 
@@ -219,18 +240,35 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // A panel that is not in the visual tree shows the tree when it is attached.
+        // The grid layer and the tokens come at the first attach, because a constructor only assigns fields.
+        private void Prepare()
+        {
+            if (prepared)
+            {
+                return;
+            }
+
+            prepared = true;
+            Children.Add(gridLayer);
+            this.Bind(AreaMinSizeTokenProperty, this.GetResourceObservable(AreaMinSizeKey));
+            this.Bind(SplitterColumnOverlapTokenProperty, this.GetResourceObservable(SplitterColumnOverlapKey));
+            this.Bind(SplitterRowOverlapTokenProperty, this.GetResourceObservable(SplitterRowOverlapKey));
+        }
+
+        // A panel that is not in the visual tree shows the new tree when it is attached.
         private void ReplaceTree(AreaTree? oldTree, AreaTree? newTree)
         {
+            Unwatch(oldTree);
+            ForgetAll();
             if (this.GetVisualRoot() == null)
             {
                 return;
             }
 
-            HideTree(oldTree);
             ShowTree(newTree);
         }
 
+        // The views that the panel has already stay. A change of the tree while the panel was detached shows now.
         private void ShowTree(AreaTree? tree)
         {
             if (tree == null)
@@ -239,18 +277,29 @@ namespace CMiX.UI.Areas
             }
 
             tree.PropertyChanged += OnTreeChanged;
+            Prune();
+            foreach (var pair in grids.ToList())
+            {
+                pair.Key.PropertyChanged += OnSplitChanged;
+                LayOutCells(pair.Key, pair.Value);
+                PlaceCells(pair.Key, pair.Value);
+            }
+
             ShowRoot(tree);
             ShowHosts();
         }
 
-        private void HideTree(AreaTree? tree)
+        private void Unwatch(AreaTree? tree)
         {
             if (tree != null)
             {
                 tree.PropertyChanged -= OnTreeChanged;
             }
 
-            ForgetAll();
+            foreach (var split in grids.Keys)
+            {
+                split.PropertyChanged -= OnSplitChanged;
+            }
         }
 
         private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
@@ -402,7 +451,6 @@ namespace CMiX.UI.Areas
             return placeholder;
         }
 
-        // The grid layer stays the last child, so it lies over the hosts.
         private void CreateHost(AreaLeaf leaf)
         {
             var host = new Border { DataContext = leaf };
@@ -410,8 +458,35 @@ namespace CMiX.UI.Areas
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
             host.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(host, e, () => AreaOptionsMenu.BuildForArea(this, leaf, host)));
             host.AddHandler(ContextMenuTitled.RowsRequestedEvent, (s, e) => AddAreaEntry(host, leaf, e));
+            Children.Insert(HostIndexOf(leaf), host);
             hosts[leaf] = host;
-            Children.Insert(0, host);
+        }
+
+        // A new host goes before the host of the next leaf in reading order, so the Tab key goes through the areas in that order.
+        // The grid layer stays the last child, so it lies over the hosts.
+        private int HostIndexOf(AreaLeaf leaf)
+        {
+            var end = Children.IndexOf(gridLayer);
+            if (Tree == null)
+            {
+                return end;
+            }
+
+            var after = false;
+            foreach (var other in Tree.Leaves())
+            {
+                if (after && hosts.TryGetValue(other, out var next))
+                {
+                    return Children.IndexOf(next);
+                }
+
+                if (other == leaf)
+                {
+                    after = true;
+                }
+            }
+
+            return end;
         }
 
         // A right click that no content handles opens the Area menu of the owner. A text box and a popup keep their right click.
@@ -567,7 +642,7 @@ namespace CMiX.UI.Areas
             }
         }
 
-        private static void TurnEdge(AreaSplit split, GridSplitter edge)
+        private void TurnEdge(AreaSplit split, GridSplitter edge)
         {
             if (split.Direction == SplitDirection.Horizontal)
             {
@@ -582,7 +657,29 @@ namespace CMiX.UI.Areas
                 edge.ResizeDirection = GridResizeDirection.Rows;
             }
 
+            ApplyOverlap(split, edge);
             SetCell(edge, split.Direction, EdgeCell);
+        }
+
+        private void ApplyOverlaps()
+        {
+            foreach (var pair in grids)
+            {
+                ApplyOverlap(pair.Key, pair.Value.Edge);
+            }
+        }
+
+        // The overlap puts the edge over the line between the two cells, so the edge takes no room of its own.
+        private void ApplyOverlap(AreaSplit split, GridSplitter edge)
+        {
+            if (split.Direction == SplitDirection.Horizontal)
+            {
+                edge.Margin = GetValue(SplitterColumnOverlapTokenProperty);
+            }
+            else
+            {
+                edge.Margin = GetValue(SplitterRowOverlapTokenProperty);
+            }
         }
 
         // Puts the control in the column of the cell when the direction is Horizontal, else in the row of the cell.

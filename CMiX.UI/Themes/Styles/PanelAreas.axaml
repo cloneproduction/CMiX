@@ -3,20 +3,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:areas="using:CMiX.UI.Areas">
 
-    <!-- The edge of a split of PanelAreas. The class is the direction of the split. The overlap puts the edge over the line
-         between the two areas, so the edge takes no room of its own. -->
+    <!-- The edge of a split of PanelAreas. The class is the direction of the split. PanelAreas sets the overlap of the edge. -->
     <Style Selector="areas|GridSplitterEdge">
         <Setter Property="Theme" Value="{DynamicResource GridSplitterCMiX}" />
     </Style>
 
     <Style Selector="areas|GridSplitterEdge.horizontal">
         <Setter Property="Width" Value="{DynamicResource SplitterSize}" />
-        <Setter Property="Margin" Value="{DynamicResource SplitterColumnOverlap}" />
     </Style>
 
     <Style Selector="areas|GridSplitterEdge.vertical">
         <Setter Property="Height" Value="{DynamicResource SplitterSize}" />
-        <Setter Property="Margin" Value="{DynamicResource SplitterRowOverlap}" />
     </Style>
 
 </Styles>

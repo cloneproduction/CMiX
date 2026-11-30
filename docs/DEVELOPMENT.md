@@ -779,8 +779,9 @@ a swap and a maximize do not move a host. The grid layer lies over the hosts. In
 with the two children and the edge, and a leaf is an empty placeholder. The placeholder has no background, so a
 pointer goes through it to the host below. `ArrangeOverride` arranges the grid layer first, then gives each host the
 bounds of the placeholder of its leaf. The edge is a `GridSplitterEdge` with the class `edge`, and the class `horizontal` or `vertical` of the direction
-of the split. The styles in `Themes/Styles/PanelAreas.axaml` give it the theme `GridSplitterCMiX`, its size and its
-overlap. It takes no room: the overlap tokens cover it. The end of a drag writes the ratio into the split. The leaf is the data context of
+of the split. The styles in `Themes/Styles/PanelAreas.axaml` give it the theme `GridSplitterCMiX` and its size.
+`PanelAreas` sets its overlap as its margin, from the tokens `SplitterColumnOverlap` and `SplitterRowOverlap`. It takes
+no room: the overlap tokens cover it. The end of a drag writes the ratio into the split. The leaf is the data context of
 its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
 `NameToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `MainViewModel`.
 The host never leaves the window, so this binding, the focus and the attach hooks of the content stay. Each cell of a

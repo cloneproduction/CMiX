@@ -564,5 +564,80 @@ namespace CMiX.UI.Tests
 
             Assert.Same(shown.HostOf(shown.Inspector).Child, focusManager.GetFocusedElement());
         }
+
+        private static void Reattach(AreaScreen areas)
+        {
+            areas.Window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+            areas.Window.Content = areas.Panel;
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Attach_AfterADetach_KeepsTheHostsAndFollowsTheTree()
+        {
+            using var areas = Show(0.3);
+            var leaves = new[] { areas.Tree, areas.Inspector, areas.Tabs };
+            var hosts = leaves.Select(leaf => areas.HostOf(leaf)).ToList();
+            var edge = areas.EdgeOf(areas.Root);
+
+            Reattach(areas);
+
+            for (var i = 0; i < leaves.Length; i++)
+            {
+                Assert.Same(hosts[i], areas.Panel.HostOf(leaves[i]));
+                Assert.NotNull(hosts[i].GetVisualRoot());
+            }
+
+            Assert.Same(edge, areas.EdgeOf(areas.Root));
+            areas.Root.Ratio = 0.5;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(areas.Panel.Bounds.Width * 0.5, hosts[0].Bounds.Width, ColumnTolerance);
+        }
+
+        [AvaloniaFact]
+        public void Attach_AfterASplitWhileDetached_ShowsTheNewAreaAndKeepsTheOtherHosts()
+        {
+            using var areas = Show(0.3);
+            var inspector = areas.HostOf(areas.Inspector);
+            areas.Window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+
+            var split = areas.Areas.SplitArea(areas.Tabs, SplitDirection.Horizontal);
+            areas.Window.Content = areas.Panel;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(inspector, areas.Panel.HostOf(areas.Inspector));
+            var added = areas.HostOf((AreaLeaf)split.Second);
+            Assert.NotNull(added.GetVisualRoot());
+            Assert.True(added.Bounds.X > areas.HostOf(areas.Tabs).Bounds.X);
+        }
+
+        [AvaloniaFact]
+        public void MaximizeArea_InAStackPanel_KeepsADesiredSizeAboveZero()
+        {
+            var areas = new AreaScreen(0.3);
+            areas.Panel.Tree = areas.Areas;
+            var window = TestWindow.Show(new StackPanel { Children = { areas.Panel } }, WindowWidth, WindowHeight);
+
+            areas.Areas.MaximizeArea(areas.Inspector);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(areas.Panel.DesiredSize.Height > 0, $"The panel asks for {areas.Panel.DesiredSize.Height}.");
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void SplitArea_AnAreaInTheMiddle_PutsTheHostsInTheReadingOrderOfTheLeaves()
+        {
+            using var areas = Show(0.3);
+
+            areas.Areas.SplitArea(areas.Inspector, SplitDirection.Horizontal);
+            Dispatcher.UIThread.RunJobs();
+
+            var children = areas.Panel.Children;
+            Assert.Equal(areas.Areas.Leaves(), children.Take(children.Count - 1).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
+            Assert.IsNotType<Border>(children.Last());
+        }
     }
 }
