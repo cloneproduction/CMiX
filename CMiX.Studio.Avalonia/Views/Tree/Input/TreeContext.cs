@@ -13,9 +13,9 @@ using CMiX.UI.KeyHints;
 namespace CMiX.Studio.Avalonia.Views
 {
     // What the behaviors of the tree share: the named controls of the view, its lifetime, its state and its Add panel.
-    internal sealed class ListTreeContext
+    internal sealed class TreeContext
     {
-        public ListTreeContext(PanelProjectTree owner)
+        public TreeContext(PanelProjectTree owner)
         {
             Owner = owner;
             Rows = owner.Rows;

@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private ProjectTree? watched;
 
-        protected ListTreeContext Context => AssociatedObject!.Context;
+        protected TreeContext Context => AssociatedObject!.Context;
 
         protected T Part<T>() where T : TreeBehavior => Context.Part<T>();
 

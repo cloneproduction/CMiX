@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             InitializeComponent();
 
-            Context = new ListTreeContext(this);
+            Context = new TreeContext(this);
             hooks = BuildHooks();
             KeyBindingTextGuard.Install(this);
         }
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Views
         private void CloseRowsInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
             Context.Part<ListTreeScreenRequests>().CloseRowsInView(node, close);
 
-        internal ListTreeContext Context { get; }
+        internal TreeContext Context { get; }
 
         internal bool IsActiveView => watched?.IsActiveView(hooks) == true;
 
