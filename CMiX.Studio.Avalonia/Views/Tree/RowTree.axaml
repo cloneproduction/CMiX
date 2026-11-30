@@ -138,7 +138,7 @@
 
         <!-- The dragged row sits at its landing place: a full width surface, white text, the icon in its kind colour. -->
         <Style Selector="Views|RowTree:dragged">
-            <Setter Property="Background" Value="{DynamicResource ListTreeRowDraggedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TreeRowDraggedBrush}" />
         </Style>
         <Style Selector="Views|RowTree:dragged Border#band">
             <Setter Property="Background" Value="Transparent" />

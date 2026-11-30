@@ -48,7 +48,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("ListTreeRowDraggedBrush", 0.16)]
+        [InlineData("TreeRowDraggedBrush", 0.16)]
         [InlineData("ListTreeCardDropTargetBrush", 0.05)]
         public void Surface_EachOpaqueKey_IsWhiteOverTheTreeBackground(string key, double strength)
         {
@@ -60,7 +60,7 @@ namespace CMiX.UI.Tests
         [InlineData("RowHoverBrush", "#17FFFFFF")]
         [InlineData("RowSelectedBrush", "#1FFFFFFF")]
         [InlineData("RowSelectedHoverBrush", "#29FFFFFF")]
-        [InlineData("ListTreeRowDraggedBrush", "#FF424242")]
+        [InlineData("TreeRowDraggedBrush", "#FF424242")]
         [InlineData("ListTreeRowDimmedBandBrush", "#05FFFFFF")]
         [InlineData("ListTreeRowCursorFrameBrush", "#73FFFFFF")]
         public void Brush_EachKey_HasTheColourOfTheSpec(string key, string expected)
