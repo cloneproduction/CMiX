@@ -16,7 +16,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The list tree pushes its pointer and its focus into its view state, and the hooks of TreeViewSet read that state.
-    public class ListTreeViewStateInputTests : IDisposable
+    public class TreeViewStateInputTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
         private readonly Window window;
@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly Button outside = new() { Content = "Outside" };
         private readonly TextBox outsideText = new();
 
-        public ListTreeViewStateInputTests()
+        public TreeViewStateInputTests()
         {
             (window, view) = ListTreeTestScreen.Show(scene.Tree, 400, 900, outside, outsideText);
         }

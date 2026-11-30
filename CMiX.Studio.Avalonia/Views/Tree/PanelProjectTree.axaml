@@ -8,7 +8,7 @@
 
     <!-- The behaviors watch the tree in this order. -->
     <i:Interaction.Behaviors>
-        <Views:ListTreeViewStateInput />
+        <Views:TreeViewStateInput />
         <Views:TreeScreenRequests />
         <Views:TreeFocusKeeper />
         <Views:TreePressFocus />
