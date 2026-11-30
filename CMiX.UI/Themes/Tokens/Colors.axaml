@@ -43,7 +43,7 @@
     <!-- The tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it. -->
     <Color x:Key="TreeRowDragged">#FF424242</Color>
     <Color x:Key="TreeRowDimmedBand">#05FFFFFF</Color>
-    <Color x:Key="ListTreeRowCursorFrame">#73FFFFFF</Color>
+    <Color x:Key="TreeRowCursorFrame">#73FFFFFF</Color>
     <Color x:Key="ListTreeCardDropTarget">#FF292929</Color>
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->

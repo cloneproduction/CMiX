@@ -30,7 +30,7 @@
     <!-- The tree. -->
     <SolidColorBrush x:Key="ListTreeRowDraggedBrush" Color="{DynamicResource TreeRowDragged}" />
     <SolidColorBrush x:Key="ListTreeRowDimmedBandBrush" Color="{DynamicResource TreeRowDimmedBand}" />
-    <SolidColorBrush x:Key="ListTreeRowCursorFrameBrush" Color="{DynamicResource ListTreeRowCursorFrame}" />
+    <SolidColorBrush x:Key="ListTreeRowCursorFrameBrush" Color="{DynamicResource TreeRowCursorFrame}" />
     <SolidColorBrush x:Key="ListTreeCardDropTargetBrush" Color="{DynamicResource ListTreeCardDropTarget}" />
 
     <!-- The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest,
