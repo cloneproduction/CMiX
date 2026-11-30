@@ -22,13 +22,13 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The hover and the selection of the list tree: surfaces and text, measured on the rows and the card areas.
-    public class ListTreeHoverAndSelectionTests : IDisposable
+    public class TreeHoverAndSelectionTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public ListTreeHoverAndSelectionTests()
+        public TreeHoverAndSelectionTests()
         {
             scene.Tree.SelectedNode = null;
             var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
