@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -11,6 +12,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas
 {
@@ -42,6 +44,11 @@ namespace CMiX.UI.Areas
         private AreaLeaf? areaUnderPointer;
         private bool isPrunePosted;
 
+        public PanelAreas()
+        {
+            ToggleMaximizeCommand = new RelayCommand(ToggleMaximize);
+        }
+
         public AreaTree? Tree
         {
             get => GetValue(TreeProperty);
@@ -61,6 +68,9 @@ namespace CMiX.UI.Areas
             get => areaUnderPointer;
             private set => SetAndRaise(AreaUnderPointerProperty, ref areaUnderPointer, value);
         }
+
+        // Restores the tree when an area is maximized. Else maximizes the area under the pointer.
+        public ICommand ToggleMaximizeCommand { get; }
 
         // The host of the leaf, or null when the leaf is not shown.
         public Border? HostOf(AreaLeaf leaf)
@@ -111,18 +121,91 @@ namespace CMiX.UI.Areas
             }
 
             newTree.PropertyChanged += OnTreeChanged;
-            Child = ViewOf(newTree.Root);
+            ShowAreas(newTree);
         }
 
         private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(AreaTree.Root) || Tree == null)
+            if (Tree == null)
             {
                 return;
             }
 
-            Child = ViewOf(Tree.Root);
-            PostPrune();
+            if (e.PropertyName == nameof(AreaTree.Root))
+            {
+                ShowAreas(Tree);
+                PostPrune();
+            }
+            else if (e.PropertyName == nameof(AreaTree.Maximized))
+            {
+                ShowAreas(Tree);
+            }
+        }
+
+        private void ToggleMaximize()
+        {
+            if (Tree == null)
+            {
+                return;
+            }
+
+            if (Tree.Maximized != null)
+            {
+                Tree.RestoreAreas();
+            }
+            else if (AreaUnderPointer != null)
+            {
+                Tree.MaximizeArea(AreaUnderPointer);
+            }
+        }
+
+        // Shows the tree with each host in its cell. A maximized leaf then leaves its cell and becomes the one child.
+        // The grids stay alive while a leaf is maximized, so a restore keeps the ratios.
+        private void ShowAreas(AreaTree tree)
+        {
+            Child = ViewOf(tree.Root);
+            PlaceHostsBack(tree.Root);
+            ShowMaximized();
+        }
+
+        private void ShowMaximized()
+        {
+            var leaf = Tree?.Maximized;
+            if (leaf == null)
+            {
+                return;
+            }
+
+            var host = HostOf(leaf);
+            if (host == null || host.Parent == this)
+            {
+                return;
+            }
+
+            Detach(host);
+            Child = host;
+        }
+
+        // Puts each host that left its cell back into the cell of its leaf.
+        private void PlaceHostsBack(AreaNode node)
+        {
+            if (node is not AreaSplit split || !grids.TryGetValue(split, out var grid))
+            {
+                return;
+            }
+
+            PlaceHostBack(split, grid, AreaSide.First, split.First);
+            PlaceHostBack(split, grid, AreaSide.Second, split.Second);
+        }
+
+        private void PlaceHostBack(AreaSplit split, SplitGrid grid, AreaSide side, AreaNode child)
+        {
+            if (child is AreaLeaf leaf && hosts.TryGetValue(leaf, out var host) && host.Parent != grid.Grid)
+            {
+                PlaceCell(split, grid, side, ViewOf(leaf));
+            }
+
+            PlaceHostsBack(child);
         }
 
         private void OnSplitChanged(object? sender, PropertyChangedEventArgs e)
@@ -135,11 +218,13 @@ namespace CMiX.UI.Areas
             if (e.PropertyName == nameof(AreaSplit.First))
             {
                 PlaceCell(split, grid, AreaSide.First, ViewOf(split.First));
+                ShowMaximized();
                 PostPrune();
             }
             else if (e.PropertyName == nameof(AreaSplit.Second))
             {
                 PlaceCell(split, grid, AreaSide.Second, ViewOf(split.Second));
+                ShowMaximized();
                 PostPrune();
             }
             else if (e.PropertyName == nameof(AreaSplit.Ratio))

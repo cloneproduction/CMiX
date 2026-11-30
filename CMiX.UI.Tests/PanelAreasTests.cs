@@ -338,5 +338,160 @@ namespace CMiX.UI.Tests
             Assert.Equal(grid.Bounds.Height, edge.Bounds.Height, Tolerance);
             Assert.True(Host(areas, areas.Tabs).Bounds.X > Host(areas, areas.Inspector).Bounds.X);
         }
+
+        private sealed class ShownAreas
+        {
+            public ShownAreas(ThreeAreas areas, Window window)
+            {
+                Areas = areas;
+                Window = window;
+            }
+
+            public ThreeAreas Areas { get; }
+
+            public Window Window { get; }
+        }
+
+        // The leaves have a content that the pointer can hit.
+        private static ShownAreas ShowWithPointer()
+        {
+            var areas = new ThreeAreas(0.3);
+            areas.Panel.LeafTemplate = new FuncDataTemplate<AreaLeaf>((leaf, _) => new Panel { Background = Brushes.Transparent });
+            areas.Panel.Tree = areas.Areas;
+            var window = TestWindow.Show(areas.Panel, WindowWidth, WindowHeight);
+            TestWindow.Render();
+            return new ShownAreas(areas, window);
+        }
+
+        private static Point CenterOf(Control control, Window window) =>
+            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+        private static void MoveOver(ShownAreas shown, AreaLeaf leaf)
+        {
+            shown.Window.MouseMove(CenterOf(Host(shown.Areas, leaf), shown.Window));
+            Settle();
+        }
+
+        [AvaloniaFact]
+        public void MaximizeArea_ALeaf_ShowsOnlyItsHostWithTheBoundsOfTheControl()
+        {
+            var areas = Show(0.3);
+            var inspector = Host(areas, areas.Inspector);
+            var content = inspector.Child;
+
+            areas.Areas.MaximizeArea(areas.Inspector);
+            Settle();
+
+            Assert.Same(inspector, areas.Panel.HostOf(areas.Inspector));
+            Assert.Same(inspector, areas.Panel.Child);
+            Assert.Same(content, inspector.Child);
+            Assert.Equal(areas.Panel.Bounds.Width, inspector.Bounds.Width, Tolerance);
+            Assert.Equal(areas.Panel.Bounds.Height, inspector.Bounds.Height, Tolerance);
+            Assert.Null(Host(areas, areas.Tree).GetVisualRoot());
+            Assert.Null(Host(areas, areas.Tabs).GetVisualRoot());
+            Assert.Single(areas.Panel.GetVisualDescendants().OfType<Border>(), b => b.DataContext is AreaLeaf);
+            Assert.Empty(areas.Panel.GetVisualDescendants().OfType<GridSplitter>());
+        }
+
+        [AvaloniaFact]
+        public void RestoreAreas_AfterAMaximize_ShowsTheSameHostsWithTheSameBounds()
+        {
+            var areas = Show(0.3);
+            var leaves = new[] { areas.Tree, areas.Inspector, areas.Tabs };
+            var hosts = leaves.Select(leaf => Host(areas, leaf)).ToList();
+            var bounds = hosts.Select(host => host.Bounds).ToList();
+
+            areas.Areas.MaximizeArea(areas.Inspector);
+            Settle();
+            areas.Areas.RestoreAreas();
+            Settle();
+
+            for (var i = 0; i < leaves.Length; i++)
+            {
+                Assert.Same(hosts[i], areas.Panel.HostOf(leaves[i]));
+                Assert.NotNull(hosts[i].GetVisualRoot());
+                Assert.Equal(bounds[i], hosts[i].Bounds);
+            }
+
+            Assert.Equal(2, areas.Panel.GetVisualDescendants().OfType<GridSplitter>().Count());
+        }
+
+        [AvaloniaFact]
+        public void ToggleMaximizeCommand_TwoCalls_MaximizesTheAreaUnderThePointerThenRestores()
+        {
+            var shown = ShowWithPointer();
+            var areas = shown.Areas;
+            var tabs = Host(areas, areas.Tabs);
+            MoveOver(shown, areas.Tabs);
+
+            areas.Panel.ToggleMaximizeCommand.Execute(null);
+            Settle();
+
+            Assert.Same(areas.Tabs, areas.Areas.Maximized);
+            Assert.Same(tabs, areas.Panel.Child);
+
+            areas.Panel.ToggleMaximizeCommand.Execute(null);
+            Settle();
+
+            Assert.Null(areas.Areas.Maximized);
+            Assert.IsType<Grid>(areas.Panel.Child);
+            Assert.NotNull(tabs.GetVisualRoot());
+        }
+
+        [AvaloniaFact]
+        public void ToggleMaximizeCommand_NoAreaUnderThePointer_DoesNothing()
+        {
+            var areas = Show(0.3);
+            var root = areas.Panel.Child;
+
+            areas.Panel.ToggleMaximizeCommand.Execute(null);
+            Settle();
+
+            Assert.Null(areas.Panel.AreaUnderPointer);
+            Assert.Null(areas.Areas.Maximized);
+            Assert.Same(root, areas.Panel.Child);
+        }
+
+        [AvaloniaFact]
+        public void JoinArea_TheMaximizedLeafLeaves_ShowsTheTreeAgain()
+        {
+            var areas = Show(0.3);
+            var tree = Host(areas, areas.Tree);
+            areas.Areas.MaximizeArea(areas.Inspector);
+            Settle();
+
+            areas.Areas.JoinArea(Inner(areas), AreaSide.Second);
+            Settle();
+
+            Assert.Null(areas.Areas.Maximized);
+            Assert.IsType<Grid>(areas.Panel.Child);
+            Assert.NotNull(tree.GetVisualRoot());
+            Assert.NotNull(Host(areas, areas.Tabs).GetVisualRoot());
+            Assert.Null(areas.Panel.HostOf(areas.Inspector));
+        }
+
+        [AvaloniaFact]
+        public void RightPress_WhileAnAreaIsMaximized_OpensNoAreaOptions()
+        {
+            var shown = ShowWithPointer();
+            var areas = shown.Areas;
+            var root = (AreaSplit)areas.Areas.Root;
+            var edge = Edge(areas, root);
+            var center = CenterOf(edge, shown.Window);
+            MoveOver(shown, areas.Tree);
+            areas.Panel.ToggleMaximizeCommand.Execute(null);
+            Settle();
+
+            shown.Window.MouseMove(center);
+            Settle();
+            shown.Window.MouseDown(center, MouseButton.Right);
+            Settle();
+            shown.Window.MouseUp(center, MouseButton.Right);
+            Settle();
+
+            Assert.Null(edge.ContextMenu);
+            Assert.Same(root, areas.Areas.Root);
+            Assert.Same(areas.Tree, areas.Areas.Maximized);
+        }
     }
 }
