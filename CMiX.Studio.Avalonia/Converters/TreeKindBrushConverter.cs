@@ -13,7 +13,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Converters
 {
     // The kind colour of a node of the list tree for a tint or an outline, the name of a ListTreeKindColors member as the parameter.
-    public sealed class ListTreeKindBrushConverter : IValueConverter
+    public sealed class TreeKindBrushConverter : IValueConverter
     {
         public const string DropOutline = nameof(ListTreeKindColors.DropOutline);
         public const string Inspected = nameof(ListTreeKindColors.Inspected);

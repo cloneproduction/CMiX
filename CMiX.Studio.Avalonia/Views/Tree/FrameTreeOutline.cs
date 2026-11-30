@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views
         public const string ThicknessKey = "ListTreeDropOutlineThickness";
         public const string CornerKey = "CornerRadiusAll";
 
-        private readonly ListTreeKindBrushConverter kindBrush = new();
+        private readonly TreeKindBrushConverter kindBrush = new();
 
         public TreePlace? Place { get; private set; }
 
@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             Place = target != null ? place : null;
             IsVisible = Place != null;
-            BorderBrush = target != null ? kindBrush.Convert(target, typeof(IBrush), ListTreeKindBrushConverter.DropOutline, CultureInfo.InvariantCulture) as IBrush : null;
+            BorderBrush = target != null ? kindBrush.Convert(target, typeof(IBrush), TreeKindBrushConverter.DropOutline, CultureInfo.InvariantCulture) as IBrush : null;
         }
 
         // A card is framed with its rows. The frame is full width and inside the area, so no parent clips it.
