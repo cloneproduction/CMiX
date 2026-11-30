@@ -26,10 +26,8 @@ namespace CMiX.UI.Areas
     {
         public const string AreaMinSizeKey = "AreaMinSize";
         internal const string EdgeClass = "edge";
-        private const string EdgeThemeKey = "GridSplitterCMiX";
-        private const string EdgeSizeKey = "SplitterSize";
-        private const string EdgeColumnOverlapKey = "SplitterColumnOverlap";
-        private const string EdgeRowOverlapKey = "SplitterRowOverlap";
+        private const string HorizontalClass = "horizontal";
+        private const string VerticalClass = "vertical";
         private const int FirstCell = 0;
         private const int EdgeCell = 1;
         private const int SecondCell = 2;
@@ -54,6 +52,9 @@ namespace CMiX.UI.Areas
         private static readonly AttachedProperty<bool> IsAreaEntryProperty =
             AvaloniaProperty.RegisterAttached<PanelAreas, MenuItem, bool>("IsAreaEntry");
 
+        private static readonly StyledProperty<double> AreaMinSizeTokenProperty =
+            AvaloniaProperty.Register<PanelAreas, double>("AreaMinSizeToken");
+
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
 
@@ -65,6 +66,7 @@ namespace CMiX.UI.Areas
         public PanelAreas()
         {
             ToggleMaximizeCommand = new RelayCommand(ToggleMaximize);
+            this.Bind(AreaMinSizeTokenProperty, this.GetResourceObservable(AreaMinSizeKey));
         }
 
         public AreaTree? Tree
@@ -154,6 +156,10 @@ namespace CMiX.UI.Areas
             else if (change.Property == LeafContextProperty)
             {
                 SetLeafContexts();
+            }
+            else if (change.Property == AreaMinSizeTokenProperty)
+            {
+                ApplyAreaMinSizes();
             }
         }
 
@@ -503,7 +509,6 @@ namespace CMiX.UI.Areas
         {
             var edge = new GridSplitterEdge { ResizeBehavior = GridResizeBehavior.PreviousAndNext };
             edge.Classes.Add(EdgeClass);
-            edge.Bind(ThemeProperty, edge.GetResourceObservable(EdgeThemeKey));
             return edge;
         }
 
@@ -516,58 +521,77 @@ namespace CMiX.UI.Areas
             {
                 if (split.Direction == SplitDirection.Horizontal)
                 {
-                    grid.Grid.ColumnDefinitions.Add(CreateColumn(grid, cell));
+                    grid.Grid.ColumnDefinitions.Add(CreateColumn(cell));
                 }
                 else
                 {
-                    grid.Grid.RowDefinitions.Add(CreateRow(grid, cell));
+                    grid.Grid.RowDefinitions.Add(CreateRow(cell));
                 }
             }
 
             ApplyRatio(split, grid);
+            ApplyAreaMinSize(split, grid);
             TurnEdge(split, grid.Edge);
             PositionCell(split, grid.CellAt(AreaSide.First), AreaSide.First);
             PositionCell(split, grid.CellAt(AreaSide.Second), AreaSide.Second);
         }
 
-        private static ColumnDefinition CreateColumn(SplitGrid grid, int cell)
+        private static ColumnDefinition CreateColumn(int cell)
         {
             if (cell == EdgeCell)
             {
                 return new ColumnDefinition(GridLength.Auto);
             }
 
-            var column = new ColumnDefinition();
-            column.Bind(ColumnDefinition.MinWidthProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
-            return column;
+            return new ColumnDefinition();
         }
 
-        private static RowDefinition CreateRow(SplitGrid grid, int cell)
+        private static RowDefinition CreateRow(int cell)
         {
             if (cell == EdgeCell)
             {
                 return new RowDefinition(GridLength.Auto);
             }
 
-            var row = new RowDefinition();
-            row.Bind(RowDefinition.MinHeightProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
-            return row;
+            return new RowDefinition();
+        }
+
+        private void ApplyAreaMinSizes()
+        {
+            foreach (var pair in grids)
+            {
+                ApplyAreaMinSize(pair.Key, pair.Value);
+            }
+        }
+
+        // Each of the two cells of the split is at least AreaMinSize long in the direction of the split.
+        private void ApplyAreaMinSize(AreaSplit split, SplitGrid grid)
+        {
+            var least = GetValue(AreaMinSizeTokenProperty);
+            if (split.Direction == SplitDirection.Horizontal)
+            {
+                grid.Grid.ColumnDefinitions[FirstCell].MinWidth = least;
+                grid.Grid.ColumnDefinitions[SecondCell].MinWidth = least;
+            }
+            else
+            {
+                grid.Grid.RowDefinitions[FirstCell].MinHeight = least;
+                grid.Grid.RowDefinitions[SecondCell].MinHeight = least;
+            }
         }
 
         private static void TurnEdge(AreaSplit split, GridSplitter edge)
         {
             if (split.Direction == SplitDirection.Horizontal)
             {
-                edge.ClearValue(HeightProperty);
-                edge.Bind(WidthProperty, edge.GetResourceObservable(EdgeSizeKey));
-                edge.Bind(MarginProperty, edge.GetResourceObservable(EdgeColumnOverlapKey));
+                edge.Classes.Set(VerticalClass, false);
+                edge.Classes.Set(HorizontalClass, true);
                 edge.ResizeDirection = GridResizeDirection.Columns;
             }
             else
             {
-                edge.ClearValue(WidthProperty);
-                edge.Bind(HeightProperty, edge.GetResourceObservable(EdgeSizeKey));
-                edge.Bind(MarginProperty, edge.GetResourceObservable(EdgeRowOverlapKey));
+                edge.Classes.Set(HorizontalClass, false);
+                edge.Classes.Set(VerticalClass, true);
                 edge.ResizeDirection = GridResizeDirection.Rows;
             }
 
