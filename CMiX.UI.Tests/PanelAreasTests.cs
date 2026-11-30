@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Areas;
+using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -492,6 +493,118 @@ namespace CMiX.UI.Tests
             Assert.Null(edge.ContextMenu);
             Assert.Same(root, areas.Areas.Root);
             Assert.Same(areas.Tree, areas.Areas.Maximized);
+        }
+
+        // Each leaf shows the content that the function builds.
+        private static ShownAreas ShowWithContent(Func<Control> content)
+        {
+            var areas = new ThreeAreas(0.3);
+            areas.Panel.LeafTemplate = new FuncDataTemplate<AreaLeaf>((leaf, _) => content());
+            areas.Panel.Tree = areas.Areas;
+            var window = TestWindow.Show(areas.Panel, WindowWidth, WindowHeight);
+            TestWindow.Render();
+            return new ShownAreas(areas, window);
+        }
+
+        private static Border ContentOf(ShownAreas shown, AreaLeaf leaf) => Assert.IsType<Border>(Host(shown.Areas, leaf).Child);
+
+        private static void RightClick(ShownAreas shown, Control control)
+        {
+            var center = CenterOf(control, shown.Window);
+            shown.Window.MouseMove(center);
+            Settle();
+            shown.Window.MouseDown(center, MouseButton.Right);
+            Settle();
+            shown.Window.MouseUp(center, MouseButton.Right);
+            Settle();
+        }
+
+        private static void AssertAreaEntry(MenuItem entry)
+        {
+            Assert.Equal(AreaOptionsMenu.Title, entry.Header);
+            Assert.Equal(AreaOptionsMenu.EntryId, MenuAnchor.GetId(entry));
+            var rows = entry.ItemsSource!.OfType<MenuItem>().ToList();
+            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" }, rows.Select(row => row.Header));
+            Assert.Equal(new[] { AreaOptionsMenu.SplitVerticalId, AreaOptionsMenu.SplitHorizontalId, AreaOptionsMenu.MaximizeId, AreaOptionsMenu.CloseId },
+                rows.Select(MenuAnchor.GetId).OfType<string>());
+        }
+
+        [AvaloniaFact]
+        public void Open_AContentMenuWithTwoRows_EndsWithALineAndTheAreaRow()
+        {
+            var shown = ShowWithContent(() => new Border
+            {
+                Background = Brushes.Transparent,
+                ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "One" }, new MenuItem { Header = "Two" } } },
+            });
+            var content = ContentOf(shown, shown.Areas.Inspector);
+
+            RightClick(shown, content);
+
+            var menu = Assert.IsType<ContextMenu>(content.ContextMenu);
+            Assert.True(menu.IsOpen);
+            var items = menu.Items.OfType<MenuItem>().ToList();
+            Assert.Equal(new object?[] { "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
+            AssertAreaEntry(items[3]);
+            Assert.Null(Host(shown.Areas, shown.Areas.Inspector).ContextMenu);
+            menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void Open_ATitledContentMenuTwice_HasOneAreaRow()
+        {
+            var shown = ShowWithContent(() =>
+            {
+                var content = new Border { Background = Brushes.Transparent };
+                var builder = new ContextMenuTitled(content, () => "Content");
+                builder.Action("content.one", "One", () => { });
+                builder.Action("content.two", "Two", () => { });
+                content.ContextMenu = builder.Build();
+                return content;
+            });
+            var content = ContentOf(shown, shown.Areas.Tabs);
+            RightClick(shown, content);
+            content.ContextMenu!.Close();
+            Settle();
+
+            RightClick(shown, content);
+
+            var menu = content.ContextMenu!;
+            Assert.True(menu.IsOpen);
+            var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
+            Assert.Equal(new object?[] { "Content", "-", "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
+            Assert.Single(items, item => MenuAnchor.GetId(item) == AreaOptionsMenu.EntryId);
+            AssertAreaEntry(items[^1]);
+            menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void RightClick_OnAContentWithNoMenu_OpensTheAreaMenuOfTheArea()
+        {
+            var shown = ShowWithContent(() => new Border { Background = Brushes.Transparent });
+            var host = Host(shown.Areas, shown.Areas.Inspector);
+
+            RightClick(shown, ContentOf(shown, shown.Areas.Inspector));
+
+            var menu = Assert.IsType<ContextMenu>(host.ContextMenu);
+            Assert.True(menu.IsOpen);
+            Assert.Equal(new object?[] { AreaOptionsMenu.Title, "-", "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
+                menu.ItemsSource!.OfType<MenuItem>().Select(row => row.Header));
+            menu.Close();
+            Settle();
+            Assert.Null(host.ContextMenu);
+        }
+
+        [AvaloniaFact]
+        public void RightClick_InATextBoxOfTheContent_OpensNoAreaMenu()
+        {
+            var shown = ShowWithContent(() => new Border { Background = Brushes.Transparent, Child = new TextBox() });
+            var host = Host(shown.Areas, shown.Areas.Inspector);
+            var text = Assert.IsType<TextBox>(ContentOf(shown, shown.Areas.Inspector).Child);
+
+            RightClick(shown, text);
+
+            Assert.Null(host.ContextMenu);
         }
     }
 }

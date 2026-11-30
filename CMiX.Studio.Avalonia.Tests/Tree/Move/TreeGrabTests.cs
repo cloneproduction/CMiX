@@ -328,9 +328,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.False(View.Grab.IsGrabbing);
             Assert.Equal(before, screen.Layers);
+            var areas = screen.Window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;
+            var host = areas.HostOf(areas.AreaUnderPointer!)!;
+            Assert.Null(host.ContextMenu);
             Assert.False(screen.Window.ContextMenu!.IsOpen);
             screen.Window.RightClick(outside);
-            Assert.True(screen.Window.ContextMenu!.IsOpen);
+            Assert.True(host.ContextMenu!.IsOpen);
         }
 
         [AvaloniaFact]

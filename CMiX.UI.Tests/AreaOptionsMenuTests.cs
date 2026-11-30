@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -413,6 +414,91 @@ namespace CMiX.UI.Tests
 
             var split = Assert.IsType<AreaSplit>(tree.Root);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Same(leaf, split.First);
+        }
+
+        private static MenuItem RowOf(List<MenuItem> rows, string id) =>
+            rows.Single(row => MenuAnchor.GetId(row) == id);
+
+        private static void Click(MenuItem row)
+        {
+            row.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Settle();
+        }
+
+        [AvaloniaFact]
+        public void AreaRows_AnArea_ReturnsTheRowsWithTheirIds()
+        {
+            var areas = Show();
+
+            var rows = AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector);
+
+            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
+                rows.Select(row => row.Header));
+            Assert.Equal(new string?[] { "area.split-vertical", "area.split-horizontal", null, "area.maximize", "area.close" },
+                rows.Select(MenuAnchor.GetId));
+        }
+
+        [AvaloniaFact]
+        public void AreaRows_VerticalSplitClicked_SplitsThatArea()
+        {
+            var areas = Show();
+
+            Click(RowOf(AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitVerticalId));
+
+            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
+            Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Same(areas.Inspector, split.First);
+        }
+
+        [AvaloniaFact]
+        public void AreaRows_HorizontalSplitClicked_SplitsThatAreaTopToBottom()
+        {
+            var areas = Show();
+
+            Click(RowOf(AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitHorizontalId));
+
+            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
+            Assert.Equal(SplitDirection.Vertical, split.Direction);
+        }
+
+        [AvaloniaFact]
+        public void AreaRows_ToggleMaximizeClicked_MaximizesThatArea()
+        {
+            var areas = Show();
+
+            Click(RowOf(AreaOptionsMenu.AreaRows(areas.Panel, areas.Tabs), AreaOptionsMenu.MaximizeId));
+
+            Assert.Same(areas.Tabs, areas.Areas.Maximized);
+        }
+
+        [AvaloniaFact]
+        public void AreaRows_CloseClicked_KeepsTheOtherArea()
+        {
+            var areas = Show();
+            var root = areas.Root;
+
+            Click(RowOf(AreaOptionsMenu.AreaRows(areas.Panel, areas.Tabs), AreaOptionsMenu.CloseId));
+
+            Assert.Same(areas.Inspector, root.Second);
+        }
+
+        [AvaloniaFact]
+        public void AreaRows_OnASingleRootArea_DisablesCloseAndSplits()
+        {
+            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
+            var leaf = new AreaLeaf("Tree");
+            var tree = new AreaTree(leaf);
+            var panel = new PanelAreas { Tree = tree };
+            TestWindow.Show(panel, least * 4, least * 4);
+            TestWindow.Render();
+            var rows = AreaOptionsMenu.AreaRows(panel, leaf);
+
+            Assert.False(RowOf(rows, AreaOptionsMenu.CloseId).IsEnabled);
+            Click(RowOf(rows, AreaOptionsMenu.SplitHorizontalId));
+
+            var split = Assert.IsType<AreaSplit>(tree.Root);
+            Assert.Equal(SplitDirection.Vertical, split.Direction);
             Assert.Same(leaf, split.First);
         }
     }

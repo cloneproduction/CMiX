@@ -21,12 +21,9 @@
 
         <Panel DockPanel.Dock="Top">
 
-            <!-- A right click on the bar opens the Area menu. The picker and the tools keep their own behavior. -->
             <Border
                 Name="bar"
-                Padding="{DynamicResource PaddingTight}"
-                Background="Transparent"
-                ui:AreaOptionsOpener.OnContextRequest="True">
+                Padding="{DynamicResource PaddingTight}">
                 <DockPanel>
 
                     <ui:ComboBoxCMiX

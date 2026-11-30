@@ -2,16 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.UI.Menus;
 
 namespace CMiX.UI.Areas
 {
-    // The Area menu, with the words of Blender. An edge and the header of an area open it. It is built when it opens, so its words follow the tree.
+    // The Area menu, with the words of Blender. An edge opens it, and every area has it in its context menu. It is built when it opens, so its words follow the tree.
     public static class AreaOptionsMenu
     {
         public const string Title = "Area";
+        public const string EntryId = "area";
+        public const string LineHeader = "-";
         public const string SplitVerticalId = "area.split-vertical";
         public const string SplitHorizontalId = "area.split-horizontal";
         public const string JoinFirstId = "area.join-first";
@@ -26,7 +29,7 @@ namespace CMiX.UI.Areas
         {
             var tree = TreeOf(panel);
             var builder = new ContextMenuTitled(edge, () => Title, SplitVerticalId);
-            AddSplitRows(builder, panel, tree, panel.AreaUnderPointer);
+            AddRows(builder, SplitRows(panel, tree, panel.AreaUnderPointer));
             builder.Line();
             builder.Action(JoinFirstId, JoinWord(split, AreaSide.First), () => Run(() => tree.JoinArea(split, AreaSide.First)));
             builder.Action(JoinSecondId, JoinWord(split, AreaSide.Second), () => Run(() => tree.JoinArea(split, AreaSide.Second)));
@@ -34,18 +37,51 @@ namespace CMiX.UI.Areas
             return builder.Build();
         }
 
-        // The rows of one area. The split rows split this area.
-        public static ContextMenu BuildForArea(PanelAreas panel, AreaLeaf area, Control source)
+        // The Area menu of a host whose content has no menu of its own.
+        public static ContextMenu BuildForArea(PanelAreas panel, AreaLeaf area, Control owner)
+        {
+            var builder = new ContextMenuTitled(owner, () => Title, SplitVerticalId);
+            AddRows(builder, AreaRows(panel, area));
+            return builder.Build();
+        }
+
+        // The rows of one area, with their ids. A row with no id is a line. The split rows split this area.
+        public static List<MenuItem> AreaRows(PanelAreas panel, AreaLeaf area)
         {
             var tree = TreeOf(panel);
-            var builder = new ContextMenuTitled(source, () => Title, SplitVerticalId);
-            AddSplitRows(builder, panel, tree, area);
-            builder.Line();
-            var maximize = builder.Action(MaximizeId, "Toggle Maximize Area", () => Run(() => ToggleMaximize(tree, area)));
+            var rows = SplitRows(panel, tree, area);
+            rows.Add(new MenuItem { Header = LineHeader });
+            var maximize = Row(MaximizeId, "Toggle Maximize Area", () => ToggleMaximize(tree, area));
             maximize.InputGesture = panel.MaximizeGesture;
-            var close = builder.Action(CloseId, "Close Area", () => Run(() => Close(tree, area)));
+            rows.Add(maximize);
+            var close = Row(CloseId, "Close Area", () => Close(tree, area));
             close.IsEnabled = tree.ParentOf(area) != null;
-            return builder.Build();
+            rows.Add(close);
+            return rows;
+        }
+
+        private static void AddRows(ContextMenuTitled builder, List<MenuItem> rows)
+        {
+            foreach (var row in rows)
+            {
+                var id = MenuAnchor.GetId(row);
+                if (id == null)
+                {
+                    builder.Line();
+                }
+                else
+                {
+                    builder.Action(id, row);
+                }
+            }
+        }
+
+        private static MenuItem Row(string id, string header, Action change)
+        {
+            var row = new MenuItem { Header = header };
+            MenuAnchor.SetId(row, id);
+            row.Click += (_, _) => Run(change);
+            return row;
         }
 
         private static AreaTree TreeOf(PanelAreas panel)
@@ -59,12 +95,13 @@ namespace CMiX.UI.Areas
         }
 
         // A Vertical Split makes a vertical edge: the two areas stack side by side.
-        private static void AddSplitRows(ContextMenuTitled builder, PanelAreas panel, AreaTree tree, AreaLeaf? target)
+        private static List<MenuItem> SplitRows(PanelAreas panel, AreaTree tree, AreaLeaf? target)
         {
-            var splitVertical = builder.Action(SplitVerticalId, "Vertical Split", () => Run(() => tree.SplitArea(target!, SplitDirection.Horizontal)));
+            var splitVertical = Row(SplitVerticalId, "Vertical Split", () => tree.SplitArea(target!, SplitDirection.Horizontal));
             splitVertical.IsEnabled = CanSplit(panel, target, SplitDirection.Horizontal);
-            var splitHorizontal = builder.Action(SplitHorizontalId, "Horizontal Split", () => Run(() => tree.SplitArea(target!, SplitDirection.Vertical)));
+            var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", () => tree.SplitArea(target!, SplitDirection.Vertical));
             splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical);
+            return new List<MenuItem> { splitVertical, splitHorizontal };
         }
 
         private static void ToggleMaximize(AreaTree tree, AreaLeaf area)

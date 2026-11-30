@@ -7,12 +7,14 @@ using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Menus;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas
@@ -43,10 +45,19 @@ namespace CMiX.UI.Areas
         public static readonly DirectProperty<PanelAreas, AreaLeaf?> AreaUnderPointerProperty =
             AvaloniaProperty.RegisterDirect<PanelAreas, AreaLeaf?>(nameof(AreaUnderPointer), o => o.AreaUnderPointer);
 
+        // Marks the line and the Area row that an opening of a menu added, so the next opening replaces them.
+        private static readonly AttachedProperty<bool> IsAreaEntryProperty =
+            AvaloniaProperty.RegisterAttached<PanelAreas, MenuItem, bool>("IsAreaEntry");
+
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
         private AreaLeaf? areaUnderPointer;
         private bool isPrunePosted;
+
+        static PanelAreas()
+        {
+            MenuBase.IsOpenProperty.Changed.AddClassHandler<ContextMenu>(OnMenuIsOpenChanged);
+        }
 
         public PanelAreas()
         {
@@ -291,9 +302,115 @@ namespace CMiX.UI.Areas
             var host = new Border { DataContext = leaf, Child = BuildContent(leaf) };
             BindMinSize(host);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
+            host.AddHandler(ContextRequestedEvent, (s, e) => OnHostContextRequested(leaf, host, e));
             hosts[leaf] = host;
             return host;
         }
+
+        // A right click that no content handles opens the Area menu. A text box and a popup keep their right click.
+        private void OnHostContextRequested(AreaLeaf leaf, Border host, ContextRequestedEventArgs e)
+        {
+            if (Tree == null)
+            {
+                return;
+            }
+
+            if (ContextMenuGuard.FromPopup(host, e) || FromTextBox(host, e))
+            {
+                return;
+            }
+
+            host.ContextMenu?.Close();
+            var menu = AreaOptionsMenu.BuildForArea(this, leaf, host);
+            menu.Closed += (s, args) => Dispatcher.UIThread.Post(() => ForgetMenu(host, menu));
+            host.ContextMenu = menu;
+            menu.Open(host);
+            e.Handled = true;
+        }
+
+        // A closed Area menu leaves the host, so it does not open for a right click that the host lets pass.
+        private static void ForgetMenu(Border host, ContextMenu menu)
+        {
+            if (host.ContextMenu == menu && !menu.IsOpen)
+            {
+                host.ContextMenu = null;
+            }
+        }
+
+        // A right click in a text box is the cancel of its edit, so the text box keeps it.
+        private static bool FromTextBox(Control host, ContextRequestedEventArgs e)
+        {
+            var part = e.Source as Visual;
+            while (part != null && part != host)
+            {
+                if (part is TextBox)
+                {
+                    return true;
+                }
+
+                part = part.GetVisualParent();
+            }
+
+            return false;
+        }
+
+        // A context menu inside the content of an area gets, each time it opens, a line and the Area row with the rows of that area.
+        private static void OnMenuIsOpenChanged(ContextMenu menu, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (!e.GetNewValue<bool>())
+            {
+                return;
+            }
+
+            if (menu.Parent is not Popup { Parent: Control owner })
+            {
+                return;
+            }
+
+            var panel = owner.FindAncestorOfType<PanelAreas>();
+            if (panel == null || panel.Tree == null)
+            {
+                return;
+            }
+
+            var leaf = panel.LeafOf(owner);
+            if (leaf == null || panel.HostOf(leaf) == owner)
+            {
+                return;
+            }
+
+            panel.AddAreaEntry(menu, leaf);
+        }
+
+        // The rows are built at each opening, so they follow the tree. The rows of the opening before go first.
+        private void AddAreaEntry(ContextMenu menu, AreaLeaf leaf)
+        {
+            var line = new MenuItem { Header = AreaOptionsMenu.LineHeader };
+            line.SetValue(IsAreaEntryProperty, true);
+            var entry = new MenuItem { Header = AreaOptionsMenu.Title, ItemsSource = AreaOptionsMenu.AreaRows(this, leaf) };
+            entry.SetValue(IsAreaEntryProperty, true);
+            MenuAnchor.SetId(entry, AreaOptionsMenu.EntryId);
+
+            // A menu that shows a list cannot take more items, so it gets a new list.
+            if (menu.ItemsSource != null)
+            {
+                var items = menu.ItemsSource.Cast<object>().Where(item => !IsAreaEntry(item)).ToList();
+                items.Add(line);
+                items.Add(entry);
+                menu.ItemsSource = items;
+                return;
+            }
+
+            foreach (var old in menu.Items.Where(IsAreaEntry).ToList())
+            {
+                menu.Items.Remove(old);
+            }
+
+            menu.Items.Add(line);
+            menu.Items.Add(entry);
+        }
+
+        private static bool IsAreaEntry(object? item) => item is MenuItem row && row.GetValue(IsAreaEntryProperty);
 
         private Control? BuildContent(AreaLeaf leaf)
         {

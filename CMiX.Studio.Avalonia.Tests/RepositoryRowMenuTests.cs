@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var headers = MenuOf(row)!.Items.OfType<MenuItem>().Select(menuItem => menuItem.Header).ToList();
 
             Assert.Equal(
-                new object[] { ((IPrefab)item).PrefabService.Name.Value, "-", "Duplicate", "Rename", "-", "Delete Everywhere" },
+                new object[] { ((IPrefab)item).PrefabService.Name.Value, "-", "Duplicate", "Rename", "-", "Delete Everywhere", "-", "Area" },
                 headers);
         }
 
