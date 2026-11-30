@@ -28,7 +28,7 @@
     <SolidColorBrush x:Key="RowSelectedHoverBrush" Color="{DynamicResource RowSelectedHover}" />
 
     <!-- The tree. -->
-    <SolidColorBrush x:Key="ListTreeRowDraggedBrush" Color="{DynamicResource ListTreeRowDragged}" />
+    <SolidColorBrush x:Key="ListTreeRowDraggedBrush" Color="{DynamicResource TreeRowDragged}" />
     <SolidColorBrush x:Key="ListTreeRowDimmedBandBrush" Color="{DynamicResource ListTreeRowDimmedBand}" />
     <SolidColorBrush x:Key="ListTreeRowCursorFrameBrush" Color="{DynamicResource ListTreeRowCursorFrame}" />
     <SolidColorBrush x:Key="ListTreeCardDropTargetBrush" Color="{DynamicResource ListTreeCardDropTarget}" />
