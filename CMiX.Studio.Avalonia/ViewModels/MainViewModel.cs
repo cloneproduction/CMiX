@@ -108,9 +108,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public IDisposable BeginUndoCapture() => _undoManager.Capture();
 
-        // What an area of the window shows. The tree can be in several areas.
-        public System.Collections.Generic.IReadOnlyList<PanelChoice> PanelChoices => PanelChoice.All;
-
         // The tree of areas of the window, from InterfaceState. A change is saved there.
         public CMiX.UI.Areas.AreaTree Areas => Interface.Areas;
 
@@ -140,7 +137,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             var leaves = Areas.Leaves();
             foreach (var leaf in leaves)
             {
-                if (PanelChoice.NamedOr(leaf.Key, PanelChoice.Tree) == choice)
+                if (PanelChoice.OfAreaKey(leaf.Key) == choice)
                     return;
             }
 

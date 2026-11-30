@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Settings
             if (AreaSplitShare.IsShare(settings.LeftColumnShare))
                 ratio = settings.LeftColumnShare;
 
-            var left = new AreaLeaf(PanelChoice.NamedOr(settings.LeftPanel, PanelChoice.Tree).Name);
+            var left = new AreaLeaf(PanelChoice.OfAreaKey(settings.LeftPanel).Name);
             var right = new AreaLeaf(PanelChoice.NamedOr(settings.RightPanel, PanelChoice.Inspector).Name);
             return new AreaTree(new AreaSplit(SplitDirection.Horizontal, ratio, left, right));
         }

@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Views
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            return PanelChoice.NamedOr(value as string, PanelChoice.Tree);
+            return PanelChoice.OfAreaKey(value as string);
         }
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

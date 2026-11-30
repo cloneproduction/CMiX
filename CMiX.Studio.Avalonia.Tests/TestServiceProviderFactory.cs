@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // What the area of the side shows.
         public static PanelChoice ChoiceAt(MainViewModel viewModel, PanelSidePosition position) =>
-            PanelChoice.NamedOr(viewModel.Areas.Leaves()[(int)position].Key, PanelChoice.Tree);
+            PanelChoice.OfAreaKey(viewModel.Areas.Leaves()[(int)position].Key);
 
         // The PanelSide of the area of the side.
         public static Views.PanelSide PanelSideAt(Views.MainWindow window, PanelSidePosition position)

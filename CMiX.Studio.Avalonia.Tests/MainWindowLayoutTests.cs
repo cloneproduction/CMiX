@@ -134,7 +134,7 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
                 Assert.Same(viewModel, panel.Context);
-                Assert.Same(viewModel.PanelChoices, panel.Choices);
+                Assert.Same(ViewModels.PanelChoice.All, panel.Choices);
                 Assert.Equal(leaf.Key, panel.Choice!.Name);
             });
         }
@@ -144,7 +144,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
             Assert.Same(viewModel, panel.Context);
-            Assert.Same(viewModel.PanelChoices, panel.Choices);
+            Assert.Same(ViewModels.PanelChoice.All, panel.Choices);
             Assert.Same(ViewModels.PanelChoice.Tree, panel.Choice);
             Assert.Equal(ViewModels.PanelChoice.Tree.Name, leaf.Key);
             var tree = panel.GetVisualDescendants().OfType<PanelProjectTree>().Single();

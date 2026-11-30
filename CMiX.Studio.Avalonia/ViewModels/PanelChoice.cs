@@ -42,6 +42,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
             return fallback;
         }
 
+        // The choice that an area with this key shows. A key that no choice has gives the Tree.
+        public static PanelChoice OfAreaKey(string? key) => NamedOr(key, Tree);
+
         public override string ToString() => Name;
     }
 }

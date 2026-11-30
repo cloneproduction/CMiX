@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         public static readonly StyledProperty<IEnumerable?> ChoicesProperty =
-            AvaloniaProperty.Register<PanelSide, IEnumerable?>(nameof(Choices));
+            AvaloniaProperty.Register<PanelSide, IEnumerable?>(nameof(Choices), PanelChoice.All);
 
         public IEnumerable? Choices
         {
