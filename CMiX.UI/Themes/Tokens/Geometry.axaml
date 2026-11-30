@@ -181,7 +181,7 @@
     <!-- A name box after the icon cell: the box has its own SpacingSM before the text. -->
     <Thickness x:Key="RowNameBoxPadding">0,0,6,0</Thickness>
 
-    <!-- The new list tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
+    <!-- The tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
     <x:Double x:Key="ListTreeIndent">16</x:Double>
     <!-- The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property. -->
     <x:Int32 x:Key="ExpanderIndent">4</x:Int32>

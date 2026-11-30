@@ -22,7 +22,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The keys of the list tree move the cursor and the focus, open the add panel and run the Tree keys of the main window.
+    // The keys of the tree move the cursor and the focus, open the add panel and run the Tree keys of the main window.
     // The arrow keys move the cursor only. The key bindings come from the shortcut map.
     public class TreeKeysTests : IDisposable
     {
@@ -276,7 +276,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The main window with one composition with three layers. The first layer is selected, and its row has the focus.
-        // The Tree keys of the window run through CanRunTreeKey: with the focus in the list tree, its hooks let them run.
+        // The Tree keys of the window run through CanRunTreeKey: with the focus in the tree, its hooks let them run.
         private WindowScreen ShowMainWindow()
         {
             var screen = new WindowScreen(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));

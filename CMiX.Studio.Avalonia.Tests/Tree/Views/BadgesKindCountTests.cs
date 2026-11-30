@@ -22,7 +22,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A collapsed row of the list tree shows what it holds: the icon of each kind, in the color of the kind, with how many.
+    // A collapsed row of the tree shows what it holds: the icon of each kind, in the color of the kind, with how many.
     public class BadgesKindCountTests : IDisposable
     {
         private readonly CategoryPalette palette = CategoryPalette.FromApplication();

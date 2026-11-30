@@ -13,7 +13,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // The main window with one composition of empty layers, all rows open. A list tree moves its rows with no animation.
+    // The main window with one composition of empty layers, all rows open. The tree moves its rows with no animation.
     internal record TreeMainScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel)
     {
         public ProjectTree Tree => ViewModel.ProjectTree;

@@ -40,7 +40,7 @@
     <Color x:Key="RowSelected">#1FFFFFFF</Color>
     <Color x:Key="RowSelectedHover">#29FFFFFF</Color>
 
-    <!-- The new list tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it. -->
+    <!-- The tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it. -->
     <Color x:Key="ListTreeRowDragged">#FF424242</Color>
     <Color x:Key="ListTreeRowDimmedBand">#05FFFFFF</Color>
     <Color x:Key="ListTreeRowCursorFrame">#73FFFFFF</Color>

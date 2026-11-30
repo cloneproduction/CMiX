@@ -15,7 +15,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The list tree pushes its pointer and its focus into its view state, and the hooks of TreeViewSet read that state.
+    // The tree pushes its pointer and its focus into its view state, and the hooks of TreeViewSet read that state.
     public class TreeViewStateInputTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));

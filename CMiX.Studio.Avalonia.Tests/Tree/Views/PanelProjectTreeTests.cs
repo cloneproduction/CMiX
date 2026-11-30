@@ -21,7 +21,7 @@ using Echo = CMiX.Core.Texturing.Filters.Echo;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The list tree in the side panels: attach and detach, and the active view of two views. One request of the tree has one answer:
+    // The tree in the side panels: attach and detach, and the active view of two views. One request of the tree has one answer:
     // the active view answers it (ProjectTree.IsActiveView: the view with the focus in its rows, else the view with the focus in its
     // side panel, else the view under the pointer, else the first view).
     public class PanelProjectTreeTests : IDisposable

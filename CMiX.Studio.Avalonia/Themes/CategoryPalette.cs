@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Themes
         public const double KindHoverStrength = 0.85;
         public const double KindSelectedStrength = 1.0;
 
-        // The alpha of the kind colour in the list tree for the outline of the current drop target.
+        // The alpha of the kind colour in the tree for the outline of the current drop target.
         public const double ListTreeDropOutlineStrength = 0.70;
 
         // The strength of the kind colour over the background of the tree for the inspected row, at rest and on hover.
@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Themes
                 ColorMix.Over(color, background, KindSelectedStrength));
         }
 
-        // The kind colours of a row of the list tree. The composable depth gives the hue of a composable.
+        // The kind colours of a row of the tree. The composable depth gives the hue of a composable.
         public TreeKindColors ForListTree(TreeCategory category, int composableDepth)
         {
             var color = colorOf(ColorKey(category, composableDepth));

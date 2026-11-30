@@ -9,7 +9,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The tokens of the new list tree have the values of the spec in docs/tree-port-plan.md.
+    // The tokens of the tree have the values of the spec in docs/tree-port-plan.md.
     public class TreeTokensTests
     {
         private static Color BrushColor(string key) => Tokens.Get<ISolidColorBrush>(key).Color;

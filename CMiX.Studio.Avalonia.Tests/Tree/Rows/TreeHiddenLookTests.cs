@@ -18,7 +18,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A hidden row of the list tree, and every row under a hidden card, show a fixed grey text and icon, never an opacity.
+    // A hidden row of the tree, and every row under a hidden card, show a fixed grey text and icon, never an opacity.
     // TogglesRowTests measures the look of the toggles of these rows.
     public class TreeHiddenLookTests : IDisposable
     {

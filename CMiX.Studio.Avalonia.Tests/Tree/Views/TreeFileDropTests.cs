@@ -23,7 +23,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Files from disk over the list tree: the rules of TreeFileDropRules, the marks of the drop, the outline of the target.
+    // Files from disk over the tree: the rules of TreeFileDropRules, the marks of the drop, the outline of the target.
     public class TreeFileDropTests : IDisposable
     {
         private readonly TempFolder temp = new("list-tree-drop");

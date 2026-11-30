@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Views;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // A headless window that shows the list tree. The rows move with no animation.
+    // A headless window that shows the tree. The rows move with no animation.
     internal sealed record TreeTestScreen(Window Window, PanelProjectTree View)
     {
         // The controls below go under the tree, the first one at the bottom.

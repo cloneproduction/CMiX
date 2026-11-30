@@ -22,7 +22,7 @@ using Entity = CMiX.Core.Compositing.Entity;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The tooltips of the rows of the list tree: TreeTooltips opens and closes them with the show delay of the control,
+    // The tooltips of the rows of the tree: TreeTooltips opens and closes them with the show delay of the control,
     // a key closes them, and each tip shows its text with the hover fill of the kind of its row.
     public class TreeTooltipsTests : IDisposable
     {

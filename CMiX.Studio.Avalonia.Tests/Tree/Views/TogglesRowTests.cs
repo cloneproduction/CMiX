@@ -20,7 +20,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The toggles of a row of the list tree show the right buttons for each kind of row, and the buttons change the model.
+    // The toggles of a row of the tree show the right buttons for each kind of row, and the buttons change the model.
     public class TogglesRowTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
