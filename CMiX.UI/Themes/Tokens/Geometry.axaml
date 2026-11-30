@@ -194,7 +194,7 @@
     <!-- The space at the two sides of the toolbar of the tree. The toolbar is one row of ControlHeightMD. -->
     <Thickness x:Key="TreeToolbarPaddingSides">4,0</Thickness>
     <!-- The outline of the current drop target, inside the card at its edge. -->
-    <x:Double x:Key="ListTreeDropOutlineThickness">1.5</x:Double>
+    <x:Double x:Key="TreeDropOutlineThickness">1.5</x:Double>
     <!-- The toggles at the right of a row: two slots and the gap between them make the column. -->
     <!-- The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step. -->
     <StaticResource x:Key="ListTreeToggleSize" ResourceKey="ControlHeightXS" />

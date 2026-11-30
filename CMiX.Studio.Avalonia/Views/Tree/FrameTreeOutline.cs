@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views
     // The outline of the drop target of the tree, in the kind colour, inside the card or the row of the target at its edge.
     public sealed class FrameTreeOutline : Border
     {
-        public const string ThicknessKey = "ListTreeDropOutlineThickness";
+        public const string ThicknessKey = "TreeDropOutlineThickness";
         public const string CornerKey = "CornerRadiusAll";
 
         private readonly TreeKindBrushConverter kindBrush = new();
