@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Areas;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -30,11 +28,9 @@ namespace CMiX.Studio.Avalonia.Settings
         [ObservableProperty]
         private bool showKeyHints = Defaults.ShowKeyHints;
 
-        // The tree of areas of the window. A change of a node writes the tree into the settings. Maximized is not saved.
+        // The tree of areas of the window. The Changed event of the tree writes the tree into the settings. Maximized is not saved.
         [ObservableProperty]
         private AreaTree areas = TreeOfSidePanels(Defaults);
-
-        private readonly HashSet<AreaNode> watchedNodes = new();
 
         // A missing or broken file gives the defaults. A share that is not between 0 and 1 gives the default share.
         public void Load()
@@ -65,56 +61,12 @@ namespace CMiX.Studio.Avalonia.Settings
         partial void OnAreasChanged(AreaTree? oldValue, AreaTree newValue)
         {
             if (oldValue != null)
-                oldValue.PropertyChanged -= OnTreeChanged;
+                oldValue.Changed -= OnAreasTreeChanged;
 
-            newValue.PropertyChanged += OnTreeChanged;
-            WatchNodesOf(newValue);
+            newValue.Changed += OnAreasTreeChanged;
         }
 
-        private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(AreaTree.Root))
-                WriteAreas();
-        }
-
-        private void OnNodeChanged(object? sender, PropertyChangedEventArgs e) => WriteAreas();
-
-        private void WriteAreas()
-        {
-            WatchNodesOf(Areas);
-            Change(settings => settings.Areas = AreaSettings.From(Areas.Root));
-        }
-
-        // Watches the nodes in the tree and stops to watch the nodes that left it.
-        private void WatchNodesOf(AreaTree tree)
-        {
-            var nodes = new HashSet<AreaNode>();
-            CollectNodes(tree.Root, nodes);
-            foreach (var node in watchedNodes)
-            {
-                if (!nodes.Contains(node))
-                    node.PropertyChanged -= OnNodeChanged;
-            }
-
-            foreach (var node in nodes)
-            {
-                if (!watchedNodes.Contains(node))
-                    node.PropertyChanged += OnNodeChanged;
-            }
-
-            watchedNodes.Clear();
-            watchedNodes.UnionWith(nodes);
-        }
-
-        private static void CollectNodes(AreaNode node, HashSet<AreaNode> nodes)
-        {
-            nodes.Add(node);
-            if (node is AreaSplit split)
-            {
-                CollectNodes(split.First, nodes);
-                CollectNodes(split.Second, nodes);
-            }
-        }
+        private void OnAreasTreeChanged(object? sender, EventArgs e) => Change(settings => settings.Areas = AreaSettings.From(Areas.Root));
 
         partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
 

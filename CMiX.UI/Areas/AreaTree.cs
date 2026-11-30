@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,18 +13,30 @@ namespace CMiX.UI.Areas
     {
         private const double HalfRatio = 0.5;
 
+        private readonly HashSet<AreaNode> watchedNodes = new();
+
         private AreaNode root;
         private AreaLeaf? maximized;
 
         public AreaTree(AreaNode root)
         {
             this.root = root;
+            WatchNodes();
         }
+
+        // Raised at a change of Root or of a property of a node in the tree. A change of Maximized raises nothing.
+        public event EventHandler? Changed;
 
         public AreaNode Root
         {
             get => root;
-            private set => SetProperty(ref root, value);
+            private set
+            {
+                if (SetProperty(ref root, value))
+                {
+                    OnTreeChanged();
+                }
+            }
         }
 
         // The leaf that fills the window, or null when the whole tree shows.
@@ -116,6 +129,38 @@ namespace CMiX.UI.Areas
 
         // The split that holds the node, or null when the node is the root or not in the tree.
         private AreaSplit? ParentOf(AreaNode node) => FindParent(Root, node);
+
+        private void OnNodeChanged(object? sender, PropertyChangedEventArgs e) => OnTreeChanged();
+
+        private void OnTreeChanged()
+        {
+            WatchNodes();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Watches the nodes in the tree and stops to watch the nodes that left it.
+        private void WatchNodes()
+        {
+            var nodes = new HashSet<AreaNode>(Nodes());
+            foreach (var node in watchedNodes)
+            {
+                if (!nodes.Contains(node))
+                {
+                    node.PropertyChanged -= OnNodeChanged;
+                }
+            }
+
+            foreach (var node in nodes)
+            {
+                if (!watchedNodes.Contains(node))
+                {
+                    node.PropertyChanged += OnNodeChanged;
+                }
+            }
+
+            watchedNodes.Clear();
+            watchedNodes.UnionWith(nodes);
+        }
 
         private static AreaSide OtherSide(AreaSide side)
         {

@@ -290,5 +290,107 @@ namespace CMiX.UI.Tests
 
             Assert.True(tree.CanClose(leaf));
         }
+
+        // A tree of two leaves side by side, and the count of its Changed events.
+        private sealed class ChangedScene
+        {
+            public ChangedScene()
+            {
+                First = new AreaLeaf("Project");
+                Second = new AreaLeaf("Inspector");
+                Split = new AreaSplit(SplitDirection.Horizontal, 0.5, First, Second);
+                Tree = new AreaTree(Split);
+                Tree.Changed += (_, _) => Count++;
+            }
+
+            public AreaLeaf First { get; }
+            public AreaLeaf Second { get; }
+            public AreaSplit Split { get; }
+            public AreaTree Tree { get; }
+            public int Count { get; private set; }
+        }
+
+        [Fact]
+        public void Changed_SplitArea_IsRaisedOnce()
+        {
+            var scene = new ChangedScene();
+
+            scene.Tree.SplitArea(scene.Second, SplitDirection.Vertical);
+
+            Assert.Equal(1, scene.Count);
+        }
+
+        [Fact]
+        public void Changed_JoinArea_IsRaisedOnce()
+        {
+            var scene = new ChangedScene();
+
+            scene.Tree.JoinArea(scene.Split, AreaSide.First);
+
+            Assert.Equal(1, scene.Count);
+        }
+
+        [Fact]
+        public void Changed_SwapAreas_IsRaised()
+        {
+            var scene = new ChangedScene();
+
+            scene.Tree.SwapAreas(scene.Split);
+
+            Assert.True(scene.Count >= 1);
+        }
+
+        [Fact]
+        public void Changed_Ratio_IsRaisedOnce()
+        {
+            var scene = new ChangedScene();
+
+            scene.Split.Ratio = 0.7;
+
+            Assert.Equal(1, scene.Count);
+        }
+
+        [Fact]
+        public void Changed_Key_IsRaisedOnce()
+        {
+            var scene = new ChangedScene();
+
+            scene.Second.Key = "Assets";
+
+            Assert.Equal(1, scene.Count);
+        }
+
+        [Fact]
+        public void Changed_Direction_IsRaisedOnce()
+        {
+            var scene = new ChangedScene();
+
+            scene.Split.Direction = SplitDirection.Vertical;
+
+            Assert.Equal(1, scene.Count);
+        }
+
+        [Fact]
+        public void Changed_MaximizeAreaThenRestoreAreas_IsNotRaised()
+        {
+            var scene = new ChangedScene();
+
+            scene.Tree.MaximizeArea(scene.First);
+            scene.Tree.RestoreAreas();
+
+            Assert.Equal(0, scene.Count);
+        }
+
+        [Fact]
+        public void Changed_KeyOfALeafThatLeftTheTree_IsNotRaised()
+        {
+            var scene = new ChangedScene();
+            scene.Tree.JoinArea(scene.Split, AreaSide.First);
+            var countAfterJoin = scene.Count;
+
+            scene.Second.Key = "Assets";
+
+            Assert.Equal(countAfterJoin, scene.Count);
+        }
     }
 }
