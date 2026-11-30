@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly Dictionary<TreeRowKey, RowListTree> rowsByKey = new();
         private readonly Dictionary<TreeRowKey, TreeRow> shownRows = new();
         private readonly Dictionary<TreeNode, TreeRowKey> keyByNode = new(ReferenceEqualityComparer.Instance);
-        private readonly ListTreeSpareControls<RowListTree> spareRows = new();
+        private readonly TreeSpareControls<RowListTree> spareRows = new();
 
         private TreeLayout layout = TreeArrangement.Empty.Layout;
         private TreeDragLook? dragLook;

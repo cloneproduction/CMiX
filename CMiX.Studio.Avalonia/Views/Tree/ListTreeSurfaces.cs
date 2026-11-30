@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private readonly PanelListTreeRows panel;
         private readonly List<FrameTreeCard> areas = new();
-        private readonly ListTreeSpareControls<FrameTreeCard> spareAreas = new();
+        private readonly TreeSpareControls<FrameTreeCard> spareAreas = new();
         private readonly FrameTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = TreeLayers.DropOutline };
 
         private TreeNode? selected;
