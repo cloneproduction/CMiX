@@ -13,13 +13,13 @@ namespace CMiX.Studio.Avalonia.Views
     // What the rows of the tree show: the arrangement of the live tree, or the look of a drag until the drag ends.
     internal sealed class ListTreeShownLayout
     {
-        private readonly ListTreeRowControls rowControls;
+        private readonly TreeRowControls rowControls;
         private readonly ListTreeSurfaces surfaces;
 
         private TreeArrangement arrangement = TreeArrangement.Empty;
         private TreeDragLook? dragLook;
 
-        public ListTreeShownLayout(ListTreeRowControls rowControls, ListTreeSurfaces surfaces)
+        public ListTreeShownLayout(TreeRowControls rowControls, ListTreeSurfaces surfaces)
         {
             this.rowControls = rowControls;
             this.surfaces = surfaces;

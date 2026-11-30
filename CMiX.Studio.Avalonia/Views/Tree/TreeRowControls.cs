@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // The row controls of the tree by the key of their row. Only the rows in the row window of the panel have a control.
-    internal sealed class ListTreeRowControls
+    internal sealed class TreeRowControls
     {
         private readonly PanelListTreeRows panel;
         private readonly ListTreeSurfaces surfaces;
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeLayout layout = TreeArrangement.Empty.Layout;
         private TreeDragLook? dragLook;
 
-        public ListTreeRowControls(PanelListTreeRows panel, ListTreeSurfaces surfaces)
+        public TreeRowControls(PanelListTreeRows panel, ListTreeSurfaces surfaces)
         {
             this.panel = panel;
             this.surfaces = surfaces;

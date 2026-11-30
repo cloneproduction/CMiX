@@ -15,7 +15,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A search that changes the rows in the row window gives the row controls of the rows that leave to the rows that come in.
-    public class ListTreeRowControlsTests : IDisposable
+    public class TreeRowControlsTests : IDisposable
     {
         private readonly Scene scene = CreateScene([4, 4, 4], s =>
         {
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private readonly ListTreeTestScreen screen;
 
-        public ListTreeRowControlsTests()
+        public TreeRowControlsTests()
         {
             scene.Tree.CollapseAll();
             screen = ListTreeTestScreen.Show(scene.Tree, 400, 600);

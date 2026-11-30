@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private readonly TreeNodeWatch watch = new();
         private readonly ListTreeSurfaces surfaces;
-        private readonly ListTreeRowControls rowControls;
+        private readonly TreeRowControls rowControls;
         private readonly ListTreeShownLayout shown;
         private readonly TreeRebuildQueue rebuildQueue;
 
@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Views
         public PanelListTreeRows()
         {
             surfaces = new ListTreeSurfaces(this);
-            rowControls = new ListTreeRowControls(this, surfaces);
+            rowControls = new TreeRowControls(this, surfaces);
             shown = new ListTreeShownLayout(rowControls, surfaces);
             rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
         }
