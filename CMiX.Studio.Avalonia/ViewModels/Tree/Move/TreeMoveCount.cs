@@ -14,19 +14,19 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     internal sealed class TreeMoveCount
     {
         private readonly ListTreeCountedTree tree;
-        private readonly ListTreeMovePlan plan;
+        private readonly TreeMovePlan plan;
         private readonly TreeMoveChanges changes;
         private readonly Dictionary<ListTreeCountedRow, int> counts = new();
         private readonly Dictionary<ListTreeCountedRow, int> keptCounts = new();
 
-        private TreeMoveCount(ListTreeCountedTree tree, ListTreeMovePlan plan, TreeMoveChanges changes)
+        private TreeMoveCount(ListTreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
         {
             this.tree = tree;
             this.plan = plan;
             this.changes = changes;
         }
 
-        public static TreeMoveCount Of(ListTreeCountedTree tree, ListTreeMovePlan plan) => new(tree, plan, TreeMoveChanges.Of(tree, plan));
+        public static TreeMoveCount Of(ListTreeCountedTree tree, TreeMovePlan plan) => new(tree, plan, TreeMoveChanges.Of(tree, plan));
 
         // Null when the move gives the pressed row no visible row.
         public TreePlace? Place()
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         // Every other holder gets a closed row.
         private int InsertCountOf(ListTreeCountedRow holder, TreeMoveMember member) =>
-            tree.RowOfTheItemIn(holder, member.Item) is { } own && ListTreeMovePlan.KeepsItsOwnRowOpen(member, own.Row) ? own.Count : 1;
+            tree.RowOfTheItemIn(holder, member.Item) is { } own && TreeMovePlan.KeepsItsOwnRowOpen(member, own.Row) ? own.Count : 1;
 
         // Option E hides an empty list. The drop shows its group row with the source as its only row.
         private TreePlace? PlaceInHiddenList()

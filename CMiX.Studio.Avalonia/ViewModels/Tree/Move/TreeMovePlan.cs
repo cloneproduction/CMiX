@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 {
     // The move of a block to a slot. The holder is the row that shows the list of the slot. The index is in the list after the block leaves it.
-    public sealed record ListTreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, ListTreeRowKey Holder)
+    public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, ListTreeRowKey Holder)
     {
         public bool IsInItsOwnList => Members.All(member => ReferenceEquals(member.From, To));
 
@@ -35,12 +35,12 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
         // A holder that shows the list of the item already keeps the row that it has. The row of the member itself shows closed.
         public static bool KeepsItsOwnRowOpen(TreeMoveMember member, ListTreeRow own) => !own.Key.Equals(member.Row.Key);
 
-        public static ListTreeMovePlan Of(ListTreeRow source, TreeSlot slot) => Of(TreeBlock.Of(source), slot);
+        public static TreeMovePlan Of(ListTreeRow source, TreeSlot slot) => Of(TreeBlock.Of(source), slot);
 
-        public static ListTreeMovePlan Of(TreeBlock block, TreeSlot slot)
+        public static TreeMovePlan Of(TreeBlock block, TreeSlot slot)
         {
             var members = block.Rows.Select(MemberOf).ToArray();
-            return new ListTreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot));
+            return new TreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot));
         }
 
         private static TreeMoveMember MemberOf(ListTreeRow row)

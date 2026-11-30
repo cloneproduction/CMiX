@@ -11,11 +11,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
     // The live rows that one move changes, as TreeMove changes them. Every other row keeps its live count.
     internal sealed class TreeMoveChanges
     {
-        private readonly ListTreeMovePlan plan;
+        private readonly TreeMovePlan plan;
         private readonly Opened opened;
         private readonly Changed changed;
 
-        private TreeMoveChanges(ListTreeMovePlan plan, IReadOnlySet<ListTreeCountedRow> holders, IReadOnlySet<ListTreeCountedRow> hiddenListOwners,
+        private TreeMoveChanges(TreeMovePlan plan, IReadOnlySet<ListTreeCountedRow> holders, IReadOnlySet<ListTreeCountedRow> hiddenListOwners,
             Opened opened, Changed changed)
         {
             this.plan = plan;
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
 
         public ListTreeRowKey GroupKeyOf(ListTreeCountedRow owner) => GroupKeyOf(owner, plan);
 
-        public static TreeMoveChanges Of(ListTreeCountedTree tree, ListTreeMovePlan plan)
+        public static TreeMoveChanges Of(ListTreeCountedTree tree, TreeMovePlan plan)
         {
             var holders = new HashSet<ListTreeCountedRow>(tree.RowsOf(plan.To));
             var hiddenListOwners = new HashSet<ListTreeCountedRow>(tree.OwnersOf(plan.To).Where(owner => IsHiddenListOwner(owner, plan, holders)));
@@ -68,13 +68,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Move
             return new TreeMoveChanges(plan, holders, hiddenListOwners, new Opened(openedRows, openedKeys), new Changed(changed, changedChildren));
         }
 
-        private static bool IsHiddenListOwner(ListTreeCountedRow owner, ListTreeMovePlan plan, IReadOnlySet<ListTreeCountedRow> holders) =>
+        private static bool IsHiddenListOwner(ListTreeCountedRow owner, TreeMovePlan plan, IReadOnlySet<ListTreeCountedRow> holders) =>
             !holders.Contains(owner) && plan.HidesListIn(owner.Children.Select(child => child.Model));
 
-        private static ListTreeRowKey GroupKeyOf(ListTreeCountedRow owner, ListTreeMovePlan plan) => new(plan.To, owner.Row.Key);
+        private static ListTreeRowKey GroupKeyOf(ListTreeCountedRow owner, TreeMovePlan plan) => new(plan.To, owner.Row.Key);
 
         // A move to another list opens every row that shows that list. A move in its own list opens only the holder of the slot.
-        private static void OpenHolders(ListTreeCountedTree tree, ListTreeMovePlan plan, IEnumerable<ListTreeCountedRow> holders, IEnumerable<ListTreeCountedRow> hiddenListOwners,
+        private static void OpenHolders(ListTreeCountedTree tree, TreeMovePlan plan, IEnumerable<ListTreeCountedRow> holders, IEnumerable<ListTreeCountedRow> hiddenListOwners,
             HashSet<ListTreeCountedRow> openedRows, HashSet<ListTreeRowKey> openedKeys)
         {
             foreach (var holder in holders)
