@@ -9,10 +9,10 @@ The modulators are not in the tree. The inspector of their owner shows and adds 
 ## The two hubs
 
 - `ProjectTree` (folder `ViewModels/Tree`) is the model hub. The view uses its commands, the gate `CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no model of its own.
-- `ListTreeProject` (folder `Views/ListTree`) is the screen hub. It builds one `ListTreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its behaviors do the work.
+- `ListTreeProject` (folder `Views/Tree`) is the screen hub. It builds one `ListTreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its behaviors do the work.
 - `ListTreeViewState` holds what the view knows: the pointer is over the tree, the tree has the focus, a text box has the focus, the focus is in another panel, the panel has the focus. The view pushes these values. The hooks of `TreeViewSet` read them.
 
-## The pure core, folder `ViewModels/ListTree`
+## The pure core, folders `ViewModels/Tree/Layout`, `Move` and `Rows`
 
 The core has no Avalonia type. Most of it is records and static classes of pure functions.
 
@@ -34,7 +34,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - The keyboard grab (`Tree.Grab`) steps through the same candidates with the keys (`ListTreeGrabSteps`). A pointer move past a distance gives the mark to the pointer (`ListTreeGrab.MouseTakeOver`).
 - Alt copy is not in the tree. A copy is Shift+D, then a drag.
 
-## The view, folder `Views/ListTree`
+## The view, folder `Views/Tree`
 
 - `PanelListTreeRows` is the panel of the rows. It builds a `RowListTree` control only for the rows in its row window (`ListTreeRowWindow`): the view of the scroller, and half a view above and below it. A scroll that stays inside a quarter of a view keeps the controls. `RowOf` builds the control of a row outside the window on demand, so a reveal, a focus or a rename finds it.
 - `ListTreeRowControls` holds the row controls by key. A row slides with a render offset (`ListTreeRowSlide`): the row gets its new top in the layout at once, and only its render moves for 160 ms, so a frame of the slide needs no layout.
@@ -53,7 +53,7 @@ The states of a row, from the tokens `Row...` and `ListTree...` in `CMiX.UI/Them
 - Match letters: a match keeps its look, and the matched letters of its name have `AccentHoverBrush`. `TextBlockHighlighted` (`CMiX.UI`) draws them from `TreeNode.SearchHighlight`, in the name box and in the name of a group.
 - Drag: a row that cannot take the drop is dimmed, and the dragged row has the dragged surface. The hover and the selection marks hide.
 
-## The behaviors, folder `Views/ListTree/Input`
+## The behaviors, folder `Views/Tree/Input`
 
 Each part of the view is a `ListTreeBehavior : Behavior<ListTreeProject>`. `ListTreeProject.axaml` declares them in `Interaction.Behaviors`, in the order that they watch the tree. A behavior watches the `ProjectTree` of the DataContext while the view is in the visual tree (`OnWatch`, `OnUnwatch`). It finds a peer with `ListTreeContext.Part<T>()`.
 

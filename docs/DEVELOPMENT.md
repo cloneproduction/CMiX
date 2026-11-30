@@ -88,6 +88,7 @@ folder. A view can move to another folder without a change to its namespace or i
   `CMiX.Studio.Avalonia.Views.Modulation`, which the locator skips.
 - `Views/Modifiers`: the modifier views. The subfolders `Camera`, `Color`, `Layer`,
   `Material`, `Text` and `Transform` follow `CMiX.Core/Modulation/Modifiers`.
+- `Views/Tree`: the project tree view `ListTreeProject`, its rows and the shared parts. The subfolders `Input` (the behaviors), `Toolbar` and `Add` follow the job. The model half is in `ViewModels/Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
 - `Views/Controls`: the Studio controls that are not views, for example the
   SelectorPrefab. The generic controls are in CMiX.UI.
 
@@ -104,7 +105,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Session`: the running project: load, save, unsaved changes, dropped files.
 - `ViewModels`: the classes that a view binds, among them `EnumProviders`.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
-  A behavior is next to the views it serves: the parts of `ListTreeProject` are in `Views/ListTree/Input`,
+  A behavior is next to the views it serves: the parts of `ListTreeProject` are in `Views/Tree/Input`,
   `ModulatorHoverBehavior` is in `Views/Modifiers`, and the file drop behaviors are in `Views/FileDrop`.
 - `Beat`: the beat animation: `BeatAnimations`, `AnimatedDouble` and the beat converter.
 - `Converters`: the value converters.
@@ -170,7 +171,7 @@ come from the value editors of vvvv:
 - A class with no user is removed. A state property with no reader is not registered.
 - `OutsideClick` is the one static class with state, because an Avalonia class handler is static.
 
-The new project tree, `ListTreeProject`, is made of behaviors in `CMiX.Studio.Avalonia/Views/ListTree/Input`. The view declares them in
+The new project tree, `ListTreeProject`, is made of behaviors in `CMiX.Studio.Avalonia/Views/Tree/Input`. The view declares them in
 `Interaction.Behaviors`, in the order that they watch the tree, and builds one `ListTreeContext`: its named controls, its lifetime, its
 state and its Add panel. Each behavior derives from `ListTreeBehavior`. It watches the `ProjectTree` of the DataContext while the view is
 in the visual tree (`OnWatch`, `OnUnwatch`), and finds a peer with `Part<T>()` when an event comes.
@@ -531,7 +532,7 @@ A test that opens a menu at the pointer must put the pointer at the left of the 
 
 ### The tree view
 
-One view shows the `ProjectTree`: `ListTreeProject`, a flat list of rows with a declarative drag. The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side. `CMiX.Studio.Avalonia/ViewModels/ListTree/README.md` describes the view, its pure core and its behaviors. `CMiX.Studio.Avalonia/ViewModels/Tree/README.md` describes the model and the shared parts.
+One view shows the `ProjectTree`: `ListTreeProject`, a flat list of rows with a declarative drag. The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side. `CMiX.Studio.Avalonia/Views/Tree/README.md` describes the view, its pure core and its behaviors. `CMiX.Studio.Avalonia/ViewModels/Tree/README.md` describes the model and the shared parts.
 
 - The commands, the gate `CanRunTreeKey` and the search state are in `ProjectTree`. The view uses them and has no model of its own.
 - During a drag the rows show the tree as if the row were dropped on the nearest place (`ListTreeMove`). A rest next to a closed card opens it (`ListTreeDragRest`), and the line under the rows says where the row goes (`ListTreeDragNote`).

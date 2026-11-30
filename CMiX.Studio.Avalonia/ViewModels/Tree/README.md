@@ -14,9 +14,9 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
             v
  +------------------------------+     requests (8 events)     +------------------------------+
  |  ProjectTree  (model hub)    | --------------------------> |  ListTreeProject (screen hub)|
- |  ViewModels/Tree             | <-------------------------- |  Views/ListTree              |
+ |  ViewModels/Tree             | <-------------------------- |  Views/Tree                  |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,            |
- |  six partial files           |      one set per view)      |  parts in ListTree/Input     |
+ |  six partial files           |      one set per view)      |  parts in Tree/Input         |
  +------------------------------+                             +------------------------------+
             |  owns                                                       |  owns
             v                                                             v
@@ -37,6 +37,8 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
 A `TreeNode` is one row. It wraps one `IControl` item of a `PrefabManager` list (a layer, an entity, a filter) or one `TreeGroup` (a list such as "Entities"). The rows follow their lists: an add, a remove or a move in the list changes the children of the row. The tree never writes a model and never saves anything. It changes the project through the list methods (`AddItem`, `RemoveItem`, `MoveItemTo`, `DuplicateItem`) and the undo goes through `UndoManager`, so a move in the tree is one undo step like a move in a list.
 
 ## The model half, folder `ViewModels/Tree`
+
+The subfolders `Nodes` (the node model and the groups), `Drop` (the drop rules) and `Add` (the add catalogue) are each one namespace. The pure core of the view is in `Layout`, `Move` and `Rows`, described in `../../Views/Tree/README.md`.
 
 The hub, `ProjectTree`, in six partial files:
 
@@ -72,7 +74,7 @@ A row, `TreeNode`, with its small types: `RowCounts` (the kind counts, the hidde
 
 ## The shared parts, folder `Views/Tree`
 
-The view and its rows are in `Views/ListTree`. Its behaviors are in `Views/ListTree/Input` (see `../../Views/Tree/README.md`). These parts of `Views/Tree` serve the rows and the panels around them:
+The view and its rows are in `Views/Tree`. Its behaviors are in `Views/Tree/Input` (see `../../Views/Tree/README.md`). These parts of `Views/Tree` serve the rows and the panels around them:
 
 | Group | Part | One job |
 |---|---|---|
@@ -82,7 +84,7 @@ The view and its rows are in `Views/ListTree`. Its behaviors are in `Views/ListT
 | Panel | `ToolbarProjectTree`, `TextBoxSearchTree` | The toolbar over the rows and the search field of the side panel. |
 | Lifetime | `TreeViewLifetime` | Runs a posted action only while the view is attached. |
 
-The look of a row is in `Views/ListTree/RowListTree.axaml`. The tokens of the tree are the `ListTree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
+The look of a row is in `Views/Tree/RowListTree.axaml`. The tokens of the tree are the `ListTree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
 
 ## Where to go
 
