@@ -15,7 +15,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A big tree: only the rows near the view of the scroller have a control.
-    public class PanelListTreeRowsWindowTests : IDisposable
+    public class PanelTreeRowsWindowTests : IDisposable
     {
         private const int Layers = 200;
 
@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public PanelListTreeRowsWindowTests()
+        public PanelTreeRowsWindowTests()
         {
             TestServiceProviderFactory.ExpandAll(scene.Tree);
             var screen = TreeTestScreen.Show(scene.Tree, 400, 600);
