@@ -12,11 +12,19 @@ using Avalonia.Threading;
 
 namespace CMiX.UI.Areas
 {
-    // The view of a tree of areas. A split is a Grid with two cells. A leaf is a host that shows the LeafTemplate.
+    // The view of a tree of areas. A split is a Grid with two cells and the edge between them. A leaf is a host that shows the LeafTemplate.
     // A change of the tree rebuilds only the part that changed. A leaf that stays keeps its host and its content.
     public class PanelAreas : Decorator
     {
         public const string AreaMinSizeKey = "AreaMinSize";
+        public const string EdgeClass = "edge";
+        private const string EdgeThemeKey = "GridSplitterCMiX";
+        private const string EdgeSizeKey = "SplitterSize";
+        private const string EdgeColumnOverlapKey = "SplitterColumnOverlap";
+        private const string EdgeRowOverlapKey = "SplitterRowOverlap";
+        private const int FirstCell = 0;
+        private const int EdgeCell = 1;
+        private const int SecondCell = 2;
 
         public static readonly StyledProperty<AreaTree?> TreeProperty =
             AvaloniaProperty.Register<PanelAreas, AreaTree?>(nameof(Tree));
@@ -58,6 +66,17 @@ namespace CMiX.UI.Areas
             if (hosts.TryGetValue(leaf, out var host))
             {
                 return host;
+            }
+
+            return null;
+        }
+
+        // The edge between the two cells of the split, or null when the split is not shown.
+        public GridSplitter? EdgeOf(AreaSplit split)
+        {
+            if (grids.TryGetValue(split, out var grid))
+            {
+                return grid.Edge;
             }
 
             return null;
@@ -178,8 +197,10 @@ namespace CMiX.UI.Areas
 
         private Grid CreateGrid(AreaSplit split)
         {
-            var grid = new SplitGrid(new Grid());
+            var grid = new SplitGrid(new Grid(), CreateEdge());
             BindMinSize(grid.Grid);
+            grid.Grid.Children.Add(grid.Edge);
+            grid.Edge.DragCompleted += (s, e) => WriteRatio(split, grid);
             grids[split] = grid;
             split.PropertyChanged += OnSplitChanged;
             LayOutCells(split, grid);
@@ -188,30 +209,72 @@ namespace CMiX.UI.Areas
             return grid.Grid;
         }
 
-        // The Grid has one cell for each child.
+        private static GridSplitter CreateEdge()
+        {
+            var edge = new GridSplitter { ResizeBehavior = GridResizeBehavior.PreviousAndNext };
+            edge.Classes.Add(EdgeClass);
+            edge.Bind(ThemeProperty, edge.GetResourceObservable(EdgeThemeKey));
+            return edge;
+        }
+
+        // The Grid has a cell for each child and the edge in the middle. The edge takes only the room that its overlap leaves.
         private void LayOutCells(AreaSplit split, SplitGrid grid)
         {
             grid.Grid.ColumnDefinitions.Clear();
             grid.Grid.RowDefinitions.Clear();
-            for (var cell = 0; cell < 2; cell++)
+            if (split.Direction == SplitDirection.Horizontal)
             {
-                if (split.Direction == SplitDirection.Horizontal)
-                {
-                    var column = new ColumnDefinition();
-                    column.Bind(ColumnDefinition.MinWidthProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
-                    grid.Grid.ColumnDefinitions.Add(column);
-                }
-                else
-                {
-                    var row = new RowDefinition();
-                    row.Bind(RowDefinition.MinHeightProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
-                    grid.Grid.RowDefinitions.Add(row);
-                }
+                grid.Grid.ColumnDefinitions.Add(CreateColumn(grid));
+                grid.Grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+                grid.Grid.ColumnDefinitions.Add(CreateColumn(grid));
+            }
+            else
+            {
+                grid.Grid.RowDefinitions.Add(CreateRow(grid));
+                grid.Grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                grid.Grid.RowDefinitions.Add(CreateRow(grid));
             }
 
             ApplyRatio(split, grid);
+            TurnEdge(split, grid.Edge);
             PositionCell(split, grid.First, AreaSide.First);
             PositionCell(split, grid.Second, AreaSide.Second);
+        }
+
+        private static ColumnDefinition CreateColumn(SplitGrid grid)
+        {
+            var column = new ColumnDefinition();
+            column.Bind(ColumnDefinition.MinWidthProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
+            return column;
+        }
+
+        private static RowDefinition CreateRow(SplitGrid grid)
+        {
+            var row = new RowDefinition();
+            row.Bind(RowDefinition.MinHeightProperty, grid.Grid.GetResourceObservable(AreaMinSizeKey));
+            return row;
+        }
+
+        private static void TurnEdge(AreaSplit split, GridSplitter edge)
+        {
+            if (split.Direction == SplitDirection.Horizontal)
+            {
+                edge.ClearValue(HeightProperty);
+                edge.Bind(WidthProperty, edge.GetResourceObservable(EdgeSizeKey));
+                edge.Bind(MarginProperty, edge.GetResourceObservable(EdgeColumnOverlapKey));
+                edge.ResizeDirection = GridResizeDirection.Columns;
+                Grid.SetColumn(edge, EdgeCell);
+                Grid.SetRow(edge, FirstCell);
+            }
+            else
+            {
+                edge.ClearValue(WidthProperty);
+                edge.Bind(HeightProperty, edge.GetResourceObservable(EdgeSizeKey));
+                edge.Bind(MarginProperty, edge.GetResourceObservable(EdgeRowOverlapKey));
+                edge.ResizeDirection = GridResizeDirection.Rows;
+                Grid.SetColumn(edge, FirstCell);
+                Grid.SetRow(edge, EdgeCell);
+            }
         }
 
         private static void ApplyRatio(AreaSplit split, SplitGrid grid)
@@ -220,14 +283,40 @@ namespace CMiX.UI.Areas
             var second = AreaSplitShare.SecondLength(split.Ratio);
             if (split.Direction == SplitDirection.Horizontal)
             {
-                grid.Grid.ColumnDefinitions[0].Width = first;
-                grid.Grid.ColumnDefinitions[1].Width = second;
+                grid.Grid.ColumnDefinitions[FirstCell].Width = first;
+                grid.Grid.ColumnDefinitions[SecondCell].Width = second;
             }
             else
             {
-                grid.Grid.RowDefinitions[0].Height = first;
-                grid.Grid.RowDefinitions[1].Height = second;
+                grid.Grid.RowDefinitions[FirstCell].Height = first;
+                grid.Grid.RowDefinitions[SecondCell].Height = second;
             }
+        }
+
+        // The splitter leaves the sizes of the two cells as star lengths. Their share is the new ratio.
+        private static void WriteRatio(AreaSplit split, SplitGrid grid)
+        {
+            double first;
+            double second;
+            if (split.Direction == SplitDirection.Horizontal)
+            {
+                first = grid.Grid.ColumnDefinitions[FirstCell].Width.Value;
+                second = grid.Grid.ColumnDefinitions[SecondCell].Width.Value;
+            }
+            else
+            {
+                first = grid.Grid.RowDefinitions[FirstCell].Height.Value;
+                second = grid.Grid.RowDefinitions[SecondCell].Height.Value;
+            }
+
+            var ratio = AreaSplitShare.RatioOf(first, second);
+            if (ratio == null)
+            {
+                return;
+            }
+
+            split.Ratio = ratio.Value;
+            ApplyRatio(split, grid);
         }
 
         // The old control of the cell leaves the Grid, unless it now is in the other cell.
@@ -246,8 +335,9 @@ namespace CMiX.UI.Areas
                 grid.Grid.Children.Remove(old);
             }
 
+            // The edge stays the last child, so it lies over the cells.
             PositionCell(split, view, side);
-            grid.Grid.Children.Add(view);
+            grid.Grid.Children.Insert(0, view);
             if (side == AreaSide.First)
             {
                 grid.First = view;
@@ -265,20 +355,20 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            var cell = 0;
+            var cell = FirstCell;
             if (side == AreaSide.Second)
             {
-                cell = 1;
+                cell = SecondCell;
             }
 
             if (split.Direction == SplitDirection.Horizontal)
             {
                 Grid.SetColumn(view, cell);
-                Grid.SetRow(view, 0);
+                Grid.SetRow(view, FirstCell);
             }
             else
             {
-                Grid.SetColumn(view, 0);
+                Grid.SetColumn(view, FirstCell);
                 Grid.SetRow(view, cell);
             }
         }
@@ -371,15 +461,18 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // The Grid of one split and the control in each of its two cells.
+        // The Grid of one split, its edge and the control in each of its two cells.
         private sealed class SplitGrid
         {
-            public SplitGrid(Grid grid)
+            public SplitGrid(Grid grid, GridSplitter edge)
             {
                 Grid = grid;
+                Edge = edge;
             }
 
             public Grid Grid { get; }
+
+            public GridSplitter Edge { get; }
 
             public Control? First { get; set; }
 
