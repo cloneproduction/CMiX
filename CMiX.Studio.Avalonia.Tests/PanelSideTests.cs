@@ -12,11 +12,13 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Menus;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
     // PanelSide: Ctrl and the wheel over the picker button move the choice of the panel by one item. A plain wheel keeps the choice.
+    // A right click on the bar opens the Area menu. A right click on the picker does not.
     public class PanelSideTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -64,6 +66,44 @@ namespace CMiX.Studio.Avalonia.Tests
             WheelOverPicker(screen, RawInputModifiers.Control, 1);
 
             Assert.Same(PanelChoice.Tree, screen.LeftChoice);
+        }
+
+        private static void RightClick(Screen screen, Control control, Point local)
+        {
+            var point = control.TranslatePoint(local, screen.Window)!.Value;
+            screen.Window.MouseMove(point);
+            TestServiceProviderFactory.Pump();
+            screen.Window.MouseDown(point, MouseButton.Right);
+            TestServiceProviderFactory.Pump();
+            screen.Window.MouseUp(point, MouseButton.Right);
+            TestServiceProviderFactory.Pump();
+        }
+
+        [AvaloniaFact]
+        public void RightClick_OnTheBar_OpensTheAreaMenu()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var bar = screen.Left.FindControl<Border>("bar")!;
+
+            RightClick(screen, bar, new Point(bar.Bounds.Width * 3 / 4, bar.Bounds.Height / 2));
+
+            var menu = Assert.IsType<ContextMenu>(bar.ContextMenu);
+            Assert.True(menu.IsOpen);
+            var first = menu.ItemsSource!.OfType<MenuItem>().First(row => MenuAnchor.GetId(row) != null);
+            Assert.Equal("Vertical Split", first.Header);
+            menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void RightClick_OnThePicker_OpensNoAreaMenu()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var bar = screen.Left.FindControl<Border>("bar")!;
+            var picker = screen.Left.FindControl<ComboBox>("picker")!;
+
+            RightClick(screen, picker, new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2));
+
+            Assert.Null(bar.ContextMenu);
         }
 
         [AvaloniaFact]

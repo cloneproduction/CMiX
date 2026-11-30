@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The Area Options of an edge: a right press opens them, their words follow the direction, and each row changes the tree.
+    // The Area menu of an edge and of an area: a right press on an edge opens it, its words follow the direction, and each row changes the tree.
     public class AreaOptionsMenuTests
     {
         private const double TreeRatio = 0.3;
@@ -270,6 +270,150 @@ namespace CMiX.UI.Tests
             Assert.Same(inner, areas.Root.First);
             Assert.Same(areas.Tree, areas.Root.Second);
             Assert.Equal(1 - TreeRatio, areas.Root.Ratio, 0.0001);
+        }
+
+        private static ContextMenu OpenArea(ThreeAreas areas, AreaLeaf leaf) =>
+            AreaOptionsMenu.BuildForArea(areas.Panel, leaf, areas.Panel.HostOf(leaf)!);
+
+        [AvaloniaFact]
+        public void BuildForArea_AnArea_ShowsTheRowsOfTheArea()
+        {
+            var areas = Show();
+
+            var rows = OpenArea(areas, areas.Inspector).ItemsSource!.OfType<MenuItem>().ToList();
+
+            Assert.Equal(new object?[] { AreaOptionsMenu.Title, "-", "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
+                rows.Select(row => row.Header));
+            Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.maximize", "area.close" },
+                rows.Select(MenuAnchor.GetId).OfType<string>());
+        }
+
+        [AvaloniaFact]
+        public void BuildForArea_WithAMaximizeGesture_ShowsTheGestureOnTheMaximizeRow()
+        {
+            var areas = Show();
+            var gesture = new KeyGesture(Key.Space, KeyModifiers.Control);
+            areas.Panel.MaximizeGesture = gesture;
+
+            var menu = OpenArea(areas, areas.Inspector);
+
+            Assert.Equal(gesture, Row(menu, AreaOptionsMenu.MaximizeId).InputGesture);
+        }
+
+        [AvaloniaFact]
+        public void VerticalSplit_ClickedInTheAreaMenu_SplitsThatAreaAndNotTheAreaUnderThePointer()
+        {
+            var areas = Show();
+            MoveOver(areas, areas.Tree);
+
+            Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.SplitVerticalId);
+
+            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
+            Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Same(areas.Inspector, split.First);
+            Assert.Same(areas.Tree, areas.Root.First);
+        }
+
+        [AvaloniaFact]
+        public void HorizontalSplit_ClickedInTheAreaMenu_SplitsThatAreaTopToBottom()
+        {
+            var areas = Show();
+            MoveOver(areas, areas.Tree);
+
+            Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.SplitHorizontalId);
+
+            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
+            Assert.Equal(SplitDirection.Vertical, split.Direction);
+            Assert.Same(areas.Inspector, split.First);
+        }
+
+        [AvaloniaFact]
+        public void BuildForArea_AnAreaTooLowToCut_DisablesHorizontalSplit()
+        {
+            var areas = Show();
+
+            var menu = OpenArea(areas, areas.Tabs);
+
+            Assert.True(Row(menu, AreaOptionsMenu.SplitVerticalId).IsEnabled);
+            Assert.False(Row(menu, AreaOptionsMenu.SplitHorizontalId).IsEnabled);
+        }
+
+        [AvaloniaFact]
+        public void ToggleMaximizeArea_Clicked_MaximizesThatArea()
+        {
+            var areas = Show();
+            MoveOver(areas, areas.Tree);
+
+            Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.MaximizeId);
+
+            Assert.Same(areas.Inspector, areas.Areas.Maximized);
+        }
+
+        [AvaloniaFact]
+        public void ToggleMaximizeArea_ClickedWhileAnAreaIsMaximized_RestoresTheAreas()
+        {
+            var areas = Show();
+            areas.Areas.MaximizeArea(areas.Inspector);
+            Settle();
+
+            Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.MaximizeId);
+
+            Assert.Null(areas.Areas.Maximized);
+        }
+
+        [AvaloniaFact]
+        public void CloseArea_Clicked_JoinsTheParentAndKeepsTheOtherArea()
+        {
+            var areas = Show();
+            var root = areas.Root;
+
+            Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.CloseId);
+
+            Assert.Same(root, areas.Areas.Root);
+            Assert.Same(areas.Tabs, root.Second);
+        }
+
+        [AvaloniaFact]
+        public void CloseArea_OnTheFirstArea_KeepsTheSecondArea()
+        {
+            var areas = Show();
+            var inner = areas.Inner;
+
+            Click(OpenArea(areas, areas.Tree), AreaOptionsMenu.CloseId);
+
+            Assert.Same(inner, areas.Areas.Root);
+        }
+
+        [AvaloniaFact]
+        public void CloseArea_OnTheRootArea_IsDisabled()
+        {
+            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
+            var leaf = new AreaLeaf("Tree");
+            var tree = new AreaTree(leaf);
+            var panel = new PanelAreas { Tree = tree };
+            TestWindow.Show(panel, least * 4, least * 4);
+            TestWindow.Render();
+
+            var menu = AreaOptionsMenu.BuildForArea(panel, leaf, panel.HostOf(leaf)!);
+
+            Assert.False(Row(menu, AreaOptionsMenu.CloseId).IsEnabled);
+        }
+
+        [AvaloniaFact]
+        public void VerticalSplit_OnASingleRootArea_SplitsIt()
+        {
+            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
+            var leaf = new AreaLeaf("Tree");
+            var tree = new AreaTree(leaf);
+            var panel = new PanelAreas { Tree = tree };
+            TestWindow.Show(panel, least * 4, least * 4);
+            TestWindow.Render();
+
+            Click(AreaOptionsMenu.BuildForArea(panel, leaf, panel.HostOf(leaf)!), AreaOptionsMenu.SplitVerticalId);
+
+            var split = Assert.IsType<AreaSplit>(tree.Root);
+            Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Same(leaf, split.First);
         }
     }
 }

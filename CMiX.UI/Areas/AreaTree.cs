@@ -88,6 +88,9 @@ namespace CMiX.UI.Areas
             return leaves;
         }
 
+        // The split that holds the node, or null when the node is the root or not in the tree.
+        public AreaSplit? ParentOf(AreaNode node) => FindParent(Root, node);
+
         private static void CollectLeaves(AreaNode node, List<AreaLeaf> leaves)
         {
             if (node is AreaSplit split)

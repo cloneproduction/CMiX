@@ -12,6 +12,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas
@@ -35,6 +36,9 @@ namespace CMiX.UI.Areas
 
         public static readonly StyledProperty<IDataTemplate?> LeafTemplateProperty =
             AvaloniaProperty.Register<PanelAreas, IDataTemplate?>(nameof(LeafTemplate));
+
+        public static readonly StyledProperty<KeyGesture?> MaximizeGestureProperty =
+            AvaloniaProperty.Register<PanelAreas, KeyGesture?>(nameof(MaximizeGesture));
 
         public static readonly DirectProperty<PanelAreas, AreaLeaf?> AreaUnderPointerProperty =
             AvaloniaProperty.RegisterDirect<PanelAreas, AreaLeaf?>(nameof(AreaUnderPointer), o => o.AreaUnderPointer);
@@ -62,6 +66,13 @@ namespace CMiX.UI.Areas
             set => SetValue(LeafTemplateProperty, value);
         }
 
+        // The gesture of ToggleMaximizeCommand. The Area menu shows it on its row.
+        public KeyGesture? MaximizeGesture
+        {
+            get => GetValue(MaximizeGestureProperty);
+            set => SetValue(MaximizeGestureProperty, value);
+        }
+
         // The leaf whose host the pointer entered last.
         public AreaLeaf? AreaUnderPointer
         {
@@ -78,6 +89,20 @@ namespace CMiX.UI.Areas
             if (hosts.TryGetValue(leaf, out var host))
             {
                 return host;
+            }
+
+            return null;
+        }
+
+        // The leaf whose host holds the control, or null when no host holds it.
+        public AreaLeaf? LeafOf(Control control)
+        {
+            foreach (var pair in hosts)
+            {
+                if (pair.Value == control || pair.Value.IsVisualAncestorOf(control))
+                {
+                    return pair.Key;
+                }
             }
 
             return null;
@@ -311,7 +336,7 @@ namespace CMiX.UI.Areas
             }
 
             edge.ContextMenu?.Close();
-            var menu = AreaOptionsMenu.Build(this, Tree, split, edge);
+            var menu = AreaOptionsMenu.BuildForEdge(this, split, edge);
             edge.ContextMenu = menu;
             menu.Open(edge);
             e.Handled = true;
