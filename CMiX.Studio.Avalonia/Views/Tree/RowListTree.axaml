@@ -96,13 +96,13 @@
         </Style>
 
         <Style Selector="Views|RowListTree">
-            <Setter Property="ZIndex" Value="{x:Static Views:ListTreeLayers.Row}" />
+            <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.Row}" />
         </Style>
         <Style Selector="Views|RowListTree.cursor">
-            <Setter Property="ZIndex" Value="{x:Static Views:ListTreeLayers.CursorRow}" />
+            <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.CursorRow}" />
         </Style>
         <Style Selector="Views|RowListTree:dragged">
-            <Setter Property="ZIndex" Value="{x:Static Views:ListTreeLayers.DraggedRow}" />
+            <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.DraggedRow}" />
         </Style>
 
         <Style Selector="Views|RowListTree">

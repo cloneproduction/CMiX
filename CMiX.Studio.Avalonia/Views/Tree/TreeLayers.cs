@@ -4,7 +4,7 @@
 namespace CMiX.Studio.Avalonia.Views
 {
     // The ZIndex of each layer of the tree, from the bottom. The background is the Background of the panel.
-    public static class ListTreeLayers
+    public static class TreeLayers
     {
         // A card area is one step higher for each level of depth, so an inner area draws over its outer area.
         public const int CardArea = 1;

@@ -253,7 +253,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var area = AreaOf(Layer);
             var place = area.Place!;
 
-            Assert.Equal(ListTreeLayers.CardArea + place.Depth, area.ZIndex);
+            Assert.Equal(TreeLayers.CardArea + place.Depth, area.ZIndex);
             Assert.True(area.ZIndex < RowOf(Layer).ZIndex);
             Assert.Equal(place.Y, area.Bounds.Y);
             Assert.Equal(place.AreaHeight, area.Bounds.Height);

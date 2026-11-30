@@ -188,7 +188,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Arrange_EveryRow_HasTheRowLayer()
         {
-            Assert.All(Panel.Layout.Places, place => Assert.Equal(ListTreeLayers.Row, RowOf(place).ZIndex));
+            Assert.All(Panel.Layout.Places, place => Assert.Equal(TreeLayers.Row, RowOf(place).ZIndex));
         }
 
         [AvaloniaFact]

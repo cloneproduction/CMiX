@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(look.Candidate.Place.Y, PanelListTreeRows.GetTop(dragged));
             Assert.Equal(look.Candidate.Place.Indent, dragged.IndentPadding.Left);
-            Assert.Equal(ListTreeLayers.DraggedRow, dragged.ZIndex);
+            Assert.Equal(TreeLayers.DraggedRow, dragged.ZIndex);
             Assert.Null(dragged.Transitions);
             Assert.Equal(Token("ListTreeRowDraggedBrush"), ColorOf(dragged.Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(dragged));
@@ -205,7 +205,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(place.Y, outline.Bounds.Y);
             Assert.Equal(place.Y + place.AreaHeight, outline.Bounds.Bottom);
             Assert.Equal(outline.BorderThickness.Left, outline.BorderThickness.Top);
-            Assert.True(outline.ZIndex > ListTreeLayers.CursorRow);
+            Assert.True(outline.ZIndex > TreeLayers.CursorRow);
         }
 
         [AvaloniaFact]

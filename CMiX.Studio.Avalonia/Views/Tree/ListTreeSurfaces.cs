@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly PanelListTreeRows panel;
         private readonly List<FrameTreeCard> areas = new();
         private readonly ListTreeSpareControls<FrameTreeCard> spareAreas = new();
-        private readonly FrameTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = ListTreeLayers.DropOutline };
+        private readonly FrameTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = TreeLayers.DropOutline };
 
         private TreeNode? selected;
         private IReadOnlySet<TreeNode> alsoSelected = ImmutableHashSet<TreeNode>.Empty;
@@ -123,7 +123,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (!kept.Remove(place.Key, out var area))
                 area = spareAreas.Take() ?? AddArea();
 
-            area.ZIndex = ListTreeLayers.CardArea + place.Depth;
+            area.ZIndex = TreeLayers.CardArea + place.Depth;
             area.Place = place;
             area.DataContext = row.Node;
             return area;
