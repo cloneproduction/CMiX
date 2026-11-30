@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 namespace CMiX.Studio.Avalonia.Views
 {
     // A press selects the node of a row: Ctrl toggles, Shift selects from the anchor, middle click also inspects, and a plain press in a selection waits for the release so a drag can take all.
-    internal sealed class ListTreeRowClick : TreeBehavior
+    internal sealed class TreeRowClick : TreeBehavior
     {
         private ProjectTree? tree;
         private TreeNode? pressedInSelection;

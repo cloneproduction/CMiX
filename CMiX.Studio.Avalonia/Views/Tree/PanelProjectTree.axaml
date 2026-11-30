@@ -12,7 +12,7 @@
         <Views:ListTreeScreenRequests />
         <Views:TreeFocusKeeper />
         <Views:TreePressFocus />
-        <Views:ListTreeRowClick />
+        <Views:TreeRowClick />
         <Views:TreeDragSession />
         <Views:TreeDragRest />
         <Views:TreeDroppedRows />

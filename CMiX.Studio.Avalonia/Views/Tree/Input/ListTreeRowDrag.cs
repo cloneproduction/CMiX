@@ -75,12 +75,12 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void CommitMode() => Session.DropOrCancel();
 
-        // A press that ListTreeRowClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that RowPressRules does not move from, starts no drag.
+        // A press that TreeRowClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that RowPressRules does not move from, starts no drag.
         private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
         {
             pressed = null;
             if (e.Handled || tree is not { } pressedTree || Session.IsRunning || Context.InputOwner != TreeInputOwner.None || !e.GetCurrentPoint(Rows).Properties.IsLeftButtonPressed
-                || ChangesTheSelection(e.KeyModifiers) || ListTreeRowClick.IsEditor(e.Source))
+                || ChangesTheSelection(e.KeyModifiers) || TreeRowClick.IsEditor(e.Source))
                 return;
 
             if (RowTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && RowPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
