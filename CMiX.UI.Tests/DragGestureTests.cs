@@ -14,7 +14,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The drag of a DragValue through DragGesture: a click, a drag and a cancel.
+    // The drag of a DragValue and a SliderCMiX through DragGesture: a click, a drag and a cancel.
     public class DragGestureTests
     {
         private sealed class Scene : IDisposable
@@ -22,15 +22,15 @@ namespace CMiX.UI.Tests
             private readonly Func<object?, IValueDrag?>? _saved = InteractionHost.BeginDragHandler;
             private readonly CursorSpy _cursor = new();
 
-            public DragValue Drag { get; } = new() { Width = 300, Height = 30, Minimum = -10, Maximum = 10, Value = 0, LargeChange = 0.01 };
             public Window Window { get; }
             public Point Press { get; }
 
-            public Scene()
+            // The press is at the center of the part of the control that takes the drag.
+            public Scene(Control control, string areaName)
             {
                 InteractionHost.BeginDragHandler = null;
-                Window = TestWindow.ShowWithoutClips(Drag, 400, 200);
-                var border = Parts.Find<Border>(Drag, "borderValueDisplay");
+                Window = TestWindow.ShowWithoutClips(control, 400, 200);
+                var border = Parts.Find<Border>(control, areaName);
                 Press = border.TranslatePoint(new Point(border.Bounds.Width / 2, border.Bounds.Height / 2), Window)!.Value;
             }
 
@@ -53,6 +53,13 @@ namespace CMiX.UI.Tests
                 Dispatcher.UIThread.RunJobs();
             }
 
+            public void RightClick(double x)
+            {
+                Window.MouseDown(new Point(Press.X + x, Press.Y), MouseButton.Right);
+                Window.MouseUp(new Point(Press.X + x, Press.Y), MouseButton.Right);
+                Dispatcher.UIThread.RunJobs();
+            }
+
             public void Dispose()
             {
                 InteractionHost.BeginDragHandler = _saved;
@@ -60,53 +67,92 @@ namespace CMiX.UI.Tests
             }
         }
 
+        private static DragValue NewDragValue() => new() { Width = 300, Height = 30, Minimum = -10, Maximum = 10, Value = 0, LargeChange = 0.01 };
+
+        private static SliderCMiX NewSlider() => new() { Width = 300, Height = 30, Minimum = 0, Maximum = 1, Value = 0.5 };
+
         [AvaloniaFact]
         public void Release_WithoutAMove_StartsTheEdit()
         {
-            using var scene = new Scene();
+            var drag = NewDragValue();
+            using var scene = new Scene(drag, "borderValueDisplay");
 
             scene.Down();
             scene.Up(0);
 
-            Assert.True(scene.Drag.IsEditing);
-            Assert.Equal(0, scene.Drag.Value);
-            Assert.DoesNotContain(":pressed", scene.Drag.Classes);
+            Assert.True(drag.IsEditing);
+            Assert.Equal(0, drag.Value);
+            Assert.DoesNotContain(":pressed", drag.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Release_WithoutAMoveOnASlider_StartsTheEdit()
+        {
+            var slider = NewSlider();
+            using var scene = new Scene(slider, "sliderBorder");
+
+            scene.Down();
+            scene.Up(0);
+
+            Assert.True(slider.IsEditing);
+            Assert.Equal(0.5, slider.Value);
+            Assert.DoesNotContain(":pressed", slider.Classes);
         }
 
         [AvaloniaFact]
         public void Drag_PastTheThreshold_ChangesTheValueByTheWholeMove()
         {
-            using var scene = new Scene();
-            var scaling = TopLevel.GetTopLevel(scene.Drag)?.RenderScaling ?? 1;
+            var drag = NewDragValue();
+            using var scene = new Scene(drag, "borderValueDisplay");
+            var scaling = TopLevel.GetTopLevel(drag)?.RenderScaling ?? 1;
 
             scene.Down();
             scene.MoveTo(10);
             scene.MoveTo(30);
             scene.Up(30);
 
-            Assert.Equal(30 * scaling * 0.01, scene.Drag.Value, 9);
-            Assert.False(scene.Drag.IsEditing);
+            Assert.Equal(30 * scaling * 0.01, drag.Value, 9);
+            Assert.False(drag.IsEditing);
         }
 
         [AvaloniaFact]
         public void RightPress_DuringADrag_PutsBackTheStartValueWithoutAnUndoHost()
         {
-            using var scene = new Scene();
+            var drag = NewDragValue();
+            using var scene = new Scene(drag, "borderValueDisplay");
 
             scene.Down();
             scene.MoveTo(20);
             scene.MoveTo(40);
-            Assert.NotEqual(0, scene.Drag.Value);
+            Assert.NotEqual(0, drag.Value);
 
-            scene.Window.MouseDown(new Point(scene.Press.X + 40, scene.Press.Y), MouseButton.Right);
-            scene.Window.MouseUp(new Point(scene.Press.X + 40, scene.Press.Y), MouseButton.Right);
-            Dispatcher.UIThread.RunJobs();
+            scene.RightClick(40);
             scene.MoveTo(60);
             scene.Up(60);
 
-            Assert.Equal(0, scene.Drag.Value);
-            Assert.DoesNotContain(":pressed", scene.Drag.Classes);
-            Assert.False(scene.Drag.IsEditing);
+            Assert.Equal(0, drag.Value);
+            Assert.DoesNotContain(":pressed", drag.Classes);
+            Assert.False(drag.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringASliderDrag_PutsBackTheStartValueWithoutAnUndoHost()
+        {
+            var slider = NewSlider();
+            using var scene = new Scene(slider, "sliderBorder");
+
+            scene.Down();
+            scene.MoveTo(20);
+            scene.MoveTo(40);
+            Assert.NotEqual(0.5, slider.Value);
+
+            scene.RightClick(40);
+            scene.MoveTo(60);
+            scene.Up(60);
+
+            Assert.Equal(0.5, slider.Value);
+            Assert.DoesNotContain(":pressed", slider.Classes);
+            Assert.False(slider.IsEditing);
         }
     }
 }

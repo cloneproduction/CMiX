@@ -212,7 +212,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Release_AClickOnAnOffsetTrack_PutsTheCursorWhereThePressWas()
+        public void Release_AClickOnAnOffsetTrack_LeavesTheCursorWhereItIs()
         {
             using var spy = new CursorSpy();
             var slider = SliderWithAnOffsetTrack();
@@ -228,7 +228,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(slider.IsEditing);
-            Assert.Equal(OnScreen(track, press), Assert.Single(spy.Placed));
+            Assert.Empty(spy.Placed);
         }
 
         [AvaloniaFact]

@@ -95,7 +95,7 @@ namespace CMiX.UI.Tests
             var fine = SliderGainWith(RawInputModifiers.Shift);
             var fast = SliderGainWith(RawInputModifiers.Control);
 
-            // The first move only starts the drag, so 30 pixels count. The thumb moves as far as the cursor.
+            // The thumb moves as far as the cursor: 60 pixels of a track of 300.
             Assert.InRange(normal, 0.05, 0.25);
             Assert.InRange(fine / normal, 0.0099, 0.0101);
             Assert.True(fast > normal * 2, "fast: " + fast);

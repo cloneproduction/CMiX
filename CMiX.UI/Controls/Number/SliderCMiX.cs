@@ -14,14 +14,13 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
 using CMiX.UI.Converters;
 using CMiX.UI.Drag;
-using CMiX.UI.Interaction;
 using CMiX.UI.Mathematics;
 using CMiX.UI.Menus;
 using CMiX.UI.Panels;
 
 namespace CMiX.UI.Controls.Number
 {
-    public class SliderCMiX : Slider, IValueText, ICaptioned, IEditableValue
+    public class SliderCMiX : Slider, IValueText, ICaptioned, IEditableValue, IDragTarget
     {
         public static readonly StyledProperty<bool> IsEditableProperty =
             AvaloniaProperty.Register<SliderCMiX, bool>(nameof(IsEditable), true);
@@ -114,8 +113,6 @@ namespace CMiX.UI.Controls.Number
         public SliderCMiX()
         {
             AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel);
-            AddHandler(PointerMovedEvent, OnTunnelPointerMoved, RoutingStrategies.Tunnel);
-            AddHandler(PointerReleasedEvent, OnTunnelPointerReleased, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing, () => new[] { TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty);
@@ -156,38 +153,13 @@ namespace CMiX.UI.Controls.Number
 
         bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;
 
-        // A gesture that loses the pointer without a release must not leave the value interaction
-        // scope open, which would keep throttling every later write in the application. Ending
-        // through the handle keeps a capture loss that follows a gesture this slider never
-        // started, or one it already ended, from flushing whatever scope is open now.
-        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
-        {
-            base.OnPointerCaptureLost(e);
-            EndDrag();
-        }
-
-        // The pointer can be taken away without a release, for example when the popup of the slider closes.
-        // The slider must not keep following the mouse after that.
-        private void EndDrag()
-        {
-            isDragging = false;
-            _dragStarted = false;
-            _drag?.CommitMode();
-            _drag = null;
-            PseudoClasses.Set(":pressed", false);
-        }
-
         // The thumb follows the cursor: one pixel of mouse move is one pixel of the track.
         // Shift divides the change by 100. Ctrl multiplies it by 10.
         private const double ShiftFactor = 0.01;
         private const double CtrlFactor = 10;
 
-        private DragNumeric? _drag;
-        private bool isDragging = false;
-        private bool _dragStarted = false;
-        // The points are in the coordinates of Border, and go to the screen through Border.
-        private Point _lastPoint;
-        private Point _mouseDownPoint;
+        private DragGesture? _gesture;
+        private double _pressValue;
 
         private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
         {
@@ -197,52 +169,67 @@ namespace CMiX.UI.Controls.Number
             if (!properties.IsLeftButtonPressed || IsEditing || Border == null)
                 return;
 
-            // A click on TrailingContent (the modulator assign button) is not a drag on the
-            // slider itself - only claim it when the press lands on the slider's own track,
-            // the same guard DragValue already uses for its own trailing content.
+            // A press on TrailingContent (the modulator assign button) is not a drag. Only a press on the track starts a drag.
             if (!Border.IsPointerOver)
                 return;
 
-            isDragging = true;
-            _dragStarted = false;
-            _lastPoint = e.GetPosition(Border);
-            _mouseDownPoint = _lastPoint;
-            e.Pointer.Capture(this);
-            _drag = DragNumeric.Start(this, Border, _lastPoint, this, CancelDrag);
-            _drag.HideCursor();
+            _pressValue = Value;
             Focus();
             PseudoClasses.Set(":pressed", true);
+            _gesture = DragGesture.StartWithHiddenCursor(this, this, this, e);
             e.Handled = true;
         }
 
-        private void OnTunnelPointerMoved(object? sender, PointerEventArgs e)
+        void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
-            if (IsEditing || !isDragging || Border == null || e.Pointer.Captured != this)
+            if (Border == null)
                 return;
 
-            if (CursorWin32.LostTheMouse(this, e))
-                return;
-
-            // The position goes on when the cursor is moved to the other side of the screen.
-            var currentPoint = _drag?.Position(e) ?? e.GetPosition(Border);
-
-            if (!_dragStarted)
+            var length = Border.Bounds.Width;
+            var move = delta.X;
+            if (Orientation == Orientation.Vertical)
             {
-                _dragStarted = true;
-                return;
+                length = Border.Bounds.Height;
+                move = -delta.Y;
             }
 
-            var delta = Orientation == Orientation.Vertical ? _lastPoint.Y - currentPoint.Y : currentPoint.X - _lastPoint.X;
-            _lastPoint = currentPoint;
-
-            var length = Orientation == Orientation.Vertical ? Border.Bounds.Height : Border.Bounds.Width;
             if (length <= 0)
                 return;
 
-            var factor = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? ShiftFactor
-                : e.KeyModifiers.HasFlag(KeyModifiers.Control) ? CtrlFactor
-                : 1;
-            SetCurrentValue(ValueProperty, Math.Clamp(Value + delta / length * (Maximum - Minimum) * factor, Minimum, Maximum));
+            var factor = 1.0;
+            if (modifiers.HasFlag(KeyModifiers.Shift))
+                factor = ShiftFactor;
+            else if (modifiers.HasFlag(KeyModifiers.Control))
+                factor = CtrlFactor;
+
+            SetCurrentValue(ValueProperty, Math.Clamp(Value + move / length * (Maximum - Minimum) * factor, Minimum, Maximum));
+        }
+
+        void IDragTarget.Click()
+        {
+            if (IsEditable)
+                SetCurrentValue(IsEditingProperty, true);
+        }
+
+        void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _pressValue);
+
+        // After a drag the cursor goes on the thumb of the value.
+        Point IDragTarget.CursorHome()
+        {
+            if (Border == null)
+                return default;
+
+            var thumb = new Point(NumberRemap.Map(Value, Minimum, Maximum, 0, Border.Bounds.Width), Border.Bounds.Height / 2);
+            if (Orientation == Orientation.Vertical)
+                thumb = new Point(Border.Bounds.Width / 2, NumberRemap.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
+
+            return InsideTheTrack(thumb);
+        }
+
+        void IDragTarget.DragEnded()
+        {
+            PseudoClasses.Set(":pressed", false);
+            _gesture = null;
         }
 
         // Ctrl and the wheel step the value by this part of the range. Ctrl and Shift give a tenth of the step.
@@ -260,14 +247,14 @@ namespace CMiX.UI.Controls.Number
 
         // The cursor goes back on the thumb. At the end of the track the thumb is on the far edge, and a cursor on
         // the edge itself is outside the track, so the next press would miss the slider. The cursor stays a few
-        // pixels inside the track, on the screen.
-        private const int CursorInset = 3;
+        // units inside the track.
+        private const double CursorInset = 3;
 
-        // The point is in the coordinates of the border. The result is a screen point.
+        // The point is in the coordinates of the border. The result is in the coordinates of the slider.
         private Point InsideTheTrack(Point pointOfTrack)
         {
-            var point = Border!.PointToScreen(pointOfTrack);
-            var track = ScreenOf.Rect(Border);
+            var point = Border!.TranslatePoint(pointOfTrack, this) ?? pointOfTrack;
+            var track = new Rect(Border.TranslatePoint(default, this) ?? default, Border.Bounds.Size);
 
             return new Point(
                 Clamp(point.X, track.X + CursorInset, track.Right - 1 - CursorInset),
@@ -275,45 +262,12 @@ namespace CMiX.UI.Controls.Number
         }
 
         // A track shorter than twice the inset keeps its middle.
-        private static int Clamp(int value, int low, int high) => low > high ? (low + high) / 2 : Math.Clamp(value, low, high);
-
-        private void OnTunnelPointerReleased(object? sender, PointerReleasedEventArgs e)
+        private static double Clamp(double value, double low, double high)
         {
-            if (!isDragging || Border == null)
-                return;
+            if (low > high)
+                return (low + high) / 2;
 
-            var upPoint = e.GetPosition(Border);
-            if (!DragStartRules.IsDrag(_mouseDownPoint, upPoint) && IsEditable)
-            {
-                SetCurrentValue(IsEditingProperty, true);
-                CursorWin32.PlaceCursorAt(InsideTheTrack(_mouseDownPoint));
-            }
-            else
-            {
-                PlaceCursorOnTheThumb();
-            }
-
-            e.Pointer.Capture(null);
-            EndDrag();
-        }
-
-        private void PlaceCursorOnTheThumb()
-        {
-            var pointFromValue = new Point();
-
-            if (Orientation == Orientation.Vertical)
-                pointFromValue = new Point(Border!.Bounds.Width / 2, NumberRemap.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
-            else if (Orientation == Orientation.Horizontal)
-                pointFromValue = new Point(NumberRemap.Map(Value, Minimum, Maximum, 0, Border!.Bounds.Width), Border.Bounds.Height / 2);
-
-            CursorWin32.PlaceCursorAt(InsideTheTrack(pointFromValue));
-        }
-
-        // The value is back at the start, so the cursor goes on the thumb at the start value.
-        private void CancelDrag()
-        {
-            PlaceCursorOnTheThumb();
-            EndDrag();
+            return Math.Clamp(value, low, high);
         }
     }
 }
