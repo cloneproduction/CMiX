@@ -161,7 +161,7 @@ namespace CMiX.UI.Controls.Number
                 var up = e.GetPosition(_borderValueDisplay);
 
                 if (!_dragging && !DragStartRules.IsDrag(_mouseDownPos.Value, up))
-                    IsEditing = true;
+                    SetCurrentValue(IsEditingProperty, true);
 
                 PlaceCursorBack();
             }

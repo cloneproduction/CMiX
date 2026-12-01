@@ -136,13 +136,13 @@ namespace CMiX.UI.Controls.Number
                     result = NumberRules.ToInteger(result);
                 SetCurrentValue(ValueProperty, Math.Clamp(result, Minimum, Maximum));
             }
-            IsEditing = false;
+            SetCurrentValue(IsEditingProperty, false);
         }
 
         // The typed text goes. Value changes only in Commit, so nothing is restored.
         private void Cancel()
         {
-            IsEditing = false;
+            SetCurrentValue(IsEditingProperty, false);
         }
 
         bool IModeTemporary.IsInMode => IsEditing;

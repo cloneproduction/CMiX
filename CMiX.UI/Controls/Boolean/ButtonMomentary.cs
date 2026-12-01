@@ -39,7 +39,7 @@ namespace CMiX.UI.Controls.Boolean
             base.OnPropertyChanged(change);
 
             if (change.Property == IsPressedProperty)
-                Value = change.GetNewValue<bool>();
+                SetCurrentValue(ValueProperty, change.GetNewValue<bool>());
 
             if (change.Property == ValueProperty)
                 PseudoClasses.Set(":held", change.GetNewValue<bool>());

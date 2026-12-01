@@ -103,7 +103,7 @@ namespace CMiX.UI.Controls.Number
             if (IsReadOnly || !ValueText.TryParse(text, out var number))
                 return;
 
-            Value = Math.Clamp(number, Minimum, Maximum);
+            SetCurrentValue(ValueProperty, Math.Clamp(number, Minimum, Maximum));
         }
 
         protected override Type StyleKeyOverride => typeof(SliderCMiX);
@@ -242,7 +242,7 @@ namespace CMiX.UI.Controls.Number
             var factor = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? ShiftFactor
                 : e.KeyModifiers.HasFlag(KeyModifiers.Control) ? CtrlFactor
                 : 1;
-            Value = Math.Clamp(Value + delta / length * (Maximum - Minimum) * factor, Minimum, Maximum);
+            SetCurrentValue(ValueProperty, Math.Clamp(Value + delta / length * (Maximum - Minimum) * factor, Minimum, Maximum));
         }
 
         // Ctrl and the wheel step the value by this part of the range. Ctrl and Shift give a tenth of the step.
@@ -254,7 +254,7 @@ namespace CMiX.UI.Controls.Number
             if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
                 return;
 
-            Value = Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepsPerRange), Minimum, Maximum);
+            SetCurrentValue(ValueProperty, Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepsPerRange), Minimum, Maximum));
             e.Handled = true;
         }
 
@@ -285,7 +285,7 @@ namespace CMiX.UI.Controls.Number
             var upPoint = e.GetPosition(Border);
             if (!DragStartRules.IsDrag(_mouseDownPoint, upPoint) && IsEditable)
             {
-                IsEditing = true;
+                SetCurrentValue(IsEditingProperty, true);
                 CursorWin32.PlaceCursorAt(InsideTheTrack(_mouseDownPoint));
             }
             else

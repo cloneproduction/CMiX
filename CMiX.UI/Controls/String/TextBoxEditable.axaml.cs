@@ -126,7 +126,7 @@ namespace CMiX.UI.Controls.String
 
             if (ReferenceEquals(e.Source, textDisplay))
             {
-                IsEditing = true;
+                SetCurrentValue(IsEditingProperty, true);
                 e.Handled = true;
             }
             else if (e.Source is Visual source && VisualContainment.Contains(inputValue, source))
@@ -159,7 +159,7 @@ namespace CMiX.UI.Controls.String
         // The edit ends and the old text stays. The input has no binding, so Text still holds the old text.
         private void CancelEdit()
         {
-            IsEditing = false;
+            SetCurrentValue(IsEditingProperty, false);
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -197,9 +197,9 @@ namespace CMiX.UI.Controls.String
         private void OnSwitchToNormalMode()
         {
             if (IsEditing && !string.IsNullOrWhiteSpace(inputValue.Text))
-                Text = inputValue.Text;
+                SetCurrentValue(TextProperty, inputValue.Text);
 
-            IsEditing = false;
+            SetCurrentValue(IsEditingProperty, false);
         }
 
         // The input hides and the handlers go when IsEditing becomes false.
