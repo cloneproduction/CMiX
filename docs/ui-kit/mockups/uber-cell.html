@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Mosaic</title>
+<!-- Mockup: the Cell uber shader as a texture filter card in the inspector. Each switch is one preset: the old shader it replaces.
+     No shape or grid enum: Sides, Star, Roundness and Aspect make the shape; Stagger and Row Height make the grid (0.5 and 0.866 is hex).
+     Size By is the standard Read list and a Response (1 by the channel, 0 fixed, -1 inverted).
+     Transform is common to every uber shader: it moves the image read, so no extra shader and no extra sampling. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    .switch { display: flex; flex-wrap: wrap; gap: 1px; padding: 24px 24px 0; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TextQuiet); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .frame { width: 340px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .views { display: flex; flex-direction: column; gap: 8px; }
+    canvas { width: 384px; height: 256px; display: block; border: 1px solid var(--Grey200); }
+</style>
+</head>
+<body class="cmix">
+<div class="switch" id="presets"></div>
+<main>
+  <div class="frame"><div id="card"></div></div>
+  <div class="views"><canvas id="src" width="384" height="256"></canvas><canvas id="out" width="384" height="256"></canvas></div>
+</main>
+<script>
+    var base = { stagger: 0, row: 1, grot: 0, size: 12, sides: 4, star: 0, round: 0, srot: 0, aspect: 1, fill: 1, soft: 0.05, channel: 'Luma', resp: 0, out: '#000000', pix: 1, rep: 0, rscale: 1, mirror: false,
+                 tx: 0, ty: 0, trot: 0, scale: 1 };
+    function preset(o) { var p = {}; for (var k in base) p[k] = base[k]; for (var k in o) p[k] = o[k]; return p; }
+    var presets = {
+        'Tiles':          preset({ size: 16, soft: 0 }),
+        'Hexagonize':     preset({ stagger: 0.5, row: 0.866, size: 18, sides: 6, soft: 0 }),
+        'Dots':           preset({ round: 1, channel: 'Value', resp: 1 }),
+        'LumaDots':       preset({ size: 10, round: 1, resp: 1 }),
+        'Halftone':       preset({ size: 8, round: 1, fill: 1.3, soft: 0.1, resp: -1, grot: 0.125, out: '#FFFFFF' }),
+        'Halftone Line':  preset({ size: 8, aspect: 8, fill: 2.5, soft: 0.1, resp: -1, grot: 0.125, out: '#FFFFFF' }),
+        'ThermalPrinter': preset({ size: 6, aspect: 8, fill: 2.5, soft: 0, resp: 1 }),
+        'CrossStitch':    preset({ size: 10, star: 0.85, srot: 0.125, fill: 0.95, soft: 0.02, out: '#1A1A1A' }),
+        'Crochet':        preset({ round: 1, aspect: 2, srot: 0.125, soft: 0.1 }),
+        'Hatch_Line':     preset({ size: 6, aspect: 8, fill: 2.5, soft: 0.05, resp: -1, grot: 0.125, out: '#FFFFFF', pix: 0 }),
+        'Mosaic':         preset({ size: 64, soft: 0, pix: 0, rep: 1 }),
+        'Mosaic Mirror':  preset({ size: 64, soft: 0, pix: 0, rep: 1, mirror: true }),
+        'New: Stars':     preset({ stagger: 0.5, row: 0.866, size: 16, sides: 5, star: 0.5, resp: 1, srot: 0.25 }),
+        'New: Moved':     preset({ size: 14, round: 1, resp: 1, tx: 0.15, ty: 0.05, trot: 0.05, scale: 1.4 })
+    };
+
+    function card(p) {
+        return '<div class="ExpanderIndented" data-header="Mosaic"><div class="pad">' +
+            '<div class="DragValue" data-caption="Size" data-value="' + p.size + '"></div>' +
+            '<div class="DragValue" data-caption="Stagger" data-value="' + p.stagger + '"></div>' +
+            '<div class="DragValue" data-caption="Row Height" data-value="' + p.row + '"></div>' +
+            '<div class="DragValue" data-caption="Grid Rotation" data-value="' + p.grot + '"></div>' +
+            '<div class="DragValue" data-caption="Repeat" data-value="' + p.rep + '"></div>' +
+            '<div class="DragValue" data-caption="Repeat Scale" data-value="' + p.rscale + '"></div>' +
+            '<button class="ToggleButtonCaptioned' + (p.mirror ? ' checked' : '') + '" data-caption="Mirror"></button>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Shape"><div class="pad">' +
+            '<div class="DragValueInteger" data-caption="Sides" data-value="' + p.sides + '"></div>' +
+            '<div class="DragValue" data-caption="Star" data-value="' + p.star + '"></div>' +
+            '<div class="DragValue" data-caption="Roundness" data-value="' + p.round + '"></div>' +
+            '<div class="DragValue" data-caption="Aspect" data-value="' + p.aspect + '"></div>' +
+            '<div class="DragValue" data-caption="Rotation" data-value="' + p.srot + '"></div>' +
+            '<div class="DragValue" data-caption="Fill" data-value="' + p.fill + '"></div>' +
+            '<div class="DragValue" data-caption="Softness" data-value="' + p.soft + '"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Size By"><div class="ComboBoxItem">' + p.channel + '</div></div>' +
+            '<div class="DragValue" data-caption="Response" data-value="' + p.resp + '"></div>' +
+            '<div class="SelectorColor" data-caption="Outside" data-color="' + p.out + 'FF"></div>' +
+            '<div class="DragValue" data-caption="Pixelate" data-value="' + p.pix + '"></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Transform"><div class="pad">' +
+            '<div class="Vector2" data-caption="Translate" data-x="' + p.tx + '" data-y="' + p.ty + '"></div>' +
+            '<div class="DragValue" data-caption="Rotation" data-value="' + p.trot + '"></div>' +
+            '<div class="DragValue" data-caption="Scale" data-value="' + p.scale + '"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Sample Mode"><div class="ComboBoxItem">Linear</div></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Mix"><div class="pad">' +
+            '<div class="ComboBoxPath" data-caption="Mask"><div class="ComboBoxItem"><span class="TextBlockTrimmed">None</span></div></div>' +
+            '<div class="SliderCMiX" data-caption="Opacity" data-value="1"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Blend Mode"><div class="ComboBoxItem">Normal</div></div>' +
+            '<div class="AxisSelector3" data-cmix><span class="caption">Channels</span><span class="outerBorder"><button class="ToggleButton' + ' checked' + '" data-position="Left">R</button><button class="ToggleButton' + ' checked' + '" data-position="None">G</button><button class="ToggleButton' + ' checked' + '" data-position="None">B</button><button class="ToggleButton' + ' checked' + '" data-position="Right">A</button></span></div>' +
+            '<button class="ToggleButtonCaptioned checked" data-caption="Compute Alpha"></button>' +
+            '</div></div>';
+    }
+
+    var W = 384, H = 256, TAU = 2 * Math.PI;
+    function hsvToRgb(h, s, v) {
+        var k = h * 6, f = k - Math.floor(k), p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+        return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][Math.floor(k) % 6];
+    }
+    function drawSource() {
+        var ctx = document.getElementById('src').getContext('2d'), img = ctx.createImageData(W, H);
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var dx = x - W / 2, dy = y - H / 2, i = (y * W + x) * 4;
+            var c = hsvToRgb((Math.atan2(dy, dx) / TAU + 1) % 1, 0.75, 0.1 + 0.9 * (0.5 + 0.5 * Math.cos(Math.sqrt(dx * dx + dy * dy) * 0.05)));
+            img.data[i] = c[0] * 255; img.data[i + 1] = c[1] * 255; img.data[i + 2] = c[2] * 255; img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        return img;
+    }
+
+    function smooth(e0, e1, v) { var t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+    function hex(s) { return [parseInt(s.substr(1, 2), 16) / 255, parseInt(s.substr(3, 2), 16) / 255, parseInt(s.substr(5, 2), 16) / 255]; }
+    function mod(a, b) { return a - b * Math.floor(a / b); }
+    function channel(name, r, g, b) {
+        if (name === 'Value') return Math.max(r, g, b);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    // Nearest center of a grid of rows: each row is Stagger cells to the side of the row before, Row Height cells apart.
+    function cellCenter(gx, gy, p) {
+        var s = p.size, rh = p.row * s, j0 = Math.floor(gy / rh), best = null;
+        for (var j = j0; j <= j0 + 1; j++) {
+            var off = mod(j * p.stagger, 1) * s, i0 = Math.floor((gx - off) / s);
+            for (var i = i0; i <= i0 + 1; i++) {
+                var cx = i * s + off, cy = j * rh;
+                var d = (gx - cx) * (gx - cx) + (gy - cy) * (gy - cy);
+                if (!best || d < best[2]) best = [cx, cy, d];
+            }
+        }
+        return best;
+    }
+
+    // Distance in cell units. Inside when below Fill / 2. Sides make the polygon, Star pulls the middle of each edge in, Roundness goes to a circle.
+    function shapeDistance(p, x, y) {
+        var a = p.srot * TAU, c = Math.cos(a), s = Math.sin(a), k = Math.sqrt(Math.max(p.aspect, 0.01));
+        var rx = (x * c + y * s) / k, ry = (-x * s + y * c) * k;
+        var len = Math.sqrt(rx * rx + ry * ry), n = Math.max(3, Math.round(p.sides)), sector = TAU / n;
+        var f = mod(Math.atan2(ry, rx) + sector / 2, sector) - sector / 2;
+        var inset = Math.min(p.star, 0.95) * (1 - Math.abs(f) / (sector / 2));
+        var poly = len * Math.cos(f) / (1 - inset);
+        return poly + (len - poly) * p.round;
+    }
+
+    function drawOut(src, p) {
+        var ctx = document.getElementById('out').getContext('2d'), img = ctx.createImageData(W, H);
+        var ga = p.grot * TAU, gc = Math.cos(ga), gs = Math.sin(ga), ta = p.trot * TAU, tc = Math.cos(ta), ts = Math.sin(ta);
+        var out = hex(p.out), soft = Math.max(p.soft * 0.5, 0.002);
+        function read(x, y) {
+            var qx = x - W / 2 - p.tx * W, qy = y - H / 2 - p.ty * H;
+            var sx = Math.round((qx * tc + qy * ts) / p.scale + W / 2), sy = Math.round((-qx * ts + qy * tc) / p.scale + H / 2);
+            sx = Math.min(W - 1, Math.max(0, sx)); sy = Math.min(H - 1, Math.max(0, sy));
+            var j = (sy * W + sx) * 4;
+            return [src.data[j] / 255, src.data[j + 1] / 255, src.data[j + 2] / 255];
+        }
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var px = x - W / 2, py = y - H / 2;
+            var gx = px * gc + py * gs, gy = -px * gs + py * gc;
+            var cc = cellCenter(gx, gy, p);
+            var ccx = cc[0] * gc - cc[1] * gs + W / 2, ccy = cc[0] * gs + cc[1] * gc + H / 2;
+            var lx = (gx - cc[0]) / p.size, ly = (gy - cc[1]) / p.size;
+            if (p.mirror && Math.abs(Math.round(cc[0] / p.size)) % 2) lx = -lx;
+            if (p.mirror && Math.abs(Math.round(cc[1] / (p.size * p.row))) % 2) ly = -ly;
+            var ax = x + (W / 2 + lx * W / p.rscale - x) * p.rep, ay = y + (H / 2 + ly * H / p.rscale - y) * p.rep;
+            var col = read(ax + (ccx - ax) * p.pix, ay + (ccy - ay) * p.pix);
+            var v = channel(p.channel, col[0], col[1], col[2]), k = p.fill;
+            if (p.resp >= 0) k *= 1 + (v - 1) * p.resp;
+            else k *= 1 + (1 - v - 1) * -p.resp;
+            var d = shapeDistance(p, lx, ly);
+            var m = k <= 0 ? 0 : 1 - smooth(0.5 * k - soft, 0.5 * k + soft, d);
+            var i = (y * W + x) * 4;
+            img.data[i] = (out[0] + (col[0] - out[0]) * m) * 255; img.data[i + 1] = (out[1] + (col[1] - out[1]) * m) * 255; img.data[i + 2] = (out[2] + (col[2] - out[2]) * m) * 255; img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+
+    var source = drawSource();
+    function show(name) {
+        var p = presets[name], el = document.getElementById('card');
+        el.innerHTML = card(p);
+        CMiX.apply(el);
+        drawOut(source, p);
+        document.querySelectorAll('#presets button').forEach(function (b) { b.classList.toggle('on', b.textContent === name); });
+    }
+    document.getElementById('presets').innerHTML = Object.keys(presets).map(function (n) { return '<button>' + n + '</button>'; }).join('');
+    document.querySelectorAll('#presets button').forEach(function (b) { b.addEventListener('click', function () { show(b.textContent); }); });
+    show('Tiles');
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Channels</title>
+<!-- Mockup: the Channels pin of the Mix card. Before: the Write combo box. Toggles: R G B A as the stitched toggles of AxisSelector3.
+     Amounts: R G B A as four stitched SliderCMiX in a StackPanelPositioned, the form of Vector3. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    .switch { display: flex; flex-wrap: wrap; gap: 1px; padding: 24px 24px 0; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TextQuiet); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .frame { width: 340px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+</head>
+<body class="cmix">
+<div class="switch" id="presets"></div>
+<main>
+  <div class="frame"><div id="card"></div></div>
+</main>
+<script>
+    var POS = ['Left', 'None', 'None', 'Right'], RGBA = ['R', 'G', 'B', 'A'];
+    function toggles(on) {
+        return '<div class="AxisSelector3" data-cmix><span class="caption">Channels</span><span class="outerBorder">' + RGBA.map(function (c, i) {
+            return '<button class="ToggleButton' + (on[i] ? ' checked' : '') + '" data-position="' + POS[i] + '">' + c + '</button>';
+        }).join('') + '</span></div>';
+    }
+    function amounts(v) {
+        return '<div class="StackPanelPositioned">' + RGBA.map(function (c, i) {
+            return '<div class="SliderCMiX" data-caption="' + (i === 0 ? 'Channels ' : '') + c + '" data-value="' + v[i] + '"></div>';
+        }).join('') + '</div>';
+    }
+    var forms = {
+        'Before':  '<div class="ComboBoxCaptioned" data-caption="Write"><div class="ComboBoxItem">RGBA</div></div>',
+        'Toggles': toggles([true, false, false, true]),
+        'Amounts': amounts([1, 0.3, 0, 1])
+    };
+    function card(row) {
+        return '<div class="ExpanderIndented" data-header="Mix"><div class="pad">' +
+            '<div class="ComboBoxPath" data-caption="Mask"><div class="ComboBoxItem"><span class="TextBlockTrimmed">None</span></div></div>' +
+            '<div class="SliderCMiX" data-caption="Opacity" data-value="1"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Blend Mode"><div class="ComboBoxItem">Normal</div></div>' +
+            row +
+            '<button class="ToggleButtonCaptioned checked" data-caption="Compute Alpha"></button>' +
+            '</div></div>';
+    }
+    function show(name) {
+        var el = document.getElementById('card');
+        el.innerHTML = card(forms[name]);
+        CMiX.apply(el);
+        document.querySelectorAll('#presets button').forEach(function (b) { b.classList.toggle('on', b.textContent === name); });
+    }
+    document.getElementById('presets').innerHTML = Object.keys(forms).map(function (n) { return '<button>' + n + '</button>'; }).join('');
+    document.querySelectorAll('#presets button').forEach(function (b) { b.addEventListener('click', function () { show(b.textContent); }); });
+    show('Amounts');
+</script>
+</body>
+</html>

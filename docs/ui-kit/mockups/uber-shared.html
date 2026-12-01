@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Shared Parts</title>
+<!-- Diagram: how an uber shader is built from SDSL mixins. Layer 1 is in every file, layer 2 is shared by some files, layer 3 is the own core.
+     The matrix shows which shared part each uber shader inherits. The data is in uber-data.js. -->
+<link rel="stylesheet" href="../tokens.css">
+<script src="uber-data.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--Grey100Brush); color: var(--TextQuiet); font-family: sans-serif; font-size: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 4px; max-width: 960px; margin-bottom: 24px; }
+    .layer { display: flex; gap: 4px; align-items: stretch; }
+    .layer .name { width: 120px; flex: none; padding: 8px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); color: var(--ActiveText); }
+    .layer .parts { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+    .part { padding: 8px; background: var(--Grey300); border-radius: var(--CornerRadiusAll); }
+    .part b { display: block; color: var(--ActiveText); font-weight: normal; }
+    .part span { opacity: 0.7; }
+    .layer.base .part { flex: 1; background: var(--Grey400); }
+    .layer.own .part { flex: 1; background: var(--Grey200); }
+    table { border-collapse: collapse; }
+    th, td { padding: 3px 8px; border-bottom: 1px solid var(--Grey200); text-align: center; }
+    th { font-weight: normal; color: var(--ActiveText); }
+    th.row, td.row { text-align: left; }
+    thead th { writing-mode: vertical-rl; transform: rotate(180deg); height: 110px; vertical-align: bottom; }
+    td.dot::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ActiveText); }
+    tr:hover td { background: var(--Grey200); }
+    tfoot td { color: var(--ActiveText); }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="layer own"><div class="name">3. Own core</div><div class="parts"><div class="part"><b>Core(uv, src)</b><span>the few lines that make this shader. Threshold: band, then gradient. Cell: lattice, then shape.</span></div></div></div>
+  <div class="layer"><div class="name">2. Shared parts</div><div class="parts" id="parts"></div></div>
+  <div class="layer base"><div class="name">1. Every file</div><div class="parts">
+    <div class="part"><b>CMiXFilterBase</b><span>Transform, Sample Mode, Blend Mode, Mix, Compute Alpha</span></div>
+    <div class="part"><b>CMiXSourceBase</b><span>the same for the generators, with ScreenTile</span></div>
+    <div class="part"><b>CMiXMixerBase</b><span>the same, with two inputs and Fader</span></div>
+  </div></div>
+</div>
+<table id="matrix"></table>
+<script>
+    var keys = Object.keys(PARTS);
+    var parts = keys.map(function (k) { return [PARTS[k].mixin, PARTS[k].pins, PARTS[k].job]; });
+    var uses = {};
+    UBER_SHADERS.forEach(function (s) { uses[s.name] = s.parts.map(function (p) { return keys.indexOf(p); }); });
+    document.getElementById('parts').innerHTML = parts.map(function (p) { return '<div class="part"><b>' + p[0] + '</b><span>' + p[1] + '<br>' + p[2] + '</span></div>'; }).join('');
+    var counts = parts.map(function () { return 0; });
+    var rows = Object.keys(uses).map(function (n) {
+        return '<tr><td class="row">' + n + '</td>' + parts.map(function (p, i) {
+            var on = uses[n].indexOf(i) >= 0;
+            if (on) counts[i]++;
+            return '<td class="' + (on ? 'dot' : '') + '"></td>';
+        }).join('') + '</tr>';
+    }).join('');
+    document.getElementById('matrix').innerHTML =
+        '<thead><tr><th class="row"></th>' + parts.map(function (p) { return '<th>' + p[0] + '</th>'; }).join('') + '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+        '<tfoot><tr><td class="row">Files</td>' + counts.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr></tfoot>';
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Threshold</title>
+<!-- Mockup: the Threshold uber shader as a texture filter card in the inspector. Each switch is one preset: the old shader it replaces.
+     The preview runs the Threshold math on a test image: a grey ramp on top, hues by saturation below. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    .switch { display: flex; flex-wrap: wrap; gap: 1px; padding: 24px 24px 0; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TextQuiet); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .frame { width: 340px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .views { display: flex; flex-direction: column; gap: 8px; }
+    canvas { width: 384px; height: 256px; display: block; border: 1px solid var(--Grey200); }
+    /* New part: the Gradient pin, a strip of the gradient texture. */
+    .gradient { display: flex; align-items: center; gap: var(--SpacingSM); height: var(--ControlHeightSM); }
+    .gradient .caption { width: 40%; color: var(--TextQuiet); font-size: 12px; }
+    .gradient .strip { flex: 1; height: 100%; border-radius: var(--CornerRadiusAll); border: 1px solid var(--Grey400); }
+</style>
+</head>
+<body class="cmix">
+<div class="switch" id="presets"></div>
+<main>
+  <div class="frame"><div id="card"></div></div>
+  <div class="views"><canvas id="src" width="384" height="256"></canvas><canvas id="out" width="384" height="256"></canvas></div>
+</main>
+<script>
+    var channels = ['Luma', 'Red', 'Green', 'Blue', 'Alpha', 'Hue', 'Saturation', 'Value', 'Lightness', 'Oklab L'];
+    var presets = {
+        'Threshold':      { channel: 'Luma', low: 0.5,  high: 2,    soft: 0,    invert: false, grad: ['#000000', '#FFFFFF'], blend: 'Normal',   write: 'RGBA' },
+        'Pulse':          { channel: 'Luma', low: 0.4,  high: 0.6,  soft: 0.02, invert: false, grad: ['#101830', '#FFB000'], blend: 'Normal',   write: 'RGBA' },
+        'Shadows':        { channel: 'Luma', low: -1,   high: 0.33, soft: 0.15, invert: false, grad: ['#000000', '#FFFFFF'], blend: 'Multiply', write: 'RGBA' },
+        'Midtones':       { channel: 'Luma', low: 0.33, high: 0.66, soft: 0.15, invert: false, grad: ['#000000', '#FFFFFF'], blend: 'Multiply', write: 'RGBA' },
+        'Highlights':     { channel: 'Luma', low: 0.66, high: 2,    soft: 0.15, invert: false, grad: ['#000000', '#FFFFFF'], blend: 'Multiply', write: 'RGBA' },
+        'Keying_Luma':    { channel: 'Luma', low: 0.2,  high: 2,    soft: 0.05, invert: false, grad: ['#000000', '#FFFFFF'], blend: 'Normal',   write: 'RGBA' },
+        'Keying_Channel': { channel: 'Hue',  low: 0.22, high: 0.45, soft: 0.04, invert: true,  grad: ['#000000', '#FFFFFF'], blend: 'Normal',   write: 'Alpha' },
+        'Hue wrap':       { channel: 'Hue',  low: 0.92, high: 0.08, soft: 0.03, invert: false, grad: ['#000000', '#FFFFFF'], blend: 'Normal',   write: 'RGBA' },
+        'New: Moved':     { channel: 'Hue',  low: 0.92, high: 0.08, soft: 0.03, invert: false, grad: ['#000000', '#FFFFFF'], blend: 'Normal',   write: 'RGBA', tx: 0.1, trot: 0.06, scale: 1.4 }
+    };
+    Object.keys(presets).forEach(function (k) { var p = presets[k]; p.tx = p.tx || 0; p.ty = p.ty || 0; p.trot = p.trot || 0; p.scale = p.scale || 1; });
+
+    function card(p) {
+        return '<div class="ExpanderIndented" data-header="Threshold"><div class="pad">' +
+            '<div class="ComboBoxCaptioned" data-caption="Read"><div class="ComboBoxItem">' + p.channel + '</div></div>' +
+            '<div class="DragValue" data-caption="Low" data-value="' + p.low + '"></div>' +
+            '<div class="DragValue" data-caption="High" data-value="' + p.high + '"></div>' +
+            '<div class="DragValue" data-caption="Softness" data-value="' + p.soft + '"></div>' +
+            '<button class="ToggleButtonCaptioned' + (p.invert ? ' checked' : '') + '" data-caption="Invert"></button>' +
+            '<div class="gradient"><span class="caption">Gradient</span><span class="strip" style="background: linear-gradient(90deg,' + p.grad[0] + ',' + p.grad[1] + ')"></span></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Transform"><div class="pad">' +
+            '<div class="Vector2" data-caption="Translate" data-x="' + p.tx + '" data-y="' + p.ty + '"></div>' +
+            '<div class="DragValue" data-caption="Rotation" data-value="' + p.trot + '"></div>' +
+            '<div class="DragValue" data-caption="Scale" data-value="' + p.scale + '"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Sample Mode"><div class="ComboBoxItem">Linear</div></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Mix"><div class="pad">' +
+            '<div class="ComboBoxPath" data-caption="Mask"><div class="ComboBoxItem"><span class="TextBlockTrimmed">None</span></div></div>' +
+            '<div class="SliderCMiX" data-caption="Opacity" data-value="1"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Blend Mode"><div class="ComboBoxItem">' + p.blend + '</div></div>' +
+            '<div class="AxisSelector3" data-cmix><span class="caption">Channels</span><span class="outerBorder"><button class="ToggleButton' + (p.write === 'Alpha' ? '' : ' checked') + '" data-position="Left">R</button><button class="ToggleButton' + (p.write === 'Alpha' ? '' : ' checked') + '" data-position="None">G</button><button class="ToggleButton' + (p.write === 'Alpha' ? '' : ' checked') + '" data-position="None">B</button><button class="ToggleButton' + ' checked' + '" data-position="Right">A</button></span></div>' +
+            '<button class="ToggleButtonCaptioned checked" data-caption="Compute Alpha"></button>' +
+            '</div></div>';
+    }
+
+    function hsv(r, g, b) {
+        var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, h = 0;
+        if (d > 0) {
+            if (max === r) h = ((g - b) / d + 6) % 6;
+            else if (max === g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+        }
+        return [h / 6, max > 0 ? d / max : 0, max, (max + min) / 2];
+    }
+    function toLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    function channel(name, r, g, b, a) {
+        var x = hsv(r, g, b);
+        switch (name) {
+            case 'Luma': return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            case 'Red': return r;
+            case 'Green': return g;
+            case 'Blue': return b;
+            case 'Alpha': return a;
+            case 'Hue': return x[0];
+            case 'Saturation': return x[1];
+            case 'Value': return x[2];
+            case 'Lightness': return x[3];
+            default: return Math.cbrt(0.2104 * toLinear(r) + 0.7936 * toLinear(g) + 0.0040 * toLinear(b));
+        }
+    }
+    function smooth(e0, e1, v) { var t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+    function hex(s) { return [parseInt(s.substr(1, 2), 16) / 255, parseInt(s.substr(3, 2), 16) / 255, parseInt(s.substr(5, 2), 16) / 255]; }
+
+    function drawSource() {
+        var ctx = document.getElementById('src').getContext('2d'), w = 384, h = 256, img = ctx.createImageData(w, h);
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+            var u = x / (w - 1), i = (y * w + x) * 4, r, g, b;
+            if (y < h / 2) { r = g = b = u; }
+            else {
+                var s = (y - h / 2) / (h / 2 - 1), k = u * 6, f = k - Math.floor(k), q = 1 - s * f, t = 1 - s * (1 - f), p = 1 - s;
+                var c = [[1, t, p], [q, 1, p], [p, 1, t], [p, q, 1], [t, p, 1], [1, p, q]][Math.floor(k) % 6];
+                r = c[0]; g = c[1]; b = c[2];
+            }
+            img.data[i] = r * 255; img.data[i + 1] = g * 255; img.data[i + 2] = b * 255; img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        return img;
+    }
+
+    function drawOut(src, p) {
+        var ctx = document.getElementById('out').getContext('2d'), w = 384, h = 256, img = ctx.createImageData(w, h);
+        var c0 = hex(p.grad[0]), c1 = hex(p.grad[1]), soft = Math.max(p.soft, 1e-5);
+        var ta = p.trot * Math.PI * 2, tc = Math.cos(ta), ts = Math.sin(ta);
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+            var qx = x - w / 2 - p.tx * w, qy = y - h / 2 - p.ty * h;
+            var sx = Math.min(w - 1, Math.max(0, Math.round((qx * tc + qy * ts) / p.scale + w / 2))), sy = Math.min(h - 1, Math.max(0, Math.round((-qx * ts + qy * tc) / p.scale + h / 2)));
+            var i = (y * w + x) * 4, j = (sy * w + sx) * 4, r = src.data[j] / 255, g = src.data[j + 1] / 255, b = src.data[j + 2] / 255;
+            var v = channel(p.channel, r, g, b, 1);
+            var rise = smooth(p.low - soft, p.low, v), fall = 1 - smooth(p.high, p.high + soft, v);
+            var m = p.low <= p.high ? rise * fall : Math.max(rise, fall);
+            if (p.invert) m = 1 - m;
+            var fx = [c0[0] + (c1[0] - c0[0]) * m, c0[1] + (c1[1] - c0[1]) * m, c0[2] + (c1[2] - c0[2]) * m];
+            var o = [r, g, b], a = 1;
+            if (p.write === 'Alpha') a = fx[0];
+            else if (p.blend === 'Multiply') o = [r * fx[0], g * fx[1], b * fx[2]];
+            else o = fx;
+            var chk = ((x >> 3) + (y >> 3)) % 2 ? 0.35 : 0.2;
+            img.data[i] = (o[0] * a + chk * (1 - a)) * 255; img.data[i + 1] = (o[1] * a + chk * (1 - a)) * 255; img.data[i + 2] = (o[2] * a + chk * (1 - a)) * 255; img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+
+    var source = drawSource();
+    function show(name) {
+        var p = presets[name], el = document.getElementById('card');
+        el.innerHTML = card(p);
+        CMiX.apply(el);
+        drawOut(source, p);
+        document.querySelectorAll('#presets button').forEach(function (b) { b.classList.toggle('on', b.textContent === name); });
+    }
+    document.getElementById('presets').innerHTML = Object.keys(presets).map(function (n) { return '<button>' + n + '</button>'; }).join('');
+    document.querySelectorAll('#presets button').forEach(function (b) { b.addEventListener('click', function () { show(b.textContent); }); });
+    show('Threshold');
+</script>
+</body>
+</html>

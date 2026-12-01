@@ -1,0 +1,536 @@
+# TextureFX uber shaders: review and plan
+
+Review of `docs/plans/texturefx-uber-shaders.md`, `docs/ui-kit/mockups/uber-*.html`, `uber-data.js` and `uber-code.js`,
+checked against VL.Addons on disk (D:\GitHub\VL.Addons, commit a71bdd1 of 2026-03-01), the VL.Stride shaders of
+vvvv gamma 7.1-0164 and 7.2-0022 on disk, two spikes in vvvv 8.0-0123, the CMiX engine patch and the CMiX Core.
+Review: 2026-11-30. Decisions: 2026-11-30 and 2026-12-01. Nothing is coded in the repository.
+
+Path keys in the evidence columns:
+
+- `R` = `docs/plans/texturefx-uber-shaders.md`, `D` = `docs/ui-kit/mockups/uber-data.js`, `C` = `docs/ui-kit/mockups/uber-code.js`
+- `F`, `S`, `M`, `U` = `D:\GitHub\VL.Addons\VL.Addons.Stride\shaders\TextureFX\{Filters, Sources, Mixer, Utils}`, the suffix `_Internal_TextureFX.sdsl` left out
+- `VLS` = `C:\Program Files\vvvv\vvvv_gamma_7.1-0164-g42ad9555c3-win-x64\packs\VL.Stride.Runtime\stride\Assets\Effects` (the same files in 7.2-0022)
+- `TFX` = `C:\Program Files\vvvv\vvvv_gamma_7.2-0022-g7b889ed43d-win-x64\packs\VL.Stride.TextureFX\shaders`
+- `T` = `Tiled-Rendering-Documentation.md`, `RM` = `CMiX.Engine/shaders/TextureFX/README.md`
+
+## Summary
+
+The layers, the tiling rule and the pin rule of the preparation are sound. Six things were not ready to code, and the
+owner closed every one of them (section 1):
+
+1. The merge table did not pass the merge rule as written: about 45 old shaders differ in a formula or a mode, about
+   25 in a quirk. Closed: the uber shader is better, not the same. A quirk is not a result. Every useful old shader exists
+   in CMiX, as a better preset, as a neutral pin, or as its own file on the base.
+2. The sketch added a `Mix` pin next to the `Control` pin of `FilterBase`. Closed: the base builds on `TextureFX` and
+   writes its own `Shading()`. There is no Control. Mix is the one lerp. A source has no Input, no Mix, no Blend Mode.
+3. The filter base took the float path to the composition position and turned around the composition origin. Closed:
+   the integer path, and a Transform around the composition center with the composition aspect (spike S1).
+4. A pin of a shared mixin had one default for every file. Closed by spike S8: a file cannot redeclare an inherited pin
+   (vvvv crashes), so a mixin holds functions and each file holds its pins.
+5. Three enum strings named types that do not exist or do not fit. Closed: the enums live in the new package
+   `CMiX.Shaders`, with the shader files.
+6. The vvvv install 8.0-0123 holds no shader sources. Closed: the facts come from the 7.1 and 7.2 sources, the spikes
+   ran on 8.0-0123, and the library must also run on the build of the engine.
+
+The scope is the shader library, tested in vvvv. The Core, the Studio and the engine patch are the next project. The
+plan has nine phases: decisions and spikes (done), the foundation with the first file Threshold, three waves of uber
+files, one wave of own files, documentation, removal. One commit per step, the build and the tests passing at each. The
+owner tests every shader by hand in vvvv.
+
+## 1. Decisions
+
+Conclusion: every question of the review is answered. This section is the record; the plan in section 3 follows it.
+
+| Date | Topic | Decision |
+|---|---|---|
+| 2026-11-30 | A result | The uber shader is better than the old one, not the same: better organized, clearer code, well named, the right color space. A quirk of the old code (a bug, an unclamped value, a truncated compare, a fixed color) is not a result. A preset gives the intended look of the old shader, done right. The README row names what the preset corrects |
+| 2026-11-30 | Scope | The shader library, tested in vvvv. No Core model, no Studio card, no engine class, no preset menu. All 35 uber files, in the order of risk. A preset is a row of pin values in the README and in the test patch |
+| 2026-12-01 | Mix | The base declares Mix and drops Control. It inherits `TextureFX`, not `FilterBase`, and writes its own `Shading()`, as the CMiX sources do (`Noise_CMiX_TextureFX.sdsl:21`). Spike S1 confirmed it |
+| 2026-12-01 | Sources | A generator generates, nothing else. No Input, no Mix, no Blend Mode. `CMiXSourceBase : TextureFX, TileParams, ScreenTile` holds Transform (it moves the pattern in composition space) and `abstract float4 Core(float2 cuv)`. A pattern over a picture is a Blend node after the source. The line "a generator has an Input too" of the report (`R:198`) was a mistake |
+| 2026-12-01 | The home | A new vvvv package `CMiX.Engine/csharp/CMiX.Shaders`: the folder `CMiX.Shaders` with `CMiX.Shaders.vl`, `src/CMiX.Shaders.csproj` (the enums, `[assembly: ImportAsIs(Namespace = "CMiX.Shaders", Category = "CMiX.Shaders")]`, output to `lib/net10.0`), and `shaders/TextureFX` with the uber files and `Common`. vvvv finds the `shaders` folder of a package on its own. The package targets net10.0: VL.Core 2026.8 supports net10.0 only and vvvv 8.0 runs on it. The 16 old `_CMiX` copies stay in `CMiX.Engine/shaders/TextureFX` until their removal |
+| 2026-12-01 | The enums | In `CMiX.Shaders/src`, one type per file: `Read` (17 values: Luma, Red, Green, Blue, Alpha, Hue, Saturation, Value, Lightness, Cyan, Magenta, Yellow, Black, OklabL, Max, Average, Length), `AlphaBlend` (8), `SampleMode` (NearestNeighbor, Linear, CubicBSpline, CubicCatmullRom, the order of `ResizeInterpolationType`, default Linear), `Orientation` (2), `TextureSpace` (Tile, Composition), `BlendMode` (the 41 names of `CMiX.Core.Texturing.BlendMode`, in the same order). A pin binds `[EnumType("CMiX.Shaders.Read, CMiX.Shaders")]`. Core keeps its own `BlendMode` until the next project moves it |
+| 2026-12-01 | The Blend stage | Set by recommendation, the owner had no preference. The modes that are light math (Normal, Average, Darken, Multiply, Lighten, Screen, Add, Difference, Subtract, Divide, the burns and dodges) run on linear values. The modes with a pivot at mid grey (Overlay, Soft Light, Hard Light, Pin Light, Vivid Light, Linear Light, Hard Mix, Reflect, Glow, Freeze, Heat, Phoenix, Negation, Exclusion, Grain Extract, Grain Merge) and the component modes (Hue, Saturation, Color, Lightness, Value) encode before and decode after, in one uniform branch on the mode. So 0.5 is the middle the user expects. A comment in the blend shader lists each kind |
+| 2026-12-01 | Color space | A pin whose value the user reads as a level (Threshold 0.5 is mid grey, Levels, Contrast around a pivot, a gradient position) works on encoded values, as rule 2 of the report says. A pin that is an amount of light (Exposure, a blur weight) works on linear values |
+| 2026-12-01 | Alpha From | A texture input like Input, with one enum pin `Alpha From Space`. Tile: a part of the composition, read at the same place as Input. Composition: a whole picture, read at the composition position, so a logo shows once over the wall. On one machine both give the same picture. The enum changes how the pin reads, never whether it works |
+| 2026-12-01 | The vvvv build | The spikes and the tests run on 8.0-0123, the install on disk. The library must also work on the build of the engine (VL.Core 2026.8.0-0296). Each wave step compiles on both before the owner accepts it. A doubt on an 8.0 fact is settled by a compile on 8.0-0123 or by the VL.StandardLibs sources on GitHub at the 2026.8 tag |
+| 2026-12-01 | Names | Lens (Twirl, Magnify, PolarToCartesian), Wave (Wave_Warp, DistortSin), Motion (the path blurs), Spread, and the mixers Blend, Wipe, WipeRadial (Ripple, BandedSwirl), WipeChromatic (FlyEye), WipeDrip (DropFade, Leaking). The mixins carry the CMiX prefix: `CMiXValueRead`, `CMiXBandSelect`, `CMiXGradientLookup`, `CMiXColorSpaceMath`, `CMiXShapeDistance`, `CMiXLatticeCells`, `CMiXKernelReduce`, `CMiXNoiseHash`, `CMiXPolarCoords`, `CMiXFaderTwoInputs`. The package keeps its own `CMiXBlendOperations` |
+| 2026-12-01 | Gamma | One Gamma, as in DaVinci Resolve. Lift, Gamma and Gain are three color wheels, grey is neutral; a grey is the master dial of Resolve. The scalar Gamma pin of the sketch goes; the Levels preset sets a grey Gamma. The pin keeps the name Gamma |
+| 2026-12-01 | Invert | A number from 0 to 1 on every file: `m = lerp(m, 1 - m, Invert)` |
+| 2026-12-01 | The lost formulas | Every useful old shader exists in CMiX. "Keeps its own file" means a file in the package on the same base (Transform, Mix, Blend, the tiling), not a VL.Addons node. Each open row of the merge table (section 2.3) goes one of three ways: a better preset when the intent is the same; a pin on the uber file when it is math only, neutral at its default and costs the other presets nothing; its own file when the formula is another intent or needs another read. The 50 files of "Keep their own file" in the report also move onto the base, as wave 4. The 45 multi pass and one of a kind files stay outside |
+| 2026-12-01 | The process | Phase 2 ended after the spikes S1 and S8. The other spike questions are settled on the real package and the real Threshold file (step 3.6) |
+
+### 1.1 Spike results
+
+| Spike | Result (vvvv 8.0-0123, 2026-12-01) |
+|---|---|
+| S1 | A base on `TextureFX` with its own `Shading()` compiles, has an `Input` pin, no `Control` pin, and the Filter category. A source on `TextureFX, TileParams, ScreenTile` with a mixin listed after the base renders the sub rectangle. `abstract Core` with a plain child method compiles; `override` on it is a compile error, E0213 "There is no need for the override keyword when overriding the method declaration". A method that returns a `struct` compiles. `AddonColorUtility.LinearToSRgbPrecise` works. A `SamplerState` declared in the shader is a visible pin on the node ("Linear Clamp"), not a hidden one. A `float4x4` pin is all zeros by default; the initializer `float4x4 Transform = float4x4(1, 0, 0, 0, ...)` sets the identity. At the full tile, `CompositionResolution` must equal the texture size, else the filter reads a corner |
+| S8 | A child that declares an inherited pin again crashes the node builder (`EffectShaderNodes.GetParameters`, NullReferenceException). A file cannot change the default of an inherited pin. So a mixin holds functions with arguments and no pin; each file declares its own pins with its own defaults |
+| S3, partial | A `Texture2D` that a filter declares shows as `Input 2` on the node, by position, not by its declared name. The value of an unconnected texture pin and `[DontConvertToLinearOnRead("Name")]` are settled in step 3.6 |
+| S2, S4, S5, S6, S7, S9 | Not run as spikes. Settled in step 3.6: the enum pins show names, a restart after an enum change or not, Mix fed by a texture sampler, the four sample modes, the GPU timing method and its noise, the cost of the strip read, the package layout |
+
+### 1.2 What the report and the pages no longer say
+
+The report and the pages are not changed by this review. These parts of them are superseded by section 1.
+
+| Where | What it says | What holds now |
+|---|---|---|
+| `R:198`, `C:41-47` | a generator has an Input, Mix and Blend | a source generates only |
+| `R:178-184`, `C:11-12, 35` | a `Mix` pin next to the `Control` of `FilterBase` | the base is on `TextureFX`; Mix is the one lerp |
+| `R:291`, `C:76-320` | the pins of a mixin show on the node | a mixin holds functions; each file holds its pins |
+| `C:8-9`, `D:22` | `VL.Stride.Shaders.ShaderFX.SampleMode` with four values | the package enum `SampleMode` |
+| `C:10-11`, `R:245` | `VL.Stride.Effects.Common.BlendMode` | the package enum `BlendMode` |
+| `R:334`, `D:61-92` | Warp_Radial, Warp_Wave, Blur_Path, Mixer_* without a name | Lens, Wave, Motion, WipeRadial, WipeChromatic, WipeDrip |
+| `R:338`, `R:342` | the files in `CMiX.Engine/shaders/TextureFX` | the package `CMiX.Engine/csharp/CMiX.Shaders` |
+| `R:123-132` | 50 old shaders keep their VL.Addons file | they move onto the base, wave 4 |
+| `C:321`, `R:331` | Gamma and Gamma Color | one Gamma wheel |
+| `C:237, 261` | Invert as a bool | a number |
+| `C:259`, `R:14`, `R:73` | Alpha From binds white, or a missing texture reads 0 | an `Alpha From Space` pin; the unconnected value is settled in step 3.6 |
+| `R:243`, `C:243` | `override float4 Core` | `float4 Core`, no keyword (S1) |
+| `C:146, 224, 309` | `LinearSampler` and `LinearClampSampler` | a `LinearClamp` sampler declared in the base, a visible pin (S1) |
+
+## 2. Review findings
+
+The findings of 2026-11-30, in closed form: each one names the decision or the step that closes it.
+
+### 2.1 Consistency
+
+Conclusion: the four sources tell one story in the big lines. Twelve details differ. None blocks the plan.
+
+| Finding | Evidence | Severity | Closed by |
+|---|---|---|---|
+| The Read list has 10 values in two places and 14 in three places | `R:28` and `uber-range.html:37` list 10; `R:246`, `D:14`, `C:84` list 14 | minor | 17 values in the package enum (section 1) |
+| The example of the rule still has `Inside, Outside` color pins | `R:31`; the Gradient decision replaced them (`R:199`) | minor | superseded, section 1.2 |
+| The common stage code works in tile UV with a `float3x3` and `SampleWithMode`; the sketch in composition UV with a `float4x4` | `R:204-205` against `C:7, 31-33` | minor | the base of step 3.4 |
+| The index page lists "Tile sketches still use ViewSize" as open; the report says the move to composition space is done | `uber-index.html` OPEN "Tile sketches"; `R:357-364` | minor | the base of step 3.4 |
+| `Core` has no `override` in the report and `override` in the sketch | `R:297` against `C:243`; `FilterBase.sdsl:7` | minor | S1: no keyword |
+| GradientMap calls `LookupGradient(t, soft)` in the report and `LookupGradientSoft` in the sketch | `R:310` against `C:110` | minor | step 4.1 |
+| The counts 126, 50, 91 do not add up by file. Section 2 of the report names 135 entries: 130 VL.Addons files, Halftone twice, Lerp and Premultiply (not VL.Addons files), Voronoi as a condition. VL.Addons has 221 node files and 46 helper and non TextureFX files | `R:85-121`, `R:161-163`; `find` on the VL.Addons shaders (267 files, 236 under TextureFX, 221 `_TextureFX`) | minor | the README of phase 8 counts node files |
+| The list of 16 tile aware copies names Checkerboard, which is an own file, and omits Invert_CMiX, which merges into ColorGrading | `R:368` against `R:142`; `RM` rows Checkerboard and Invert | minor | phase 9 lists the copies |
+| The family is "Cell" in the data and "Mosaic family" in the report | `D:52`, `R:128`, `uber-cell.html:7` | minor | one word: Mosaic |
+| `Lerp` is not a file of VL.Addons and was not found in VL.Stride.TextureFX | `R:87`; `find` on both trees | minor | the Blend row of step 6.12 has Blend only |
+| The color functions live in `AddonColorUtility` in the report and in VL.Stride `ColorUtility` in the sketch. `LinearToSRgbPrecise` is in `AddonColorUtility` and in VL.Stride `ColorUtilityTemp`, as `float4` functions | `R:404` against `C:73`; `AddonColorUtility.sdsl:40, 52`; `VLS/Common/ColorUtilityTemp.sdsl:40, 52` | changes a sketch | `CMiXColorSpaceMath : AddonColorUtility`, with `.rgb` wrappers (S1 used it) |
+| The new pin "Checker" is named in the brief but no sketch, data row or decision has it | brief section 7; `R:142` | minor | dropped |
+
+### 2.2 The pin rule
+
+Conclusion: two pins of the sketches were dead. The rest follow the rule, with the inert cases of the allowed table.
+
+| Finding | Evidence | Severity | Closed by |
+|---|---|---|---|
+| `LatticeCells.GridRotation` is declared and never used in `Cell()`. A dead pin on Mosaic, Glyph, Voronoi and Grid | `C:184, 189-206` | changes a sketch | the mixin turns `ctex` before the search and `Local` after it (code below), step 3.3 |
+| `ShapeDistance.Sides` is rounded: 3.4 gives 3. The pin works at whole numbers only | `C:170` | minor | the README row says so; a smooth polygon between two side counts is not one formula |
+| `SetAlpha.Premultiply` at 0 (straight) zeroes the color where alpha is 0: `w = a > 0 ? pow(a, P) : 0` | `C:290`; `U/SetAlpha:40-44` | minor | `w = pow(max(a, 1e-6), P)`, step 4.2 |
+| `ColorGrading.Gamma` divides by zero at 0, and a black Gamma wheel too | `C:321, 325` | minor | `max(gamma, 1e-3)`, step 4.4 |
+| `Invert` is a `bool` on Threshold and SetAlpha and a float on ColorGrading | `C:237, 261, 318` | minor | a number everywhere (section 1) |
+| `SampleMode` works also without Transform: Mosaic and every warp read through `SampleComposition` | `C:26-28`; the allowed table says Transform identity only (`R:59`) | minor | the README row |
+| The Read list lacks Max (Dots, ASCII), Average (SetAlpha mode 12) and Length (Colorize) | `F/Dots:35`, `F/ASCII:26`, `U/SetAlpha:37`, `F/Colorize:24` | minor | 17 values (section 1) |
+| `ValueRead` computes HSV, the CMYK terms and the max and min before the switch, for every Read value | `C:88-91` | minor | keep; the timing of step 3.6 shows the cost |
+
+```hlsl
+// Before (C:189-206): GridRotation is never read.
+LatticeHit Cell(float2 ctex)
+{
+    float s = Size.Compute(), rh = s * RowHeight.Compute(), best = 1e9;
+
+// After: the grid turns around the composition center. The local vector turns back, so the shape keeps its own Rotation.
+LatticeHit Cell(float2 ctex, float size, float stagger, float rowHeight, float gridRotation)
+{
+    float a = gridRotation * 6.2831853;
+    float2 g = float2(ctex.x * cos(a) + ctex.y * sin(a), -ctex.x * sin(a) + ctex.y * cos(a));
+    // ... the search on g instead of ctex ...
+    hit.Local = float2(hit.Local.x * cos(a) - hit.Local.y * sin(a), hit.Local.x * sin(a) + hit.Local.y * cos(a));
+```
+
+### 2.3 The merge rule
+
+Conclusion: read as written, the merge rule held for 48 of the 130 old files, held with one more pin for 19, needed a
+timing for 12, and failed for 51. The failures were of two kinds: a quirk (about 20 files) or a lost formula or mode
+(about 31 files). The decision "a result" and the decision "the lost formulas" of section 1 close every row. The last
+column of the table says how.
+
+"Reads" counts the texture reads per pixel of the old shader, with the one read that `FilterBase` makes for every filter
+(`VLS/TextureFX/Filters/FilterBase.sdsl:11`) and the two that `MixerBase` makes for every mixer (`MixerBase.sdsl:10-11`).
+Whether the compiler drops an unused read is measured in step 3.6.
+
+| Uber | Old shader | Reads old | What differs | Cost old to new | Decision |
+|---|---|---|---|---|---|
+| Threshold | Threshold | 1 | reads the red channel only (`ThresholdOperations:21`): a Read Red preset. The ramp is linear and centered on the threshold with `fwidth` antialiasing (`:25`); the band is a one sided smoothstep | 1 to 2 (the gradient strip) | a better preset |
+| Threshold | Pulse | 1 | no time term; a linear notch that is negative inside the plateau and 0 outside also when inverted (`PulseOperations:37-44`) | 1 to 2 | a better preset |
+| Threshold | Shadows, Midtones, Highlights | 1 | the output is the source color times a pow 4 luma weight through `SmoothLerp`, alpha 1 (`ColorGradingOperations:68-92, 181-186`). A mask preset with Multiply is close, the curve differs | 1 to 2 | a better preset |
+| Threshold | Keying_Luma | 1 | a linear ramp (`AddonKeyingBase:10-19`), Rec.601 luma (`AddonShaderUtils:49`), R32 output | 1 to 2 | a better preset |
+| Threshold | Keying_Channel | 2 (+1 mip) | the key is read at a mip level (`AlphaBlur`, `F/Keying_Channel:27`); the source RGB passes through with the new alpha; sqrt premultiply (`:44`) | 3 to 2 | the pin Blur, a mip level on the read |
+| GradientMap | GradientMap | 1 | HDR luma above 1 extrapolates today (`F/GradientMap:15-17`); the output alpha is the gradient alpha times the source alpha | 1 to 2 | a preset; keep `g.a * src.a`; the strip cost is measured in step 3.6 |
+| GradientMap | Wave_Display | 2 | nothing (`F/Wave_Display:16-17`) | 2 to 2 | a preset |
+| GradientMap | TriColor | 1 | `SingleChannel` false maps each channel on its own (`F/TriColor:40-43`); `ClampColor` false extrapolates | 1 to 2 | a better preset, single channel |
+| GradientMap | Colorize | 2 | reads `length(rgb)` (`F/Colorize:24, 40`), alpha 1 | 2 to 2 | a preset with Read Length |
+| GradientMap | MapColor | 2 to 5 | five 2D lookups and an RGBA mode (`F/MapColor:100-111`) | 2 to 2 | the 1D modes as presets; the 2D lookups as its own file |
+| GradientMap | Colorama | 1 + buffer loop | nothing when the node bakes the colors into the strip (`F/Colorama:29-35`) | faster | a preset |
+| SetAlpha | SetAlpha | 1 | needs Read Average and an Opacity on the alpha (`U/SetAlpha:25-44`); the default is inverted today | 1 to 2 (Alpha From) | a preset, with Read Average and an Opacity pin |
+| SetAlpha | UnPremultiply | 1 | the guard for a = 0 | 1 to 2 | a preset |
+| Keying | Keying_Chroma | 1 | the YUV distance holds at Luma Weight 0; the ramp is linear; the alpha shifts the YUV offset (`AddonShaderUtils:240-246`) | 1 to 1 | a preset |
+| Keying | ThresholdDiscard | 2 | replaces the key with `Texture1`, an RGBA distance, a hard edge (`F/ThresholdDiscard:10-11`) | | its own file, a mixer |
+| ColorGrading | ColorGrading | 1 | the 19 `AdjustmentWeight` masks weight the strength per pixel (`F/ColorGrading:25-46`); the operations change alpha | 1 to 1 | a preset; the weight is a Threshold file into Mix |
+| ColorGrading | HSCB | 1 | HueCycles, a saturation gamma, a power contrast on the vector length (`F/HSCB:35-40`) | 1 to 1 | a better preset |
+| ColorGrading | Vibrance | 1 | a factor per channel (`VibranceOperations:18`) | 1 to 1 | a preset; Vibrance is a color |
+| ColorGrading | Levels | 1 | per channel levels including alpha, the exponent is Gamma not 1/Gamma, a clamp mode between gamma and output (`F/Levels:61-75`) | 1 to 1 | a preset, with the Clamp pin |
+| ColorGrading | Bias | 1 | the Schlick curve `x / ((1/c - 2)(1 - x) + 1)` (`F/Bias:14-17`); a gamma is another curve | 1 to 1 | a better preset |
+| ColorGrading | Clamp | 1 | `clamp(c, Min, Max)` per channel with alpha (`U/Clamp:15`); OutLow and OutHigh remap, they do not clamp | 1 to 1 | a preset; a Clamp pin at the end of the chain |
+| ColorMatrix | Invert | 1 | 16 modes (`InvertOperations:10-25`); the Invert number inverts RGB only | 1 to 1 | a preset of ColorMatrix per mode |
+| Quantize | Posterize | 1 | a soft step `Smooth` between levels, float4 Levels and Phase (`F/Posterize:30`) | 1 to 1 | the pin Softness |
+| Quantize | Quantize | 1 | nothing, with float4 StepSize and an alpha switch (`F/Quantize:26-29`) | 1 to 1 | a preset |
+| Quantize | Dither | 1 | an 8 by 8 Bayer table and a PS1 5 bit mode (`F/Dither:13-96`) | 1 to 1 | a preset, the table copied |
+| Quantize | NoiseDithering | 2 | its own hash and a grain exponent (`F/NoiseDithering:18-54`) | 2 to 1 | a better preset |
+| ColorMatrix | ColorMatrix, TransformColor | 1 | ColorMatrix saturates, TransformColor does not (`ColorMatrixOperations:8`, `F/TransformColor:10`) | 1 to 1 | presets |
+| ConvertColor | ConvertColor | 1 | nothing (`F/ConvertColor:45-48`) | 1 to 1 | a preset |
+| ConvertColor | ConvertColorSpace | 1 | the Gamma pin works in two of six modes (`U/ConvertColorSpace:18-23`), a 16 bit float output | 1 to 1 | its own file |
+| ToneMapping, ToneMappingChannel | the six ToneMapping files | 2 | all six read `Texture1` for the average luminance (`ToneMappingOperations:89-92`): auto exposure, KeyValue, AutoExpReact, BloomThreshold. A global statistic (G7), not tile able | 2 to 1 | the pin Average Luminance, a value the patch supplies, 1 by default |
+| Mosaic | Tiles | 2 | nothing (`F/Tiles:12-13`) | 2 to 2 | a preset |
+| Mosaic | Dots | 2 | Read Max, the color normalized to max 1, fwidth antialiasing (`F/Dots:35-43`) | 2 to 2 | a preset, with Read Max |
+| Mosaic | Halftone 0, 1, 4 | 2 | mode 4 is a bar from the left edge (`F/Halftone:96-104`) | 2 to 2 | presets |
+| Mosaic | Halftone 2 | 2 | an unclamped soft ramp (`:54-64`) | 2 to 2 | a better preset |
+| Mosaic | Halftone 3 | 4 | three neighbour dots add up (`:78-89`) | 4 to 2 | a better preset |
+| Mosaic | LumaDots | 2 | four fixed luma steps that swap dot and background (`F/LumaDots:42-69`) | 2 to 2 | a better preset |
+| Mosaic | ThermalPrinter | 2 | a six step width table, left anchor, fixed colors (`F/ThermalPrinter:36-57`) | 2 to 2 | a better preset |
+| Mosaic | CrossStitch | 2 | pixel exact one texel diagonals (`F/CrossStitch:36-47`) | 2 to 2 | a better preset |
+| Mosaic | Crochet | 2 | random per cell offsets, alternate rotation, stripe noise, hue jitter (`F/Crochet:42-72`) | 2 to 2 | the pin Jitter, from the noise hash |
+| Mosaic | Hexagonize | 5 | a luma weighted partial pixelation that needs a dependent read (`F/Hexagonize:27-34`) | 5 to 2 | a better preset, Pixelate 1 |
+| Mosaic | OldGlass | 2 | a partial lerp of the sample position to the cell corner (`F/OldGlass:31-35`) | 2 to 2 | a preset; Pixelate lerps the position (`C:339`) |
+| Mosaic | Mosaic | 2 | Stripes is lost (`F/Mosaic:26`) | 2 to 2 | a preset, minus Stripes |
+| Mosaic | Hatch_Line, Hatch_Dot | 2 | Read Max of sqrt(rgb) and the blue channel, a slope 1:5 (`F/Hatch_Line:40-45`, `F/Hatch_Dot:24-29`) | 2 to 2 | presets, with Read Max |
+| Mosaic | Hatch_Square, Hatch_Cross | 1 | per axis widths from R and G; pixel exact diagonals in three tiers (`F/Hatch_Square:27-29`, `F/Hatch_Cross:25-64`) | 1 to 2 | better presets |
+| Glyph | ASCII | 3 | a pow 5 response, the max channel, a half resolution grid, the color normalized (`F/ASCII:19-36`) | 3 to 3 | the pin Response |
+| Glyph | Halftone 5 | 3 | nothing, with Glyph Count 1 and a gain (`F/Halftone:110-115`) | 3 to 3 | a preset |
+| Transform | Transform, TransformSRT, Translate, Rotate, Scale | 1, 4 or 9 | nothing (`F/Transform:17`, `F/TransformSRT:25-30`) | same | presets |
+| Transform | AddonCrop | 1 to 9 | needs a Point mode (`U/AddonCrop:16-22`) | same | a preset; `SampleMode` has NearestNeighbor |
+| Lens | Twirl, Magnify, PolarToCartesian | 1 | Twirl and PolarToCartesian use Mirror and Repeat samplers (`F/Twirl:16`, `F/PolarToCartesian:45`), not allowed on a tile | 1 to 1 | presets, Clamp |
+| Lens | Muffy | 1 | per axis sine rings, not radial (`F/Muffy:29`) | 1 to 1 | its own file |
+| Displace | Displace, Displace_Normal, Displace_Height, DistortFlow | 2 to 5 | the normal and the height map are `compose ComputeFloat4` pins today (`F/Displace_Normal:9`) | same | presets |
+| Displace | DisplaceWarp | 2 | a diagonal only offset from `sin(scalar)` (`F/DisplaceWarp:43`) | 2 to 2 | a better preset |
+| Displace | DisplaceChannel | 3 to 6 | the 15 channel modes are the Read list (`F/DisplaceChannel:25-39`) | 3 to 2 | presets with Read |
+| Displace | ShiftRGB | 3 | three reads, one per channel, with a hue turn before and after (`F/ShiftRGB:27-40`). A per channel amount makes every Displace preset read three times | 3 to 3 | its own file |
+| Displace | Anaglyph | 3 | the depth is the input at a mip, R and GB split (`F/Anaglyph:24-31`) | 3 to 2 | its own file |
+| Wave | Wave_Warp | 1 | five shapes with two period rules, a noise row band (`F/Wave_Warp:30-64`) | 1 to 1 | presets; Sharpness and Skew give the five shapes |
+| Wave | DistortSin | 1 | an octave chain with a scale per iteration (`F/DistortSin:44-45`) | 1 to 1 | a preset, with the pin Octave Scale |
+| Blur | AddonBlur 1, 2, 3, BlurNoMips, BlurMips | 9, 9, 9, 9, 1 | nothing; the three pass chain is patch work in VL.Addons (`VL.Addons.Stride.vl:35691-35729`), as `BlurPass1_CMiX` to `BlurPass3_CMiX` | same | presets |
+| Blur | BlurMax 0, 1, 2 | 9 | a per channel max of 9 taps at a mip (`F/BlurMax_Pass0:13-29`) | 9 to 9 | presets; Reduce with an exact max (code below) |
+| Blur | Dilate, Erode | 9 to 16641 | pick the whole pixel with the max or min luma, then a threshold lerp (`F/Dilate:50-59`) | same | the pin Reduce By (Channel or Pixel) |
+| Motion | BlurDirectional, BlurRadialPass, BlurFlow | 16 | nothing (`BlurDirectionalBase:26-33`, `F/BlurRadialPass:29-32`, `F/BlurFlow_Pass0:33-43`) | same | presets |
+| Motion | Blur_Radial_3D | 32 | the center is a 3D point projected by the camera (`F/Blur_Radial_3D:17-26`) | same | a preset; the patch projects the point |
+| Motion | Glow_Radial | 1 | the loop runs once: `for (...);` (`F/Glow_Radial:39`) | 1 to 32 | a preset with the intended 32 taps |
+| Motion | BarrelBlurChroma | 12 | a spectral weight per channel and tap (`F/BarrelBlurChroma:36-60`) | same | its own file |
+| Motion | Blur_Noise | n | a tint, a ddx ddy emboss, a vignette (`F/Blur_Noise:59-73`) | same | its own file |
+| Spread | the three Spread files | Count | each tap is blended with a BlendMode, not averaged (`F/CircleSpreadSampling:59`); Random has a Seed | same | presets, with the pins Tap Blend and Seed |
+| Edge | Edge | 1 to 12 | nothing (`F/Edge:40-71`) | same | presets |
+| Edge | Charcoal | 3 | its own formula, not the Edge type 3 (`F/Charcoal:39-42` against `F/Edge:81-86`) | 3 to 3 | a preset, as a fifth Method value |
+| Convolution | Convolution | 8 | the kernel is fixed today (`F/Convolution:27-29`) | same | a preset; the file gets a Kernel pin |
+| Convolution | HighPass | 9 | the Overlay step is the common Blend stage; `offset[8]` uses `step.x` for y (`F/HighPass:45, 64-69`) | same | a better preset |
+| Sharpen | Sharpen, UnsharpMask | 3, 15 | Sharpen multiplies (`F/Sharpen:43`), UnsharpMask adds over 7 mip levels with a Shape (`F/UnsharpMask:41-53`) | | presets; the file is UnsharpMask with the pins Combine (Add, Multiply), Shape and Level Count |
+| NormalMap | NormalMap, NormalGlow | 5, up to 53 | NormalGlow has a Shape (`F/NormalGlow:34-53`) | same | presets, with a Shape pin |
+| Kuwahara | Kuwahara | 4 K squared | four square boxes, not sectors (`F/Kuwahara:26-36`) | | its own file |
+| Kuwahara | Papari, PolynomalWeighting | 8 R 5 | a Gaussian and a polynomial weight (`F/Kuwahara_Papari:25-44`, `F/Kuwahara_PolynomalWeighting:24-46`) | same | presets, with a Weight enum |
+| Noise | Noise, Grain_Source | 0 | nothing (`S/Noise:35-42`, `F/Grain_Source:22-29`) | | presets |
+| Fbm | Lava, BubbleNoise | 0 | Lava changes its noise core by Phi (`S/Lava:38`); BubbleNoise averages 5 taps one texel apart (`S/BubbleNoise:145-154`) | | their own files; Fbm is a new file |
+| Voronoi | Voronoi_Border, Voronoi_Dots | 0 | nothing (`S/Voronoi_Border:99`, `S/Voronoi_Dots:96-100`) | | presets |
+| Voronoi | Voronoi_Inside | 0 | an oscillation `sin(Inside * c.x)` (`S/Voronoi_Inside:97`) | | the pins Inside and Inside Fade |
+| Grid | Square, Hex | 0 | nothing (`S/Square:21-27`, `S/Hex:43-44`) | | presets |
+| Gradient | Gradient, AddonHalo, AddonHalo_Gradient | 0, 0, 1 | Gradient has a spectral lerp (`S/Gradient:28-37`), the node bakes it into the strip | same | presets |
+| Rectangle | Rectangle_Glow | 0 | nothing (`S/Rectangle_Glow:40-41`) | | a preset |
+| Rectangle | Pillow | 0 | a product of two one axis smoothsteps with a gamma per axis (`S/Pillow:30-31`) | | its own file |
+| Blend | Blend | 2 | nothing (`M/Blend`) | | a preset |
+| Wipe | Blind, Circle_Reveal, Dissolve | 2 to 3 | Dissolve takes any `ComputeFloat` as its noise (`M/Dissolve:20`) | same | presets, with a mask compose pin |
+| WipeRadial | Ripple, BandedSwirl | 4 | nothing (`M/Ripple:29-43`, `M/BandedSwirl:35-36`) | same | presets |
+| WipeChromatic | FlyEye | 6 | nothing (`M/FlyEye:30-36`) | | a preset |
+| WipeChromatic | Wave_Scrawler | 6 | a butterfly function (`M/Wave_Scrawler:18-29`) | | its own file |
+| WipeDrip | DropFade, Leaking | 5 | DropFade reads its noise from `Texture1` and cuts the border (`M/DropFade:15-41`) | same | presets |
+
+The Reduce pin of Blur: a power mean is not the max. One tap at 1 among 16 at 0 gives 0.957 at p = 64, and `pow` per tap
+and channel is not small math (`C:220-228`). Three accumulators give the exact ends with no `pow`:
+
+```hlsl
+// Before (C:222-228)
+sum += pow(max(t.SampleLevel(LinearSampler, at, 0), 1e-5), p);
+...
+return pow(sum / Samples, 1 / p);
+
+// After: exact at -1, 0 and 1, one read per tap, no pow.
+float4 c = t.SampleLevel(LinearClamp, at, 0);
+sum += c; lo = min(lo, c); hi = max(hi, c);
+...
+float4 mean = sum / Samples;
+return r >= 0 ? lerp(mean, hi, r) : lerp(mean, lo, -r);
+```
+
+### 2.4 Tiling
+
+Conclusion: the layer design is tile aware. The filter base broke the integer path and the Transform had no center. Both
+are closed in the base of step 3.4, as spike S1 built it. The categories and the pad reaches are in phase 6.
+
+| Finding | Evidence | Severity | Closed by |
+|---|---|---|---|
+| `CMiXFilterBase.CompositionUV` takes the float path `TileToCompositionUV(TexCoord)`. The rule starts from the integer texel. `Tiles_CMiX` takes the integer path | `C:19`, `C:330` against `T` 3.4.4 G4 and `Tiles_CMiX_TextureFX.sdsl:13` | changes a sketch | `CompositionUV` returns `(float2(CompositionTexelIndex(TexCoord, ViewSize)) + 0.5) / CompositionResolution` (code below), S1 |
+| The Transform turns around the composition origin with no aspect. The old Transform turns around 0.5 and the CMiX ShaderFX corrects the aspect | `C:31` against `F/Transform:17`, `CMiX.Engine/shaders/ShaderFX/TransformTexture_ShaderFX.sdsl:17` | changes a sketch | the base centers at 0.5 with the aspect from `CompositionResolution` (code below), S1 |
+| The grid of `LatticeCells` starts at the composition origin; `Tiles_CMiX` centers its grid on the composition center | `C:196-201` against `Tiles_CMiX_TextureFX.sdsl:17-18` | minor | the grid is centered on the composition center, step 3.3 |
+| `KernelReduce` and `FaderTwoInputs` sample with `LinearSampler`, whose address mode is not settled; `GradientLookup` with `LinearClampSampler`, which has no use in VL.Stride or VL.Addons | `C:146, 224, 309`; grep over `TFX` and VL.Addons: LinearSampler 387 uses, LinearClampSampler 0 | changes a sketch | a `LinearClamp` sampler declared in the base, a visible pin (S1); every tile read uses it |
+| `CMiXSourceBase` lists `ScreenTile` last, but a file lists its mixins after the base | `C:43`; `RM` Shared mixins; `T` section 6 | changes a sketch when it fails | S1: it works |
+| A static texture (a logo on Alpha From) read at tile UV shows once per tile | `C:285`; `uber-alpha.html` presets `Logo`; `T` 3.4.4 G8 | changes a sketch | the pin `Alpha From Space` (section 1) |
+| The reach of a Transform on a filter: a move is bounded, a rotation or a scale is not. CatmullRom reads 9 texels, so it adds one texel of reach | `T` section 5, TransformTexture; `VLS/Common/TextureUtils.sdsl:201-211` | minor | the README row of every filter: reach `|translation| * R`, rotation and scale single machine, plus 1 texel for BSpline and CatmullRom |
+| Blur, Edge, Sharpen, NormalMap and the old blurs sample mip levels. The sketch of KernelReduce has no mip. The LOD must come from `CompositionResolution` and the mip alignment test applies | `C:224`; `RM` rows BlurPassBase and Edge; `T` 3.4.4 G3 Mip | minor | a `Mip` pin on the kernel files; the README row lists the mip footprint |
+| Mosaic Repeat reads the composition center from every cell. Twirl, Magnify, PolarToCartesian and the zoom and spin of Motion read across the composition | `C:337`, `R:351`; `T` 3.4.4 G5 unbounded | minor | README rows: "single machine" on those pins, as decided |
+| `NoiseHash.ValueNoise` floors a float composition position. With the integer path, both machines floor the same bits. In a source, a cell edge pixel can differ: the documented limit | `C:302-310`; `T` 3.4.4 G9 | minor | the README row names it |
+| The Mix mask texture is read at `streams.TexCoord` by the compose graph: it must be the same tile | `R:354` | none | keep |
+
+```hlsl
+// Before (C:19, 31)
+float2 CompositionUV() { return TileToCompositionUV(streams.TexCoord); }
+float2 cuv = mul(float4(CompositionUV(), 0, 1), Transform).xy;
+
+// After, as SpikeFilterBase of S1: the integer path, then a transform around the composition center with the composition aspect.
+float2 CompositionUV() { return (float2(CompositionTexelIndex(streams.TexCoord, ViewSize)) + 0.5) / CompositionResolution; }
+float2 Aspect() { return float2(CompositionResolution.x / CompositionResolution.y, 1); }
+float2 TransformedUV()
+{
+    float2 centered = (CompositionUV() - 0.5) * Aspect();
+    return mul(float4(centered, 0, 1), Transform).xy / Aspect() + 0.5;
+}
+```
+
+### 2.5 Color space
+
+Conclusion: the six cores follow section 4 of the report. The two open points, the gradient strip and the Blend stage,
+are closed.
+
+| Finding | Evidence | Severity | Closed by |
+|---|---|---|---|
+| `ValueRead`, `BandSelect`, `Keying` and `ColorGrading` encode at the start and decode at the end. Exposure runs in linear light. One luma, Rec.709 on encoded values | `C:86, 300-303, 320-336` | none | keep |
+| The strip of `GradientLookup` has no color space. A lerp inside the strip is perceptual by rule 2; the GPU filters a decoded sRGB texture in linear | `C:131-149`; `R:400` | changes a sketch | the patch bakes 256 texels in sRGB, encoded; the GPU interpolation between two baked texels is small. Step 3.6 checks it on the real strip |
+| The common Blend stage runs on linear values. Rule 2 lists the Photoshop blend modes as perceptual | `C:35`, `R:400`; `CMiX.Engine/shaders/CMiXBlendOperations.sdsl` | changes a sketch | the decision "the Blend stage" (section 1): light modes linear, pivot and component modes encoded |
+| The old luma weights differ: Rec.601 in Keying_Luma and Dots, 0.33 in Hatch_Cross and Colorama | `AddonShaderUtils:49`, `F/Dots:36`, `F/Hatch_Cross:25` | minor | expected; the README row names it |
+| `[Color] compose ComputeColor KeyColor` arrives premultiplied. With alpha 1 it is the plain color | `C:296`; `R:382` | minor | keep |
+| Mosaic lerps the Outside color and the cell color in linear light at the soft edge | `C:347` | none | correct: an edge antialias is linear |
+
+### 2.6 SDSL facts
+
+Conclusion: the base mechanisms exist. Six names in the sketches were wrong or not settled: `SampleWithMode`,
+`ColorUtility`, `LinearClampSampler`, the BlendMode and Orientation strings, and the Sample Mode values. All six are closed
+by section 1 and the spikes. The 8.0 shader sources are on no disk; the facts come from the 7.1 and 7.2 installs.
+
+| Fact in the sketch | Verdict | Evidence |
+|---|---|---|
+| `abstract` methods in a mixin, implemented in the child | true. The child writes a plain method; `override` is a compile error (S1) | `VLS/TextureFX/Filters/FilterBase.sdsl:7`; `MixerBase.sdsl:6`; `TFX/Filters/Glow/GlowBase.sdsl:52`; 219 plain `Filter(` children |
+| `FilterBase` reads the input once and lerps with a `Control` pin, a `compose ComputeFloat4` with `[Default(1, 1, 1, 1)]` | true. The uber base does not use `FilterBase` | `FilterBase.sdsl:3-13` |
+| `MixerBase` holds `Fader` (default 0.5) and `abstract float4 Mix(float4 tex0col, float4 tex1col, float fader)`; it reads `InTex0` and `InTex1` | true. The uber mixer base is on `TextureFX` with `Texture1`, as the filter base | `VLS/TextureFX/Mixers/MixerBase.sdsl:3-13` |
+| `TextureFX : ImageEffectShader, Camera, ShaderUtils` with `InTex0()` = `Texture0.SampleLevel(Sampler0, streams.TexCoord, 0)` | true | `VLS/TextureFX/TextureFX.sdsl:1-6` |
+| `SampleWithMode(Texture2D, float2, int)` | false: 0 hits. The real functions are `SampleCubicBSpline(tex, sampler, uv)` (4 reads) and `SampleCubicCatmullRom(tex, sampler, uv)` (9 reads) in `TextureUtils`; Point and Linear are `Sample` with `PointSampler` or `LinearSampler` | `VLS/Common/TextureUtils.sdsl:42, 158`; `TFX/Filters/Distortion/Transform_TextureFX.sdsl:18-23`; `VLS/TextureFX/Utils/Resize_TextureFX.sdsl:12-17` |
+| `[EnumType("VL.Stride.Shaders.ShaderFX.SampleMode")]` with four values | the type has three values: Sampler 0, CubicBSpline 1, CubicCatmullRom 2. `ResizeInterpolationType` has NearestNeighbor, Linear, CubicBSpline, CubicCatmullRom | the metadata of `VL.Stride.Runtime.dll` (7.2); `Resize_TextureFX.sdsl:7` |
+| `[EnumType("VL.Stride.Effects.Common.BlendMode")]` | the string is used in VL.Addons, but no C# type has that name. The real enum is `VL.Stride.Effects.TextureFX.BlendMode` in `TextureFX.dll` of VL.Addons. An assembly qualifier is allowed: `"...GradientType, TextureFX"` | `D:\GitHub\VL.Addons\VL.Addons.Stride\src\TextureFX\BlendModeEnum.cs:4-7`; `VL.Addons.Stride.vl:12827`; `Gradient_CMiX_TextureFX.sdsl:20` |
+| `VL.Stride.Effects.Common.Orientation` | no such type. The real enum is `VL.Stride.Effects.TextureFX.EffectOrientation` | `src/TextureFX/OrientationEnum.cs:4-7` |
+| `LinearToSRgbPrecise` and `SRgbToLinearPrecise` in `ColorUtility` | they exist as `float4` functions in `AddonColorUtility` (VL.Addons) and `ColorUtilityTemp` (VL.Stride). S1 used `AddonColorUtility` | `AddonColorUtility.sdsl:1, 40, 52`; `VLS/Common/ColorUtilityTemp.sdsl:1, 40, 52` |
+| `BlendOperations` with `Blend(float4 c0, float4 c1, float fader, bool computeAlpha, int type)` | true, in VL.Addons. It declares a method `ComputeAlpha`; a pin `bool ComputeAlpha` next to it compiled in S1 | `M/BlendOperations.sdsl:1, 8, 16, 77`; `CMiX.Engine/shaders/CMiXBlendOperations.sdsl:32` |
+| `[Default(...)]` on a `compose ComputeFloat` pin | true | `FilterBase.sdsl:3`, `MixerBase.sdsl:3`, `TFX/Mixers/Blend/BlendMixer_TextureFX.sdsl:8` |
+| A `compose ComputeFloat4` fed by a texture sampler in the patch | true by type: the ShaderFX node `SampleTexture` is a `ComputeFloat4` that samples a texture. Step 3.6 runs it on Mix | `VLS/ShaderFX/Texture/SampleTextureFloat4.sdsl:1-11`; `VL.Stride.Rendering.ShaderFX.vl:5877` |
+| The pin name of an extra `Texture2D` | in a filter, the texture pins are named by position: `Input`, `Input 2` (S3). In a source, `stage Texture2D GradientTexture` keeps the name "Gradient Texture" | S3; `TFX/Sources/Halo_Gradient_TextureFX.sdsl:23`; `help/Sources/Reference Halo (Gradient).vl:24-25` |
+| A missing texture on a pin reads 0 or white | settled in step 3.6 | |
+| `[DontConvertToLinearOnRead]` per pin | true, per shader or per texture by name: `[DontConvertToLinearOnRead("Texture1")]`. A name that is not `TextureN` is settled in step 3.6 | `TFX/Filters/Distortion/Displace_TextureFX.sdsl:4`; `VLS/TextureFX/Utils/PassThrough_TextureFX.sdsl:3-5` |
+| `ViewSize`, `Texture0TexelSize` | used in 125 and 8 files; declared in `Camera` and `Texturing`, both on no disk | `TFX/Filters/Blur/BlurPerfector_TextureFX.sdsl:20` |
+| The 10 mixin names and the 3 base names | free in VL.Addons and in the 7.2 packs. `BlendOperations` is taken (VL.Addons) | `grep "shader <Name>"` on both trees |
+| The version segment: `CMiXThreshold_TextureFX.sdsl` is the node "CMiXThreshold"; `Threshold_CMiX_TextureFX` is "Threshold (CMiX)"; `_Internal` sets the aspect and leaves the name | true by the shipped pairs | `ASCII_CMiX` is "ASCII (CMiX)" in `CMiX_ENGINE.Definitions.vl:11591`; `Halo_Gradient` is "Halo (Gradient)"; `DirectionalBlur_Pass0_Internal` is "DirectionalBlur (Pass0)" (`VL.Stride.TextureFX.vl:21`) |
+| `struct` with a method that returns it | true (S1) | `FakeAtmosphere_DrawFX.sdsl:47-52`; S1 |
+| `[TextureSource]` on the class gives the source category | true (S1) | `TFX/Sources/Halo_Gradient_TextureFX.sdsl:4`; S1 |
+
+### 2.7 Performance
+
+Conclusion: a color file reads once more than its old shader (the strip, or Alpha From). Mosaic reads twice like the old
+Tiles. Whether the compiler drops the `InTex0()` of the base when a core reads elsewhere is measured in step 3.6. A
+dynamic branch replaces the "skip the second read" fix of the report, because that fix changes the result where the
+effect has alpha below 1.
+
+| Uber (sketch) | Reads per pixel | Loops | Old shaders it replaces, reads |
+|---|---|---|---|
+| Threshold | input, strip: 2 | none | 1 (Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma), 2 to 3 (Keying_Channel) |
+| GradientMap | 2 | none | 1 (GradientMap, TriColor), 2 (Wave_Display, Colorize, MapColor), 1 + buffer loop (Colorama) |
+| SetAlpha | input, Alpha From: 2 | none | 1 (SetAlpha, UnPremultiply) |
+| Keying | 1 | none | 1 (Keying_Chroma), 2 (ThresholdDiscard) |
+| ColorGrading | 1 | none; one HSV round trip, four `pow` | 1 each |
+| Mosaic | input (the base), the cell read: 2 | 4 (the lattice search, math only) | 2 (Tiles, Dots, LumaDots, Mosaic, Hatch_Line), 1 (Hatch_Square, Hatch_Cross), 4 to 5 (Halftone 3, Hexagonize) |
+| every filter with Transform | 1 (Linear), 4 (BSpline), 9 (CatmullRom) for each read above | | 1, 4, 9 (Transform) |
+| every file | the Blend switch of 41 cases on a uniform | | the Blend node only |
+
+The "common read" fix of the report (`R:171`): skipping `src` when Mix is 1 and Blend Mode is Normal changes the result when
+`fx.a` is below 1, because Normal composites over the source. The base reads `InTex0()` once and lerps with Mix; a core that
+reads at another position reads once more, as the old Tiles does. Step 3.6 measures whether a dynamic branch on Mix and
+the Blend Mode saves anything.
+
+### 2.8 What the next project must cover
+
+Conclusion: the preparation covered the shaders. These points are out of the scope of this plan and go to the plan of
+the CMiX integration.
+
+| Gap | What is missing | Note for the next plan |
+|---|---|---|
+| The Studio card | Mockups for 6 files. The `PanelFilter` header holds Blend (IsEnabled, Opacity, Blend Mode). No Channels control, no Mask, no Transform, no Sample Mode, no Preset menu | a shared header: Opacity, Channels (a new `TogglesChannels` control), Mask, Transform, Sample Mode, Preset. The engine builds Mix from Opacity, Channels and Mask |
+| The engine classes | One VL class per filter in `CMiX_ENGINE.Definitions.vl`, hand patched (Threshold at line 14916) | the owner patches them; each README row gives the pin map |
+| Presets as a CMiX feature | "An old shader becomes a preset" has no home in CMiX: defaults live in the model (`docs/DEVELOPMENT.md:40-44`) | a `...Presets` static class per filter, one named model per preset; a Preset menu on the card |
+| The Core names | CMiX has `Threshold`, `SetAlpha`, `Blend` as Core types and views with other pins; the engine nodes reference the Core type by full name (`CMiX_ENGINE.Definitions.vl:14961`) | a legacy rename with a `LegacyTypeNames` entry (`IControlModelJsonConverter.cs:17-30`) |
+| The Core enums | `CMiX.Core.Texturing.BlendMode` and `CMiX.Shaders.BlendMode` hold the same 41 names | Core references the package and drops its copy, with `BlendModeShaderTests` |
+| Saved projects | 22 filter types with their JSON keys. A new shape under the old name breaks `ProjectFileCompatibilityTests` | a converter per old type; the sample project `Pouet.cmix` runs the test |
+| The switch of the engine | the 16 `_CMiX` copies are wired in the engine patch | the engine moves to the new nodes, then phase 9 removes a copy |
+| UI kit | the card changes make entries out of date | the steps name the entries |
+
+## 3. Plan
+
+Conclusion: nine phases. Phases 1 and 2 are done. Phase 3 builds the package, the foundation and the first file,
+Threshold, in one go. Phases 4 to 6 add the uber files in the order of risk. Phase 7 adds the own files. Phase 8
+documents. Phase 9 removes the copies when the owner says so. Every step is one commit; the build and the tests of tier 1
+pass at every commit. The owner tests every shader by hand in vvvv; a Claude session cannot run vvvv.
+
+Complexity: 1 Sonnet subagent, 2 to 4 Opus subagent, 5 the main agent.
+
+What the owner tests by hand in vvvv, for every file: the compile on 8.0-0123 and on the build of the engine, the
+comparison with the old node, the timing, and the four tile tests (identity, two overlapping tiles subtracted, the pad at
+zero, the mip alignment). What a test checks alone: the text rules on the `.sdsl` files, the enum order, the build of the
+package. VL.TestFramework is not in the 8.0 install; a compile check by test is not settled.
+
+### Phase 1: decisions (done)
+
+The record is section 1. Commit: `Records the decisions of the uber plan`, with this file.
+
+### Phase 2: spikes (done)
+
+S1 and S8 ran in `D:\scratch\CMiX\uber-spikes` on 2026-12-01; the results are in section 1.1. The folder is throwaway.
+The owner shortened the process after S8: the other spike questions are settled on the real Threshold file of step 3.6.
+
+### Phase 3: foundation and the first file
+
+| Step | Goal | Files | Complexity | Test | Owner checks in vvvv | Commit |
+|---|---|---|---|---|---|---|
+| 3.0 | The package `CMiX.Shaders`: the folder, the `.vl` (the owner creates it in vvvv), the `.csproj` with `ImportAsIs`, net10.0, the `lib` output, the `shaders` folder; the package repository set in the test document | `CMiX.Engine/csharp/CMiX.Shaders/**` | 2 | the solution builds | the package loads in vvvv | `Adds the CMiX.Shaders package` |
+| 3.1 | The enums of section 1 in `CMiX.Shaders/src`, one type per file; a test that pins the order of every enum, and the `BlendMode` order against the copy of `CMiXBlendOperations` in the package, as `BlendModeShaderTests` does | the enum files, `CMiX.Core.Tests/ShaderEnumTests.cs` | 1 | `ShaderEnumTests`, `OneTypePerFileTests` | the pin `Read` of Threshold shows Luma to Length | `Adds the enums of the uber shaders` |
+| 3.2 | `ShaderRuleTests`: text rules on every file under `CMiX.Shaders/shaders` and `CMiX.Engine/shaders/TextureFX`: a tile texture read uses `LinearClamp` or Clamp; `ViewSize` appears only inside `CompositionTexelIndex(`; a source lists `ScreenTile` in its base; no `override` on `Core`; the `Read` switch of `CMiXValueRead` matches the enum | `CMiX.Core.Tests/ShaderRuleTests.cs` | 2 | `ShaderRuleTests` passes on the 16 copies | nothing | `Adds the text rules of the shaders as a test` |
+| 3.3 | The shared mixins in `CMiX.Shaders/shaders/TextureFX/Common/`, functions with arguments and no pin (S8), the CMiX prefix: `CMiXColorSpaceMath` on `AddonColorUtility`, `CMiXValueRead`, `CMiXBandSelect`, `CMiXGradientLookup`, `CMiXShapeDistance`, `CMiXLatticeCells` (the grid rotation used, the grid centered), `CMiXKernelReduce` (min, mean, max; a mip level), `CMiXNoiseHash`, `CMiXPolarCoords`, `CMiXFaderTwoInputs`; the copies of `TileParams`, `ScreenTile` and `CMiXBlendOperations` with the encode branch of the Blend decision | `Common/*.sdsl` | 4 | `ShaderRuleTests` | the nodes compile; no node appears for a mixin | `Adds the shared mixins of the uber shaders` |
+| 3.4 | The three bases on `TextureFX`, as `SpikeFilterBase` and `SpikeSourceBase` of S1: the integer path; the Transform around the composition center with the aspect, the identity set in the shader; Mix as the one lerp on a filter and a mixer; no Input, Mix or Blend on a source; the Blend through `CMiXBlendOperations`; the Sample Mode through `TextureUtils`; a `LinearClamp` sampler declared in the base; `Core` without `override` | `Common/CMiXFilterBase.sdsl`, `CMiXSourceBase.sdsl`, `CMiXMixerBase.sdsl` | 4 | `ShaderRuleTests` | the identity at the full tile; the sub rectangle on a source | `Adds the three bases of the uber shaders` |
+| 3.5 | The test patch of the owner, described in the README: old node and preset side by side, the difference, the frame time, the four tile tests of the README | `CMiX.Engine/shaders/TextureFX/README.md` section "Uber test patch" | 1 | none | the template runs on Threshold against the old Threshold | `Documents the test patch of the uber shaders` |
+| 3.6 | `CMiXThreshold_TextureFX.sdsl`: Read, Low, High, Softness, Blur (a mip level), Invert, the gradient strip as `Input 2`, Cycles, Phase; the README row; the preset table: Threshold, Pulse, Keying_Luma, Shadows, Midtones, Highlights, Keying_Channel. The open spike points are answered here and recorded in section 1.1: the enum pins and a restart, an unconnected strip, `[DontConvertToLinearOnRead("Name")]`, Mix fed by a texture sampler, the four sample modes, the GPU timing method and its noise, the cost of the strip read and of the `ValueRead` switch, whether the compiler drops an unused read | `shaders/TextureFX/CMiXThreshold_TextureFX.sdsl`, the README | 3 | `ShaderRuleTests` | a picture in, the threshold out; a grey ramp cuts at 0.5; Mix 0.5; Multiply; a translation; the strip connected and not; the timing against the old Threshold; the four tile tests (G2, reach 0) | `Adds the Threshold uber shader` |
+
+### Phase 4: wave 1, the per pixel files
+
+The lowest risk: no gather, no position. Each step is one file, its README row (category, pad reach, single machine
+pins, the presets and what each one corrects) and its preset table. One Opus subagent per step. Each step passes the
+comparison and the timing of the owner before the next step starts.
+
+| Step | File | Presets | Complexity | Test | Owner checks | Commit |
+|---|---|---|---|---|---|---|
+| 4.1 | `CMiXGradientMap_TextureFX.sdsl` | GradientMap, Wave_Display, Colorama, Colorize (Read Length), TriColor, the 1D modes of MapColor | 3 | `ShaderRuleTests` | as 3.6 | `Adds the GradientMap uber shader` |
+| 4.2 | `CMiXSetAlpha_TextureFX.sdsl`, with `Alpha From Space`, Read Average and an Opacity pin | SetAlpha, UnPremultiply, Premultiply | 3 | `ShaderRuleTests` | as 3.6; Alpha From unconnected, as a tile, and as a whole logo on two tiles | `Adds the SetAlpha uber shader` |
+| 4.3 | `CMiXKeying_TextureFX.sdsl` | Keying_Chroma | 3 | `ShaderRuleTests` | as 3.6 | `Adds the Keying uber shader` |
+| 4.4 | `CMiXColorGrading_TextureFX.sdsl`: Lift, Gamma, Gain as three wheels, Vibrance as a color, a Clamp pin at the end | Vibrance, Clamp exact; ColorGrading, HSCB, Levels, Bias as better presets | 4 | `ShaderRuleTests` | as 3.6; the timing of the chain at the neutral values | `Adds the ColorGrading uber shader` |
+| 4.5 | `CMiXQuantize_TextureFX.sdsl`: the Bayer table copied, the pattern from `CompositionTexelIndex`, a Softness pin | Quantize, Dither exact; Posterize, NoiseDithering as better presets | 3 | `ShaderRuleTests` | as 3.6; G4: the pattern continues across the seam | `Adds the Quantize uber shader` |
+| 4.6 | `CMiXColorMatrix_TextureFX.sdsl`, `CMiXConvertColor_TextureFX.sdsl` | ColorMatrix, TransformColor, the 16 Invert modes, ConvertColor | 2 | `ShaderRuleTests` | as 3.6 | `Adds the ColorMatrix and ConvertColor uber shaders` |
+| 4.7 | `CMiXToneMapping_TextureFX.sdsl`, `CMiXToneMappingChannel_TextureFX.sdsl`, with an Average Luminance pin | the six curves | 2 | `ShaderRuleTests` | as 3.6 | `Adds the ToneMapping uber shaders` |
+
+### Phase 5: wave 2, the position and gather files
+
+| Step | File | Presets | Complexity | Test | Owner checks | Commit |
+|---|---|---|---|---|---|---|
+| 5.1 | `CMiXMosaic_TextureFX.sdsl`, with a Jitter pin | Tiles, Mosaic, OldGlass exact; Dots, Halftone 0 to 4, Hatch, ThermalPrinter, LumaDots, Hexagonize, CrossStitch, Crochet as better presets | 4 | `ShaderRuleTests` | the 18 presets; G4 and G5: reach 0.75 Size; Repeat single machine; the pad test | `Adds the Mosaic uber shader` |
+| 5.2 | `CMiXGlyph_TextureFX.sdsl`, with a Response pin | ASCII, Halftone textured | 3 | `ShaderRuleTests` | G4, G5, a static atlas; reach one cell | `Adds the Glyph uber shader` |
+| 5.3 | `CMiXTransform_TextureFX.sdsl` (the base alone) | Transform, TransformSRT, Translate, Rotate, Scale, AddonCrop | 2 | `ShaderRuleTests` | G5: a move inside the pad continues across the seam; rotation single machine | `Adds the Transform uber shader` |
+| 5.4 | `CMiXDisplace_TextureFX.sdsl`, one read, the sources as a chain with Read | Displace, Displace_Normal, Displace_Height, DistortFlow, DisplaceChannel, DisplaceWarp | 4 | `ShaderRuleTests` | G5: reach Amount R; Texture1 the same tile | `Adds the Displace uber shader` |
+| 5.5 | `CMiXLens_TextureFX.sdsl` | Twirl, Magnify, PolarToCartesian | 3 | `ShaderRuleTests` | single machine beyond the pad | `Adds the Lens uber shader` |
+| 5.6 | `CMiXWave_TextureFX.sdsl`, with an Octave Scale pin | Wave_Warp, DistortSin | 3 | `ShaderRuleTests` | G5, G9: reach Amplitude R | `Adds the Wave uber shader` |
+
+### Phase 6: wave 3, the kernels, the generators and the mixers
+
+| Step | File | Presets | Complexity | Test | Owner checks | Commit |
+|---|---|---|---|---|---|---|
+| 6.1 | `CMiXBlur_TextureFX.sdsl`: a Mip pin, Reduce with the three accumulators, Reduce By (Channel, Pixel) | AddonBlur passes, BlurNoMips, BlurMips, BlurMax passes, Dilate, Erode | 4 | `ShaderRuleTests` | G3 Mip: reach Radius + 2^Mip; the mip alignment test | `Adds the Blur uber shader` |
+| 6.2 | `CMiXMotion_TextureFX.sdsl` | BlurDirectional, BlurRadialPass, BlurFlow, Blur_Radial_3D (the patch projects the point), Glow_Radial with 32 taps | 4 | `ShaderRuleTests` | G5: reach the longest tap; zoom and spin single machine beyond the pad | `Adds the Motion uber shader` |
+| 6.3 | `CMiXSpread_TextureFX.sdsl`: Tap Blend, Seed | the three Spread files | 3 | `ShaderRuleTests` | G5: reach Width R | `Adds the Spread uber shader` |
+| 6.4 | `CMiXEdge_TextureFX.sdsl`: Charcoal as the fifth method | Edge, Charcoal | 3 | `ShaderRuleTests` | G3 Mip, as `Edge_CMiX` | `Adds the Edge uber shader` |
+| 6.5 | `CMiXConvolution_TextureFX.sdsl`, with a Kernel pin | Convolution, HighPass | 2 | `ShaderRuleTests` | G3: reach Radius | `Adds the Convolution uber shader` |
+| 6.6 | `CMiXSharpen_TextureFX.sdsl`: UnsharpMask with Combine, Shape and Level Count | UnsharpMask, Sharpen | 3 | `ShaderRuleTests` | G3 Mip | `Adds the Sharpen uber shader` |
+| 6.7 | `CMiXNormalMap_TextureFX.sdsl`, with a Shape pin | NormalMap, NormalGlow | 3 | `ShaderRuleTests` | G3 Mip | `Adds the NormalMap uber shader` |
+| 6.8 | `CMiXKuwahara_TextureFX.sdsl`: Sectors, a Weight enum | Papari, PolynomalWeighting | 3 | `ShaderRuleTests` | G3: reach Radius; the timing against Papari | `Adds the Kuwahara uber shader` |
+| 6.9 | `CMiXNoise_TextureFX.sdsl`, `CMiXFbm_TextureFX.sdsl` | Noise, Grain_Source; Fbm new | 3 | `ShaderRuleTests` | G1, G9: a sub rectangle equals the crop | `Adds the Noise and Fbm uber shaders` |
+| 6.10 | `CMiXVoronoi_TextureFX.sdsl` (with Inside and Inside Fade), `CMiXGrid_TextureFX.sdsl` | Voronoi_Border, Voronoi_Dots, Voronoi_Inside; Square, Hex | 3 | `ShaderRuleTests` | G1, G4 | `Adds the Voronoi and Grid uber shaders` |
+| 6.11 | `CMiXGradient_TextureFX.sdsl`, `CMiXRectangle_TextureFX.sdsl` | Gradient, AddonHalo, AddonHalo_Gradient; Rectangle_Glow | 2 | `ShaderRuleTests` | G1 | `Adds the Gradient and Rectangle uber shaders` |
+| 6.12 | `CMiXBlend_TextureFX.sdsl`, `CMiXWipe_TextureFX.sdsl` | Blend; Blind, Circle_Reveal, Dissolve | 3 | `ShaderRuleTests` | G8: both inputs the same tile | `Adds the Blend and Wipe uber shaders` |
+| 6.13 | `CMiXWipeRadial_TextureFX.sdsl`, `CMiXWipeChromatic_TextureFX.sdsl`, `CMiXWipeDrip_TextureFX.sdsl` | Ripple, BandedSwirl; FlyEye; DropFade, Leaking | 3 | `ShaderRuleTests` | G8, G5: reach Amplitude R | `Adds the WipeRadial, WipeChromatic and WipeDrip uber shaders` |
+
+The README table of the uber files, one row per file, with the category and the pad reach (R = CompositionResolution):
+
+| Uber file | Category | Pad reach | Single machine pins |
+|---|---|---|---|
+| Threshold, GradientMap, Keying, ColorGrading, ColorMatrix, ConvertColor, ToneMapping, ToneMappingChannel | G2 | 0, plus the Transform reach | Transform rotation and scale |
+| SetAlpha | G2, Alpha From the same tile or a whole picture | 0 | as above |
+| Quantize | G2, G4 (Bayer), G9 (noise) | 0 | as above |
+| Mosaic | G4, G5 | 0.75 Size | Repeat, Repeat Scale |
+| Glyph | G4, G5, static atlas | one cell | none |
+| Transform | G5 bounded | translation times R, plus 1 texel for BSpline and CatmullRom | rotation, scale |
+| Displace | G5 bounded, Texture1 the same tile | Amount times R | none |
+| Lens | G5 unbounded | the pad | twirl, magnify, polar beyond the pad |
+| Wave | G5, G9 | Amplitude times R | none |
+| Blur | G3, Mip | Radius plus 2^Mip | none; Mip above Lmax differs |
+| Motion | G5 | the longest tap | zoom, spin beyond the pad |
+| Spread | G5, G9 | Width times R | none |
+| Edge | G3, Mip | as `Edge_CMiX` | none |
+| Convolution | G3 | Radius | none |
+| Sharpen, NormalMap | G3, Mip | 2^Mip | none |
+| Kuwahara | G3 | Radius | none |
+| Noise, Fbm, Voronoi, Grid, Gradient, Rectangle | G1, G9 where there is Time or a hash | 0 | none; a hash on a cell edge can differ by one pixel |
+| Blend, Wipe | G8 | 0 | none |
+| WipeRadial, WipeChromatic, WipeDrip | G8, G5 | Amplitude times R | none |
+
+### Phase 7: wave 4, the own files on the base
+
+Every file of "Keep their own file" in the report (`R:127-132`) and every "its own file" of section 2.3, on
+`CMiXFilterBase`, `CMiXSourceBase` or `CMiXMixerBase`, with its README row. One file per step, complexity 2 for a per
+pixel file, 3 for a gather or a generator, 4 for a mixer with a second tile input. The same tests and owner checks as the
+waves above. The commit message is `Adds the <Name> shader`. The order: first the files that have a `_CMiX` copy
+(ShiftRGB, BubbleNoise, Liquish, Checkerboard, LEDPanel, Gradient_Mesh, MyNoise), then the color files, the warps, the
+kernels, the generators, the mixers. HeightShadows is multi pass and stays outside.
+
+| Family | Files |
+|---|---|
+| Color | PhotoFilm, SiftHSV, BackgroundSubtraction, ColorWaveShaper, Lomograph, ColorEncoder_LUTZ, Scanline, Hatch_FromTexture, ToneMapping_Logarithmic_Drago, ToneMapping_Filmic_U2, MapColor (the 2D lookups), ConvertColorSpace |
+| Mosaic | Lego, LEDPanel, CRT |
+| Warp | Mirror, Kaleidoscope, Droste, Tunnels, Undistort_OpenCV, CartesianToPolar, TransformColorChannel, ShiftRGB, Anaglyph, Muffy |
+| Blur and kernel | BlurGlow, Cartoon, DropShadow, Emboss, Metallica, RemoveGrain, Frost, Kuwahara (the square one), BarrelBlurChroma, Blur_Noise |
+| Generator | Liquish, Voronoise, Plasma, QuasiCrystal, Neurons, AddonMandelbrot, AddonElectricity, Gradient_Mesh, Checkerboard, Grain, AddonColor, TexCoord, MyNoise, Lava, BubbleNoise, Voronoi (the Chebyshev one), Pillow |
+| Mixer | ColorDistance, Wave (the mixer; its file name needs a word, the warp is `CMiXWave`), Circle_Stretch, Slide, Morph, Blood, Dispersion_Blur, AngularFlow, VerticalFlow, Displace_Echo, Wave_Scrawler, ThresholdDiscard |
+
+Kaleidoscope, Mirror, Droste and Tunnels are unbounded gathers: their README row says single machine, as the Lens pins.
+The 45 multi pass and one of a kind files of the report stay outside this plan.
+
+### Phase 8: documentation
+
+| Step | Goal | Files | Complexity | Commit |
+|---|---|---|---|---|
+| 8.1 | The README rows come with each wave step. This step adds the section on the package, the layers, the enums and the counts of the old files (node files only) | `CMiX.Engine/shaders/TextureFX/README.md` | 1 | `Documents the uber shader layers` |
+
+### Phase 9: removal
+
+Only when the owner says so, and only for a copy whose uber file or own file passes the four tile tests. The switch of
+the engine patch to the new nodes belongs to the next project.
+
+| Step | Goal | Files | Complexity | Test | Commit |
+|---|---|---|---|---|---|
+| 9.1 | One `_CMiX` copy goes, with its README row, one per commit | `CMiX.Engine/shaders/TextureFX/**` | 1 each | `ShaderRuleTests` | `Removes the Tiles_CMiX shader` |
+| 9.2 | The end of the plan: the three suites once; the plan, the report and the mockups go as finished work, after the owner says so | `docs/plans/*`, `docs/ui-kit/mockups/uber-*` | 5 | the three suites | `Removes the finished uber plan` |
+
+## 4. Risks
+
+What can still fail after the plan, and where the plan finds it.
+
+| Risk | Found by |
+|---|---|
+| The build of the engine (2026.8.0-0296) differs from 8.0-0123 in `FilterBase`, the samplers or the enum names; the Stride core shaders were read on no disk | each step compiles on both builds; the Stride sources on GitHub for `ImageEffectShader`, `Texturing`, `ComputeFloat4` |
+| A pin whose `EnumType` names no type shows a plain number; the same happens to a package enum when the assembly qualifier is wrong | step 3.6, the Read pin |
+| A change of a package enum needs a vvvv restart, which slows every wave step | step 3.6; the enums are complete in step 3.1 before the waves |
+| The compiler does not drop the unused `InTex0()`, so every gather reads twice | step 3.6; the timing of Mosaic in step 5.1 |
+| CatmullRom costs 9 reads per sample; a default of CatmullRom makes every filter slow | the default is Linear; the timing of step 5.3 |
+| The presets that are better, not the same, are not accepted by the operator | the comparison of each wave step shows the difference next to the old node |
+| The strip read costs more than the noise at 4K | step 3.6; the fallback is a two color path behind a uniform branch |
+| A hash on a cell edge differs by one pixel on two machines (sources) | the overlapping tiles test; the README row names the limit |
+| A mip level above Lmax differs per machine in Blur, Edge, Sharpen, NormalMap | the mip alignment test of each kernel step |
+| A visible `Linear Clamp` pin on every node invites a Wrap sampler from the patch | the README says to leave it unconnected; the test patch of step 3.5 checks the edge |
+| The 64 own files of wave 4 take longer than the 35 uber files | the order of phase 7 puts the files with a `_CMiX` copy first, so phase 9 can start early |

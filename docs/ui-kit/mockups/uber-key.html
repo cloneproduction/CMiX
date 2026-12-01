@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Keying</title>
+<!-- Mockup: the Keying uber shader as a texture filter card in the inspector. Each switch is one preset: the old shader it replaces.
+     Keying measures the distance of each pixel to Key Color. Low and High select the distances that become transparent, as in Threshold.
+     Views: a green screen test image, and the output over a checker. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    .switch { display: flex; flex-wrap: wrap; gap: 1px; padding: 24px 24px 0; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TextQuiet); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .frame { width: 340px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .views { display: flex; flex-direction: column; gap: 8px; }
+    canvas { width: 384px; height: 256px; display: block; border: 1px solid var(--Grey200); }
+</style>
+</head>
+<body class="cmix">
+<div class="switch" id="presets"></div>
+<main>
+  <div class="frame"><div id="card"></div></div>
+  <div class="views"><canvas id="src" width="384" height="256"></canvas><canvas id="out" width="384" height="256"></canvas></div>
+</main>
+<script>
+    var base = { key: '#3BB143', luma: 0.2, low: 0, high: 0.12, soft: 0.04, tx: 0, ty: 0, trot: 0, scale: 1 };
+    function preset(o) { var p = {}; for (var k in base) p[k] = base[k]; for (var k in o) p[k] = o[k]; return p; }
+    var presets = {
+        'Keying_Chroma':        preset({}),
+        'Keying_Chroma Blue':   preset({ key: '#2850B4', high: 0.1 }),
+        'ThresholdDiscard':     preset({ key: '#000000', luma: 1, high: 0.25, soft: 0 }),
+        'New: Luma Weight 1':   preset({ luma: 1 }),
+        'New: Keep Green':      preset({ low: 0.14, high: 9 }),
+        'New: Moved':           preset({ tx: 0.08, trot: -0.03, scale: 1.3 })
+    };
+
+    function card(p) {
+        return '<div class="ExpanderIndented" data-header="Keying"><div class="pad">' +
+            '<div class="SelectorColor" data-caption="Key Color" data-color="' + p.key + 'FF"></div>' +
+            '<div class="SliderCMiX" data-caption="Luma Weight" data-value="' + p.luma + '"></div>' +
+            '<div class="DragValue" data-caption="Low" data-value="' + p.low + '"></div>' +
+            '<div class="DragValue" data-caption="High" data-value="' + p.high + '"></div>' +
+            '<div class="DragValue" data-caption="Softness" data-value="' + p.soft + '"></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Transform"><div class="pad">' +
+            '<div class="Vector2" data-caption="Translate" data-x="' + p.tx + '" data-y="' + p.ty + '"></div>' +
+            '<div class="DragValue" data-caption="Rotation" data-value="' + p.trot + '"></div>' +
+            '<div class="DragValue" data-caption="Scale" data-value="' + p.scale + '"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Sample Mode"><div class="ComboBoxItem">Linear</div></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Mix"><div class="pad">' +
+            '<div class="ComboBoxPath" data-caption="Mask"><div class="ComboBoxItem"><span class="TextBlockTrimmed">None</span></div></div>' +
+            '<div class="SliderCMiX" data-caption="Opacity" data-value="1"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Blend Mode"><div class="ComboBoxItem">Normal</div></div>' +
+            '<div class="AxisSelector3" data-cmix><span class="caption">Channels</span><span class="outerBorder"><button class="ToggleButton' + '' + '" data-position="Left">R</button><button class="ToggleButton' + '' + '" data-position="None">G</button><button class="ToggleButton' + '' + '" data-position="None">B</button><button class="ToggleButton' + ' checked' + '" data-position="Right">A</button></span></div>' +
+            '<button class="ToggleButtonCaptioned checked" data-caption="Compute Alpha"></button>' +
+            '</div></div>';
+    }
+
+    var W = 384, H = 256, TAU = Math.PI * 2;
+    function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+    function smooth(e0, e1, v) { if (e1 <= e0) return v < e0 ? 0 : 1; var t = clamp01((v - e0) / (e1 - e0)); return t * t * (3 - 2 * t); }
+    function hex(s) { return [parseInt(s.substr(1, 2), 16) / 255, parseInt(s.substr(3, 2), 16) / 255, parseInt(s.substr(5, 2), 16) / 255]; }
+    function checker(x, y) { return ((x >> 3) + (y >> 3)) % 2 ? 0.35 : 0.2; }
+    function ycc(c) { var y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return [y, (c[2] - y) / 1.8556, (c[0] - y) / 1.5748]; }
+
+    function scene(x, y) {
+        var light = 0.5 + 0.7 * (1 - Math.hypot(x / W - 0.35, y / H - 0.3));
+        var c = hex('#3BB143').map(function (v) { return clamp01(v * light); });
+        var body = x > 150 && x < 250 && y > 150;
+        var head = Math.hypot((x - 200) / 34, (y - 112) / 42);
+        if (body) c = hex('#2850B4');
+        if (head < 1) c = hex('#E0A27A');
+        if (head >= 1 && head < 1.18 && y < 120) { var t = (head - 1) / 0.18; c = [0.25 + t * (c[0] - 0.25), 0.16 + t * (c[1] - 0.16), 0.1 + t * (c[2] - 0.1)]; }
+        var shadow = smooth(200, 256, y) * (x < 140 ? 1 : 0);
+        return c.map(function (v) { return v * (1 - 0.92 * shadow); });
+    }
+
+    function drawSource() {
+        var ctx = document.getElementById('src').getContext('2d'), img = ctx.createImageData(W, H);
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var c = scene(x, y), i = (y * W + x) * 4;
+            img.data[i] = c[0] * 255; img.data[i + 1] = c[1] * 255; img.data[i + 2] = c[2] * 255; img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+
+    function drawOut(p) {
+        var ctx = document.getElementById('out').getContext('2d'), img = ctx.createImageData(W, H);
+        var k = ycc(hex(p.key)), soft = p.soft, ta = p.trot * TAU, tc = Math.cos(ta), ts = Math.sin(ta);
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var qx = x - W / 2 - p.tx * W, qy = y - H / 2 - p.ty * H;
+            var sx = Math.min(W - 1, Math.max(0, (qx * tc + qy * ts) / p.scale + W / 2)), sy = Math.min(H - 1, Math.max(0, (-qx * ts + qy * tc) / p.scale + H / 2));
+            var c = scene(sx, sy), q = ycc(c);
+            var dy = q[0] - k[0], db = q[1] - k[1], dr = q[2] - k[2];
+            var d = Math.sqrt(p.luma * dy * dy + (1 - p.luma) * (db * db + dr * dr));
+            var rise = smooth(p.low - soft, p.low, d), fall = 1 - smooth(p.high, p.high + soft, d);
+            var m = p.low <= p.high ? rise * fall : Math.max(rise, fall);
+            var a = 1 - m, i = (y * W + x) * 4, chk = checker(x, y);
+            for (var n = 0; n < 3; n++) img.data[i + n] = (c[n] * a + chk * (1 - a)) * 255;
+            img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+
+    drawSource();
+    function show(name) {
+        var p = presets[name], el = document.getElementById('card');
+        el.innerHTML = card(p);
+        CMiX.apply(el);
+        drawOut(p);
+        document.querySelectorAll('#presets button').forEach(function (b) { b.classList.toggle('on', b.textContent === name); });
+    }
+    document.getElementById('presets').innerHTML = Object.keys(presets).map(function (n) { return '<button>' + n + '</button>'; }).join('');
+    document.querySelectorAll('#presets button').forEach(function (b) { b.addEventListener('click', function () { show(b.textContent); }); });
+    show('Keying_Chroma');
+</script>
+</body>
+</html>

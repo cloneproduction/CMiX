@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Code</title>
+<!-- The SDSL code of the uber TextureFX library, by layer. Left: layer 1 (every file), layer 2 (the shared mixins), layer 3 (the shaders).
+     Right: the code of the selection, the shaders it inherits or the shaders that use it. The data is in uber-data.js, the code in uber-code.js. -->
+<link rel="stylesheet" href="../tokens.css">
+<script src="uber-data.js"></script>
+<script src="uber-code.js"></script>
+<style>
+    html, body { margin: 0; height: 100%; }
+    body { display: flex; background: var(--Grey100Brush); color: var(--TextQuiet); font-family: sans-serif; font-size: 12px; }
+    aside { width: 210px; flex: none; overflow-y: auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 12px; background: var(--Grey200); }
+    aside h2 { margin: 0 0 4px; padding: 0 8px; font-size: 11px; font-weight: normal; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6; }
+    aside h3 { margin: 6px 0 2px; padding: 0 8px; font-size: 11px; font-weight: normal; opacity: 0.45; }
+    .group { display: flex; flex-direction: column; gap: 2px; }
+    aside a { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--CornerRadiusAll); color: inherit; text-decoration: none; }
+    aside a:hover { background: var(--Grey300); }
+    aside a.on { background: var(--Grey500); color: var(--ActiveText); }
+    aside a .n { margin-left: auto; opacity: 0.5; }
+    aside a.todo { opacity: 0.5; }
+    .mark { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+    main { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .title { display: flex; align-items: baseline; gap: 12px; }
+    .title b { font-size: 18px; font-weight: normal; color: var(--ActiveText); }
+    .title span { opacity: 0.6; }
+    .note { opacity: 0.6; }
+    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .chain a, .chain span.chip { display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: var(--Grey300); border-radius: var(--CornerRadiusAll); color: inherit; text-decoration: none; }
+    .chain a:hover { background: var(--Grey400); }
+    .chain .plus { opacity: 0.5; }
+    pre { margin: 0; padding: 16px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); overflow-x: auto; font: 12px/1.55 Consolas, 'Cascadia Mono', monospace; color: var(--ActiveText); tab-size: 4; }
+    .k { color: var(--CategoryComposable0); }
+    .t { color: var(--CategoryComposable2); }
+    .c { color: var(--TextQuiet); opacity: 0.65; }
+    .s { color: var(--CategoryLight); }
+    .a { color: var(--CategoryModifier); }
+    .m { color: var(--CategoryComposable4); }
+</style>
+</head>
+<body>
+<aside id="side"></aside>
+<main id="main"></main>
+<script>
+    var KEYS = Object.keys(PARTS);
+    function mark(color) { return '<span class="mark" style="background:' + color + '"></span>'; }
+    function isMixer(s) { return s.parts.indexOf('fader') >= 0; }
+    function isSource(s) { return s.family === 'Generator'; }
+    function baseOf(s) { if (isMixer(s)) return 'CMiXMixerBase'; if (isSource(s)) return 'CMiXSourceBase'; return 'CMiXFilterBase'; }
+    function ownParts(s) { return s.parts.filter(function (p) { return p !== 'fader'; }); }
+    function usersOfPart(k) { return UBER_SHADERS.filter(function (s) { return s.parts.indexOf(k) >= 0; }); }
+    function idOf(name) { return name.replace(/\W/g, ''); }
+
+    function shaderCode(s) {
+        var head = 'shader CMiX' + s.name.replace(/_/g, '') + '_TextureFX : ' + [baseOf(s)].concat(ownParts(s).map(function (p) { return PARTS[p].mixin; })).join(', ');
+        var body = CORES[s.name] || '    // The own core is not written yet.\n    override float4 ' + (isMixer(s) ? 'CoreMix(float2 uv, float4 a, float4 b)' : 'Core(float2 uv, float4 src)') + ' { }';
+        return head + '\n{\n' + body + '\n};';
+    }
+
+    var KEYWORDS = /^(shader|struct|override|abstract|compose|return|if|else|for|switch|case|default|bool|int|true|false)$/;
+    var TYPES = /^(float[234]?(x[234])?|Texture2D|ComputeFloat[234]?|ComputeColor|LatticeHit)$/;
+    function highlight(code) {
+        var mixinNames = KEYS.map(function (k) { return PARTS[k].mixin; }).concat(['CMiXFilterBase', 'CMiXMixerBase']);
+        return code.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("[^"]*")|(\[[A-Za-z]+(\([^\]]*\))?\])|([A-Za-z_]\w*)|([<>&])/g, function (all, comment, str, attr, args, word, sym) {
+            if (comment) return '<span class="c">' + escape(comment) + '</span>';
+            if (str) return '<span class="s">' + escape(str) + '</span>';
+            if (attr) return '<span class="a">' + escape(attr) + '</span>';
+            if (sym) return escape(sym);
+            if (mixinNames.indexOf(word) >= 0) return '<span class="m">' + word + '</span>';
+            if (KEYWORDS.test(word)) return '<span class="k">' + word + '</span>';
+            if (TYPES.test(word)) return '<span class="t">' + word + '</span>';
+            return word;
+        });
+    }
+    function escape(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    var side = document.getElementById('side'), main = document.getElementById('main');
+    var families = [];
+    UBER_SHADERS.forEach(function (s) { if (families.indexOf(s.family) < 0) families.push(s.family); });
+    side.innerHTML =
+        '<div><h2>1. Every file</h2><div class="group">' + Object.keys(BASES).map(function (b) {
+            return '<a href="#' + b + '" data-id="' + b + '">' + mark(EVERY.color) + b + '</a>';
+        }).join('') + '</div></div>' +
+        '<div><h2>2. Shared mixins</h2><div class="group">' + KEYS.map(function (k) {
+            return '<a href="#' + PARTS[k].mixin + '" data-id="' + PARTS[k].mixin + '">' + mark(PARTS[k].color) + PARTS[k].mixin + '<span class="n">' + usersOfPart(k).length + '</span></a>';
+        }).join('') + '</div></div>' +
+        '<div><h2>3. Shaders</h2>' + families.map(function (f) {
+            return '<h3>' + f + '</h3><div class="group">' + UBER_SHADERS.filter(function (s) { return s.family === f; }).map(function (s) {
+                return '<a href="#' + idOf(s.name) + '" data-id="' + idOf(s.name) + '" class="' + (CORES[s.name] ? '' : 'todo') + '">' + s.name + '</a>';
+            }).join('') + '</div>';
+        }).join('') + '</div>';
+
+    function chip(id, label, color) { return '<a href="#' + id + '">' + (color ? mark(color) : '') + label + '</a>'; }
+    function render(title, layer, text, chainLabel, chain, code) {
+        main.innerHTML = '<div class="title"><b>' + title + '</b><span>' + layer + '</span></div>' +
+            '<div>' + text + '</div>' +
+            '<div class="chain"><span class="note">' + chainLabel + '</span>' + chain + '</div>' +
+            '<pre>' + highlight(code) + '</pre>' +
+            '<div class="note">A sketch: it shows the shape of the code, and it is not compiled yet.</div>';
+    }
+    function showBase(b) {
+        var users = UBER_SHADERS.filter(function (s) { return baseOf(s) === b; });
+        render(b, 'Layer 1: every file', BASES[b].text, 'Used by ' + users.length + ':',
+            users.map(function (s) { return chip(idOf(s.name), s.name); }).join(''), BASES[b].code);
+    }
+    function showMixin(k) {
+        var p = PARTS[k], users = usersOfPart(k);
+        render(p.mixin, 'Layer 2: shared mixin', p.job + ' Pins: ' + p.pins + '.', 'Used by ' + users.length + ':',
+            users.map(function (s) { return chip(idOf(s.name), s.name); }).join(''), MIXINS[k]);
+    }
+    function showShader(s) {
+        var chain = chip(baseOf(s), baseOf(s), EVERY.color) + ownParts(s).map(function (p) {
+            return '<span class="plus">+</span>' + chip(PARTS[p].mixin, PARTS[p].mixin, PARTS[p].color);
+        }).join('') + '<span class="plus">+</span><span class="chip">Own core</span>';
+        render(s.name, 'Layer 3: shader, ' + s.family, 'Replaces ' + s.old + '.', 'Made of:', chain, shaderCode(s));
+    }
+    function show() {
+        var id = location.hash.slice(1) || 'Threshold';
+        var shader = UBER_SHADERS.filter(function (s) { return idOf(s.name) === id; })[0];
+        var key = KEYS.filter(function (k) { return PARTS[k].mixin === id; })[0];
+        if (BASES[id]) showBase(id);
+        else if (key) showMixin(key);
+        else if (shader) showShader(shader);
+        side.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.id === id); });
+        main.scrollTop = 0;
+    }
+    window.addEventListener('hashchange', show);
+    show();
+</script>
+</body>
+</html>

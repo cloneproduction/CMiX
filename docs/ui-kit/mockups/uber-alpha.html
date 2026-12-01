@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber SetAlpha</title>
+<!-- Mockup: the SetAlpha uber shader as a texture filter card in the inspector. Each switch is one preset: the old shader it replaces.
+     Views: the input with a soft round alpha, the Logo texture, the output. Input and output are drawn over a checker. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    .switch { display: flex; flex-wrap: wrap; gap: 1px; padding: 24px 24px 0; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TextQuiet); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .frame { width: 340px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .views { display: flex; flex-direction: column; gap: 8px; }
+    canvas { width: 288px; height: 192px; display: block; border: 1px solid var(--Grey200); }
+</style>
+</head>
+<body class="cmix">
+<div class="switch" id="presets"></div>
+<main>
+  <div class="frame"><div id="card"></div></div>
+  <div class="views"><canvas id="in" width="288" height="192"></canvas><canvas id="matte" width="288" height="192"></canvas><canvas id="out" width="288" height="192"></canvas></div>
+</main>
+<script>
+    var base = { source: 'None', channel: 'Luma', combine: 'Normal', invert: false, premultiply: 0, tx: 0, ty: 0, trot: 0, scale: 1 };
+    function preset(o) { var p = {}; for (var k in base) p[k] = base[k]; for (var k in o) p[k] = o[k]; return p; }
+    var presets = {
+        'SetAlpha':            preset({ source: 'Input' }),
+        'SetAlpha Channel':    preset({ source: 'Input', channel: 'Red' }),
+        'SetAlpha Logo':       preset({ source: 'Logo' }),
+        'Invert Alpha':        preset({ source: 'Input', channel: 'Alpha', invert: true }),
+        'Premultiply':         preset({ combine: 'Multiply', premultiply: 1 }),
+        'UnPremultiply':       preset({ combine: 'Multiply', premultiply: -1 }),
+        'Logo Multiply':       preset({ source: 'Logo', combine: 'Multiply' }),
+        'Logo Subtract':       preset({ source: 'Logo', combine: 'Subtract' }),
+        'Logo Screen':         preset({ source: 'Logo', combine: 'Screen' }),
+        'Logo Add':            preset({ source: 'Logo', combine: 'Add' }),
+        'Logo Darken':         preset({ source: 'Logo', combine: 'Darken' }),
+        'Logo Lighten':        preset({ source: 'Logo', combine: 'Lighten' }),
+        'Logo Difference':     preset({ source: 'Logo', combine: 'Difference' }),
+        'New: Moved':          preset({ source: 'Logo', combine: 'Multiply', tx: 0.15, trot: 0.1, scale: 0.7 })
+    };
+
+    function card(p) {
+        return '<div class="ExpanderIndented" data-header="SetAlpha"><div class="pad">' +
+            '<div class="ComboBoxPath" data-caption="Alpha From"><div class="ComboBoxItem"><span class="TextBlockTrimmed">' + p.source + '</span></div></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Read"><div class="ComboBoxItem">' + p.channel + '</div></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Alpha Blend"><div class="ComboBoxItem">' + p.combine + '</div></div>' +
+            '<button class="ToggleButtonCaptioned' + (p.invert ? ' checked' : '') + '" data-caption="Invert"></button>' +
+            '<div class="DragValue" data-caption="Premultiply" data-value="' + p.premultiply + '"></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Transform"><div class="pad">' +
+            '<div class="Vector2" data-caption="Translate" data-x="' + p.tx + '" data-y="' + p.ty + '"></div>' +
+            '<div class="DragValue" data-caption="Rotation" data-value="' + p.trot + '"></div>' +
+            '<div class="DragValue" data-caption="Scale" data-value="' + p.scale + '"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Sample Mode"><div class="ComboBoxItem">Linear</div></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Mix"><div class="pad">' +
+            '<div class="ComboBoxPath" data-caption="Mask"><div class="ComboBoxItem"><span class="TextBlockTrimmed">None</span></div></div>' +
+            '<div class="SliderCMiX" data-caption="Opacity" data-value="1"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Blend Mode"><div class="ComboBoxItem">Normal</div></div>' +
+            '<div class="AxisSelector3" data-cmix><span class="caption">Channels</span><span class="outerBorder"><button class="ToggleButton' + ' checked' + '" data-position="Left">R</button><button class="ToggleButton' + ' checked' + '" data-position="None">G</button><button class="ToggleButton' + ' checked' + '" data-position="None">B</button><button class="ToggleButton' + ' checked' + '" data-position="Right">A</button></span></div>' +
+            '<button class="ToggleButtonCaptioned checked" data-caption="Compute Alpha"></button>' +
+            '</div></div>';
+    }
+
+    var W = 288, H = 192, TAU = Math.PI * 2;
+    function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+    function smooth(e0, e1, v) { var t = clamp01((v - e0) / (e1 - e0)); return t * t * (3 - 2 * t); }
+    function checker(x, y) { return ((x >> 3) + (y >> 3)) % 2 ? 0.35 : 0.2; }
+
+    function inputPixel(x, y) {
+        var u = x / (W - 1), v = y / (H - 1), k = u * 6, f = k - Math.floor(k), q = 1 - f;
+        var c = [[1, f, 0], [q, 1, 0], [0, 1, f], [0, q, 1], [f, 0, 1], [1, 0, q]][Math.floor(k) % 6];
+        var g = 0.3 + 0.7 * v;
+        var d = Math.hypot((x - W / 2) / (H * 0.45), (y - H / 2) / (H * 0.45));
+        return [c[0] * g + (1 - g) * 0.5, c[1] * g + (1 - g) * 0.5, c[2] * g + (1 - g) * 0.5, 1 - smooth(0.6, 1, d)];
+    }
+    function mattePixel(x, y) {
+        var u = x / W, v = y / H, stripes = 0.5 + 0.5 * Math.cos((u + v) * TAU * 3);
+        var d = Math.hypot(u - 0.5, (v - 0.5) * H / W);
+        var m = smooth(0.12, 0.08, d) + stripes * 0.6 * (1 - smooth(0.12, 0.08, d));
+        return [m, m, m, 1];
+    }
+    function channel(name, c) {
+        if (name === 'Red') return c[0];
+        if (name === 'Alpha') return c[3];
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+    function combine(mode, a, s) {
+        switch (mode) {
+            case 'Multiply': return a * s;
+            case 'Subtract': return a - s;
+            case 'Screen': return a + s - a * s;
+            case 'Add': return a + s;
+            case 'Darken': return Math.min(a, s);
+            case 'Lighten': return Math.max(a, s);
+            case 'Difference': return Math.abs(a - s);
+            default: return s;
+        }
+    }
+
+    function paint(id, fn) {
+        var ctx = document.getElementById(id).getContext('2d'), img = ctx.createImageData(W, H);
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var c = fn(x, y), i = (y * W + x) * 4, k = checker(x, y);
+            for (var n = 0; n < 3; n++) img.data[i + n] = clamp01(c[n] * c[3] + k * (1 - c[3])) * 255;
+            img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+
+    function output(p) {
+        var ta = p.trot * TAU, tc = Math.cos(ta), ts = Math.sin(ta);
+        return function (x, y) {
+            var qx = x - W / 2 - p.tx * W, qy = y - H / 2 - p.ty * H;
+            var sx = (qx * tc + qy * ts) / p.scale + W / 2, sy = (-qx * ts + qy * tc) / p.scale + H / 2;
+            sx = Math.min(W - 1, Math.max(0, sx)); sy = Math.min(H - 1, Math.max(0, sy));
+            var c = inputPixel(sx, sy), src = [1, 1, 1, 1];
+            if (p.source === 'Input') src = c;
+            if (p.source === 'Logo') src = mattePixel(x, y);
+            var s = channel(p.channel, src);
+            if (p.invert) s = 1 - s;
+            var a = clamp01(combine(p.combine, c[3], s)), w = a > 0 ? Math.pow(a, p.premultiply) : 0;
+            return [c[0] * w, c[1] * w, c[2] * w, a];
+        };
+    }
+
+    paint('in', inputPixel);
+    paint('matte', mattePixel);
+    function show(name) {
+        var p = presets[name], el = document.getElementById('card');
+        el.innerHTML = card(p);
+        CMiX.apply(el);
+        paint('out', output(p));
+        document.querySelectorAll('#presets button').forEach(function (b) { b.classList.toggle('on', b.textContent === name); });
+    }
+    document.getElementById('presets').innerHTML = Object.keys(presets).map(function (n) { return '<button>' + n + '</button>'; }).join('');
+    document.querySelectorAll('#presets button').forEach(function (b) { b.addEventListener('click', function () { show(b.textContent); }); });
+    show('SetAlpha');
+</script>
+</body>
+</html>

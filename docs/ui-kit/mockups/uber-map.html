@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber GradientMap</title>
+<!-- Mockup: the GradientMap uber shader as a texture filter card in the inspector. Each switch is one preset: the old shader it replaces.
+     GradientMap reads one value (Read), puts Low to High on 0 to 1, repeats it Cycles times from Phase, and reads the Gradient texture there. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    .switch { display: flex; flex-wrap: wrap; gap: 1px; padding: 24px 24px 0; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TextQuiet); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .frame { width: 340px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .views { display: flex; flex-direction: column; gap: 8px; }
+    canvas { width: 384px; height: 256px; display: block; border: 1px solid var(--Grey200); }
+    /* New part: the Gradient pin, a strip of the gradient texture. The same part as in uber-range.html. */
+    .gradient { display: flex; align-items: center; gap: var(--SpacingSM); height: var(--ControlHeightSM); }
+    .gradient .caption { width: 40%; color: var(--TextQuiet); font-size: 12px; }
+    .gradient .strip { flex: 1; height: 100%; border-radius: var(--CornerRadiusAll); border: 1px solid var(--Grey400); }
+</style>
+</head>
+<body class="cmix">
+<div class="switch" id="presets"></div>
+<main>
+  <div class="frame"><div id="card"></div></div>
+  <div class="views"><canvas id="src" width="384" height="256"></canvas><canvas id="out" width="384" height="256"></canvas></div>
+</main>
+<script>
+    var SPECTRUM = [[0, '#FF0000'], [0.17, '#FFFF00'], [0.33, '#00FF00'], [0.5, '#00FFFF'], [0.67, '#0000FF'], [0.83, '#FF00FF'], [1, '#FF0000']];
+    var base = { channel: 'Luma', low: 0, high: 1, cycles: 1, phase: 0, soft: 0, grad: [[0, '#000000'], [1, '#FFFFFF']], tx: 0, ty: 0, trot: 0, scale: 1 };
+    function preset(o) { var p = {}; for (var k in base) p[k] = base[k]; for (var k in o) p[k] = o[k]; return p; }
+    var presets = {
+        'GradientMap':    preset({ grad: [[0, '#1A0B3A'], [1, '#FFC25A']] }),
+        'Wave_Display':   preset({ grad: [[0, '#000000'], [1, '#30FF90']] }),
+        'TriColor':       preset({ grad: [[0, '#0B2A4A'], [0.4, '#C0503A'], [1, '#FFF0C0']] }),
+        'Colorize':       preset({ grad: [[0, '#000000'], [0.5, '#2E7DFF'], [1, '#FFFFFF']] }),
+        'MapColor Hue':   preset({ channel: 'Hue', grad: [[0, '#202040'], [0.5, '#F0A040'], [1, '#202040']] }),
+        'Colorama':       preset({ phase: 0.3, grad: SPECTRUM }),
+        'New: Bands':     preset({ cycles: 4, grad: [[0, '#101820'], [0.5, '#40C0FF'], [1, '#101820']] }),
+        'New: Contour':   preset({ cycles: 10, soft: 0.02, grad: [[0, '#000000'], [0.9, '#000000'], [0.95, '#FFFFFF'], [1, '#000000']] }),
+        'New: Moved':     preset({ grad: [[0, '#1A0B3A'], [1, '#FFC25A']], tx: 0.1, trot: 0.08, scale: 1.3 })
+    };
+
+    function css(g) { return 'linear-gradient(90deg,' + g.map(function (s) { return s[1] + ' ' + (s[0] * 100) + '%'; }).join(',') + ')'; }
+    function card(p) {
+        return '<div class="ExpanderIndented" data-header="GradientMap"><div class="pad">' +
+            '<div class="ComboBoxCaptioned" data-caption="Read"><div class="ComboBoxItem">' + p.channel + '</div></div>' +
+            '<div class="DragValue" data-caption="Low" data-value="' + p.low + '"></div>' +
+            '<div class="DragValue" data-caption="High" data-value="' + p.high + '"></div>' +
+            '<div class="DragValue" data-caption="Cycles" data-value="' + p.cycles + '"></div>' +
+            '<div class="DragValue" data-caption="Phase" data-value="' + p.phase + '"></div>' +
+            '<div class="DragValue" data-caption="Softness" data-value="' + p.soft + '"></div>' +
+            '<div class="gradient"><span class="caption">Gradient</span><span class="strip" style="background: ' + css(p.grad) + '"></span></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Transform"><div class="pad">' +
+            '<div class="Vector2" data-caption="Translate" data-x="' + p.tx + '" data-y="' + p.ty + '"></div>' +
+            '<div class="DragValue" data-caption="Rotation" data-value="' + p.trot + '"></div>' +
+            '<div class="DragValue" data-caption="Scale" data-value="' + p.scale + '"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Sample Mode"><div class="ComboBoxItem">Linear</div></div>' +
+            '</div></div>' +
+            '<div class="ExpanderIndented" data-header="Mix"><div class="pad">' +
+            '<div class="ComboBoxPath" data-caption="Mask"><div class="ComboBoxItem"><span class="TextBlockTrimmed">None</span></div></div>' +
+            '<div class="SliderCMiX" data-caption="Opacity" data-value="1"></div>' +
+            '<div class="ComboBoxCaptioned" data-caption="Blend Mode"><div class="ComboBoxItem">Normal</div></div>' +
+            '<div class="AxisSelector3" data-cmix><span class="caption">Channels</span><span class="outerBorder"><button class="ToggleButton' + ' checked' + '" data-position="Left">R</button><button class="ToggleButton' + ' checked' + '" data-position="None">G</button><button class="ToggleButton' + ' checked' + '" data-position="None">B</button><button class="ToggleButton' + ' checked' + '" data-position="Right">A</button></span></div>' +
+            '<button class="ToggleButtonCaptioned checked" data-caption="Compute Alpha"></button>' +
+            '</div></div>';
+    }
+
+    var W = 384, H = 256, TAU = Math.PI * 2;
+    function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+    function hex(s) { return [parseInt(s.substr(1, 2), 16) / 255, parseInt(s.substr(3, 2), 16) / 255, parseInt(s.substr(5, 2), 16) / 255]; }
+    function channel(name, c) {
+        if (name === 'Hue') {
+            var max = Math.max(c[0], c[1], c[2]), min = Math.min(c[0], c[1], c[2]), d = max - min, h = 0;
+            if (d > 0) { if (max === c[0]) h = ((c[1] - c[2]) / d + 6) % 6; else if (max === c[1]) h = (c[2] - c[0]) / d + 2; else h = (c[0] - c[1]) / d + 4; }
+            return h / 6;
+        }
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+    function lookup(g, t) {
+        for (var i = 1; i < g.length; i++) if (t <= g[i][0]) {
+            var a = hex(g[i - 1][1]), b = hex(g[i][1]), f = (t - g[i - 1][0]) / Math.max(g[i][0] - g[i - 1][0], 1e-5);
+            return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+        }
+        return hex(g[g.length - 1][1]);
+    }
+    function soften(g, t, s) {
+        if (s <= 0) return lookup(g, t);
+        var c = [0, 0, 0];
+        for (var k = -2; k <= 2; k++) { var q = lookup(g, clamp01(t + k * s / 2)); c[0] += q[0] / 5; c[1] += q[1] / 5; c[2] += q[2] / 5; }
+        return c;
+    }
+    // Repeat: 0 stays 0, a whole number above 0 gives 1, so Cycles 1 and Phase 0 keep white at the top.
+    function repeat(t) { return t <= 0 ? 0 : t - Math.ceil(t) + 1; }
+
+    function sourcePixel(x, y) {
+        var u = x / (W - 1);
+        if (y < H / 2) return [u, u, u];
+        var s = (y - H / 2) / (H / 2 - 1), k = u * 6, f = k - Math.floor(k), q = 1 - s * f, t = 1 - s * (1 - f), p = 1 - s;
+        return [[1, t, p], [q, 1, p], [p, 1, t], [p, q, 1], [t, p, 1], [1, p, q]][Math.floor(k) % 6];
+    }
+    function paint(id, fn) {
+        var ctx = document.getElementById(id).getContext('2d'), img = ctx.createImageData(W, H);
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var c = fn(x, y), i = (y * W + x) * 4;
+            img.data[i] = c[0] * 255; img.data[i + 1] = c[1] * 255; img.data[i + 2] = c[2] * 255; img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+    function output(p) {
+        var ta = p.trot * TAU, tc = Math.cos(ta), ts = Math.sin(ta);
+        return function (x, y) {
+            var qx = x - W / 2 - p.tx * W, qy = y - H / 2 - p.ty * H;
+            var sx = Math.min(W - 1, Math.max(0, Math.round((qx * tc + qy * ts) / p.scale + W / 2))), sy = Math.min(H - 1, Math.max(0, Math.round((-qx * ts + qy * tc) / p.scale + H / 2)));
+            var v = channel(p.channel, sourcePixel(sx, sy));
+            var t = clamp01((v - p.low) / Math.max(p.high - p.low, 1e-5)) * p.cycles + p.phase;
+            return soften(p.grad, repeat(t), p.soft);
+        };
+    }
+
+    paint('src', sourcePixel);
+    function show(name) {
+        var p = presets[name], el = document.getElementById('card');
+        el.innerHTML = card(p);
+        CMiX.apply(el);
+        paint('out', output(p));
+        document.querySelectorAll('#presets button').forEach(function (b) { b.classList.toggle('on', b.textContent === name); });
+    }
+    document.getElementById('presets').innerHTML = Object.keys(presets).map(function (n) { return '<button>' + n + '</button>'; }).join('');
+    document.querySelectorAll('#presets button').forEach(function (b) { b.addEventListener('click', function () { show(b.textContent); }); });
+    show('GradientMap');
+</script>
+</body>
+</html>

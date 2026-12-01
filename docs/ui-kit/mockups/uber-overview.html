@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Overview</title>
+<!-- Overview of the uber shader library. Left: the shared parts and the standard lists; a click lights up the shaders that use one.
+     Right: the uber shaders by family; a click shows what it replaces, what is new, and what it is made of. The data is in uber-data.js. -->
+<link rel="stylesheet" href="../tokens.css">
+<script src="uber-data.js"></script>
+<style>
+    body { margin: 0; padding: 16px 24px; background: var(--Grey100Brush); color: var(--TextQuiet); font-family: sans-serif; font-size: 12px; }
+    h2 { margin: 0 0 6px; font-size: 12px; font-weight: normal; color: var(--ActiveText); text-transform: uppercase; letter-spacing: 0.05em; }
+    .numbers { display: flex; gap: 4px; margin-bottom: 16px; }
+    .numbers div { padding: 8px 12px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); }
+    .numbers b { display: block; font-size: 20px; font-weight: normal; color: var(--ActiveText); }
+    .layout { display: flex; gap: 16px; align-items: flex-start; }
+    .legend { width: 230px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+    .legend .list { display: flex; flex-direction: column; gap: 2px; }
+    .key { display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); cursor: pointer; }
+    .key:hover { background: var(--Grey300); }
+    .key.on { background: var(--Grey500); color: var(--ActiveText); }
+    .key .n { margin-left: auto; opacity: 0.6; }
+    .mark { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+    .families { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; align-items: start; }
+    .family { display: flex; flex-direction: column; gap: 2px; }
+    .tile { padding: 6px 8px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); cursor: pointer; border: 1px solid transparent; }
+    .tile:hover { background: var(--Grey300); }
+    .tile.on { border-color: var(--ActiveText); }
+    .tile .name { color: var(--ActiveText); }
+    .tile .old { opacity: 0.6; font-size: 11px; }
+    .tile .marks { display: flex; gap: 2px; margin-top: 4px; min-height: 10px; }
+    .dim .tile:not(.lit) { opacity: 0.25; }
+    .detail { width: 320px; flex: none; display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); }
+    .detail .title { font-size: 16px; color: var(--ActiveText); }
+    .chips { display: flex; flex-wrap: wrap; gap: 2px; }
+    .chip { padding: 2px 6px; background: var(--Grey300); border-radius: var(--CornerRadiusAll); }
+    .chip.part { display: flex; align-items: center; gap: 4px; }
+    ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
+    a { color: var(--ActiveText); }
+</style>
+</head>
+<body>
+<div class="numbers">
+  <div><b>267</b>shaders today</div>
+  <div><b>126</b>merge into</div>
+  <div><b>35</b>uber shaders</div>
+  <div><b>50</b>keep their own file</div>
+  <div><b>91</b>stay outside (multi pass, one of a kind)</div>
+</div>
+<div class="layout">
+  <div class="legend">
+    <div><h2>Every file</h2><div class="list" id="every"></div></div>
+    <div><h2>Shared parts</h2><div class="list" id="parts"></div></div>
+    <div><h2>Standard lists</h2><div class="list" id="lists"></div></div>
+  </div>
+  <div class="families" id="families"></div>
+  <div class="detail" id="detail"></div>
+</div>
+<script>
+    var all = UBER_SHADERS;
+    function usersOfPart(k) { return all.filter(function (s) { return s.parts.indexOf(k) >= 0; }); }
+    function usersOfList(k) {
+        if (k === 'Blend Mode' || k === 'Sample Mode') return all;
+        return all.filter(function (s) { return s.lists.indexOf(k) >= 0; });
+    }
+    function mark(color) { return '<span class="mark" style="background:' + color + '"></span>'; }
+    function chips(names) { return '<div class="chips">' + names.map(function (n) { return '<span class="chip">' + n + '</span>'; }).join('') + '</div>'; }
+    function oldNames(s) { return s.old.split(', '); }
+
+    document.getElementById('every').innerHTML = '<div class="key" data-every="1">' + mark(EVERY.color) + 'Transform, Mix, Blend<span class="n">35</span></div>';
+    document.getElementById('parts').innerHTML = Object.keys(PARTS).map(function (k) {
+        return '<div class="key" data-part="' + k + '">' + mark(PARTS[k].color) + PARTS[k].name + '<span class="n">' + usersOfPart(k).length + '</span></div>';
+    }).join('');
+    document.getElementById('lists').innerHTML = Object.keys(LISTS).map(function (k) {
+        return '<div class="key" data-list="' + k + '">' + k + '<span class="n">' + LISTS[k].count + ' values</span></div>';
+    }).join('');
+    document.getElementById('families').innerHTML = FAMILIES.map(function (f) {
+        return '<div class="family"><h2>' + f[0] + '</h2>' + f[1].map(function (s) {
+            var x = all.filter(function (a) { return a.name === s[0]; })[0];
+            return '<div class="tile" data-name="' + x.name + '"><div class="name">' + x.name + '</div><div class="old">' + oldNames(x).length + ' old shaders</div>' +
+                '<div class="marks">' + x.parts.map(function (p) { return mark(PARTS[p].color); }).join('') + '</div></div>';
+        }).join('') + '</div>';
+    }).join('');
+
+    var detail = document.getElementById('detail'), families = document.getElementById('families');
+    function light(names) {
+        families.classList.toggle('dim', !!names);
+        families.querySelectorAll('.tile').forEach(function (t) { t.classList.toggle('lit', !!names && names.indexOf(t.dataset.name) >= 0); });
+    }
+    function select(el) {
+        document.querySelectorAll('.key, .tile').forEach(function (k) { k.classList.toggle('on', k === el); });
+    }
+    function showShader(s) {
+        light(null);
+        detail.innerHTML = '<div class="title">' + s.name + '</div>' +
+            '<div><h2>Replaces</h2>' + chips(oldNames(s)) + '</div>' +
+            '<div><h2>New</h2><ul>' + s.gains.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul></div>' +
+            '<div><h2>Made of</h2><div class="chips">' +
+                '<span class="chip part">' + mark(EVERY.color) + 'Every file</span>' +
+                s.parts.map(function (p) { return '<span class="chip part">' + mark(PARTS[p].color) + PARTS[p].name + '</span>'; }).join('') +
+                '<span class="chip">Own core</span></div></div>' +
+            (s.lists.length ? '<div><h2>Standard lists</h2>' + chips(s.lists) + '</div>' : '') +
+            (s.page ? '<div><a href="' + s.page + '">Open the presets</a></div>' : '');
+    }
+    function showPart(p, users) {
+        light(users.map(function (u) { return u.name; }));
+        detail.innerHTML = '<div class="title">' + p.name + '</div>' +
+            '<div><h2>Job</h2>' + p.job + '</div>' +
+            '<div><h2>Pins</h2>' + p.pins + '</div>' +
+            (p.today ? '<div><h2>Today</h2>' + p.today + '</div>' : '') +
+            '<div><h2>Used by ' + users.length + '</h2>' + chips(users.map(function (u) { return u.name; })) + '</div>';
+    }
+    function showList(k) {
+        var l = LISTS[k], users = usersOfList(k);
+        light(users.map(function (u) { return u.name; }));
+        detail.innerHTML = '<div class="title">' + k + '</div>' +
+            '<div><h2>' + l.count + ' values</h2>' + l.values + '</div>' +
+            '<div><h2>Today</h2>' + l.today + '</div>' +
+            '<div><h2>Used by ' + users.length + '</h2>' + (users.length === all.length ? 'every file' : chips(users.map(function (u) { return u.name; }))) + '</div>';
+    }
+    document.querySelectorAll('.key').forEach(function (k) {
+        k.addEventListener('click', function () {
+            select(k);
+            if (k.dataset.every) showPart(EVERY, all);
+            else if (k.dataset.part) showPart(PARTS[k.dataset.part], usersOfPart(k.dataset.part));
+            else showList(k.dataset.list);
+        });
+    });
+    families.querySelectorAll('.tile').forEach(function (t) {
+        t.addEventListener('click', function () { select(t); showShader(all.filter(function (a) { return a.name === t.dataset.name; })[0]); });
+    });
+    var first = families.querySelector('.tile[data-name="Mosaic"]');
+    select(first); showShader(all.filter(function (a) { return a.name === 'Mosaic'; })[0]);
+</script>
+</body>
+</html>

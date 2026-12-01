@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Shaders</title>
+<!-- Home of the uber TextureFX work. The side bar opens each page in the frame. Home shows the numbers, the pages, the decisions and the open points.
+     The address keeps the page: uber-index.html#range opens the Range mockup. The data is in the script. -->
+<link rel="stylesheet" href="../tokens.css">
+<style>
+    html, body { margin: 0; height: 100%; }
+    [hidden] { display: none !important; }
+    body { display: flex; background: var(--Grey100Brush); color: var(--TextQuiet); font-family: sans-serif; font-size: 12px; }
+    nav { width: 190px; flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 8px; background: var(--Grey200); overflow-y: auto; }
+    nav .brand { padding: 0 8px; font-size: 14px; color: var(--ActiveText); }
+    nav h2 { margin: 0 0 4px; padding: 0 8px; font-size: 11px; font-weight: normal; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6; }
+    nav .group { display: flex; flex-direction: column; gap: 2px; }
+    nav a { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--CornerRadiusAll); color: inherit; text-decoration: none; }
+    nav a:hover { background: var(--Grey300); }
+    nav a.on { background: var(--Grey500); color: var(--ActiveText); }
+    nav a .count { margin-left: auto; opacity: 0.5; }
+    .view { flex: 1; display: flex; min-width: 0; }
+    iframe { flex: 1; border: 0; }
+    #home { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+    #home h1 { margin: 0; font-size: 20px; font-weight: normal; color: var(--ActiveText); }
+    #home h2 { margin: 0 0 8px; font-size: 11px; font-weight: normal; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ActiveText); }
+    .lead { max-width: 720px; line-height: 1.5; }
+    .numbers { display: flex; flex-wrap: wrap; gap: 4px; }
+    .numbers div { padding: 8px 12px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); }
+    .numbers b { display: block; font-size: 20px; font-weight: normal; color: var(--ActiveText); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px; }
+    .card { padding: 10px; background: var(--Grey200); border-radius: var(--CornerRadiusAll); color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
+    .card:hover { background: var(--Grey300); }
+    .card b { font-weight: normal; color: var(--ActiveText); }
+    .card span { opacity: 0.7; }
+    .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    td { padding: 5px 8px; border-bottom: 1px solid var(--Grey200); vertical-align: top; }
+    td:first-child { color: var(--ActiveText); white-space: nowrap; }
+    .files { line-height: 1.7; }
+    code { color: var(--ActiveText); }
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div class="view"><div id="home"></div><iframe id="page" title="Page" hidden></iframe></div>
+<script>
+    var PAGES = [
+        ['Library', [
+            ['overview', 'Overview', 'uber-overview.html', 'The 35 uber shaders by family. What each one replaces, what is new, what it is made of.'],
+            ['shared', 'Shared parts', 'uber-shared.html', 'The three layers, and the matrix of the shared parts in each file.'],
+            ['code', 'Code', 'uber-code.html', 'The SDSL code by layer: every file, the shared mixins, and the own core of each shader.']
+        ]],
+        ['Shaders', [
+            ['range', 'Threshold', 'uber-range.html', 'Selects a band of values: Threshold, Pulse, Shadows, Midtones, Highlights, keys.', 7],
+            ['map', 'GradientMap', 'uber-map.html', 'Turns a value into a color: GradientMap, TriColor, Colorize, Colorama.', 6],
+            ['alpha', 'SetAlpha', 'uber-alpha.html', 'Sets and combines alpha: SetAlpha, Premultiply, UnPremultiply.', 3],
+            ['key', 'Keying', 'uber-key.html', 'Removes a color: Keying_Chroma, ThresholdDiscard.', 2],
+            ['grade', 'ColorGrading', 'uber-grade.html', 'One color chain: ColorGrading, HSCB, Vibrance, Levels, Bias, Clamp, Invert.', 7],
+            ['cell', 'Mosaic', 'uber-cell.html', 'Cells and shapes from numbers: Tiles, Dots, Halftone, Hexagonize, Hatch, Mosaic.', 18]
+        ]],
+        ['Decisions', [
+            ['channels', 'Channels', 'uber-channels.html', 'The Channels row of the Mix card: before, toggles, amounts.']
+        ]]
+    ];
+    var DECISIONS = [
+        ['Merge rule', 'A merge keeps every result of the old shader and is not slower: no extra texture read, no extra pass. Else the old shader keeps its own file. Grain_Source passed. Grain, Checkerboard, Mirror, Voronoise, CartesianToPolar and LEDPanel did not.'],
+        ['One file', 'An uber shader is one file and one node. The old shaders become presets: sets of pin values.'],
+        ['Every pin works', 'No choice turns a pin off. A pin can show no change, for example the rotation of a circle, but it always works.'],
+        ['Numbers over lists', 'A choice that is a shape of one formula becomes a number: Sides, Star, Roundness, Stagger, Bias.'],
+        ['Gradient', 'A file that makes a gray value takes its colors from one Gradient texture.'],
+        ['Transform', 'Every file moves, turns and scales its input in the same pass. No extra node, no extra read.'],
+        ['Mix', 'One ComputeFloat4 pin: a weight per pixel and per channel, a value or a mask texture. The CMiX card shows Opacity, Channels and Mask.'],
+        ['Read and Channels', 'Read is the input: one value from each pixel, from the Read list of 14 values. Channels is the output: R, G, B, A toggles, as in Nuke.'],
+        ['Band', 'Threshold and Keying: Low to High is fully selected, and Softness grows outward. Low above High wraps, for hue.'],
+        ['Alpha Blend', 'A short list of 8 modes for alpha, with the names of Blend Mode. Alpha From picks the texture.'],
+        ['Names', 'Keep the name of the old library when it is clear: an uber shader takes the best-known old name. No underscore. Change a name only when it has two meanings on one card or says something false.'],
+        ['Tiling', 'Every uber file is tile aware: TileParams, positions in composition space. A pin that cannot work on tiles stays, marked single machine: Transform rotation and scale on a filter, Mosaic Repeat. The files go into CMiX.Engine/shaders/TextureFX with the CMiX prefix: CMiXThreshold_TextureFX.sdsl, the node CMiXThreshold. The old files stay until the new ones work.'],
+        ['Color space', 'Linear in, linear out. A perceptual step encodes to sRGB and decodes back. One luma: Rec.709.']
+    ];
+    var OPEN = [
+        ['Names', 'Warp_Radial, Warp_Wave, Blur_Path, Spread and the Mixers need a name: no one old name covers the group. The mixin names are proposals.'],
+        ['R G B A control', 'The Channels toggles borrow the look of AxisSelector3. A real control needs a name.'],
+        ['Mask on the card', 'Which value of a mask texture the CMiX card uses to build Mix: luma or alpha.'],
+        ['Mip Blur', 'A cheap blur pin for Threshold and SetAlpha, by a mip level. Proposed, not decided.'],
+        ['Texture pins', 'How VL.Stride names an extra texture pin, for example GradientTexture and AlphaFromTexture.'],
+        ['Checks', 'Voronoi needs the pins of the other Voronoi shaders. The Factor pin of CircleSpread needs a check.'],
+        ['Common read', 'A warp or Mosaic reads the image twice: once for its effect, once for Mix and Blend. Fix to check: skip the second read when Mix is 1 and Blend Mode is Normal.'],
+        ['Chains', 'A chain runs all its steps, also at their neutral values. A GPU timing decides if the cost is small.'],
+        ['Approximate merges', 'Shadows, Midtones, Highlights, Invert, ConvertColorSpace, Colorize, LumaDots, ThermalPrinter, OldGlass, Hexagonize, Crochet and MapColor lose a result today. Make each one exact, or keep the old file.'],
+        ['Tile sketches', 'The code sketches still use ViewSize and tile UV. ShapeDistance, LatticeCells, PolarCoords, NoiseHash and Mosaic move to composition space. Each uber file needs its category and pad reach in the README.'],
+        ['Mockups', '6 of 35 uber shaders have a mockup.']
+    ];
+
+    var all = [];
+    PAGES.forEach(function (g) { g[1].forEach(function (p) { all.push({ id: p[0], name: p[1], file: p[2], text: p[3], count: p[4] }); }); });
+    var nav = document.getElementById('nav'), home = document.getElementById('home'), frame = document.getElementById('page');
+
+    nav.innerHTML = '<div class="brand">Uber TextureFX</div><div class="group"><a href="#home" data-id="home">Home</a></div>' + PAGES.map(function (g) {
+        return '<div><h2>' + g[0] + '</h2><div class="group">' + g[1].map(function (p) {
+            return '<a href="#' + p[0] + '" data-id="' + p[0] + '">' + p[1] + (p[4] ? '<span class="count">' + p[4] + '</span>' : '') + '</a>';
+        }).join('') + '</div></div>';
+    }).join('');
+
+    function rows(list) { return '<table>' + list.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }
+    home.innerHTML =
+        '<h1>Uber TextureFX</h1>' +
+        '<div class="lead">Many small TextureFX shaders of VL.Addons do the same work with other numbers. The new library joins them: each uber shader is one file, ' +
+        'and the old shaders are its presets. Every file shares the same layers, the same lists and the same pin names.</div>' +
+        '<div class="numbers"><div><b>267</b>shaders today</div><div><b>126</b>merge into</div><div><b>35</b>uber shaders</div>' +
+        '<div><b>50</b>keep their own file</div><div><b>91</b>stay outside</div></div>' +
+        '<div><h2>Pages</h2><div class="cards">' + all.map(function (p) {
+            return '<a class="card" href="#' + p.id + '"><b>' + p.name + '</b><span>' + p.text + '</span></a>';
+        }).join('') + '</div></div>' +
+        '<div class="columns"><div><h2>Decisions</h2>' + rows(DECISIONS) + '</div><div><h2>Open points</h2>' + rows(OPEN) + '</div></div>' +
+        '<div class="files"><h2>Files</h2>The report: <code>docs/plans/texturefx-uber-shaders.md</code><br>The tiling rules: <code>Tiled-Rendering-Documentation.md</code> and <code>CMiX.Engine/shaders/TextureFX/README.md</code><br>' +
+        'The mockups: <code>docs/ui-kit/mockups/uber-*.html</code><br>The old shaders: VL.Addons on GitHub, <code>bj-rn/VL.Addons</code></div>';
+
+    function show() {
+        var id = location.hash.slice(1) || 'home', page = all.filter(function (p) { return p.id === id; })[0];
+        home.hidden = !!page;
+        frame.hidden = !page;
+        if (page && frame.getAttribute('src') !== page.file) frame.src = page.file;
+        nav.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.dataset.id === (page ? id : 'home')); });
+    }
+    window.addEventListener('hashchange', show);
+    show();
+</script>
+</body>
+</html>
