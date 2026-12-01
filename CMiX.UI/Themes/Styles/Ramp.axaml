@@ -15,6 +15,32 @@
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingXS}">
 
+                    <!-- The add and remove buttons, the index of the active stop, its position: one stitched row, as the beat panel. -->
+                    <ui:DockPanelPositioned ui:ButtonLook.Surface="Raised">
+                        <ui:ButtonIcon
+                            Name="PART_Add"
+                            DockPanel.Dock="Left"
+                            IconKey="Add" />
+                        <ui:ButtonIcon
+                            Name="PART_Remove"
+                            DockPanel.Dock="Left"
+                            IconKey="Sub" />
+                        <ui:DragValueInteger
+                            Name="PART_Index"
+                            DockPanel.Dock="Left"
+                            Width="{DynamicResource RampIndexWidth}"
+                            Minimum="0"
+                            Theme="{DynamicResource DragValuePlain}"
+                            Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
+                        <ui:DragValue
+                            Name="PART_Position"
+                            Caption="Pos"
+                            Maximum="1"
+                            Minimum="0"
+                            Theme="{DynamicResource DragValueInlineCaption}"
+                            Value="{TemplateBinding ActivePosition, Mode=TwoWay}" />
+                    </ui:DockPanelPositioned>
+
                     <Grid RowDefinitions="Auto,Auto">
                         <Panel Height="{DynamicResource ControlHeightMD}">
                             <ui:BorderPositioned Name="PART_Bar" Background="{DynamicResource CheckerboardBrush}">
@@ -27,28 +53,6 @@
                             Name="PART_Handles"
                             Grid.Row="1"
                             Height="{DynamicResource ControlHeightXS}" />
-                    </Grid>
-
-                    <!-- The add and remove buttons, the index of the active stop, its position. -->
-                    <Grid ColumnDefinitions="Auto,3*,7*" ColumnSpacing="{DynamicResource SpacingXS}">
-                        <ui:StackPanelIcons>
-                            <ui:ButtonIcon Name="PART_Add" IconKey="Add" />
-                            <ui:ButtonIcon Name="PART_Remove" IconKey="Remove" />
-                        </ui:StackPanelIcons>
-                        <ui:DragValueInteger
-                            Name="PART_Index"
-                            Grid.Column="1"
-                            Minimum="0"
-                            Theme="{DynamicResource DragValuePlain}"
-                            Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
-                        <ui:DragValue
-                            Name="PART_Position"
-                            Grid.Column="2"
-                            Caption="Pos"
-                            Maximum="1"
-                            Minimum="0"
-                            Theme="{DynamicResource DragValueInlineCaption}"
-                            Value="{TemplateBinding ActivePosition, Mode=TwoWay}" />
                     </Grid>
 
                     <Panel>
