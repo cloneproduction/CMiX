@@ -38,7 +38,7 @@
                                             IsInteger="{TemplateBinding IsInteger}"
                                             Maximum="{TemplateBinding Maximum}"
                                             Minimum="{TemplateBinding Minimum}"
-                                            Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                            Value="{TemplateBinding Value}" />
 
                                         <ui:BorderPositioned
                                             Name="borderValueDisplay"

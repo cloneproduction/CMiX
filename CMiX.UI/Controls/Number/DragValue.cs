@@ -20,6 +20,7 @@ namespace CMiX.UI.Controls.Number
     public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValue
     {
         private Border? _borderValueDisplay;
+        private NumericInput? _input;
         private Button? _addButton;
         private Button? _subButton;
         private Point? _mouseDownPos;
@@ -52,10 +53,15 @@ namespace CMiX.UI.Controls.Number
                 _addButton.Click -= AddButton_Click;
             if (_subButton != null)
                 _subButton.Click -= SubButton_Click;
+            if (_input != null)
+                _input.PropertyChanged -= Input_PropertyChanged;
 
             _borderValueDisplay = e.NameScope.Find<Border>("borderValueDisplay");
             _addButton = e.NameScope.Find<Button>("AddButton");
             _subButton = e.NameScope.Find<Button>("SubButton");
+            _input = e.NameScope.Find<NumericInput>("numericInput");
+            if (_input != null)
+                _input.PropertyChanged += Input_PropertyChanged;
 
             if (_borderValueDisplay != null)
             {
@@ -74,6 +80,15 @@ namespace CMiX.UI.Controls.Number
 
         private void Border_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
 
+        // A typed edit comes back from the input as the current value, as a drag does: a binding of Value in a template keeps driving it.
+        private void Input_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property != NumericInput.ValueProperty || _input == null)
+                return;
+
+            SetCurrentValue(ValueProperty, _input.Value);
+        }
+
 
         bool IValueText.CanCopyValueText() => true;
 
@@ -88,7 +103,7 @@ namespace CMiX.UI.Controls.Number
 
             if (IsInteger)
                 number = NumberRules.ToInteger(number);
-            Value = Math.Clamp(number, Minimum, Maximum);
+            SetCurrentValue(ValueProperty, Math.Clamp(number, Minimum, Maximum));
         }
 
         bool IEditableValue.CanEdit => !IsReadOnly;
@@ -211,9 +226,10 @@ namespace CMiX.UI.Controls.Number
             e.Handled = true;
         }
 
+        // The control writes its own value as the current value, so a binding of Value in a template keeps driving it.
         private void AdjustValue(double delta)
         {
-            Value = Math.Clamp(Value + delta, Minimum, Maximum);
+            SetCurrentValue(ValueProperty, Math.Clamp(Value + delta, Minimum, Maximum));
         }
 
         public static readonly StyledProperty<string> CaptionProperty =

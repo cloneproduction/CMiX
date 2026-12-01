@@ -134,7 +134,7 @@ namespace CMiX.UI.Controls.Number
             {
                 if (IsInteger)
                     result = NumberRules.ToInteger(result);
-                Value = Math.Clamp(result, Minimum, Maximum);
+                SetCurrentValue(ValueProperty, Math.Clamp(result, Minimum, Maximum));
             }
             IsEditing = false;
         }

@@ -363,6 +363,33 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void PositionField_AfterAPasteIntoIt_StillFollowsTheSelectedStop()
+        {
+            var shown = Show();
+            var position = Part<DragValue>(shown.Editor, "PART_Position");
+            ((IValueText)position).PasteValueText("0.75");
+            Dispatcher.UIThread.RunJobs();
+
+            Click(shown, Handles(shown.Editor)[0]);
+
+            Assert.Equal(0, position.Value, 3);
+        }
+
+        [AvaloniaFact]
+        public void PositionField_AfterATypedEdit_StillFollowsTheSelectedStop()
+        {
+            var shown = Show();
+            var position = Part<DragValue>(shown.Editor, "PART_Position");
+            position.GetVisualDescendants().OfType<NumericInput>().First().Value = 0.75;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0.75f, shown.Editor.Stops!.Active.Position);
+
+            Click(shown, Handles(shown.Editor)[0]);
+
+            Assert.Equal(0, position.Value, 3);
+        }
+
+        [AvaloniaFact]
         public void IndexField_AChange_SelectsTheStop()
         {
             var shown = Show();
