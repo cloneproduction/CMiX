@@ -86,7 +86,7 @@
                                 <!-- The search field shows when the ComboBox is searchable (see ComboBoxSearch). -->
                                 <ui:TextBoxSearch
                                     Name="PART_ComboSearch"
-                                    DockPanel.Dock="Top"
+                                    DockPanel.Dock="Bottom"
                                     ui:SearchScope.Of="{Binding ElementName=DropDownBorder}"
                                     IsVisible="{Binding (ui:ComboBoxSearch.IsSearchable), RelativeSource={RelativeSource TemplatedParent}}" />
                             <Grid>

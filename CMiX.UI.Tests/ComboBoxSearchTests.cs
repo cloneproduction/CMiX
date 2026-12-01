@@ -236,9 +236,9 @@ namespace CMiX.UI.Tests
             Assert.Equal(row.Bounds.Width, box.Bounds.Width);
             Assert.Equal(row.Bounds.Height, box.Bounds.Height);
             var dock = scroll.GetVisualAncestors().OfType<DockPanel>().First();
-            var boxBottom = box.TranslatePoint(new Point(0, box.Bounds.Height), dock)!.Value.Y;
-            var scrollTop = scroll.TranslatePoint(new Point(0, 0), dock)!.Value.Y;
-            Assert.Equal(boxBottom + Tokens.SpacingSM, scrollTop);
+            var scrollBottom = scroll.TranslatePoint(new Point(0, scroll.Bounds.Height), dock)!.Value.Y;
+            var boxTop = box.TranslatePoint(new Point(0, 0), dock)!.Value.Y;
+            Assert.Equal(scrollBottom + Tokens.SpacingSM, boxTop);
         }
 
         [AvaloniaFact]
