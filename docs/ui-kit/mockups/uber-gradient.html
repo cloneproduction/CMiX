@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uber Gradient</title>
+<!-- Mockup: the Gradient row of the Threshold card. The operator edits color stops; the engine bakes them into the strip on Input 2.
+     Each switch is one preset. The strip under the card is what the engine sends to the shader. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    .switch { display: flex; flex-wrap: wrap; gap: 1px; padding: 24px 24px 0; }
+    .switch button { height: var(--ControlHeightMD); padding: 0 12px; border: 0; border-radius: var(--CornerRadiusAll); background: var(--Grey300); color: var(--TextQuiet); font: inherit; font-size: 12px; cursor: pointer; }
+    .switch button.on { background: var(--Grey600); color: var(--ActiveText); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .frame { width: 340px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .pad { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    /* New part: the gradient editor, the Color Ramp of Blender. The handles sit on the lower edge of the bar; a dashed line marks the active stop. */
+    .gradient { display: flex; flex-direction: column; gap: var(--SpacingXS); }
+    .gradient .tools { display: flex; align-items: center; gap: var(--SpacingXS); height: var(--ControlHeightMD); }
+    .gradient .tools .ComboBox { flex: 1; min-width: 0; }
+    .gradient .tools .ComboBox.menu { flex: none; width: var(--ControlHeightMD); }
+    .gradient .editor { position: relative; height: var(--ControlHeightMD); margin-bottom: 8px; }
+    .gradient .strip { height: 100%; border-radius: var(--CornerRadiusAll); border: 1px solid var(--Grey400); background: var(--Stops), var(--CheckerboardBrush); }
+    .gradient .stop { position: absolute; top: 60%; width: 10px; height: 14px; margin-left: -6px; background: var(--Grey500); border: 1px solid var(--Grey400); border-radius: 0 0 var(--CornerRadiusAll) var(--CornerRadiusAll); cursor: pointer; }
+    .gradient .stop::before { content: ''; position: absolute; left: -1px; top: -6px; width: 10px; height: 6px; border: 1px solid var(--Grey400); border-bottom: 0; background: inherit; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .gradient .stop.on { background: var(--Grey700); }
+    .gradient .stop.on::after { content: ''; position: absolute; left: 4px; top: -24px; height: 18px; border-left: 1px dashed var(--ActiveText); }
+    .gradient .fields { display: flex; align-items: center; gap: var(--SpacingXS); height: var(--ControlHeightMD); }
+    .gradient .fields .DragValue { flex: 1; }
+    .gradient .fields .index { flex: 0 0 30%; }
+    .gradient .ToggleButtonColor { width: 100%; }
+    .strip-out { width: 340px; height: 16px; border: 1px solid var(--Grey200); background: var(--Stops), var(--CheckerboardBrush); }
+</style>
+</head>
+<body class="cmix">
+<div class="switch" id="presets"></div>
+<main>
+  <div class="frame"><div id="card"></div></div>
+  <div class="strip-out" id="strip"></div>
+</main>
+<script>
+    // A preset: the stops of the gradient (position, color with alpha), the selected stop, and the pins of the card.
+    var presets = {
+        'Threshold': { stops: [[0, '#000000FF'], [1, '#FFFFFFFF']], on: 1, channel: 'Luma', low: 0.5, high: 2, soft: 0, cycles: 1 },
+        'Pulse':     { stops: [[0, '#101830FF'], [1, '#FFB000FF']], on: 1, channel: 'Luma', low: 0.4, high: 0.6, soft: 0.02, cycles: 1 },
+        'TriColor':  { stops: [[0, '#0B2A4AFF'], [0.4, '#C0503AFF'], [1, '#FFF0C0FF']], on: 1, channel: 'Luma', low: 0, high: 1, soft: 0.5, cycles: 1 },
+        'Key':       { stops: [[0, '#FFFFFF00'], [1, '#FFFFFFFF']], on: 1, channel: 'Hue', low: 0.22, high: 0.45, soft: 0.04, cycles: 1 },
+        'Contour':   { stops: [[0, '#000000FF'], [0.9, '#000000FF'], [0.95, '#FFFFFFFF'], [1, '#000000FF']], on: 2, channel: 'Luma', low: 0, high: 1, soft: 0.02, cycles: 10 }
+    };
+
+    function css(c) { return 'rgba(' + parseInt(c.substr(1, 2), 16) + ',' + parseInt(c.substr(3, 2), 16) + ',' + parseInt(c.substr(5, 2), 16) + ',' + (parseInt(c.substr(7, 2), 16) / 255).toFixed(2) + ')'; }
+    function stopsCss(p) { return 'linear-gradient(90deg,' + p.stops.map(function (s) { return css(s[1]) + ' ' + (s[0] * 100) + '%'; }).join(',') + ')'; }
+
+    function card(p) {
+        var sel = p.stops[p.on];
+        return '<div class="ExpanderIndented" data-header="Threshold"><div class="pad">' +
+            '<div class="ComboBoxCaptioned" data-caption="Read"><div class="ComboBoxItem">' + p.channel + '</div></div>' +
+            '<div class="DragValue" data-caption="Low" data-value="' + p.low + '"></div>' +
+            '<div class="DragValue" data-caption="High" data-value="' + p.high + '"></div>' +
+            '<div class="DragValue" data-caption="Softness" data-value="' + p.soft + '"></div>' +
+            '<div class="DragValue" data-caption="Invert" data-value="0"></div>' +
+            '<div class="gradient">' +
+            '<div class="tools">' +
+            '<button class="ButtonIcon filled"><i class="AppIcon" data-icon-key="Add"></i></button>' +
+            '<button class="ButtonIcon filled"><i class="AppIcon" data-icon-key="Sub"></i></button>' +
+            '<div class="ComboBox menu"><div class="ComboBoxItem"></div><div class="ComboBoxItem">Flip</div><div class="ComboBoxItem">Distribute</div><div class="ComboBoxItem">Reset</div></div>' +
+            '<div class="ComboBox"><div class="ComboBoxItem">RGB</div><div class="ComboBoxItem">HSV</div><div class="ComboBoxItem">HSL</div></div>' +
+            '<div class="ComboBox"><div class="ComboBoxItem">Linear</div><div class="ComboBoxItem">Ease</div><div class="ComboBoxItem">B-Spline</div><div class="ComboBoxItem">Constant</div></div>' +
+            '</div>' +
+            '<div class="editor"><div class="strip" style="--Stops: ' + stopsCss(p) + '"></div>' +
+            p.stops.map(function (s, i) { return '<span class="stop' + (i === p.on ? ' on' : '') + '" style="left: ' + (s[0] * 100) + '%"></span>'; }).join('') +
+            '</div>' +
+            '<div class="fields">' +
+            '<div class="DragValue DragValueInteger index" data-value="' + p.on + '" data-is-integer></div>' +
+            '<div class="DragValue DragValueInlineCaption" data-caption="Pos" data-value="' + sel[0] + '"></div>' +
+            '</div>' +
+            '<button class="ToggleButtonColor" style="--Color: ' + sel[1].substr(0, 7) + '"><span class="solid"></span><span class="alpha" style="--Color: ' + css(sel[1]) + '"></span></button>' +
+            '</div>' +
+            '<div class="DragValue" data-caption="Cycles" data-value="' + p.cycles + '"></div>' +
+            '<div class="DragValue" data-caption="Phase" data-value="0"></div>' +
+            '</div></div>';
+    }
+
+    function show(name) {
+        var p = presets[name], el = document.getElementById('card');
+        el.innerHTML = card(p);
+        CMiX.apply(el);
+        document.getElementById('strip').style.setProperty('--Stops', stopsCss(p));
+        document.querySelectorAll('#presets button').forEach(function (b) { b.classList.toggle('on', b.textContent === name); });
+    }
+    document.getElementById('presets').innerHTML = Object.keys(presets).map(function (n) { return '<button>' + n + '</button>'; }).join('');
+    document.querySelectorAll('#presets button').forEach(function (b) { b.addEventListener('click', function () { show(b.textContent); }); });
+    show('Threshold');
+</script>
+</body>
+</html>
