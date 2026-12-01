@@ -223,5 +223,45 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(0, count);
         }
+
+        [Fact]
+        public void Load_ThreeStops_ReplacesTheStopsInOneChange()
+        {
+            var gradient = Ramp.Default();
+            var count = 0;
+            gradient.Changed += (_, _) => count++;
+
+            gradient.Load(new[] { new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFF0000"), new RampStop(1f, "#FFFFFFFF") });
+
+            Assert.Equal(new[] { 0f, 0.5f, 1f }, Positions(gradient));
+            Assert.Equal("#FFFF0000", gradient.Stops[1].Color);
+            Assert.Equal(1, count);
+        }
+
+        [Fact]
+        public void Load_FewerStopsThanTheActiveIndex_KeepsTheActiveIndexInRange()
+        {
+            var gradient = Ramp.Default();
+            gradient.Add(0.5f);
+            gradient.Select(2);
+
+            gradient.Load(new[] { new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF") });
+
+            Assert.Equal(1, gradient.ActiveIndex);
+        }
+
+        [Fact]
+        public void Load_TheSameStopsOrOneStop_ChangesNothing()
+        {
+            var gradient = Ramp.Default();
+            var count = 0;
+            gradient.Changed += (_, _) => count++;
+
+            gradient.Load(new[] { new RampStop(0f, "#FF000000"), new RampStop(1f, "#FFFFFFFF") });
+            gradient.Load(new[] { new RampStop(0f, "#FFFF0000") });
+
+            Assert.Equal(0, count);
+            Assert.Equal(new[] { 0f, 1f }, Positions(gradient));
+        }
     }
 }

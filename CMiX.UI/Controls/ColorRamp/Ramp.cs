@@ -130,6 +130,20 @@ namespace CMiX.UI.Controls.ColorRamp
             OnChanged();
         }
 
+        // Replaces the stops in their order. Fewer than two stops change nothing. The active index stays in range.
+        public void Load(IReadOnlyList<RampStop> stops)
+        {
+            if (stops.Count < MinimumCount || IsSameStops(stops))
+                return;
+
+            _stops.Clear();
+            foreach (var stop in stops)
+                Insert(stop);
+
+            _activeIndex = Math.Min(_activeIndex, _stops.Count - 1);
+            OnChanged();
+        }
+
         // Linear on the encoded bytes, alpha included. Before the first stop and after the last stop, their color.
         public string ColorAt(float position)
         {
@@ -170,7 +184,7 @@ namespace CMiX.UI.Controls.ColorRamp
             return index;
         }
 
-        private bool IsSameStops(List<RampStop> other)
+        private bool IsSameStops(IReadOnlyList<RampStop> other)
         {
             if (_stops.Count != other.Count)
                 return false;
