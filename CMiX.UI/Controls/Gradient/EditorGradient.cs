@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
@@ -279,6 +279,13 @@ namespace CMiX.UI.Controls.Gradient
             RebuildHandles();
         }
 
+        private double HandleSize()
+        {
+            if (this.FindResource(HandleSizeKey) is double size)
+                return size;
+            return 0;
+        }
+
         private void RebuildHandles()
         {
             if (_handles == null || Stops == null)
@@ -286,7 +293,7 @@ namespace CMiX.UI.Controls.Gradient
 
             _handles.Children.Clear();
             var theme = this.FindResource(HandleThemeKey) as ControlTheme;
-            var size = this.FindResource(HandleSizeKey) is double value ? value : 0;
+            var size = HandleSize();
             var width = _handles.Bounds.Width;
 
             for (var i = 0; i < Stops.Stops.Count; i++)
@@ -298,7 +305,7 @@ namespace CMiX.UI.Controls.Gradient
                     IsChecked = index == Stops.ActiveIndex,
                 };
                 handle.AddHandler(PointerPressedEvent, (_, e) => Handle_PointerPressed(index, e), RoutingStrategies.Tunnel);
-                Canvas.SetLeft(handle, Stops.Stops[index].Position * width - size / 2);
+                Canvas.SetLeft(handle, Stops.Stops[index].Position * (width - size));
                 Canvas.SetTop(handle, -size / 2);
                 _handles.Children.Add(handle);
             }
@@ -313,7 +320,7 @@ namespace CMiX.UI.Controls.Gradient
             Stops.Select(index);
             Focus();
             EndDrag();
-            _drag = DragGradientStop.Start(this, Stops, _handles, e);
+            _drag = DragGradientStop.Start(this, Stops, _handles, HandleSize(), e);
             e.Handled = true;
         }
 

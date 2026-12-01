@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Linq;
@@ -65,10 +65,12 @@ namespace CMiX.UI.Tests
             return handle.TranslatePoint(new Point(handle.Bounds.Width / 2, handle.Bounds.Height * 0.75), shown.Window)!.Value;
         }
 
+        // The point where the center of a handle at that position is: the handles run from half a handle to the width minus half a handle.
         private static Point OnHandles(Shown shown, double position)
         {
             var canvas = Part<Canvas>(shown.Editor, "PART_Handles");
-            return canvas.TranslatePoint(new Point(canvas.Bounds.Width * position, canvas.Bounds.Height * 0.75), shown.Window)!.Value;
+            var size = Handles(shown.Editor)[0].Bounds.Width;
+            return canvas.TranslatePoint(new Point(size / 2 + (canvas.Bounds.Width - size) * position, canvas.Bounds.Height * 0.75), shown.Window)!.Value;
         }
 
         private static void Hold(Shown shown, Point at)
@@ -134,10 +136,10 @@ namespace CMiX.UI.Tests
             var shown = Show();
             var canvas = Part<Canvas>(shown.Editor, "PART_Handles");
 
+            // A handle at 0 sits at the left edge, a handle at 1 at the right edge: no handle is cropped.
             var handles = Handles(shown.Editor);
-            var half = handles[0].Bounds.Width / 2;
-            Assert.Equal(-half, Canvas.GetLeft(handles[0]), 3);
-            Assert.Equal(canvas.Bounds.Width - half, Canvas.GetLeft(handles[1]), 3);
+            Assert.Equal(0, Canvas.GetLeft(handles[0]), 3);
+            Assert.Equal(canvas.Bounds.Width - handles[1].Bounds.Width, Canvas.GetLeft(handles[1]), 3);
         }
 
         [AvaloniaFact]

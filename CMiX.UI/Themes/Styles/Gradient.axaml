@@ -1,4 +1,4 @@
-<ResourceDictionary
+﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
@@ -21,7 +21,7 @@
                     </ui:StackPanelIcons>
 
                     <Grid RowDefinitions="Auto,Auto">
-                        <Panel Height="{DynamicResource ControlHeightMD}">
+                        <Panel Height="{DynamicResource ControlHeightMD}" Margin="{DynamicResource GradientBarInset}">
                             <ui:BorderPositioned Name="PART_Bar" Background="{DynamicResource CheckerboardBrush}">
                                 <ui:BorderPositioned Name="PART_Fill" Background="{Binding Stops, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource GradientToBrush}}" />
                             </ui:BorderPositioned>
