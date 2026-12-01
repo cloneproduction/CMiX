@@ -36,23 +36,23 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void AddBetween_TheLastStopActive_PutsTheStopHalfwayToTheStopBeforeAndMakesItActive()
+        public void AddBetween_TheFirstStopActive_PutsTheStopHalfwayToTheStopAfterAndMakesItActive()
         {
             var gradient = Ramp.Default();
             gradient.Add(0.5f);
-            gradient.Select(2);
+            gradient.Select(0);
 
             gradient.AddBetween();
 
-            Assert.Equal(new[] { 0f, 0.5f, 0.75f, 1f }, Positions(gradient));
-            Assert.Equal(2, gradient.ActiveIndex);
+            Assert.Equal(new[] { 0f, 0.25f, 0.5f, 1f }, Positions(gradient));
+            Assert.Equal(1, gradient.ActiveIndex);
         }
 
         [Fact]
-        public void AddBetween_TheFirstStopActive_PutsTheStopHalfwayToTheStopAfter()
+        public void AddBetween_TheLastStopActive_PutsTheStopHalfwayToTheStopBefore()
         {
             var gradient = Ramp.Default();
-            gradient.Select(0);
+            gradient.Select(1);
 
             gradient.AddBetween();
 

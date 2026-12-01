@@ -47,18 +47,18 @@ namespace CMiX.UI.Controls.ColorRamp
             OnChanged();
         }
 
-        // Halfway between the active stop and the stop before it. The first stop takes the stop after it.
+        // Halfway between the active stop and the stop after it. The last stop takes the stop before it.
         public void AddBetween()
         {
-            var rightIndex = _activeIndex;
-            if (rightIndex == 0)
-                rightIndex = 1;
+            var leftIndex = _activeIndex;
+            if (leftIndex == _stops.Count - 1)
+                leftIndex = _stops.Count - 2;
 
-            var left = _stops[rightIndex - 1];
-            var right = _stops[rightIndex];
+            var left = _stops[leftIndex];
+            var right = _stops[leftIndex + 1];
             var position = (left.Position + right.Position) / 2f;
-            _stops.Insert(rightIndex, new RampStop(position, ColorAt(position)));
-            _activeIndex = rightIndex;
+            _stops.Insert(leftIndex + 1, new RampStop(position, ColorAt(position)));
+            _activeIndex = leftIndex + 1;
             OnChanged();
         }
 
