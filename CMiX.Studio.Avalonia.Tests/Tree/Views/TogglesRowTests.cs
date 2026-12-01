@@ -77,10 +77,44 @@ namespace CMiX.Studio.Avalonia.Tests
             toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == name && toggle.IsEffectivelyVisible);
 
         [AvaloniaFact]
-        public void Toggles_OfAComposableRow_AreTheSoloTheMaskAndTheEye()
+        public void Toggles_OfAComposableRow_AreTheSoloTheMaskTheEyeAndTheFiltersWhenItHasAFilter()
         {
             Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(RowOf(scene.NodeA).Toggles));
-            Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(RowOf(Layer).Toggles));
+            Assert.Equal(new[] { "filtersToggle", "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(RowOf(Layer).Toggles));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheFiltersToggleOfALayer_SetsHiddenOfTheFiltersAndTheEyeOfTheFiltersRowShowsIt()
+        {
+            Layer.IsExpanded = true;
+            window.Settle();
+            var filtersRow = scene.Group<FiltersGroup>(0);
+
+            window.Click(ToggleNamed(RowOf(Layer).Toggles, "filtersToggle"));
+
+            Assert.True(scene.Layer.TextureModifierManager.Hidden.Value);
+            Assert.True(ToggleNamed(RowOf(filtersRow).Toggles, "groupHideToggle").IsChecked);
+
+            window.Click(ToggleNamed(RowOf(filtersRow).Toggles, "groupHideToggle"));
+
+            Assert.False(scene.Layer.TextureModifierManager.Hidden.Value);
+            Assert.False(ToggleNamed(RowOf(Layer).Toggles, "filtersToggle").IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Toggles_OfALayerWithItsFiltersOnAndOff_ShowTheFilterColorThenTheDimIcon()
+        {
+            var on = LookOf(RowOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
+
+            scene.Layer.TextureModifierManager.Hidden.Value = true;
+            window.Settle();
+            var off = LookOf(RowOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
+
+            Assert.Equal("Filter", on.IconKey);
+            Assert.Equal(Token("CategoryFilterBrush"), on.Icon);
+            Assert.Equal((double)Application.Current!.FindResource("OpacityIconAction")!, on.Opacity);
+            Assert.NotEqual(Token("CategoryFilterBrush"), off.Icon);
+            Assert.Equal((double)Application.Current!.FindResource("OpacityIconIdle")!, off.Opacity);
         }
 
         [AvaloniaFact]
@@ -98,14 +132,16 @@ namespace CMiX.Studio.Avalonia.Tests
             var layerEye = ToggleNamed(RowOf(Layer).Toggles, "visibilityToggle");
             var groupEye = ToggleNamed(RowOf(Scene.LayersOf(scene.NodeA)).Toggles, "groupHideToggle");
             var toggles = RowOf(Layer).Toggles;
+            var filters = ToggleNamed(toggles, "filtersToggle");
             var solo = ToggleNamed(toggles, "soloToggle");
             var size = (double)Application.Current!.FindResource("ControlHeightXS")!;
             var gap = (double)Application.Current!.FindResource("SpacingIcons")!;
 
             Assert.Equal(layerEye.TranslatePoint(new Point(0, 0), window)!.Value.X, groupEye.TranslatePoint(new Point(0, 0), window)!.Value.X, 0.5);
             Assert.Equal((double)Application.Current!.FindResource("TreeToggleWidth")!, toggles.Bounds.Width, 0.5);
-            Assert.Equal(gap, solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
-            Assert.Equal(gap + 2 * (size + gap), layerEye.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+            Assert.Equal(gap, filters.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+            Assert.Equal(gap + size + gap, solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+            Assert.Equal(gap + 3 * (size + gap), layerEye.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
         }
 
         [AvaloniaFact]
@@ -176,6 +212,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData("visibilityToggle")]
         [InlineData("maskToggle")]
         [InlineData("soloToggle")]
+        [InlineData("filtersToggle")]
         public void Click_AToggleOfALayer_ChangesTheModelAndBack(string name)
         {
             var before = ValueOf(name);
@@ -208,6 +245,8 @@ namespace CMiX.Studio.Avalonia.Tests
                 return scene.Layer.Mask.IsMask.Value;
             if (name == "soloToggle")
                 return scene.Layer.PrefabService.Solo.Value;
+            if (name == "filtersToggle")
+                return scene.Layer.TextureModifierManager.Hidden.Value;
             return scene.Layer.PrefabService.Visibility.Value;
         }
     }

@@ -175,7 +175,7 @@
     <Thickness x:Key="TreeDropLineTopMargin">0,-2,0,0</Thickness>
     <Thickness x:Key="TreeSelectionThickness">1</Thickness>
     <!-- The gap before the first slot and the toggle column. A test keeps it in step. -->
-    <x:Double x:Key="TreeToggleWidth">54</x:Double>
+    <x:Double x:Key="TreeToggleWidth">72</x:Double>
     <!-- The cover of a row that can not take a drag, and the half cover of a collapsed row with a target deeper. -->
     <x:Double x:Key="TreeDimOpacity">0.6</x:Double>
     <x:Double x:Key="TreeHintCoverOpacity">0.3</x:Double>
@@ -202,11 +202,11 @@
     <Thickness x:Key="TreeToolbarPaddingSides">4,0</Thickness>
     <!-- The outline of the current drop target, inside the card at its edge. -->
     <x:Double x:Key="TreeDropOutlineThickness">1.5</x:Double>
-    <!-- The toggles at the right of a row: three slots and the two gaps between them make the column. -->
+    <!-- The toggles at the right of a row: four slots and the three gaps between them make the column. -->
     <!-- The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step. -->
     <StaticResource x:Key="TreeToggleSize" ResourceKey="ControlHeightXS" />
     <StaticResource x:Key="TreeToggleGap" ResourceKey="SpacingIcons" />
-    <x:Double x:Key="TreeToggleColumnWidth">50</x:Double>
+    <x:Double x:Key="TreeToggleColumnWidth">68</x:Double>
 
     <!-- A drag near the edge of a view. -->
     <!-- The height of the zone at the top and the bottom edge that scrolls the view. -->

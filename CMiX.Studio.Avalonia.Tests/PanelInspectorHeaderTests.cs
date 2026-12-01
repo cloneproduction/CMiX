@@ -153,13 +153,13 @@ namespace CMiX.Studio.Avalonia.Tests
             var treeButtons = treeToggles.GetVisualDescendants().OfType<ToggleButton>().Where(button => button.IsEffectivelyVisible).ToList();
 
             var slots = screen.Header.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
-            var buttons = screen.Header.GetVisualDescendants().OfType<ToggleButton>().ToList();
+            var buttons = screen.Header.GetVisualDescendants().OfType<ToggleButton>().Where(button => button.IsEffectivelyVisible).ToList();
 
             // The header has one slot and one button for each of the tree, with the same size. The slots are SpacingIcons apart.
             Assert.Equal(treeSlots.Count, slots.Count);
             Assert.Equal(treeButtons.Count, buttons.Count);
             Assert.Equal(treeButtons.Select(button => button.Name), buttons.Select(button => button.Name));
-            Assert.Equal(3, slots.Count);
+            Assert.Equal(4, slots.Count);
             Assert.Equal(treeSlots.Select(slot => slot.Bounds.Size), slots.Select(slot => slot.Bounds.Size));
             Assert.All(slots, slot => Assert.Equal(14, slot.Bounds.Width));
             var firstRight = slots[0].TranslatePoint(new Point(slots[0].Bounds.Width, 0), screen.Header)!.Value.X;

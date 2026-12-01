@@ -68,4 +68,26 @@
         </Style>
     </ControlTheme>
 
+    <!-- The filters toggle of an item. Checked means that the filters are off, as for the hide button of a list.
+         While unchecked, the icon has the filter color. While checked, the icon is dim. The icon key Filter is registered in StudioIcons.cs. -->
+    <ControlTheme x:Key="ToggleButtonFilters"
+                  BasedOn="{StaticResource ToggleButtonIcon}"
+                  TargetType="ToggleButton">
+        <Style Selector="^ /template/ ui|AppIcon#icon">
+            <Setter Property="IconKey" Value="Filter" />
+        </Style>
+
+        <Style Selector="^:unchecked /template/ ui|AppIcon#icon">
+            <Setter Property="Foreground" Value="{DynamicResource CategoryFilterBrush}" />
+        </Style>
+
+        <Style Selector="^:unchecked:not(:pointerover) /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+
+        <Style Selector="^:checked:not(:pointerover) /template/ ui|AppIcon#icon">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
+        </Style>
+    </ControlTheme>
+
 </ResourceDictionary>

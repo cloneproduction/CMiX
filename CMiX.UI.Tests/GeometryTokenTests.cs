@@ -50,7 +50,7 @@ namespace CMiX.UI.Tests
         {
             Assert.Equal(Size("ControlHeightXS"), Size("TreeToggleSize"));
             Assert.Equal(Size("SpacingIcons"), Size("TreeToggleGap"));
-            Assert.Equal(3 * Size("ControlHeightXS") + 2 * Size("SpacingIcons"), Size("TreeToggleColumnWidth"));
+            Assert.Equal(4 * Size("ControlHeightXS") + 3 * Size("SpacingIcons"), Size("TreeToggleColumnWidth"));
             Assert.Equal(Size("TreeToggleGap") + Size("TreeToggleColumnWidth"), Size("TreeToggleWidth"));
         }
 

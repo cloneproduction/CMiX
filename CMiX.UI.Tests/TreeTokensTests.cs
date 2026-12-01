@@ -22,7 +22,7 @@ namespace CMiX.UI.Tests
         [InlineData("TreeDropOutlineThickness", 1.5)]
         [InlineData("TreeToggleSize", 14)]
         [InlineData("TreeToggleGap", 4)]
-        [InlineData("TreeToggleColumnWidth", 50)]
+        [InlineData("TreeToggleColumnWidth", 68)]
         public void Size_EachKey_HasTheValueOfTheSpec(string key, double expected)
         {
             Assert.Equal(expected, Tokens.Get<double>(key));
@@ -40,12 +40,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ToggleColumnWidth_Token_IsThreeSlotsAndTheTwoGaps()
+        public void ToggleColumnWidth_Token_IsFourSlotsAndTheThreeGaps()
         {
             var slot = Tokens.Get<double>("TreeToggleSize");
             var gap = Tokens.Get<double>("TreeToggleGap");
 
-            Assert.Equal(slot + gap + slot + gap + slot, Tokens.Get<double>("TreeToggleColumnWidth"));
+            Assert.Equal(slot + gap + slot + gap + slot + gap + slot, Tokens.Get<double>("TreeToggleColumnWidth"));
         }
 
         [AvaloniaTheory]
