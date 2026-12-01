@@ -1,0 +1,290 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using System.Globalization;
+using System.Windows.Input;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Styling;
+using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Menus;
+
+namespace CMiX.UI.Controls.Gradient
+{
+    // Edits the color stops of a gradient: a bar with one handle per stop, the add and remove buttons,
+    // the index and the position of the active stop, and its color.
+    public class EditorGradient : TemplatedControl, IValueText, ICaptioned
+    {
+        private const string HandleThemeKey = "ToggleButtonGradientStop";
+        private const string HandleSizeKey = "ControlHeightXS";
+
+        private Button? _add;
+        private Button? _remove;
+        private Control? _bar;
+        private Control? _fill;
+        private Canvas? _handles;
+        private DragValue? _index;
+        private DragValue? _position;
+        private ToggleButton? _color;
+        private ColorPickerBase? _picker;
+        private GradientStops? _subscribed;
+        private bool _refreshing;
+
+        // The default stops are made per control, so two editors never share one.
+        public EditorGradient()
+        {
+            SetCurrentValue(StopsProperty, GradientStops.Default());
+            ContextMenuGuard.Install(this);
+            ValueMenu.Follow(this, ResetCommandProperty);
+        }
+
+        public static readonly StyledProperty<GradientStops?> StopsProperty =
+            AvaloniaProperty.Register<EditorGradient, GradientStops?>(nameof(Stops), defaultBindingMode: BindingMode.TwoWay);
+        public GradientStops? Stops
+        {
+            get => GetValue(StopsProperty);
+            set => SetValue(StopsProperty, value);
+        }
+
+        public static readonly StyledProperty<string> CaptionProperty =
+            AvaloniaProperty.Register<EditorGradient, string>(nameof(Caption), string.Empty);
+        public string Caption
+        {
+            get => GetValue(CaptionProperty);
+            set => SetValue(CaptionProperty, value);
+        }
+
+        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+            AvaloniaProperty.Register<EditorGradient, ICommand?>(nameof(ResetCommand));
+        public ICommand? ResetCommand
+        {
+            get => GetValue(ResetCommandProperty);
+            set => SetValue(ResetCommandProperty, value);
+        }
+
+        bool IValueText.CanCopyValueText() => Stops != null;
+
+        string IValueText.CopyValueText() => Stops == null ? string.Empty : GradientStopsText.Format(Stops);
+
+        bool IValueText.CanPasteValueText(string? text) => GradientStopsText.TryParse(text, out _);
+
+        void IValueText.PasteValueText(string? text)
+        {
+            if (GradientStopsText.TryParse(text, out var stops))
+                Stops = stops;
+        }
+
+        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+        {
+            base.OnApplyTemplate(e);
+            DetachParts();
+
+            _add = e.NameScope.Find<Button>("PART_Add");
+            _remove = e.NameScope.Find<Button>("PART_Remove");
+            _bar = e.NameScope.Find<Control>("PART_Bar");
+            _fill = e.NameScope.Find<Control>("PART_Fill");
+            _handles = e.NameScope.Find<Canvas>("PART_Handles");
+            _index = e.NameScope.Find<DragValue>("PART_Index");
+            _position = e.NameScope.Find<DragValue>("PART_Position");
+            _color = e.NameScope.Find<ToggleButton>("PART_Color");
+            _picker = e.NameScope.Find<ColorPickerBase>("PART_Picker");
+
+            AttachParts();
+            Refresh();
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Subscribe(Stops);
+            Refresh();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            Subscribe(null);
+        }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property != StopsProperty)
+                return;
+
+            if (VisualRoot != null)
+                Subscribe(Stops);
+            Refresh();
+        }
+
+        private void Subscribe(GradientStops? stops)
+        {
+            if (ReferenceEquals(_subscribed, stops))
+                return;
+
+            if (_subscribed != null)
+                _subscribed.Changed -= Stops_Changed;
+            _subscribed = stops;
+            if (_subscribed != null)
+                _subscribed.Changed += Stops_Changed;
+        }
+
+        private void Stops_Changed(object? sender, EventArgs e) => Refresh();
+
+        private void AttachParts()
+        {
+            if (_add != null)
+                _add.Click += Add_Click;
+            if (_remove != null)
+                _remove.Click += Remove_Click;
+            _bar?.AddHandler(PointerPressedEvent, Bar_PointerPressed);
+            if (_handles != null)
+                _handles.SizeChanged += Handles_SizeChanged;
+            if (_index != null)
+                _index.PropertyChanged += Index_PropertyChanged;
+            if (_position != null)
+                _position.PropertyChanged += Position_PropertyChanged;
+            if (_picker != null)
+                _picker.PropertyChanged += Picker_PropertyChanged;
+        }
+
+        private void DetachParts()
+        {
+            if (_add != null)
+                _add.Click -= Add_Click;
+            if (_remove != null)
+                _remove.Click -= Remove_Click;
+            _bar?.RemoveHandler(PointerPressedEvent, Bar_PointerPressed);
+            if (_handles != null)
+                _handles.SizeChanged -= Handles_SizeChanged;
+            if (_index != null)
+                _index.PropertyChanged -= Index_PropertyChanged;
+            if (_position != null)
+                _position.PropertyChanged -= Position_PropertyChanged;
+            if (_picker != null)
+                _picker.PropertyChanged -= Picker_PropertyChanged;
+        }
+
+        private void Add_Click(object? sender, RoutedEventArgs e) => Stops?.AddBetween();
+
+        private void Remove_Click(object? sender, RoutedEventArgs e) => Stops?.Remove();
+
+        // A press on the bar adds a stop there. A press on a handle does not reach the bar.
+        private void Bar_PointerPressed(object? sender, PointerPressedEventArgs e)
+        {
+            if (Stops == null || _bar == null || _bar.Bounds.Width <= 0)
+                return;
+
+            if (!e.GetCurrentPoint(_bar).Properties.IsLeftButtonPressed)
+                return;
+
+            Stops.Add((float)(e.GetPosition(_bar).X / _bar.Bounds.Width));
+            e.Handled = true;
+        }
+
+        private void Handles_SizeChanged(object? sender, SizeChangedEventArgs e) => RebuildHandles();
+
+        private void Index_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (_refreshing || Stops == null || e.Property != DragValue.ValueProperty)
+                return;
+
+            Stops.Select((int)Math.Round(_index!.Value));
+        }
+
+        private void Position_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (_refreshing || Stops == null || e.Property != DragValue.ValueProperty)
+                return;
+
+            Stops.Move(Stops.ActiveIndex, (float)_position!.Value);
+        }
+
+        private void Picker_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (_refreshing || Stops == null || e.Property != ColorPickerBase.SelectedColorProperty)
+                return;
+
+            Stops.SetColor(ToHex(_picker!.SelectedColor));
+        }
+
+        // The bar, the fields, the color button and the handles show the stops.
+        private void Refresh()
+        {
+            if (Stops == null)
+                return;
+
+            _refreshing = true;
+            try
+            {
+                if (_fill != null)
+                    BindingOperations.GetBindingExpressionBase(_fill, Border.BackgroundProperty)?.UpdateTarget();
+
+                if (_index != null)
+                {
+                    _index.Maximum = Stops.Stops.Count - 1;
+                    _index.Value = Stops.ActiveIndex;
+                }
+
+                if (_position != null)
+                    _position.Value = Stops.Active.Position;
+
+                var color = Color.Parse(Stops.Active.Color);
+                if (_color != null)
+                    _color.Background = new SolidColorBrush(color);
+                if (_picker != null)
+                    _picker.SelectedColor = color;
+            }
+            finally
+            {
+                _refreshing = false;
+            }
+
+            RebuildHandles();
+        }
+
+        private void RebuildHandles()
+        {
+            if (_handles == null || Stops == null)
+                return;
+
+            _handles.Children.Clear();
+            var theme = this.FindResource(HandleThemeKey) as ControlTheme;
+            var size = this.FindResource(HandleSizeKey) is double value ? value : 0;
+            var width = _handles.Bounds.Width;
+
+            for (var i = 0; i < Stops.Stops.Count; i++)
+            {
+                var index = i;
+                var handle = new ToggleButton
+                {
+                    Theme = theme,
+                    IsChecked = index == Stops.ActiveIndex,
+                };
+                handle.AddHandler(PointerPressedEvent, (_, e) => Handle_PointerPressed(index, e), RoutingStrategies.Tunnel);
+                Canvas.SetLeft(handle, Stops.Stops[index].Position * width - size / 2);
+                Canvas.SetTop(handle, -size / 2);
+                _handles.Children.Add(handle);
+            }
+        }
+
+        private void Handle_PointerPressed(int index, PointerPressedEventArgs e)
+        {
+            if (Stops == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                return;
+
+            Stops.Select(index);
+            e.Handled = true;
+        }
+
+        private static string ToHex(Color color) => "#" + color.ToUInt32().ToString("X8", CultureInfo.InvariantCulture);
+    }
+}

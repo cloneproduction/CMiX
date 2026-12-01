@@ -3,6 +3,66 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Converters.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- The editor of a gradient: the add and remove buttons, the bar with the handles under it, the index and the position
+         of the active stop, and its color. EditorGradient finds the parts by name. -->
+    <ControlTheme x:Key="{x:Type ui:EditorGradient}" TargetType="ui:EditorGradient">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="{DynamicResource SpacingXS}">
+
+                    <ui:StackPanelIcons ui:ButtonLook.Surface="Raised">
+                        <ui:ButtonIcon Name="PART_Add" IconKey="Add" />
+                        <ui:ButtonIcon Name="PART_Remove" IconKey="Remove" />
+                    </ui:StackPanelIcons>
+
+                    <Grid RowDefinitions="Auto,Auto">
+                        <Panel Height="{DynamicResource ControlHeightMD}">
+                            <ui:BorderPositioned Name="PART_Bar" Background="{DynamicResource CheckerboardBrush}">
+                                <ui:BorderPositioned Name="PART_Fill" Background="{Binding Stops, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource GradientToBrush}}" />
+                            </ui:BorderPositioned>
+                            <ui:BorderPositioned BorderBrush="{DynamicResource OutlineWidgetBrush}" IsHitTestVisible="False" />
+                        </Panel>
+                        <!-- The control places the handles. They overlap the lower edge of the bar. -->
+                        <Canvas
+                            Name="PART_Handles"
+                            Grid.Row="1"
+                            Height="{DynamicResource ControlHeightXS}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="3*,7*" ColumnSpacing="{DynamicResource SpacingXS}">
+                        <ui:DragValueInteger Name="PART_Index" Minimum="0" />
+                        <ui:DragValue
+                            Name="PART_Position"
+                            Grid.Column="1"
+                            Caption="Pos"
+                            Maximum="1"
+                            Minimum="0"
+                            Theme="{DynamicResource DragValueInlineCaption}" />
+                    </Grid>
+
+                    <Panel>
+                        <ToggleButton
+                            Name="PART_Color"
+                            Height="{DynamicResource ControlHeightMD}"
+                            Theme="{DynamicResource ToggleButtonColor}" />
+                        <Popup
+                            Name="PART_Popup"
+                            ui:TogglePopup.Toggle="{Binding ElementName=PART_Color}" Placement="Top">
+                            <ui:PopupFrame>
+                                <ui:ColorPickerFull Name="PART_Picker" />
+                            </ui:PopupFrame>
+                        </Popup>
+                    </Panel>
+
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
     <!-- The handle of one stop of a gradient. The active stop is checked: it has the accent fill and a line above it, over the bar. -->
     <ControlTheme x:Key="ToggleButtonGradientStop" TargetType="ToggleButton">
         <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
