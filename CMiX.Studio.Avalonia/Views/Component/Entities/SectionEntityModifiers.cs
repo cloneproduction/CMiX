@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Media;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -49,6 +50,16 @@ namespace CMiX.Studio.Avalonia.Views
         {
             get => GetValue(CaptionProperty);
             set => SetValue(CaptionProperty, value);
+        }
+
+        // The kind of the items. The add button shows its icon after the plus.
+        public static readonly StyledProperty<TreeCategory> CategoryProperty =
+            AvaloniaProperty.Register<SectionEntityModifiers, TreeCategory>(nameof(Category), TreeCategory.Modifier);
+
+        public TreeCategory Category
+        {
+            get => GetValue(CategoryProperty);
+            set => SetValue(CategoryProperty, value);
         }
 
         // The ModifierManager that the section lists.

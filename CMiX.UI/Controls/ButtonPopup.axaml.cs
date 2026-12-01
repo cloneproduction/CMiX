@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Styling;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
@@ -30,6 +31,23 @@ namespace CMiX.UI.Controls
         {
             get => GetValue(CaptionProperty);
             set => SetValue(CaptionProperty, value);
+        }
+
+        // The kind icon after the plus of ToggleButtonPopup. Null shows no kind icon.
+        public static readonly StyledProperty<string?> IconKeyProperty =
+            AvaloniaProperty.Register<ButtonPopup, string?>(nameof(IconKey));
+        public string? IconKey
+        {
+            get => GetValue(IconKeyProperty);
+            set => SetValue(IconKeyProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> IconBrushProperty =
+            AvaloniaProperty.Register<ButtonPopup, IBrush?>(nameof(IconBrush));
+        public IBrush? IconBrush
+        {
+            get => GetValue(IconBrushProperty);
+            set => SetValue(IconBrushProperty, value);
         }
 
         // The theme of the toggle. Null keeps the default theme of a ToggleButton.

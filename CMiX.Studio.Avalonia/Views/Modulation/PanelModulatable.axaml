@@ -14,7 +14,8 @@
     </HeaderedContentControl.Styles>
 
     <HeaderedContentControl.Header>
-        <Views:ModifierManager Caption="Add Modulator" 
+        <Views:ModifierManager Caption="Add Modulator"
+                               Category="Modulator"
                                PanelBackground="{DynamicResource SurfaceCardBrush}" 
                                DataContext="{Binding ModulatorManager}">
             <Views:ModifierManager.AddContent>

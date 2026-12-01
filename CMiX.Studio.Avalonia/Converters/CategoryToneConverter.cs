@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Converters
 {
     // The brush of a row of the tree for a role (a ToneRole name as the parameter): the fill behind a row, or the color of a count
-    // square, for the state of the row. The value is a tree node, a count of a kind or an item of a list. A row of an unknown kind
+    // square, for the state of the row. The value is a tree node, a count of a kind, an item of a list or a tree category. A row of an unknown kind
     // gets a clear brush, so the row still takes the pointer.
     public sealed class CategoryToneConverter : IValueConverter
     {
@@ -34,6 +34,7 @@ namespace CMiX.Studio.Avalonia.Converters
                 TreeNode node => (node.Category, node.ComposableDepth, node.KindDepth),
                 KindCount count => (count.Category, 0, 0),
                 IControl item => (TreeCategories.Of(item), 0, 0),
+                TreeCategory kind => (kind, 0, 0),
                 _ => ((TreeCategory?)null, 0, 0)
             };
 

@@ -99,18 +99,36 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void AddButton_Show_HasACentredPlusAndTheCaptionAsTooltip()
+        public void AddButton_Show_HasThePlusTheKindIconAndTheCaptionFromLeftToRight()
+        {
+            var list = NewList();
+            list.AddCaption = "Add Modulator";
+            list.AddIconKey = "Modulator";
+            Show(list);
+
+            var toggle = AddToggleOf(list);
+            var icons = toggle.GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.IsEffectivelyVisible).ToList();
+            var caption = toggle.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Add Modulator");
+            double Left(Visual part) => part.TranslatePoint(new Point(0, 0), toggle)!.Value.X;
+            double Right(Visual part) => part.TranslatePoint(new Point(part.Bounds.Width, 0), toggle)!.Value.X;
+            var iconCell = (Thickness)Application.Current!.FindResource("IconCellMargin")!;
+            var spacingIcons = (double)Application.Current!.FindResource("SpacingIcons")!;
+
+            Assert.Equal(new[] { "Add", "Modulator" }, icons.Select(icon => icon.IconKey));
+            Assert.Equal(iconCell.Left, Left(icons[0]), 1);
+            Assert.Equal(spacingIcons, Left(icons[1]) - Right(icons[0]), 1);
+            Assert.True(Right(icons[1]) <= Left(caption));
+            Assert.Equal("Add Modulator", ToolTip.GetTip(AddPopupOf(list)));
+        }
+
+        [AvaloniaFact]
+        public void AddButton_ShowWithoutAnIconKey_HasOnlyThePlusBeforeTheCaption()
         {
             var (_, list) = Show(NewList());
 
-            var toggle = AddToggleOf(list);
-            var icon = toggle.GetVisualDescendants().OfType<AppIcon>().Single();
-            var iconCentre = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), toggle)!.Value;
+            var icons = AddToggleOf(list).GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.IsEffectivelyVisible).ToList();
 
-            Assert.Equal("Add", ToolTip.GetTip(AddPopupOf(list)));
-            Assert.Empty(toggle.GetVisualDescendants().OfType<TextBlock>());
-            Assert.Equal(toggle.Bounds.Width / 2, iconCentre.X, 1);
-            Assert.Equal(toggle.Bounds.Height / 2, iconCentre.Y, 1);
+            Assert.Equal("Add", Assert.Single(icons).IconKey);
         }
 
         [AvaloniaFact]

@@ -10,6 +10,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
@@ -78,6 +79,25 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(AddCaptionProperty);
             set => SetValue(AddCaptionProperty, value);
+        }
+
+        // The kind icon of the add button, after its plus.
+        public static readonly StyledProperty<string?> AddIconKeyProperty =
+            AvaloniaProperty.Register<ListPanelItem, string?>(nameof(AddIconKey));
+
+        public string? AddIconKey
+        {
+            get => GetValue(AddIconKeyProperty);
+            set => SetValue(AddIconKeyProperty, value);
+        }
+
+        public static readonly StyledProperty<IBrush?> AddIconBrushProperty =
+            AvaloniaProperty.Register<ListPanelItem, IBrush?>(nameof(AddIconBrush));
+
+        public IBrush? AddIconBrush
+        {
+            get => GetValue(AddIconBrushProperty);
+            set => SetValue(AddIconBrushProperty, value);
         }
 
         // A list that adds one kind sets AddCommand and shows a button instead of the popup.

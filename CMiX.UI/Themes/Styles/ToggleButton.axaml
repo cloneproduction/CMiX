@@ -155,13 +155,31 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:BorderPositioned
-                    Name="border"
-                    ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                    Background="{DynamicResource SurfaceRaisedBrush}"
-                    BorderBrush="{DynamicResource OutlineWidgetBrush}">
-                    <ui:AppIcon Name="icon" HorizontalAlignment="Center" VerticalAlignment="Center" IconKey="Add" />
-                </ui:BorderPositioned>
+                <Panel>
+                    <ui:BorderPositioned
+                        Name="border"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                        Background="{DynamicResource SurfaceRaisedBrush}"
+                        BorderBrush="{DynamicResource OutlineWidgetBrush}" />
+                    <!-- The plus in the place of the chevron of a card, the kind icon of a ButtonPopup in the place of its kind icon, then the caption.
+                         The content is beside the border, not in it, so the outline does not move it: the icons line up with the icons of the cards. -->
+                    <DockPanel>
+                        <ui:StackPanelIcons Margin="{DynamicResource IconCellMargin}" VerticalAlignment="Center">
+                            <ui:AppIcon Name="icon" IconKey="Add" />
+                            <ui:AppIcon
+                                Name="kindIcon"
+                                IconKey="{Binding $parent[ui:ButtonPopup].IconKey}"
+                                CategoryBrush="{Binding $parent[ui:ButtonPopup].IconBrush}"
+                                IsVisible="{Binding $parent[ui:ButtonPopup].IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
+                        </ui:StackPanelIcons>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Padding="{DynamicResource RowNamePadding}"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </DockPanel>
+                </Panel>
             </ControlTemplate>
         </Setter>
 

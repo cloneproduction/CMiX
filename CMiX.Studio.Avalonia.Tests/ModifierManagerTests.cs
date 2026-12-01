@@ -64,6 +64,41 @@ namespace CMiX.Studio.Avalonia.Tests
             item.GetVisualDescendants().OfType<AppIcon>().Single(i => i.IconKey is "Visible" or "NotVisible")
                 .GetVisualAncestors().OfType<ToggleButton>().First();
 
+        [AvaloniaTheory]
+        [InlineData(TreeCategory.Modulator, "Modulator")]
+        [InlineData(TreeCategory.Modifier, "Modifier")]
+        [InlineData(TreeCategory.Filter, "Filter")]
+        public void Show_TheAddButtonOfACategory_ShowsThePlusThenTheIconOfThatKind(TreeCategory category, string iconKey)
+        {
+            var (_, _, view) = Show(0);
+            view.Category = category;
+            Dispatcher.UIThread.RunJobs();
+
+            var addToggle = view.GetVisualDescendants().OfType<ButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
+            var icons = addToggle.GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.IsEffectivelyVisible).ToList();
+
+            Assert.Equal(new[] { "Add", iconKey }, icons.Select(icon => icon.IconKey));
+            Assert.NotNull(icons[1].CategoryBrush);
+            Assert.Contains(addToggle.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Add Modulator");
+        }
+
+        [AvaloniaFact]
+        public void Show_TheAddButton_PutsThePlusUnderTheChevronOfTheCards()
+        {
+            var (_, _, view) = Show(1);
+            view.Category = TreeCategory.Modulator;
+            Dispatcher.UIThread.RunJobs();
+
+            var chevron = Items(view).Single().GetVisualDescendants().OfType<Chevron>().First(c => c.IsEffectivelyVisible);
+            var addToggle = view.GetVisualDescendants().OfType<ButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
+            var plus = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Add");
+            var kind = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Modulator");
+            var cardIcon = Items(view).Single().GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
+
+            Assert.Equal(chevron.TranslatePoint(new Point(chevron.Bounds.Width / 2, 0), view)!.Value.X, plus.TranslatePoint(new Point(plus.Bounds.Width / 2, 0), view)!.Value.X, 1);
+            Assert.Equal(cardIcon.TranslatePoint(new Point(0, 0), view)!.Value.X, kind.TranslatePoint(new Point(0, 0), view)!.Value.X, 1);
+        }
+
         [AvaloniaFact]
         public void Show_TheItems_GivesOnePanelItemWithItsNameForEachItem()
         {

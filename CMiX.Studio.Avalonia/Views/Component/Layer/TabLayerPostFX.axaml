@@ -13,6 +13,7 @@
             IconKey="Filter"
             IconBrush="{DynamicResource CategoryFilterBrush}"
             Caption="Add Filter"
+            Category="Filter"
             Manager="{Binding TextureModifierManager}"
             IsExpanded="True"
             Interface="{x:Type Filters:ITextureFilter}" />

@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
@@ -32,6 +33,15 @@ namespace CMiX.Studio.Avalonia.Views
         {
             get => GetValue(CaptionProperty);
             set => SetValue(CaptionProperty, value);
+        }
+
+        // The kind of the items. The add button shows its icon and its tone after the plus.
+        public static readonly StyledProperty<TreeCategory?> CategoryProperty =
+            AvaloniaProperty.Register<ModifierManager, TreeCategory?>(nameof(Category));
+        public TreeCategory? Category
+        {
+            get => GetValue(CategoryProperty);
+            set => SetValue(CategoryProperty, value);
         }
 
         // Forwarded onto each item's PanelItem; see PanelItem.PanelBackground for why a

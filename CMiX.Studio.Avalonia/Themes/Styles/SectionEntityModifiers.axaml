@@ -20,7 +20,7 @@
                     <ui:ExpanderIndented.Toggles>
                         <Views:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
                     </ui:ExpanderIndented.Toggles>
-                    <Views:ModifierManager Caption="{TemplateBinding Caption}" DataContext="{TemplateBinding Manager}">
+                    <Views:ModifierManager Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
                         <Views:ModifierManager.AddContent>
                             <StackPanel>
                                 <Managers:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" Interface="{TemplateBinding Interface}" />

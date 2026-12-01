@@ -36,6 +36,7 @@
             <Views:ModifierManager
                 x:Name="filterManager"
                 Caption="Add Filter"
+                Category="Filter"
                 DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}">
                 <Views:ModifierManager.AddContent>
                     <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />

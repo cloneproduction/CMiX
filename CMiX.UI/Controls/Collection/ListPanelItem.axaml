@@ -38,6 +38,9 @@
 
                 <ui:ButtonPopup
                     x:Name="addToggle"
+                    Caption="{Binding AddCaption, ElementName=listPanelItem}"
+                    IconKey="{Binding AddIconKey, ElementName=listPanelItem}"
+                    IconBrush="{Binding AddIconBrush, ElementName=listPanelItem}"
                     ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listPanelItem}"
                     IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
                     PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listPanelItem}"
