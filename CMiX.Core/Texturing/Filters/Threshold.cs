@@ -2,49 +2,57 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
+using CMiX.Core.Colors;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
     public partial class Threshold : TextureFilterBase
     {
         public Threshold(PrefabService prefabService,
-                        GenericValue<string> foreground,
-                        GenericValue<string> background,
-                        ModulatableValue<float> smooth,
-                        ModulatableValue<float> thresholdValue,
-                        GenericValue<bool> antialiasing,
-                        GenericValue<bool> invert,
+                        GenericValue<Read> read,
+                        ModulatableValue<float> low,
+                        ModulatableValue<float> high,
+                        ModulatableValue<float> softness,
+                        ModulatableValue<float> blur,
+                        ModulatableValue<float> invert,
+                        GenericValue<Ramp> ramp,
+                        ModulatableValue<float> cycles,
+                        ModulatableValue<float> phase,
                         Blend blend,
                         ModulatorHost modulators)
             : base(prefabService, blend, modulators)
         {
-            Foreground = foreground;
-            Background = background;
-            Antialiasing = antialiasing;
-            Invert = invert;
-
-            Bindables = new List<ModulatableValue<float>> { smooth, thresholdValue };
+            Read = read;
+            Ramp = ramp;
+            Bindables = new List<ModulatableValue<float>> { low, high, softness, blur, invert, cycles, phase };
         }
 
-        public ModulatableValue<float> Smooth => Bindables[0];
-        public ModulatableValue<float> ThresholdValue => Bindables[1];
-        public GenericValue<string> Foreground { get; set; }
-        public GenericValue<string> Background { get; set; }
-        public GenericValue<bool> Antialiasing { get; set; }
-        public GenericValue<bool> Invert { get; set; }
+        public GenericValue<Read> Read { get; set; }
+        public ModulatableValue<float> Low => Bindables[0];
+        public ModulatableValue<float> High => Bindables[1];
+        public ModulatableValue<float> Softness => Bindables[2];
+        public ModulatableValue<float> Blur => Bindables[3];
+        public ModulatableValue<float> Invert => Bindables[4];
+        public GenericValue<Ramp> Ramp { get; set; }
+        public ModulatableValue<float> Cycles => Bindables[5];
+        public ModulatableValue<float> Phase => Bindables[6];
 
         public override IControlModel ToModel()
         {
             var model = new ThresholdModel
             {
-                Foreground = (GenericValueModel<string>)Foreground.ToModel(),
-                Background = (GenericValueModel<string>)Background.ToModel(),
-                Antialiasing = (GenericValueModel<bool>)Antialiasing.ToModel(),
-                Invert = (GenericValueModel<bool>)Invert.ToModel(),
-                Smooth = (ModulatableValueModel<float>)Smooth.ToModel(),
-                ThresholdValue = (ModulatableValueModel<float>)ThresholdValue.ToModel()
+                Read = (GenericValueModel<Read>)Read.ToModel(),
+                Low = (ModulatableValueModel<float>)Low.ToModel(),
+                High = (ModulatableValueModel<float>)High.ToModel(),
+                Softness = (ModulatableValueModel<float>)Softness.ToModel(),
+                Blur = (ModulatableValueModel<float>)Blur.ToModel(),
+                Invert = (ModulatableValueModel<float>)Invert.ToModel(),
+                Ramp = (GenericValueModel<Ramp>)Ramp.ToModel(),
+                Cycles = (ModulatableValueModel<float>)Cycles.ToModel(),
+                Phase = (ModulatableValueModel<float>)Phase.ToModel()
             };
             PopulateBaseModel(model);
             return model;
@@ -54,12 +62,15 @@ namespace CMiX.Core.Texturing.Filters
         {
             var m = (ThresholdModel)model;
             LoadBaseModel(m);
-            Smooth.FromModel(m.Smooth);
-            ThresholdValue.FromModel(m.ThresholdValue);
-            Foreground.FromModel(m.Foreground);
-            Background.FromModel(m.Background);
-            Antialiasing.FromModel(m.Antialiasing);
+            Read.FromModel(m.Read);
+            Low.FromModel(m.Low);
+            High.FromModel(m.High);
+            Softness.FromModel(m.Softness);
+            Blur.FromModel(m.Blur);
             Invert.FromModel(m.Invert);
+            Ramp.FromModel(m.Ramp);
+            Cycles.FromModel(m.Cycles);
+            Phase.FromModel(m.Phase);
         }
     }
 }

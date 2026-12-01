@@ -3,7 +3,9 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="threshold"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -11,43 +13,62 @@
 
   <ui:StackPanelSections>
 
+    <ui:ComboBoxCaptioned
+        Caption="Read"
+        ItemsSource="{x:Static StudioViewModels:EnumProviders.Read}"
+        ResetCommand="{Binding Read.ResetCommand}"
+        SelectedItem="{Binding Read.Value}" />
+
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="Threshold"
-          DataContext="{Binding ThresholdValue}"
+          Caption="Low"
+          DataContext="{Binding Low}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+
+      <Modulation:DragValueModulatable
+          Caption="High"
+          DataContext="{Binding High}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Softness"
+          DataContext="{Binding Softness}"
           Minimum="0"
           ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
 
       <Modulation:DragValueModulatable
-          Caption="Smooth"
-          DataContext="{Binding Smooth}"
+          Caption="Blur"
+          DataContext="{Binding Blur}"
+          Minimum="0"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
+
+      <Modulation:DragValueModulatable
+          Caption="Invert"
+          DataContext="{Binding Invert}"
+          Maximum="1"
           Minimum="0"
           ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
 
     </ui:StackPanelPositioned>
 
+    <Controls:EditorRampValue
+        Caption="Ramp"
+        DataContext="{Binding Ramp}" />
+
     <ui:StackPanelPositioned>
 
-      <ui:SelectorColor
-          Caption="Foreground"
-          DataContext="{Binding Foreground}" />
+      <Modulation:DragValueModulatable
+          Caption="Cycles"
+          DataContext="{Binding Cycles}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
 
-      <ui:SelectorColor
-          Caption="Background"
-          DataContext="{Binding Background}" />
+      <Modulation:DragValueModulatable
+          Caption="Phase"
+          DataContext="{Binding Phase}"
+          ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=threshold}" />
 
     </ui:StackPanelPositioned>
-
-    <ui:ToggleButtonCaptioned
-        Caption="Invert"
-        IsChecked="{Binding Invert.Value}"
-        ResetCommand="{Binding Invert.ResetCommand}" />
-
-    <ui:ToggleButtonCaptioned
-        Caption="Antialiasing"
-        IsChecked="{Binding Antialiasing.Value}"
-        ResetCommand="{Binding Antialiasing.ResetCommand}" />
 
   </ui:StackPanelSections>
 

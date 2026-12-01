@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CMiX.Engine\csharp\CMiX.Shaders\src\CMiX.Shaders.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="CMiX.Core.Tests" />
   </ItemGroup>
 

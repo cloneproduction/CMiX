@@ -60,18 +60,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Reset_TheThresholdAntialiasingToggle_RestoresTheModelDefault()
+        public void Reset_TheSetAlphaKeepOriginalAlphaToggle_RestoresTheModelDefault()
         {
-            var threshold = (Threshold)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Threshold));
-            var view = new Views.Threshold { DataContext = threshold };
+            var setAlpha = (SetAlpha)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SetAlpha));
+            var view = new Views.SetAlpha { DataContext = setAlpha };
             Host(view);
-            Assert.True(threshold.Antialiasing.Value);
-            threshold.Antialiasing.Value = false;
+            Assert.True(setAlpha.KeepOriginalAlpha.Value);
+            setAlpha.KeepOriginalAlpha.Value = false;
 
-            var toggle = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Caption == "Antialiasing");
+            var toggle = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Caption == "Keep Original Alpha");
             toggle.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
 
-            Assert.True(threshold.Antialiasing.Value);
+            Assert.True(setAlpha.KeepOriginalAlpha.Value);
         }
 
         [AvaloniaFact]

@@ -105,6 +105,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public static CMiX.Core.Texturing.Filters.AlphaChannel[] AlphaChannel { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.AlphaChannel>();
 
+        public static CMiX.Shaders.Read[] Read { get; } =
+            Enum.GetValues<CMiX.Shaders.Read>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 

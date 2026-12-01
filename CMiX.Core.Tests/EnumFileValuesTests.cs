@@ -53,6 +53,7 @@ namespace CMiX.Core.Tests
             { typeof(GradientMeshType), ["Linear", "Spectral"] },
             { typeof(TweenerTransition), ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circular", "Elastic", "Back", "Bounce"] },
             { typeof(TweenerMode), ["In", "Out", "InOut", "OutIn"] },
+            { typeof(Shaders.Read), ["Luma", "Red", "Green", "Blue", "Alpha", "Hue", "Saturation", "Value", "Lightness", "Cyan", "Magenta", "Yellow", "Black", "OklabL", "Max", "Average", "Length"] },
         };
 
         [Theory]
