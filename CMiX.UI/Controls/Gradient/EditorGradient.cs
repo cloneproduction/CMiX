@@ -36,6 +36,7 @@ namespace CMiX.UI.Controls.Gradient
         private ToggleButton? _color;
         private ColorPickerBase? _picker;
         private GradientStops? _subscribed;
+        private DragGradientStop? _drag;
         private bool _refreshing;
 
         // The default stops are made per control, so two editors never share one.
@@ -147,7 +148,12 @@ namespace CMiX.UI.Controls.Gradient
                 _remove.Click += Remove_Click;
             _bar?.AddHandler(PointerPressedEvent, Bar_PointerPressed);
             if (_handles != null)
+            {
                 _handles.SizeChanged += Handles_SizeChanged;
+                _handles.PointerMoved += Handles_PointerMoved;
+                _handles.PointerReleased += Handles_PointerReleased;
+                _handles.PointerCaptureLost += Handles_PointerCaptureLost;
+            }
             if (_index != null)
                 _index.PropertyChanged += Index_PropertyChanged;
             if (_position != null)
@@ -164,7 +170,12 @@ namespace CMiX.UI.Controls.Gradient
                 _remove.Click -= Remove_Click;
             _bar?.RemoveHandler(PointerPressedEvent, Bar_PointerPressed);
             if (_handles != null)
+            {
                 _handles.SizeChanged -= Handles_SizeChanged;
+                _handles.PointerMoved -= Handles_PointerMoved;
+                _handles.PointerReleased -= Handles_PointerReleased;
+                _handles.PointerCaptureLost -= Handles_PointerCaptureLost;
+            }
             if (_index != null)
                 _index.PropertyChanged -= Index_PropertyChanged;
             if (_position != null)
@@ -191,6 +202,22 @@ namespace CMiX.UI.Controls.Gradient
         }
 
         private void Handles_SizeChanged(object? sender, SizeChangedEventArgs e) => RebuildHandles();
+
+        private void Handles_PointerMoved(object? sender, PointerEventArgs e) => _drag?.Follow(e);
+
+        private void Handles_PointerReleased(object? sender, PointerReleasedEventArgs e)
+        {
+            EndDrag();
+            e.Pointer.Capture(null);
+        }
+
+        private void Handles_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
+
+        private void EndDrag()
+        {
+            _drag?.CommitMode();
+            _drag = null;
+        }
 
         private void Index_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -276,12 +303,15 @@ namespace CMiX.UI.Controls.Gradient
             }
         }
 
+        // A press on a handle selects its stop and starts the drag of it.
         private void Handle_PointerPressed(int index, PointerPressedEventArgs e)
         {
-            if (Stops == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (Stops == null || _handles == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             Stops.Select(index);
+            EndDrag();
+            _drag = DragGradientStop.Start(this, Stops, _handles, e);
             e.Handled = true;
         }
 

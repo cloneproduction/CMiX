@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -14,6 +15,7 @@ using CMiX.UI.Controls.Gradient;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
 using Xunit;
 using GradientStops = CMiX.UI.Controls.Gradient.GradientStops;
 
@@ -46,6 +48,49 @@ namespace CMiX.UI.Tests
 
         private static void Click(Shown shown, Control target) =>
             PointerInput.Click(shown.Window, target, MouseButton.Left);
+
+        // The window has room around the editor, so the mouse reaches the handles at both ends.
+        private static Shown ShowWithRoom(GradientStops stops)
+        {
+            var editor = new EditorGradient { Stops = stops, ResetCommand = new RelayCommand(() => { }) };
+            var window = TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 300);
+            TestWindow.Render();
+            return new Shown(window, editor);
+        }
+
+        // The lower half of the handle, out of the bar.
+        private static Point OnHandle(Shown shown, int index)
+        {
+            var handle = Handles(shown.Editor)[index];
+            return handle.TranslatePoint(new Point(handle.Bounds.Width / 2, handle.Bounds.Height * 0.75), shown.Window)!.Value;
+        }
+
+        private static Point OnHandles(Shown shown, double position)
+        {
+            var canvas = Part<Canvas>(shown.Editor, "PART_Handles");
+            return canvas.TranslatePoint(new Point(canvas.Bounds.Width * position, canvas.Bounds.Height * 0.75), shown.Window)!.Value;
+        }
+
+        private static void Hold(Shown shown, Point at)
+        {
+            shown.Window.MouseMove(at);
+            shown.Window.MouseDown(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void MoveTo(Shown shown, Point to)
+        {
+            shown.Window.MouseMove(to);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void Release(Shown shown, Point at)
+        {
+            shown.Window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static float[] Positions(EditorGradient editor) => editor.Stops!.Stops.Select(stop => stop.Position).ToArray();
 
         [AvaloniaFact]
         public void Template_Applied_HasTheParts()
@@ -108,6 +153,76 @@ namespace CMiX.UI.Tests
             Assert.Equal(0, Part<DragValueInteger>(shown.Editor, "PART_Index").Value);
             Assert.Equal(0, Part<DragValue>(shown.Editor, "PART_Position").Value);
             Assert.Equal(Colors.Black, Picker(shown.Editor).SelectedColor);
+        }
+
+        [AvaloniaFact]
+        public void Drag_TheFirstHandleToTheMiddle_MovesItToHalfAndKeepsTheOrder()
+        {
+            var shown = ShowWithRoom(GradientStops.Default());
+
+            Hold(shown, OnHandle(shown, 0));
+            MoveTo(shown, OnHandles(shown, 0.25));
+            MoveTo(shown, OnHandles(shown, 0.5));
+            Release(shown, OnHandles(shown, 0.5));
+
+            Assert.Equal(new[] { 0.5f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
+            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.True(Handles(shown.Editor)[0].IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Drag_PastTheNextHandle_ChangesTheIndexOfTheStopAndKeepsItActive()
+        {
+            var stops = GradientStops.Default();
+            stops.Add(0.25f);
+            var shown = ShowWithRoom(stops);
+
+            Hold(shown, OnHandle(shown, 0));
+            MoveTo(shown, OnHandles(shown, 0.5));
+            MoveTo(shown, OnHandles(shown, 0.75));
+            Release(shown, OnHandles(shown, 0.75));
+
+            Assert.Equal(new[] { 0.25f, 0.75f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
+            Assert.Equal(1, stops.ActiveIndex);
+            Assert.Equal("#FF000000", stops.Active.Color);
+            Assert.True(Handles(shown.Editor)[1].IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Drag_RightPress_GivesTheStartPositionBackAndOpensNoMenu()
+        {
+            var shown = ShowWithRoom(GradientStops.Default());
+
+            Hold(shown, OnHandle(shown, 0));
+            MoveTo(shown, OnHandles(shown, 0.25));
+            MoveTo(shown, OnHandles(shown, 0.5));
+            Assert.Equal(0.5f, shown.Editor.Stops!.Active.Position, 2);
+            var at = OnHandles(shown, 0.5);
+            shown.Window.MouseDown(at, MouseButton.Right);
+            shown.Window.MouseUp(at, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            MoveTo(shown, OnHandles(shown, 0.75));
+            Release(shown, OnHandles(shown, 0.75));
+
+            Assert.Equal(new[] { 0f, 1f }, Positions(shown.Editor));
+            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Drag_LeftPressOutside_KeepsThePositionAndEndsTheDrag()
+        {
+            var shown = ShowWithRoom(GradientStops.Default());
+
+            Hold(shown, OnHandle(shown, 0));
+            MoveTo(shown, OnHandles(shown, 0.25));
+            MoveTo(shown, OnHandles(shown, 0.5));
+            shown.Window.MouseDown(new Point(5, 5), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            MoveTo(shown, OnHandles(shown, 0.75));
+            Release(shown, OnHandles(shown, 0.75));
+
+            Assert.Equal(new[] { 0.5f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
         }
 
         [AvaloniaFact]
