@@ -194,7 +194,7 @@ namespace CMiX.Studio.Avalonia.Tests
         };
 
         [AvaloniaTheory]
-        [InlineData("PanelFilter")]
+        [MemberData(nameof(PanelsWithAToggle))]
         public void Show_TheHeaderToggleOfAPanel_SitsInTheIconCellAfterTheChevron(string panel)
         {
             var view = Create(panel);

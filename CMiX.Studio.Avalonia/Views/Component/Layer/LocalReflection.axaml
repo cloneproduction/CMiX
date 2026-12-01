@@ -5,17 +5,14 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="localReflection">
 
-    <ui:ExpanderIndented>
+    <ui:ExpanderIndented Header="Local Reflection">
 
-        <ui:ExpanderIndented.Header>
-            <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
-                <ui:ToggleButtonCMiX
-                    IsChecked="{Binding DataContext.IsEnabled.Value, ElementName=localReflection, Mode=TwoWay}"
-                    ResetCommand="{Binding DataContext.IsEnabled.ResetCommand, ElementName=localReflection}"
-                    Theme="{DynamicResource ToggleButtonBox}" />
-                <TextBlock Text="Local Reflection" />
-            </DockPanel>
-        </ui:ExpanderIndented.Header>
+        <ui:ExpanderIndented.IconContent>
+            <ui:ToggleButtonCMiX
+                IsChecked="{Binding DataContext.IsEnabled.Value, ElementName=localReflection, Mode=TwoWay}"
+                ResetCommand="{Binding DataContext.IsEnabled.ResetCommand, ElementName=localReflection}"
+                Theme="{DynamicResource ToggleButtonBox}" />
+        </ui:ExpanderIndented.IconContent>
 
         <Border IsEnabled="{Binding IsEnabled.Value}">
 
