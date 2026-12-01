@@ -76,7 +76,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(2, screen.Escapes);
         }
 
-        // A plain TextBox ignores Escape, such as the HEX box of the color picker.
+        // A plain TextBox ignores Escape.
         [AvaloniaFact]
         public void RightPress_OutsideAFieldThatIgnoresEscape_MovesTheFocusAway()
         {

@@ -30,6 +30,10 @@ namespace CMiX.UI.Interaction
             if (HasModeAncestor(field))
                 return;
 
+            // TextEdit ends the typing of this field itself.
+            if (TextEdit.IsSetOn(field))
+                return;
+
             End(field);
             field.SetValue(TypingMode.PressProperty, PressEndsMode.Start(field, new TypingMode(field)));
         }

@@ -1,0 +1,133 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using CMiX.UI.Interaction;
+using CMiX.UI.Tests.Support;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Xunit;
+
+namespace CMiX.UI.Tests
+{
+    // The typed text of a TextBox with TextEdit.Text goes to the source only on a commit. A cancel puts back the old text.
+    public class TextEditTests
+    {
+        private sealed class Model : ObservableObject
+        {
+            private string _name = "First";
+
+            public string Name
+            {
+                get => _name;
+                set => SetProperty(ref _name, value);
+            }
+        }
+
+        private sealed class Scene
+        {
+            public Model Model { get; } = new();
+            public TextBox Box { get; } = new() { Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
+            public Border Other { get; } = new()
+            {
+                Width = 100,
+                Height = 30,
+                Background = Brushes.Gray,
+                ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Other" } } },
+            };
+            public Window Window { get; }
+
+            public Scene()
+            {
+                Box.Bind(TextEdit.TextProperty, new Binding(nameof(Model.Name)) { Source = Model });
+                Window = TestWindow.ShowWithoutClips(new StackPanel { Children = { Box, Other } }, 400, 200);
+            }
+
+            public void Type(string text)
+            {
+                Box.Focus();
+                Dispatcher.UIThread.RunJobs();
+                Box.SelectAll();
+                KeyInput.TypeOnFocus(Box, text);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Type_InTheBox_LeavesTheSource()
+        {
+            var scene = new Scene();
+
+            scene.Type("Second");
+
+            Assert.Equal("Second", scene.Box.Text);
+            Assert.Equal("First", scene.Model.Name);
+        }
+
+        [AvaloniaFact]
+        public void Enter_AfterTyping_CommitsTheTextAndEndsTheFocus()
+        {
+            var scene = new Scene();
+            scene.Type("Second");
+
+            KeyInput.Press(scene.Box, Key.Enter);
+
+            Assert.Equal("Second", scene.Model.Name);
+            Assert.Equal("Second", scene.Box.Text);
+            Assert.False(scene.Box.IsKeyboardFocusWithin);
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_Outside_CommitsTheText()
+        {
+            var scene = new Scene();
+            scene.Type("Second");
+
+            PointerInput.Click(scene.Window, scene.Other, MouseButton.Left);
+
+            Assert.Equal("Second", scene.Model.Name);
+            Assert.False(scene.Box.IsKeyboardFocusWithin);
+        }
+
+        [AvaloniaFact]
+        public void Escape_AfterTyping_PutsBackTheOldTextAndLeavesTheSource()
+        {
+            var scene = new Scene();
+            scene.Type("Second");
+
+            KeyInput.Press(scene.Box, Key.Escape);
+
+            Assert.Equal("First", scene.Box.Text);
+            Assert.Equal("First", scene.Model.Name);
+            Assert.False(scene.Box.IsKeyboardFocusWithin);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_Outside_PutsBackTheOldTextEndsTheFocusAndOpensNoMenu()
+        {
+            var scene = new Scene();
+            scene.Type("Second");
+
+            PointerInput.Click(scene.Window, scene.Other, MouseButton.Right);
+
+            Assert.Equal("First", scene.Box.Text);
+            Assert.Equal("First", scene.Model.Name);
+            Assert.False(scene.Box.IsKeyboardFocusWithin);
+            Assert.False(scene.Other.ContextMenu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Source_ChangedOutsideAnEdit_ShowsInTheBox()
+        {
+            var scene = new Scene();
+
+            scene.Model.Name = "Third";
+
+            Assert.Equal("Third", scene.Box.Text);
+        }
+    }
+}

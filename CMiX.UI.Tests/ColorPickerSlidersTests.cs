@@ -1,10 +1,13 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Xunit;
 using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Tests.Support;
 
 namespace CMiX.UI.Tests
 {
@@ -67,6 +70,28 @@ namespace CMiX.UI.Tests
             Assert.True(hexBox.IsEffectivelyEnabled);
             Assert.Equal(1, hexBox.Opacity);
             Assert.Equal(2, picker.GetVisualDescendants().OfType<RadioButton>().Count());
+        }
+
+        [AvaloniaFact]
+        public void HexBox_Typing_ChangesTheColorOnlyOnEnter()
+        {
+            var picker = new ColorPickerSliders();
+            var window = new Window { Content = picker, Width = 400, Height = 800 };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var before = picker.SelectedColor;
+            var hexBox = picker.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "hexBox");
+            hexBox.Focus();
+            Dispatcher.UIThread.RunJobs();
+            hexBox.SelectAll();
+
+            KeyInput.TypeOnFocus(hexBox, "#FF112233");
+
+            Assert.Equal(before, picker.SelectedColor);
+
+            KeyInput.Press(hexBox, Key.Enter);
+
+            Assert.Equal(Color.Parse("#FF112233"), picker.SelectedColor);
         }
     }
 }

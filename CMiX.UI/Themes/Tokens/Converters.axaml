@@ -6,6 +6,7 @@
     <ui:ColorToBrushConverter x:Key="ColorToBrush" />
     <ui:HexToBrushConverter x:Key="HexToBrush" />
     <ui:HexToColorConverter x:Key="HexToColor" />
+    <ui:ColorToHexConverter x:Key="ColorToHex" />
     <ui:ColorToNoAlphaConverter x:Key="ColorToNoAlpha" />
     <ui:RampToBrushConverter x:Key="RampToBrush" />
 
