@@ -1,0 +1,65 @@
+// The base of every uber filter. It works in composition space: it moves the input, calls Core, blends and mixes.
+shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
+{
+    [Default(1, 1, 1, 1)]
+    compose ComputeFloat4 Mix;
+
+    // The identity. A rotation or a scale is single machine.
+    float4x4 Transform = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+
+    [EnumType("CMiX.Shaders.SampleMode, CMiX.Shaders")]
+    int SampleMode = 1;
+
+    [EnumType("CMiX.Shaders.BlendMode, CMiX.Shaders")]
+    int BlendMode;
+
+    bool ComputeAlpha = true;
+
+    // cuv is the position on the whole composition, 0 to 1.
+    abstract float4 Core(float2 cuv, float4 src);
+
+    float2 CompositionUV()
+    {
+        return (float2(CompositionTexelIndex(streams.TexCoord, ViewSize)) + 0.5) / CompositionResolution;
+    }
+
+    // The integer composition texel of this pixel: the same bits on every machine. Hashes start here.
+    int2 CompositionTexel()
+    {
+        return CompositionTexelIndex(streams.TexCoord, ViewSize);
+    }
+
+    float2 Aspect()
+    {
+        return float2(CompositionResolution.x / CompositionResolution.y, 1);
+    }
+
+    // Turns around the composition center with the composition aspect.
+    float2 TransformedUV()
+    {
+        float2 centered = (CompositionUV() - 0.5) * Aspect();
+        return mul(float4(centered, 0, 1), Transform).xy / Aspect() + 0.5;
+    }
+
+    // Reads a tile texture at a composition position.
+    float4 SampleComposition(Texture2D t, float2 cuv)
+    {
+        float2 uv = CompositionToTileUV(cuv);
+        switch (SampleMode)
+        {
+            case 0: return t.Sample(PointSampler, uv);
+            case 2: return SampleCubicBSpline(t, LinearClamp, uv);
+            case 3: return SampleCubicCatmullRom(t, LinearClamp, uv);
+            default: return t.SampleLevel(LinearClamp, uv, 0);
+        }
+    }
+
+    stage override float4 Shading()
+    {
+        float4 col = InTex0();
+        float2 cuv = TransformedUV();
+        float4 src = SampleComposition(Texture0, cuv);
+        float4 b = Blend(col, Core(cuv, src), 1, ComputeAlpha, BlendMode);
+        return lerp(col, b, Mix.Compute());
+    }
+};

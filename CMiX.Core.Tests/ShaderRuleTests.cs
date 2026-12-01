@@ -25,6 +25,7 @@ namespace CMiX.Core.Tests
         private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*(\w+)\s*\(", RegexOptions.Compiled);
 
         private static readonly string[] UberBases = { "CMiXFilterBase", "CMiXSourceBase", "CMiXMixerBase" };
+        private static readonly string[] OldBases = { "FilterBase", "MixerBase" };
 
         // A file (the end of its path) and why it breaks the rule. The test fails for an entry that no longer breaks it.
         private static readonly (string File, string Reason)[] AllowedViewSize =
@@ -79,6 +80,26 @@ namespace CMiX.Core.Tests
 
                 if (TextureSource.IsMatch(code) && !bases.Contains("CMiXSourceBase"))
                     wrong.Add($"{Relative(file)} is a [TextureSource] and does not inherit CMiXSourceBase");
+            }
+
+            Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+        }
+
+        [Fact]
+        public void Shader_InThePackage_KeepsTheKindOfItsBase()
+        {
+            var wrong = new List<string>();
+
+            foreach (var file in Shaders(PackageFolder))
+            {
+                var code = Code(file);
+                var bases = Bases(code);
+
+                if (bases.Contains("CMiXSourceBase") && !TextureSource.IsMatch(code))
+                    wrong.Add($"{Relative(file)} inherits CMiXSourceBase and is not a [TextureSource]");
+
+                foreach (var name in OldBases.Where(bases.Contains))
+                    wrong.Add($"{Relative(file)} inherits {name}. Use the CMiX base");
             }
 
             Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
