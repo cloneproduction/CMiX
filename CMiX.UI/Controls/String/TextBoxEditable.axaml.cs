@@ -65,12 +65,14 @@ namespace CMiX.UI.Controls.String
             set => SetValue(IsReadOnlyProperty, value);
         }
 
-        private PressEndsMode? _modePress;
         private TopLevel? _topLevel;
         private readonly ContextMenuGuard _contextMenuGuard;
+        private readonly TextEdit _edit;
 
         static TextBoxEditable()
         {
+            TextEdit.EndedEvent.AddClassHandler<TextBoxEditable>((textbox, _) => textbox.SetCurrentValue(IsEditingProperty, false));
+
             IsEditingProperty.Changed.AddClassHandler<TextBoxEditable>((textbox, e) =>
             {
                 if (!e.GetNewValue<bool>())
@@ -95,6 +97,7 @@ namespace CMiX.UI.Controls.String
             SetInputVisible(false);
             // The menu of a row must not open in the edit mode.
             _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing);
+            _edit = TextEdit.Of(inputValue);
             DoubleTapped += TextBoxEditable_DoubleTapped;
             AddHandler(PointerPressedEvent, TextBoxEditable_PointerPressed, RoutingStrategies.Tunnel);
         }
@@ -139,26 +142,10 @@ namespace CMiX.UI.Controls.String
         public bool IsOnText(Visual source) =>
             ReferenceEquals(source, textDisplay) || VisualContainment.Contains(inputValue, source);
 
-        protected override void OnKeyDown(KeyEventArgs e)
-        {
-            if (e.Key == Key.Escape)
-            {
-                CancelEdit();
-                e.Handled = true;
-                return;
-            }
-
-            if (e.Key == Key.Enter)
-            {
-                OnSwitchToNormalMode();
-                e.Handled = true;
-                return;
-            }
-        }
-
-        // The edit ends and the old text stays. The input has no binding, so Text still holds the old text.
+        // The edit ends and the old text stays. TextEdit writes Text only on a commit.
         private void CancelEdit()
         {
+            _edit.CancelMode();
             SetCurrentValue(IsEditingProperty, false);
         }
 
@@ -177,34 +164,25 @@ namespace CMiX.UI.Controls.String
 
         void IModeTemporary.CancelMode() => CancelEdit();
 
-        protected override void OnLostFocus(RoutedEventArgs e)
-        {
-            OnSwitchToNormalMode();
-            base.OnLostFocus(e);
-        }
-
         private void OnSwitchToEditingMode()
         {
             SetInputVisible(true);
             HookTopLevelEvents();
-            inputValue.Text = Text;
             inputValue.Focus();
             inputValue.SelectAll();
         }
 
-        // The edit ends with the text of the input. An empty text is not a name: the old text stays.
-        // Only an edit that is on holds a text to commit. Out of an edit, the input holds the text of the last edit.
+        // The edit ends with the text of the input. The converter of the input keeps the old text for an empty text.
         private void OnSwitchToNormalMode()
         {
-            if (IsEditing && !string.IsNullOrWhiteSpace(inputValue.Text))
-                SetCurrentValue(TextProperty, inputValue.Text);
-
+            _edit.CommitMode();
             SetCurrentValue(IsEditingProperty, false);
         }
 
-        // The input hides and the handlers go when IsEditing becomes false.
+        // The input hides and the handlers go when IsEditing becomes false. An edit that ends from outside loses its typed text.
         private void OnEditEnded()
         {
+            _edit.CancelMode();
             SetInputVisible(false);
             UnhookTopLevelEvents();
         }
@@ -216,15 +194,12 @@ namespace CMiX.UI.Controls.String
             if (_topLevel == null)
                 return;
 
-            _modePress = PressEndsMode.Start(inputValue, this);
             _topLevel.AddHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged, RoutingStrategies.Bubble, true);
             _topLevel.SizeChanged += ParentTopLevel_SizeChanged;
         }
 
         private void UnhookTopLevelEvents()
         {
-            _modePress?.Dispose();
-            _modePress = null;
             if (_topLevel != null)
             {
                 _topLevel.RemoveHandler(PointerWheelChangedEvent, ParentTopLevel_PointerWheelChanged);

@@ -6,6 +6,10 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="textBoxEditable">
 
+    <UserControl.Resources>
+        <local:TextNotBlankConverter x:Key="TextNotBlank" />
+    </UserControl.Resources>
+
     <Grid
         Height="{DynamicResource ControlHeightMD}"
         Background="Transparent">
@@ -37,10 +41,12 @@
                 Content="{Binding Suffix, ElementName=textBoxEditable}" />
         </StackPanel>
 
-        <!-- The input has no binding to Text: it gets the text when the edit starts, and gives it back when the edit ends.
+        <!-- TextEdit gives the typed text to Text only on a commit, and an empty text not at all.
              So the text of the owner never holds a half edited or an empty text. -->
         <TextBox
             x:Name="inputValue"
+            ui:TextEdit.Converter="{StaticResource TextNotBlank}"
+            ui:TextEdit.Text="{Binding Text, ElementName=textBoxEditable, Mode=TwoWay, Converter={StaticResource TextNotBlank}}"
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxEditable}"
             VerticalAlignment="Center"
             VerticalContentAlignment="Center"
