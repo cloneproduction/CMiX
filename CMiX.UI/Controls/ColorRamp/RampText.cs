@@ -7,27 +7,27 @@ using System.Globalization;
 using System.Linq;
 using Avalonia.Media;
 
-namespace CMiX.UI.Controls.Gradient
+namespace CMiX.UI.Controls.ColorRamp
 {
     // The stops of a gradient as text, for Copy and Paste: one #AARRGGBB@position per stop, comma separated.
-    public static class GradientStopsText
+    public static class RampText
     {
         private const char StopSeparator = ',';
         private const char PositionSeparator = '@';
         private const int MinimumCount = 2;
 
-        public static string Format(GradientStops stops) =>
+        public static string Format(Ramp stops) =>
             string.Join(StopSeparator, stops.Stops.Select(stop =>
                 stop.Color + PositionSeparator + stop.Position.ToString("R", CultureInfo.InvariantCulture)));
 
         // A color is #AARRGGBB, #RRGGBB or the name of a color. A position is from 0 to 1. The last stop is active.
-        public static bool TryParse(string? text, out GradientStops stops)
+        public static bool TryParse(string? text, out Ramp stops)
         {
-            stops = GradientStops.Default();
+            stops = Ramp.Default();
             if (string.IsNullOrWhiteSpace(text))
                 return false;
 
-            var parsed = new List<GradientStop>();
+            var parsed = new List<RampStop>();
             foreach (var part in text.Split(StopSeparator))
             {
                 if (!TryParseStop(part, out var stop))
@@ -43,9 +43,9 @@ namespace CMiX.UI.Controls.Gradient
             return true;
         }
 
-        private static bool TryParseStop(string part, out GradientStop stop)
+        private static bool TryParseStop(string part, out RampStop stop)
         {
-            stop = new GradientStop(0f, string.Empty);
+            stop = new RampStop(0f, string.Empty);
             var pieces = part.Trim().Split(PositionSeparator);
             if (pieces.Length != 2)
                 return false;
@@ -59,12 +59,12 @@ namespace CMiX.UI.Controls.Gradient
             if (position < 0f || position > 1f)
                 return false;
 
-            stop = new GradientStop(position, "#" + color.ToUInt32().ToString("X8", CultureInfo.InvariantCulture));
+            stop = new RampStop(position, "#" + color.ToUInt32().ToString("X8", CultureInfo.InvariantCulture));
             return true;
         }
 
         // The default stops take the first and the last position, the other stops are added, then every stop takes its color.
-        private static void Build(GradientStops stops, List<GradientStop> sorted)
+        private static void Build(Ramp stops, List<RampStop> sorted)
         {
             stops.Move(1, sorted[sorted.Count - 1].Position);
             stops.Move(0, sorted[0].Position);

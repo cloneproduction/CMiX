@@ -1,10 +1,10 @@
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
-using CMiX.UI.Controls.Gradient;
+using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Vector;
 using CMiX.UI.Menus;
@@ -154,14 +154,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void EditorGradient_WithResetCommand_HasTheRowsWithoutResetAllAndAResetThatRunsIt()
+        public void EditorRamp_WithResetCommand_HasTheRowsWithoutResetAllAndAResetThatRunsIt()
         {
             var ran = false;
-            var editor = new EditorGradient { Caption = "Gradient", ResetCommand = new RelayCommand(() => ran = true) };
+            var editor = new EditorRamp { Caption = "Ramp", ResetCommand = new RelayCommand(() => ran = true) };
             TestWindow.Show(editor, 300, 300);
 
             var rows = Rows(editor);
-            Assert.Equal(new object?[] { "Gradient", "-", "Copy", "Paste", "-", "Reset" }, rows.Select(r => r.Header).ToArray());
+            Assert.Equal(new object?[] { "Ramp", "-", "Copy", "Paste", "-", "Reset" }, rows.Select(r => r.Header).ToArray());
             Assert.DoesNotContain(rows, r => Equals(r.Header, "Reset All"));
             rows.Single(r => Equals(r.Header, "Reset")).Command!.Execute(null);
 

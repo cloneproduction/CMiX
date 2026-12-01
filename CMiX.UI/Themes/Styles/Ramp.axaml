@@ -8,8 +8,8 @@
     </ResourceDictionary.MergedDictionaries>
 
     <!-- The editor of a gradient: the add and remove buttons, the bar with the handles under it, the index and the position
-         of the active stop, and its color. EditorGradient finds the parts by name. -->
-    <ControlTheme x:Key="{x:Type ui:EditorGradient}" TargetType="ui:EditorGradient">
+         of the active stop, and its color. EditorRamp finds the parts by name. -->
+    <ControlTheme x:Key="{x:Type ui:EditorRamp}" TargetType="ui:EditorRamp">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Template">
             <ControlTemplate>
@@ -21,9 +21,9 @@
                     </ui:StackPanelIcons>
 
                     <Grid RowDefinitions="Auto,Auto">
-                        <Panel Height="{DynamicResource ControlHeightMD}" Margin="{DynamicResource GradientBarInset}">
+                        <Panel Height="{DynamicResource ControlHeightMD}" Margin="{DynamicResource RampBarInset}">
                             <ui:BorderPositioned Name="PART_Bar" Background="{DynamicResource CheckerboardBrush}">
-                                <ui:BorderPositioned Name="PART_Fill" Background="{Binding Stops, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource GradientToBrush}}" />
+                                <ui:BorderPositioned Name="PART_Fill" Background="{Binding Stops, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource RampToBrush}}" />
                             </ui:BorderPositioned>
                             <ui:BorderPositioned BorderBrush="{DynamicResource OutlineWidgetBrush}" IsHitTestVisible="False" />
                         </Panel>
@@ -69,7 +69,7 @@
     </ControlTheme>
 
     <!-- The handle of one stop of a gradient. The active stop is checked: it has the accent fill and a line above it, over the bar. -->
-    <ControlTheme x:Key="ToggleButtonGradientStop" TargetType="ToggleButton">
+    <ControlTheme x:Key="ToggleButtonRampStop" TargetType="ToggleButton">
         <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
         <Setter Property="ClipToBounds" Value="False" />

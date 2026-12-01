@@ -17,13 +17,13 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Menus;
 
-namespace CMiX.UI.Controls.Gradient
+namespace CMiX.UI.Controls.ColorRamp
 {
     // Edits the color stops of a gradient: a bar with one handle per stop, the add and remove buttons,
     // the index and the position of the active stop, and its color.
-    public class EditorGradient : TemplatedControl, IValueText, ICaptioned
+    public class EditorRamp : TemplatedControl, IValueText, ICaptioned
     {
-        private const string HandleThemeKey = "ToggleButtonGradientStop";
+        private const string HandleThemeKey = "ToggleButtonRampStop";
         private const string HandleSizeKey = "ControlHeightXS";
 
         private Button? _add;
@@ -34,21 +34,21 @@ namespace CMiX.UI.Controls.Gradient
         private DragValue? _index;
         private ToggleButton? _color;
         private ColorPickerBase? _picker;
-        private GradientStops? _subscribed;
-        private DragGradientStop? _drag;
+        private Ramp? _subscribed;
+        private DragRampStop? _drag;
         private bool _refreshing;
 
         // The default stops are made per control, so two editors never share one.
-        public EditorGradient()
+        public EditorRamp()
         {
-            SetCurrentValue(StopsProperty, GradientStops.Default());
+            SetCurrentValue(StopsProperty, Ramp.Default());
             ContextMenuGuard.Install(this);
             ValueMenu.Follow(this, ResetCommandProperty);
         }
 
-        public static readonly StyledProperty<GradientStops?> StopsProperty =
-            AvaloniaProperty.Register<EditorGradient, GradientStops?>(nameof(Stops), defaultBindingMode: BindingMode.TwoWay);
-        public GradientStops? Stops
+        public static readonly StyledProperty<Ramp?> StopsProperty =
+            AvaloniaProperty.Register<EditorRamp, Ramp?>(nameof(Stops), defaultBindingMode: BindingMode.TwoWay);
+        public Ramp? Stops
         {
             get => GetValue(StopsProperty);
             set => SetValue(StopsProperty, value);
@@ -56,7 +56,7 @@ namespace CMiX.UI.Controls.Gradient
 
         // The index of the active stop. A write selects that stop. It is a double for the index field, which shows whole numbers.
         public static readonly StyledProperty<double> ActiveIndexProperty =
-            AvaloniaProperty.Register<EditorGradient, double>(nameof(ActiveIndex), defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<EditorRamp, double>(nameof(ActiveIndex), defaultBindingMode: BindingMode.TwoWay);
         public double ActiveIndex
         {
             get => GetValue(ActiveIndexProperty);
@@ -65,7 +65,7 @@ namespace CMiX.UI.Controls.Gradient
 
         // The position of the active stop. A write moves that stop.
         public static readonly StyledProperty<double> ActivePositionProperty =
-            AvaloniaProperty.Register<EditorGradient, double>(nameof(ActivePosition), defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<EditorRamp, double>(nameof(ActivePosition), defaultBindingMode: BindingMode.TwoWay);
         public double ActivePosition
         {
             get => GetValue(ActivePositionProperty);
@@ -73,7 +73,7 @@ namespace CMiX.UI.Controls.Gradient
         }
 
         public static readonly StyledProperty<string> CaptionProperty =
-            AvaloniaProperty.Register<EditorGradient, string>(nameof(Caption), string.Empty);
+            AvaloniaProperty.Register<EditorRamp, string>(nameof(Caption), string.Empty);
         public string Caption
         {
             get => GetValue(CaptionProperty);
@@ -81,7 +81,7 @@ namespace CMiX.UI.Controls.Gradient
         }
 
         public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-            AvaloniaProperty.Register<EditorGradient, ICommand?>(nameof(ResetCommand));
+            AvaloniaProperty.Register<EditorRamp, ICommand?>(nameof(ResetCommand));
         public ICommand? ResetCommand
         {
             get => GetValue(ResetCommandProperty);
@@ -90,13 +90,13 @@ namespace CMiX.UI.Controls.Gradient
 
         bool IValueText.CanCopyValueText() => Stops != null;
 
-        string IValueText.CopyValueText() => Stops == null ? string.Empty : GradientStopsText.Format(Stops);
+        string IValueText.CopyValueText() => Stops == null ? string.Empty : RampText.Format(Stops);
 
-        bool IValueText.CanPasteValueText(string? text) => GradientStopsText.TryParse(text, out _);
+        bool IValueText.CanPasteValueText(string? text) => RampText.TryParse(text, out _);
 
         void IValueText.PasteValueText(string? text)
         {
-            if (GradientStopsText.TryParse(text, out var stops))
+            if (RampText.TryParse(text, out var stops))
                 Stops = stops;
         }
 
@@ -170,7 +170,7 @@ namespace CMiX.UI.Controls.Gradient
             Stops.Move(Stops.ActiveIndex, (float)ActivePosition);
         }
 
-        private void Subscribe(GradientStops? stops)
+        private void Subscribe(Ramp? stops)
         {
             if (ReferenceEquals(_subscribed, stops))
                 return;
@@ -336,7 +336,7 @@ namespace CMiX.UI.Controls.Gradient
             Stops.Select(index);
             Focus();
             EndDrag();
-            _drag = DragGradientStop.Start(this, Stops, _handles, HandleSize(), e);
+            _drag = DragRampStop.Start(this, Stops, _handles, HandleSize(), e);
             e.Handled = true;
         }
 

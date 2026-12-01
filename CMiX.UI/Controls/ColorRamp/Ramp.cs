@@ -6,20 +6,20 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 
-namespace CMiX.UI.Controls.Gradient
+namespace CMiX.UI.Controls.ColorRamp
 {
     // The color stops of a gradient, in the order of the position, two at least, and the active stop.
-    public sealed class GradientStops
+    public sealed class Ramp
     {
         private const string Black = "#FF000000";
         private const string White = "#FFFFFFFF";
         private const int MinimumCount = 2;
 
-        private readonly List<GradientStop> _stops;
-        private readonly ReadOnlyCollection<GradientStop> _stopsReadOnly;
+        private readonly List<RampStop> _stops;
+        private readonly ReadOnlyCollection<RampStop> _stopsReadOnly;
         private int _activeIndex;
 
-        private GradientStops(List<GradientStop> stops, int activeIndex)
+        private Ramp(List<RampStop> stops, int activeIndex)
         {
             _stops = stops;
             _stopsReadOnly = stops.AsReadOnly();
@@ -28,13 +28,13 @@ namespace CMiX.UI.Controls.Gradient
 
         public event EventHandler? Changed;
 
-        public IReadOnlyList<GradientStop> Stops => _stopsReadOnly;
+        public IReadOnlyList<RampStop> Stops => _stopsReadOnly;
 
         public int ActiveIndex => _activeIndex;
 
-        public GradientStop Active => _stops[_activeIndex];
+        public RampStop Active => _stops[_activeIndex];
 
-        public static GradientStops Default() => new GradientStops(DefaultStops(), 1);
+        public static Ramp Default() => new Ramp(DefaultStops(), 1);
 
         public void Add(float position)
         {
@@ -42,7 +42,7 @@ namespace CMiX.UI.Controls.Gradient
                 return;
 
             var clamped = Math.Clamp(position, 0f, 1f);
-            var stop = new GradientStop(clamped, ColorAt(clamped));
+            var stop = new RampStop(clamped, ColorAt(clamped));
             _activeIndex = Insert(stop);
             OnChanged();
         }
@@ -57,7 +57,7 @@ namespace CMiX.UI.Controls.Gradient
             var left = _stops[rightIndex - 1];
             var right = _stops[rightIndex];
             var position = (left.Position + right.Position) / 2f;
-            _stops.Insert(rightIndex, new GradientStop(position, ColorAt(position)));
+            _stops.Insert(rightIndex, new RampStop(position, ColorAt(position)));
             _activeIndex = rightIndex;
             OnChanged();
         }
@@ -153,14 +153,14 @@ namespace CMiX.UI.Controls.Gradient
             return FormatHex(Lerp(from, to, amount));
         }
 
-        private static List<GradientStop> DefaultStops() => new List<GradientStop>
+        private static List<RampStop> DefaultStops() => new List<RampStop>
         {
-            new GradientStop(0f, Black),
-            new GradientStop(1f, White),
+            new RampStop(0f, Black),
+            new RampStop(1f, White),
         };
 
         // Puts the stop after every stop at the same position or before it, and gives its index.
-        private int Insert(GradientStop stop)
+        private int Insert(RampStop stop)
         {
             var index = 0;
             while (index < _stops.Count && _stops[index].Position <= stop.Position)
@@ -170,7 +170,7 @@ namespace CMiX.UI.Controls.Gradient
             return index;
         }
 
-        private bool IsSameStops(List<GradientStop> other)
+        private bool IsSameStops(List<RampStop> other)
         {
             if (_stops.Count != other.Count)
                 return false;

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
@@ -8,14 +8,14 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace CMiX.UI.Controls.Gradient
+namespace CMiX.UI.Controls.ColorRamp
 {
     // A horizontal LinearGradientBrush with one stop per stop of the gradient.
-    public class GradientToBrushConverter : IValueConverter
+    public class RampToBrushConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (value is not GradientStops stops)
+            if (value is not Ramp stops)
                 return null;
 
             var brush = new LinearGradientBrush

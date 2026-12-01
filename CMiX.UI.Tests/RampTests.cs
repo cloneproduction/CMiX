@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Linq;
-using CMiX.UI.Controls.Gradient;
+using CMiX.UI.Controls.ColorRamp;
 using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    public class GradientStopsTests
+    public class RampTests
     {
-        private static float[] Positions(GradientStops gradient) => gradient.Stops.Select(s => s.Position).ToArray();
+        private static float[] Positions(Ramp gradient) => gradient.Stops.Select(s => s.Position).ToArray();
 
         [Fact]
         public void Default_NewGradient_HasBlackAndWhiteAndTheLastStopActive()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
 
             Assert.Equal(new[] { 0f, 1f }, Positions(gradient));
             Assert.Equal("#FF000000", gradient.Stops[0].Color);
@@ -26,7 +26,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Add_APosition_KeepsTheOrderAndTakesTheColorThere()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
 
             gradient.Add(0.25f);
 
@@ -38,7 +38,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void AddBetween_TheLastStopActive_PutsTheStopHalfwayToTheStopBeforeAndMakesItActive()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Add(0.5f);
             gradient.Select(2);
 
@@ -51,7 +51,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void AddBetween_TheFirstStopActive_PutsTheStopHalfwayToTheStopAfter()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Select(0);
 
             gradient.AddBetween();
@@ -64,7 +64,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Remove_TwoStops_KeepsTwoStops()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
 
             gradient.Remove();
 
@@ -75,7 +75,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Remove_TheLastStopActive_MovesTheActiveIndexToTheStopBefore()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Add(0.5f);
             gradient.Select(2);
 
@@ -88,7 +88,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Remove_TheFirstStopActive_KeepsTheActiveIndexAtZero()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Add(0.5f);
             gradient.Select(0);
 
@@ -101,7 +101,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Move_PastAnotherStop_KeepsTheOrderAndTheActiveIndexFollowsTheMovedStop()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Add(0.25f);
             var moved = gradient.Active;
 
@@ -116,7 +116,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Move_OutsideZeroAndOne_ClampsToZeroAndOne()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Add(0.5f);
 
             gradient.Move(1, -3f);
@@ -129,7 +129,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void SetColor_AHex_ChangesTheActiveStopOnly()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
 
             gradient.SetColor("#80FF0000");
 
@@ -140,7 +140,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void ColorAt_HalfwayBetweenBlackAndWhite_RoundsAwayFromZero()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
 
             Assert.Equal("#FF808080", gradient.ColorAt(0.5f));
         }
@@ -148,7 +148,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void ColorAt_TwoColorsWithAlpha_InterpolatesTheAlphaToo()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Select(0);
             gradient.SetColor("#00000000");
 
@@ -158,7 +158,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void ColorAt_OutsideTheFirstAndTheLastStop_HoldsTheirColor()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Move(0, 0.2f);
             gradient.Move(1, 0.8f);
 
@@ -169,7 +169,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Reset_AfterEdits_GivesTheDefault()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             gradient.Add(0.3f);
             gradient.SetColor("#FF00FF00");
             gradient.Move(0, 0.1f);
@@ -185,7 +185,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Changed_EveryEdit_IsRaisedOnce()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             var count = 0;
             gradient.Changed += (_, _) => count++;
 
@@ -208,7 +208,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Changed_AnEditThatChangesNothing_IsNotRaised()
         {
-            var gradient = GradientStops.Default();
+            var gradient = Ramp.Default();
             var count = 0;
             gradient.Changed += (_, _) => count++;
 

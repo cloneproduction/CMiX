@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -11,13 +11,13 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Gradient;
+using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups;
 using CMiX.UI.Rows;
-using GradientStops = CMiX.UI.Controls.Gradient.GradientStops;
+using Ramp = CMiX.UI.Controls.ColorRamp.Ramp;
 
 namespace CMiX.UI.Gallery
 {
@@ -61,7 +61,7 @@ namespace CMiX.UI.Gallery
             sections.Children.Add(PanelFocus());
             sections.Children.Add(KeyCaps());
             sections.Children.Add(HintStrips());
-            sections.Children.Add(Gradient());
+            sections.Children.Add(RampEditor());
         }
 
         // The switcher starts at the role itself, so the Gallery shows the theme as it is.
@@ -439,13 +439,13 @@ namespace CMiX.UI.Gallery
             return Frame("Key hint strip", "hintstrip", column);
         }
 
-        // The gradient editor (EditorGradient) on the default stops, black to white.
-        private Control Gradient()
+        // The gradient editor (EditorRamp) on the default stops, black to white.
+        private Control RampEditor()
         {
-            var editor = new EditorGradient { Caption = "Gradient", Stops = GradientStops.Default(), Width = 260 };
+            var editor = new EditorRamp { Caption = "Ramp", Stops = Ramp.Default(), Width = 260 };
             var holder = new StackPanel { Spacing = 4, Margin = new Thickness(8) };
             holder.Children.Add(editor);
-            return Frame("Gradient editor", "gradient", holder);
+            return Frame("Ramp editor", "ramp", holder);
         }
 
         // ------------------------------------------------------------------ states

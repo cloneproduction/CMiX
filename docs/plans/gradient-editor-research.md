@@ -9,7 +9,7 @@ Every tool has the same shape: a horizontal bar that shows the gradient, handles
 selected stop under the bar. The selected stop is bound to the fields: a click on a handle fills the fields, a change in
 the fields moves or recolors the handle. CMiX takes the Blender shape: one row of stops with the alpha inside the color,
 `+` and `-`, Position and Color of the active stop. No existing Avalonia control does this; CMiX.UI gets its own,
-`EditorGradient`.
+`EditorRamp`.
 
 ## Decision of the owner, 2026-12-01
 
@@ -17,7 +17,7 @@ CMiX gets the Blender Color Ramp. In the first version: the bar, the handles wit
 Position and the Color with alpha of the active stop, a click on the bar to add, a drag to move, Delete to remove, Reset
 to black and white. In a later version, when a preset needs it: the Tools menu (Flip, Distribute, Eyedropper), the
 Interpolation modes (Linear, Ease, B-Spline, Cardinal, Constant) and the Color Mode (RGB, HSV, HSL). The interpolation of
-the first version is linear on encoded values. The control is `EditorGradient` in CMiX.UI; it belongs to the next
+the first version is linear on encoded values. The control is `EditorRamp` in CMiX.UI; it belongs to the next
 project, the CMiX integration of the uber shaders.
 
 ## 1. How the tools do it
@@ -45,14 +45,14 @@ Two families:
 
 - The official `ColorPicker` and `ColorView` (Avalonia.Controls.ColorPicker) edit one color: a spectrum, a palette and
   component sliders. No gradient stops. `ColorSlider` is a building block.
-- `GradientStop` of Avalonia is a brush part: `Color` and `Offset` 0 to 1. It is the natural model of a stop.
+- `RampStop` of Avalonia is a brush part: `Color` and `Offset` 0 to 1. It is the natural model of a stop.
 - `Svg.Editor.Avalonia` (Svg.Skia, MIT, wieslawsoltes) has a `GradientStopsEditorView` inside its SVG editor, tied to
   its dialogs and result models. Not a standalone control; a reference for the code, not a dependency.
 - No other Avalonia gradient editor was found. CMiX.UI writes its own.
 
 ## 3. Proposal for CMiX.UI
 
-The control `EditorGradient`, kind first (Editor is a CMiX kind), in `CMiX.UI/Controls/Gradient/` (the folder of its
+The control `EditorRamp`, kind first (Editor is a CMiX kind), in `CMiX.UI/Controls/ColorRamp/` (the folder of its
 job, with its rules and its converter). It follows the Blender shape:
 
 | Part | What it is | Kit part |
@@ -74,12 +74,12 @@ Interactions, as Blender and Figma:
 - No interpolation mode and no color mode now: the stops interpolate linear on encoded values, by the color space
   decision. A mode comes when a preset needs it.
 
-The value: `Gradient`, a list of `GradientStop` (Position 0 to 1, Color with alpha) and the index of the active stop,
+The value: `Gradient`, a list of `RampStop` (Position 0 to 1, Color with alpha) and the index of the active stop,
 as a `...Value` with a `ResetCommand`, so the Reset menu and the undo work as for a color. The engine of the next project
 bakes the stops into the 256 by 1 strip on Input 2 and connects it; a document of vvvv alone uses a Gradient node.
 
 The mockup `uber-gradient.html` already shows this shape. It lacks the click on the bar and the drag, which a mockup
 cannot show.
 
-Tests when it is built: `EditorGradientTests` in CMiX.UI.Tests (select, add between, add on the bar, move keeps the
+Tests when it is built: `EditorRampTests` in CMiX.UI.Tests (select, add between, add on the bar, move keeps the
 order, remove keeps two stops, Reset), `ValueResetMenuTests` for the Reset menu, `SizeLiteralTests`.

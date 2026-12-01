@@ -11,25 +11,25 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.ColorPicker;
-using CMiX.UI.Controls.Gradient;
+using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
-using GradientStops = CMiX.UI.Controls.Gradient.GradientStops;
+using Ramp = CMiX.UI.Controls.ColorRamp.Ramp;
 
 namespace CMiX.UI.Tests
 {
     // The gradient editor: the handles follow the stops, the bar and the buttons add and remove stops,
     // and the fields and the color button show and write the active stop.
-    public class EditorGradientTests
+    public class EditorRampTests
     {
-        private sealed record Shown(Window Window, EditorGradient Editor);
+        private sealed record Shown(Window Window, EditorRamp Editor);
 
-        private static Shown Show(GradientStops? stops = null)
+        private static Shown Show(Ramp? stops = null)
         {
-            var editor = new EditorGradient();
+            var editor = new EditorRamp();
             if (stops != null)
                 editor.Stops = stops;
             var window = TestWindow.Show(editor, 300, 300);
@@ -37,22 +37,22 @@ namespace CMiX.UI.Tests
             return new Shown(window, editor);
         }
 
-        private static T Part<T>(EditorGradient editor, string name) where T : Control => Parts.Find<T>(editor, name);
+        private static T Part<T>(EditorRamp editor, string name) where T : Control => Parts.Find<T>(editor, name);
 
         // The picker is in the popup, out of the visual tree while the popup is closed.
-        private static ColorPickerFull Picker(EditorGradient editor) =>
+        private static ColorPickerFull Picker(EditorRamp editor) =>
             (ColorPickerFull)((PopupFrame)Part<Popup>(editor, "PART_Popup").Child!).Content!;
 
-        private static ToggleButton[] Handles(EditorGradient editor) =>
+        private static ToggleButton[] Handles(EditorRamp editor) =>
             Part<Canvas>(editor, "PART_Handles").Children.OfType<ToggleButton>().ToArray();
 
         private static void Click(Shown shown, Control target) =>
             PointerInput.Click(shown.Window, target, MouseButton.Left);
 
         // The window has room around the editor, so the mouse reaches the handles at both ends.
-        private static Shown ShowWithRoom(GradientStops stops)
+        private static Shown ShowWithRoom(Ramp stops)
         {
-            var editor = new EditorGradient { Stops = stops, ResetCommand = new RelayCommand(() => { }) };
+            var editor = new EditorRamp { Stops = stops, ResetCommand = new RelayCommand(() => { }) };
             var window = TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 300);
             TestWindow.Render();
             return new Shown(window, editor);
@@ -92,7 +92,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static float[] Positions(EditorGradient editor) => editor.Stops!.Stops.Select(stop => stop.Position).ToArray();
+        private static float[] Positions(EditorRamp editor) => editor.Stops!.Stops.Select(stop => stop.Position).ToArray();
 
         [AvaloniaFact]
         public void Template_Applied_HasTheParts()
@@ -112,8 +112,8 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Stops_TwoEditors_HaveTheirOwnDefault()
         {
-            var first = new EditorGradient();
-            var second = new EditorGradient();
+            var first = new EditorRamp();
+            var second = new EditorRamp();
 
             Assert.NotNull(first.Stops);
             Assert.NotSame(first.Stops, second.Stops);
@@ -160,7 +160,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_TheFirstHandleToTheMiddle_MovesItToHalfAndKeepsTheOrder()
         {
-            var shown = ShowWithRoom(GradientStops.Default());
+            var shown = ShowWithRoom(Ramp.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -175,7 +175,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_PastTheNextHandle_ChangesTheIndexOfTheStopAndKeepsItActive()
         {
-            var stops = GradientStops.Default();
+            var stops = Ramp.Default();
             stops.Add(0.25f);
             var shown = ShowWithRoom(stops);
 
@@ -193,7 +193,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_RightPress_GivesTheStartPositionBackAndOpensNoMenu()
         {
-            var shown = ShowWithRoom(GradientStops.Default());
+            var shown = ShowWithRoom(Ramp.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -214,7 +214,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_LeftPressOutside_KeepsThePositionAndEndsTheDrag()
         {
-            var shown = ShowWithRoom(GradientStops.Default());
+            var shown = ShowWithRoom(Ramp.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -230,7 +230,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void DeleteKey_AfterAPressOnAHandle_RemovesTheActiveStop()
         {
-            var stops = GradientStops.Default();
+            var stops = Ramp.Default();
             stops.Add(0.25f);
             var shown = Show(stops);
 
@@ -244,7 +244,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void DeleteKey_InAField_RemovesNoStop()
         {
-            var stops = GradientStops.Default();
+            var stops = Ramp.Default();
             stops.Add(0.25f);
             var shown = Show(stops);
 
@@ -382,7 +382,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void ColorButton_AnotherActiveStop_ShowsItsColor()
         {
-            var stops = GradientStops.Default();
+            var stops = Ramp.Default();
             var shown = Show(stops);
             var button = Part<ToggleButton>(shown.Editor, "PART_Color");
             Assert.Equal(Colors.White, ((ISolidColorBrush)button.Background!).Color);
@@ -398,9 +398,9 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Stops_AnotherInstance_StopsFollowingTheOldOne()
         {
-            var old = GradientStops.Default();
+            var old = Ramp.Default();
             var shown = Show(old);
-            shown.Editor.Stops = GradientStops.Default();
+            shown.Editor.Stops = Ramp.Default();
 
             old.AddBetween();
             Dispatcher.UIThread.RunJobs();
@@ -411,25 +411,25 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void ValueText_CopyThenPaste_GivesTheSameStops()
         {
-            var stops = GradientStops.Default();
+            var stops = Ramp.Default();
             stops.Add(0.25f);
             stops.SetColor("#80102030");
             var shown = Show(stops);
             var valueText = (IValueText)shown.Editor;
 
             var text = valueText.CopyValueText();
-            var other = new EditorGradient();
+            var other = new EditorRamp();
             Assert.True(((IValueText)other).CanPasteValueText(text));
             ((IValueText)other).PasteValueText(text);
 
             Assert.Equal("#FF000000@0,#80102030@0.25,#FFFFFFFF@1", text);
-            Assert.Equal(text, GradientStopsText.Format(other.Stops!));
+            Assert.Equal(text, RampText.Format(other.Stops!));
         }
 
         [AvaloniaFact]
         public void ValueText_NotAGradient_CannotBePasted()
         {
-            IValueText valueText = new EditorGradient();
+            IValueText valueText = new EditorRamp();
 
             Assert.False(valueText.CanPasteValueText("#FF000000@0"));
             Assert.False(valueText.CanPasteValueText("red"));

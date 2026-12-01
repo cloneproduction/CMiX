@@ -7,7 +7,7 @@
     <ui:HexToBrushConverter x:Key="HexToBrush" />
     <ui:ColorToHexConverter x:Key="ColorToHex" />
     <ui:ColorToNoAlphaConverter x:Key="ColorToNoAlpha" />
-    <ui:GradientToBrushConverter x:Key="GradientToBrush" />
+    <ui:RampToBrushConverter x:Key="RampToBrush" />
 
     <ui:DoubleToStringConverter x:Key="DoubleToString" />
     <ui:KeyGestureTextConverter x:Key="KeyGestureText" />

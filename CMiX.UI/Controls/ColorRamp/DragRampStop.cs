@@ -8,12 +8,12 @@ using Avalonia.Input;
 using CMiX.UI.Drag;
 using CMiX.UI.Interaction;
 
-namespace CMiX.UI.Controls.Gradient
+namespace CMiX.UI.Controls.ColorRamp
 {
-    // The drag of the active stop of an EditorGradient along the handles. A right press puts back the position of the start. One instance for each drag.
-    internal sealed class DragGradientStop : IModeTemporary
+    // The drag of the active stop of an EditorRamp along the handles. A right press puts back the position of the start. One instance for each drag.
+    internal sealed class DragRampStop : IModeTemporary
     {
-        private readonly GradientStops _stops;
+        private readonly Ramp _stops;
         private readonly Control _area;
         private readonly Point _pressed;
         private readonly float _startPosition;
@@ -23,7 +23,7 @@ namespace CMiX.UI.Controls.Gradient
         private bool _dragging;
         private bool _ended;
 
-        private DragGradientStop(GradientStops stops, Control area, double handleSize, Point pressed, float startPosition, IValueDrag? handle)
+        private DragRampStop(Ramp stops, Control area, double handleSize, Point pressed, float startPosition, IValueDrag? handle)
         {
             _handleSize = handleSize;
             _stops = stops;
@@ -34,9 +34,9 @@ namespace CMiX.UI.Controls.Gradient
         }
 
         // The area holds the handles and gets the pointer. The handles are made again on each change, so they cannot keep it.
-        public static DragGradientStop Start(EditorGradient owner, GradientStops stops, Control area, double handleSize, PointerPressedEventArgs e)
+        public static DragRampStop Start(EditorRamp owner, Ramp stops, Control area, double handleSize, PointerPressedEventArgs e)
         {
-            var drag = new DragGradientStop(stops, area, handleSize, e.GetPosition(area), stops.Active.Position, InteractionHost.BeginDrag(owner.DataContext));
+            var drag = new DragRampStop(stops, area, handleSize, e.GetPosition(area), stops.Active.Position, InteractionHost.BeginDrag(owner.DataContext));
             e.Pointer.Capture(area);
             drag._pressEnds = PressEndsMode.StartTakingClick(owner, drag);
             return drag;

@@ -1,12 +1,12 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.UI.Controls.Gradient
+namespace CMiX.UI.Controls.ColorRamp
 {
     // One color of a gradient: the position from 0 to 1 and the color as #AARRGGBB.
-    public sealed class GradientStop
+    public sealed class RampStop
     {
-        public GradientStop(float position, string color)
+        public RampStop(float position, string color)
         {
             Position = position;
             Color = color;
@@ -16,8 +16,8 @@ namespace CMiX.UI.Controls.Gradient
 
         public string Color { get; }
 
-        public GradientStop AtPosition(float position) => new GradientStop(position, Color);
+        public RampStop AtPosition(float position) => new RampStop(position, Color);
 
-        public GradientStop WithColor(string color) => new GradientStop(Position, color);
+        public RampStop WithColor(string color) => new RampStop(Position, color);
     }
 }
