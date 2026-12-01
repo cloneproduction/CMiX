@@ -73,6 +73,7 @@ namespace CMiX.UI.Popups
                 AssociatedObject.Closed -= OnClosed;
             }
             RemoveChildHandlers();
+            UnwatchWindow();
             closer.Stop();
         }
 
@@ -114,7 +115,32 @@ namespace CMiX.UI.Popups
         {
             AddChildHandlers();
             UpdateCloser();
+            WatchWindow();
         }
+
+        private Window? watchedWindow;
+
+        // The popup is its own window on top of every other. A click in another application deactivates the window of
+        // CMiX, and the popup would stay above that application. So it closes.
+        private void WatchWindow()
+        {
+            if (ParentTopLevel is not Window window || watchedWindow != null)
+                return;
+
+            watchedWindow = window;
+            window.Deactivated += OnWindowDeactivated;
+        }
+
+        private void UnwatchWindow()
+        {
+            if (watchedWindow == null)
+                return;
+
+            watchedWindow.Deactivated -= OnWindowDeactivated;
+            watchedWindow = null;
+        }
+
+        private void OnWindowDeactivated(object? sender, EventArgs e) => ClosePopup();
 
         // The closer runs while the popup is open. It starts only while ClosesOnPointerAway is true.
         private void UpdateCloser()
@@ -129,6 +155,7 @@ namespace CMiX.UI.Popups
         {
             closer.Stop();
             RemoveChildHandlers();
+            UnwatchWindow();
             var mainWindow = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
             mainWindow?.Focus();
         }

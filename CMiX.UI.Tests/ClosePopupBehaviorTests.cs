@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.Xaml.Interactivity;
 using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;
@@ -60,6 +61,20 @@ namespace CMiX.UI.Tests
             PointerInput.Move(window, new Point(5, 5));
 
             Assert.False(popup.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void WindowDeactivated_WhileThePopupIsOpen_ClosesThePopup()
+        {
+            var (window, swatch, popup) = ShowSelectorWithOpenPopup();
+
+            // What Windows calls when the user clicks in another application. The callback is internal to Avalonia.
+            var deactivated = (System.Action)typeof(IWindowBaseImpl).GetProperty("Deactivated")!.GetValue(window.PlatformImpl)!;
+            deactivated();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(popup.IsOpen);
+            Assert.False(swatch.IsChecked);
         }
 
         [AvaloniaFact]
