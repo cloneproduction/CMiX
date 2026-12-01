@@ -24,6 +24,7 @@
             <DataTemplate>
 
                 <ui:PanelItem
+                    Theme="{StaticResource PanelItemModifier}"
                     Title="{Binding PrefabService.Name.Value}"
                     IconKey="{Binding Converter={StaticResource ItemIconKey}}"
                     IconBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"

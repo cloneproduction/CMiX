@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
-    <!-- The card of a layer or a composition: the name is editable and the header has the mask and the eye, without a close button. -->
+    <!-- The card of a layer or a composition: the name is editable and the header has the toggles of the item, without a close button. -->
     <ControlTheme
         x:Key="PanelItemComposable"
         BasedOn="{StaticResource {x:Type ui:PanelItem}}"
@@ -14,7 +14,26 @@
 
         <Setter Property="Toggles">
             <Template>
-                <Views:TogglesComposable />
+                <Views:TogglesComposable Classes="card" />
+            </Template>
+        </Setter>
+    </ControlTheme>
+
+    <!-- The card of a filter, a modifier or a modulator: the toggles of the item, then the close button. -->
+    <ControlTheme
+        x:Key="PanelItemModifier"
+        BasedOn="{StaticResource {x:Type ui:PanelItem}}"
+        TargetType="ui:PanelItem">
+
+        <Setter Property="Toggles">
+            <Template>
+                <ui:StackPanelIcons>
+                    <Views:TogglesComposable Classes="card" />
+                    <ui:ButtonIcon
+                        Command="{Binding $parent[ui:PanelItem].CloseCommand}"
+                        CommandParameter="{Binding $parent[ui:PanelItem].CloseCommandParameter}"
+                        IconKey="Close" />
+                </ui:StackPanelIcons>
             </Template>
         </Setter>
     </ControlTheme>

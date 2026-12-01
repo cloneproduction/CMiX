@@ -110,12 +110,41 @@ namespace CMiX.Studio.Avalonia.Tests
         // The header of the card comes before the body in the tree.
         private static ToggleButton HeaderOf(PanelItem item) => item.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Name == "PART_toggle");
 
-        // A point on the header of a card between the end of the title and the eye.
+        // A point on the header of a card between the end of the title and the first toggle.
         private static Point EmptyAreaOf(Window window, PanelItem item)
         {
             var header = HeaderOf(item);
-            var eye = EyeOf(item).TranslatePoint(new Point(0, 0), header)!.Value.X;
-            return header.TranslatePoint(new Point(eye - 10, header.Bounds.Height / 2), window)!.Value;
+            var toggles = item.GetVisualDescendants().OfType<Views.TogglesComposable>().Single().TranslatePoint(new Point(0, 0), header)!.Value.X;
+            return header.TranslatePoint(new Point(toggles - 10, header.Bounds.Height / 2), window)!.Value;
+        }
+
+        [AvaloniaFact]
+        public void Show_ACard_HasTheSoloTheEyeAndTheCloseButtonAndNoEmptySlot()
+        {
+            var (_, _, view) = Show(1);
+            var item = Items(view).Single();
+
+            var toggles = item.GetVisualDescendants().OfType<ToggleButton>()
+                .Where(toggle => toggle.IsEffectivelyVisible && toggle.Name != "PART_toggle").ToList();
+
+            Assert.Equal(2, toggles.Count);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonSolo"), toggles[0].Theme);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), toggles[1].Theme);
+            Assert.NotNull(ButtonWithIcon(item, "Close"));
+            Assert.Equal(2, item.GetVisualDescendants().OfType<Border>().Count(border => border.Classes.Contains("slot") && border.IsEffectivelyVisible));
+        }
+
+        [AvaloniaFact]
+        public void Click_TheSolo_WritesTheSoloOfTheItem()
+        {
+            var (manager, window, view) = Show(1);
+            var modulator = manager.ManagerData.Items.Cast<IModulator>().Single();
+            var solo = Items(view).Single().GetVisualDescendants().OfType<ToggleButton>()
+                .Single(toggle => ReferenceEquals(toggle.Theme, Application.Current!.FindResource("ToggleButtonSolo")));
+
+            solo.IsChecked = true;
+
+            Assert.True(modulator.PrefabService.Solo.Value);
         }
 
         private static Point TitleOf(Window window, PanelItem item)

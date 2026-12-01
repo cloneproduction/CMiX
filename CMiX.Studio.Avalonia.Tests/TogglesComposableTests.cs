@@ -103,6 +103,32 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Show_AnEntityOnACard_HidesTheEmptyFiltersAndMaskSlots()
+        {
+            var toggles = new TogglesComposable { DataContext = Create(typeof(Entity)) };
+            toggles.Classes.Add("card");
+            windows.Add(new Window { Width = 300, Height = 100, Content = toggles }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var slots = Slots(toggles);
+
+            Assert.Equal(2, slots.Count);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonSolo"), Visible(slots[0])!.Theme);
+            Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), Visible(slots[1])!.Theme);
+        }
+
+        [AvaloniaFact]
+        public void Show_ALayerWithAFilterOnACard_KeepsTheFourSlots()
+        {
+            var toggles = new TogglesComposable { DataContext = LayerWithAFilter() };
+            toggles.Classes.Add("card");
+            windows.Add(new Window { Width = 300, Height = 100, Content = toggles }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(4, Slots(toggles).Count);
+        }
+
+        [AvaloniaFact]
         public void Show_AGroup_HasFourEmptySlots()
         {
             var slots = Slots(Show(null));
