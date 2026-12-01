@@ -186,7 +186,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (row, _, name) = ShowIcon(_ => { });
             var window = (Window)TopLevel.GetTopLevel(row)!;
-            var toggle = row.GetVisualDescendants().OfType<ToggleButton>().First();
+            var toggle = row.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.IsEffectivelyVisible);
 
             window.MouseDown(toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value, MouseButton.Left);
             Assert.False(row.DragHandleIsPressed);
