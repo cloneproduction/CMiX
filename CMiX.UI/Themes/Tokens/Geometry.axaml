@@ -10,8 +10,6 @@
 
     <!-- Control heights -->
     <x:Double x:Key="ControlHeightXS">14</x:Double>
-    <!-- Half of ControlHeightXS on each side: the bar of a gradient editor is inset, so a handle at an end stays inside the control. -->
-    <Thickness x:Key="RampBarInset">7,0,7,0</Thickness>
     <x:Double x:Key="ControlHeightMD">24</x:Double>
     <x:Double x:Key="ControlHeightXL">28</x:Double>
     <x:Double x:Key="ControlHeightXXL">32</x:Double>

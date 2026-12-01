@@ -15,13 +15,13 @@
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingXS}">
 
-                    <ui:StackPanelIcons ui:ButtonLook.Surface="Raised">
+                    <ui:StackPanelIcons>
                         <ui:ButtonIcon Name="PART_Add" IconKey="Add" />
                         <ui:ButtonIcon Name="PART_Remove" IconKey="Remove" />
                     </ui:StackPanelIcons>
 
                     <Grid RowDefinitions="Auto,Auto">
-                        <Panel Height="{DynamicResource ControlHeightMD}" Margin="{DynamicResource RampBarInset}">
+                        <Panel Height="{DynamicResource ControlHeightMD}">
                             <ui:BorderPositioned Name="PART_Bar" Background="{DynamicResource CheckerboardBrush}">
                                 <ui:BorderPositioned Name="PART_Fill" Background="{Binding Stops, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource RampToBrush}}" />
                             </ui:BorderPositioned>
