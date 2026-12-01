@@ -123,3 +123,22 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 
+## Uber test patch
+
+This patch compares one uber shader of the package `CMiX.Shaders` with its old VL.Addons node in vvvv 8.0-0123.
+
+1. Build the DLL of the package: run `dotnet build src` in `CMiX.Engine\csharp\CMiX.Shaders`.
+2. In vvvv, add the folder `CMiX.Engine\csharp` as a package repository. vvvv then finds the package folder `CMiX.Shaders`.
+3. Create `CMiX.Shaders.vl` in vvvv in the folder `CMiX.Shaders`. The `.vl` file must have the name of the folder.
+4. Create a test document. Reference VL.Stride, VL.Addons.Stride and `CMiX.Shaders`.
+5. Connect a 4K picture to the old node and to the uber node.
+6. On the uber node, set `Composition Resolution` to the size of the texture, `Tile Offset` to (0, 0) and `Tile Size` to (1, 1). This is the identity.
+7. Set the pins of the uber node to the values of a preset. Set the old node to the same look.
+8. Show the two outputs side by side. Connect them to a Difference, then to a Max over the frame. The Max is the largest difference.
+9. Measure the frame time of both nodes with a GPU timer of VL.Stride. Search the help browser for Profiler, GPU, Timer and Query. Step 3.6 of the plan records the node that works.
+10. Do the four tile tests of the section Verification:
+    * The identity: test 2.
+    * Two overlapping tiles, subtracted: test 3.
+    * The pad at zero: test 4.
+    * The mip alignment: test 5.
+
