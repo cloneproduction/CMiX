@@ -14,6 +14,7 @@ using Avalonia.Styling;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Drag;
 using CMiX.UI.Menus;
 using CMiX.UI.Themes;
 
@@ -21,7 +22,7 @@ namespace CMiX.UI.Controls.ColorRamp
 {
     // Edits the color stops of a gradient: a bar with one handle per stop, the add and remove buttons,
     // the index and the position of the active stop, and its color.
-    public class EditorRamp : TemplatedControl, IValueText, ICaptioned
+    public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
     {
         private const string HandleThemeKey = "ToggleButtonRampStop";
         private const string HandleSizeKey = "ControlHeightXS";
@@ -35,7 +36,13 @@ namespace CMiX.UI.Controls.ColorRamp
         private ToggleButton? _color;
         private ColorPickerBase? _picker;
         private Ramp? _subscribed;
-        private DragRampStop? _drag;
+        private DragGesture? _gesture;
+
+        // The point that moves the active stop during a drag, in the units of the handles. It stays on the track.
+        private Point _point;
+
+        // The position of the active stop before the press, for a cancel.
+        private float _pressPosition;
         private bool _refreshing;
         private string? _shownColor;
 
@@ -198,12 +205,7 @@ namespace CMiX.UI.Controls.ColorRamp
             if (_remove != null)
                 _remove.Click += Remove_Click;
             if (_handles != null)
-            {
                 _handles.SizeChanged += Handles_SizeChanged;
-                _handles.PointerMoved += Handles_PointerMoved;
-                _handles.PointerReleased += Handles_PointerReleased;
-                _handles.PointerCaptureLost += Handles_PointerCaptureLost;
-            }
             if (_picker != null)
                 _picker.PropertyChanged += Picker_PropertyChanged;
         }
@@ -215,12 +217,7 @@ namespace CMiX.UI.Controls.ColorRamp
             if (_remove != null)
                 _remove.Click -= Remove_Click;
             if (_handles != null)
-            {
                 _handles.SizeChanged -= Handles_SizeChanged;
-                _handles.PointerMoved -= Handles_PointerMoved;
-                _handles.PointerReleased -= Handles_PointerReleased;
-                _handles.PointerCaptureLost -= Handles_PointerCaptureLost;
-            }
             if (_picker != null)
                 _picker.PropertyChanged -= Picker_PropertyChanged;
         }
@@ -230,22 +227,6 @@ namespace CMiX.UI.Controls.ColorRamp
         private void Remove_Click(object? sender, RoutedEventArgs e) => Stops?.Remove();
 
         private void Handles_SizeChanged(object? sender, SizeChangedEventArgs e) => RebuildHandles();
-
-        private void Handles_PointerMoved(object? sender, PointerEventArgs e) => _drag?.Follow(e);
-
-        private void Handles_PointerReleased(object? sender, PointerReleasedEventArgs e)
-        {
-            EndDrag();
-            e.Pointer.Capture(null);
-        }
-
-        private void Handles_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
-
-        private void EndDrag()
-        {
-            _drag?.CommitMode();
-            _drag = null;
-        }
 
         private void Picker_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -344,10 +325,50 @@ namespace CMiX.UI.Controls.ColorRamp
 
             Stops.Select(index);
             Focus();
-            EndDrag();
-            _drag = DragRampStop.Start(this, Stops, _handles, HandleSize(), e);
+            _gesture?.CommitMode();
+            _pressPosition = Stops.Active.Position;
+            _point = e.GetPosition(_handles);
+            _gesture = DragGesture.Start(this, _handles, this, e);
             e.Handled = true;
         }
+
+        // The handles get the pointer, because they are made again on each change. A stop at 0 has its handle at the left edge, at 1 at the right edge.
+        void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
+        {
+            if (Stops == null || _handles == null)
+                return;
+
+            var size = HandleSize();
+            var width = _handles.Bounds.Width - size;
+            if (width <= 0)
+                return;
+
+            // The point stays on the track, so a drag back from far outside moves the stop at once.
+            var moved = _point + delta;
+            _point = new Point(Math.Clamp(moved.X, size / 2, size / 2 + width), moved.Y);
+            var position = Math.Clamp((_point.X - size / 2) / width, 0, 1);
+            Stops.Move(Stops.ActiveIndex, (float)position);
+        }
+
+        void IDragTarget.Click()
+        {
+        }
+
+        void IDragTarget.Restore() => Stops?.Move(Stops.ActiveIndex, _pressPosition);
+
+        // The cursor goes back on the center of the handle of the active stop.
+        Point IDragTarget.CursorHome()
+        {
+            if (Stops == null || _handles == null || Stops.ActiveIndex >= _handles.Children.Count)
+                return _point;
+
+            var size = HandleSize();
+            var handle = _handles.Children[Stops.ActiveIndex];
+            var left = Stops.Active.Position * (_handles.Bounds.Width - size);
+            return new Point(left + size / 2, Canvas.GetTop(handle) + handle.Bounds.Height / 2);
+        }
+
+        void IDragTarget.DragEnded() => _gesture = null;
 
         // A Delete key in a field of the editor is for the field.
         protected override void OnKeyDown(KeyEventArgs e)
