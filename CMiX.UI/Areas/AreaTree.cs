@@ -56,11 +56,19 @@ namespace CMiX.UI.Areas
         }
 
         // Puts a new area with the same key after the area. The new split takes the place of the area.
-        public AreaSplit SplitArea(AreaLeaf area, SplitDirection direction)
+        public AreaSplit SplitArea(AreaLeaf area, SplitDirection direction) => SplitAreaAt(area, direction, HalfRatio);
+
+        // Like SplitArea, with the share of the old area given.
+        public AreaSplit SplitAreaAt(AreaLeaf area, SplitDirection direction, double ratio)
         {
+            if (!AreaSplitShare.IsShare(ratio))
+            {
+                throw new ArgumentOutOfRangeException(nameof(ratio), ratio, "The ratio is not a share.");
+            }
+
             var parent = ParentOf(area);
             EnsureInTree(area, parent);
-            var split = new AreaSplit(direction, HalfRatio, area, new AreaLeaf(area.Key));
+            var split = new AreaSplit(direction, ratio, area, new AreaLeaf(area.Key));
             ReplaceNode(parent, area, split);
             return split;
         }

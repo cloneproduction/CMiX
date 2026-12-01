@@ -46,6 +46,39 @@ namespace CMiX.UI.Tests
             Assert.Equal("Inspector", Assert.IsType<AreaLeaf>(split.Second).Key);
         }
 
+        [Fact]
+        public void SplitAreaAt_ARatio_GivesTheSplitThatRatio()
+        {
+            var left = new AreaLeaf("Project");
+            var right = new AreaLeaf("Inspector");
+            var root = new AreaSplit(SplitDirection.Horizontal, 0.3, left, right);
+            var tree = new AreaTree(root);
+
+            var split = tree.SplitAreaAt(right, SplitDirection.Vertical, 0.25);
+
+            Assert.Same(split, root.Second);
+            Assert.Equal(0.25, split.Ratio);
+            Assert.Equal(SplitDirection.Vertical, split.Direction);
+            Assert.Same(right, split.First);
+            Assert.Equal("Inspector", Assert.IsType<AreaLeaf>(split.Second).Key);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(-0.1)]
+        [InlineData(1.5)]
+        [InlineData(double.NaN)]
+        public void SplitAreaAt_ARatioThatIsNotAShare_ThrowsAndKeepsTheTree(double ratio)
+        {
+            var leaf = new AreaLeaf("Inspector");
+            var tree = new AreaTree(leaf);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => tree.SplitAreaAt(leaf, SplitDirection.Horizontal, ratio));
+
+            Assert.Same(leaf, tree.Root);
+        }
+
         [Theory]
         [InlineData(AreaSide.First)]
         [InlineData(AreaSide.Second)]

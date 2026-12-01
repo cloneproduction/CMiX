@@ -43,6 +43,30 @@ namespace CMiX.UI.Tests
 
         private static void Click(ContextMenu menu, string id) => Click(MenuRows.ById(menu.ItemsSource!, id));
 
+        // A left press in the middle of the host places the split of the split mode.
+        private static void Place(Window window, Control host) => PointerInput.Click(window, PointerInput.CenterOf(window, host));
+
+        [AvaloniaFact]
+        public void VerticalSplit_Clicked_StartsTheSplitModeAndKeepsTheTreeUntilALeftPress()
+        {
+            using var areas = Show();
+            areas.MoveOver(areas.Inspector);
+            var root = areas.Root;
+
+            Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.SplitVerticalId);
+
+            Assert.Same(root, areas.Areas.Root);
+            Assert.Same(areas.Inspector, areas.Inner.First);
+            Assert.True(areas.Panel.SplitLine.IsVisible);
+
+            Place(areas.Window, areas.HostOf(areas.Inspector));
+
+            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
+            Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Equal(0.5, split.Ratio, 0.01);
+            Assert.False(areas.Panel.SplitLine.IsVisible);
+        }
+
         [AvaloniaFact]
         public void RightPress_OnTheEdge_OpensTheMenuAndStartsNoDrag()
         {
@@ -198,6 +222,7 @@ namespace CMiX.UI.Tests
             areas.MoveOver(areas.Inspector);
 
             Click(Open(areas, areas.Root), AreaOptionsMenu.SplitVerticalId);
+            Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
@@ -211,6 +236,7 @@ namespace CMiX.UI.Tests
             areas.MoveOver(areas.Inspector);
 
             Click(Open(areas, areas.Root), AreaOptionsMenu.SplitHorizontalId);
+            Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Equal(SplitDirection.Vertical, split.Direction);
@@ -296,6 +322,7 @@ namespace CMiX.UI.Tests
             areas.MoveOver(areas.Tree);
 
             Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.SplitVerticalId);
+            Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
@@ -310,6 +337,7 @@ namespace CMiX.UI.Tests
             areas.MoveOver(areas.Tree);
 
             Click(OpenArea(areas, areas.Inspector), AreaOptionsMenu.SplitHorizontalId);
+            Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Equal(SplitDirection.Vertical, split.Direction);
@@ -395,10 +423,11 @@ namespace CMiX.UI.Tests
             var leaf = new AreaLeaf("Tree");
             var tree = new AreaTree(leaf);
             var panel = new PanelAreas { Tree = tree };
-            TestWindow.Show(panel, least * 4, least * 4);
+            var window = TestWindow.Show(panel, least * 4, least * 4);
             TestWindow.Render();
 
             Click(AreaOptionsMenu.BuildForArea(panel, leaf, panel.HostOf(leaf)!), AreaOptionsMenu.SplitVerticalId);
+            Place(window, panel.HostOf(leaf)!);
 
             var split = Assert.IsType<AreaSplit>(tree.Root);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
@@ -430,6 +459,7 @@ namespace CMiX.UI.Tests
             using var areas = Show();
 
             Click(MenuRows.ById(AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitVerticalId));
+            Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
@@ -442,6 +472,7 @@ namespace CMiX.UI.Tests
             using var areas = Show();
 
             Click(MenuRows.ById(AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitHorizontalId));
+            Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
             Assert.Equal(SplitDirection.Vertical, split.Direction);
@@ -475,12 +506,13 @@ namespace CMiX.UI.Tests
             var leaf = new AreaLeaf("Tree");
             var tree = new AreaTree(leaf);
             var panel = new PanelAreas { Tree = tree };
-            TestWindow.Show(panel, least * 4, least * 4);
+            var window = TestWindow.Show(panel, least * 4, least * 4);
             TestWindow.Render();
             var rows = AreaOptionsMenu.AreaRows(panel, leaf);
 
             Assert.False(MenuRows.ById(rows, AreaOptionsMenu.CloseId).IsEnabled);
             Click(MenuRows.ById(rows, AreaOptionsMenu.SplitHorizontalId));
+            Place(window, panel.HostOf(leaf)!);
 
             var split = Assert.IsType<AreaSplit>(tree.Root);
             Assert.Equal(SplitDirection.Vertical, split.Direction);

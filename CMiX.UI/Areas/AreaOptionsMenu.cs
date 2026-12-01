@@ -29,7 +29,7 @@ namespace CMiX.UI.Areas
         {
             var tree = TreeOf(panel);
             var builder = new ContextMenuTitled(edge, () => Title, SplitVerticalId);
-            AddRows(builder, SplitRows(panel, tree, panel.AreaUnderPointer));
+            AddRows(builder, SplitRows(panel, panel.AreaUnderPointer));
             builder.Line();
             builder.Action(JoinFirstId, JoinWord(split, AreaSide.First), () => Run(() => tree.JoinArea(split, AreaSide.First)));
             builder.Action(JoinSecondId, JoinWord(split, AreaSide.Second), () => Run(() => tree.JoinArea(split, AreaSide.Second)));
@@ -49,7 +49,7 @@ namespace CMiX.UI.Areas
         internal static List<MenuItem> AreaRows(PanelAreas panel, AreaLeaf area)
         {
             var tree = TreeOf(panel);
-            var rows = SplitRows(panel, tree, area);
+            var rows = SplitRows(panel, area);
             rows.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
             var maximize = Row(MaximizeId, "Toggle Maximize Area", () => tree.ToggleMaximizeArea(area));
             maximize.InputGesture = panel.MaximizeGesture;
@@ -93,13 +93,13 @@ namespace CMiX.UI.Areas
             return panel.Tree;
         }
 
-        // A Vertical Split makes a vertical edge: the two areas stack side by side.
-        private static List<MenuItem> SplitRows(PanelAreas panel, AreaTree tree, AreaLeaf? target)
+        // A Vertical Split makes a vertical edge: the two areas stack side by side. A split row starts the split mode, and a left press places the split.
+        private static List<MenuItem> SplitRows(PanelAreas panel, AreaLeaf? target)
         {
             var least = ThemeResource.Get<double>(panel, PanelAreas.AreaMinSizeKey, 0);
-            var splitVertical = Row(SplitVerticalId, "Vertical Split", () => tree.SplitArea(target!, SplitDirection.Horizontal));
+            var splitVertical = Row(SplitVerticalId, "Vertical Split", () => panel.StartSplit(target!, SplitDirection.Horizontal));
             splitVertical.IsEnabled = CanSplit(panel, target, SplitDirection.Horizontal, least);
-            var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", () => tree.SplitArea(target!, SplitDirection.Vertical));
+            var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", () => panel.StartSplit(target!, SplitDirection.Vertical));
             splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical, least);
             return new List<MenuItem> { splitVertical, splitHorizontal };
         }

@@ -11,7 +11,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
 using CMiX.UI.VisualTree;
 using CommunityToolkit.Mvvm.Input;
@@ -42,6 +44,11 @@ namespace CMiX.UI.Areas
 
         private const string SplitterColumnOverlapKey = "SplitterColumnOverlap";
         private const string SplitterRowOverlapKey = "SplitterRowOverlap";
+        private const string SplitterIndicatorSizeKey = "SplitterIndicatorSize";
+        private const string SplitLineBrushKey = "OutlineWidgetHoverBrush";
+
+        private static readonly StyledProperty<double> SplitterIndicatorSizeTokenProperty =
+            AvaloniaProperty.Register<PanelAreas, double>("SplitterIndicatorSizeToken");
 
         private static readonly StyledProperty<double> AreaMinSizeTokenProperty =
             AvaloniaProperty.Register<PanelAreas, double>("AreaMinSizeToken");
@@ -57,7 +64,12 @@ namespace CMiX.UI.Areas
         private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
         private readonly Panel gridLayer = new();
         private readonly Dictionary<Control, ContextMenu> openMenus = new();
+        private readonly Border splitLine = new();
         private bool prepared;
+        private Point? lastPointer;
+        private AreaSplitMode? splitMode;
+        private PressEndsMode? splitPress;
+        private TopLevel? splitKeys;
 
         public PanelAreas()
         {
@@ -126,6 +138,97 @@ namespace CMiX.UI.Areas
             return null;
         }
 
+        // The line that shows where a split goes while the split mode runs.
+        internal Border SplitLine => splitLine;
+
+        // The split mode that runs, or null.
+        internal AreaSplitMode? SplitMode => splitMode;
+
+        // Starts the split mode of the area: a line follows the pointer, a left press splits the area at the line, a right press or Escape cancels.
+        internal void StartSplit(AreaLeaf area, SplitDirection direction)
+        {
+            splitMode?.CancelMode();
+            if (!hosts.TryGetValue(area, out var host))
+            {
+                return;
+            }
+
+            var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel == null)
+            {
+                return;
+            }
+
+            var mode = new AreaSplitMode(this, area, direction, host.Bounds, GetValue(AreaMinSizeTokenProperty));
+            var press = PressEndsMode.StartTakingClick(host, mode);
+            if (press == null)
+            {
+                return;
+            }
+
+            splitMode = mode;
+            splitPress = press;
+            splitKeys = topLevel;
+            topLevel.AddHandler(KeyDownEvent, OnSplitKeyDown, RoutingStrategies.Tunnel);
+            mode.MoveTo(lastPointer ?? host.Bounds.Center);
+            splitLine.IsVisible = true;
+            InvalidateArrange();
+        }
+
+        // The mode calls it when it ends. The line hides and the handlers of the mode go away.
+        internal void EndSplit(AreaSplitMode mode)
+        {
+            if (mode != splitMode)
+            {
+                return;
+            }
+
+            splitPress?.Dispose();
+            splitKeys?.RemoveHandler(KeyDownEvent, OnSplitKeyDown);
+            splitMode = null;
+            splitPress = null;
+            splitKeys = null;
+            splitLine.IsVisible = false;
+            InvalidateArrange();
+        }
+
+        private void OnSplitKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || splitMode == null)
+            {
+                return;
+            }
+
+            splitMode.CancelMode();
+            e.Handled = true;
+        }
+
+        // The content can handle a move, so the panel reads it on the way in.
+        private void OnPointerMovedInPanel(object? sender, PointerEventArgs e)
+        {
+            var point = e.GetPosition(this);
+            lastPointer = point;
+            if (splitMode == null)
+            {
+                return;
+            }
+
+            splitMode.MoveTo(point);
+            InvalidateArrange();
+        }
+
+        // The line goes across the area at the position of the mode, centered on it.
+        private Rect SplitLineBounds(AreaSplitMode mode)
+        {
+            var size = GetValue(SplitterIndicatorSizeTokenProperty);
+            if (mode.Direction == SplitDirection.Horizontal)
+            {
+                return new Rect(mode.Position - size / 2, mode.Bounds.Y, size, mode.Bounds.Height);
+            }
+
+            return new Rect(mode.Bounds.X, mode.Position - size / 2, mode.Bounds.Width, size);
+        }
+
         // The edge between the two cells of the split, or null when the split is not in the tree.
         internal GridSplitterEdge? EdgeOf(AreaSplit split)
         {
@@ -156,6 +259,10 @@ namespace CMiX.UI.Areas
             {
                 ApplyOverlaps();
             }
+            else if (change.Property == SplitterIndicatorSizeTokenProperty)
+            {
+                InvalidateArrange();
+            }
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -170,6 +277,7 @@ namespace CMiX.UI.Areas
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnDetachedFromVisualTree(e);
+            splitMode?.CancelMode();
             Unwatch(Tree);
         }
 
@@ -197,6 +305,13 @@ namespace CMiX.UI.Areas
                 var bounds = HostBoundsOf(pair.Key, all);
                 pair.Value.Measure(bounds.Size);
                 pair.Value.Arrange(bounds);
+            }
+
+            if (splitMode != null)
+            {
+                var line = SplitLineBounds(splitMode);
+                splitLine.Measure(line.Size);
+                splitLine.Arrange(line);
             }
 
             return finalSize;
@@ -240,7 +355,8 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // The grid layer and the tokens come at the first attach, because a constructor only assigns fields.
+        // The grid layer, the split line and the tokens come at the first attach, because a constructor only assigns fields.
+        // The split line is the last child, so it lies over the grid layer.
         private void Prepare()
         {
             if (prepared)
@@ -250,9 +366,15 @@ namespace CMiX.UI.Areas
 
             prepared = true;
             Children.Add(gridLayer);
+            splitLine.IsVisible = false;
+            splitLine.IsHitTestVisible = false;
+            Children.Add(splitLine);
             this.Bind(AreaMinSizeTokenProperty, this.GetResourceObservable(AreaMinSizeKey));
             this.Bind(SplitterColumnOverlapTokenProperty, this.GetResourceObservable(SplitterColumnOverlapKey));
             this.Bind(SplitterRowOverlapTokenProperty, this.GetResourceObservable(SplitterRowOverlapKey));
+            this.Bind(SplitterIndicatorSizeTokenProperty, this.GetResourceObservable(SplitterIndicatorSizeKey));
+            splitLine.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitLineBrushKey));
+            AddHandler(PointerMovedEvent, OnPointerMovedInPanel, RoutingStrategies.Tunnel, handledEventsToo: true);
         }
 
         // A panel that is not in the visual tree shows the new tree when it is attached.
@@ -809,6 +931,11 @@ namespace CMiX.UI.Areas
             {
                 AreaUnderPointer = null;
             }
+
+            if (splitMode != null && !live.Contains(splitMode.Area))
+            {
+                splitMode.CancelMode();
+            }
         }
 
         private void ForgetLeaf(AreaLeaf leaf)
@@ -820,6 +947,7 @@ namespace CMiX.UI.Areas
 
         private void ForgetAll()
         {
+            splitMode?.CancelMode();
             foreach (var split in grids.Keys)
             {
                 split.PropertyChanged -= OnSplitChanged;

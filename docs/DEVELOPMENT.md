@@ -763,6 +763,7 @@ Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
 | Operation | Result |
 |---|---|
 | `SplitArea(area, direction)` | A new area with the same key goes after the area. The ratio is 0.5. |
+| `SplitAreaAt(area, direction, ratio)` | As `SplitArea`, with the ratio given. A ratio that is not a share throws. |
 | `JoinArea(split, keep)` | One child of the split takes the place of the split. |
 | `SwapAreas(split)` | The two children change places and the ratio turns around. |
 | `MaximizeArea(area)` | `Maximized` is the area. The root does not change. |
@@ -807,6 +808,14 @@ two `AreaMinSize`. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every pr
 `GridSplitterEdge`: it gives only a left press to the `Thumb`, and a left press drags the edge. A right press stays
 not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. `PanelAreas` handles it as on a host: it builds
 the menu and opens it.
+
+A split row does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line
+follows the pointer inside the area. `AreaSplitMode` (an `IModeTemporary`) holds the position of the line and keeps
+`AreaMinSize` on both sides. The line starts at the last pointer position that the panel saw, or in the middle of the
+area. `PressEndsMode.StartTakingClick` ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` with the ratio
+of the line, and the content under the pointer does not get the click. A right press or Escape cancels, and no menu
+opens. The line is a `Border` of `PanelAreas`, the last child, over the grid layer. Its size is `SplitterIndicatorSize`
+and its brush is `OutlineWidgetHoverBrush`, the brush of an edge under the pointer.
 
 #### The Area entry of every area
 

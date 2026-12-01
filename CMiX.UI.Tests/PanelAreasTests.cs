@@ -7,6 +7,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -23,6 +24,7 @@ namespace CMiX.UI.Tests
         private const double WindowWidth = 900;
         private const double WindowHeight = 600;
         private const double Tolerance = 1;
+        private const double LineOffset = 40;
 
         // The edge of a split of columns keeps the gap of the column splitter of the main window.
         private static double ColumnTolerance => Tokens.SpacingSM;
@@ -636,8 +638,109 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var children = areas.Panel.Children;
-            Assert.Equal(areas.Areas.Leaves(), children.Take(children.Count - 1).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
-            Assert.IsNotType<Border>(children.Last());
+            Assert.Equal(areas.Areas.Leaves(), children.Take(children.Count - 2).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
+            Assert.IsNotType<Border>(children[^2]);
+            Assert.Same(areas.Panel.SplitLine, children.Last());
+        }
+
+        // A point in the Inspector, at the offset from its center along X.
+        private static Point InInspector(AreaScreen areas, double offset)
+        {
+            var center = PointerInput.CenterOf(areas.Window, areas.HostOf(areas.Inspector));
+            return new Point(center.X + offset, center.Y);
+        }
+
+        private static void StartSplitOfInspector(AreaScreen areas)
+        {
+            areas.Panel.StartSplit(areas.Inspector, SplitDirection.Horizontal);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void StartSplit_AfterAPointerMove_ShowsTheLineAtThePointerAndTheLineFollowsTheNextMove()
+        {
+            using var areas = ShowWithPointer();
+            var host = areas.HostOf(areas.Inspector);
+            var line = areas.Panel.SplitLine;
+            var offset = LineOffset;
+            PointerInput.Move(areas.Window, InInspector(areas, offset));
+
+            StartSplitOfInspector(areas);
+
+            Assert.True(line.IsVisible);
+            Assert.Equal(InInspector(areas, offset).X, PointerInput.CenterOf(areas.Window, line).X, Tolerance);
+            Assert.Equal(Tokens.Get<double>("SplitterIndicatorSize"), line.Bounds.Width, Tolerance);
+            Assert.Equal(host.Bounds.Height, line.Bounds.Height, Tolerance);
+            Assert.Equal(host.Bounds.Y, line.Bounds.Y, Tolerance);
+
+            PointerInput.Move(areas.Window, InInspector(areas, -offset));
+
+            Assert.Equal(InInspector(areas, -offset).X, PointerInput.CenterOf(areas.Window, line).X, Tolerance);
+            Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_InTheSplitMode_SplitsAtTheLineAndTheContentGetsNoClick()
+        {
+            var clicks = 0;
+            using var areas = ShowWithContent(() =>
+            {
+                var button = new Button { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+                button.Click += (_, _) => clicks++;
+                return button;
+            });
+            var host = areas.HostOf(areas.Inspector);
+            var at = InInspector(areas, LineOffset);
+            var left = host.TranslatePoint(default, areas.Window)!.Value.X;
+            var expected = (at.X - left) / host.Bounds.Width;
+            PointerInput.Click(areas.Window, at);
+            Assert.Equal(1, clicks);
+
+            StartSplitOfInspector(areas);
+            PointerInput.Click(areas.Window, at);
+
+            Assert.Equal(1, clicks);
+            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
+            Assert.Equal(SplitDirection.Horizontal, split.Direction);
+            Assert.Same(areas.Inspector, split.First);
+            Assert.Equal(expected, split.Ratio, 0.01);
+            Assert.False(areas.Panel.SplitLine.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_InTheSplitMode_KeepsTheTreeAndOpensNoAreaMenu()
+        {
+            using var areas = ShowWithPointer();
+            var root = areas.Root;
+            StartSplitOfInspector(areas);
+
+            PointerInput.Click(areas.Window, InInspector(areas, 0), MouseButton.Right);
+
+            Assert.Same(root, areas.Areas.Root);
+            Assert.Same(areas.Inspector, areas.Inner.First);
+            Assert.Null(areas.Panel.OpenMenuOf(areas.HostOf(areas.Inspector)));
+            Assert.False(areas.Panel.SplitLine.IsVisible);
+            Assert.Null(areas.Panel.SplitMode);
+        }
+
+        [AvaloniaFact]
+        public void Escape_InTheSplitMode_KeepsTheTreeAndHidesTheLine()
+        {
+            using var areas = ShowWithPointer();
+            var root = areas.Root;
+            StartSplitOfInspector(areas);
+
+            areas.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(root, areas.Areas.Root);
+            Assert.Same(areas.Inspector, areas.Inner.First);
+            Assert.False(areas.Panel.SplitLine.IsVisible);
+            Assert.Null(areas.Panel.SplitMode);
+
+            PointerInput.Click(areas.Window, InInspector(areas, 0));
+
+            Assert.Same(areas.Inspector, areas.Inner.First);
         }
     }
 }
