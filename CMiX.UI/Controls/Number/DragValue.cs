@@ -17,17 +17,15 @@ using CMiX.UI.Menus;
 
 namespace CMiX.UI.Controls.Number
 {
-    public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValue
+    public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValue, IDragTarget
     {
         private Border? _borderValueDisplay;
         private NumericInput? _input;
         private Button? _addButton;
         private Button? _subButton;
-        private Point? _mouseDownPos;
-        private Point? _cursorDownScreenPos;
-        private bool _dragging;
-        private Point _lastPosition;
-        private DragNumeric? _drag;
+        private DragGesture? _gesture;
+        private Point _pressPoint;
+        private double _pressValue;
         private readonly ContextMenuGuard _contextMenuGuard;
 
         public DragValue()
@@ -43,12 +41,7 @@ namespace CMiX.UI.Controls.Number
             base.OnApplyTemplate(e);
 
             if (_borderValueDisplay != null)
-            {
                 _borderValueDisplay.RemoveHandler(PointerPressedEvent, Border_PointerPressed);
-                _borderValueDisplay.RemoveHandler(PointerReleasedEvent, Border_PointerReleased);
-                _borderValueDisplay.RemoveHandler(PointerMovedEvent, Border_PointerMoved);
-                _borderValueDisplay.PointerCaptureLost -= Border_PointerCaptureLost;
-            }
             if (_addButton != null)
                 _addButton.Click -= AddButton_Click;
             if (_subButton != null)
@@ -64,12 +57,7 @@ namespace CMiX.UI.Controls.Number
                 _input.PropertyChanged += Input_PropertyChanged;
 
             if (_borderValueDisplay != null)
-            {
                 _borderValueDisplay.AddHandler(PointerPressedEvent, Border_PointerPressed, RoutingStrategies.Tunnel);
-                _borderValueDisplay.AddHandler(PointerReleasedEvent, Border_PointerReleased, RoutingStrategies.Tunnel);
-                _borderValueDisplay.AddHandler(PointerMovedEvent, Border_PointerMoved, RoutingStrategies.Tunnel);
-                _borderValueDisplay.PointerCaptureLost += Border_PointerCaptureLost;
-            }
 
             if (_addButton != null)
                 _addButton.Click += AddButton_Click;
@@ -77,8 +65,6 @@ namespace CMiX.UI.Controls.Number
             if (_subButton != null)
                 _subButton.Click += SubButton_Click;
         }
-
-        private void Border_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
 
         // A typed edit comes back from the input as the current value, as a drag does: a binding of Value in a template keeps driving it.
         private void Input_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -116,82 +102,32 @@ namespace CMiX.UI.Controls.Number
             if (IsEditing || !_borderValueDisplay.IsPointerOver)
                 return;
 
-            _mouseDownPos = e.GetPosition(_borderValueDisplay);
-            _cursorDownScreenPos = CursorWin32.GetMousePosition();
-            _dragging = false;
-
-            e.Pointer.Capture(_borderValueDisplay);
+            _pressPoint = e.GetPosition(_borderValueDisplay);
+            _pressValue = Value;
             PseudoClasses.Set(":pressed", true);
-            _drag = DragNumeric.Start(this, _borderValueDisplay, _mouseDownPos.Value, _borderValueDisplay, CancelDrag);
+            _gesture = DragGesture.Start(this, _borderValueDisplay, this, e);
             e.Handled = true;
         }
 
-        private void Border_PointerMoved(object? sender, PointerEventArgs e)
+        // The value changes by pixels of the screen, so the units of the visual are scaled back.
+        void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
-            if (_mouseDownPos == null || _borderValueDisplay == null)
-                return;
-
-            if (CursorWin32.LostTheMouse(_borderValueDisplay, e))
-                return;
-
-            // The position goes on when the cursor is moved to the other side of the screen.
-            var current = _drag?.Position(e) ?? e.GetPosition(_borderValueDisplay);
-
-            if (!_dragging)
-            {
-                if (!DragStartRules.IsDrag(_mouseDownPos.Value, current))
-                    return;
-
-                _dragging = true;
-                _lastPosition = current;
-                return;
-            }
-
-            // The value changes by pixels of the screen, so the units of the visual are scaled back.
             var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-            double step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? SmallChange : LargeChange;
-            AdjustValue((current.X - _lastPosition.X) * scaling * step);
-            _lastPosition = current;
+            double step = modifiers.HasFlag(KeyModifiers.Shift) ? SmallChange : LargeChange;
+            AdjustValue(delta.X * scaling * step);
         }
 
-        private void Border_PointerReleased(object? sender, PointerReleasedEventArgs e)
-        {
-            if (_mouseDownPos != null && _borderValueDisplay != null)
-            {
-                var up = e.GetPosition(_borderValueDisplay);
+        void IDragTarget.Click() => SetCurrentValue(IsEditingProperty, true);
 
-                if (!_dragging && !DragStartRules.IsDrag(_mouseDownPos.Value, up))
-                    SetCurrentValue(IsEditingProperty, true);
-
-                PlaceCursorBack();
-            }
-
-            EndDrag();
-            e.Pointer.Capture(null);
-        }
+        void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _pressValue);
 
         // After a drag the cursor goes back to the place of the press.
-        private void PlaceCursorBack()
-        {
-            if (_dragging && _cursorDownScreenPos != null)
-                CursorWin32.PlaceCursorAt(_cursorDownScreenPos.Value);
-        }
+        Point IDragTarget.CursorHome() => _pressPoint;
 
-        private void CancelDrag()
-        {
-            PlaceCursorBack();
-            EndDrag();
-        }
-
-        // The pointer can be taken away without a release. The field must then stop following the mouse and show the cursor again.
-        private void EndDrag()
+        void IDragTarget.DragEnded()
         {
             PseudoClasses.Set(":pressed", false);
-            _mouseDownPos = null;
-            _drag?.CommitMode();
-            _drag = null;
-            _cursorDownScreenPos = null;
-            _dragging = false;
+            _gesture = null;
         }
 
         private void Control_PointerPressed(object? sender, PointerPressedEventArgs e)
