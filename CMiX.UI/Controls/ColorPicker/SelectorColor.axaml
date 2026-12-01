@@ -22,10 +22,11 @@
             <Popup
                 x:Name="colorPickerPopup"
                 ui:TogglePopup.Toggle="{Binding ElementName=popupToggle}"
-                Placement="Top">
-                <ui:PopupFrame>
+                Placement="BottomEdgeAlignedLeft"
+                VerticalOffset="{DynamicResource SpacingStitched}">
+                <ui:DropdownFrame>
                     <ui:ColorPickerFull SelectedColor="{Binding Value, Converter={StaticResource HexToColor}, Mode=TwoWay}" />
-                </ui:PopupFrame>
+                </ui:DropdownFrame>
             </Popup>
 
         </Panel>

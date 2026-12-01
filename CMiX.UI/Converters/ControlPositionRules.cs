@@ -29,9 +29,9 @@ namespace CMiX.UI.Converters
                 placeOfRow = column;
 
             var top = IsFirstOfColumn(position, placeOfRow);
-            var bottom = IsLastOfColumn(position, placeOfRow) && side != CornerSide.Top;
-            var left = IsFirstOfRow(position) && side != CornerSide.End;
-            var right = IsLastOfRow(position) && side != CornerSide.Start;
+            var bottom = IsLastOfColumn(position, placeOfRow) && side is not (CornerSide.Top or CornerSide.TopStart or CornerSide.TopEnd);
+            var left = IsFirstOfRow(position) && side is not (CornerSide.End or CornerSide.TopEnd);
+            var right = IsLastOfRow(position) && side is not (CornerSide.Start or CornerSide.TopStart);
             return new CornerRadius(
                 top && left ? radius : 0,
                 top && right ? radius : 0,

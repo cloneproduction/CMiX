@@ -35,6 +35,22 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Check_AColorSwatchWithTheDropdownClass_KeepsOnlyTheTopCornersWhileChecked()
+        {
+            var swatch = new ToggleButton { Theme = Tokens.Theme("ToggleButtonColor"), Width = 120 };
+            swatch.Classes.Add(TogglePopup.DropdownClass);
+            TestWindow.Show(swatch);
+
+            swatch.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(CornerSide.TopStart, Parts.Find<BorderPositioned>(swatch, "mask").Corners);
+            Assert.Equal(CornerSide.TopEnd, Parts.Find<BorderPositioned>(swatch, "checker").Corners);
+            Assert.Equal(CornerSide.TopEnd, Parts.Find<BorderPositioned>(swatch, "borderAlpha").Corners);
+            Assert.Equal(CornerSide.Top, Parts.Find<BorderPositioned>(swatch, "outline").Corners);
+        }
+
+        [AvaloniaFact]
         public void Check_AToggleWithoutTheDropdownClass_KeepsItsFourCorners()
         {
             var toggle = new ToggleButton { Content = "On", Width = 120, IsChecked = true };

@@ -44,7 +44,7 @@ namespace CMiX.UI.Tests
 
         // The picker is in the popup, out of the visual tree while the popup is closed.
         private static ColorPickerFull Picker(EditorRamp editor) =>
-            (ColorPickerFull)((PopupFrame)Part<Popup>(editor, "PART_Popup").Child!).Content!;
+            (ColorPickerFull)((DropdownFrame)Part<Popup>(editor, "PART_Popup").Child!).Content!;
 
         private static ToggleButton[] Handles(EditorRamp editor) =>
             Part<Canvas>(editor, "PART_Handles").Children.OfType<ToggleButton>().ToArray();

@@ -87,6 +87,10 @@ namespace CMiX.UI.Tests
         [InlineData(ControlPosition.Right, CornerSide.End, 0, R, R, 0)]
         [InlineData(ControlPosition.None, CornerSide.Start, 0, 0, 0, 0)]
         [InlineData(ControlPosition.None, CornerSide.End, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.All, CornerSide.TopStart, R, 0, 0, 0)]
+        [InlineData(ControlPosition.All, CornerSide.TopEnd, 0, R, 0, 0)]
+        [InlineData(ControlPosition.Bottom, CornerSide.TopStart, 0, 0, 0, 0)]
+        [InlineData(ControlPosition.Left, CornerSide.TopEnd, 0, 0, 0, 0)]
         public void CornersOf_OneSide_KeepsOnlyTheCornersOfThatSide(ControlPosition position, CornerSide side, double topLeft, double topRight, double bottomRight, double bottomLeft)
         {
             var corners = ControlPositionRules.CornersOf(position, false, ControlPosition.Middle, R, side);
