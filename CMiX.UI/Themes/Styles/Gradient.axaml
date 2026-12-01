@@ -35,14 +35,18 @@
                     </Grid>
 
                     <Grid ColumnDefinitions="3*,7*" ColumnSpacing="{DynamicResource SpacingXS}">
-                        <ui:DragValueInteger Name="PART_Index" Minimum="0" />
+                        <ui:DragValueInteger
+                            Name="PART_Index"
+                            Minimum="0"
+                            Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
                         <ui:DragValue
                             Name="PART_Position"
                             Grid.Column="1"
                             Caption="Pos"
                             Maximum="1"
                             Minimum="0"
-                            Theme="{DynamicResource DragValueInlineCaption}" />
+                            Theme="{DynamicResource DragValueInlineCaption}"
+                            Value="{TemplateBinding ActivePosition, Mode=TwoWay}" />
                     </Grid>
 
                     <Panel>

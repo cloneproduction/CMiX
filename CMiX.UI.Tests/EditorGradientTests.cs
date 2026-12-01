@@ -342,6 +342,32 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void ActiveIndex_AChangeFromOutside_SelectsTheStopAndTheFieldShowsIt()
+        {
+            var shown = Show();
+
+            shown.Editor.ActiveIndex = 0;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.True(Handles(shown.Editor)[0].IsChecked);
+            Assert.Equal(0, Part<DragValueInteger>(shown.Editor, "PART_Index").Value);
+        }
+
+        [AvaloniaFact]
+        public void ActivePosition_AChangeFromOutside_MovesTheActiveStopAndTheFieldShowsIt()
+        {
+            var shown = Show();
+
+            shown.Editor.ActivePosition = 0.75;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0.75f, shown.Editor.Stops!.Active.Position);
+            Assert.Equal(1, shown.Editor.Stops.ActiveIndex);
+            Assert.Equal(0.75, Part<DragValue>(shown.Editor, "PART_Position").Value, 3);
+        }
+
+        [AvaloniaFact]
         public void Picker_AColor_WritesTheActiveStop()
         {
             var shown = Show();

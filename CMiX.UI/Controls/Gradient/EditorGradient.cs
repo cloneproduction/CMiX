@@ -32,7 +32,6 @@ namespace CMiX.UI.Controls.Gradient
         private Control? _fill;
         private Canvas? _handles;
         private DragValue? _index;
-        private DragValue? _position;
         private ToggleButton? _color;
         private ColorPickerBase? _picker;
         private GradientStops? _subscribed;
@@ -53,6 +52,24 @@ namespace CMiX.UI.Controls.Gradient
         {
             get => GetValue(StopsProperty);
             set => SetValue(StopsProperty, value);
+        }
+
+        // The index of the active stop. A write selects that stop. It is a double for the index field, which shows whole numbers.
+        public static readonly StyledProperty<double> ActiveIndexProperty =
+            AvaloniaProperty.Register<EditorGradient, double>(nameof(ActiveIndex), defaultBindingMode: BindingMode.TwoWay);
+        public double ActiveIndex
+        {
+            get => GetValue(ActiveIndexProperty);
+            set => SetValue(ActiveIndexProperty, value);
+        }
+
+        // The position of the active stop. A write moves that stop.
+        public static readonly StyledProperty<double> ActivePositionProperty =
+            AvaloniaProperty.Register<EditorGradient, double>(nameof(ActivePosition), defaultBindingMode: BindingMode.TwoWay);
+        public double ActivePosition
+        {
+            get => GetValue(ActivePositionProperty);
+            set => SetValue(ActivePositionProperty, value);
         }
 
         public static readonly StyledProperty<string> CaptionProperty =
@@ -94,7 +111,6 @@ namespace CMiX.UI.Controls.Gradient
             _fill = e.NameScope.Find<Control>("PART_Fill");
             _handles = e.NameScope.Find<Canvas>("PART_Handles");
             _index = e.NameScope.Find<DragValue>("PART_Index");
-            _position = e.NameScope.Find<DragValue>("PART_Position");
             _color = e.NameScope.Find<ToggleButton>("PART_Color");
             _picker = e.NameScope.Find<ColorPickerBase>("PART_Picker");
 
@@ -118,12 +134,40 @@ namespace CMiX.UI.Controls.Gradient
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+            if (change.Property == ActiveIndexProperty)
+            {
+                SelectActiveIndex();
+                return;
+            }
+
+            if (change.Property == ActivePositionProperty)
+            {
+                MoveToActivePosition();
+                return;
+            }
+
             if (change.Property != StopsProperty)
                 return;
 
             if (VisualRoot != null)
                 Subscribe(Stops);
             Refresh();
+        }
+
+        private void SelectActiveIndex()
+        {
+            if (_refreshing || Stops == null)
+                return;
+
+            Stops.Select((int)Math.Round(ActiveIndex));
+        }
+
+        private void MoveToActivePosition()
+        {
+            if (_refreshing || Stops == null)
+                return;
+
+            Stops.Move(Stops.ActiveIndex, (float)ActivePosition);
         }
 
         private void Subscribe(GradientStops? stops)
@@ -154,10 +198,6 @@ namespace CMiX.UI.Controls.Gradient
                 _handles.PointerReleased += Handles_PointerReleased;
                 _handles.PointerCaptureLost += Handles_PointerCaptureLost;
             }
-            if (_index != null)
-                _index.PropertyChanged += Index_PropertyChanged;
-            if (_position != null)
-                _position.PropertyChanged += Position_PropertyChanged;
             if (_picker != null)
                 _picker.PropertyChanged += Picker_PropertyChanged;
         }
@@ -176,10 +216,6 @@ namespace CMiX.UI.Controls.Gradient
                 _handles.PointerReleased -= Handles_PointerReleased;
                 _handles.PointerCaptureLost -= Handles_PointerCaptureLost;
             }
-            if (_index != null)
-                _index.PropertyChanged -= Index_PropertyChanged;
-            if (_position != null)
-                _position.PropertyChanged -= Position_PropertyChanged;
             if (_picker != null)
                 _picker.PropertyChanged -= Picker_PropertyChanged;
         }
@@ -220,22 +256,6 @@ namespace CMiX.UI.Controls.Gradient
             _drag = null;
         }
 
-        private void Index_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (_refreshing || Stops == null || e.Property != DragValue.ValueProperty)
-                return;
-
-            Stops.Select((int)Math.Round(_index!.Value));
-        }
-
-        private void Position_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (_refreshing || Stops == null || e.Property != DragValue.ValueProperty)
-                return;
-
-            Stops.Move(Stops.ActiveIndex, (float)_position!.Value);
-        }
-
         private void Picker_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
             if (_refreshing || Stops == null || e.Property != ColorPickerBase.SelectedColorProperty)
@@ -257,13 +277,9 @@ namespace CMiX.UI.Controls.Gradient
                     BindingOperations.GetBindingExpressionBase(_fill, Border.BackgroundProperty)?.UpdateTarget();
 
                 if (_index != null)
-                {
                     _index.Maximum = Stops.Stops.Count - 1;
-                    _index.Value = Stops.ActiveIndex;
-                }
-
-                if (_position != null)
-                    _position.Value = Stops.Active.Position;
+                SetCurrentValue(ActiveIndexProperty, (double)Stops.ActiveIndex);
+                SetCurrentValue(ActivePositionProperty, (double)Stops.Active.Position);
 
                 var color = Color.Parse(Stops.Active.Color);
                 if (_color != null)
