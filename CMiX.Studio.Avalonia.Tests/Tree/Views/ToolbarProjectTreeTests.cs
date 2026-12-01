@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -380,6 +381,42 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Scene.Tree.Shortcuts.Set("List.Add", new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift));
 
             Assert.Equal("Ctrl+Shift+N", Assert.IsType<CMiX.UI.Popups.TipContent>(ToolTip.GetTip(screen.ButtonOf("addButton"))).Shortcut);
+        }
+
+        [AvaloniaFact]
+        public void Show_ASoloOnALayer_ShowsTheLitClearSoloButton()
+        {
+            var screen = Show();
+            var button = screen.View.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "clearSoloButton");
+            Assert.False(button.IsVisible);
+
+            screen.Scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(button.IsVisible);
+            Assert.True(button.IsChecked);
+            Assert.Equal("Clear solo", ToolTip.GetTip(button)?.ToString());
+        }
+
+        [AvaloniaFact]
+        public void Click_TheClearSoloButton_ClearsTheSoloAndLightsAgainOnTheNextSolo()
+        {
+            var screen = Show();
+            screen.Scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            Dispatcher.UIThread.RunJobs();
+            var button = screen.View.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "clearSoloButton");
+
+            screen.Click(button);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(screen.Scene.LayerOfA(0).PrefabService.Solo.Value);
+            Assert.False(button.IsVisible);
+
+            screen.Scene.LayerOfA(1).PrefabService.Solo.Value = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(button.IsVisible);
+            Assert.True(button.IsChecked);
         }
 
         [AvaloniaFact]

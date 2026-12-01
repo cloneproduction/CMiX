@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using CMiX.Core;
 using CMiX.Core.Compositing;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Processors;
 using CMiX.Core.Undo;
@@ -26,6 +27,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private readonly PrefabManager compositions;
         private readonly Project project;
         private readonly VisibilityProcessor visibility;
+        private readonly SoloRules soloRules;
         private readonly TreeNode root;
         private readonly TreeAddCatalogue adds;
         private readonly TreeFileDropRules fileDrop;
@@ -35,12 +37,15 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private readonly TreeSearch search;
         private readonly TreeOpenState openState;
         private IReadOnlyList<TreeAdd> targetAdds;
+        private bool isAnySoloOn;
 
         public ProjectTree(Project project, UndoManager undoManager, IMoveBlockedNotice notice,
-            ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility)
+            ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
+            SoloRules soloRules)
         {
             this.undoManager = undoManager;
             this.visibility = visibility;
+            this.soloRules = soloRules;
             Shortcuts = shortcuts;
             Interface = interfaceState;
             this.project = project;
@@ -57,7 +62,17 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             root = new TreeNode(this, null, null, null, "Project", null);
             root.AddGroups(project);
             targetAdds = adds.ChoicesFor(null);
+            isAnySoloOn = soloRules.IsAnyOn;
+            visibility.Changed += OnVisibilityChanged;
         }
+
+        public bool IsAnySoloOn
+        {
+            get => isAnySoloOn;
+            private set => SetProperty(ref isAnySoloOn, value);
+        }
+
+        private void OnVisibilityChanged() => IsAnySoloOn = soloRules.IsAnyOn;
 
         // These keys change only the open state: no undo step and no wire message.
 
@@ -119,6 +134,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public void DropPaths(TreeNode? hovered, IReadOnlyList<string> paths) => fileDrop.Drop(hovered, paths);
 
-        public void Dispose() => root.Dispose();
+        public void Dispose()
+        {
+            visibility.Changed -= OnVisibilityChanged;
+            root.Dispose();
+        }
     }
 }

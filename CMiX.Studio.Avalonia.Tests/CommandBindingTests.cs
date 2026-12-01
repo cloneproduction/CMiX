@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -72,6 +73,18 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Contains(reorder.MoveItemUpCommand, commands);
             Assert.Contains(reorder.MoveItemDownCommand, commands);
             Assert.Contains(manager.RemoveItemCommand, commands);
+        }
+
+        [AvaloniaFact]
+        public void ToolbarProjectTree_ClearSoloButton_HoldsTheClearSoloCommand()
+        {
+            var tree = TreeFixtures.CreateScene().Tree;
+            var view = new Views.ToolbarProjectTree { DataContext = tree };
+            Show(view);
+
+            var button = view.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "clearSoloButton");
+
+            Assert.Same(tree.ClearSoloCommand, button.Command);
         }
 
         [AvaloniaFact]

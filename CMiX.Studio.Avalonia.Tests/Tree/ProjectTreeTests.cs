@@ -384,5 +384,50 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Null(entities.MaskOwner);
             Assert.Null(entities.Children[0].MaskOwner);
         }
+
+        [Fact]
+        public void IsAnySoloOn_ASoloOnALayerThenClearedOnTheRow_FollowsTheSolo()
+        {
+            var scene = CreateScene();
+            Assert.False(scene.Tree.IsAnySoloOn);
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            Assert.True(scene.Tree.IsAnySoloOn);
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = false;
+            Assert.False(scene.Tree.IsAnySoloOn);
+        }
+
+        [Fact]
+        public void IsAnySoloOn_ASecondSolo_RaisesPropertyChangedOnlyWhenTheValueChanges()
+        {
+            var scene = CreateScene();
+            var raised = 0;
+            scene.Tree.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ProjectTree.IsAnySoloOn))
+                    raised++;
+            };
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+            scene.LayerOfA(1).PrefabService.Solo.Value = true;
+
+            Assert.Equal(1, raised);
+        }
+
+        [Fact]
+        public void ClearSoloCommand_SolosOnTwoLayers_ClearsEverySoloWithNoUndoStep()
+        {
+            var scene = CreateScene();
+            scene.LayerOfA(1).PrefabService.Solo.Value = true;
+            ((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).PrefabService.Solo.Value = true;
+
+            scene.Tree.ClearSoloCommand.Execute(null);
+
+            Assert.False(scene.LayerOfA(1).PrefabService.Solo.Value);
+            Assert.False(((IPrefab)scene.B.LayerManager.ManagerData.Items[0]).PrefabService.Solo.Value);
+            Assert.False(scene.Tree.IsAnySoloOn);
+            Assert.False(scene.Undo.CanUndo);
+        }
     }
 }

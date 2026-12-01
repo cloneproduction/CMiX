@@ -1,5 +1,6 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Processors;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
@@ -90,7 +91,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
                 provider.GetRequiredService<ShortcutMap>(),
                 provider.GetRequiredService<PathDropRules>(),
                 provider.GetRequiredService<InterfaceState>(),
-                provider.GetRequiredService<VisibilityProcessor>());
+                provider.GetRequiredService<VisibilityProcessor>(),
+                provider.GetRequiredService<SoloRules>());
 
         // Adds two entities, one filter and three modifiers to the layer.
         public static void AddKinds(Layer layer)

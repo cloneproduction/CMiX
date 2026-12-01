@@ -48,5 +48,16 @@ Command="{Binding RemoveItemCommand}"
             Tip="Remove"
             TipShortcut="{Binding Shortcuts[List.Remove], Converter={StaticResource KeyGestureText}}" />
 
+        <!-- The lit S shows while a solo is on anywhere in the project. A click clears every solo. -->
+        <ToggleButton
+            x:Name="clearSoloButton"
+            Command="{Binding ClearSoloCommand}"
+            DockPanel.Dock="Right"
+            IsChecked="{Binding IsAnySoloOn, Mode=OneWay}"
+            IsVisible="{Binding IsAnySoloOn}"
+            Theme="{DynamicResource ToggleButtonSolo}"
+            ToolTip.Tip="Clear solo"
+            ui:ToggleButtonWheel.IsSteppable="False" />
+
     </DockPanel>
 </UserControl>

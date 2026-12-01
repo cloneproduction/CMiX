@@ -50,6 +50,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         private bool HasTargetPlace() => PlaceOfTarget() != null;
 
+        [RelayCommand]
+        private void ClearSolo() => soloRules.ClearAll();
+
         [RelayCommand(CanExecute = nameof(CanRenameSelected))]
         private void RenameSelected()
         {
