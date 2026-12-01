@@ -1,0 +1,162 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace CMiX.Core.Tests
+{
+    // Text rules on the TextureFX shaders of the engine and of the CMiX.Shaders package.
+    public class ShaderRuleTests
+    {
+        private const string EngineFolder = "CMiX.Engine/shaders/TextureFX";
+        private const string PackageFolder = "CMiX.Engine/csharp/CMiX.Shaders/shaders";
+        private const string TexelIndexCall = "CompositionTexelIndex(";
+
+        private static readonly Regex Comment = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.Compiled);
+        private static readonly Regex ViewSize = new(@"\bViewSize\b", RegexOptions.Compiled);
+        private static readonly Regex WrappedTileRead = new(@"\bTexture[01]\s*\.\s*\w+\s*\(\s*(LinearRepeatSampler|RepeatSampler|AnisotropicRepeatSampler|LinearMirrorSampler)\b", RegexOptions.Compiled);
+        private static readonly Regex OverrideCore = new(@"\boverride\b[^;{}()]*\bCore\s*\(", RegexOptions.Compiled);
+        private static readonly Regex ShaderBases = new(@"\bshader\s+\w+[^:{]*:([^{]*)\{", RegexOptions.Compiled);
+        private static readonly Regex TextureSource = new(@"\[\s*TextureSource\s*\]", RegexOptions.Compiled);
+
+        private static readonly string[] UberBases = { "CMiXFilterBase", "CMiXSourceBase", "CMiXMixerBase" };
+
+        // A file (the end of its path) and why it breaks the rule. The test fails for an entry that no longer breaks it.
+        private static readonly (string File, string Reason)[] AllowedViewSize =
+        {
+            ("Filters/Edge_CMiX_TextureFX.sdsl", "Charcoal keeps a step of one texel, as the README says."),
+            ("Filters/Texturize_CMiX_TextureFX.sdsl", "The README keeps the file with no code change. The aspect comes from the tile, not from CompositionResolution."),
+        };
+
+        private static readonly (string File, string Reason)[] AllowedWrappedTileRead =
+        {
+            ("Filters/Halftone_CMiX_TextureFX.sdsl", "Texture1 is a shared static pattern, not a tile. The README says that it keeps LinearRepeatSampler."),
+        };
+
+        [Fact]
+        public void ViewSize_OutsideCompositionTexelIndex_IsNotFound()
+        {
+            var hits = AllShaders()
+                .Where(file => Path.GetFileName(file) != "TileParams.sdsl")
+                .Where(file => ViewSize.IsMatch(WithoutTexelIndexCalls(Code(file))));
+
+            AssertOnlyAllowed(hits, AllowedViewSize, "Use ViewSize only as an argument of CompositionTexelIndex, or add the file to the list with its reason:");
+        }
+
+        [Fact]
+        public void TileRead_WithAWrappingSampler_IsNotFound()
+        {
+            var hits = AllShaders().Where(file => WrappedTileRead.IsMatch(Code(file)));
+
+            AssertOnlyAllowed(hits, AllowedWrappedTileRead, "A tile is never wrapped. Read Texture0 and Texture1 with a clamp sampler, or add the file to the list with its reason:");
+        }
+
+        [Fact]
+        public void Core_WithOverride_IsNotFound()
+        {
+            var hits = AllShaders().Where(file => OverrideCore.IsMatch(Code(file))).Select(Relative).ToList();
+
+            Assert.True(hits.Count == 0, "Remove override before Core. It is a compile error (E0213):" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
+        public void UberShader_InThePackage_InheritsItsBase()
+        {
+            var wrong = new List<string>();
+
+            foreach (var file in Shaders(PackageFolder))
+            {
+                var code = Code(file);
+                var bases = Bases(code);
+
+                if (file.EndsWith("_TextureFX.sdsl", StringComparison.Ordinal) && !bases.Any(UberBases.Contains))
+                    wrong.Add($"{Relative(file)} inherits none of {string.Join(", ", UberBases)}");
+
+                if (TextureSource.IsMatch(code) && !bases.Contains("CMiXSourceBase"))
+                    wrong.Add($"{Relative(file)} is a [TextureSource] and does not inherit CMiXSourceBase");
+            }
+
+            Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+        }
+
+        private static void AssertOnlyAllowed(IEnumerable<string> files, (string File, string Reason)[] allowed, string message)
+        {
+            var hits = files.Select(Relative).ToList();
+            var wrong = hits.Where(hit => !allowed.Any(a => hit.EndsWith(a.File, StringComparison.Ordinal))).ToList();
+            var stale = allowed.Where(a => !hits.Any(hit => hit.EndsWith(a.File, StringComparison.Ordinal))).Select(a => a.File).ToList();
+
+            Assert.True(wrong.Count == 0, message + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+            Assert.True(stale.Count == 0, "Take these out of the list, they no longer break the rule:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
+        }
+
+        private static List<string> AllShaders()
+        {
+            var engine = Shaders(EngineFolder);
+            Assert.True(engine.Count > 0, $"The scan found no shader in {EngineFolder}. The scan is broken.");
+            return engine.Concat(Shaders(PackageFolder)).ToList();
+        }
+
+        private static List<string> Shaders(string folder)
+        {
+            var path = Path.Combine(RepositoryRoot(), folder);
+            if (!Directory.Exists(path))
+                return new List<string>();
+
+            return Directory.EnumerateFiles(path, "*.sdsl", SearchOption.AllDirectories).ToList();
+        }
+
+        private static string Code(string file) => Comment.Replace(File.ReadAllText(file), " ");
+
+        private static List<string> Bases(string code)
+        {
+            var match = ShaderBases.Match(code);
+            if (!match.Success)
+                return new List<string>();
+
+            return match.Groups[1].Value
+                .Split(',')
+                .Select(name => Regex.Replace(name, @"<.*", "").Trim())
+                .ToList();
+        }
+
+        // Blanks the arguments of every CompositionTexelIndex call.
+        private static string WithoutTexelIndexCalls(string code)
+        {
+            var result = code.ToCharArray();
+            var start = code.IndexOf(TexelIndexCall, StringComparison.Ordinal);
+
+            while (start >= 0)
+            {
+                var depth = 1;
+                var index = start + TexelIndexCall.Length;
+                for (; index < code.Length && depth > 0; index++)
+                {
+                    if (code[index] == '(')
+                        depth++;
+                    else if (code[index] == ')')
+                        depth--;
+                    else
+                        result[index] = ' ';
+                }
+
+                start = code.IndexOf(TexelIndexCall, index, StringComparison.Ordinal);
+            }
+
+            return new string(result);
+        }
+
+        private static string Relative(string file) => Path.GetRelativePath(RepositoryRoot(), file).Replace('\\', '/');
+
+        private static string RepositoryRoot()
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                if (Directory.Exists(Path.Combine(dir.FullName, EngineFolder)))
+                    return dir.FullName;
+            }
+
+            throw new DirectoryNotFoundException($"Could not find {EngineFolder} above {AppContext.BaseDirectory}");
+        }
+    }
+}
