@@ -31,6 +31,7 @@ namespace CMiX.Core.Compositing
             PrefabService.ID = this.ID;
             PrefabService.Name.ID = ManagerIDs.ProjectPrefabServiceName;
             PrefabService.Visibility.ID = ManagerIDs.ProjectPrefabServiceVisibility;
+            PrefabService.Solo.ID = ManagerIDs.ProjectPrefabServiceSolo;
             compositionManager.Activate();
             controlRepository.AddRoot(this);
         }
@@ -60,6 +61,7 @@ namespace CMiX.Core.Compositing
             PrefabService.FromModel(m.PrefabService);
             PrefabService.Name.ID = ManagerIDs.ProjectPrefabServiceName;
             PrefabService.Visibility.ID = ManagerIDs.ProjectPrefabServiceVisibility;
+            PrefabService.Solo.ID = ManagerIDs.ProjectPrefabServiceSolo;
             MasterBeat.FromModel(m.MasterBeat);
             MasterBeat.ID = ManagerIDs.MasterBeat;
             OutputMappingManager.FromModel(m.OutputMappingManager);
@@ -69,7 +71,7 @@ namespace CMiX.Core.Compositing
             LoadManager(CompositionManager, m.CompositionManager);
         }
 
-        // Gives the output mappings, the Redis addresses, the name and the visibility the values of a new project. The master
+        // Gives the output mappings, the Redis addresses, the name, the visibility and the solo the values of a new project. The master
         // beat keeps its tempo. The values are set directly because FromModel replaces the fixed ids.
         public void Reset()
         {
@@ -77,6 +79,7 @@ namespace CMiX.Core.Compositing
             RedisAddressRegistry.AddressManager.ClearAll();
             PrefabService.Name.Value = null;
             PrefabService.Visibility.Value = false;
+            PrefabService.Solo.Value = false;
         }
 
         // A project file without addresses carries a default model, which must not replace the fixed ID.

@@ -22,9 +22,10 @@ namespace CMiX.Core
 
         public static readonly Guid MasterBeat = Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF5B");
 
-        // Project.PrefabService.Name/Visibility, fixed the same way PrefabService.ID is.
+        // Project.PrefabService.Name/Visibility/Solo, fixed the same way PrefabService.ID is.
         public static readonly Guid ProjectPrefabServiceName = Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF5C");
         public static readonly Guid ProjectPrefabServiceVisibility = Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF5E");
+        public static readonly Guid ProjectPrefabServiceSolo = Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF5D");
 
         // The list of Redis addresses of the project. It is created at Project startup, so both
         // sides must agree on this ID up front.
