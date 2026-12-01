@@ -51,11 +51,11 @@
                             </ui:BorderPositioned>
                             <ui:BorderPositioned BorderBrush="{DynamicResource OutlineWidgetBrush}" IsHitTestVisible="False" />
                         </Panel>
-                        <!-- The control places the handles. They overlap the lower edge of the bar by half, so the row is half a handle high. -->
+                        <!-- The control places the handles. The tip is inside the lower edge of the bar; the square body is in this row. -->
                         <Canvas
                             Name="PART_Handles"
                             Grid.Row="1"
-                            Height="{DynamicResource RampHandleOverhang}" />
+                            Height="{DynamicResource ControlHeightXS}" />
                     </Grid>
 
                     <Panel>
@@ -78,10 +78,9 @@
     </ControlTheme>
 
     <!-- The handle of one stop of a gradient. The control sets its Background to the color of the stop without the alpha.
-         The tip points up into the bar; the body is under the bar. The active stop is checked: an accent outline and a line above it. -->
+         The tip points up into the bar; the square body is under the bar. The active stop is checked: a white tip and a line above it. -->
     <ControlTheme x:Key="ToggleButtonRampStop" TargetType="ToggleButton">
         <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
-        <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
@@ -100,21 +99,21 @@
                         </Border>
                     </Canvas>
 
-                    <Path
-                        Name="tip"
-                        Height="{DynamicResource RampHandleOverhang}"
-                        VerticalAlignment="Top"
-                        Data="M 0,1 L 0.5,0 L 1,1 Z"
-                        Fill="{TemplateBinding Background}"
-                        Stretch="Fill"
-                        Stroke="{TemplateBinding BorderBrush}"
-                        StrokeThickness="{DynamicResource OutlineStrokeThickness}" />
-                    <ui:BorderPositioned
-                        Name="body"
-                        Height="{DynamicResource RampHandleOverhang}"
-                        VerticalAlignment="Bottom"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}" />
+                    <StackPanel>
+                        <Path
+                            Name="tip"
+                            Height="{DynamicResource RampHandleOverhang}"
+                            Data="M 0,1 L 0.5,0 L 1,1 Z"
+                            Fill="{TemplateBinding Background}"
+                            Stretch="Fill"
+                            Stroke="{TemplateBinding BorderBrush}"
+                            StrokeThickness="{DynamicResource OutlineStrokeThickness}" />
+                        <ui:BorderPositioned
+                            Name="body"
+                            Height="{DynamicResource ControlHeightXS}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" />
+                    </StackPanel>
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -122,8 +121,8 @@
         <Style Selector="^:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
-        <Style Selector="^:checked">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Style Selector="^:checked /template/ Path#tip">
+            <Setter Property="Fill" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Canvas#marker">
             <Setter Property="IsVisible" Value="True" />

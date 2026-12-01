@@ -25,6 +25,7 @@ namespace CMiX.UI.Controls.ColorRamp
     {
         private const string HandleThemeKey = "ToggleButtonRampStop";
         private const string HandleSizeKey = "ControlHeightXS";
+        private const string HandleTipKey = "RampHandleOverhang";
 
         private Button? _add;
         private Button? _remove;
@@ -294,10 +295,15 @@ namespace CMiX.UI.Controls.ColorRamp
             return new Color(byte.MaxValue, color.R, color.G, color.B);
         }
 
-        private double HandleSize()
+        private double HandleSize() => Token(HandleSizeKey);
+
+        // The tip of a handle is inside the lower edge of the bar, so the handle starts above the row by its tip.
+        private double HandleTip() => Token(HandleTipKey);
+
+        private double Token(string key)
         {
-            if (this.FindResource(HandleSizeKey) is double size)
-                return size;
+            if (this.FindResource(key) is double value)
+                return value;
             return 0;
         }
 
@@ -322,7 +328,7 @@ namespace CMiX.UI.Controls.ColorRamp
                 };
                 handle.AddHandler(PointerPressedEvent, (_, e) => Handle_PointerPressed(index, e), RoutingStrategies.Tunnel);
                 Canvas.SetLeft(handle, Stops.Stops[index].Position * (width - size));
-                Canvas.SetTop(handle, -size / 2);
+                Canvas.SetTop(handle, -HandleTip());
                 _handles.Children.Add(handle);
             }
         }

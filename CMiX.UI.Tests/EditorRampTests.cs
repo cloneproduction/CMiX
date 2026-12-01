@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -140,6 +141,20 @@ namespace CMiX.UI.Tests
             Assert.Equal(2, handles.Length);
             Assert.False(handles[0].IsChecked);
             Assert.True(handles[1].IsChecked);
+        }
+
+        [AvaloniaFact]
+        public void Handles_Default_HaveASquareBodyAndAWhiteTipOnTheActiveOne()
+        {
+            var shown = Show();
+
+            var handles = Handles(shown.Editor);
+            var body = Parts.Find<Control>(handles[1], "body");
+            var tip = Parts.Find<Shape>(handles[1], "tip");
+            var white = (SolidColorBrush)shown.Editor.FindResource("ActiveForegroundBrush")!;
+            Assert.Equal(body.Bounds.Width, body.Bounds.Height);
+            Assert.Equal(white.Color, ((SolidColorBrush)tip.Fill!).Color);
+            Assert.Equal(Color.Parse("#FF000000"), ((SolidColorBrush)Parts.Find<Shape>(handles[0], "tip").Fill!).Color);
         }
 
         [AvaloniaFact]
