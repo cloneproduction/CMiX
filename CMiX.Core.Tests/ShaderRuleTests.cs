@@ -6,13 +6,13 @@ using Xunit;
 
 namespace CMiX.Core.Tests
 {
-    // Text rules on the TextureFX shaders of the engine and of the CMiX.Shaders package.
+    // Text rules on the TextureFX shaders of the engine. The uber files carry the CMiX prefix.
     public class ShaderRuleTests
     {
         private const string EngineFolder = "CMiX.Engine/shaders/TextureFX";
-        private const string PackageFolder = "CMiX.Engine/csharp/CMiX.Shaders/shaders";
+        private const string UberPrefix = "CMiX";
         private const string TexelIndexCall = "CompositionTexelIndex(";
-        private const string CommonFolder = PackageFolder + "/TextureFX/Common";
+        private const string CommonFolder = EngineFolder + "/Common";
         private static readonly string[] TileParamsFiles = { "TileParams.sdsl", "CMiXTileParams.sdsl" };
 
         private static readonly Regex Comment = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.Compiled);
@@ -66,11 +66,11 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void UberShader_InThePackage_InheritsItsBase()
+        public void UberShader_WithThePrefix_InheritsItsBase()
         {
             var wrong = new List<string>();
 
-            foreach (var file in Shaders(PackageFolder))
+            foreach (var file in UberShaders())
             {
                 var code = Code(file);
                 var bases = Bases(code);
@@ -86,11 +86,11 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Shader_InThePackage_KeepsTheKindOfItsBase()
+        public void UberShader_WithThePrefix_KeepsTheKindOfItsBase()
         {
             var wrong = new List<string>();
 
-            foreach (var file in Shaders(PackageFolder))
+            foreach (var file in UberShaders())
             {
                 var code = Code(file);
                 var bases = Bases(code);
@@ -148,7 +148,15 @@ namespace CMiX.Core.Tests
         {
             var engine = Shaders(EngineFolder);
             Assert.True(engine.Count > 0, $"The scan found no shader in {EngineFolder}. The scan is broken.");
-            return engine.Concat(Shaders(PackageFolder)).ToList();
+            return engine;
+        }
+
+        // The uber files and their bases and mixins: the files whose name starts with the prefix.
+        private static List<string> UberShaders()
+        {
+            return Shaders(EngineFolder)
+                .Where(file => Path.GetFileName(file).StartsWith(UberPrefix, StringComparison.Ordinal))
+                .ToList();
         }
 
         private static List<string> Shaders(string folder)

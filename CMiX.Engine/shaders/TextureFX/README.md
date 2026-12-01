@@ -75,7 +75,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/TexArrayBlend_CMiX_TextureFX.sdsl` | G8, per pixel | Rename only. No code change. | 0 | Yes. All array slices must be the same tile. |
 | `Filters/Texturize_CMiX_TextureFX.sdsl` | G4, grid at the tile origin | Rename only. No code change. | n/a | No, unless its input `Texture0` is a shared static texture. |
 | `Utils/SetAlpha_CMiX_TextureFX.sdsl` | G2 | CMiX copy. A graph on the `AlphaMask` pin must be tile safe. | 0 | Yes |
-| `CMiX.Shaders/shaders/TextureFX/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -143,12 +143,12 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
 
 ## Uber test patch
 
-This patch compares one uber shader of the package `CMiX.Shaders` with its old VL.Addons node in vvvv 8.0-0123.
+This patch compares one uber shader with its old VL.Addons node in vvvv 8.0-0123. The uber files carry the prefix `CMiX` and live in this folder, next to the old copies. Their enums are in the C# project `CMiX.Engine\csharp\CMiX.Shaders`.
 
-1. Build the DLL of the package: run `dotnet build src` in `CMiX.Engine\csharp\CMiX.Shaders`.
-2. In vvvv, add the folder `CMiX.Engine\csharp` as a package repository. vvvv then finds the package folder `CMiX.Shaders`.
-3. Create `CMiX.Shaders.vl` in vvvv in the folder `CMiX.Shaders`. The `.vl` file must have the name of the folder.
-4. Create a test document. Reference VL.Stride, VL.Addons.Stride and `CMiX.Shaders`.
+1. Build the enums: run `dotnet build src` in `CMiX.Engine\csharp\CMiX.Shaders`.
+2. Create the test document in `CMiX.Engine`, next to `CMiX_ENGINE.vl`, so that vvvv finds this `shaders` folder.
+3. Reference `CMiX.Engine\csharp\CMiX.Shaders\src\CMiX.Shaders.csproj` as a project dependency of the document, as the engine does with `CMiX_ENGINEUtils`.
+4. Reference VL.Stride and VL.Addons.Stride.
 5. Connect a 4K picture to the old node and to the uber node.
 6. On the uber node, set `Composition Resolution` to the size of the texture, `Tile Offset` to (0, 0) and `Tile Size` to (1, 1). This is the identity.
 7. Set the pins of the uber node to the values of a preset. Set the old node to the same look.
