@@ -9,7 +9,7 @@ using System.Globalization;
 namespace CMiX.UI.Controls.Gradient
 {
     // The color stops of a gradient, in the order of the position, two at least, and the active stop.
-    public sealed class Gradient
+    public sealed class GradientStops
     {
         private const string Black = "#FF000000";
         private const string White = "#FFFFFFFF";
@@ -19,7 +19,7 @@ namespace CMiX.UI.Controls.Gradient
         private readonly ReadOnlyCollection<GradientStop> _stopsReadOnly;
         private int _activeIndex;
 
-        private Gradient(List<GradientStop> stops, int activeIndex)
+        private GradientStops(List<GradientStop> stops, int activeIndex)
         {
             _stops = stops;
             _stopsReadOnly = stops.AsReadOnly();
@@ -34,7 +34,7 @@ namespace CMiX.UI.Controls.Gradient
 
         public GradientStop Active => _stops[_activeIndex];
 
-        public static Gradient Default() => new Gradient(DefaultStops(), 1);
+        public static GradientStops Default() => new GradientStops(DefaultStops(), 1);
 
         public void Add(float position)
         {
