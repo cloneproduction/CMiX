@@ -427,6 +427,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void ValueText_Paste_KeepsTheSameRampAndLoadsThePastedStops()
+        {
+            var shown = Show();
+            var stops = shown.Editor.Stops;
+
+            ((IValueText)shown.Editor).PasteValueText("#FF102030@0,#FF405060@0.5,#FF708090@1");
+
+            Assert.Same(stops, shown.Editor.Stops);
+            Assert.Equal("#FF102030@0,#FF405060@0.5,#FF708090@1", RampText.Format(shown.Editor.Stops!));
+        }
+
+        [AvaloniaFact]
         public void ValueText_NotAGradient_CannotBePasted()
         {
             IValueText valueText = new EditorRamp();

@@ -96,8 +96,16 @@ namespace CMiX.UI.Controls.ColorRamp
 
         void IValueText.PasteValueText(string? text)
         {
-            if (RampText.TryParse(text, out var stops))
-                Stops = stops;
+            if (!RampText.TryParse(text, out var parsed))
+                return;
+
+            // A bound owner keeps its instance and sees the paste through Changed.
+            if (Stops == null)
+            {
+                Stops = parsed;
+                return;
+            }
+            Stops.Load(parsed.Stops);
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
