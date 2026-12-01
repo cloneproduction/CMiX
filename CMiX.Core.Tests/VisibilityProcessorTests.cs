@@ -2,6 +2,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Processors;
+using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -125,6 +126,139 @@ namespace CMiX.Core.Tests
             var (processor, _, _, _) = Create();
 
             Assert.False(processor.IsHidden(Guid.NewGuid()));
+        }
+
+        private static (VisibilityProcessor Processor, Project Project) CreateProject()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            return (provider.GetRequiredService<VisibilityProcessor>(), provider.GetRequiredService<Project>());
+        }
+
+        private static Composition AddComposition(Project project, int layerCount)
+        {
+            project.CompositionManager.AddItem(typeof(Composition));
+            var composition = (Composition)project.CompositionManager.ManagerData.SelectedItem;
+            for (var i = 0; i < layerCount; i++)
+                composition.LayerManager.AddItem(typeof(Layer));
+
+            return composition;
+        }
+
+        private static List<IPrefab> Layers(Composition composition) => composition.LayerManager.ManagerData.Items.Cast<IPrefab>().ToList();
+
+        [Fact]
+        public void IsHidden_ASoloOnALayer_HidesTheOtherLayersOfItsComposition()
+        {
+            var (processor, project) = CreateProject();
+            var layers = Layers(AddComposition(project, 3));
+
+            layers[1].PrefabService.Solo.Value = true;
+
+            Assert.True(processor.IsHidden(layers[0].ID));
+            Assert.False(processor.IsHidden(layers[1].ID));
+            Assert.True(processor.IsHidden(layers[2].ID));
+            Assert.False(processor.IsVisible(layers[0].ID));
+            Assert.True(processor.IsVisible(layers[1].ID));
+            Assert.DoesNotContain(layers[0].ID, processor.VisibleIds);
+            Assert.Contains(layers[1].ID, processor.VisibleIds);
+            Assert.False(layers[0].PrefabService.Visibility.Value);
+        }
+
+        [Fact]
+        public void IsHidden_ASoloOnALayer_KeepsTheLayersOfAnotherCompositionVisible()
+        {
+            var (processor, project) = CreateProject();
+            var soloed = Layers(AddComposition(project, 2));
+            var other = Layers(AddComposition(project, 2));
+
+            soloed[0].PrefabService.Solo.Value = true;
+
+            Assert.All(other, layer => Assert.False(processor.IsHidden(layer.ID)));
+            Assert.All(other, layer => Assert.Contains(layer.ID, processor.VisibleIds));
+        }
+
+        [Fact]
+        public void IsHidden_TwoSoloedLayers_KeepsBothVisible()
+        {
+            var (processor, project) = CreateProject();
+            var layers = Layers(AddComposition(project, 3));
+
+            layers[0].PrefabService.Solo.Value = true;
+            layers[2].PrefabService.Solo.Value = true;
+
+            Assert.False(processor.IsHidden(layers[0].ID));
+            Assert.True(processor.IsHidden(layers[1].ID));
+            Assert.False(processor.IsHidden(layers[2].ID));
+        }
+
+        [Fact]
+        public void IsHidden_AHiddenSoloedLayer_StaysHidden()
+        {
+            var (processor, project) = CreateProject();
+            var layers = Layers(AddComposition(project, 2));
+            layers[0].PrefabService.Visibility.Value = true;
+
+            layers[0].PrefabService.Solo.Value = true;
+
+            Assert.True(processor.IsHidden(layers[0].ID));
+            Assert.DoesNotContain(layers[0].ID, processor.VisibleIds);
+        }
+
+        [Fact]
+        public void VisibleIds_TheSoloCleared_AreAsBefore()
+        {
+            var (processor, project) = CreateProject();
+            var layers = Layers(AddComposition(project, 3));
+            layers[2].PrefabService.Visibility.Value = true;
+            var before = processor.VisibleIds.OrderBy(id => id).ToList();
+
+            layers[0].PrefabService.Solo.Value = true;
+            layers[0].PrefabService.Solo.Value = false;
+
+            Assert.Equal(before, processor.VisibleIds.OrderBy(id => id));
+        }
+
+        [Fact]
+        public void IsHidden_ALayerAddedToAListWithASolo_IsHidden()
+        {
+            var (processor, project) = CreateProject();
+            var composition = AddComposition(project, 2);
+            Layers(composition)[0].PrefabService.Solo.Value = true;
+
+            composition.LayerManager.AddItem(typeof(Layer));
+            var added = Layers(composition)[2];
+
+            Assert.True(processor.IsHidden(added.ID));
+            Assert.DoesNotContain(added.ID, processor.VisibleIds);
+        }
+
+        [Fact]
+        public void IsHidden_ASoloOnAFilter_HidesTheOtherFiltersAndNotTheLayers()
+        {
+            var (processor, project) = CreateProject();
+            var composition = AddComposition(project, 2);
+            composition.TextureModifierManager.AddItem(typeof(Blur));
+            composition.TextureModifierManager.AddItem(typeof(Blur));
+            var filters = composition.TextureModifierManager.ManagerData.Items.Cast<IPrefab>().ToList();
+
+            filters[0].PrefabService.Solo.Value = true;
+
+            Assert.False(processor.IsHidden(filters[0].ID));
+            Assert.True(processor.IsHidden(filters[1].ID));
+            Assert.All(Layers(composition), layer => Assert.False(processor.IsHidden(layer.ID)));
+        }
+
+        [Fact]
+        public void Changed_ASoloChange_IsRaised()
+        {
+            var (processor, project) = CreateProject();
+            var layers = Layers(AddComposition(project, 2));
+            var raised = 0;
+            processor.Changed += () => raised++;
+
+            layers[0].PrefabService.Solo.Value = true;
+
+            Assert.True(raised > 0);
         }
     }
 }

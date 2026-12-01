@@ -48,6 +48,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void GetVisibleIds_ASoloOnALayer_ListsOnlyTheSoloedLayer()
+        {
+            var (processor, project) = Create();
+            var composition = AddComposition(project, 3);
+            var soloed = (IPrefab)Layers(composition)[1];
+
+            soloed.PrefabService.Solo.Value = true;
+            Assert.Equal(new[] { soloed.ID }, processor.GetVisibleIds(composition.LayerManager));
+
+            soloed.PrefabService.Solo.Value = false;
+            Assert.Equal(Layers(composition).Select(layer => layer.ID), processor.GetVisibleIds(composition.LayerManager));
+        }
+
+        [Fact]
         public void GetCameraIds_ALayer_ListsTheCamerasOnly()
         {
             var (processor, project) = Create();
