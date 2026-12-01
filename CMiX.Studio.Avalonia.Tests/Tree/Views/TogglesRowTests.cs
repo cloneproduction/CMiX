@@ -53,7 +53,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static ToggleLook LookOf(ToggleButton toggle, Visual top)
         {
-            var icon = toggle.GetVisualDescendants().OfType<AppIcon>().First();
+            var icon = toggle.GetVisualDescendants().OfType<AppIcon>().FirstOrDefault();
+            if (icon == null)
+            {
+                var glyph = toggle.GetVisualDescendants().OfType<TextBlock>().First();
+                return new ToggleLook(toggle.Name, toggle.IsChecked, glyph.Text, ColorOf(glyph.Foreground), OpacityOf(glyph, top));
+            }
             return new ToggleLook(toggle.Name, toggle.IsChecked, icon.IconKey, ColorOf(icon.Foreground), OpacityOf(icon, top));
         }
 
@@ -72,19 +77,47 @@ namespace CMiX.Studio.Avalonia.Tests
             toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == name && toggle.IsEffectivelyVisible);
 
         [AvaloniaFact]
-        public void Toggles_OfAComposableRow_AreTheMaskAndTheEye()
+        public void Toggles_OfAComposableRow_AreTheSoloTheMaskAndTheEye()
         {
-            Assert.Equal(new[] { "maskToggle", "visibilityToggle" }, NamesOf(RowOf(scene.NodeA).Toggles));
-            Assert.Equal(new[] { "maskToggle", "visibilityToggle" }, NamesOf(RowOf(Layer).Toggles));
+            Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(RowOf(scene.NodeA).Toggles));
+            Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(RowOf(Layer).Toggles));
         }
 
         [AvaloniaFact]
-        public void Toggles_OfAnItemRow_AreTheEyeOnly()
+        public void Toggles_OfAnItemRow_AreTheSoloAndTheEye()
         {
             Layer.IsExpanded = true;
             window.Settle();
 
-            Assert.Equal(new[] { "visibilityToggle" }, NamesOf(RowOf(Entity).Toggles));
+            Assert.Equal(new[] { "soloToggle", "visibilityToggle" }, NamesOf(RowOf(Entity).Toggles));
+        }
+
+        [AvaloniaFact]
+        public void Arrange_TheTogglesOfALayerAndOfAGroup_PutTheEyesInOneColumn()
+        {
+            var layerEye = ToggleNamed(RowOf(Layer).Toggles, "visibilityToggle");
+            var groupEye = ToggleNamed(RowOf(Scene.LayersOf(scene.NodeA)).Toggles, "groupHideToggle");
+            var toggles = RowOf(Layer).Toggles;
+            var solo = ToggleNamed(toggles, "soloToggle");
+            var size = (double)Application.Current!.FindResource("ControlHeightXS")!;
+            var gap = (double)Application.Current!.FindResource("SpacingIcons")!;
+
+            Assert.Equal(layerEye.TranslatePoint(new Point(0, 0), window)!.Value.X, groupEye.TranslatePoint(new Point(0, 0), window)!.Value.X, 0.5);
+            Assert.Equal((double)Application.Current!.FindResource("TreeToggleWidth")!, toggles.Bounds.Width, 0.5);
+            Assert.Equal(gap, solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+            Assert.Equal(gap + 2 * (size + gap), layerEye.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+        }
+
+        [AvaloniaFact]
+        public void Toggles_OfASoloedRow_ShowTheSoloCheckedOnTheSoloFill()
+        {
+            scene.Layer.PrefabService.Solo.Value = true;
+            window.Settle();
+
+            var solo = ToggleNamed(RowOf(Layer).Toggles, "soloToggle");
+            var fill = solo.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "border");
+            Assert.True(solo.IsChecked);
+            Assert.Equal(Token("SoloOnBrush"), ColorOf(fill.Background));
         }
 
         [AvaloniaFact]
@@ -142,6 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaTheory]
         [InlineData("visibilityToggle")]
         [InlineData("maskToggle")]
+        [InlineData("soloToggle")]
         public void Click_AToggleOfALayer_ChangesTheModelAndBack(string name)
         {
             var before = ValueOf(name);
@@ -168,7 +202,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(before, group.Group.Manager.Hidden.Value);
         }
 
-        private bool ValueOf(string name) =>
-            name == "maskToggle" ? scene.Layer.Mask.IsMask.Value : scene.Layer.PrefabService.Visibility.Value;
+        private bool ValueOf(string name)
+        {
+            if (name == "maskToggle")
+                return scene.Layer.Mask.IsMask.Value;
+            if (name == "soloToggle")
+                return scene.Layer.PrefabService.Solo.Value;
+            return scene.Layer.PrefabService.Visibility.Value;
+        }
     }
 }

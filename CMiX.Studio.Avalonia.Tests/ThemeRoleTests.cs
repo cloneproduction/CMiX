@@ -22,6 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "IconMuted",
             "Accent", "AccentMuted",
             "StatusDanger", "StatusWarning", "StatusSuccess",
+            "SoloOn",
             "SliderFill"
         };
 

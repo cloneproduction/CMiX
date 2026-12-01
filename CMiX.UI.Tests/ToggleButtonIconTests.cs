@@ -139,6 +139,35 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Solo_OffAndOn_IsADimLetterThenADarkLetterOnTheSoloFill()
+        {
+            var (_, toggle) = Show("ToggleButtonSolo");
+            var glyph = toggle.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "glyph");
+            Assert.Equal("S", glyph.Text);
+            Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), glyph.Opacity);
+            Assert.Equal(Colors.Transparent, ((ISolidColorBrush)Box(toggle).Background!).Color);
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Get<Color>("StatusWarning"), ((ISolidColorBrush)Box(toggle).Background!).Color);
+            Assert.Equal(Tokens.Color("SoloOnBrush"), ((ISolidColorBrush)Box(toggle).Background!).Color);
+            Assert.Equal(Tokens.Color("SurfaceWindowBrush"), ((ISolidColorBrush)glyph.Foreground!).Color);
+            Assert.Equal(1, glyph.Opacity);
+        }
+
+        [AvaloniaFact]
+        public void Solo_InARowWithAColor_TakesTheColorOfTheRowWhileOff()
+        {
+            var (_, toggle) = Show("ToggleButtonSolo");
+            toggle.Foreground = new SolidColorBrush(Colors.Red);
+            Dispatcher.UIThread.RunJobs();
+
+            var glyph = toggle.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "glyph");
+            Assert.Equal(Colors.Red, ((ISolidColorBrush)glyph.Foreground!).Color);
+        }
+
+        [AvaloniaFact]
         public void AClick_SwitchesItOn_AndOff()
         {
             var (window, toggle) = Show();

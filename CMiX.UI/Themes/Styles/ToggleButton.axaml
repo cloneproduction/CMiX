@@ -89,6 +89,46 @@
         </Style>
     </ControlTheme>
 
+    <!-- The solo toggle shows the letter S. While off, it looks like the other icon toggles. While on, the letter is dark on the solo fill. -->
+    <ControlTheme x:Key="ToggleButtonSolo" BasedOn="{StaticResource ToggleButtonIcon}" TargetType="ToggleButton">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="border"
+                    Background="Transparent"
+                    CornerRadius="{DynamicResource CornerRadiusAll}">
+                    <TextBlock
+                        Name="glyph"
+                        HorizontalAlignment="Center"
+                        FontWeight="Bold"
+                        Foreground="{TemplateBinding Foreground}"
+                        Text="S" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ TextBlock#glyph">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconAction}" />
+        </Style>
+
+        <Style Selector="^:unchecked:not(:pointerover) /template/ TextBlock#glyph">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityIconIdle}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ TextBlock#glyph">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <Style Selector="^:checked /template/ Border#border">
+            <Setter Property="Background" Value="{DynamicResource SoloOnBrush}" />
+        </Style>
+
+        <Style Selector="^:checked /template/ TextBlock#glyph">
+            <Setter Property="Foreground" Value="{DynamicResource SurfaceWindowBrush}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </ControlTheme>
+
     <!-- A toggle of a joined row with an icon in place of a text: the box of a toggle and the icon of a button. The content is the icon. -->
     <ControlTheme x:Key="ToggleButtonIconBoxed" BasedOn="{StaticResource {x:Type ToggleButton}}" TargetType="ToggleButton">
         <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">

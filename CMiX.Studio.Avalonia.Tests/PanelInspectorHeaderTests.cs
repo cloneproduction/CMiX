@@ -159,7 +159,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(treeSlots.Count, slots.Count);
             Assert.Equal(treeButtons.Count, buttons.Count);
             Assert.Equal(treeButtons.Select(button => button.Name), buttons.Select(button => button.Name));
-            Assert.Equal(2, slots.Count);
+            Assert.Equal(3, slots.Count);
             Assert.Equal(treeSlots.Select(slot => slot.Bounds.Size), slots.Select(slot => slot.Bounds.Size));
             Assert.All(slots, slot => Assert.Equal(14, slot.Bounds.Width));
             var firstRight = slots[0].TranslatePoint(new Point(slots[0].Bounds.Width, 0), screen.Header)!.Value.X;

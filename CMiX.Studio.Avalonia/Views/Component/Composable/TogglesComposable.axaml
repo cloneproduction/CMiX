@@ -6,8 +6,8 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core">
 
-    <!-- The mask toggle and the visibility toggle of an item, on two slots of ControlHeightXS, SpacingIcons apart.
-         A slot with no button stays empty: the visibility slot of a group and the mask slot of an item that is not an IComposable.
+    <!-- The solo toggle, the mask toggle and the visibility toggle of an item, on three slots of ControlHeightXS, SpacingIcons apart.
+         A slot with no button stays empty: the solo and visibility slots of a group and the mask slot of an item that is not an IComposable.
          The mask template is for IComposable only, because a template for any object also catches the text of the tooltip. -->
     <UserControl.Styles>
         <Style Selector="Border.slot">
@@ -19,6 +19,16 @@
     </UserControl.Styles>
 
     <ui:StackPanelIcons>
+
+        <Border Classes="slot solo">
+            <ToggleButton
+                x:Name="soloToggle"
+                Focusable="False"
+                IsChecked="{Binding PrefabService.Solo.Value}"
+                IsVisible="{Binding $parent[Views:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
+                Theme="{DynamicResource ToggleButtonSolo}"
+                ToolTip.Tip="Solo" />
+        </Border>
 
         <Border Classes="slot mask">
             <ContentControl Content="{Binding $parent[Views:TogglesComposable].Composable}">

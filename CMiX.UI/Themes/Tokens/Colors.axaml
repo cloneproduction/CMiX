@@ -94,6 +94,8 @@
     <!-- A good status, such as a connection that is up. With StatusDanger (a bad status) and StatusWarning (a status that needs
          attention), it is one of the three status colors. It has a contrast of 3:1 or more on every panel. -->
     <Color x:Key="StatusSuccess">#FF6FC082</Color>
+    <!-- The fill of a solo toggle that is on: a solo is a state that needs attention, so it has the warning color. -->
+    <StaticResource x:Key="SoloOn" ResourceKey="StatusWarning" />
     <Color x:Key="SliderFill">#FF555555</Color>
 
     <!-- The two squares of the checkerboard behind a transparent image. -->

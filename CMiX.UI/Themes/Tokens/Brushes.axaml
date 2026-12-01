@@ -106,6 +106,7 @@
     <SolidColorBrush x:Key="StatusDangerBrush" Color="{DynamicResource StatusDanger}" />
     <SolidColorBrush x:Key="StatusWarningBrush" Color="{DynamicResource StatusWarning}" />
     <SolidColorBrush x:Key="StatusSuccessBrush" Color="{DynamicResource StatusSuccess}" />
+    <SolidColorBrush x:Key="SoloOnBrush" Color="{DynamicResource SoloOn}" />
     <SolidColorBrush x:Key="SliderFillBrush" Color="{DynamicResource SliderFill}" />
 
 </ResourceDictionary>
