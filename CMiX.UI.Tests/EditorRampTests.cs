@@ -29,12 +29,13 @@ namespace CMiX.UI.Tests
     {
         private sealed record Shown(Window Window, EditorRamp Editor);
 
-        private static Shown Show(Ramp? stops = null)
+        private static Shown Show() => Show(Ramp.Default());
+
+        // The window has room around the editor, so the mouse reaches the handles at both ends.
+        private static Shown Show(Ramp stops)
         {
-            var editor = new EditorRamp();
-            if (stops != null)
-                editor.Stops = stops;
-            var window = TestWindow.Show(editor, 300, 300);
+            var editor = new EditorRamp { Stops = stops, ResetCommand = new RelayCommand(() => { }) };
+            var window = TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 300);
             TestWindow.Render();
             return new Shown(window, editor);
         }
@@ -50,15 +51,6 @@ namespace CMiX.UI.Tests
 
         private static void Click(Shown shown, Control target) =>
             PointerInput.Click(shown.Window, target, MouseButton.Left);
-
-        // The window has room around the editor, so the mouse reaches the handles at both ends.
-        private static Shown ShowWithRoom(Ramp stops)
-        {
-            var editor = new EditorRamp { Stops = stops, ResetCommand = new RelayCommand(() => { }) };
-            var window = TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 300);
-            TestWindow.Render();
-            return new Shown(window, editor);
-        }
 
         // The lower half of the handle, out of the bar.
         private static Point OnHandle(Shown shown, int index)
@@ -187,7 +179,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_TheFirstHandleToTheMiddle_MovesItToHalfAndKeepsTheOrder()
         {
-            var shown = ShowWithRoom(Ramp.Default());
+            var shown = Show(Ramp.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -204,7 +196,7 @@ namespace CMiX.UI.Tests
         {
             var stops = Ramp.Default();
             stops.Add(0.25f);
-            var shown = ShowWithRoom(stops);
+            var shown = Show(stops);
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.5));
@@ -220,7 +212,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_RightPress_GivesTheStartPositionBackAndOpensNoMenu()
         {
-            var shown = ShowWithRoom(Ramp.Default());
+            var shown = Show(Ramp.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -241,7 +233,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_LeftPressOutside_KeepsThePositionAndEndsTheDrag()
         {
-            var shown = ShowWithRoom(Ramp.Default());
+            var shown = Show(Ramp.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -300,8 +292,9 @@ namespace CMiX.UI.Tests
             stops.SetColor("#80FF0000");
             var shown = Show(stops);
 
-            var brush = Assert.IsType<SolidColorBrush>(Handles(shown.Editor)[1].Background);
-            Assert.Equal(Color.Parse("#FFFF0000"), brush.Color);
+            var handle = Handles(shown.Editor)[1];
+            Assert.Equal(Color.Parse("#80FF0000"), ((SolidColorBrush)handle.Background!).Color);
+            Assert.Equal(Color.Parse("#FFFF0000"), ((SolidColorBrush)Parts.Find<Border>(handle, "body").Background!).Color);
         }
 
         [AvaloniaFact]

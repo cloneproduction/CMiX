@@ -77,7 +77,7 @@
         </Setter>
     </ControlTheme>
 
-    <!-- The handle of one stop of a gradient. The control sets its Background to the color of the stop without the alpha.
+    <!-- The handle of one stop of a gradient. The control sets its Background to the color of the stop; the parts show it without the alpha.
          The tip points up into the bar; the square body is under the bar. The active stop is checked: a white tip and a line above it. -->
     <ControlTheme x:Key="ToggleButtonRampStop" TargetType="ToggleButton">
         <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
@@ -104,14 +104,14 @@
                             Name="tip"
                             Height="{DynamicResource RampHandleOverhang}"
                             Data="M 0,1 L 0.5,0 L 1,1 Z"
-                            Fill="{TemplateBinding Background}"
+                            Fill="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}"
                             Stretch="Fill"
                             Stroke="{TemplateBinding BorderBrush}"
                             StrokeThickness="{DynamicResource OutlineStrokeThickness}" />
                         <ui:BorderPositioned
                             Name="body"
                             Height="{DynamicResource ControlHeightXS}"
-                            Background="{TemplateBinding Background}"
+                            Background="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}"
                             BorderBrush="{TemplateBinding BorderBrush}" />
                     </StackPanel>
                 </Panel>

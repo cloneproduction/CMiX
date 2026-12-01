@@ -44,8 +44,8 @@ namespace CMiX.Studio.Avalonia.Tests
         private static bool HasResetItem(Control c) =>
             c.ContextMenu?.Items.OfType<MenuItem>().Any(i => Equals(i.Header, "Reset")) == true;
 
-        // The fields of the active stop are parts of the ramp editor. The Reset menu of the editor resets the whole ramp.
-        private static bool IsPartOfAnEditorRamp(Control c) => c.FindAncestorOfType<EditorRamp>() != null;
+        // A part of the template of another control is not an editor of the view: the Reset menu of that control resets its whole value.
+        private static bool IsAnEditorOfTheView(Control c) => c.TemplatedParent == null;
 
         private static Window Host(Control content)
         {
@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var viewsChecked = ForEachView((viewName, view) =>
             {
-                foreach (var editor in view.GetVisualDescendants().OfType<Control>().Where(c => c is SliderCMiX || c is DragValue || c is ToggleButtonCaptioned || c is ToggleButtonCMiX || c is ButtonMomentary || c is ComboBoxCaptioned || c is ListBoxCaptioned || c is EditorRamp).Where(c => !IsPartOfAnEditorRamp(c)))
+                foreach (var editor in view.GetVisualDescendants().OfType<Control>().Where(c => c is SliderCMiX || c is DragValue || c is ToggleButtonCaptioned || c is ToggleButtonCMiX || c is ButtonMomentary || c is ComboBoxCaptioned || c is ListBoxCaptioned || c is EditorRamp).Where(IsAnEditorOfTheView))
                 {
                     editor.ApplyTemplate();     // a hidden editor builds its menu only when its template applies
                     if (!HasResetItem(editor) && !NoReset.Contains((viewName, Caption(editor))))

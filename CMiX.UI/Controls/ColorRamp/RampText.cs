@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Avalonia.Media;
+using CMiX.UI.Controls.Number;
 
 namespace CMiX.UI.Controls.ColorRamp
 {
@@ -20,14 +21,14 @@ namespace CMiX.UI.Controls.ColorRamp
             string.Join(StopSeparator, stops.Stops.Select(stop =>
                 stop.Color + PositionSeparator + stop.Position.ToString("R", CultureInfo.InvariantCulture)));
 
-        // A color is #AARRGGBB, #RRGGBB or the name of a color. A position is from 0 to 1. The last stop is active.
-        public static bool TryParse(string? text, out Ramp stops)
+        // A color is #AARRGGBB, #RRGGBB or the name of a color. A position is from 0 to 1. The stops come in the order of the position.
+        public static bool TryParse(string? text, out IReadOnlyList<RampStop> stops)
         {
-            stops = Ramp.Default();
+            var parsed = new List<RampStop>();
+            stops = parsed;
             if (string.IsNullOrWhiteSpace(text))
                 return false;
 
-            var parsed = new List<RampStop>();
             foreach (var part in text.Split(StopSeparator))
             {
                 if (!TryParseStop(part, out var stop))
@@ -38,8 +39,7 @@ namespace CMiX.UI.Controls.ColorRamp
             if (parsed.Count < MinimumCount)
                 return false;
 
-            var sorted = parsed.OrderBy(stop => stop.Position).ToList();
-            Build(stops, sorted);
+            parsed.Sort((a, b) => a.Position.CompareTo(b.Position));
             return true;
         }
 
@@ -59,23 +59,8 @@ namespace CMiX.UI.Controls.ColorRamp
             if (position < 0f || position > 1f)
                 return false;
 
-            stop = new RampStop(position, "#" + color.ToUInt32().ToString("X8", CultureInfo.InvariantCulture));
+            stop = new RampStop(position, ValueText.Format(color));
             return true;
-        }
-
-        // The default stops take the first and the last position, the other stops are added, then every stop takes its color.
-        private static void Build(Ramp stops, List<RampStop> sorted)
-        {
-            stops.Move(1, sorted[sorted.Count - 1].Position);
-            stops.Move(0, sorted[0].Position);
-            for (var i = 1; i < sorted.Count - 1; i++)
-                stops.Add(sorted[i].Position);
-
-            for (var i = 0; i < sorted.Count; i++)
-            {
-                stops.Select(i);
-                stops.SetColor(sorted[i].Color);
-            }
         }
     }
 }

@@ -167,22 +167,6 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Reset_AfterEdits_GivesTheDefault()
-        {
-            var gradient = Ramp.Default();
-            gradient.Add(0.3f);
-            gradient.SetColor("#FF00FF00");
-            gradient.Move(0, 0.1f);
-
-            gradient.Reset();
-
-            Assert.Equal(new[] { 0f, 1f }, Positions(gradient));
-            Assert.Equal("#FF000000", gradient.Stops[0].Color);
-            Assert.Equal("#FFFFFFFF", gradient.Stops[1].Color);
-            Assert.Equal(1, gradient.ActiveIndex);
-        }
-
-        [Fact]
         public void Changed_EveryEdit_IsRaisedOnce()
         {
             var gradient = Ramp.Default();
@@ -201,8 +185,6 @@ namespace CMiX.UI.Tests
             Assert.Equal(5, count);
             gradient.Remove();
             Assert.Equal(6, count);
-            gradient.Reset();
-            Assert.Equal(7, count);
         }
 
         [Fact]
@@ -219,7 +201,6 @@ namespace CMiX.UI.Tests
             gradient.Move(1, 4f);
             gradient.SetColor("#FFFFFFFF");
             gradient.SetColor("not a color");
-            gradient.Reset();
 
             Assert.Equal(0, count);
         }

@@ -4,7 +4,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
+using System.Linq;
+using Avalonia.Media;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.ColorRamp
 {
@@ -85,7 +88,7 @@ namespace CMiX.UI.Controls.ColorRamp
 
             var active = Active;
             _stops.RemoveAt(index);
-            var moved = stop.AtPosition(clamped);
+            var moved = stop with { Position = clamped };
             Insert(moved);
             if (ReferenceEquals(active, stop))
                 active = moved;
@@ -94,17 +97,17 @@ namespace CMiX.UI.Controls.ColorRamp
             OnChanged();
         }
 
-        // A text that is not #AARRGGBB or #RRGGBB changes nothing.
-        public void SetColor(string hex)
+        // A text that is not a color changes nothing. The stop keeps the color as #AARRGGBB.
+        public void SetColor(string text)
         {
-            if (!TryParseHex(hex, out var argb))
+            if (!Color.TryParse(text, out var parsed))
                 return;
 
-            var color = FormatHex(argb);
+            var color = ValueText.Format(parsed);
             if (Active.Color == color)
                 return;
 
-            _stops[_activeIndex] = Active.WithColor(color);
+            _stops[_activeIndex] = Active with { Color = color };
             OnChanged();
         }
 
@@ -118,22 +121,10 @@ namespace CMiX.UI.Controls.ColorRamp
             OnChanged();
         }
 
-        public void Reset()
-        {
-            var defaults = DefaultStops();
-            if (IsSameStops(defaults) && _activeIndex == 1)
-                return;
-
-            _stops.Clear();
-            _stops.AddRange(defaults);
-            _activeIndex = 1;
-            OnChanged();
-        }
-
         // Replaces the stops in their order. Fewer than two stops change nothing. The active index stays in range.
         public void Load(IReadOnlyList<RampStop> stops)
         {
-            if (stops.Count < MinimumCount || IsSameStops(stops))
+            if (stops.Count < MinimumCount || _stops.SequenceEqual(stops))
                 return;
 
             _stops.Clear();
@@ -162,9 +153,7 @@ namespace CMiX.UI.Controls.ColorRamp
             var left = _stops[rightIndex - 1];
             var right = _stops[rightIndex];
             var amount = (position - left.Position) / (right.Position - left.Position);
-            TryParseHex(left.Color, out var from);
-            TryParseHex(right.Color, out var to);
-            return FormatHex(Lerp(from, to, amount));
+            return ValueText.Format(ColorMix.Lerp(Color.Parse(left.Color), Color.Parse(right.Color), amount));
         }
 
         private static List<RampStop> DefaultStops() => new List<RampStop>
@@ -184,54 +173,6 @@ namespace CMiX.UI.Controls.ColorRamp
             return index;
         }
 
-        private bool IsSameStops(IReadOnlyList<RampStop> other)
-        {
-            if (_stops.Count != other.Count)
-                return false;
-
-            for (var i = 0; i < _stops.Count; i++)
-            {
-                if (_stops[i].Position != other[i].Position || _stops[i].Color != other[i].Color)
-                    return false;
-            }
-            return true;
-        }
-
         private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
-
-        private static uint Lerp(uint from, uint to, float amount)
-        {
-            uint result = 0;
-            for (var shift = 0; shift < 32; shift += 8)
-            {
-                var a = (from >> shift) & 0xFF;
-                var b = (to >> shift) & 0xFF;
-                var channel = (uint)Math.Round(a + (b - (double)a) * amount, MidpointRounding.AwayFromZero);
-                result |= channel << shift;
-            }
-            return result;
-        }
-
-        // #AARRGGBB, or #RRGGBB with full alpha.
-        private static bool TryParseHex(string hex, out uint argb)
-        {
-            argb = 0;
-            if (string.IsNullOrEmpty(hex) || hex[0] != '#')
-                return false;
-
-            var digits = hex.Substring(1);
-            if (digits.Length != 8 && digits.Length != 6)
-                return false;
-
-            if (!uint.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out argb))
-                return false;
-
-            if (digits.Length == 6)
-                argb |= 0xFF000000;
-
-            return true;
-        }
-
-        private static string FormatHex(uint argb) => "#" + argb.ToString("X8", CultureInfo.InvariantCulture);
     }
 }

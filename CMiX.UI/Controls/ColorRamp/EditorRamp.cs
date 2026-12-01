@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Globalization;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -16,6 +15,7 @@ using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Menus;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.ColorRamp
 {
@@ -29,7 +29,6 @@ namespace CMiX.UI.Controls.ColorRamp
 
         private Button? _add;
         private Button? _remove;
-        private Control? _bar;
         private Control? _fill;
         private Canvas? _handles;
         private DragValue? _index;
@@ -38,6 +37,7 @@ namespace CMiX.UI.Controls.ColorRamp
         private Ramp? _subscribed;
         private DragRampStop? _drag;
         private bool _refreshing;
+        private string? _shownColor;
 
         // The default stops are made per control, so two editors never share one.
         public EditorRamp()
@@ -100,13 +100,11 @@ namespace CMiX.UI.Controls.ColorRamp
             if (!RampText.TryParse(text, out var parsed))
                 return;
 
-            // A bound owner keeps its instance and sees the paste through Changed.
+            // A bound owner keeps its instance and sees the paste through Changed. The last stop is active.
             if (Stops == null)
-            {
-                Stops = parsed;
-                return;
-            }
-            Stops.Load(parsed.Stops);
+                Stops = Ramp.Default();
+            Stops.Load(parsed);
+            Stops.Select(parsed.Count - 1);
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -116,12 +114,12 @@ namespace CMiX.UI.Controls.ColorRamp
 
             _add = e.NameScope.Find<Button>("PART_Add");
             _remove = e.NameScope.Find<Button>("PART_Remove");
-            _bar = e.NameScope.Find<Control>("PART_Bar");
             _fill = e.NameScope.Find<Control>("PART_Fill");
             _handles = e.NameScope.Find<Canvas>("PART_Handles");
             _index = e.NameScope.Find<DragValue>("PART_Index");
             _color = e.NameScope.Find<ToggleButton>("PART_Color");
             _picker = e.NameScope.Find<ColorPickerBase>("PART_Picker");
+            _shownColor = null;
 
             AttachParts();
             Refresh();
@@ -254,7 +252,7 @@ namespace CMiX.UI.Controls.ColorRamp
             if (_refreshing || Stops == null || e.Property != ColorPickerBase.SelectedColorProperty)
                 return;
 
-            Stops.SetColor(ToHex(_picker!.SelectedColor));
+            Stops.SetColor(ValueText.Format(_picker!.SelectedColor));
         }
 
         // The bar, the fields, the color button and the handles show the stops.
@@ -273,12 +271,7 @@ namespace CMiX.UI.Controls.ColorRamp
                     _index.Maximum = Stops.Stops.Count - 1;
                 SetCurrentValue(ActiveIndexProperty, (double)Stops.ActiveIndex);
                 SetCurrentValue(ActivePositionProperty, (double)Stops.Active.Position);
-
-                var color = Color.Parse(Stops.Active.Color);
-                if (_color != null)
-                    _color.Background = new SolidColorBrush(color);
-                if (_picker != null)
-                    _picker.SelectedColor = color;
+                ShowActiveColor();
             }
             finally
             {
@@ -288,47 +281,57 @@ namespace CMiX.UI.Controls.ColorRamp
             RebuildHandles();
         }
 
-        // The handle shows the color of its stop without the alpha.
-        private static Color OpaqueColor(string hex)
+        // The color button and the picker take the color of the active stop when it is another one: a move keeps them.
+        private void ShowActiveColor()
         {
-            var color = Color.Parse(hex);
-            return new Color(byte.MaxValue, color.R, color.G, color.B);
+            if (Stops == null || Stops.Active.Color == _shownColor)
+                return;
+
+            _shownColor = Stops.Active.Color;
+            var color = Color.Parse(_shownColor);
+            if (_color != null)
+                _color.Background = new SolidColorBrush(color);
+            if (_picker != null)
+                _picker.SelectedColor = color;
         }
 
-        private double HandleSize() => Token(HandleSizeKey);
+        private double HandleSize() => ThemeResource.Get(this, HandleSizeKey, 0d);
 
         // The tip of a handle is inside the lower edge of the bar, so the handle starts above the row by its tip.
-        private double HandleTip() => Token(HandleTipKey);
+        private double HandleTip() => ThemeResource.Get(this, HandleTipKey, 0d);
 
-        private double Token(string key)
-        {
-            if (this.FindResource(key) is double value)
-                return value;
-            return 0;
-        }
-
+        // One handle per stop. The handles are made again only when the count changes; else each one takes its stop.
         private void RebuildHandles()
         {
             if (_handles == null || Stops == null)
                 return;
 
-            _handles.Children.Clear();
-            var theme = this.FindResource(HandleThemeKey) as ControlTheme;
+            if (_handles.Children.Count != Stops.Stops.Count)
+                MakeHandles(Stops.Stops.Count);
+
             var size = HandleSize();
             var width = _handles.Bounds.Width;
-
+            var top = -HandleTip();
             for (var i = 0; i < Stops.Stops.Count; i++)
             {
+                var handle = (ToggleButton)_handles.Children[i];
+                var stop = Stops.Stops[i];
+                handle.IsChecked = i == Stops.ActiveIndex;
+                handle.Background = new SolidColorBrush(Color.Parse(stop.Color));
+                Canvas.SetLeft(handle, stop.Position * (width - size));
+                Canvas.SetTop(handle, top);
+            }
+        }
+
+        private void MakeHandles(int count)
+        {
+            _handles!.Children.Clear();
+            var theme = ThemeResource.Find<ControlTheme>(this, HandleThemeKey);
+            for (var i = 0; i < count; i++)
+            {
                 var index = i;
-                var handle = new ToggleButton
-                {
-                    Theme = theme,
-                    IsChecked = index == Stops.ActiveIndex,
-                    Background = new SolidColorBrush(OpaqueColor(Stops.Stops[index].Color)),
-                };
+                var handle = new ToggleButton { Theme = theme };
                 handle.AddHandler(PointerPressedEvent, (_, e) => Handle_PointerPressed(index, e), RoutingStrategies.Tunnel);
-                Canvas.SetLeft(handle, Stops.Stops[index].Position * (width - size));
-                Canvas.SetTop(handle, -HandleTip());
                 _handles.Children.Add(handle);
             }
         }
@@ -356,7 +359,5 @@ namespace CMiX.UI.Controls.ColorRamp
             Stops.Remove();
             e.Handled = true;
         }
-
-        private static string ToHex(Color color) => "#" + color.ToUInt32().ToString("X8", CultureInfo.InvariantCulture);
     }
 }
