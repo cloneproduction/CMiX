@@ -107,6 +107,19 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Escape_AfterTheSourceChangedDuringTheEdit_ShowsTheNewSource()
+        {
+            var scene = new Scene();
+            scene.Type("Second");
+            scene.Model.Name = "Third";
+
+            KeyInput.Press(scene.Box, Key.Escape);
+
+            Assert.Equal("Third", scene.Box.Text);
+            Assert.Equal("Third", scene.Model.Name);
+        }
+
+        [AvaloniaFact]
         public void RightPress_Outside_PutsBackTheOldTextEndsTheFocusAndOpensNoMenu()
         {
             var scene = new Scene();

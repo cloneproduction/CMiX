@@ -93,5 +93,26 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(Color.Parse("#FF112233"), picker.SelectedColor);
         }
+
+        [AvaloniaFact]
+        public void HexBox_EnterOnATextThatIsNotAColor_ShowsTheColorAgain()
+        {
+            var picker = new ColorPickerSliders();
+            var window = new Window { Content = picker, Width = 400, Height = 800 };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var before = picker.SelectedColor;
+            var hexBox = picker.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "hexBox");
+            var shown = hexBox.Text;
+            hexBox.Focus();
+            Dispatcher.UIThread.RunJobs();
+            hexBox.SelectAll();
+
+            KeyInput.TypeOnFocus(hexBox, "red?");
+            KeyInput.Press(hexBox, Key.Enter);
+
+            Assert.Equal(before, picker.SelectedColor);
+            Assert.Equal(shown, hexBox.Text);
+        }
     }
 }

@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
@@ -11,10 +13,14 @@ namespace CMiX.UI.Interaction
 {
     // The typed text of a TextBox goes to Text only on a commit: Enter, a left press outside, Tab or a loss of focus.
     // Escape or a right press anywhere puts back the old text. The box raises Ended after a commit or a cancel.
+    // Converter is the converter of the binding: a text that it refuses with DoNothing is not written, and the old text comes back.
     public sealed class TextEdit : IModeTemporary
     {
         public static readonly AttachedProperty<string?> TextProperty =
             AvaloniaProperty.RegisterAttached<TextEdit, TextBox, string?>("Text", defaultBindingMode: BindingMode.TwoWay);
+
+        public static readonly AttachedProperty<IValueConverter?> ConverterProperty =
+            AvaloniaProperty.RegisterAttached<TextEdit, TextBox, IValueConverter?>("Converter");
 
         public static readonly RoutedEvent<RoutedEventArgs> EndedEvent =
             RoutedEvent.Register<TextEdit, RoutedEventArgs>("Ended", RoutingStrategies.Bubble);
@@ -24,7 +30,6 @@ namespace CMiX.UI.Interaction
 
         private readonly TextBox _box;
         private PressEndsMode? _press;
-        private string? _startText;
         private bool _isEditing;
 
         static TextEdit()
@@ -40,6 +45,10 @@ namespace CMiX.UI.Interaction
         public static string? GetText(TextBox box) => box.GetValue(TextProperty);
 
         public static void SetText(TextBox box, string? value) => box.SetValue(TextProperty, value);
+
+        public static IValueConverter? GetConverter(TextBox box) => box.GetValue(ConverterProperty);
+
+        public static void SetConverter(TextBox box, IValueConverter? value) => box.SetValue(ConverterProperty, value);
 
         // True when TextEdit holds the text of the box.
         internal static bool IsSetOn(TextBox box) => box.GetValue(EditProperty) != null;
@@ -98,7 +107,6 @@ namespace CMiX.UI.Interaction
             if (!ReferenceEquals(e.Source, _box) || _isEditing)
                 return;
 
-            _startText = _box.Text;
             _isEditing = true;
             _press?.Dispose();
             _press = PressEndsMode.Start(_box, this);
@@ -130,17 +138,26 @@ namespace CMiX.UI.Interaction
         // A box that leaves the window ends its edit, so its press rule does not stay on the window.
         private void OnDetached(object? sender, VisualTreeAttachmentEventArgs e) => Cancel();
 
-        // The binding writes the text to its source. The box then shows the value of the source, also when the converter rejects the text.
+        // The binding writes the text to its source. A text that the converter refuses is not written.
         private void Commit()
         {
             if (!_isEditing)
                 return;
 
-            _box.SetCurrentValue(TextProperty, _box.Text);
+            if (Accepts(_box.Text))
+                _box.SetCurrentValue(TextProperty, _box.Text);
             End();
-            BindingOperations.GetBindingExpressionBase(_box, TextProperty)?.UpdateTarget();
             Show();
             RaiseEnded();
+        }
+
+        private bool Accepts(string? text)
+        {
+            if (GetConverter(_box) is not { } converter)
+                return true;
+
+            var value = converter.ConvertBack(text, typeof(object), null, CultureInfo.CurrentCulture);
+            return value != BindingOperations.DoNothing;
         }
 
         private void Cancel()
@@ -148,8 +165,8 @@ namespace CMiX.UI.Interaction
             if (!_isEditing)
                 return;
 
-            _box.Text = _startText;
             End();
+            Show();
             RaiseEnded();
         }
 
