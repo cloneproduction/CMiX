@@ -10,8 +10,8 @@
 
     <!-- Control heights -->
     <x:Double x:Key="ControlHeightXS">14</x:Double>
-    <!-- The index box of a ramp editor: room for two digits. -->
-    <x:Double x:Key="RampIndexWidth">48</x:Double>
+    <!-- Half of ControlHeightXS: the part of a ramp handle under the lower edge of the bar. -->
+    <x:Double x:Key="RampHandleOverhang">7</x:Double>
     <x:Double x:Key="ControlHeightMD">24</x:Double>
     <x:Double x:Key="ControlHeightXL">28</x:Double>
     <x:Double x:Key="ControlHeightXXL">32</x:Double>

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
@@ -30,6 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // A file (the end of its path), the text, and why it stays. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
+            ("Themes/Styles/Ramp.axaml", "ui:PositionedControl.Position=\"None\"", "The row of the ramp editor is a grid that shares its width 40 to 60 between the index and the position, so the middle parts take their place by hand."),
         };
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
