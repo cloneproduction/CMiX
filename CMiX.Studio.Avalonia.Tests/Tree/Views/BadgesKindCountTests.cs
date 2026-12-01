@@ -225,10 +225,13 @@ namespace CMiX.Studio.Avalonia.Tests
             window!.Settle();
 
             Assert.True(BadgesOf(Layer).IsSelected);
-            var icons = RowOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible)
-                .Select(toggle => toggle.GetVisualDescendants().OfType<AppIcon>().First()).ToList();
-            Assert.NotEmpty(icons);
-            Assert.All(icons, icon => Assert.Equal(Token("ActiveForegroundBrush"), ColorOf(icon.Foreground)));
+            var toggles = RowOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible).ToList();
+            var icons = toggles.SelectMany(toggle => toggle.GetVisualDescendants().OfType<AppIcon>().Take(1)).Select(icon => icon.Foreground);
+            var letters = toggles.Where(toggle => !toggle.GetVisualDescendants().OfType<AppIcon>().Any())
+                .Select(toggle => toggle.GetVisualDescendants().OfType<TextBlock>().First().Foreground);
+            var foregrounds = icons.Concat(letters).ToList();
+            Assert.Equal(toggles.Count, foregrounds.Count);
+            Assert.All(foregrounds, foreground => Assert.Equal(Token("ActiveForegroundBrush"), ColorOf(foreground)));
         }
 
         [AvaloniaFact]

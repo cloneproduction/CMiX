@@ -48,6 +48,11 @@
                          Views|RowTree.inspected Views|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
+        <!-- The filters toggle colours its icon in its theme. A selected or inspected row makes it white as the other toggles. -->
+        <Style Selector="Views|RowTree:selected Views|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon,
+                         Views|RowTree.inspected Views|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon">
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+        </Style>
 
         <Style Selector="Views|RowTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
