@@ -11,6 +11,7 @@ namespace CMiX.UI.Interaction
 {
     // A TextBox with the focus is in a mode: a right press anywhere is an Escape and opens no menu, a left press outside moves the focus away.
     // A field that keeps the focus after the first Escape gets a second one: the first clears the text, the second ends the edit.
+    // A field that keeps the focus after the second Escape ignores Escape, so the rule moves the focus away.
     public static class CancelOnRightClick
     {
         // Call it once, when the application starts.
@@ -77,6 +78,8 @@ namespace CMiX.UI.Interaction
                 RaiseEscape();
                 if (_field.IsKeyboardFocusWithin)
                     RaiseEscape();
+                if (_field.IsKeyboardFocusWithin)
+                    CommitMode();
             }
 
             private void RaiseEscape() =>
