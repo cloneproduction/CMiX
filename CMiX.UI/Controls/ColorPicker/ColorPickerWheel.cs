@@ -80,8 +80,11 @@ namespace CMiX.UI.Controls.ColorPicker
                 if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
                     _offset += (position - _lastPointer) * (CursorWin32.FineSpeed - 1);
 
+                // The point stays on the disc, so a drag back from far outside moves the indicator at once, as in Blender.
                 _lastPointer = position;
-                SetColor(position + _offset);
+                var point = ClampToDisc(position + _offset);
+                _offset = point - position;
+                SetColor(point);
                 SetCursor();
             }
         }
@@ -176,6 +179,22 @@ namespace CMiX.UI.Controls.ColorPicker
                 Color.HSV_S = 1.0;
 
             Color.UpdateEverything();
+        }
+
+        // The point with the same direction from the center, and a distance of at most the radius of the indicator.
+        private Point ClampToDisc(Point point)
+        {
+            if (_cursorEllipse == null)
+                return point;
+
+            var center = new Point(Width / 2, Height / 2);
+            var radius = (Height - _cursorEllipse.Height) / 2;
+            global::Avalonia.Vector fromCenter = point - center;
+            var distance = fromCenter.Length;
+            if (distance <= radius)
+                return point;
+
+            return center + fromCenter * (radius / distance);
         }
 
         private Point? GetColorLocation()
