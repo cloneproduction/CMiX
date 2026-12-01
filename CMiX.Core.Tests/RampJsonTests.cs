@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json;
@@ -19,6 +19,14 @@ namespace CMiX.Core.Tests
             new RampStop(0.25f, "#80FF0000"),
             new RampStop(1f, "#FFFFFFFF"),
         });
+
+        [Fact]
+        public void Equals_TwoRampsWithTheSameStops_IsTrueAndOneMoreStopIsFalse()
+        {
+            Assert.Equal(Ramp.Default(), Ramp.Default());
+            Assert.Equal(Ramp.Default().GetHashCode(), Ramp.Default().GetHashCode());
+            Assert.NotEqual(Ramp.Default(), ThreeStops());
+        }
 
         private static Ramp ThroughJson(Ramp ramp)
         {
