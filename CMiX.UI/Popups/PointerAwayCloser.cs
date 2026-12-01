@@ -103,8 +103,7 @@ namespace CMiX.UI.Popups
             return pos.X >= -far && pos.Y >= -far && pos.X <= size.Width + far && pos.Y <= size.Height + far;
         }
 
-        public static bool IsEditing(Control? content) =>
-            content != null && content.GetVisualDescendants().OfType<IModeTemporary>().Any(mode => mode.IsInMode);
+        public static bool IsEditing(Control? content) => ModesOf(content).Count > 0;
 
         // Commits every mode of the content and says whether there was one. The controls of a popup cannot do it
         // themselves: a popup is a window of its own, and a press in the main window does not reach it.
@@ -123,12 +122,15 @@ namespace CMiX.UI.Popups
             return modes.Count > 0;
         }
 
+        // The controls in a mode and the edits of the TextEdit boxes in the content.
         private static List<IModeTemporary> ModesOf(Control? content)
         {
             if (content == null)
                 return new List<IModeTemporary>();
 
-            return content.GetVisualDescendants().OfType<IModeTemporary>().Where(mode => mode.IsInMode).ToList();
+            var descendants = content.GetVisualDescendants().ToList();
+            var edits = descendants.OfType<TextBox>().Where(TextEdit.IsSetOn).Select(TextEdit.Of);
+            return descendants.OfType<IModeTemporary>().Concat(edits).Where(mode => mode.IsInMode).ToList();
         }
 
         // Some popups focus a text box when they open, so the focus alone does not mean typing.

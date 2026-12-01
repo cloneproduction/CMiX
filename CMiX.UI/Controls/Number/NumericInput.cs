@@ -13,11 +13,12 @@ using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Controls.Number
 {
+    // The box of a value: TextEdit commits the typed text to Text, and Text gives the value when it is a number.
     [TemplatePart("PART_TextBox", typeof(TextBox))]
     public class NumericInput : TemplatedControl, IModeTemporary
     {
         private TextBox? _textBox;
-        private PressEndsMode? _modePress;
+        private TextEdit? _edit;
 
         public static readonly StyledProperty<double> ValueProperty =
             AvaloniaProperty.Register<NumericInput, double>(nameof(Value), 0.0, defaultBindingMode: BindingMode.TwoWay);
@@ -59,9 +60,20 @@ namespace CMiX.UI.Controls.Number
             set => SetValue(IsIntegerProperty, value);
         }
 
+        // The text of the box. TextEdit writes the typed text here on a commit.
+        public static readonly StyledProperty<string?> TextProperty =
+            AvaloniaProperty.Register<NumericInput, string?>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
+        public string? Text
+        {
+            get => GetValue(TextProperty);
+            set => SetValue(TextProperty, value);
+        }
+
         static NumericInput()
         {
             IsEditingProperty.Changed.AddClassHandler<NumericInput>(OnIsEditingChanged);
+            TextProperty.Changed.AddClassHandler<NumericInput>((input, _) => input.OnTextChanged());
+            TextEdit.EndedEvent.AddClassHandler<NumericInput>((input, _) => input.SetCurrentValue(IsEditingProperty, false));
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -74,8 +86,10 @@ namespace CMiX.UI.Controls.Number
             }
 
             _textBox = e.NameScope.Find<TextBox>("PART_TextBox");
+            _edit = null;
             if (_textBox != null)
             {
+                _edit = TextEdit.Of(_textBox);
                 _textBox.KeyDown += TextBox_KeyDown;
                 _textBox.DoubleTapped += TextBox_DoubleTapped;
             }
@@ -107,11 +121,9 @@ namespace CMiX.UI.Controls.Number
             if (_textBox == null) return;
 
             if (IsInteger)
-                _textBox.Text = ValueText.FormatDisplayInteger(Value);
+                SetCurrentValue(TextProperty, ValueText.FormatDisplayInteger(Value));
             else
-                _textBox.Text = ValueText.FormatDisplay(Value);
-            _modePress?.Dispose();
-            _modePress = PressEndsMode.Start(this, this);
+                SetCurrentValue(TextProperty, ValueText.FormatDisplay(Value));
             Dispatcher.UIThread.Post(() =>
             {
                 _textBox.Focus();
@@ -119,29 +131,37 @@ namespace CMiX.UI.Controls.Number
             }, DispatcherPriority.Loaded);
         }
 
+        // An edit that ends from outside, for example when IsEditing is set to false, loses its typed text.
         private void ExitEditMode()
         {
             IsVisible = false;
-            _modePress?.Dispose();
-            _modePress = null;
-            var topLevel = TopLevel.GetTopLevel(this);
-            topLevel?.Focus();
+            _edit?.CancelMode();
+        }
+
+        // Only a commit of the edit changes Value. A text that is not a number keeps the value.
+        private void OnTextChanged()
+        {
+            if (_edit is not { IsInMode: true })
+                return;
+
+            if (!ValueText.TryParse(Text, out double result))
+                return;
+
+            if (IsInteger)
+                result = NumberRules.ToInteger(result);
+            SetCurrentValue(ValueProperty, Math.Clamp(result, Minimum, Maximum));
         }
 
         public void Commit()
         {
-            if (_textBox != null && ValueText.TryParse(_textBox.Text, out double result))
-            {
-                if (IsInteger)
-                    result = NumberRules.ToInteger(result);
-                SetCurrentValue(ValueProperty, Math.Clamp(result, Minimum, Maximum));
-            }
+            _edit?.CommitMode();
             SetCurrentValue(IsEditingProperty, false);
         }
 
-        // The typed text goes. Value changes only in Commit, so nothing is restored.
+        // The typed text goes. Value changes only on a commit, so nothing is restored.
         private void Cancel()
         {
+            _edit?.CancelMode();
             SetCurrentValue(IsEditingProperty, false);
         }
 
@@ -153,11 +173,7 @@ namespace CMiX.UI.Controls.Number
 
         private void TextBox_KeyDown(object? sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Enter)
-                Commit();
-            else if (e.Key == Key.Escape)
-                Cancel();
-            else if (e.Key == Key.Tab)
+            if (e.Key == Key.Tab)
                 CommitAndEditNext(e);
         }
 

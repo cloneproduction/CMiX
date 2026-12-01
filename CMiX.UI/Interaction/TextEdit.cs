@@ -10,11 +10,14 @@ using Avalonia.Interactivity;
 namespace CMiX.UI.Interaction
 {
     // The typed text of a TextBox goes to Text only on a commit: Enter, a left press outside, Tab or a loss of focus.
-    // Escape or a right press anywhere puts back the old text.
+    // Escape or a right press anywhere puts back the old text. The box raises Ended after a commit or a cancel.
     public sealed class TextEdit : IModeTemporary
     {
         public static readonly AttachedProperty<string?> TextProperty =
             AvaloniaProperty.RegisterAttached<TextEdit, TextBox, string?>("Text", defaultBindingMode: BindingMode.TwoWay);
+
+        public static readonly RoutedEvent<RoutedEventArgs> EndedEvent =
+            RoutedEvent.Register<TextEdit, RoutedEventArgs>("Ended", RoutingStrategies.Bubble);
 
         private static readonly AttachedProperty<TextEdit?> EditProperty =
             AvaloniaProperty.RegisterAttached<TextEdit, TextBox, TextEdit?>("Edit");
@@ -41,21 +44,8 @@ namespace CMiX.UI.Interaction
         // True when TextEdit holds the text of the box.
         internal static bool IsSetOn(TextBox box) => box.GetValue(EditProperty) != null;
 
-        public bool IsInMode => _isEditing;
-
-        public void CommitMode()
-        {
-            Commit();
-            Leave();
-        }
-
-        public void CancelMode()
-        {
-            Cancel();
-            Leave();
-        }
-
-        private static void OnTextChanged(TextBox box, AvaloniaPropertyChangedEventArgs e)
+        // The edit of the box. Makes it when the box has none yet.
+        internal static TextEdit Of(TextBox box)
         {
             var edit = box.GetValue(EditProperty);
             if (edit == null)
@@ -65,6 +55,32 @@ namespace CMiX.UI.Interaction
                 edit.Hook();
             }
 
+            return edit;
+        }
+
+        public bool IsInMode => _isEditing;
+
+        public void CommitMode()
+        {
+            if (!_isEditing)
+                return;
+
+            Commit();
+            Leave();
+        }
+
+        public void CancelMode()
+        {
+            if (!_isEditing)
+                return;
+
+            Cancel();
+            Leave();
+        }
+
+        private static void OnTextChanged(TextBox box, AvaloniaPropertyChangedEventArgs e)
+        {
+            var edit = Of(box);
             if (!edit._isEditing)
                 edit.Show();
         }
@@ -124,6 +140,7 @@ namespace CMiX.UI.Interaction
             End();
             BindingOperations.GetBindingExpressionBase(_box, TextProperty)?.UpdateTarget();
             Show();
+            RaiseEnded();
         }
 
         private void Cancel()
@@ -133,7 +150,10 @@ namespace CMiX.UI.Interaction
 
             _box.Text = _startText;
             End();
+            RaiseEnded();
         }
+
+        private void RaiseEnded() => _box.RaiseEvent(new RoutedEventArgs(EndedEvent, _box));
 
         private void End()
         {

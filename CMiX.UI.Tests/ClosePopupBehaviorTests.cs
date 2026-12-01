@@ -5,8 +5,10 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;
 using CMiX.UI.Controls.ColorPicker;
@@ -61,6 +63,22 @@ namespace CMiX.UI.Tests
             PointerInput.Move(window, new Point(5, 5));
 
             Assert.False(popup.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void PressOutside_WhileTheHexBoxIsEdited_CommitsTheTextAndKeepsThePopupOpen()
+        {
+            var (window, selector, _, popup) = SelectorColorHost.ShowOpen(300, 1000, 600);
+            var hexBox = popup.Child!.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "hexBox");
+            hexBox.Focus();
+            Dispatcher.UIThread.RunJobs();
+            hexBox.SelectAll();
+            KeyInput.TypeOnFocus(hexBox, "#FF112233");
+
+            PointerInput.Click(window, Far);
+
+            Assert.Equal(Color.Parse("#FF112233"), selector.SelectedColor);
+            Assert.True(popup.IsOpen);
         }
 
         [AvaloniaFact]

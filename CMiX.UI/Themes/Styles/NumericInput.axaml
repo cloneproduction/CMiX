@@ -21,17 +21,11 @@
                         Padding="{DynamicResource PaddingControl}"
                         SelectionBrush="{DynamicResource AccentBrush}"
                         VerticalAlignment="Center"
-                        VerticalContentAlignment="Center" />
+                        VerticalContentAlignment="Center"
+                        ui:TextEdit.Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
                 </Border>
             </ControlTemplate>
         </Setter>
-
-        <Style Selector="^ /template/ TextBox#PART_TextBox">
-            <Setter Property="Text" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, StringFormat='{}{0:N3}'}" />
-        </Style>
-        <Style Selector="^[IsInteger=True] /template/ TextBox#PART_TextBox">
-            <Setter Property="Text" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, StringFormat='{}{0:N0}'}" />
-        </Style>
 
     </ControlTheme>
 
