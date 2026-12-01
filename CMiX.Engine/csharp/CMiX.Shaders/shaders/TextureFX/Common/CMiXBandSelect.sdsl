@@ -1,0 +1,21 @@
+shader CMiXBandSelect
+{
+    float Edge(float a, float b, float v)
+    {
+        if (b > a)
+            return smoothstep(a, b, v);
+
+        return step(a, v);
+    }
+
+    // Low to High is fully selected. Softness grows outward. Low above High wraps, for hue.
+    float Band(float v, float low, float high, float softness)
+    {
+        float rise = Edge(low - softness, low, v);
+        float fall = 1 - Edge(high, high + softness, v);
+        if (low <= high)
+            return rise * fall;
+
+        return max(rise, fall);
+    }
+};

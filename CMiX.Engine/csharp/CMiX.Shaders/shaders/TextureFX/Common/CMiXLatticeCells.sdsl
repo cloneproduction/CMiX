@@ -1,0 +1,44 @@
+shader CMiXLatticeCells
+{
+    struct LatticeHit
+    {
+        float2 Center;
+        float2 Local;
+    };
+
+    // The nearest cell center of ctex, and ctex seen from that center. ctex and Center are in composition texels.
+    // The grid is centered on the composition center and turns around it by gridRotation, in cycles.
+    // Local turns back, so a shape in the cell keeps its own rotation.
+    // size is in composition texels. stagger 0.5 and rowHeight 0.866 give hex.
+    LatticeHit Cell(float2 ctex, float2 compositionResolution, float size, float stagger, float rowHeight, float gridRotation)
+    {
+        float a = gridRotation * 6.2831853;
+        float2 middle = compositionResolution * 0.5;
+        float2 p = ctex - middle;
+        float2 g = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));
+
+        float rh = size * rowHeight;
+        float best = 1e9;
+        LatticeHit hit = (LatticeHit)0;
+        float j0 = floor(g.y / rh);
+        for (int dj = 0; dj <= 1; dj++)
+        for (int di = 0; di <= 1; di++)
+        {
+            float j = j0 + dj;
+            float off = frac(j * stagger) * size;
+            float i = floor((g.x - off) / size) + di;
+            float2 c = float2(i * size + off, j * rh);
+            float d = distance(g, c);
+            if (d < best)
+            {
+                best = d;
+                hit.Center = c;
+                hit.Local = g - c;
+            }
+        }
+
+        hit.Center = float2(hit.Center.x * cos(a) - hit.Center.y * sin(a), hit.Center.x * sin(a) + hit.Center.y * cos(a)) + middle;
+        hit.Local = float2(hit.Local.x * cos(a) - hit.Local.y * sin(a), hit.Local.x * sin(a) + hit.Local.y * cos(a));
+        return hit;
+    }
+};

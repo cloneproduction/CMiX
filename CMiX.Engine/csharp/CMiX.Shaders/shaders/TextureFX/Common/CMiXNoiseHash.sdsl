@@ -1,0 +1,22 @@
+shader CMiXNoiseHash
+{
+    // An integer hash: the same bits on every machine. Seed it with CompositionTexel() or a cell index.
+    float Hash(int2 p, float seed)
+    {
+        uint h = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(seed * 65536);
+        h = (h ^ (h >> 16)) * 2246822519u;
+        return float(h ^ (h >> 13)) / 4294967295.0;
+    }
+
+    // p in composition space, for example cuv * Scale. The cell corners are integer, so they hash the same everywhere.
+    // time is the shared time pin, never a local clock.
+    float ValueNoise(float2 p, float seed, float time)
+    {
+        p += time;
+        float2 f = frac(p);
+        float2 u = f * f * (3 - 2 * f);
+        int2 i = int2(floor(p));
+        return lerp(lerp(Hash(i, seed), Hash(i + int2(1, 0), seed), u.x),
+                    lerp(Hash(i + int2(0, 1), seed), Hash(i + 1, seed), u.x), u.y);
+    }
+};

@@ -1,0 +1,34 @@
+// The cases follow the enum CMiX.Shaders.Read. A test checks the numbers and the names.
+shader CMiXValueRead : CMiXColorSpaceMath
+{
+    float ReadValue(float4 c, int read)
+    {
+        float3 p = ToPerceptual(c.rgb);
+        float3 hsv = RgbToHsv(p);
+        float hi = max(p.r, max(p.g, p.b));
+        float lo = min(p.r, min(p.g, p.b));
+        float k = 1 - hi;
+
+        switch (read)
+        {
+            case 0:  return Luma(p);                              // Luma
+            case 1:  return p.r;                                  // Red
+            case 2:  return p.g;                                  // Green
+            case 3:  return p.b;                                  // Blue
+            case 4:  return c.a;                                  // Alpha
+            case 5:  return hsv.x;                                // Hue
+            case 6:  return hsv.y;                                // Saturation
+            case 7:  return hsv.z;                                // Value
+            case 8:  return (hi + lo) / 2;                        // Lightness
+            case 9:  return (1 - p.r - k) / max(1 - k, 1e-5);     // Cyan
+            case 10: return (1 - p.g - k) / max(1 - k, 1e-5);     // Magenta
+            case 11: return (1 - p.b - k) / max(1 - k, 1e-5);     // Yellow
+            case 12: return k;                                    // Black
+            case 13: return RgbToOklab(c.rgb).x;                  // OklabL
+            case 14: return hi;                                   // Max
+            case 15: return (p.r + p.g + p.b + c.a) / 4;          // Average
+            case 16: return length(p);                            // Length
+            default: return Luma(p);
+        }
+    }
+};

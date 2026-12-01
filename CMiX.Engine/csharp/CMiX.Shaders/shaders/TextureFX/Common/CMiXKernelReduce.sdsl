@@ -1,0 +1,27 @@
+shader CMiXKernelReduce : Texturing, CMiXTileParams
+{
+    // Each file places the points of its kernel: a disk, a line, a path. An offset of 1 is one composition texel.
+    abstract float2 KernelOffset(int i, int count);
+
+    // reduce: -1 the min, 0 the mean, 1 the max. radius is in composition texels: the pad reach. mip is the level of each read.
+    float4 ReduceKernel(Texture2D t, SamplerState linearSampler, float2 cuv, float radius, int samples, float reduce, float mip)
+    {
+        float4 sum = 0;
+        float4 lo = 1e9;
+        float4 hi = -1e9;
+        for (int i = 0; i < samples; i++)
+        {
+            float2 at = CompositionToTileUV(cuv + KernelOffset(i, samples) * radius / CompositionResolution);
+            float4 c = t.SampleLevel(linearSampler, at, mip);
+            sum += c;
+            lo = min(lo, c);
+            hi = max(hi, c);
+        }
+
+        float4 mean = sum / max(samples, 1);
+        if (reduce >= 0)
+            return lerp(mean, hi, reduce);
+
+        return lerp(mean, lo, -reduce);
+    }
+};

@@ -12,6 +12,8 @@ namespace CMiX.Core.Tests
         private const string EngineFolder = "CMiX.Engine/shaders/TextureFX";
         private const string PackageFolder = "CMiX.Engine/csharp/CMiX.Shaders/shaders";
         private const string TexelIndexCall = "CompositionTexelIndex(";
+        private const string CommonFolder = PackageFolder + "/TextureFX/Common";
+        private static readonly string[] TileParamsFiles = { "TileParams.sdsl", "CMiXTileParams.sdsl" };
 
         private static readonly Regex Comment = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex ViewSize = new(@"\bViewSize\b", RegexOptions.Compiled);
@@ -19,6 +21,8 @@ namespace CMiX.Core.Tests
         private static readonly Regex OverrideCore = new(@"\boverride\b[^;{}()]*\bCore\s*\(", RegexOptions.Compiled);
         private static readonly Regex ShaderBases = new(@"\bshader\s+\w+[^:{]*:([^{]*)\{", RegexOptions.Compiled);
         private static readonly Regex TextureSource = new(@"\[\s*TextureSource\s*\]", RegexOptions.Compiled);
+        private static readonly Regex ReadCase = new(@"case\s+(\d+)\s*:[^\n]*//\s*(\w+)", RegexOptions.Compiled);
+        private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*(\w+)\s*\(", RegexOptions.Compiled);
 
         private static readonly string[] UberBases = { "CMiXFilterBase", "CMiXSourceBase", "CMiXMixerBase" };
 
@@ -38,7 +42,7 @@ namespace CMiX.Core.Tests
         public void ViewSize_OutsideCompositionTexelIndex_IsNotFound()
         {
             var hits = AllShaders()
-                .Where(file => Path.GetFileName(file) != "TileParams.sdsl")
+                .Where(file => !TileParamsFiles.Contains(Path.GetFileName(file)))
                 .Where(file => ViewSize.IsMatch(WithoutTexelIndexCalls(Code(file))));
 
             AssertOnlyAllowed(hits, AllowedViewSize, "Use ViewSize only as an argument of CompositionTexelIndex, or add the file to the list with its reason:");
@@ -78,6 +82,35 @@ namespace CMiX.Core.Tests
             }
 
             Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+        }
+
+        [Fact]
+        public void ReadSwitch_OfCMiXValueRead_MatchesTheReadEnum()
+        {
+            var shaderCases = ReadCase.Matches(File.ReadAllText(CommonFile("CMiXValueRead.sdsl")))
+                .Select(match => $"{match.Groups[1].Value} {match.Groups[2].Value}");
+            var enumCases = Enum.GetValues<CMiX.Shaders.Read>()
+                .Select(read => $"{(int)read} {read}");
+
+            Assert.Equal(enumCases, shaderCases);
+        }
+
+        [Fact]
+        public void BlendSwitch_OfCMiXBlendModes_MatchesTheBlendModeEnum()
+        {
+            var shaderCases = BlendCase.Matches(File.ReadAllText(CommonFile("CMiXBlendModes.sdsl")))
+                .Select(match => $"{match.Groups[1].Value} {match.Groups[2].Value}");
+            var enumCases = Enum.GetValues<CMiX.Shaders.BlendMode>()
+                .Select(mode => $"{(int)mode} {mode}");
+
+            Assert.Equal(enumCases, shaderCases);
+        }
+
+        private static string CommonFile(string name)
+        {
+            var file = Path.Combine(RepositoryRoot(), CommonFolder, name);
+            Assert.True(File.Exists(file), $"The shader {CommonFolder}/{name} is missing.");
+            return file;
         }
 
         private static void AssertOnlyAllowed(IEnumerable<string> files, (string File, string Reason)[] allowed, string message)
