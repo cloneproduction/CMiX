@@ -17,9 +17,6 @@
                 <RadioButton
                     x:Name="rgbRadio"
                     Content="RGB" />
-                <RadioButton
-                    x:Name="hexRadio"
-                    Content="HEX" />
             </ui:UniformGridPositioned>
         </Border>
 
@@ -31,13 +28,6 @@
                     <Setter Property="IsHitTestVisible" Value="False" />
                 </Style>
             </Panel.Styles>
-            <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=hexRadio}">
-                <StackPanel>
-                    <TextBox
-                        Height="{DynamicResource ControlHeightMD}"
-                        Text="{Binding SelectedColor, ElementName=colorPickerSliders, Mode=TwoWay, Converter={StaticResource ColorToHex}}" />
-                </StackPanel>
-            </Border>
             <Border Classes.hiddenMode="{Binding !IsChecked, ElementName=rgbRadio}">
                 <ui:StackPanelPositioned>
 
@@ -119,6 +109,11 @@
                     <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                 </i:Interaction.Behaviors>
         </ui:SliderCMiX>
+
+        <TextBox
+            x:Name="hexBox"
+            Height="{DynamicResource ControlHeightMD}"
+            Text="{Binding SelectedColor, ElementName=colorPickerSliders, Mode=TwoWay, Converter={StaticResource ColorToHex}}" />
 
     </StackPanel>
 </ui:ColorPickerBase>

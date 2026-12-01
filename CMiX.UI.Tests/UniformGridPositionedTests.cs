@@ -74,8 +74,8 @@ namespace CMiX.UI.Tests
             var row = (Control)radios[0].GetVisualParent()!;
 
             Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(radios[0]));
-            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(radios[2]));
-            Assert.Equal(row.Bounds.Width, radios[2].Bounds.Right);
+            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(radios[^1]));
+            Assert.Equal(row.Bounds.Width, radios[^1].Bounds.Right);
         }
 
         [AvaloniaFact]
