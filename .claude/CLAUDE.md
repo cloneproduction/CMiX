@@ -1,4 +1,4 @@
-# Working rules for CMiX
+﻿# Working rules for CMiX
 
 These rules apply to every task in this repository.
 
@@ -277,32 +277,13 @@ The compiler does not check these names. Ask the owner before you change one.
 
 ## UI kit
 
-- `docs/ui-kit/` is the HTML copy of the UI. The owner and Claude use it to discuss a design.
-  `gallery.html` is the catalogue. Part A is CMiX.UI. Part B is CMiX.Studio.Avalonia.
-- The UI kit is not updated automatically. Update it only when the owner asks for it.
-- When you update it: after a change of a token, run `docs/ui-kit/tools/Update-Tokens.ps1` again. After a change of an icon key,
-  run `docs/ui-kit/tools/Update-Icons.ps1` again.
-  Do not edit `tokens.css`, `tokens.js` or `icons.js` by hand.
-- A class in `cmix.css` is the key of a ControlTheme or the name of a control class. A state is the name of the pseudo class
-  of Avalonia: `pointerover`, `pressed`, `checked`, `selected`, `disabled`. The template of a control is in `cmix.js`.
-- The demo of an entry is a `template` with the id `entry-<number>` in `gallery.html`. A row has a fixed letter in `data-sub`
-  or `data-sample`: the theme `ButtonStraight` is `1.1.b`. Never change a letter and never use a letter again.
-- An entry has the exact name of its class or its style key in CMiX. When a name changes
-  in the code, the entry gets the new name.
-- An entry has a fixed number. Never change a number and never use a number again.
-  A new entry gets the next free number of its category. A removed entry keeps its number
-  with the mark `removed`.
-- A change of the look that needs a decision of the owner is a proposal in the sandbox: one object in `sandbox.js` and one block
-  in `sandbox.css` under the class `sb-` and its number. It shows Before and After, and changes nothing in CMiX or in `cmix.css`.
-  One proposal is one decision. The number of a proposal (`S1`) is for the discussion only. After the decision, remove the
-  proposal. A yes goes into CMiX first, then into `cmix.css`.
+- `docs/ui-kit/` is the HTML copy of the UI, a reference for the mockups. It is not kept up to date: no new entry, no
+  update of an entry, no report of entries that are out of date. The owner asks when the kit must change.
 - A design mockup is HTML, never code of CMiX: one file in `docs/ui-kit/mockups/`. No C#, no AXAML, no sandbox window,
   no build and no test. Code in CMiX starts when the owner says go for the mockup.
 - A mockup spends few tokens. It links `tokens.css`, `cmix.css`, `cmix.js` and `icons.js` and copies nothing of them.
   Read only the entries that it shows. Show only the new part. The main agent writes it, with no subagent.
   Change it with small edits, not with a rewrite.
-- When a step changes a token, a style, a control or a view that has an entry, tell the owner which entries are now out of date.
-  This applies to `CMiX.UI/Themes`, `CMiX.UI/Controls`, `CMiX.Studio.Avalonia/Themes` and `CMiX.Studio.Avalonia/Views`.
 
 ## Tests
 
