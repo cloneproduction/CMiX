@@ -93,8 +93,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public static CMiX.Core.Materials.CullModeType[] CullModeType { get; } =
             Enum.GetValues<CMiX.Core.Materials.CullModeType>();
 
-        public static CMiX.Core.Texturing.BlendMode[] BlendMode { get; } =
-            Enum.GetValues<CMiX.Core.Texturing.BlendMode>();
+        public static CMiX.Shaders.BlendMode[] BlendMode { get; } =
+            Enum.GetValues<CMiX.Shaders.BlendMode>();
 
         public static CMiX.Core.Texturing.MaskMode[] MaskMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.MaskMode>();

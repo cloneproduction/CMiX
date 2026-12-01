@@ -373,7 +373,7 @@ the CMiX integration.
 | The engine classes | One VL class per filter in `CMiX_ENGINE.Definitions.vl`, hand patched (Threshold at line 14916) | the owner patches them; each README row gives the pin map |
 | Presets as a CMiX feature | "An old shader becomes a preset" has no home in CMiX: defaults live in the model (`docs/DEVELOPMENT.md:40-44`) | a `...Presets` static class per filter, one named model per preset; a Preset menu on the card |
 | The Core names | CMiX has `Threshold`, `SetAlpha`, `Blend` as Core types and views with other pins; the engine nodes reference the Core type by full name (`CMiX_ENGINE.Definitions.vl:14961`) | a legacy rename with a `LegacyTypeNames` entry (`IControlModelJsonConverter.cs:17-30`) |
-| The Core enums | `CMiX.Core.Texturing.BlendMode` and `CMiX.Shaders.BlendMode` hold the same 41 names | Core references the package and drops its copy, with `BlendModeShaderTests` |
+| The Core enums | `CMiX.Core.Texturing.BlendMode` held the same 41 names as `CMiX.Shaders.BlendMode` | Done 2026-12-01: Core uses `CMiX.Shaders.BlendMode`; the engine patch names the type in its new category |
 | Saved projects | 22 filter types with their JSON keys. A new shape under the old name breaks `ProjectFileCompatibilityTests` | a converter per old type; the sample project `Pouet.cmix` runs the test |
 | The switch of the engine | the 16 `_CMiX` copies are wired in the engine patch | the engine moves to the new nodes, then phase 9 removes a copy |
 | UI kit | the card changes make entries out of date | the steps name the entries |

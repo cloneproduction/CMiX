@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using CMiX.Core.Texturing;
+using CMiX.Shaders;
 using Xunit;
 
 namespace CMiX.Core.Tests

@@ -14,6 +14,7 @@ using CMiX.Core.Text.Modifiers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Shaders;
 using VL.Lib.Mathematics;
 using Xunit;
 

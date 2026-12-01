@@ -32,16 +32,5 @@ namespace CMiX.Core.Tests
                 Assert.Equal(names[index], Enum.GetName(enumType, value));
             }
         }
-
-        [Fact]
-        public void GetValues_OfTheShaderBlendMode_MatchTheCoreBlendMode()
-        {
-            var shaderModes = Enum.GetValues<CMiX.Shaders.BlendMode>()
-                .Select(mode => $"{(int)mode} {mode}");
-            var coreModes = Enum.GetValues<CMiX.Core.Texturing.BlendMode>()
-                .Select(mode => $"{(int)mode} {mode}");
-
-            Assert.Equal(coreModes, shaderModes);
-        }
     }
 }

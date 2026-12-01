@@ -3,6 +3,7 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Texturing;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Compositing
 {

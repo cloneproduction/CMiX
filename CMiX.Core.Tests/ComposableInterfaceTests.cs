@@ -5,6 +5,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Shaders;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
