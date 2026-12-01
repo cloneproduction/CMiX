@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using CMiX.Core.BaseControls;
+using CMiX.Core.Colors;
 
 namespace CMiX.Core.Tests
 {
@@ -30,6 +31,7 @@ namespace CMiX.Core.Tests
                 string s => s + "x",
                 Guid => new Guid(n + 1, 0, 0, new byte[8]),
                 Enum e => NextValue(e),
+                Ramp r => WithStopInTheMiddle(r),
                 null when ValueType == typeof(string) => "x",
                 null when ValueType == typeof(Guid?) => new Guid(n + 1, 0, 0, new byte[8]),
                 _ => throw new InvalidOperationException($"ValueWalker cannot change a value of type {ValueType.Name}.")
@@ -41,6 +43,14 @@ namespace CMiX.Core.Tests
 
             if (Equals(Value, before))
                 throw new InvalidOperationException($"ValueWalker could not change a {ValueType.Name} value of {before}.");
+        }
+
+        // A new ramp with one more stop between the first two stops.
+        private static Ramp WithStopInTheMiddle(Ramp ramp)
+        {
+            var stops = ramp.Stops.ToList();
+            stops.Insert(1, new RampStop((stops[0].Position + stops[1].Position) / 2f, "#FF808080"));
+            return new Ramp(stops);
         }
 
         private static object NextValue(Enum value)
