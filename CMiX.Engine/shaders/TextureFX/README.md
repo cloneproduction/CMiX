@@ -1,4 +1,4 @@
-# CMiXShaders
+﻿# CMiXShaders
 
 This folder contains tile aware TextureFX shaders for CMiX. They are based on shaders copied from VL.Addons. They are for a multi machine projection. Every machine renders one tile of a shared composition, and overlapping projectors show identical texels. The design is in `tiled-rendering-documentation.md`.
 
@@ -86,7 +86,7 @@ The alpha of the result is the alpha of the strip. A key preset puts its matte i
 
 ### Threshold
 
-| Preset | Read | Low | High | Softness | Blur | Invert | Gradient | Blend Mode | Mix | What the preset corrects |
+| Preset | Read | Low | High | Softness | Blur | Invert | Ramp | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Threshold | Luma | 0.5 | 2 | 0 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Reads the luma, not only the red channel. No `fwidth` antialiasing, so the tiles need no 2^L alignment. Softness gives a smoothstep edge in place of the linear ramp |
 | Pulse | Luma | 0.4 | 0.6 | 0.02 | 0 | 0 | `#101830` to `#FFB000` | Normal | (1, 1, 1, 1) | The band stays from 0 to 1. The old notch was negative inside the plateau and 0 outside, also when inverted |

@@ -1,5 +1,5 @@
-[Category("Filter.ColorManipulation")]
-[Summary("Reads one value of each pixel, selects the band from Low to High, and colors the band with the gradient strip on Input 2")]
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Reads one value of each pixel, selects the band from Low to High, and colors the band with the ramp on Input 2")]
 shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, CMiXGradientLookup
 {
     [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
@@ -21,8 +21,8 @@ shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, 
     [Default(0.0f)]
     compose ComputeFloat Invert;
 
-    // A strip of colors, one texel high. The node shows it as Input 2.
-    stage Texture2D Gradient;
+    // The color ramp: a strip of colors, one texel high. The node shows it as Input 2.
+    stage Texture2D Ramp;
 
     [Default(1.0f)]
     compose ComputeFloat Cycles;
@@ -41,7 +41,7 @@ shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, 
         m = lerp(m, 1 - m, Invert.Compute());
 
         // The alpha of the result is the alpha of the strip color times the alpha of the input, so a key preset uses a strip with its matte in the alpha.
-        float4 color = LookupGradient(Gradient, LinearClamp, m, Cycles.Compute(), Phase.Compute(), 0);
+        float4 color = LookupGradient(Ramp, LinearClamp, m, Cycles.Compute(), Phase.Compute(), 0);
         return float4(color.rgb, color.a * src.a);
     }
 };
