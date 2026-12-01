@@ -14,7 +14,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The drag of a DragValue and a SliderCMiX through DragGesture: a click, a drag and a cancel.
+    // The drag of a DragValue, a SliderCMiX and a ColorPickerWheel through DragGesture: a click, a drag and a cancel.
     public class DragGestureTests
     {
         private sealed class Scene : IDisposable
@@ -153,6 +153,39 @@ namespace CMiX.UI.Tests
             Assert.Equal(0.5, slider.Value);
             Assert.DoesNotContain(":pressed", slider.Classes);
             Assert.False(slider.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringAWheelDrag_PutsBackTheColorOfThePressWithoutAnUndoHost()
+        {
+            var saved = InteractionHost.BeginDragHandler;
+            InteractionHost.BeginDragHandler = null;
+            using var cursor = new CursorSpy();
+            try
+            {
+                var (wheel, window, _) = ColorWheelHost.Show();
+                var press = wheel.TranslatePoint(new Point(150, 100), window)!.Value;
+
+                window.MouseMove(press);
+                window.MouseDown(press, MouseButton.Left);
+                window.MouseMove(new Point(press.X - 40, press.Y + 20));
+                window.MouseMove(new Point(press.X - 80, press.Y + 40));
+                Dispatcher.UIThread.RunJobs();
+                Assert.NotEqual(global::Avalonia.Media.Colors.Red, wheel.SelectedColor);
+
+                window.MouseDown(new Point(press.X - 80, press.Y + 40), MouseButton.Right);
+                window.MouseUp(new Point(press.X - 80, press.Y + 40), MouseButton.Right);
+                window.MouseMove(new Point(press.X - 100, press.Y));
+                window.MouseUp(new Point(press.X - 100, press.Y), MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Equal(global::Avalonia.Media.Colors.Red, wheel.SelectedColor);
+                Assert.DoesNotContain(":dragging", wheel.Classes);
+            }
+            finally
+            {
+                InteractionHost.BeginDragHandler = saved;
+            }
         }
     }
 }

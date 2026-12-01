@@ -12,28 +12,27 @@ using CMiX.UI.Drag;
 
 namespace CMiX.UI.Controls.ColorPicker
 {
+    // The hue and saturation disc of the color picker. A press sets the color, and a drag moves the point that sets it.
     [TemplatePart(PART_CursorEllipse, typeof(Ellipse))]
-    public class ColorPickerWheel : ColorPickerBase
+    public class ColorPickerWheel : ColorPickerBase, IDragTarget
     {
         private const string PART_CursorEllipse = "PART_CursorEllipse";
 
         private Ellipse? _cursorEllipse;
-        private bool _isDragging;
+        private DragGesture? _gesture;
 
-        // The pointer of the last event, and how far the point that sets the color is from the pointer. The point
-        // follows the pointer exactly, until Shift slows it down: then it moves only a fraction of the mouse, and the
-        // distance keeps what it lost, so the indicator does not jump when Shift is let go.
-        private Point _lastPointer;
-        private DragCursorWrap? _wrap;
-        private global::Avalonia.Vector _offset;
+        // The point that sets the color during a drag. It stays on the disc.
+        private Point _point;
+
+        // The hue and the saturation before the press, for a cancel.
+        private double _pressHue;
+        private double _pressSaturation;
+
         protected override Type StyleKeyOverride => typeof(ColorPickerWheel);
 
         public ColorPickerWheel()
         {
             PointerPressed += OnPointerPressed;
-            PointerMoved += OnPointerMoved;
-            PointerReleased += OnPointerReleased;
-            PointerCaptureLost += (s, e) => EndDrag();
             ColorChanged += ColorPickerWheel_ColorChanged;
         }
 
@@ -53,79 +52,48 @@ namespace CMiX.UI.Controls.ColorPicker
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
-            if (!_isDragging)
-            {
-                BeginDrag();
+            if (_gesture != null)
+                return;
 
-                _lastPointer = e.GetPosition(this);
-                _wrap = new DragCursorWrap(this, _lastPointer, this);
-                _wrap.HideCursor();
-                _offset = default;
-                SetColor(_lastPointer);
-                e.Pointer.Capture(this);
-                e.Handled = true;
-            }
-        }
-
-        private void OnPointerMoved(object? sender, PointerEventArgs e)
-        {
-            if (_isDragging && e.Pointer.Captured == this)
-            {
-                if (CursorWin32.LostTheMouse(this, e))
-                    return;
-
-                // The position goes on when the cursor is moved to the other side of the screen.
-                var position = _wrap?.Position(e) ?? e.GetPosition(this);
-
-                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-                    _offset += (position - _lastPointer) * (CursorWin32.FineSpeed - 1);
-
-                // The point stays on the disc, so a drag back from far outside moves the indicator at once, as in Blender.
-                _lastPointer = position;
-                var point = ClampToDisc(position + _offset);
-                _offset = point - position;
-                SetColor(point);
-                SetCursor();
-            }
-        }
-
-        private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
-        {
-            if (_isDragging)
-            {
-                EndDrag();
-                PlaceCursorOnTheIndicator();
-                e.Pointer.Capture(null);
-                TopLevel.GetTopLevel(this)?.FocusManager?.ClearFocus();
-            }
-        }
-
-        // The wrap hides the cursor for the whole drag, also when the mouse is outside the wheel.
-        private void BeginDrag()
-        {
-            _isDragging = true;
+            _pressHue = Color.HSV_H;
+            _pressSaturation = Color.HSV_S;
+            _gesture = DragGesture.StartWithHiddenCursor(this, this, this, e);
+            _point = ClampToDisc(e.GetPosition(this));
+            SetColor(_point);
             PseudoClasses.Set(":dragging", true);
+            e.Handled = true;
         }
 
-        private void EndDrag()
+        // The point stays on the disc, so a drag back from far outside moves the indicator at once, as in Blender.
+        void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
         {
-            if (!_isDragging)
-                return;
+            if (modifiers.HasFlag(KeyModifiers.Shift))
+                delta *= CursorWin32.FineSpeed;
 
-            _isDragging = false;
-            _wrap?.Dispose();
-            _wrap = null;
+            _point = ClampToDisc(_point + delta);
+            SetColor(_point);
+            SetCursor();
+        }
+
+        void IDragTarget.Click()
+        {
+        }
+
+        void IDragTarget.Restore()
+        {
+            Color.HSV_H = _pressHue;
+            Color.HSV_S = _pressSaturation;
+            Color.UpdateEverything();
+        }
+
+        // The cursor goes back on the indicator of the color. The indicator is inside the circle.
+        Point IDragTarget.CursorHome() => GetColorLocation() ?? _point;
+
+        void IDragTarget.DragEnded()
+        {
             PseudoClasses.Set(":dragging", false);
-        }
-
-        // The cursor goes back on the indicator of the color, as the cursor of a slider goes back on its thumb.
-        // The indicator is inside the circle, so the cursor is never on the edge of the control.
-        private void PlaceCursorOnTheIndicator()
-        {
-            if (GetColorLocation() is not { } location)
-                return;
-
-            CursorWin32.PlaceCursorAt(this, location);
+            _gesture = null;
+            TopLevel.GetTopLevel(this)?.FocusManager?.ClearFocus();
         }
 
         private void SetCursor()
