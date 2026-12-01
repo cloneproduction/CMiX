@@ -113,7 +113,7 @@
         <TextBox
             x:Name="hexBox"
             Height="{DynamicResource ControlHeightMD}"
-            Text="{Binding SelectedColor, ElementName=colorPickerSliders, Mode=TwoWay, Converter={StaticResource ColorToHex}}" />
+            Text="{Binding SelectedColor, ElementName=colorPickerSliders, Mode=TwoWay, Converter={StaticResource HexToColor}}" />
 
     </StackPanel>
 </ui:ColorPickerBase>

@@ -7,7 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     ResetCommand="{Binding ResetCommand}"
-    SelectedColor="{Binding Value, Converter={StaticResource ColorToHex}, Mode=TwoWay}">
+    SelectedColor="{Binding Value, Converter={StaticResource HexToColor}, Mode=TwoWay}">
 
     <ui:ContentCaptioned Caption="{Binding Caption, ElementName=selectorColor}">
 
@@ -24,7 +24,7 @@
                 ui:TogglePopup.Toggle="{Binding ElementName=popupToggle}"
                 Placement="Top">
                 <ui:PopupFrame>
-                    <ui:ColorPickerFull SelectedColor="{Binding Value, Converter={StaticResource ColorToHex}, Mode=TwoWay}" />
+                    <ui:ColorPickerFull SelectedColor="{Binding Value, Converter={StaticResource HexToColor}, Mode=TwoWay}" />
                 </ui:PopupFrame>
             </Popup>
 

@@ -10,7 +10,7 @@ using CMiX.UI.Controls.Number;
 
 namespace CMiX.UI.Converters
 {
-    public class ColorToHexConverter : IValueConverter
+    public class HexToColorConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
