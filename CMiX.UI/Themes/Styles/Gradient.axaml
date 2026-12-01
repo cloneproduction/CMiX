@@ -10,6 +10,7 @@
     <!-- The editor of a gradient: the add and remove buttons, the bar with the handles under it, the index and the position
          of the active stop, and its color. EditorGradient finds the parts by name. -->
     <ControlTheme x:Key="{x:Type ui:EditorGradient}" TargetType="ui:EditorGradient">
+        <Setter Property="Focusable" Value="True" />
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingXS}">

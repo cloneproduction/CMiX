@@ -198,6 +198,7 @@ namespace CMiX.UI.Controls.Gradient
                 return;
 
             Stops.Add((float)(e.GetPosition(_bar).X / _bar.Bounds.Width));
+            Focus();
             e.Handled = true;
         }
 
@@ -310,8 +311,20 @@ namespace CMiX.UI.Controls.Gradient
                 return;
 
             Stops.Select(index);
+            Focus();
             EndDrag();
             _drag = DragGradientStop.Start(this, Stops, _handles, e);
+            e.Handled = true;
+        }
+
+        // A Delete key in a field of the editor is for the field.
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.Handled || e.Key != Key.Delete || e.Source != this || Stops == null)
+                return;
+
+            Stops.Remove();
             e.Handled = true;
         }
 

@@ -226,6 +226,32 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void DeleteKey_AfterAPressOnAHandle_RemovesTheActiveStop()
+        {
+            var stops = GradientStops.Default();
+            stops.Add(0.25f);
+            var shown = Show(stops);
+
+            Click(shown, Handles(shown.Editor)[1]);
+            KeyInput.PressOnFocus(shown.Editor, Key.Delete);
+
+            Assert.True(shown.Editor.IsFocused);
+            Assert.Equal(new[] { 0f, 1f }, Positions(shown.Editor));
+        }
+
+        [AvaloniaFact]
+        public void DeleteKey_InAField_RemovesNoStop()
+        {
+            var stops = GradientStops.Default();
+            stops.Add(0.25f);
+            var shown = Show(stops);
+
+            KeyInput.Press(Part<DragValue>(shown.Editor, "PART_Position"), Key.Delete);
+
+            Assert.Equal(3, stops.Stops.Count);
+        }
+
+        [AvaloniaFact]
         public void PressBar_BetweenTheHandles_AddsAStopAndAThirdHandle()
         {
             var shown = Show();
