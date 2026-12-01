@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -43,6 +45,67 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Null(scene.A.PrefabService.Name.Value);
             Assert.False(scene.Undo.CanUndo);
+        }
+
+        [Fact]
+        public void IsMutedBySolo_ASoloOnALayer_IsTrueForTheSiblingAndNotForTheSoloedLayer()
+        {
+            var scene = CreateScene();
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+
+            Assert.False(scene.LayerNodeOfA(0).IsMutedBySolo);
+            Assert.True(scene.LayerNodeOfA(1).IsMutedBySolo);
+            Assert.False(scene.LayerNodeOfB(0).IsMutedBySolo);
+        }
+
+        [Fact]
+        public void IsMutedBySolo_TheSoloCleared_IsFalse()
+        {
+            var scene = CreateScene();
+            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = false;
+
+            Assert.False(scene.LayerNodeOfA(1).IsMutedBySolo);
+        }
+
+        [Fact]
+        public void IsMutedBySolo_ASoloOnASibling_RaisesPropertyChanged()
+        {
+            var scene = CreateScene();
+            var node = scene.LayerNodeOfA(1);
+            var changed = new List<string?>();
+            node.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+
+            Assert.Equal(1, changed.Count(name => name == nameof(TreeNode.IsMutedBySolo)));
+        }
+
+        [Fact]
+        public void IsUnderHiddenParent_TheChildOfAMutedNode_IsTrue()
+        {
+            var scene = CreateScene(fill: s => AddKinds(s.LayerOfA(1)));
+            var entity = scene.Group<EntitiesGroup>(1).Children[0];
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+
+            Assert.True(entity.IsUnderHiddenParent);
+            Assert.False(scene.Group<EntitiesGroup>(0).IsUnderHiddenParent);
+        }
+
+        [Fact]
+        public void IsMutedBySolo_AMutedNode_KeepsItsEyeValue()
+        {
+            var scene = CreateScene();
+            var node = scene.LayerNodeOfA(1);
+
+            scene.LayerOfA(0).PrefabService.Solo.Value = true;
+
+            Assert.True(node.IsMutedBySolo);
+            Assert.False(node.IsHidden);
+            Assert.False(node.HiddenValue!.Value);
         }
 
         [Fact]

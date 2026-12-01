@@ -46,6 +46,8 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
             {
                 this.header = prefab.PrefabService.Name.Value;
                 prefab.PrefabService.Name.PropertyChanged += OnNameChanged;
+                isMutedBySolo = host.Visibility.IsMutedBySolo(prefab.ID);
+                host.Visibility.Changed += OnVisibilityChanged;
             }
 
             Category = item != null ? TreeCategories.Of(item) : group?.Category;
@@ -395,8 +397,23 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
 
         public GenericValue<bool>? HiddenValue => hiddenSource as GenericValue<bool>;
 
+        // A sibling is soloed and this item is not. The engine draws nothing of it, and its eye does not change.
+        private bool isMutedBySolo;
+
+        public bool IsMutedBySolo
+        {
+            get => isMutedBySolo;
+            private set
+            {
+                if (SetProperty(ref isMutedBySolo, value))
+                    RaiseUnderHiddenParentChanged();
+            }
+        }
+
+        private void OnVisibilityChanged() => IsMutedBySolo = host.Visibility.IsMutedBySolo(Item!.ID);
+
         // The toggles look greyed but work: the row keeps its own visibility.
-        public bool IsUnderHiddenParent => TreeWalk.ParentsOf(this).Any(parent => parent.IsHidden);
+        public bool IsUnderHiddenParent => TreeWalk.ParentsOf(this).Any(parent => parent.IsHidden || parent.IsMutedBySolo);
 
         private void OnHiddenChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -432,7 +449,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
         public void Dispose()
         {
             if (Item is IPrefab prefab)
+            {
                 prefab.PrefabService.Name.PropertyChanged -= OnNameChanged;
+                host.Visibility.Changed -= OnVisibilityChanged;
+            }
 
             if (hiddenSource != null)
                 hiddenSource.PropertyChanged -= OnHiddenChanged;

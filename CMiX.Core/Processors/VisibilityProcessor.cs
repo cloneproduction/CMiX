@@ -43,6 +43,9 @@ namespace CMiX.Core.Processors
         public bool IsHidden(Guid controlId) =>
             components.TryGetValue(controlId, out var component) && (!component.IsVisible || mutedBySolo.Contains(controlId));
 
+        // True when a sibling is soloed and the control is not. The Visibility of the control does not change.
+        public bool IsMutedBySolo(Guid controlId) => mutedBySolo.Contains(controlId);
+
         private void OnControlsChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
             if (e.Action == NotifyCollectionChangedAction.Reset)

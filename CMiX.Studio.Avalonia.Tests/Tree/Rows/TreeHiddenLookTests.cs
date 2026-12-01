@@ -88,6 +88,17 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Show_ARowThatASoloMutesAndTheRowsUnderIt_HaveTheHiddenTextAndIconAndNoOpacity()
+        {
+            scene.LayerOfA(1).PrefabService.Solo.Value = true;
+            window.Settle();
+
+            Assert.True(Layer.IsMutedBySolo);
+            AssertHiddenLook(RowOf(Layer));
+            AssertHiddenLook(RowOf(Entity));
+        }
+
+        [AvaloniaFact]
         public void Show_ARowShownAgain_HasTheRestTextAndTheKindIcon()
         {
             HideTheLayer();

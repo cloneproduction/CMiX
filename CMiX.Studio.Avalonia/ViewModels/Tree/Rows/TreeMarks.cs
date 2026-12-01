@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
 
         public bool IsDropTarget(TreeNode? node) => node != null && ReferenceEquals(node, DropTarget);
 
-        // A row under a hidden row looks hidden too.
-        public bool IsHidden(TreeNode? node) => node != null && (node.IsHidden || node.IsUnderHiddenParent);
+        // A row that a solo mutes and a row under a hidden row look hidden too.
+        public bool IsHidden(TreeNode? node) => node != null && (node.IsHidden || node.IsMutedBySolo || node.IsUnderHiddenParent);
     }
 }

@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Processors;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
@@ -24,6 +25,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private readonly TreeDropRules dropRules = new();
         private readonly PrefabManager compositions;
         private readonly Project project;
+        private readonly VisibilityProcessor visibility;
         private readonly TreeNode root;
         private readonly TreeAddCatalogue adds;
         private readonly TreeFileDropRules fileDrop;
@@ -35,9 +37,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private IReadOnlyList<TreeAdd> targetAdds;
 
         public ProjectTree(Project project, UndoManager undoManager, IMoveBlockedNotice notice,
-            ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState)
+            ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility)
         {
             this.undoManager = undoManager;
+            this.visibility = visibility;
             Shortcuts = shortcuts;
             Interface = interfaceState;
             this.project = project;
@@ -103,6 +106,8 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         }
 
         bool TreeNodeHost.IsLoading => project.IsLoading;
+
+        VisibilityProcessor TreeNodeHost.Visibility => visibility;
 
         void TreeNodeHost.RefreshSearch() => RefreshSearch();
 

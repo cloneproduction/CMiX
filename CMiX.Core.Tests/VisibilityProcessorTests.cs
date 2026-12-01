@@ -205,6 +205,20 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void IsMutedBySolo_ASoloOnALayer_IsTrueOnlyForTheSiblingsThatAreNotSoloed()
+        {
+            var (processor, project) = CreateProject();
+            var layers = Layers(AddComposition(project, 2));
+            layers[1].PrefabService.Visibility.Value = true;
+
+            layers[0].PrefabService.Solo.Value = true;
+
+            Assert.False(processor.IsMutedBySolo(layers[0].ID));
+            Assert.True(processor.IsMutedBySolo(layers[1].ID));
+            Assert.False(processor.IsMutedBySolo(Guid.NewGuid()));
+        }
+
+        [Fact]
         public void VisibleIds_TheSoloCleared_AreAsBefore()
         {
             var (processor, project) = CreateProject();

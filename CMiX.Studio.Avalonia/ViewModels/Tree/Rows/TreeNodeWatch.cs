@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
         {
             if (e.PropertyName is nameof(TreeNode.IsExpanded) or nameof(TreeNode.IsSearchMatch) or nameof(TreeNode.HasSearchMatchBelow))
                 Changed?.Invoke(this, EventArgs.Empty);
-            else if (e.PropertyName == nameof(TreeNode.IsHidden))
+            else if (e.PropertyName is nameof(TreeNode.IsHidden) or nameof(TreeNode.IsMutedBySolo))
                 HiddenChanged?.Invoke(this, EventArgs.Empty);
         }
 
