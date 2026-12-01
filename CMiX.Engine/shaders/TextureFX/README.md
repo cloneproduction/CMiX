@@ -75,8 +75,26 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/TexArrayBlend_CMiX_TextureFX.sdsl` | G8, per pixel | Rename only. No code change. | 0 | Yes. All array slices must be the same tile. |
 | `Filters/Texturize_CMiX_TextureFX.sdsl` | G4, grid at the tile origin | Rename only. No code change. | n/a | No, unless its input `Texture0` is a shared static texture. |
 | `Utils/SetAlpha_CMiX_TextureFX.sdsl` | G2 | CMiX copy. A graph on the `AlphaMask` pin must be tile safe. | 0 | Yes |
+| `CMiX.Shaders/shaders/TextureFX/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
+
+## Uber presets
+
+A preset is a row of pin values. The pins that a row does not name keep their defaults: Cycles 1, Phase 0, Compute Alpha on.
+The alpha of the result is the alpha of the strip. A key preset puts its matte in the alpha of the strip.
+
+### Threshold
+
+| Preset | Read | Low | High | Softness | Blur | Invert | Gradient | Blend Mode | Mix | What the preset corrects |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Threshold | Luma | 0.5 | 2 | 0 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Reads the luma, not only the red channel. No `fwidth` antialiasing, so the tiles need no 2^L alignment. Softness gives a smoothstep edge in place of the linear ramp |
+| Pulse | Luma | 0.4 | 0.6 | 0.02 | 0 | 0 | `#101830` to `#FFB000` | Normal | (1, 1, 1, 1) | The band stays from 0 to 1. The old notch was negative inside the plateau and 0 outside, also when inverted |
+| Shadows | Luma | -1 | 0.33 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | A smoothstep band on encoded luma replaces the pow 4 luma weight. The curve differs |
+| Midtones | Luma | 0.33 | 0.66 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | As Shadows |
+| Highlights | Luma | 0.66 | 2 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | As Shadows |
+| Keying_Luma | Luma | 0.2 | 2 | 0.05 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Writes RGBA, a mask. A smoothstep replaces the linear ramp. Rec.709 luma on encoded values replaces Rec.601 |
+| Keying_Channel | Hue | 0.22 | 0.45 | 0.04 | the AlphaBlur value of the old node | 1 | (1, 1, 1, 0) to (1, 1, 1, 1) | Normal | (0, 0, 0, 1) | The matte is in the alpha of the strip, and Mix changes only the alpha. No sqrt premultiply |
 
 ## Removed shaders
 
@@ -141,4 +159,18 @@ This patch compares one uber shader of the package `CMiX.Shaders` with its old V
     * Two overlapping tiles, subtracted: test 3.
     * The pad at zero: test 4.
     * The mip alignment: test 5.
+
+### Open points that Threshold settles
+
+Write the result after each item.
+
+* The pin `Read` shows the names. A change of the enum needs a restart of vvvv, or not:
+* The output with no strip on `Input 2`:
+* `Mix` fed by a SampleTexture node:
+* The four sample modes on a rotated input:
+* The GPU timer node that works, and its noise:
+* The cost of the strip read:
+* The cost of the `ValueRead` switch:
+* The cost of an unused `InTex0`:
+* The timing against the old Threshold:
 

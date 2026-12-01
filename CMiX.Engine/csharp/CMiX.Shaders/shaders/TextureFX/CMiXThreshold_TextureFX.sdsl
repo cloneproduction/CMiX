@@ -1,0 +1,46 @@
+[Category("Filter.ColorManipulation")]
+[Summary("Reads one value of each pixel, selects the band from Low to High, and colors the band with the gradient strip on Input 2")]
+shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, CMiXGradientLookup
+{
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int Read;
+
+    [Default(0.5f)]
+    compose ComputeFloat Low;
+
+    [Default(2.0f)]
+    compose ComputeFloat High;
+
+    [Default(0.0f)]
+    compose ComputeFloat Softness;
+
+    // A mip level on the read of the input.
+    [Default(0.0f)]
+    compose ComputeFloat Blur;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // A strip of colors, one texel high. The node shows it as Input 2.
+    stage Texture2D Gradient;
+
+    [Default(1.0f)]
+    compose ComputeFloat Cycles;
+
+    [Default(0.0f)]
+    compose ComputeFloat Phase;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float4 c = src;
+        float blur = Blur.Compute();
+        if (blur > 0)
+            c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv), blur);
+
+        float m = Band(ReadValue(c, Read), Low.Compute(), High.Compute(), Softness.Compute());
+        m = lerp(m, 1 - m, Invert.Compute());
+
+        // The alpha of the result is the alpha of the strip color, so a key preset uses a strip with its matte in the alpha.
+        return LookupGradient(Gradient, LinearClamp, m, Cycles.Compute(), Phase.Compute(), 0);
+    }
+};
