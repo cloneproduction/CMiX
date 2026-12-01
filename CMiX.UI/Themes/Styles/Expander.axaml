@@ -88,6 +88,11 @@
               <DockPanel>
                 <ui:StackPanelIcons Name="icons" Margin="{DynamicResource IconCellMargin}">
                   <ui:Chevron Name="image" IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <ContentPresenter
+                      Name="PART_IconContent"
+                      VerticalAlignment="Center"
+                      Content="{Binding $parent[ui:ExpanderIndented].IconContent}"
+                      IsVisible="{Binding $parent[ui:ExpanderIndented].IconContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </ui:StackPanelIcons>
                 <!-- The toggles end SpacingIcons before the end of the header, as on a row. A header without toggles has no part here. -->
                 <ContentPresenter

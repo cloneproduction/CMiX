@@ -17,6 +17,7 @@ using Xunit;
 using Color = Avalonia.Media.Color;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -191,6 +192,24 @@ namespace CMiX.Studio.Avalonia.Tests
             "LocalReflection" => new Views.LocalReflection(),
             _ => new Views.PanelFilter()
         };
+
+        [AvaloniaTheory]
+        [InlineData("PanelFilter")]
+        public void Show_TheHeaderToggleOfAPanel_SitsInTheIconCellAfterTheChevron(string panel)
+        {
+            var view = Create(panel);
+            windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var expander = view.GetVisualDescendants().OfType<ExpanderIndented>().First();
+            var box = expander.GetVisualDescendants().OfType<ToggleButtonCMiX>().First();
+            var chevron = expander.GetVisualDescendants().OfType<Chevron>().First();
+            var chevronEnd = chevron.TranslatePoint(new Point(chevron.Bounds.Width, 0), expander)!.Value.X;
+            var boxStart = box.TranslatePoint(new Point(0, 0), expander)!.Value.X;
+
+            Assert.Equal("PART_IconContent", box.FindAncestorOfType<global::Avalonia.Controls.Presenters.ContentPresenter>()!.Name);
+            Assert.Equal((double)Application.Current!.FindResource("SpacingIcons")!, boxStart - chevronEnd, 3);
+        }
 
         [AvaloniaTheory]
         [MemberData(nameof(PanelsWithAToggle))]

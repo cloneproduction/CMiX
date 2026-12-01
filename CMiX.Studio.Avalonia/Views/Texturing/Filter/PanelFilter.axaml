@@ -16,22 +16,15 @@
 
           <ui:ExpanderIndented
             Background="{DynamicResource SurfaceCardBrush}"
+            Header="Blend"
             IsExpanded="{Binding BlendIsExpanded}">
 
-            <ui:ExpanderIndented.Header>
-
-              <DockPanel HorizontalSpacing="{DynamicResource SpacingMD}">
-
-                <ui:ToggleButtonCMiX
-                    IsChecked="{Binding Blend.IsEnabled.Value}"
-                    ResetCommand="{Binding Blend.IsEnabled.ResetCommand}"
-                    Theme="{DynamicResource ToggleButtonBox}" />
-
-                <TextBlock Text="Blend" />
-
-              </DockPanel>
-
-            </ui:ExpanderIndented.Header>
+            <ui:ExpanderIndented.IconContent>
+              <ui:ToggleButtonCMiX
+                  IsChecked="{Binding Blend.IsEnabled.Value}"
+                  ResetCommand="{Binding Blend.IsEnabled.ResetCommand}"
+                  Theme="{DynamicResource ToggleButtonBox}" />
+            </ui:ExpanderIndented.IconContent>
 
               <StackPanel
                   IsEnabled="{Binding Blend.IsEnabled.Value}"

@@ -16,6 +16,16 @@ namespace CMiX.UI.Panels
             // A panel is open when it appears. The user closes what is not needed.
             IsExpandedProperty.OverrideDefaultValue<ExpanderIndented>(true);
             TogglesProperty.Changed.AddClassHandler<ExpanderIndented>((expander, e) => expander.ReplaceLogicalChild(e));
+            IconContentProperty.Changed.AddClassHandler<ExpanderIndented>((expander, e) => expander.ReplaceLogicalChild(e));
+        }
+
+        // The control in the icon cell of the header, after the chevron, where a card has its kind icon. It is a logical child of the expander, so it takes its DataContext.
+        public static readonly StyledProperty<object?> IconContentProperty =
+            AvaloniaProperty.Register<ExpanderIndented, object?>(nameof(IconContent));
+        public object? IconContent
+        {
+            get => GetValue(IconContentProperty);
+            set => SetValue(IconContentProperty, value);
         }
 
         // The controls at the right end of the header. The toggles are a logical child of the expander, so they take its DataContext.
