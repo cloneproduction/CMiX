@@ -5,6 +5,7 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Input;
+using CMiX.Core;
 using CMiX.Core.BaseControls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CoreRamp = CMiX.Core.Colors.Ramp;
@@ -15,10 +16,10 @@ using UiRampStop = CMiX.UI.Controls.ColorRamp.RampStop;
 namespace CMiX.Studio.Avalonia.ViewModels.Texturing
 {
     // Keeps the ramp of the editor and the Core ramp value the same, in both directions.
-    public sealed class RampViewModel : ObservableObject, IDisposable
+    // An edit that gives equal stops writes nothing: the value drops an equal ramp, and the editor drops equal stops.
+    public sealed class RampViewModel : ObservableObject, IDraggable, IDisposable
     {
         private readonly GenericValue<CoreRamp> value;
-        private bool loading;
 
         public RampViewModel(GenericValue<CoreRamp> value)
         {
@@ -33,17 +34,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Texturing
 
         public ICommand ResetCommand => value.ResetCommand;
 
-        private void OnEditorChanged(object? sender, EventArgs e)
-        {
-            if (loading)
-                return;
+        // A drag of a handle is one undo step and one send, as a drag of a number.
+        public IValueDrag BeginDrag() => value.BeginDrag();
 
-            // A selection of another stop changes no stop and writes nothing.
-            if (value.Value != null && IsSameStops(value.Value))
-                return;
-
+        private void OnEditorChanged(object? sender, EventArgs e) =>
             value.Value = new CoreRamp(Editor.Stops.Select(stop => new CoreRampStop(stop.Position, stop.Color)).ToList());
-        }
 
         private void OnValueChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -53,31 +48,8 @@ namespace CMiX.Studio.Avalonia.ViewModels.Texturing
 
         private void LoadEditor()
         {
-            if (value.Value == null)
-                return;
-
-            loading = true;
-            try
-            {
+            if (value.Value != null)
                 Editor.Load(value.Value.Stops.Select(stop => new UiRampStop(stop.Position, stop.Color)).ToList());
-            }
-            finally
-            {
-                loading = false;
-            }
-        }
-
-        private bool IsSameStops(CoreRamp ramp)
-        {
-            if (ramp.Stops.Count != Editor.Stops.Count)
-                return false;
-
-            for (var i = 0; i < ramp.Stops.Count; i++)
-            {
-                if (ramp.Stops[i].Position != Editor.Stops[i].Position || ramp.Stops[i].Color != Editor.Stops[i].Color)
-                    return false;
-            }
-            return true;
         }
 
         public void Dispose()
