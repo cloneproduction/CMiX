@@ -198,7 +198,6 @@ namespace CMiX.UI.Controls.ColorRamp
                 _add.Click += Add_Click;
             if (_remove != null)
                 _remove.Click += Remove_Click;
-            _bar?.AddHandler(PointerPressedEvent, Bar_PointerPressed);
             if (_handles != null)
             {
                 _handles.SizeChanged += Handles_SizeChanged;
@@ -216,7 +215,6 @@ namespace CMiX.UI.Controls.ColorRamp
                 _add.Click -= Add_Click;
             if (_remove != null)
                 _remove.Click -= Remove_Click;
-            _bar?.RemoveHandler(PointerPressedEvent, Bar_PointerPressed);
             if (_handles != null)
             {
                 _handles.SizeChanged -= Handles_SizeChanged;
@@ -231,20 +229,6 @@ namespace CMiX.UI.Controls.ColorRamp
         private void Add_Click(object? sender, RoutedEventArgs e) => Stops?.AddBetween();
 
         private void Remove_Click(object? sender, RoutedEventArgs e) => Stops?.Remove();
-
-        // A press on the bar adds a stop there. A press on a handle does not reach the bar.
-        private void Bar_PointerPressed(object? sender, PointerPressedEventArgs e)
-        {
-            if (Stops == null || _bar == null || _bar.Bounds.Width <= 0)
-                return;
-
-            if (!e.GetCurrentPoint(_bar).Properties.IsLeftButtonPressed)
-                return;
-
-            Stops.Add((float)(e.GetPosition(_bar).X / _bar.Bounds.Width));
-            Focus();
-            e.Handled = true;
-        }
 
         private void Handles_SizeChanged(object? sender, SizeChangedEventArgs e) => RebuildHandles();
 
@@ -303,6 +287,13 @@ namespace CMiX.UI.Controls.ColorRamp
             RebuildHandles();
         }
 
+        // The handle shows the color of its stop without the alpha.
+        private static Color OpaqueColor(string hex)
+        {
+            var color = Color.Parse(hex);
+            return new Color(byte.MaxValue, color.R, color.G, color.B);
+        }
+
         private double HandleSize()
         {
             if (this.FindResource(HandleSizeKey) is double size)
@@ -327,6 +318,7 @@ namespace CMiX.UI.Controls.ColorRamp
                 {
                     Theme = theme,
                     IsChecked = index == Stops.ActiveIndex,
+                    Background = new SolidColorBrush(OpaqueColor(Stops.Stops[index].Color)),
                 };
                 handle.AddHandler(PointerPressedEvent, (_, e) => Handle_PointerPressed(index, e), RoutingStrategies.Tunnel);
                 Canvas.SetLeft(handle, Stops.Stops[index].Position * (width - size));

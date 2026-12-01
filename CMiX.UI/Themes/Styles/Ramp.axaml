@@ -15,23 +15,25 @@
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingXS}">
 
-                    <!-- Two groups in the proportion of a captioned row: the add and remove buttons with the index, then the position. -->
-                    <Grid ColumnDefinitions="40*,60*" ColumnSpacing="{DynamicResource SpacingSM}">
-                        <ui:DockPanelPositioned ui:ButtonLook.Surface="Raised">
-                            <ui:ButtonIcon
-                                Name="PART_Add"
-                                DockPanel.Dock="Left"
-                                IconKey="Add" />
-                            <ui:ButtonIcon
-                                Name="PART_Remove"
-                                DockPanel.Dock="Left"
-                                IconKey="Sub" />
+                    <!-- Two groups in the proportion of a captioned row: the remove and add buttons, stitched, and the index, then the position. -->
+                    <!-- As in ContentCaptioned, the gap is inside the first column, so the position has the width of the value of a captioned row. -->
+                    <Grid ColumnDefinitions="40*,60*">
+                        <DockPanel Margin="{DynamicResource GapEndSM}" HorizontalSpacing="{DynamicResource SpacingSM}">
+                            <ui:DockPanelPositioned DockPanel.Dock="Left" ui:ButtonLook.Surface="Raised">
+                                <ui:ButtonIcon
+                                    Name="PART_Remove"
+                                    DockPanel.Dock="Left"
+                                    IconKey="Sub" />
+                                <ui:ButtonIcon
+                                    Name="PART_Add"
+                                    IconKey="Add" />
+                            </ui:DockPanelPositioned>
                             <ui:DragValueInteger
                                 Name="PART_Index"
                                 Minimum="0"
                                 Theme="{DynamicResource DragValuePlain}"
                                 Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
-                        </ui:DockPanelPositioned>
+                        </DockPanel>
                         <ui:DragValue
                             Name="PART_Position"
                             Grid.Column="1"
@@ -75,13 +77,13 @@
         </Setter>
     </ControlTheme>
 
-    <!-- The handle of one stop of a gradient. The active stop is checked: it has the accent fill and a line above it, over the bar. -->
+    <!-- The handle of one stop of a gradient. The control sets its Background to the color of the stop without the alpha.
+         The tip points up into the bar; the body is under the bar. The active stop is checked: an accent outline and a line above it. -->
     <ControlTheme x:Key="ToggleButtonRampStop" TargetType="ToggleButton">
         <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Focusable" Value="False" />
-        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
         <Setter Property="Template">
             <ControlTemplate>
@@ -98,8 +100,19 @@
                         </Border>
                     </Canvas>
 
+                    <Path
+                        Name="tip"
+                        Height="{DynamicResource RampHandleOverhang}"
+                        VerticalAlignment="Top"
+                        Data="M 0,1 L 0.5,0 L 1,1 Z"
+                        Fill="{TemplateBinding Background}"
+                        Stretch="Fill"
+                        Stroke="{TemplateBinding BorderBrush}"
+                        StrokeThickness="{DynamicResource OutlineStrokeThickness}" />
                     <ui:BorderPositioned
                         Name="body"
+                        Height="{DynamicResource RampHandleOverhang}"
+                        VerticalAlignment="Bottom"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}" />
                 </Panel>
@@ -110,7 +123,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
         </Style>
         <Style Selector="^:checked">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="^:checked /template/ Canvas#marker">
             <Setter Property="IsVisible" Value="True" />

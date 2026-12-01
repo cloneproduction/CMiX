@@ -266,7 +266,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void PressBar_BetweenTheHandles_AddsAStopAndAThirdHandle()
+        public void PressBar_BetweenTheHandles_AddsNoStop()
         {
             var shown = Show();
             var bar = Part<Control>(shown.Editor, "PART_Bar");
@@ -274,21 +274,27 @@ namespace CMiX.UI.Tests
 
             PointerInput.Click(shown.Window, bar, MouseButton.Left, quarter);
 
-            var stops = shown.Editor.Stops!;
-            Assert.Equal(3, stops.Stops.Count);
-            Assert.Equal(1, stops.ActiveIndex);
-            Assert.Equal(0.25f, stops.Active.Position, 2);
-            Assert.Equal(3, Handles(shown.Editor).Length);
-            Assert.True(Handles(shown.Editor)[1].IsChecked);
+            Assert.Equal(2, shown.Editor.Stops!.Stops.Count);
+            Assert.Equal(2, Handles(shown.Editor).Length);
         }
 
         [AvaloniaFact]
-        public void PressBar_AStop_RefreshesTheBrushOfTheBar()
+        public void Handles_AStopWithAlpha_ShowTheColorOfTheStopWithoutTheAlpha()
+        {
+            var stops = Ramp.Default();
+            stops.SetColor("#80FF0000");
+            var shown = Show(stops);
+
+            var brush = Assert.IsType<SolidColorBrush>(Handles(shown.Editor)[1].Background);
+            Assert.Equal(Color.Parse("#FFFF0000"), brush.Color);
+        }
+
+        [AvaloniaFact]
+        public void Add_Click_RefreshesTheBrushOfTheBar()
         {
             var shown = Show();
-            var bar = Part<Control>(shown.Editor, "PART_Bar");
 
-            PointerInput.Click(shown.Window, bar, MouseButton.Left);
+            Click(shown, Part<Button>(shown.Editor, "PART_Add"));
 
             var brush = Assert.IsType<LinearGradientBrush>(Part<Border>(shown.Editor, "PART_Fill").Background);
             Assert.Equal(3, brush.GradientStops.Count);
