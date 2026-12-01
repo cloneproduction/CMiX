@@ -11,11 +11,13 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
+using CMiX.UI.Controls.Gradient;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups;
 using CMiX.UI.Rows;
+using GradientStops = CMiX.UI.Controls.Gradient.GradientStops;
 
 namespace CMiX.UI.Gallery
 {
@@ -59,6 +61,7 @@ namespace CMiX.UI.Gallery
             sections.Children.Add(PanelFocus());
             sections.Children.Add(KeyCaps());
             sections.Children.Add(HintStrips());
+            sections.Children.Add(Gradient());
         }
 
         // The switcher starts at the role itself, so the Gallery shows the theme as it is.
@@ -434,6 +437,15 @@ namespace CMiX.UI.Gallery
             column.Children.Add(Strip("Grab", new KeyHint(new[] { "Click", "Return" }, "place"), new KeyHint(new[] { "Right click", "Escape" }, "cancel"),
                 new KeyHint("Arrows", "valid places"), new KeyHint("E", "open row")));
             return Frame("Key hint strip", "hintstrip", column);
+        }
+
+        // The gradient editor (EditorGradient) on the default stops, black to white.
+        private Control Gradient()
+        {
+            var editor = new EditorGradient { Caption = "Gradient", Stops = GradientStops.Default(), Width = 260 };
+            var holder = new StackPanel { Spacing = 4, Margin = new Thickness(8) };
+            holder.Children.Add(editor);
+            return Frame("Gradient editor", "gradient", holder);
         }
 
         // ------------------------------------------------------------------ states
