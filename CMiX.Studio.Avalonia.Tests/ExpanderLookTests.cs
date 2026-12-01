@@ -122,20 +122,37 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingItem")!, modifiersTop - filtersBottom);
         }
 
-        [AvaloniaFact]
-        public void Show_AFilter_OpensEveryPanelTheBlendToo()
+        public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold" };
+
+        private static Control CreateFilterView(string filter) => filter switch
+        {
+            "Blur" => new Views.Blur(),
+            _ => new Views.Threshold()
+        };
+
+        private static Type FilterType(string filter) => filter switch
+        {
+            "Blur" => typeof(CMiX.Core.Texturing.Filters.Blur),
+            _ => typeof(CMiX.Core.Texturing.Filters.Threshold)
+        };
+
+        [AvaloniaTheory]
+        [MemberData(nameof(FiltersWithSections))]
+        public void Show_AFilter_ClosesEverySection(string filter)
         {
             var provider = TestServiceProviderFactory.Create();
-            var blur = (CMiX.Core.Texturing.Filters.Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Filters.Blur));
-            var view = new CMiX.Studio.Avalonia.Views.Blur { DataContext = blur };
+            var view = CreateFilterView(filter);
+            view.DataContext = provider.GetRequiredService<ControlFactory>().Create(FilterType(filter));
             windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            Assert.All(view.GetVisualDescendants().OfType<ExpanderIndented>(), expander => Assert.True(expander.IsExpanded, "Closed panel: " + expander.Header));
+            var sections = view.GetVisualDescendants().OfType<ExpanderIndented>().ToList();
+            Assert.NotEmpty(sections);
+            Assert.All(sections, expander => Assert.False(expander.IsExpanded, "Open section: " + expander.Header));
         }
 
         [AvaloniaFact]
-        public void Select_EveryKindOfNode_ShowsOnlyOpenExpandersInTheInspector()
+        public void Select_EveryKindOfNode_ShowsOnlyOpenExpandersOutsideTheFilters()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
@@ -159,7 +176,9 @@ namespace CMiX.Studio.Avalonia.Tests
                 viewModel.ProjectTree.SelectedNode = node;
                 TestServiceProviderFactory.Pump();
 
-                var closed = inspector.GetVisualDescendants().OfType<Expander>().Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded).ToList();
+                var closed = inspector.GetVisualDescendants().OfType<Expander>()
+                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<Views.PanelFilter>() == null)
+                    .ToList();
                 Assert.True(closed.Count == 0, node.Header + " has a closed expander.");
             }
         }

@@ -6,6 +6,7 @@ using CMiX.Core.Colors;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Shaders;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -39,6 +40,9 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValue<Ramp> Ramp { get; set; }
         public ModulatableValue<float> Cycles => Bindables[5];
         public ModulatableValue<float> Phase => Bindables[6];
+
+        [ObservableProperty]
+        private bool rampIsExpanded;
 
         public override IControlModel ToModel()
         {

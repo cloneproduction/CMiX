@@ -43,6 +43,9 @@ namespace CMiX.Core.Texturing.Filters
         [ObservableProperty]
         private bool isExpanded = true;
 
+        [ObservableProperty]
+        private bool blendIsExpanded;
+
         public List<ModulatableValue<float>> Bindables { get; set; } = new();
 
         protected void PopulateBaseModel(ITextureFilterModel model)

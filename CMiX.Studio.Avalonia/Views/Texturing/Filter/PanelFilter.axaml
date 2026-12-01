@@ -15,7 +15,8 @@
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
           <ui:ExpanderIndented
-            Background="{DynamicResource SurfaceCardBrush}">
+            Background="{DynamicResource SurfaceCardBrush}"
+            IsExpanded="{Binding BlendIsExpanded}">
 
             <ui:ExpanderIndented.Header>
 
