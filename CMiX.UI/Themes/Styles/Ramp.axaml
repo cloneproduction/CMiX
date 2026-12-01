@@ -15,11 +15,6 @@
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingXS}">
 
-                    <ui:StackPanelIcons>
-                        <ui:ButtonIcon Name="PART_Add" IconKey="Add" />
-                        <ui:ButtonIcon Name="PART_Remove" IconKey="Remove" />
-                    </ui:StackPanelIcons>
-
                     <Grid RowDefinitions="Auto,Auto">
                         <Panel Height="{DynamicResource ControlHeightMD}">
                             <ui:BorderPositioned Name="PART_Bar" Background="{DynamicResource CheckerboardBrush}">
@@ -34,14 +29,21 @@
                             Height="{DynamicResource ControlHeightXS}" />
                     </Grid>
 
-                    <Grid ColumnDefinitions="3*,7*" ColumnSpacing="{DynamicResource SpacingXS}">
+                    <!-- The add and remove buttons, the index of the active stop, its position. -->
+                    <Grid ColumnDefinitions="Auto,3*,7*" ColumnSpacing="{DynamicResource SpacingXS}">
+                        <ui:StackPanelIcons>
+                            <ui:ButtonIcon Name="PART_Add" IconKey="Add" />
+                            <ui:ButtonIcon Name="PART_Remove" IconKey="Remove" />
+                        </ui:StackPanelIcons>
                         <ui:DragValueInteger
                             Name="PART_Index"
+                            Grid.Column="1"
                             Minimum="0"
+                            Theme="{DynamicResource DragValueInlineCaption}"
                             Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
                         <ui:DragValue
                             Name="PART_Position"
-                            Grid.Column="1"
+                            Grid.Column="2"
                             Caption="Pos"
                             Maximum="1"
                             Minimum="0"
