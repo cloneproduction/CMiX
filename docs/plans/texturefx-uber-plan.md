@@ -431,7 +431,7 @@ comparison and the timing of the owner before the next step starts.
 
 | Step | File | Presets | Complexity | Test | Owner checks | Commit |
 |---|---|---|---|---|---|---|
-| 5.1 | `CMiXMosaic_TextureFX.sdsl`, with a Jitter pin | Tiles, Mosaic, OldGlass exact; Dots, Halftone 0 to 4, Hatch, ThermalPrinter, LumaDots, Hexagonize, CrossStitch, Crochet as better presets | 4 | `ShaderRuleTests` | the 18 presets; G4 and G5: reach 0.75 Size; Repeat single machine; the pad test | `Adds the Mosaic uber shader` |
+| 5.1 | `CMiXMosaic_TextureFX.sdsl`, with a Jitter pin. `LatticeHit` gets an `Index` field (the grid is centered and turned, so `round(Center / Size)` is no longer the index) | Tiles, Mosaic, OldGlass exact; Dots, Halftone 0 to 4, Hatch, ThermalPrinter, LumaDots, Hexagonize, CrossStitch, Crochet as better presets | 4 | `ShaderRuleTests` | the 18 presets; G4 and G5: reach 0.75 Size; Repeat single machine; the pad test | `Adds the Mosaic uber shader` |
 | 5.2 | `CMiXGlyph_TextureFX.sdsl`, with a Response pin | ASCII, Halftone textured | 3 | `ShaderRuleTests` | G4, G5, a static atlas; reach one cell | `Adds the Glyph uber shader` |
 | 5.3 | `CMiXTransform_TextureFX.sdsl` (the base alone) | Transform, TransformSRT, Translate, Rotate, Scale, AddonCrop | 2 | `ShaderRuleTests` | G5: a move inside the pad continues across the seam; rotation single machine | `Adds the Transform uber shader` |
 | 5.4 | `CMiXDisplace_TextureFX.sdsl`, one read, the sources as a chain with Read | Displace, Displace_Normal, Displace_Height, DistortFlow, DisplaceChannel, DisplaceWarp | 4 | `ShaderRuleTests` | G5: reach Amount R; Texture1 the same tile | `Adds the Displace uber shader` |
