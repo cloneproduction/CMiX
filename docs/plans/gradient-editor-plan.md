@@ -20,7 +20,7 @@ for the color. Three phases, six steps. The Core value, the Threshold card and t
 | `ToggleButtonColor`: two `BorderPositioned`, the alpha half over `CheckerboardBrush` | `Themes/Styles/Button.axaml:199-247` | the color button and the bar |
 | `DragValue` with `Value`, `Minimum`, `Maximum`, `ResetCommand`, `ValueMenu.Follow` | `Controls/Number/DragValue.cs:20-340` | the index (`DragValueInteger`) and the position |
 | The Reset menu: a `ResetCommand` styled property and `ValueMenu.Follow(this, ResetCommandProperty)`; `IValueText` for Copy and Paste | `Menus/ValueMenu.cs:124`, `ValueResetMenuTests.cs:152` | the control joins the menu the same way |
-| A drag is a temporary mode: `DragNumeric` implements `IModeTemporary`, `PressEndsMode.StartTakingClick` | `Controls/Number/DragNumeric.cs`, `Interaction/PressEndsMode.cs` | the drag of a handle |
+| A drag is a temporary mode: `DragGesture` implements `IModeTemporary`, `PressEndsMode.StartTakingClick` | `Drag/DragGesture.cs`, `Interaction/PressEndsMode.cs` | the drag of a handle |
 | `ListBoxEditable` has `ButtonIcon` add and remove buttons that invoke commands | `Controls/Collection/ListBoxEditable.axaml:20-50` | the `+` and `-` buttons |
 | A new style file is a `ResourceInclude` in `CMiXTheme.axaml` | `Themes/CMiXTheme.axaml:39, 56` | `Ramp.axaml` |
 | The tests of a control: headless, `TestWindow.Show`, `PointerInput`, `FakeMouse`; the rule tests scan every file | `CMiX.UI.Tests/Support`, `CMiX.Studio.Avalonia.Tests` | `EditorRampTests`, the rows in `ValueResetMenuTests` |
@@ -57,7 +57,7 @@ The parts, from top to bottom, each one a row of the template, the gaps from the
 The interactions:
 
 - A press on a handle selects it. A drag on a handle moves it between its neighbours; the drag is a temporary mode
-  (`DragRampStop`, as `DragNumeric`): a left press outside commits, a right press cancels and gives the old position
+  (`DragGesture`, with `EditorRamp` as its `IDragTarget`): a left press outside commits, a right press cancels and gives the old position
   back.
 - A press on the bar where no handle is adds a stop at that position, with the color of the gradient there, and selects it.
 - `+` adds a stop between the active one and the one before it, as Blender. `-` and the Delete key remove the active
@@ -87,7 +87,7 @@ tier 1 pass at every commit. Tier 1 for every step: the tests of the step, `Size
 |---|---|---|---|---|---|---|
 | 2.1 | The theme: `Ramp.axaml` with the control theme of `EditorRamp` (the four rows), `ToggleButtonRampStop` (the handle, `ControlHeightXS` wide, the dashed line when checked) and the bar; the include in `CMiXTheme.axaml`; a `RampToBrushConverter` in the same folder that builds the `LinearGradientBrush` from the stops | `Themes/Styles/Ramp.axaml`, `Themes/CMiXTheme.axaml`, `Controls/ColorRamp/RampToBrushConverter.cs` | 3 | `SizeLiteralTests`, `ColorLiteralTests`, `StyleCopyTests` | the look in the Gallery | `Adds the theme of the gradient editor` |
 | 2.2 | `EditorRamp`: the properties, the state, the handles from the state, the `+` and `-` commands, the fields and the color popup bound to the active stop, `ValueMenu.Follow`, `IValueText` | `Controls/ColorRamp/EditorRamp.cs`, `EditorRampTests.cs` | 4 | `EditorRampTests`: select, add on the bar, add between, remove keeps two, the fields follow the active stop, the color writes the stop, Reset | the Gallery: add, remove, select, the color picker | `Adds the gradient editor` |
-| 2.3 | The drag of a handle: `DragRampStop` on `IModeTemporary` with `PressEndsMode`, a left press outside commits, a right press cancels | `Controls/ColorRamp/DragRampStop.cs`, `EditorRampTests.cs` | 3 | `EditorRampTests` (the drag), `PressRuleTests` | a drag in the Gallery | `Adds the drag of a gradient stop` |
+| 2.3 | The drag of a handle: `DragGesture` on `IModeTemporary` with `PressEndsMode`, a left press outside commits, a right press cancels | `Controls/ColorRamp/EditorRamp.cs`, `EditorRampTests.cs` | 3 | `EditorRampTests` (the drag), `PressRuleTests` | a drag in the Gallery | `Adds the drag of a gradient stop` |
 | 2.4 | The Reset menu rows of `EditorRamp` in `ValueResetMenuTests`; Delete removes the active stop | `CMiX.UI.Tests/ValueResetMenuTests.cs`, `EditorRamp.cs` | 2 | `ValueResetMenuTests` | the Reset menu in the Gallery | `Adds the gradient editor to the Reset menu test` |
 
 ### Phase 3: the Gallery
