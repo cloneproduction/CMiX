@@ -39,7 +39,7 @@
                             Name="PART_Index"
                             Grid.Column="1"
                             Minimum="0"
-                            Theme="{DynamicResource DragValueInlineCaption}"
+                            Theme="{DynamicResource DragValuePlain}"
                             Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
                         <ui:DragValue
                             Name="PART_Position"

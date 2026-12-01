@@ -1,4 +1,4 @@
-<ResourceDictionary
+﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
@@ -129,6 +129,17 @@
         </Style>
         <Style Selector="^ /template/ ContentPresenter#PART_Display.integer">
             <Setter Property="Content" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:N0}}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- No caption and no caption column: the value box takes the whole width, the value centered. -->
+    <ControlTheme x:Key="DragValuePlain" TargetType="ui:DragValue" BasedOn="{StaticResource {x:Type ui:DragValue}}">
+        <Style Selector="^ /template/ ui|ContentCaptioned#captioned">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Content="{TemplateBinding Content}" />
+                </ControlTemplate>
+            </Setter>
         </Style>
     </ControlTheme>
 

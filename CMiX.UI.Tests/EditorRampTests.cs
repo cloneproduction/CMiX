@@ -10,6 +10,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
@@ -117,6 +118,17 @@ namespace CMiX.UI.Tests
 
             Assert.NotNull(first.Stops);
             Assert.NotSame(first.Stops, second.Stops);
+        }
+
+        [AvaloniaFact]
+        public void IndexField_Default_HasNoCaptionColumnAndCentersItsValue()
+        {
+            var shown = Show();
+            var index = Part<DragValueInteger>(shown.Editor, "PART_Index");
+
+            var display = index.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "valueDisplay");
+            var center = display.TranslatePoint(new Point(display.Bounds.Width / 2, 0), index)!.Value.X;
+            Assert.InRange(center, index.Bounds.Width / 2 - 2, index.Bounds.Width / 2 + 2);
         }
 
         [AvaloniaFact]
