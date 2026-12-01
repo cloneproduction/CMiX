@@ -15,28 +15,26 @@
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingXS}">
 
-                    <!-- The add and remove buttons, the index of the active stop, its position: one stitched row, as the beat panel. -->
-                    <Grid ColumnDefinitions="Auto,Auto,40*,60*" ColumnSpacing="{DynamicResource SpacingStitched}" ui:ButtonLook.Surface="Raised">
-                        <ui:ButtonIcon
-                            Name="PART_Add"
-                            ui:PositionedControl.Position="Left"
-                            IconKey="Add" />
-                        <ui:ButtonIcon
-                            Name="PART_Remove"
-                            Grid.Column="1"
-                            ui:PositionedControl.Position="None"
-                            IconKey="Sub" />
-                        <ui:DragValueInteger
-                            Name="PART_Index"
-                            Grid.Column="2"
-                            ui:PositionedControl.Position="None"
-                            Minimum="0"
-                            Theme="{DynamicResource DragValuePlain}"
-                            Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
+                    <!-- Two groups in the proportion of a captioned row: the add and remove buttons with the index, then the position. -->
+                    <Grid ColumnDefinitions="40*,60*" ColumnSpacing="{DynamicResource SpacingSM}">
+                        <ui:DockPanelPositioned ui:ButtonLook.Surface="Raised">
+                            <ui:ButtonIcon
+                                Name="PART_Add"
+                                DockPanel.Dock="Left"
+                                IconKey="Add" />
+                            <ui:ButtonIcon
+                                Name="PART_Remove"
+                                DockPanel.Dock="Left"
+                                IconKey="Sub" />
+                            <ui:DragValueInteger
+                                Name="PART_Index"
+                                Minimum="0"
+                                Theme="{DynamicResource DragValuePlain}"
+                                Value="{TemplateBinding ActiveIndex, Mode=TwoWay}" />
+                        </ui:DockPanelPositioned>
                         <ui:DragValue
                             Name="PART_Position"
-                            Grid.Column="3"
-                            ui:PositionedControl.Position="Right"
+                            Grid.Column="1"
                             Caption="Pos"
                             Maximum="1"
                             Minimum="0"
