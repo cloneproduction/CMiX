@@ -14,17 +14,6 @@
     <HeaderedContentControl.Header>
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-          <Views:ModifierManager 
-            Caption="Add Modulator"
-            PanelBackground="{DynamicResource SurfaceCardBrush}"
-            DataContext="{Binding ModulatorManager}">
-            <Views:ModifierManager.AddContent>
-              
-              <Managers:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
-              
-            </Views:ModifierManager.AddContent>
-          </Views:ModifierManager>
-          
           <ui:ExpanderIndented
             Background="{DynamicResource SurfaceCardBrush}">
 
@@ -66,6 +55,17 @@
               </StackPanel>
             
             </ui:ExpanderIndented>
+
+          <Views:ModifierManager
+            Caption="Add Modulator"
+            PanelBackground="{DynamicResource SurfaceCardBrush}"
+            DataContext="{Binding ModulatorManager}">
+            <Views:ModifierManager.AddContent>
+
+              <Managers:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
+
+            </Views:ModifierManager.AddContent>
+          </Views:ModifierManager>
 
         </StackPanel>
       
