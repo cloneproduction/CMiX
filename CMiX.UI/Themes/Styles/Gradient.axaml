@@ -1,0 +1,48 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The handle of one stop of a gradient. The active stop is checked: it has the accent fill and a line above it, over the bar. -->
+    <ControlTheme x:Key="ToggleButtonGradientStop" TargetType="ToggleButton">
+        <Setter Property="Width" Value="{DynamicResource ControlHeightXS}" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeightXS}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Canvas Name="marker" IsHitTestVisible="False" IsVisible="False">
+                        <Border
+                            Canvas.Bottom="0"
+                            Width="{DynamicResource ControlHeightXS}"
+                            Height="{DynamicResource ControlHeightXL}">
+                            <Rectangle
+                                Width="1"
+                                HorizontalAlignment="Center"
+                                Fill="{DynamicResource OutlineWidgetBrush}" />
+                        </Border>
+                    </Canvas>
+
+                    <ui:BorderPositioned
+                        Name="body"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
+        </Style>
+        <Style Selector="^:checked">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:checked /template/ Canvas#marker">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>
