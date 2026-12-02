@@ -335,18 +335,20 @@ Normal and Mix is (1, 1, 1, 1). R is `CompositionResolution`.
 ### Transform
 
 Transform maps an output position to the input position, a row vector times the matrix: in a product the left matrix
-applies first. The composition center is 0, the composition height is 1 and y points down. A row names only the pins
-that it sets. The other pins keep their defaults: Transform identity, Sample Mode Linear, Blend Mode Normal and Mix
-(1, 1, 1, 1). In the rows, a is R.x / R.y and F is Scale (1, -1).
+applies first. The patch connects the plain output of the VL Transform node. The composition center is 0 and y points
+up. The unit is one composition height: the base multiplies x by the aspect, so a translation in x of the old nodes
+Translate and AddonCrop, one texture width, is a times larger. A row names only the pins that it sets. The other pins
+keep their defaults: Transform identity, Sample Mode Linear, Blend Mode Normal and Mix (1, 1, 1, 1). In the rows, a is
+R.x / R.y.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Transform | Transform F * (the Transform of the old node) * F. Sample Mode: the Interpolation Mode of the old node, Sampler as Linear | The turn keeps the composition aspect: the old node turned in texture units, so a turn sheared a wide image. A translation of 1 is one composition height. The read clamps: the old sampler could wrap |
-| TransformSRT | Transform Scale (the Scale of the old node) * RotationZ (minus the Rotate of the old node, in cycles) * Translate (the Translate of the old node, with y negated) | The same corrections as Transform |
-| Translate | Transform Translate (a * the Translate X of the old node, the Translate Y of the old node) | The read clamps: the old sampler could wrap |
-| Rotate | Transform RotationZ (minus the Rotate of the old node, in cycles) | The turn keeps the composition aspect, as Transform |
+| Transform | Transform: the Transform of the old node. Sample Mode: the Interpolation Mode of the old node, Sampler as Linear | The turn keeps the composition aspect: the old node turned in texture units, so a turn sheared a wide image. A translation of 1 is one composition height. The read clamps: the old sampler could wrap |
+| TransformSRT | Transform Scale (the Scale of the old node) * RotationZ (the Rotate of the old node, in cycles) * Translate (the Translate of the old node) | The same corrections as Transform |
+| Translate | Transform Translate (a * the Translate X of the old node, minus the Translate Y of the old node): the old node moved y down | The read clamps: the old sampler could wrap |
+| Rotate | Transform RotationZ (the Rotate of the old node, in cycles) | The turn keeps the composition aspect, as Transform |
 | Scale | Transform Scale (the Scale of the old node) | The read clamps: the old sampler could wrap |
-| AddonCrop | Sample Mode NearestNeighbor, or the Mode of the old node. Transform Scale (Size) * Translate ((TopLeft + Size / 2 - 0.5) * (a, 1)) | Crop is a preset of Transform, not its own node. The crop gets the Blend Mode and Mix pins of every filter |
+| AddonCrop | Sample Mode NearestNeighbor, or the Mode of the old node. Transform Scale (Size) * Translate (a * (TopLeft.x + Size.x / 2 - 0.5), 0.5 - TopLeft.y - Size.y / 2): TopLeft is y down | Crop is a preset of Transform, not its own node. The crop gets the Blend Mode and Mix pins of every filter |
 
 ## Removed shaders
 
