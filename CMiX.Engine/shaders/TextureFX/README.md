@@ -132,14 +132,15 @@ The patch must check this: a default texture that the node binds has a size, and
 
 ### Keying
 
-The distance to Key Color is measured in Oklab. A distance below Low is removed, a distance above High is kept, and the
-matte goes into the alpha. The color stays straight. The Oklab distance is about 0.6 times the YUV distance of the old node.
+The distance to Key Color is measured in Oklab. The distances from Low to High are removed, as the band of Threshold,
+and Softness grows the edge outward on both sides. The matte goes into the alpha. The color stays straight. The Oklab
+distance is about 0.6 times the YUV distance of the old node.
 
 | Preset | Key Color | Luma Weight | Low | High | Softness | Invert | Despill | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Keying_Chroma | (0.05, 0.63, 0.14, 1) | 0 | 0.003 | 0.06 | 0 | 0 | 0 | Normal | (1, 1, 1, 1) | Writes the input color with the matte in the alpha in place of a one channel mask, and a smoothstep edge in an Oklab distance replaces the linear ramp in a YUV distance |
-| Keying_Chroma_Blue | (0.16, 0.31, 0.71, 1) | 0 | 0.003 | 0.06 | 0 | 0 | 0 | Normal | (1, 1, 1, 1) | As Keying_Chroma, for a blue screen |
-| Keep_Color | (0, 1, 0, 1) | 0 | 0.1 | 0.3 | 0 | 1 | 0 | Normal | (1, 1, 1, 1) | New. Invert keeps the pixels near the key color and removes the rest |
+| Keying_Chroma | (0.05, 0.63, 0.14, 1) | 0 | 0 | 0.06 | 0.02 | 0 | 0 | Normal | (1, 1, 1, 1) | Writes the input color with the matte in the alpha in place of a one channel mask, and a smoothstep edge in an Oklab distance replaces the linear ramp in a YUV distance |
+| Keying_Chroma_Blue | (0.16, 0.31, 0.71, 1) | 0 | 0 | 0.06 | 0.02 | 0 | 0 | Normal | (1, 1, 1, 1) | As Keying_Chroma, for a blue screen |
+| Keep_Color | (0, 1, 0, 1) | 0 | 0 | 0.2 | 0.05 | 1 | 0 | Normal | (1, 1, 1, 1) | New. Invert keeps the pixels near the key color and removes the rest |
 
 ## Removed shaders
 

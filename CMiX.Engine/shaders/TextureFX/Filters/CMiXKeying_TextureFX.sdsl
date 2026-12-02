@@ -10,15 +10,15 @@ shader CMiXKeying_TextureFX : CMiXFilterBase, CMiXBandSelect, CMiXColorSpaceMath
     [Default(0.0f)]
     compose ComputeFloat LumaWeight;
 
-    // A distance below Low is removed. A distance above High is kept. Between is the soft edge.
-    [Default(0.1f)]
+    // The distances from Low to High are removed.
+    [Default(0.0f)]
     compose ComputeFloat Low;
 
-    [Default(0.3f)]
+    [Default(0.06f)]
     compose ComputeFloat High;
 
-    // Grows the soft edge outward above High, so the key color stays removed.
-    [Default(0.0f)]
+    // Grows the soft edge outward on both sides of the band.
+    [Default(0.02f)]
     compose ComputeFloat Softness;
 
     [Default(0.0f)]
@@ -59,7 +59,7 @@ shader CMiXKeying_TextureFX : CMiXFilterBase, CMiXBandSelect, CMiXColorSpaceMath
         float3 key = KeyColor.Compute().rgb;
         float keyDistance = KeyDistance(src.rgb, key, saturate(LumaWeight.Compute()));
 
-        float matte = Edge(Low.Compute(), High.Compute() + Softness.Compute(), keyDistance);
+        float matte = 1 - Band(keyDistance, Low.Compute(), High.Compute(), Softness.Compute());
         matte = lerp(matte, 1 - matte, Invert.Compute());
 
         // The despill is a level, so it runs on the encoded color.
