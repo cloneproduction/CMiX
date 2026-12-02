@@ -1,0 +1,101 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a linear, radial, angular or diamond gradient between two colors or along the ramp strip")]
+[Tags("gradient, ramp, halo, radial, angular, diamond")]
+shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradientLookup
+{
+    // 0 Linear, 1 Radial, 2 Angular, 3 Diamond.
+    int Kind = 0;
+
+    // The axis of Linear. Horizontal goes from left to right, Vertical from top to bottom.
+    [EnumType("CMiX.Shaders.Orientation, CMiX.Shaders")]
+    int Orientation = 0;
+
+    // 1 turns the position of Linear end to end. A value between is a lerp.
+    [Default(0.0f)]
+    compose ComputeFloat Flip;
+
+    // The center of Radial, Angular and Diamond in composition heights. 0 is the composition center, and y points up.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The distance from Center to the position 1 of Radial and Diamond, in composition heights.
+    [Default(0.5f)]
+    compose ComputeFloat Radius;
+
+    // Turns the start of Angular counterclockwise, in cycles. 0 starts on the right of Center.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // A level on the encoded position: above 1 moves the middle color toward the start, below 1 toward the end.
+    [Default(1.0f)]
+    compose ComputeFloat Gamma;
+
+    [Default(1.0f)]
+    compose ComputeFloat Cycles;
+
+    [Default(0.0f)]
+    compose ComputeFloat Phase;
+
+    // The color ramp: a strip of colors, one texel high. When it is connected, it replaces ColorA and ColorB.
+    stage Texture2D Ramp;
+
+    // The color at the position 0 when no strip is connected.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the position 1 when no strip is connected.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The pixel seen from Center, in composition heights, y up.
+    float2 FromCenter(float2 cuv)
+    {
+        return (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
+    }
+
+    float LinearPosition(float2 cuv)
+    {
+        float t = cuv.x;
+        if (Orientation == 1)
+            t = cuv.y;
+
+        return lerp(t, 1 - t, Flip.Compute());
+    }
+
+    // The position along the gradient, not clamped.
+    float Position(float2 cuv)
+    {
+        float2 p = FromCenter(cuv);
+        float radius = max(Radius.Compute(), 1e-3);
+        switch (Kind)
+        {
+            case 1:  return length(p) / radius;                                             // Radial
+            case 2:  return frac(atan2(p.y, p.x) / 6.2831853 - Angle.Compute());            // Angular
+            case 3:  return (abs(p.x) + abs(p.y)) / radius;                                 // Diamond
+            default: return LinearPosition(cuv);                                            // Linear
+        }
+    }
+
+    // The position is a level: Gamma and the lerp of the two colors run on encoded values, then decode.
+    float4 Core(float2 cuv)
+    {
+        float t = pow(saturate(Position(cuv)), 1 / max(Gamma.Compute(), 1e-3));
+        float cycles = Cycles.Compute();
+        float phase = Phase.Compute();
+
+        // An unconnected texture has the size 0. Then ColorA and ColorB give the colors.
+        uint width, height;
+        Ramp.GetDimensions(width, height);
+        if (width > 0)
+            return LookupGradient(Ramp, LinearClamp, t, cycles, phase, 0);
+
+        float n = Repeat(t * cycles + phase);
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};

@@ -133,6 +133,8 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXFbm_TextureFX.sdsl` | G1, G9 | New. Fbm, new; Lava and BubbleNoise keep their own files. A sum of up to 8 octaves of a value or gradient noise, plain or ridged, between two colors. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXVoronoi_TextureFX.sdsl` | G1, G9 | New. The file of Voronoi_Border, Voronoi_Dots and Voronoi_Inside. A cellular noise between two colors: one point per cell from the integer hash of the cell, the nearest and the second nearest point of the 3 by 3 cells around the pixel. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXGrid_TextureFX.sdsl` | G1, G4 | New. The file of Square and Hex. The lattice of `CMiXLatticeCells` in composition texels, centered on the composition center: lines on the cell borders, a dot in each cell or a flat value per cell | 0 | Yes. In Cells, a cell edge can move by one pixel between two machines: the index of a cell is the floor of a float |
+| `Sources/CMiXGradient_TextureFX.sdsl` | G1 | New. The file of Gradient, AddonHalo and AddonHalo_Gradient. A linear, radial, angular or diamond position from the composition position, between two colors or along the ramp strip | 0 | Yes |
+| `Sources/CMiXRectangle_TextureFX.sdsl` | G1 | New. The file of Rectangle_Glow; Pillow keeps its own file. A rectangle, a polygon or an ellipse with a glow outside its edge, in composition heights | 0 | Yes |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -681,6 +683,37 @@ other pins keep their defaults. R is `CompositionResolution`.
 |---|---|---|
 | Square | Size R.y / Scale.y. Line `(1 - SquareSize) * Size`. ColorA the old SquareColor, ColorB the old BackgroundColor | The squares are the cells between wide lines. The cells are square on any composition, and a cell center is at the composition center. Softness 1 replaces the hard step |
 | Hex | Size `1.732 * R.y / CellCount.y`. Stagger 0.5. Row Height 0.866. Line `2 * CellSize * R.y / CellCount.y` | The cells are regular hexagons on any composition: the old Aspect pin had no effect. The old default CellSize 5 covered every cell with the background; the new default shows the lines |
+
+### Gradient
+
+Gradient gives each pixel a position t from 0 to 1. Kind Linear reads the composition position along Orientation:
+Horizontal from left to right, Vertical from top to bottom, and Flip turns it end to end. Kind Radial is the distance
+from Center over Radius, Kind Angular the angle around Center in cycles from Angle, Kind Diamond the sum of the two
+axis distances from Center over Radius. Center and Radius are in composition heights, so a circle is round on any
+composition. The position is a level: Gamma is `pow(saturate(t), 1 / Gamma)` on the encoded position, then Cycles and
+Phase repeat it as in GradientMap. A strip on Ramp gives the color at t, its alpha too. With no strip, the lerp from
+ColorA to ColorB runs on encoded colors and decodes at the end, and the alpha is the lerp of the two alphas. The old
+spectral lerp (GradientType Spectral) is a strip that the patch bakes. A row names only the pins that it sets. The
+other pins keep their defaults. g is the Gamma of the old node.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Gradient | Kind Linear. Orientation Horizontal when isHorizontal, else Vertical. Gamma `2.2 / g` (1 at the old default 2.2). ColorA From, ColorB To. GradientType Spectral: Ramp the strip baked with the spectral lerp from From to To | The lerp on encoded colors replaces the lerp on linear colors after a pow 2.2, so the ramp is even for every pair of colors. The position is clamped before the pow: the old pow of a negative position gave a black NaN band outside the ramp |
+| AddonHalo | Kind Radial. Radius OuterRadius. Gamma `(1 - g) / g` (1 at the old default 0.5). ColorA HaloColor, ColorB BackgroundColor. HaloType Smooth, InnerRadius above 0 or GradientType Spectral: Ramp the strip baked from HaloColor to BackgroundColor with the smoothstep, HaloColor up to InnerRadius / OuterRadius, or the spectral lerp | The aspect comes from `CompositionResolution` in place of `ViewSize`, so the halo is round and the same on every tile. Center and Transform move it. With a strip, Gamma acts before the smoothstep in place of after: the same at Gamma 1 |
+| AddonHalo_Gradient | Kind Radial. Radius OuterRadius. Gamma as AddonHalo. Ramp the strip baked from HaloColor to BackgroundColor along the curve of the red channel of GradientTexture at the row GradientY | One read of the strip gives the color in place of a read of a curve and a lerp of two colors. Gamma acts before the curve in place of after: the same at Gamma 1. The old node had no Transform |
+
+### Rectangle
+
+Rectangle draws a shape around Center with the width and the height Size, turned by Rotation, all in composition
+heights. Sides 4 is a rectangle, and Roundness is its corner radius as a part of the half of the shorter side. Sides 3
+and more is a polygon, Roundness 1 makes it round. Below 3 it is an ellipse. Softness is the width of the glow outside
+the edge, and Falloff is the curve of the glow: a pow on the coverage. The coverage is light, so the glow mixes ColorA
+(outside) and ColorB (inside) in linear light, the alpha too. The glow of a polygon and of an ellipse is exact only when
+Size is square. A row names only the pins that it sets. The other pins keep their defaults. a is the aspect `R.x / R.y`.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Rectangle_Glow | Size `(Size.x * a, Size.y)` of the old node. Roundness `2 * Round / min(Size.x, Size.y)`. Softness `EdgeWidth / 8`. Falloff `2 ^ Gamma`. ColorA BackgroundColor, ColorB RectangleColor | The shape and the glow are in composition heights in place of the UV of the texture, so the glow has the same width on every side on any composition. The coverage stays in 0 to 1: the old values outside it extrapolated the colors when ClipColor was off. No `fwidth`, so the tiles need no 2^L alignment. GradientType Spectral has no pin |
 
 ## Removed shaders
 

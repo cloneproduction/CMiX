@@ -1,0 +1,84 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a soft rectangle, polygon or ellipse with a glow between two colors")]
+[Tags("rectangle, glow, shape, polygon, circle, ellipse, rounded")]
+shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpaceMath
+{
+    // The center of the shape in composition heights. 0 is the composition center, and y points up.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The width and the height of the shape, in composition heights.
+    [Default(1.0f, 1.0f)]
+    compose ComputeFloat2 Size;
+
+    // Turns the shape counterclockwise around Center, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat Rotation;
+
+    // 4 is a rectangle. 3 and more is a polygon. Below 3 is an ellipse.
+    [Default(4.0f)]
+    compose ComputeFloat Sides;
+
+    // 0 is sharp corners, 1 is round. On a rectangle it is the corner radius, as a part of the half of the shorter side.
+    [Default(0.0f)]
+    compose ComputeFloat Roundness;
+
+    // The width of the glow outside the edge, in composition heights. 0 is a hard edge.
+    [Default(0.1f)]
+    compose ComputeFloat Softness;
+
+    // The curve of the glow. Above 1 the glow falls faster, below 1 slower.
+    [Default(1.0f)]
+    compose ComputeFloat Falloff;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // The color outside the shape and its glow.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color inside the shape.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The signed distance of p to a rounded box with the half size halfSize and the corner radius r. Below 0 is inside.
+    float BoxDistance(float2 p, float2 halfSize, float r)
+    {
+        float2 q = abs(p) - halfSize + r;
+        return length(max(q, 0)) + min(max(q.x, q.y), 0) - r;
+    }
+
+    // The signed distance of p to the shape, in composition heights. Below 0 is inside.
+    // A polygon and an ellipse give the distance along the half height, so it is exact only when Size is square.
+    float EdgeDistance(float2 p, float2 halfSize, float sides, float roundness)
+    {
+        if (sides == 4)
+            return BoxDistance(p, halfSize, roundness * min(halfSize.x, halfSize.y));
+
+        float aspect = halfSize.x / halfSize.y;
+        if (sides < 3)
+            return (Shape(p / halfSize.y, 3, 0, 1, aspect, 0) - 1) * halfSize.y;
+
+        return (Shape(p / halfSize.y, sides, 0, roundness, aspect, 0) - 1) * halfSize.y;
+    }
+
+    // The coverage is light: the glow mixes the two colors in linear light.
+    float4 Core(float2 cuv)
+    {
+        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
+        float a = Rotation.Compute() * 6.2831853;
+        p = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));
+
+        float2 halfSize = max(Size.Compute(), 1e-3) * 0.5;
+        float d = EdgeDistance(p, halfSize, round(Sides.Compute()), saturate(Roundness.Compute()));
+        float m = saturate(1 - d / max(Softness.Compute(), 1e-5));
+        m = pow(m, max(Falloff.Compute(), 1e-3));
+        m = lerp(m, 1 - m, Invert.Compute());
+
+        return lerp(ColorA.Compute(), ColorB.Compute(), m);
+    }
+};
