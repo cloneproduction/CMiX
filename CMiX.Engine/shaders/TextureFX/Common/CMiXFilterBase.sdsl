@@ -34,11 +34,13 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
         return float2(CompositionResolution.x / CompositionResolution.y, 1);
     }
 
-    // Turns around the composition center with the composition aspect.
+    // Turns around the composition center with the composition aspect. y points up, as the VL Transform node and
+    // TransformTexture_ShaderFX, so the same matrix moves and turns the same way everywhere. A unit is one composition height.
     float2 TransformedUV()
     {
-        float2 centered = (CompositionUV() - 0.5) * Aspect();
-        return mul(float4(centered, 0, 1), Transform).xy / Aspect() + 0.5;
+        float2 up = float2(1, -1);
+        float2 centered = (CompositionUV() - 0.5) * Aspect() * up;
+        return mul(float4(centered, 0, 1), Transform).xy * up / Aspect() + 0.5;
     }
 
     // Reads a tile texture at a composition position.
