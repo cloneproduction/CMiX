@@ -100,11 +100,12 @@ shader CMiXColorSpaceMath : AddonColorUtility
     {
         switch (space)
         {
+            case 0:  return float4(rgb, 0);                       // RGB
             case 1:  return float4(RgbToHsv(rgb), 0);             // HSV
             case 2:  return float4(RgbToHsl(rgb), 0);             // HSL
             case 3:  return RgbToCmyk(rgb);                       // CMYK
             case 4:  return float4(RgbToOklab(rgb), 0);           // Oklab
-            default: return float4(rgb, 0);                       // RGB
+            default: return float4(rgb, 0);
         }
     }
 
@@ -113,11 +114,12 @@ shader CMiXColorSpaceMath : AddonColorUtility
     {
         switch (space)
         {
+            case 0:  return c.xyz;                                // RGB
             case 1:  return HsvToRgb(c.xyz);                      // HSV
             case 2:  return HslToRgb(c.xyz);                      // HSL
             case 3:  return CmykToRgb(c);                         // CMYK
             case 4:  return OklabToRgb(c.xyz);                    // Oklab
-            default: return c.xyz;                                // RGB
+            default: return c.xyz;
         }
     }
 };

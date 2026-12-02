@@ -117,6 +117,20 @@ namespace CMiX.Core.Tests
             Assert.Equal(enumCases, shaderCases);
         }
 
+        // The two switches of the mixin, FromRgb and ToRgb, each list every space once.
+        [Fact]
+        public void SpaceSwitches_OfCMiXColorSpaceMath_MatchTheColorSpaceEnum()
+        {
+            var shaderCases = ReadCase.Matches(File.ReadAllText(CommonFile("CMiXColorSpaceMath.sdsl")))
+                .Select(match => $"{match.Groups[1].Value} {match.Groups[2].Value}")
+                .ToList();
+            var enumCases = Enum.GetValues<CMiX.Shaders.ColorSpace>()
+                .Select(space => $"{(int)space} {space}")
+                .ToList();
+
+            Assert.Equal(enumCases.Concat(enumCases), shaderCases);
+        }
+
         [Fact]
         public void BlendSwitch_OfCMiXBlendModes_MatchesTheBlendModeEnum()
         {
