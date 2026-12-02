@@ -77,6 +77,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Utils/SetAlpha_CMiX_TextureFX.sdsl` | G2 | CMiX copy. A graph on the `AlphaMask` pin must be tile safe. | 0 | Yes |
 | `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXSetAlpha_TextureFX.sdsl` | G2 | New. The file of SetAlpha, UnPremultiply and Premultiply. Alpha From reads the same tile or a whole picture | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -116,6 +117,17 @@ A value above High gives the last color of the strip, and a value below Low give
 | MapColor Hue | Hue | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The hue of the encoded color replaces the hue of the linear color, and Soften is a mip level of the strip in place of a level from the size of the view |
 | MapColor Saturation | Saturation | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The HSV saturation of the encoded color replaces the HSL saturation of the linear color |
 | MapColor Value | Value | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The value of the encoded color replaces the value of the linear color, so mid grey gives the middle of the strip |
+
+### SetAlpha
+
+When nothing is connected to Alpha From, the new alpha is the alpha of the input, so the default pins give the input back.
+The patch must check this: a default texture that the node binds has a size, and then the shader reads it in place of the input alpha.
+
+| Preset | Alpha From Space | Read | Invert | Opacity | Alpha Blend | Premultiply | Blend Mode | Mix | What the preset corrects |
+|---|---|---|---|---|---|---|---|---|---|
+| SetAlpha | Tile, a mask on Input 2 | Luma | 0 | 1 | Normal | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the HSL lightness on linear values, and Invert is 0 in place of the old default true. The old node multiplied the alpha: Alpha Blend Multiply gives the old look, Normal replaces the alpha |
+| UnPremultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | -1 | Normal | (1, 1, 1, 1) | The alpha is kept above 1e-6, so a pixel with alpha 0 gives no division by zero |
+| Premultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | 1 | Normal | (1, 1, 1, 1) | The color is multiplied by the final alpha only when the user asks, so the layer composite gets straight alpha by default |
 
 ## Removed shaders
 

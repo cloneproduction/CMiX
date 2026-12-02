@@ -1,0 +1,68 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Reads one value of the texture on Input 2, joins it with the alpha of the input, and can premultiply or un-premultiply the color")]
+shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
+{
+    // The texture the alpha is read from. The node shows it as Input 2.
+    stage Texture2D AlphaFrom;
+
+    // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    int AlphaFromSpace;
+
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int Read = 15;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // Multiplies the new alpha.
+    [Default(1.0f)]
+    compose ComputeFloat Opacity;
+
+    [EnumType("CMiX.Shaders.AlphaBlend, CMiX.Shaders")]
+    int AlphaBlend;
+
+    // -1 un-premultiplies the color by the alpha, 0 keeps the color straight, 1 premultiplies it.
+    [Default(0.0f)]
+    compose ComputeFloat Premultiply;
+
+    // The cases follow the enum CMiX.Shaders.AlphaBlend. a is the alpha of the input, s is the new alpha.
+    float JoinAlpha(float a, float s, int mode)
+    {
+        switch (mode)
+        {
+            case 1:  return a * s;              // Multiply
+            case 2:  return a - s;              // Subtract
+            case 3:  return a + s - a * s;      // Screen
+            case 4:  return a + s;              // Add
+            case 5:  return min(a, s);          // Darken
+            case 6:  return max(a, s);          // Lighten
+            case 7:  return abs(a - s);         // Difference
+            default: return s;                  // Normal
+        }
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // An unconnected texture has the size 0. Then the new alpha is the alpha of the input.
+        uint width, height;
+        AlphaFrom.GetDimensions(width, height);
+
+        float s = src.a;
+        if (width > 0)
+        {
+            float2 uv = cuv;
+            if (AlphaFromSpace == 0)
+                uv = CompositionToTileUV(cuv);
+
+            s = ReadValue(AlphaFrom.SampleLevel(LinearClamp, uv, 0), Read);
+        }
+
+        s = lerp(s, 1 - s, Invert.Compute());
+        s *= Opacity.Compute();
+
+        float a = saturate(JoinAlpha(src.a, s, AlphaBlend));
+        float w = pow(max(a, 1e-6), Premultiply.Compute());
+        return float4(src.rgb * w, a);
+    }
+};
