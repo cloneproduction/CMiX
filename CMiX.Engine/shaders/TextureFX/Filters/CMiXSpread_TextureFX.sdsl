@@ -19,7 +19,7 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
     [Default(0.0f)]
     compose ComputeFloat Angle;
 
-    // 0 puts the copies at even places. 1 puts each copy at a random place in the disk of radius Width, new for each composition texel.
+    // 0 puts the copies at even places. 1 puts each copy at a random place in the disk of radius Width, the same for the whole picture.
     [Default(0.0f)]
     compose ComputeFloat Jitter;
 
@@ -44,10 +44,10 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
         return v * float2(1, -1) / Aspect();
     }
 
-    // A random number for copy i from the composition texel and Seed, the same on every machine. k picks one of two numbers.
-    float TapHash(int2 texel, int i, int k)
+    // A random number for copy i from Seed only, so it is the same for every pixel and on every machine. k picks one of two numbers.
+    float TapHash(int i, int k)
     {
-        return Hash(texel, float(clamp(Seed, 0, 65535)) + float(2 * i + k) / 128);
+        return Hash(int2(i, k), float(clamp(Seed, 0, 65535)));
     }
 
     // The fold of the copies. The alpha of the result is the alpha of the fold.
@@ -67,7 +67,6 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
         float fade = saturate(Fade.Compute());
         float angle = Angle.Compute();
         float2 direction = float2(cos(angle * 6.2831853), sin(angle * 6.2831853));
-        int2 texel = CompositionTexel();
 
         float4 fold = 0;
         for (int i = 0; i < count; i++)
@@ -80,8 +79,8 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
             float2 even = lerp(onLine, onCircle, curve);
 
             // A random point in the unit disk. The square root spreads the points evenly over the area.
-            float scatterTurn = TapHash(texel, i, 0) * 6.2831853;
-            float2 scatter = sqrt(TapHash(texel, i, 1)) * float2(cos(scatterTurn), sin(scatterTurn));
+            float scatterTurn = TapHash(i, 0) * 6.2831853;
+            float2 scatter = sqrt(TapHash(i, 1)) * float2(cos(scatterTurn), sin(scatterTurn));
 
             float2 offset = width * lerp(even, scatter, jitter);
             float4 tap = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + HeightsToUV(offset)), mip);
