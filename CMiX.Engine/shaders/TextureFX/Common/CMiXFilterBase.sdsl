@@ -60,8 +60,9 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
         float2 cuv = TransformedUV();
         float4 src = SampleComposition(Texture0, cuv);
         float4 fx = Core(cuv, src);
-        float4 b = Blend(col, fx, 1, ComputeAlpha, BlendMode);
-        // The Blend stage composites the colors only. The alpha of the result is the alpha of the core.
+        // The Blend stage composites the colors only, at full coverage: the alpha of the core does not weight the color.
+        // The alpha of the result is the alpha of the core, so a core can cut a hole or premultiply.
+        float4 b = Blend(col, float4(fx.rgb, 1), 1, ComputeAlpha, BlendMode);
         return lerp(col, float4(b.rgb, fx.a), Mix.Compute());
     }
 };
