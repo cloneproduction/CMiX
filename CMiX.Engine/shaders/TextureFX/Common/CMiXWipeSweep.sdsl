@@ -1,0 +1,20 @@
+﻿shader CMiXWipeSweep
+{
+    // The share of B, 0 to 1, at the place t of a travel of the given length. The edge moves from 0 to length + softness.
+    // Fader 0 gives 0 at every place, Fader 1 gives 1.
+    float Sweep(float t, float length, float fader, float softness, float invert)
+    {
+        // Keep t on the travel.
+        t = clamp(t, 0, length);
+
+        // Invert 1 turns the travel end to end. A value between is a lerp.
+        t = lerp(t, length - t, invert);
+
+        // The guard keeps the edge above 0, so the division stays finite.
+        float soft = max(softness, 1e-5);
+
+        // The smoothstep shape of the soft edge.
+        float x = saturate((fader * (length + soft) - t) / soft);
+        return x * x * (3 - 2 * x);
+    }
+};

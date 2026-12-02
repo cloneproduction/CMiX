@@ -61,6 +61,8 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * `SmoothNoise(p, seed, kind)`: kind 0 is `ValueNoise3`, 1 is `GradientNoise3`.
 * `Fbm(p, seed, kind, octaves, lacunarity, gain, ridged)`: the sum of up to 8 octaves of `SmoothNoise`, divided by the sum of the amplitudes, so it stays in 0 to 1.
 
+`Common/CMiXWipeSweep.sdsl` holds `Sweep(t, length, fader, softness, invert)`: the share of B, 0 to 1, at the place `t` of a travel of the given length. The edge moves from 0 to `length + softness` with a smoothstep shape. `invert` 1 turns the travel end to end. Wipe, WipeRadial and WipeDrip use it.
+
 ## Decisions
 
 * **Pin meaning.** A pin that is a fraction of the texture stays a fraction of the composition. At the full tile, the output is identical to the original. A preview at a lower resolution with the same aspect keeps the same pin values.

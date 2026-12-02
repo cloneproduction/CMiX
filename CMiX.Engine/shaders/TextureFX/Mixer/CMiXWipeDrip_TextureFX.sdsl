@@ -1,7 +1,7 @@
 ﻿[Category("Mixer")]
 [Summary("Wipes from input A to input B with an edge that drips: a noise moves the edge, and A can stretch below it")]
 [Tags("wipe, transition, drip, drop, leak, noise, distortion")]
-shader CMiXWipeDrip_TextureFX : CMiXMixerBase, CMiXNoiseHash
+shader CMiXWipeDrip_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
 {
     // The direction of the wipe, in cycles counterclockwise from +x. y points up, as the Transform: -0.25 drips down.
     [Default(-0.25f)]
@@ -30,17 +30,6 @@ shader CMiXWipeDrip_TextureFX : CMiXMixerBase, CMiXNoiseHash
     [Default(0.0f)]
     compose ComputeFloat Stretch;
 
-    // The share of B, 0 to 1, at the place t of a travel of the given length. The edge moves from 0 to length + Softness.
-    // Fader 0 gives 0 at every place, Fader 1 gives 1.
-    float Sweep(float t, float length, float fader)
-    {
-        t = clamp(t, 0, length);
-        t = lerp(t, length - t, Invert.Compute());
-        float soft = max(Softness.Compute(), 1e-5);
-        float x = saturate((fader * (length + soft) - t) / soft);
-        return x * x * (3 - 2 * x);
-    }
-
     // A pixel ahead of the edge reads A at back = min(its distance to the edge, Stretch * Fader) toward the edge:
     // the first part below the edge shows the color at the edge, the rest moves with it. The alpha is mixed with the color.
     float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
@@ -66,9 +55,9 @@ shader CMiXWipeDrip_TextureFX : CMiXMixerBase, CMiXNoiseHash
         float lag = noise * ValueNoise(float2(dot(p, across) * NoiseScale.Compute(), 0), float(clamp(Seed, 0, 65535)), 0);
         float travel = along + lag;
         float span = extent + noise;
-        float share = Sweep(travel, span, fader);
-
         float invert = Invert.Compute();
+        float share = Sweep(travel, span, fader, Softness.Compute(), invert);
+
         float ahead = lerp(travel, span - travel, invert) - fader * (span + max(Softness.Compute(), 1e-5));
         float back = min(max(ahead, 0), max(Stretch.Compute(), 0) * fader);
         float4 stretchedA = SampleComposition(Texture0, cuv + HeightsToUV(-direction * (1 - 2 * invert) * back));

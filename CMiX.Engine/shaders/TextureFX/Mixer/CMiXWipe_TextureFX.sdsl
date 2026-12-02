@@ -1,7 +1,7 @@
 ﻿[Category("Mixer")]
 [Summary("Wipes from input A to input B with a mask: a line, blinds, a circle, a dissolve or any value on Mask")]
 [Tags("wipe, transition, blind, circle, reveal, dissolve, mask")]
-shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash
+shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
 {
     // 0 Linear, 1 Blind, 2 Circle, 3 Dissolve, 4 Mask.
     int Kind = 0;
@@ -32,17 +32,6 @@ shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash
     [Default(0.0f)]
     compose ComputeFloat Invert;
 
-    // The share of B, 0 to 1, at the place t of a travel of the given length. The edge moves from 0 to length + Softness.
-    // Fader 0 gives 0 at every place, Fader 1 gives 1.
-    float Sweep(float t, float length, float fader)
-    {
-        t = clamp(t, 0, length);
-        t = lerp(t, length - t, Invert.Compute());
-        float soft = max(Softness.Compute(), 1e-5);
-        float x = saturate((fader * (length + soft) - t) / soft);
-        return x * x * (3 - 2 * x);
-    }
-
     float Share(float2 cuv, float fader)
     {
         float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
@@ -55,14 +44,16 @@ shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash
         float along = dot(p, direction) + extent * 0.5;
         float stripe = max(extent / max(Count, 1), 1e-5);
         float2 center = Center.Compute();
+        float softness = Softness.Compute();
+        float invert = Invert.Compute();
 
         switch (Kind)
         {
-            case 1:  return Sweep(along - stripe * floor(along / stripe), stripe, fader);                   // Blind
-            case 2:  return Sweep(length(p - center), length(abs(center) + 0.5 * Aspect()), fader);        // Circle
-            case 3:  return Sweep(Hash(CompositionTexel(), float(clamp(Seed, 0, 65535))), 1, fader);       // Dissolve
-            case 4:  return Sweep(saturate(Mask.Compute()), 1, fader);                                     // Mask
-            default: return Sweep(along, extent, fader);                                                   // Linear
+            case 1:  return Sweep(along - stripe * floor(along / stripe), stripe, fader, softness, invert);                   // Blind
+            case 2:  return Sweep(length(p - center), length(abs(center) + 0.5 * Aspect()), fader, softness, invert);        // Circle
+            case 3:  return Sweep(Hash(CompositionTexel(), float(clamp(Seed, 0, 65535))), 1, fader, softness, invert);       // Dissolve
+            case 4:  return Sweep(saturate(Mask.Compute()), 1, fader, softness, invert);                                     // Mask
+            default: return Sweep(along, extent, fader, softness, invert);                                                   // Linear
         }
     }
 

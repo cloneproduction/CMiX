@@ -1,7 +1,7 @@
 ﻿[Category("Mixer")]
 [Summary("Mixes input A and input B through a radial warp around Center: rings that ripple out, bands that swirl")]
 [Tags("wipe, transition, ripple, swirl, twist, radial, distortion")]
-shader CMiXWipeRadial_TextureFX : CMiXMixerBase
+shader CMiXWipeRadial_TextureFX : CMiXMixerBase, CMiXWipeSweep
 {
     // 0 Fade, 1 Circle.
     int Kind = 0;
@@ -38,23 +38,12 @@ shader CMiXWipeRadial_TextureFX : CMiXMixerBase
     [Default(0.0f)]
     compose ComputeFloat Invert;
 
-    // The share of B, 0 to 1, at the place t of a travel of the given length. The edge moves from 0 to length + Softness.
-    // Fader 0 gives 0 at every place, Fader 1 gives 1.
-    float Sweep(float t, float length, float fader)
-    {
-        t = clamp(t, 0, length);
-        t = lerp(t, length - t, Invert.Compute());
-        float soft = max(Softness.Compute(), 1e-5);
-        float x = saturate((fader * (length + soft) - t) / soft);
-        return x * x * (3 - 2 * x);
-    }
-
     // The share of B at the distance r from center.
     float Share(float r, float2 center, float fader)
     {
         switch (Kind)
         {
-            case 1:  return Sweep(r, length(abs(center) + 0.5 * Aspect()), fader);   // Circle
+            case 1:  return Sweep(r, length(abs(center) + 0.5 * Aspect()), fader, Softness.Compute(), Invert.Compute());   // Circle
             default: return fader;                                                   // Fade
         }
     }
