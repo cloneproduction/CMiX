@@ -1,0 +1,88 @@
+﻿[Category("Filter.Pattern")]
+[Summary("Cuts the image into cells in the shape of a glyph and draws in each cell the glyph that the cell value selects, in the color of the cell")]
+shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
+{
+    // The glyph atlas: one row of glyphs from dark to light. The node shows it as Input 2.
+    stage Texture2D Glyphs;
+
+    // The number of glyphs in the row of the atlas.
+    int GlyphCount = 176;
+
+    // The height of a cell in composition texels. The width of a cell follows the glyph shape of the atlas.
+    [Default(12.0f)]
+    compose ComputeFloat Size;
+
+    // The value of the cell color that selects the glyph.
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int Read;
+
+    // The power on the read value before it selects the glyph. Above 1 gives more dark glyphs.
+    [Default(1.0f)]
+    compose ComputeFloat Response;
+
+    // 0 draws a white glyph, 1 draws the glyph in the cell color.
+    [Default(1.0f)]
+    compose ComputeFloat Colorize;
+
+    // The color out of the glyph strokes.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor Outside;
+
+    // 1 selects the glyphs from light to dark.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // An unconnected atlas has the size 0. Then the cells are square and show the cell color.
+        uint atlasWidth, atlasHeight;
+        Glyphs.GetDimensions(atlasWidth, atlasHeight);
+        bool hasAtlas = atlasWidth > 0 && atlasHeight > 0;
+
+        int count = max(GlyphCount, 1);
+        float2 atlasSize = max(float2(atlasWidth, atlasHeight), 1);
+        float2 glyphSize = float2(atlasSize.x / count, atlasSize.y);
+
+        float size = max(Size.Compute(), 1);
+        float cellWidth = size;
+        if (hasAtlas)
+            cellWidth = max(size * glyphSize.x / glyphSize.y, 1e-3);
+        float2 cellSize = float2(cellWidth, size);
+        LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, cellWidth, 0, size / cellWidth, 0);
+
+        // The cell read is at the center of the composition texel that holds the cell center.
+        float2 centerUV = (floor(hit.Center) + 0.5) / CompositionResolution;
+        float4 color = SampleComposition(Texture0, centerUV);
+        if (!hasAtlas)
+            return color;
+
+        // The read value is a level, so it reads the encoded color.
+        float value = pow(saturate(ReadValue(color, Read)), max(Response.Compute(), 1e-3));
+        value = lerp(value, 1 - value, Invert.Compute());
+
+        // The index stops at the last glyph, so a white cell does not read past the atlas.
+        float index = clamp(floor(value * count), 0, count - 1);
+
+        // The glyph texel under this pixel, read at its center, so every machine reads the same texel.
+        float2 local = saturate(hit.Local / cellSize + 0.5);
+        float2 texel = min(floor(local * glyphSize), glyphSize - 1);
+        float2 atlasTexel = clamp(floor(float2(index * glyphSize.x, 0) + texel), 0, atlasSize - 1);
+        float4 glyph = Glyphs.SampleLevel(PointSampler, (atlasTexel + 0.5) / atlasSize, 0);
+
+        // The atlas is a data texture: the coverage is its value as the texture gives it.
+        float coverage = saturate(Luma(glyph.rgb) * glyph.a);
+
+        float4 ink = float4(lerp(float3(1, 1, 1), color.rgb, Colorize.Compute()), color.a);
+        float4 outsideColor = Outside.Compute();
+        if (coverage >= 1)
+            return ink;
+        if (coverage <= 0)
+            return outsideColor;
+
+        // The glyph and Outside mix in linear light, weighted by their alpha, so a transparent Outside gives no dark rim.
+        float alpha = lerp(outsideColor.a, ink.a, coverage);
+        float3 rgb = lerp(outsideColor.rgb * outsideColor.a, ink.rgb * ink.a, coverage) / max(alpha, 1e-5);
+        return float4(rgb, alpha);
+    }
+};
