@@ -105,6 +105,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXGlyph_TextureFX.sdsl` | G4, G5, a static atlas on Input 2 | New. The file of ASCII and Halftone 5. The grid is in composition texels, so it continues across the seam of two tiles. The glyph read is at the texel center of the atlas, so every machine reads the same texel | one cell: `max(Size, Size * glyph width / glyph height)`, plus the Transform reach | Yes. The atlas is a shared static texture, not a tile. Transform rotation and scale are single machine |
 | `Filters/CMiXTransform_TextureFX.sdsl` | G5 bounded | New. The base alone: the file of Transform, TransformSRT, Translate, Rotate, Scale and AddonCrop. The read clamps to the edge of the input, as every tile read: no sampler wraps. A Crop is a Transform with Sample Mode NearestNeighbor and a scale | translation times R, plus 1 texel for BSpline and CatmullRom | Yes. Rotation and scale are single machine |
 | `Filters/CMiXDisplace_TextureFX.sdsl` | G5 bounded, the Map on Input 2 reads the same tile or a whole picture | New. The file of Displace, Displace_Normal, Displace_Height, DistortFlow, DisplaceChannel and DisplaceWarp. The map is read at the position of the pixel and encoded, so the neutral value is the value the user sees | `1.42 * Amount * (1 + abs(Chromatic)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. A float map above 1 reaches more | Yes. Mode Radial is single machine: its offset grows with the distance from the composition center. Transform rotation and scale are single machine |
+| `Filters/CMiXLens_TextureFX.sdsl` | G5 unbounded for Polar, and for Twirl beyond the pad | New. The file of Twirl, Magnify and PolarToCartesian, and Rings. One read of the input, around one Center, in composition heights. The read clamps to the edge of the input: the Mirror and Repeat samplers of the old nodes are gone | Twirl `2 * Radius * R.y`, Magnify `Radius * abs(1 - 2 ^ -Magnify) * R.y`, Rings `abs(Rings) * R.y`, the sum when several are on, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. Polar reads across the composition | Yes, while the reach is inside the pad. Polar is single machine. Twirl, Magnify and Rings beyond the pad are single machine. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -377,6 +378,26 @@ other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). a 
 | DisplaceChannel Red, Green, Blue, Alpha, RedGreen, RedBlue, GreenBlue | As Displace. Mix: 1 on each moved channel, 0 on the others, for example (1, 0, 0, 0) for Red and (0, 1, 1, 0) for GreenBlue | The channel modes move a channel of the input, not of the map: Mix keeps the other channels of the input |
 | DisplaceChannel Hue, Saturation, Value, Lightness, Black | As Displace. Blend Mode Hue, Saturation, Value, Lightness, and Value for Black | The component modes of the Blend stage take the moved component and run on the encoded color, not on the linear color |
 | DisplaceChannel Cyan, Magenta, Yellow | As Displace. Blend Mode Red, Green, Blue | Close, not the same: the old node kept the black of the input and moved one ink |
+
+### Lens
+
+All effects turn around one Center, in composition heights: 0 is the composition center and y points up, as the
+Transform. Radius is the reach of the lens. Softness sets the fade from Center to Radius: 0 is a hard edge at Radius, 1
+is a smooth fade from the center. Twirl turns the picture counterclockwise, in cycles at the center. Magnify scales the
+read by `lerp(1, 2 ^ -Magnify, weight)`: 1 doubles the size at the center, -1 halves it. Rings moves the read along the
+distance by `Rings * weight * sin(2 pi (RingCount * distance / Radius - RingPhase))`. Polar 1 reads the input in polar
+coordinates: x from 0 to 1 is one turn counterclockwise from straight up, y from top to bottom is the distance 0 to
+Radius; between 0 and 1 the read position is a lerp of the two positions, and the lens works on the result. Angle turns
+the start of the polar frame, in cycles. With Twirl, Magnify, Polar and Rings at 0, the node gives the exact input. The
+read clamps at the edge of the input. A row names only the pins that it sets. The other pins keep their defaults, Blend
+Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Twirl | Twirl: the Angle of the old node divided by 2 pi. Radius: the Radius of the old node. Softness 1. Center (a * Center.x, -Center.y) of the old node | The turn keeps the composition aspect: the old node turned in texture units, so a twirl sheared a wide image. The read clamps in place of the mirror sampler |
+| Magnify | Magnify: log2 of the Magnification of the old node (1 at its default). Radius: the OuterRadius of the old node. Softness: 1 - InnerRadius / OuterRadius (0.5 at its defaults). Center (a * (Center.x - 0.5), 0.5 - Center.y) of the old node | The lens is a circle in composition heights: the old node measured the distance in texture units, so the lens was an ellipse on a wide image. A smoothstep replaces the cosine of the fade |
+| PolarToCartesian | Polar: the Interpolation of the old node (1 at its default). Radius 0.5. Center (a * Offset.x, -Offset.y) of the old node | The circle is round in composition heights: the old node read an ellipse that filled the width of a wide image. Offset moves the center of the circle, not the whole read. The read clamps in place of the repeat sampler |
+| Rings | Rings: the amplitude, for example 0.01. RingCount 8. Softness 1 | New. A radial ripple around Center. Muffy, a ripple along each axis, is its own file |
 
 ## Removed shaders
 

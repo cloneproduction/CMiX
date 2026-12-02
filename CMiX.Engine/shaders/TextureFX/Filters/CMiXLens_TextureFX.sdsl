@@ -1,0 +1,98 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Warps the input around one center: a twirl, a magnify, a polar read and rings, each faded out at Radius")]
+[Tags("twirl, magnify, polar, rings, lens, distort")]
+shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
+{
+    // The center of the lens in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The reach of the lens in composition heights. Outside it, Twirl, Magnify and Rings give the exact input.
+    // Polar maps the composition height onto the distance 0 to Radius.
+    [Default(0.5f)]
+    compose ComputeFloat Radius;
+
+    // The fade of the effect from Center to Radius. 0 is a hard edge at Radius. 1 is a smooth fade from the center.
+    [Default(0.5f)]
+    compose ComputeFloat Softness;
+
+    // The turn at the center, in cycles. It fades to 0 at Radius. A positive value turns the picture counterclockwise.
+    [Default(0.0f)]
+    compose ComputeFloat Twirl;
+
+    // The read scale at the center is 2 ^ -Magnify, and it fades to 1 at Radius. 1 doubles the size, -1 halves it.
+    [Default(0.0f)]
+    compose ComputeFloat Magnify;
+
+    // 1 reads the input in polar coordinates: x is the angle around Center, y is the distance. Between 0 and 1 the
+    // read position is a lerp of the two positions.
+    [Default(0.0f)]
+    compose ComputeFloat Polar;
+
+    // A sine ripple of the distance, in composition heights. It fades to 0 at Radius.
+    [Default(0.0f)]
+    compose ComputeFloat Rings;
+
+    // The number of rings from Center to Radius.
+    [Default(8.0f)]
+    compose ComputeFloat RingCount;
+
+    // Moves the rings, in cycles. A larger value moves them out.
+    [Default(0.0f)]
+    compose ComputeFloat RingPhase;
+
+    // Turns the start of the polar frame counterclockwise, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // Center in composition UV, y down.
+    float2 CenterUV()
+    {
+        return Center.Compute() * float2(1, -1) / Aspect() + 0.5;
+    }
+
+    // 1 at the center, 0 at Radius and outside. A smoothstep over the outer Softness part of Radius.
+    float Weight(float distance, float radius)
+    {
+        float t = saturate((radius - distance) / max(radius * saturate(Softness.Compute()), 1e-5));
+        return t * t * (3 - 2 * t);
+    }
+
+    // The polar read of this pixel. x from 0 to 1 is one turn counterclockwise from straight up, as the old
+    // PolarToCartesian. y from top to bottom is the distance 0 to Radius.
+    float2 PolarPosition(float2 cuv, float2 center, float radius)
+    {
+        float cycles = -(cuv.x + Angle.Compute()) - 0.25;
+        return FromPolar(float2(cycles, cuv.y * radius), center);
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float twirl = Twirl.Compute();
+        float magnify = Magnify.Compute();
+        float polar = Polar.Compute();
+        float rings = Rings.Compute();
+        bool lens = twirl != 0 || magnify != 0 || rings != 0;
+        if (!lens && polar == 0)
+            return src;
+
+        float radius = max(Radius.Compute(), 1e-5);
+        float2 center = CenterUV();
+        float2 position = lerp(cuv, PolarPosition(cuv, center, radius), polar);
+
+        // The angle is not defined at the center, so the center reads itself.
+        float2 p = ToPolar(position, center);
+        float weight = Weight(p.y, radius);
+        if (!lens || weight == 0 || p.y < 1e-6)
+        {
+            if (polar == 0)
+                return src;
+            return SampleComposition(Texture0, position);
+        }
+
+        float scale = lerp(1, exp2(-magnify), weight);
+        float ripple = rings * weight * sin(6.2831853 * (RingCount.Compute() * p.y / radius - RingPhase.Compute()));
+        float2 warped = float2(p.x + twirl * weight, p.y * scale + ripple);
+        return SampleComposition(Texture0, FromPolar(warped, center));
+    }
+};
