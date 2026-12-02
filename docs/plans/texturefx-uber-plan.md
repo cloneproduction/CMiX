@@ -571,3 +571,11 @@ Collected while the shader steps ran (2026-12-02). Each one is a small change of
 | 4.7 | Curve 0 Reinhard equals ReinhardModified with a very high White Level. Drop Curve 0? | four curves kept |
 | 4.7 | The Reinhard_Modified preset sets White Level 4: the old default 0 divided by zero, 1 leaves the luminance unchanged | 4 |
 | 4.7 | The old automatic key (Auto Exposure 2) has no pin; the patch computes it from the measured luminance. A pin instead? | the patch |
+| 5.1 | The old Tiles put a cell corner at the composition centre; the lattice mixin puts a cell centre there, as the old Mosaic. The Tiles preset is half a cell off. A grid offset pin, or the shift stays? | the shift stays |
+| 5.2 | The glyph atlas is a data texture. `[DontConvertToLinearOnRead("Glyphs")]` on a named texture is not checked in vvvv, so the README tells the patch to load the atlas as plain UNorm. Add the attribute once it is checked? | no attribute yet |
+| 5.2 | A coloured tile in Halftone_Textured gives its luma as the coverage. Keep the colour of the tile instead? | the luma |
+| 5.4 | The displacement map is read as a picture (encoded values, neutral 128/255), so a mid grey picture map and an 8 bit map are right, and a float data map (a normal or vector texture in a float chain) is wrong. Picture (as now) or data? | a picture |
+| 5.4 | Displace has a fifth mode, Radial (the old Displace_Height zoom), and a Step pin for the Height reads. Keep both? | kept |
+| 5.5 | RingCount counts the rings per Radius, so Radius changes the ring spacing. Per composition height instead? | per Radius |
+| 5.6 | Wave has a Cross pin (the same wave turned a quarter turn, needed for DistortSin) and Sharpness goes to -1 for the triangle. Keep both? | kept |
+| 5.6 | Each octave doubles the frequency; the old DistortSin ratio was 2^-Shape. A frequency ratio pin? | no pin |
