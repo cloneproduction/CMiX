@@ -135,6 +135,8 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXGrid_TextureFX.sdsl` | G1, G4 | New. The file of Square and Hex. The lattice of `CMiXLatticeCells` in composition texels, centered on the composition center: lines on the cell borders, a dot in each cell or a flat value per cell | 0 | Yes. In Cells, a cell edge can move by one pixel between two machines: the index of a cell is the floor of a float |
 | `Sources/CMiXGradient_TextureFX.sdsl` | G1 | New. The file of Gradient, AddonHalo and AddonHalo_Gradient. A linear, radial, angular or diamond position from the composition position, between two colors or along the ramp strip | 0 | Yes |
 | `Sources/CMiXRectangle_TextureFX.sdsl` | G1 | New. The file of Rectangle_Glow; Pillow keeps its own file. A rectangle, a polygon or an ellipse with a glow outside its edge, in composition heights | 0 | Yes |
+| `Mixer/CMiXBlend_TextureFX.sdsl` | G8 | New. The file of Blend; the node of Pulse and GeometryFX after patch step P7. Blends input B over input A with Mix Mode. Fader 0 gives the exact input A | 0 | Yes. `Texture1` must be the same tile as `Texture0` |
+| `Mixer/CMiXWipe_TextureFX.sdsl` | G8, G9 (Dissolve) | New. The file of Blind, Circle_Reveal and Dissolve. A mask from 0 to 1 per pixel lerps from A to B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | 0 | Yes. `Texture1` must be the same tile as `Texture0`. Dissolve hashes the integer composition texel, so it is exact |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -714,6 +716,33 @@ Size is square. A row names only the pins that it sets. The other pins keep thei
 | Preset | Pins | What differs |
 |---|---|---|
 | Rectangle_Glow | Size `(Size.x * a, Size.y)` of the old node. Roundness `2 * Round / min(Size.x, Size.y)`. Softness `EdgeWidth / 8`. Falloff `2 ^ Gamma`. ColorA BackgroundColor, ColorB RectangleColor | The shape and the glow are in composition heights in place of the UV of the texture, so the glow has the same width on every side on any composition. The coverage stays in 0 to 1: the old values outside it extrapolated the colors when ClipColor was off. No `fwidth`, so the tiles need no 2^L alignment. GradientType Spectral has no pin |
+
+### Blend
+
+A mixer has two mix pins. Fader mixes input A (Fader 0) and input B (Fader 1) in the core. Mix and Blend Mode of the
+base then put the result over input A, as on every filter: at the defaults they show the result. Blend blends B over A
+with Mix Mode, and Mix Compute Alpha composites the alpha source over. Fader is the coverage of B. A row names only the
+pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Blend | Mix Mode: Type of the old node. Mix Compute Alpha: ComputeAlpha of the old node | The compositing has the missing `as / ar` factor, so a half transparent B is not too bright. The pivot and component modes run on encoded values, so mid grey is neutral. Divide, ColorDodge, GeometricMean and AdditiveSubstractive give no NaN, and B with no coverage gives the exact A |
+
+### Wipe
+
+Wipe gives each pixel a mask m from 0 to 1 and returns `lerp(A, B, m)`, the alpha too. An edge travels over the pixels
+as Fader goes from 0 to 1: Fader 0 gives m 0 at every pixel, Fader 1 gives m 1. Kind Linear moves a straight edge along
+Angle across the composition. Kind Blind cuts the composition into Count stripes along Angle, and the edge moves in all
+stripes at the same time. Kind Circle grows a circle from Center until it covers the farthest corner. Kind Dissolve
+compares the hash of the integer composition texel with Fader, Kind Mask the value of Mask. Softness is the width of
+the edge: in composition heights for Linear, Blind and Circle, in mask values for Dissolve and Mask. Invert turns the
+travel end to end. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Blind | Kind Blind. Count: LineAmount of the old node. Angle 0, or -0.25 when Horizontal. Softness 0 | The stripes are across the composition in place of the tile, so they continue over the tiles. Softness gives a soft edge |
+| Circle_Reveal | Kind Circle. Softness `2 * Fuzzy` | The circle is round on any composition and reaches the farthest corner from any Center. Fuzzy 0, the old default, divided by zero |
+| Dissolve | Kind Mask. Mask: Noise of the old node. Softness 0 | Fader 1 gives B at every pixel without the old 0.99 scale. Kind Dissolve gives a white noise from the hash of the composition texel with no Mask input, the same on every tile |
 
 ## Removed shaders
 

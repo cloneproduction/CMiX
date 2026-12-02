@@ -1,0 +1,74 @@
+﻿[Category("Mixer")]
+[Summary("Wipes from input A to input B with a mask: a line, blinds, a circle, a dissolve or any value on Mask")]
+[Tags("wipe, transition, blind, circle, reveal, dissolve, mask")]
+shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash
+{
+    // 0 Linear, 1 Blind, 2 Circle, 3 Dissolve, 4 Mask.
+    int Kind = 0;
+
+    // The direction of the wipe of Linear and Blind, in cycles counterclockwise from +x. y points up, as the Transform.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // The number of stripes of Blind along Angle, 1 and more.
+    int Count = 8;
+
+    // The center of Circle in composition heights. 0 is the composition center, and y points up.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The width of the edge. Linear, Blind and Circle: in composition heights. Dissolve and Mask: in mask values.
+    [Default(0.05f)]
+    compose ComputeFloat Softness;
+
+    // The seed of Dissolve, 0 to 65535.
+    int Seed;
+
+    // The value of each pixel that Mask compares with Fader. A low value changes to B first.
+    [Default(0.0f)]
+    compose ComputeFloat Mask;
+
+    // 1 turns the travel of the edge end to end: B wipes A from the other side. A value between is a lerp.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // The share of B, 0 to 1, at the place t of a travel of the given length. The edge moves from 0 to length + Softness.
+    // Fader 0 gives 0 at every place, Fader 1 gives 1.
+    float Sweep(float t, float length, float fader)
+    {
+        t = clamp(t, 0, length);
+        t = lerp(t, length - t, Invert.Compute());
+        float soft = max(Softness.Compute(), 1e-5);
+        float x = saturate((fader * (length + soft) - t) / soft);
+        return x * x * (3 - 2 * x);
+    }
+
+    float Share(float2 cuv, float fader)
+    {
+        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
+        float s, c;
+        sincos(Angle.Compute() * 6.2831853, s, c);
+        float2 direction = float2(c, s);
+
+        // The width of the composition along direction, in composition heights, and the place of the pixel on it.
+        float extent = abs(c) * Aspect().x + abs(s);
+        float along = dot(p, direction) + extent * 0.5;
+        float stripe = max(extent / max(Count, 1), 1e-5);
+        float2 center = Center.Compute();
+
+        switch (Kind)
+        {
+            case 1:  return Sweep(along - stripe * floor(along / stripe), stripe, fader);                   // Blind
+            case 2:  return Sweep(length(p - center), length(abs(center) + 0.5 * Aspect()), fader);        // Circle
+            case 3:  return Sweep(Hash(CompositionTexel(), float(clamp(Seed, 0, 65535))), 1, fader);       // Dissolve
+            case 4:  return Sweep(saturate(Mask.Compute()), 1, fader);                                     // Mask
+            default: return Sweep(along, extent, fader);                                                   // Linear
+        }
+    }
+
+    // The alpha is mixed with the color, so a transparent B wipes a hole into A.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        return lerp(a, b, Share(cuv, saturate(fader)));
+    }
+};

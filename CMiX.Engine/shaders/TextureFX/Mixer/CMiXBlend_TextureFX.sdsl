@@ -1,0 +1,18 @@
+﻿[Category("Mixer")]
+[Summary("Blends input B over input A with a blend mode: Fader 0 shows A, 1 shows B over A")]
+[Tags("blend, fade, compose, mix, layer")]
+shader CMiXBlend_TextureFX : CMiXMixerBase
+{
+    // The mode that blends B over A. The base has BlendMode already: it blends the result over the input.
+    [EnumType("CMiX.Shaders.BlendMode, CMiX.Shaders")]
+    int MixMode;
+
+    // On: source over alpha compositing of B over A. Off: the alpha of A stays. The base has ComputeAlpha for its own stage.
+    bool MixComputeAlpha = true;
+
+    // Fader 0 gives A exactly: B has no coverage.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        return Blend(a, b, fader, MixComputeAlpha, MixMode);
+    }
+};

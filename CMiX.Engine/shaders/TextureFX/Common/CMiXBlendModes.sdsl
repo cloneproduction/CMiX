@@ -18,6 +18,10 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
     // takes the blend result as float3.
     float4 ComputeAlpha(float4 backdrop, float4 source, float3 blended)
     {
+        // A source with no coverage keeps the backdrop, also when the blend result is not a number.
+        if (source.a <= 0)
+            return backdrop;
+
         // Standard "source over" alpha
         float ar = source.a + backdrop.a * (1.0 - source.a);
 
@@ -203,12 +207,12 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
 
     float4 BlendDivide(float4 c0, float4 c1)
     {
-        return c0 / c1;
+        return c0 / max(c1, 1e-5);
     }
 
     float4 BlendColorDodge(float4 c0, float4 c1)
     {
-        return c0 / (1.0 - c1);
+        return c0 / max(1.0 - c1, 1e-5);
     }
 
     float4 BlendHardlight(float4 c0, float4 c1)
@@ -283,7 +287,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
 
     float4 BlendGeometricMean(float4 c0, float4 c1)
     {
-        return sqrt(c0 * c1);
+        return sqrt(max(c0 * c1, 0.0));
     }
 
     float4 BlendValue(float4 c0, float4 c1)
@@ -339,6 +343,6 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
 
     float4 BlendAdditiveSubstractive(float4 c0, float4 c1)
     {
-        return c1 - sqrt(c0);
+        return c1 - sqrt(max(c0, 0.0));
     }
 };
