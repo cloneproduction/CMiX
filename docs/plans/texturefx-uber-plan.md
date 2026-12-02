@@ -579,3 +579,14 @@ Collected while the shader steps ran (2026-12-02). Each one is a small change of
 | 5.5 | RingCount counts the rings per Radius, so Radius changes the ring spacing. Per composition height instead? | per Radius |
 | 5.6 | Wave has a Cross pin (the same wave turned a quarter turn, needed for DistortSin) and Sharpness goes to -1 for the triangle. Keep both? | kept |
 | 5.6 | Each octave doubles the frequency; the old DistortSin ratio was 2^-Shape. A frequency ratio pin? | no pin |
+| 6.1 | The old Dilate and Erode blended toward the picked pixel with a luma threshold; Blur has no Threshold pin, every pixel takes the picked tap. A Threshold pin, or a Threshold node after it? | no pin |
+| 6.2 | The flow map of Motion is a vector map in red and green; the old BlurFlow took the slope of a height map. A slope mode as Displace Height? | a vector map |
+| 6.4 and every mode pin | Edge Method, ToneMapping Curve, Displace Mode, Blur ReduceBy, Kuwahara Weight, Noise Kind, Voronoi Metric and Output, Grid Shape, Gradient Kind, Wipe Kind, WipeRadial Kind, Sharpen Combine are plain `int` pins with named cases. An enum per mode in `CMiX.Shaders`, with a switch test each, gives the VL node a dropdown. About 14 enums | the owner decides before the enums are added |
+| 6.6 | The preset Amount factors of Sharpen (2 for UnsharpMask, 60 for Sharpen) are estimates to set by eye in the test patch | estimates |
+| 6.7 | The NormalMap preset corrects the red of the old node (its red pointed to the higher side). Keep the corrected red? | corrected |
+| 6.8 | The Papari preset uses Sharpness 8 (the weighted mean of the papers); 12 comes near the old pick of the flattest sector | 8 |
+| 6.10 | The Voronoi border is the second distance minus the first: cheap, every metric, the line width changes along an edge. The exact border is Euclid only and 25 more hashes | second minus first |
+| 6.11 | The Rectangle uses its own exact rounded box distance at Sides 4, so the glow has one width on every side; the other Sides are exact at a square Size only | the exact box |
+| 6.11 | The vertical Gradient runs top to bottom, as the old node, while the other pins have y up | top to bottom |
+| 6.12 | Wipe Invert reverses the travel of the edge, so Fader 0 still gives A; Softness has two units (heights for the sweeps, mask values for Dissolve and Mask) | as built |
+| 6.13 | WipeRadial Kind is Fade or Circle (the mask); Ripple and BandedSwirl are presets of Amplitude and Twist | as built |
