@@ -1,0 +1,111 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Grades the color in a fixed chain: exposure, levels, the Lift, Gamma and Gain wheels, contrast, saturation, vibrance, hue, invert and clamp")]
+shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // In stops, on linear values.
+    [Default(0.0f)]
+    compose ComputeFloat Exposure;
+
+    [Default(0.0f)]
+    compose ComputeFloat InLow;
+
+    [Default(1.0f)]
+    compose ComputeFloat InHigh;
+
+    [Default(0.0f)]
+    compose ComputeFloat OutLow;
+
+    [Default(1.0f)]
+    compose ComputeFloat OutHigh;
+
+    // The three wheels of DaVinci Resolve, grey is neutral. Lift and Gain: p = p * 2 * Gain + (Lift - 0.5) * (1 - p).
+    [Color]
+    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    compose ComputeColor Lift;
+
+    // p = pow(p, 1 / max(2 * Gamma, 1e-3)). A light wheel makes the mid tones lighter.
+    [Color]
+    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    compose ComputeColor Gamma;
+
+    // Multiplies p by 2 * Gain, in the step of Lift.
+    [Color]
+    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    compose ComputeColor Gain;
+
+    [Default(0.0f)]
+    compose ComputeFloat Contrast;
+
+    // The value that Contrast keeps. 0.5 is the encoded mid grey.
+    [Default(0.5f)]
+    compose ComputeFloat Pivot;
+
+    [Default(1.0f)]
+    compose ComputeFloat Saturation;
+
+    // A factor per channel: 2 * Vibrance - 1. Grey is neutral. A light wheel boosts the dull colors more than the strong colors.
+    [Color]
+    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    compose ComputeColor Vibrance;
+
+    // A turn of the hue, from 0 to 1.
+    [Default(0.0f)]
+    compose ComputeFloat Hue;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // 1 clamps the result from 0 to 1. 0 lets the values above 1 pass.
+    [Default(1.0f)]
+    compose ComputeFloat Clamp;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float3 c = src.rgb * exp2(Exposure.Compute());
+
+        // Every step from here to the decode is a level, so it runs on the encoded color.
+        float3 p = ToPerceptual(c);
+
+        float inLow = InLow.Compute();
+        p = (p - inLow) / max(InHigh.Compute() - inLow, 1e-5);
+        p = lerp(OutLow.Compute(), OutHigh.Compute(), p);
+
+        // The color pins arrive linear. The wheels encode them back to the color the user picks.
+        float3 lift = ToPerceptual(Lift.Compute().rgb) - 0.5;
+        float3 gain = ToPerceptual(Gain.Compute().rgb) * 2;
+        p = p * gain + lift * (1 - p);
+
+        float3 exponent = 1 / max(ToPerceptual(Gamma.Compute().rgb) * 2, 1e-3);
+        if (any(exponent != 1))
+            p = pow(max(p, 0), exponent);
+
+        float contrast = Contrast.Compute();
+        if (contrast != 0)
+        {
+            float pivot = Pivot.Compute();
+            p = (p - pivot) * (1 + contrast) + pivot;
+        }
+
+        float3 vibrance = ToPerceptual(Vibrance.Compute().rgb) * 2 - 1;
+        float spread = saturate(max(p.r, max(p.g, p.b)) - min(p.r, min(p.g, p.b)));
+        float3 factor = Saturation.Compute() * (1 + vibrance * (1 - sign(vibrance) * spread));
+        if (any(factor != 1))
+        {
+            float luma = Luma(p);
+            p = luma + (p - luma) * factor;
+        }
+
+        float hue = Hue.Compute();
+        if (hue != 0)
+        {
+            float3 hsv = RgbToHsv(max(p, 0));
+            p = HsvToRgb(float3(frac(hsv.x + hue), hsv.yz));
+        }
+
+        p = lerp(p, 1 - p, Invert.Compute());
+        p = lerp(p, saturate(p), Clamp.Compute());
+
+        // ToLinear gives NaN below -0.055, so a negative channel decodes as 0, as ToPerceptual encodes it.
+        return float4(ToLinear(max(p, 0)), src.a);
+    }
+};

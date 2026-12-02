@@ -79,6 +79,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXSetAlpha_TextureFX.sdsl` | G2 | New. The file of SetAlpha, UnPremultiply and Premultiply. Alpha From reads the same tile or a whole picture | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXKeying_TextureFX.sdsl` | G2 | New. The file of Keying_Chroma | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXColorGrading_TextureFX.sdsl` | G2 | New. The file of ColorGrading, HSCB, Vibrance, Levels, Bias and Clamp | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -141,6 +142,23 @@ distance is about 0.6 times the YUV distance of the old node.
 | Keying_Chroma | (0.05, 0.63, 0.14, 1) | 0 | 0 | 0.06 | 0.02 | 0 | 0 | Normal | (1, 1, 1, 1) | Writes the input color with the matte in the alpha in place of a one channel mask, and a smoothstep edge in an Oklab distance replaces the linear ramp in a YUV distance |
 | Keying_Chroma_Blue | (0.16, 0.31, 0.71, 1) | 0 | 0 | 0.06 | 0.02 | 0 | 0 | Normal | (1, 1, 1, 1) | As Keying_Chroma, for a blue screen |
 | Keep_Color | (0, 1, 0, 1) | 0 | 0 | 0.2 | 0.05 | 1 | 0 | Normal | (1, 1, 1, 1) | New. Invert keeps the pixels near the key color and removes the rest |
+
+### ColorGrading
+
+The chain has a fixed order: Exposure on linear values, then on encoded values Levels, Lift and Gain, Gamma, Contrast,
+Saturation and Vibrance, Hue, Invert and Clamp. Each pin is neutral at its default. Lift, Gamma, Gain and Vibrance are
+colors, and grey is neutral. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is
+Normal and Mix is (1, 1, 1, 1). The alpha of the input passes through. In the rows, s is the Strength and C is the
+Color of the old node.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Vibrance | Vibrance ((the VibranceRGB of the old node) + 1) / 2 per channel: the old default (1, 1, 1) is white | The vibrance runs on encoded values around the Rec.709 luma in place of linear values. Grey is neutral, and the alpha passes through |
+| Clamp | Clamp 1 | The same result as the old node at Min 0 and Max 1, and the alpha passes through. Other Min and Max values have no pin: Out Low and Out High remap, they do not clamp |
+| ColorGrading | By the Grading Function of the old node. Brightness: Out Low s, Out High 1 + s. Contrast: Contrast s. Saturation: Vibrance grey (s + 1) / 2. Hue: Hue s. Gamma: Gamma (s * C + 1) / 2. Exposure: Exposure s. Gain: Gain (s * C + 1) / 2. Lift: Lift (s * C + 1) / 2 | One node holds every function in place of one function per node. The Adjustment Weight goes: a Threshold file into Mix weights the grade per pixel. The levels run on encoded values and Exposure on linear values. Gain multiplies the encoded value: for the old linear gain, use Exposure log2(s + 1). The old operations changed the alpha, now it passes through |
+| HSCB | Hue: the Hue of the old node. Saturation: the Saturation of the old node. Contrast 2 ^ (the Contrast of the old node) - 1. Exposure: the Brightness of the old node | Brightness was a multiply by 2 ^ Brightness, which is Exposure. A linear contrast around Pivot replaces the power contrast on the length of the color vector. Saturation scales the distance from the Rec.709 luma in place of the HSV saturation. HueCycles and the saturation gamma (SaturationBalance) go: Vibrance boosts the dull colors |
+| Levels | In Low, In High, Out Low and Out High: the grey value of FromBlack, FromWhite, ToBlack and ToWhite. Gamma grey 1 / (2 * the Gamma of the old node). Clamp 1 for the Type Both or Top, 0 for None or Bottom | The old exponent was Gamma, so a Gamma above 1 made the image darker. The wheel uses 1 / (2 * Gamma), as Resolve. One level for the three channels replaces the levels per channel, and the alpha stays. The gamma runs after the output range in place of before it, and the clamp is at the end of the chain. A negative value decodes as 0, so None and Bottom give the same result |
+| Bias | Gamma grey ln(0.5) / (2 * ln(Amount)) per channel, for an Amount from 0 to 0.7. Amount 0.5 gives grey | A gamma curve replaces the Schlick curve x / ((1 / Amount - 2) * (1 - x) + 1). Both curves map 0.5 to Amount, the shoulders differ. The old default Amount 1 gave white, now grey is neutral. A negative Amount inverted the result: use Invert 1 |
 
 ## Removed shaders
 
