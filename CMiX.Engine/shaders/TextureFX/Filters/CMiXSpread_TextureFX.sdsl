@@ -38,12 +38,6 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
     [Default(0.0f)]
     compose ComputeFloat Mip;
 
-    // A vector in composition heights with y up, as a composition UV offset.
-    float2 HeightsToUV(float2 v)
-    {
-        return v * float2(1, -1) / Aspect();
-    }
-
     // A random number for copy i from Seed only, so it is the same for every pixel and on every machine. k picks one of two numbers.
     float TapHash(int i, int k)
     {

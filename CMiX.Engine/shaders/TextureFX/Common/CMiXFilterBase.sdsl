@@ -34,6 +34,12 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
         return float2(CompositionResolution.x / CompositionResolution.y, 1);
     }
 
+    // A vector in composition heights, y up, as a step in composition UV.
+    float2 HeightsToUV(float2 v)
+    {
+        return v * float2(1, -1) / Aspect();
+    }
+
     // Turns around the composition center with the composition aspect. y points up, as the VL Transform node and
     // TransformTexture_ShaderFX, so the same matrix moves and turns the same way everywhere. A unit is one composition height.
     float2 TransformedUV()

@@ -60,12 +60,6 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
         return Center.Compute() * float2(1, -1) / Aspect() + 0.5;
     }
 
-    // A vector in composition heights with y up, as a composition UV offset.
-    float2 HeightsToUV(float2 v)
-    {
-        return v * float2(1, -1) / Aspect();
-    }
-
     // The flow vector of this pixel in composition heights, y up. 0 when no map is connected.
     float2 FlowVector(float2 cuv)
     {
