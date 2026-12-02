@@ -1,0 +1,52 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Reads one value of each pixel, maps the range from Low to High onto the ramp on Input 2, and gives the ramp color")]
+shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLookup
+{
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int Read;
+
+    [Default(0.0f)]
+    compose ComputeFloat Low;
+
+    [Default(1.0f)]
+    compose ComputeFloat High;
+
+    // A mip level on the read of the input.
+    [Default(0.0f)]
+    compose ComputeFloat Blur;
+
+    // The color ramp: a strip of colors, one texel high. The node shows it as Input 2.
+    stage Texture2D Ramp;
+
+    [Default(1.0f)]
+    compose ComputeFloat Cycles;
+
+    [Default(0.0f)]
+    compose ComputeFloat Phase;
+
+    // A mip level on the strip, from 0 to 1. It softens the steps of a hard strip.
+    [Default(0.0f)]
+    compose ComputeFloat Soften;
+
+    // A Low above High inverts the map. Equal values give a hard step.
+    float MapRange(float value, float low, float high)
+    {
+        float range = high - low;
+        if (abs(range) < 1e-5)
+            range = 1e-5;
+
+        return saturate((value - low) / range);
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float4 c = src;
+        float blur = Blur.Compute();
+        if (blur > 0)
+            c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv), blur);
+
+        float t = MapRange(ReadValue(c, Read), Low.Compute(), High.Compute());
+        float4 color = LookupGradient(Ramp, LinearClamp, t, Cycles.Compute(), Phase.Compute(), Soften.Compute());
+        return float4(color.rgb, color.a * src.a);
+    }
+};

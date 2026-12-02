@@ -76,6 +76,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/Texturize_CMiX_TextureFX.sdsl` | G4, grid at the tile origin | Rename only. No code change. | n/a | No, unless its input `Texture0` is a shared static texture. |
 | `Utils/SetAlpha_CMiX_TextureFX.sdsl` | G2 | CMiX copy. A graph on the `AlphaMask` pin must be tile safe. | 0 | Yes |
 | `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -95,6 +96,26 @@ The alpha of the result is the alpha of the strip. A key preset puts its matte i
 | Highlights | Luma | 0.66 | 2 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | As Shadows |
 | Keying_Luma | Luma | 0.2 | 2 | 0.05 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Writes RGBA, a mask. A smoothstep replaces the linear ramp. Rec.709 luma on encoded values replaces Rec.601 |
 | Keying_Channel | Hue | 0.22 | 0.45 | 0.04 | the AlphaBlur value of the old node | 1 | (1, 1, 1, 0) to (1, 1, 1, 1) | Normal | (0, 0, 0, 1) | The matte is in the alpha of the strip, and Mix changes only the alpha. No sqrt premultiply |
+
+### GradientMap
+
+A value above High gives the last color of the strip, and a value below Low gives the first color.
+
+| Preset | Read | Low | High | Blur | Ramp | Cycles | Phase | Soften | Blend Mode | Mix | What the preset corrects |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| GradientMap | Luma | 0 | 1 | 0 | ColorA to ColorB | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the luma on linear values, and a luma above 1 gives ColorB in place of an extrapolated color |
+| Wave_Display | Luma | 0 | 1 | 0 | Background color to Wave color | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The alpha is the strip alpha times the input alpha in place of the alpha of the Wave color |
+| Colorama | Luma | 0 | 1 | 0 | the strip baked from the Colors and Positions buffers of the old node | 1 | the Phase of the old node | 0 | Normal | (1, 1, 1, 1) | One read of the strip replaces the loop over the buffers, and a luma outside the stops gives the edge color in place of transparent black |
+| Colorize | Length | 0 | 1 | 0 | A at 0, B at 0.5, C at 1 | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The alpha is the strip alpha times the input alpha in place of 1, and the read uses a clamp sampler in place of a wrapping sampler |
+| TriColor | Luma | 0 | 1 | 0 | A at 0, B at the Center value of the old node, C at 1 | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The strip is linear between the stops in place of the Smooth curve, which the old node gives only at Center 0.5 and Smooth 0.5 |
+| MapColor Luma | Luma | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the weights 0.33, 0.59 and 0.11 on linear values, which add up to 1.03 |
+| MapColor Red | Red | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The red channel gives the whole strip color in place of the red channel of the strip in the old RGBA mode |
+| MapColor Green | Green | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the green channel |
+| MapColor Blue | Blue | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the blue channel |
+| MapColor Alpha | Alpha | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the alpha channel |
+| MapColor Hue | Hue | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The hue of the encoded color replaces the hue of the linear color, and Soften is a mip level of the strip in place of a level from the size of the view |
+| MapColor Saturation | Saturation | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The HSV saturation of the encoded color replaces the HSL saturation of the linear color |
+| MapColor Value | Value | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The value of the encoded color replaces the value of the linear color, so mid grey gives the middle of the strip |
 
 ## Removed shaders
 
