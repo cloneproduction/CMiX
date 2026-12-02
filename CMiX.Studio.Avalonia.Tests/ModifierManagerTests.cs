@@ -27,6 +27,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Drag;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -583,8 +584,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = OpenRowMenu(Items(view)[0]);
 
+            Assert.Equal(name, PopupTitle.GetText(Items(view)[0].ContextMenu!));
             Assert.Equal(
-                new object[] { name, "-", "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
+                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
                 rows.Select(row => row.Header).ToArray());
             Assert.False(rows.Single(row => Equals(row.Header, "Rename")).IsEnabled);
             Assert.True(rows.Single(row => Equals(row.Header, "Duplicate")).IsEnabled);

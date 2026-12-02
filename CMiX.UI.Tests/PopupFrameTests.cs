@@ -39,6 +39,47 @@ namespace CMiX.UI.Tests
             Assert.Same(text, presenter.Content);
         }
 
+        private static StackPanel TitleRowOf(Control frame) =>
+            frame.GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Name == "PART_Title");
+
+        [AvaloniaFact]
+        public void PopupFrame_WithATitle_ShowsTheTitleRowAboveTheContent()
+        {
+            var text = new TextBlock { Text = "Item" };
+            var frame = new PopupFrame { Content = text, VerticalAlignment = VerticalAlignment.Top };
+            PopupTitle.SetText(frame, "Panel");
+            TestWindow.Show(frame, 400, 300);
+
+            var title = TitleRowOf(frame);
+            var titleText = frame.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Name == "PART_TitleText");
+            Assert.True(title.IsVisible);
+            Assert.Equal("Panel", titleText.Text);
+            var gap = text.TranslatePoint(default, frame)!.Value.Y - title.TranslatePoint(default, frame)!.Value.Y;
+            Assert.Equal(PopupTitle.HeightOf(frame), gap, 0.5);
+        }
+
+        [AvaloniaFact]
+        public void PopupFrame_WithoutATitle_ShowsNoTitleRow()
+        {
+            var text = new TextBlock { Text = "Item" };
+            var frame = new PopupFrame { Content = text, VerticalAlignment = VerticalAlignment.Top };
+            TestWindow.Show(frame, 400, 300);
+
+            var start = Tokens.Get<Thickness>("ShadowMargin").Top + Tokens.Get<Thickness>("OutlineThickness").Top + Tokens.Get<Thickness>("PaddingPopup").Top;
+            Assert.False(TitleRowOf(frame).IsVisible);
+            Assert.Equal(start, text.TranslatePoint(default, frame)!.Value.Y, 0.5);
+        }
+
+        [AvaloniaFact]
+        public void DropdownFrame_WithATitle_ShowsTheTitleRow()
+        {
+            var frame = new DropdownFrame { Content = new TextBlock { Text = "Item" } };
+            PopupTitle.SetText(frame, "Panel");
+            TestWindow.Show(frame, 400, 300);
+
+            Assert.True(TitleRowOf(frame).IsVisible);
+        }
+
         [AvaloniaFact]
         public void PopupFlyoutTheme_InAWindow_WrapsItsContentInAPopupFrame()
         {

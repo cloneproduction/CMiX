@@ -7,6 +7,7 @@ using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Enum;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
@@ -181,7 +182,8 @@ namespace CMiX.UI.Tests
         {
             var (selector, _) = ShowSelector();
 
-            Assert.Equal(new object?[] { "Color", "-", "Copy", "Paste", "-", "Reset" },
+            Assert.Equal("Color", PopupTitle.GetText(selector.ContextMenu!));
+            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset" },
                 selector.ContextMenu!.Items.OfType<MenuItem>().Select(item => item.Header).ToArray());
         }
 

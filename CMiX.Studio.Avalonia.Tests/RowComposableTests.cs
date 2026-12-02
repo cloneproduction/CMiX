@@ -23,6 +23,7 @@ using CMiX.UI.Controls.String;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 using Color = Avalonia.Media.Color;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
@@ -370,10 +371,10 @@ namespace CMiX.Studio.Avalonia.Tests
             OpenMenu(rows[0]);
             var headers = rows[0].ContextMenu!.Items.OfType<MenuItem>().Select(row => row.Header).ToList();
 
+            Assert.Equal(name, PopupTitle.GetText(rows[0].ContextMenu!));
             Assert.Equal(
-                new object[] { name, "-", "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Delete" },
+                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Delete" },
                 headers);
-            Assert.False(Row(rows[0], name).IsEnabled);
         }
 
         [AvaloniaFact]
@@ -392,7 +393,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             OpenMenu(rows[0]);
 
-            Assert.Equal("Hero", rows[0].ContextMenu!.Items.OfType<MenuItem>().First().Header);
+            Assert.Equal("Hero", PopupTitle.GetText(rows[0].ContextMenu!));
         }
 
         [AvaloniaFact]

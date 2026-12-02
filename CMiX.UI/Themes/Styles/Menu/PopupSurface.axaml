@@ -24,10 +24,34 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             Padding="{TemplateBinding Padding}">
-                            <ContentPresenter
-                                Name="PART_ContentPresenter"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            <DockPanel VerticalSpacing="{DynamicResource SpacingItem}">
+                                <!-- The title row and its line have the look of the title row and of a line of a context menu. -->
+                                <StackPanel
+                                    Name="PART_Title"
+                                    DockPanel.Dock="Top"
+                                    Spacing="{DynamicResource SpacingItem}"
+                                    IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource GapEndMD}">
+                                        <DockPanel>
+                                            <Panel Width="{DynamicResource IconSize}" Margin="{DynamicResource IconCellMargin}" />
+                                            <TextBlock
+                                                Name="PART_TitleText"
+                                                Padding="{DynamicResource RowNamePadding}"
+                                                Foreground="{DynamicResource TextMutedBrush}"
+                                                FontWeight="Medium"
+                                                Text="{TemplateBinding Title}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <Separator
+                                        Height="{DynamicResource SeparatorSize}"
+                                        Margin="{DynamicResource PaddingRule}"
+                                        Background="{DynamicResource SeparatorBrush}" />
+                                </StackPanel>
+                                <ContentPresenter
+                                    Name="PART_ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </DockPanel>
                         </ui:BorderPositioned>
                         <ContentPresenter Content="{TemplateBinding Overlay}" />
                     </Panel>

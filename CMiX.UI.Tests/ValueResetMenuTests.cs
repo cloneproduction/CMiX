@@ -8,6 +8,7 @@ using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Vector;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -116,11 +117,8 @@ namespace CMiX.UI.Tests
         {
             var box = Show(new DragValue { Caption = " Position X" });
 
-            var rows = Rows(box);
-            Assert.Equal("Position X", rows[0].Header);
-            Assert.False(rows[0].IsEnabled);
-            Assert.Equal("-", rows[1].Header);
-            Assert.Equal("Copy", rows[2].Header);
+            Assert.Equal("Position X", PopupTitle.GetText(box.ContextMenu!));
+            Assert.Equal("Copy", Rows(box)[0].Header);
         }
 
         [AvaloniaFact]
@@ -130,18 +128,16 @@ namespace CMiX.UI.Tests
             ControlTitle.SetText(box, "Position Y");
             Show(box);
 
-            Assert.Equal("Position Y", Rows(box)[0].Header);
+            Assert.Equal("Position Y", PopupTitle.GetText(box.ContextMenu!));
         }
 
         [AvaloniaFact]
-        public void Title_WithoutAName_HidesTheTitleAndTheLine()
+        public void Title_WithoutAName_IsEmptyAndTheMenuStartsWithCopy()
         {
             var box = Show(new DragValue());
 
-            var rows = Rows(box);
-            Assert.False(rows[0].IsVisible);
-            Assert.False(rows[1].IsVisible);
-            Assert.True(rows[2].IsVisible);
+            Assert.Equal(string.Empty, PopupTitle.GetText(box.ContextMenu!));
+            Assert.Equal("Copy", Rows(box)[0].Header);
         }
 
         [AvaloniaFact]
@@ -150,7 +146,7 @@ namespace CMiX.UI.Tests
             var box = new DragValue { Caption = "Position X", ResetAllCommand = new RelayCommand(() => { }) };
             Show(box);
 
-            Assert.Equal(new object?[] { "Position X", "-", "Copy", "Paste", "-", "Reset", "Reset All" }, Rows(box).Select(r => r.Header).ToArray());
+            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset", "Reset All" }, Rows(box).Select(r => r.Header).ToArray());
         }
 
         [AvaloniaFact]
@@ -161,7 +157,7 @@ namespace CMiX.UI.Tests
             TestWindow.Show(editor, 300, 300);
 
             var rows = Rows(editor);
-            Assert.Equal(new object?[] { "Ramp", "-", "Copy", "Paste", "-", "Reset" }, rows.Select(r => r.Header).ToArray());
+            Assert.Equal(new object?[] { "Copy", "Paste", "-", "Reset" }, rows.Select(r => r.Header).ToArray());
             Assert.DoesNotContain(rows, r => Equals(r.Header, "Reset All"));
             rows.Single(r => Equals(r.Header, "Reset")).Command!.Execute(null);
 

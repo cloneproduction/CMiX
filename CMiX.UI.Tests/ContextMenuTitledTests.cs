@@ -4,6 +4,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
@@ -66,6 +68,77 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
+        private static (Window Window, ContextMenu Menu, MenuItem First) OpenTitled(string title)
+        {
+            var owner = new Border();
+            var window = TestWindow.Show(owner);
+            var builder = new ContextMenuTitled(owner, () => title);
+            var first = builder.Action("test.one", "One", () => { });
+            builder.Action("test.two", "Two", () => { });
+            var menu = builder.Build();
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+            return (window, menu, first);
+        }
+
+        private static Thickness Token(string key) => Tokens.Get<Thickness>(key);
+
+        // The top left of the content of the frame: the room of the shadow, the outline and the padding.
+        private static Point ContentStart() => new(
+            Token("ShadowMargin").Left + Token("OutlineThickness").Left + Token("PaddingPopup").Left,
+            Token("ShadowMargin").Top + Token("OutlineThickness").Top + Token("PaddingPopup").Top);
+
+        [AvaloniaFact]
+        public void Open_ATitle_PutsTheTitleTheLineAndTheFirstRowWhereTheRowsOfTheMenuPutThem()
+        {
+            var (window, menu, first) = OpenTitled("Owner");
+
+            var frame = menu.GetVisualDescendants().OfType<PopupFrame>().Single();
+            var text = frame.GetVisualDescendants().OfType<TextBlock>().Single(block => block.IsEffectivelyVisible && block.Text == "Owner");
+            var line = frame.GetVisualDescendants().OfType<Separator>().First(separator => separator.IsEffectivelyVisible);
+            var start = ContentStart();
+            var textStart = text.TranslatePoint(new Point(text.Padding.Left, text.Bounds.Height / 2), frame)!.Value;
+            var lineTop = line.TranslatePoint(default, frame)!.Value.Y;
+            var rowTop = first.TranslatePoint(default, frame)!.Value.Y;
+
+            var textLeft = start.X + Token("GapEndMD").Left + Token("IconCellMargin").Left + Tokens.Get<double>("IconSize")
+                           + Token("IconCellMargin").Right + Token("RowNamePadding").Left;
+            var expectedLineTop = start.Y + Tokens.RowHeight + Tokens.SpacingItem + Token("PaddingRule").Top;
+            Assert.Equal(textLeft, textStart.X, 0.5);
+            Assert.Equal(start.Y + Tokens.RowHeight / 2, textStart.Y, 0.5);
+            Assert.Equal(expectedLineTop, lineTop, 0.5);
+            Assert.Equal(lineTop + line.Bounds.Height + Token("PaddingRule").Bottom + Tokens.SpacingItem, rowTop, 0.5);
+            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)text.Foreground!).Color);
+            Assert.Equal(FontWeight.Medium, text.FontWeight);
+            menu.Close();
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void Open_AnEmptyTitle_ShowsNoTitleRowAndPutsTheFirstRowAtTheTop()
+        {
+            var (window, menu, first) = OpenTitled(string.Empty);
+
+            var frame = menu.GetVisualDescendants().OfType<PopupFrame>().Single();
+
+            Assert.DoesNotContain(frame.GetVisualDescendants().OfType<Separator>(), separator => separator.IsEffectivelyVisible);
+            Assert.Equal(ContentStart().Y, first.TranslatePoint(default, frame)!.Value.Y, 0.5);
+            menu.Close();
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void Down_InAnOpenTitledMenu_SelectsTheFirstRow()
+        {
+            var (window, menu, first) = OpenTitled("Owner");
+
+            KeyInput.PressOnFocus(menu, Key.Down);
+
+            Assert.True(first.IsSelected);
+            menu.Close();
+            window.Close();
+        }
+
         [AvaloniaFact]
         public void Open_Twice_RaisesTheEventOnTheOwnerAtEachOpeningAndKeepsOneCopyOfTheAddedRows()
         {
@@ -75,7 +148,8 @@ namespace CMiX.UI.Tests
             OpenAndClose(shown);
 
             Assert.Equal(2, shown.Requests);
-            Assert.Equal(new[] { "Owner", "-", "One", "-", "Extra" }, shown.Headers());
+            Assert.Equal("Owner", PopupTitle.GetText(shown.Menu));
+            Assert.Equal(new[] { "One", "-", "Extra" }, shown.Headers());
             shown.Window.Close();
         }
 
@@ -88,7 +162,7 @@ namespace CMiX.UI.Tests
 
             Assert.True(shown.Menu.IsOpen);
             Assert.Equal(1, shown.Requests);
-            Assert.Equal(new[] { "Owner", "-", "One", "-", "Extra" }, shown.Headers());
+            Assert.Equal(new[] { "One", "-", "Extra" }, shown.Headers());
             shown.Menu.Close();
             shown.Window.Close();
         }

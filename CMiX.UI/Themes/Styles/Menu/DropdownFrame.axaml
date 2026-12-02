@@ -12,7 +12,8 @@
                 <ui:PopupSurface
                     ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                     Padding="{DynamicResource PaddingPopup}"
-                    ShadowMargin="{TemplateBinding Padding}">
+                    ShadowMargin="{TemplateBinding Padding}"
+                    Title="{TemplateBinding (ui:PopupTitle.Text)}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Content}"

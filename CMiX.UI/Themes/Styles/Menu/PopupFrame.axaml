@@ -6,7 +6,10 @@
     <ControlTheme x:Key="{x:Type ui:PopupFrame}" TargetType="ui:PopupFrame">
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:PopupSurface Padding="{DynamicResource PaddingPopup}" SurfaceMinWidth="{TemplateBinding PanelMinWidth}">
+                <ui:PopupSurface
+                    Padding="{DynamicResource PaddingPopup}"
+                    SurfaceMinWidth="{TemplateBinding PanelMinWidth}"
+                    Title="{TemplateBinding (ui:PopupTitle.Text)}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Content}"

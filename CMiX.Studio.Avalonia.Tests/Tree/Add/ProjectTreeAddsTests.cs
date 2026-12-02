@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             // The menu of the space has the Add row, which opens the panel of the project. Nothing is added by the menu itself.
-            Assert.Equal(new[] { "Add" }, screen.View.Menu!.Items.OfType<MenuItem>().Skip(2).Take(1).Select(item => item.Header?.ToString()));
+            Assert.Equal(new[] { "Add" }, screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
             var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
             Assert.Equal(new[] { "Composition" }, entries);
         }

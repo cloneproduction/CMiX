@@ -143,7 +143,11 @@
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ui:PopupFrame CentersOnPointer="True" PanelMinWidth="{DynamicResource PopupMinWidth}">
+                <!-- The menu gives its title to the frame. See PopupTitle. -->
+                <ui:PopupFrame
+                    CentersOnPointer="True"
+                    PanelMinWidth="{DynamicResource PopupMinWidth}"
+                    ui:PopupTitle.Text="{TemplateBinding (ui:PopupTitle.Text)}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <ItemsPresenter
                             Name="PART_ItemsPresenter"

@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Areas;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -99,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var menu = Assert.IsType<ContextMenu>(AreaMenuOf(screen));
             Assert.True(menu.IsOpen);
             var rows = menu.ItemsSource!.OfType<MenuItem>().ToList();
-            Assert.Equal(AreaOptionsMenu.Title, rows[0].Header);
+            Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
             Assert.Equal("Vertical Split", rows.First(row => MenuAnchor.GetId(row) != null).Header);
             menu.Close();
         }

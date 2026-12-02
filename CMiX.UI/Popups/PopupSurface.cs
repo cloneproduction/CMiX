@@ -31,6 +31,16 @@ namespace CMiX.UI.Popups
             set => SetValue(SurfaceMinWidthProperty, value);
         }
 
+        // The text of the title row above the content. No text, no title row. See PopupTitle.
+        public static readonly StyledProperty<string?> TitleProperty =
+            AvaloniaProperty.Register<PopupSurface, string?>(nameof(Title));
+
+        public string? Title
+        {
+            get => GetValue(TitleProperty);
+            set => SetValue(TitleProperty, value);
+        }
+
         // A part that lies on the fill and has the shadow too: the tip of a card.
         public static readonly StyledProperty<object?> OverlayProperty =
             AvaloniaProperty.Register<PopupSurface, object?>(nameof(Overlay));

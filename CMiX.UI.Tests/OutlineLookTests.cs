@@ -334,7 +334,7 @@ namespace CMiX.UI.Tests
             TestWindow.Show(owner, 500, 400);
             menu.Open(owner);
             Dispatcher.UIThread.RunJobs();
-            var menuLine = menu.GetVisualDescendants().OfType<Separator>().Single();
+            var menuLine = menu.GetVisualDescendants().OfType<Separator>().Single(line => line.IsEffectivelyVisible);
             Assert.Equal(separator, ((ISolidColorBrush)menuLine.Background!).Color);
             menu.Close();
 

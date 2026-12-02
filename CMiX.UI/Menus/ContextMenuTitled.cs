@@ -8,11 +8,12 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
+using CMiX.UI.Popups;
 
 namespace CMiX.UI.Menus
 {
-    // Builds a context menu in the look of the app: the title of the owner, a line, then the rows.
-    // The title and the line are hidden while the title is empty.
+    // Builds a context menu in the look of the app: the title of the owner above the rows (see PopupTitle).
+    // The menu shows no title row while the title is empty.
     // The menu opens with the row that the user used last under the pointer, as in Blender (see MenuAnchor).
     // Before the first use it opens on the default row, else on the first row.
     // The title and the anchor are read each time the menu opens, because both can change after the menu is built.
@@ -28,8 +29,6 @@ namespace CMiX.UI.Menus
         private readonly Control owner;
         private readonly Func<string> title;
         private readonly string? defaultAnchorId;
-        private readonly MenuItem titleItem = new() { IsEnabled = false };
-        private readonly MenuItem lineItem = new() { Header = LineHeader };
         private readonly AvaloniaList<object> items = new();
         private readonly List<MenuItem> actionRows = new();
         private readonly List<MenuItem> requestedRows = new();
@@ -40,9 +39,6 @@ namespace CMiX.UI.Menus
             this.owner = owner;
             this.title = title;
             this.defaultAnchorId = defaultAnchorId;
-            titleItem.Classes.Add("title");
-            items.Add(titleItem);
-            items.Add(lineItem);
         }
 
         // Adds a row that can open under the pointer. The id has a prefix for its menu, such as "value.copy".
@@ -75,13 +71,6 @@ namespace CMiX.UI.Menus
         {
             var menu = new ContextMenu { ItemsSource = items };
 
-            void Refresh()
-            {
-                var text = title();
-                titleItem.Header = text;
-                titleItem.IsVisible = lineItem.IsVisible = text.Length > 0;
-            }
-
             // The row with the id used last, if this menu has it. Else the default row. Else the first row.
             void MarkAnchor()
             {
@@ -93,7 +82,7 @@ namespace CMiX.UI.Menus
                     MenuAnchor.SetIsAnchor(row, row == anchor);
             }
 
-            Refresh();
+            PopupTitle.SetText(menu, title());
             MarkAnchor();
 
             // Open raises no Opening, so the menu does this work when IsOpen changes.
@@ -101,7 +90,7 @@ namespace CMiX.UI.Menus
             {
                 if (e.Property == MenuBase.IsOpenProperty && menu.IsOpen)
                 {
-                    Refresh();
+                    PopupTitle.SetText(menu, title());
                     MarkAnchor();
                     RequestRows();
                 }

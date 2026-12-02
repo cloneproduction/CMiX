@@ -148,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(screen.Panel.IsOpen);
             Assert.Equal(new[] { "Layer", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
-            Assert.Equal("Add to " + screen.Scene.B.PrefabService.Name.Value, screen.Panel.Title.Text);
+            Assert.Equal("Add to " + screen.Scene.B.PrefabService.Name.Value, screen.Panel.Title);
             Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
 
@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(screen.Panel.IsOpen);
             Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
-            Assert.Equal("Add to " + layer.Header, screen.Panel.Title.Text);
+            Assert.Equal("Add to " + layer.Header, screen.Panel.Title);
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
             Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         }

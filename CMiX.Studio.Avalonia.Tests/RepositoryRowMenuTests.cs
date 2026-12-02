@@ -17,6 +17,7 @@ using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Popups;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
@@ -132,8 +133,9 @@ namespace CMiX.Studio.Avalonia.Tests
             OpenMenu(row);
             var headers = MenuOf(row)!.Items.OfType<MenuItem>().Select(menuItem => menuItem.Header).ToList();
 
+            Assert.Equal(((IPrefab)item).PrefabService.Name.Value, PopupTitle.GetText(MenuOf(row)!));
             Assert.Equal(
-                new object[] { ((IPrefab)item).PrefabService.Name.Value, "-", "Duplicate", "Rename", "-", "Delete Everywhere", "-", "Area" },
+                new object[] { "Duplicate", "Rename", "-", "Delete Everywhere", "-", "Area" },
                 headers);
         }
 

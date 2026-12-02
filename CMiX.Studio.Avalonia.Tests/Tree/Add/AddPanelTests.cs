@@ -70,6 +70,9 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Rect(box.TranslatePoint(default, setup.Window)!.Value, box.Bounds.Size);
         }
 
+        private static StackPanel TitleRowOf(Setup setup) =>
+            setup.Panel.Card.GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Name == "PART_Title");
+
         private static Rect SearchOf(Setup setup)
         {
             var search = setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
@@ -91,7 +94,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.InRange(point.X, search.Left, search.Right);
             Assert.Equal(point.Y, search.Center.Y, 1.5);
             Assert.Equal(point.X, search.Center.X, 1.5);
-            Assert.Equal("Add", setup.Panel.Title.Text);
+            Assert.Equal("Add", setup.Panel.Title);
+            Assert.True(TitleRowOf(setup).IsVisible);
         }
 
         [AvaloniaFact]
@@ -142,8 +146,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Open(setup, PopupSide.Right, "Add to Layer 02");
 
-            Assert.True(setup.Panel.Title.IsVisible);
-            Assert.Equal("Add to Layer 02", setup.Panel.Title.Text);
+            Assert.True(TitleRowOf(setup).IsVisible);
+            Assert.Equal("Add to Layer 02", setup.Panel.Title);
             Assert.Equal(112, SearchOf(setup).Center.Y, 0.51);
         }
 
@@ -155,7 +159,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Open(setup, PopupSide.Right, "Add to Layer 02");
             Open(setup, PopupSide.Right);
 
-            Assert.False(setup.Panel.Title.IsVisible);
+            Assert.False(TitleRowOf(setup).IsVisible);
             Assert.Equal(112, SearchOf(setup).Center.Y, 0.51);
         }
 

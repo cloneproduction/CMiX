@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 frame.Bounds.Height - PopupFrame.ShadowMargin.Top - PopupFrame.ShadowMargin.Bottom);
         }
 
-        private static string? MenuTitle(Screen screen) => screen.Menu!.Items.OfType<MenuItem>().First().Header as string;
+        private static string? MenuTitle(Screen screen) => PopupTitle.GetText(screen.Menu!);
 
         private static void AssertMenuUnderRow(Screen screen, TreeNode node)
         {

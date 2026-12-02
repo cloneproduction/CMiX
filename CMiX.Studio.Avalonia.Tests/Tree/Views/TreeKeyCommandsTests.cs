@@ -428,7 +428,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             // It is the panel of the selected row (a layer takes content), not of the project, and it has the title Add.
             Assert.Contains(groups, group => group.Header == "Content");
-            Assert.Equal("Add", view.MenuAddPanel.Title.Text);
+            Assert.Equal("Add", view.MenuAddPanel.Title);
             Assert.All(groups, group => Assert.True(view.MenuAddPanel.List.IsOpen(group)));
             view.MenuAddPanel.Close();
         }

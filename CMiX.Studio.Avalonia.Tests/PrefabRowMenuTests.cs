@@ -7,6 +7,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.UI.Popups;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Layer = CMiX.Core.Compositing.Layer;
@@ -63,9 +64,9 @@ namespace CMiX.Studio.Avalonia.Tests
             CMiX.Studio.Avalonia.Themes.StudioIcons.Register();
             var (_, list) = ShowSlotList(RowMenuKind.Slot, 2);
 
-            var rows = OpenMenu(RowAt(list, 0)).Where(row => row.Header is string text && text.Length > 1 && row.IsVisible && row.Header as string != NameOfTitle(row)).ToList();
+            var rows = OpenMenu(RowAt(list, 0)).Where(row => row.Header is string text && text.Length > 1 && row.IsVisible).ToList();
 
-            var icons = rows.Where(row => row.Classes.Contains("title") == false).ToDictionary(row => (string)row.Header!, row => ((CMiX.UI.Controls.AppIcon)row.Icon!).IconKey);
+            var icons = rows.ToDictionary(row => (string)row.Header!, row => ((CMiX.UI.Controls.AppIcon)row.Icon!).IconKey);
             Assert.Equal("Duplicate", icons["Duplicate"]);
             Assert.Equal("Rename", icons["Rename"]);
             Assert.Equal("ArrowUp", icons["Move Up"]);
@@ -76,8 +77,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.All(icons.Values, key => Assert.True(CMiX.UI.Themes.Icons.Kinds.ContainsKey(key)));
         }
 
-        private static string? NameOfTitle(MenuItem row) => row.Classes.Contains("title") ? row.Header as string : null;
-
         [AvaloniaFact]
         public void Open_TheSlotMenu_StartsWithTheNameAndListsDuplicateRenameMovesAndRemove()
         {
@@ -85,8 +84,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = OpenMenu(RowAt(list, 0));
 
+            Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(RowAt(list, 0).ContextMenu!));
             Assert.Equal(
-                new object[] { NameAt(manager, 0), "-", "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
+                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
                 HeadersOf(rows));
         }
 
@@ -135,8 +135,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = OpenMenu(RowAt(list, 0));
 
+            Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(RowAt(list, 0).ContextMenu!));
             Assert.Equal(
-                new object[] { NameAt(manager, 0), "-", "Duplicate", "Rename", "-", "Delete Everywhere" },
+                new object[] { "Duplicate", "Rename", "-", "Delete Everywhere" },
                 HeadersOf(rows));
         }
 
@@ -181,7 +182,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var rows = OpenMenu(RowAt(list, 0));
 
             Assert.All(rows, row => Assert.Null(row.InputGesture));
-            Assert.Contains("title", rows[0].Classes);
+            Assert.False(string.IsNullOrEmpty(PopupTitle.GetText(RowAt(list, 0).ContextMenu!)));
             Assert.DoesNotContain("danger", rows.Single(row => Equals(row.Header, "Remove")).Classes);
             Assert.DoesNotContain("danger", rows.Single(row => Equals(row.Header, "Duplicate")).Classes);
         }

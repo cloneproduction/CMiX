@@ -13,6 +13,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Areas;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -490,7 +491,8 @@ namespace CMiX.UI.Tests
             var menu = Assert.IsType<ContextMenu>(content.ContextMenu);
             Assert.True(menu.IsOpen);
             var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
-            Assert.Equal(new object?[] { "Content", "-", "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
+            Assert.Equal("Content", PopupTitle.GetText(menu));
+            Assert.Equal(new object?[] { "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
             AssertAreaEntry(items[^1]);
             Assert.Null(shown.Panel.OpenMenuOf(shown.HostOf(shown.Inspector)));
             menu.Close();
@@ -510,7 +512,8 @@ namespace CMiX.UI.Tests
             var menu = content.ContextMenu!;
             Assert.True(menu.IsOpen);
             var items = menu.ItemsSource!.OfType<MenuItem>().ToList();
-            Assert.Equal(new object?[] { "Content", "-", "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
+            Assert.Equal("Content", PopupTitle.GetText(menu));
+            Assert.Equal(new object?[] { "One", "Two", "-", AreaOptionsMenu.Title }, items.Select(item => item.Header));
             Assert.Single(items, item => MenuAnchor.GetId(item) == AreaOptionsMenu.EntryId);
             AssertAreaEntry(items[^1]);
             menu.Close();
@@ -526,7 +529,8 @@ namespace CMiX.UI.Tests
 
             var menu = Assert.IsType<ContextMenu>(shown.Panel.OpenMenuOf(host));
             Assert.True(menu.IsOpen);
-            Assert.Equal(new object?[] { AreaOptionsMenu.Title, "-", "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
+            Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
+            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
                 menu.ItemsSource!.OfType<MenuItem>().Select(row => row.Header));
             menu.Close();
             Dispatcher.UIThread.RunJobs();

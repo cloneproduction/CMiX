@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Popups;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
@@ -109,8 +110,9 @@ namespace CMiX.Studio.Avalonia.Tests
             OpenMenu(row);
             var headers = MenuOf(row)!.Items.OfType<MenuItem>().Select(item => item.Header).ToList();
 
+            Assert.Equal(name, PopupTitle.GetText(MenuOf(row)!));
             Assert.Equal(
-                new object[] { name, "-", "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
+                new object[] { "Duplicate", "Rename", "-", "Move Up", "Move Down", "Move To Top", "Move To Bottom", "-", "Remove" },
                 headers);
         }
 

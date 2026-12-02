@@ -7,7 +7,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -26,17 +25,12 @@ namespace CMiX.Studio.Avalonia.Views
         // Under the anchor, the card starts this far before the anchor.
         private const double BelowOverhang = 8;
 
-        // The value of SpacingSM, when the resource is not found.
-        private const double FallbackHeaderToListSpacing = 4;
-
         // The value of ControlHeightMD, when the resource is not found.
         private const double FallbackRowHeight = 24;
 
         private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
         private readonly PopupAnchoring anchoring;
         private readonly PopupCard card = new() { Classes = { "rows" } };
-        private readonly TextBlock title = new() { VerticalAlignment = VerticalAlignment.Center };
-        private readonly StackPanel content = new();
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
         private readonly Converters.CategoryToneConverter tone = new();
@@ -44,9 +38,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public AddPanel()
         {
-            content.Children.Add(title);
-            content.Children.Add(list);
-            card.Content = content;
+            card.Content = list;
             flyout.Content = card;
 
             anchoring = PopupAnchoring.Use(flyout);
@@ -80,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Views
         internal PopupAnchoring Anchoring => anchoring;
         internal ListGroupedSearch List => list;
         internal PopupCard Card => card;
-        internal TextBlock Title => title;
+        internal string? Title => PopupTitle.GetText(card);
 
         // passThrough keeps the pointer on the menu that opened the panel, in the overlay mode of the popups.
         public void Open(Control anchor, PopupSide side, IReadOnlyList<TreeAddGroup> groups, string? header = null, Rect? anchorRect = null,
@@ -146,11 +138,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             Close();
 
-            var rowHeight = TreeResources.Read<double>(scope, "ControlHeightMD", FallbackRowHeight);
-            title.Text = header;
-            title.IsVisible = !string.IsNullOrEmpty(header);
-            title.Height = rowHeight;
-            content.Spacing = HeaderToListSpacing(scope);
+            PopupTitle.SetText(card, header);
             list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 200);
             list.KindBrush = kind => BrushOf(scope, kind);
             list.KindIconKey = IconKeyOf;
@@ -187,9 +175,6 @@ namespace CMiX.Studio.Avalonia.Views
                 Dismissed?.Invoke(this, EventArgs.Empty);
         }
 
-        private static double HeaderToListSpacing(Control scope) =>
-            TreeResources.Read(scope, "SpacingSM", FallbackHeaderToListSpacing);
-
         private static Thickness PaddingOf(Control scope) =>
             TreeResources.Read(scope, "PaddingPopup", new Thickness(4));
 
@@ -198,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             var padding = PaddingOf(scope);
             var outline = TreeResources.Read(scope, "OutlineThickness", new Thickness(1));
-            var header = title.IsVisible ? rowHeight + HeaderToListSpacing(scope) : 0;
+            var header = string.IsNullOrEmpty(Title) ? 0 : PopupTitle.HeightOf(scope);
             return outline.Top + padding.Top + header + rowHeight / 2;
         }
 
