@@ -213,6 +213,7 @@ namespace CMiX.UI.Popups
             flyout.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
             flyout.Opened += anchoring.OnOpened;
             flyout.Closed += anchoring.OnClosed;
+            PopupClose.Attach(flyout);
             return anchoring;
         }
 
@@ -224,6 +225,7 @@ namespace CMiX.UI.Popups
             menu.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
             menu.Opened += anchoring.OnOpened;
             menu.Closed += anchoring.OnClosed;
+            PopupClose.Attach(menu);
             return anchoring;
         }
 
@@ -235,6 +237,7 @@ namespace CMiX.UI.Popups
             popup.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
             popup.Opened += anchoring.OnOpened;
             popup.Closed += anchoring.OnClosed;
+            PopupClose.Attach(popup);
             return anchoring;
         }
 
@@ -247,6 +250,7 @@ namespace CMiX.UI.Popups
                 popup.ClearValue(Popup.PlacementProperty);
                 popup.ClearValue(Popup.CustomPopupPlacementCallbackProperty);
                 placedByStyle.Remove(popup);
+                PopupClose.Detach(popup);
             }
 
             if (GetPlace(popup) is { } place)

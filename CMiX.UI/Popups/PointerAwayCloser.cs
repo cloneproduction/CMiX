@@ -32,7 +32,7 @@ namespace CMiX.UI.Popups
         private readonly Func<bool> isEnabled;
         private readonly Func<Control?> content;
         private readonly Func<Control?> target;
-        private readonly Func<Control?>? companion;
+        private readonly Func<IEnumerable<Control?>> companions;
         private readonly Action close;
         private TopLevel? topLevel;
         private Control? watchedContent;
@@ -40,13 +40,20 @@ namespace CMiX.UI.Popups
 
         public PointerAwayCloser(Func<double> distance, Func<bool> isEnabled, Func<Control?> content, Func<Control?> target, Action close,
                                  Func<Control?>? companion = null)
+            : this(distance, isEnabled, content, target, close, () => new[] { companion?.Invoke() })
+        {
+        }
+
+        // The companions are the controls that count as a part of the content, such as the open child popups of a popup.
+        public PointerAwayCloser(Func<double> distance, Func<bool> isEnabled, Func<Control?> content, Func<Control?> target, Action close,
+                                 Func<IEnumerable<Control?>> companions)
         {
             this.distance = distance;
             this.isEnabled = isEnabled;
             this.content = content;
             this.target = target;
             this.close = close;
-            this.companion = companion;
+            this.companions = companions;
         }
 
         public void Start(TopLevel? pointerSource)
@@ -82,7 +89,7 @@ namespace CMiX.UI.Popups
             if (IsHeldByContent(e, popupContent))
                 return;
 
-            if (IsNear(popupContent, e) || IsNear(target(), e) || IsNear(companion?.Invoke(), e) || IsTyping(popupContent) || IsEditing(popupContent))
+            if (IsNear(popupContent, e) || IsNear(target(), e) || companions().Any(companion => IsNear(companion, e)) || IsTyping(popupContent) || IsEditing(popupContent))
                 return;
 
             close();

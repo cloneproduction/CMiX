@@ -87,6 +87,8 @@ namespace CMiX.UI.Popups
             var editing = outside.Where(popup => endModes(popup.Child)).ToList();
             foreach (var behavior in editing.SelectMany(popup => global::Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(popup).OfType<ClosePopupBehavior>()))
                 behavior.EditEndedOutside();
+            foreach (var popup in editing)
+                PopupClose.EditEndedOutside(popup);
 
             if (editing.Count == 0)
             {

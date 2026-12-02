@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Popups;
 using CMiX.UI.Scroll;
 using CMiX.UI.Search;
 using CMiX.UI.Themes;
@@ -359,6 +360,7 @@ namespace CMiX.UI.Controls.Collection
             }
 
             Picked?.Invoke(this, new PickerPickedEventArgs(row.Group, row.Item));
+            PopupClose.RaisePicked(this);
         }
 
         int IPickerRows.Count => rows.Count;

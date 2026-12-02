@@ -111,8 +111,14 @@ namespace CMiX.UI.Popups
             AssociatedObject.IsOpen = false;
         }
 
+        // A popup at a place closes with PopupClose.
+        private bool IsGoverned => PopupClose.Governs(AssociatedObject);
+
         private void OnOpened(object? sender, EventArgs e)
         {
+            if (IsGoverned)
+                return;
+
             AddChildHandlers();
             UpdateCloser();
             WatchWindow();
@@ -145,7 +151,7 @@ namespace CMiX.UI.Popups
         // The closer runs while the popup is open. It starts only while ClosesOnPointerAway is true.
         private void UpdateCloser()
         {
-            if (AssociatedObject?.IsOpen == true)
+            if (AssociatedObject?.IsOpen == true && !IsGoverned)
                 closer.Start(ParentTopLevel);
             else
                 closer.Stop();
@@ -156,6 +162,9 @@ namespace CMiX.UI.Popups
             closer.Stop();
             RemoveChildHandlers();
             UnwatchWindow();
+            if (IsGoverned)
+                return;
+
             var mainWindow = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
             mainWindow?.Focus();
         }

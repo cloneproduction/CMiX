@@ -6,6 +6,7 @@ using System.Collections;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using CMiX.UI.Popups;
 
 namespace CMiX.UI.Controls.Collection
 {
@@ -51,8 +52,13 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // Raised after ItemCommand ran for an item, by a click or by Enter. The host can close its popup then.
+        // The routed event PopupClose.Picked follows, so a popup at a place closes.
         public event EventHandler? Picked;
 
-        protected void RaisePicked() => Picked?.Invoke(this, EventArgs.Empty);
+        protected void RaisePicked()
+        {
+            Picked?.Invoke(this, EventArgs.Empty);
+            PopupClose.RaisePicked(this);
+        }
     }
 }

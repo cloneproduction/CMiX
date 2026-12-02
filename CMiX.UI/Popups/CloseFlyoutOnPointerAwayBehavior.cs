@@ -77,7 +77,8 @@ namespace CMiX.UI.Popups
         // The closer runs while the flyout is open. It starts only while ClosesOnPointerAway is true.
         private void UpdateCloser()
         {
-            if (AssociatedObject?.IsOpen != true)
+            // A flyout at a place closes with PopupClose.
+            if (AssociatedObject?.IsOpen != true || PopupClose.Governs(AssociatedObject))
             {
                 closer.Stop();
                 return;

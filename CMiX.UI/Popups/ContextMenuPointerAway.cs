@@ -76,8 +76,12 @@ namespace CMiX.UI.Popups
                 closer.Stop();
             }
 
+            // A menu at a place closes with PopupClose.
             private void OnOpened(object? sender, RoutedEventArgs e)
             {
+                if (PopupClose.Governs(menu))
+                    return;
+
                 var owner = Owner;
                 closer.Start(owner == null ? null : TopLevel.GetTopLevel(owner));
             }
