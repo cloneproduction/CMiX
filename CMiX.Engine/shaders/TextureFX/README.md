@@ -39,6 +39,14 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * `RgbToOklab(c)` and `OklabToRgb(c)`: on the linear color.
 * `FromRgb(rgb, space)` and `ToRgb(c, space)`: a switch on the enum `CMiX.Shaders.ColorSpace`. The fourth component is the black of CMYK, and 0 for the other spaces. The caller gives the encoded color for RGB, HSV, HSL and CMYK, and the linear color for Oklab.
 
+`Common/CMiXLatticeCells.sdsl` holds `Cell(ctex, compositionResolution, size, stagger, rowHeight, gridRotation)`. It gives a `LatticeHit`:
+
+* `Center`: the nearest cell center, in composition texels. A cell center is at the composition center, and the grid turns around it.
+* `Local`: the position seen from that center, in composition texels, turned back so that a shape keeps its own rotation.
+* `Index`: the column and the row of the cell in the turned grid, an `int2`. Step 5.1 added it for Mosaic: a hash per cell (Jitter) and Mirror start here. With a centered and turned grid, `round(Center / size)` is not the index.
+
+`Common/CMiXShapeDistance.sdsl` holds `Shape(p, sides, star, roundness, aspect, rotation)`: 1 is the edge, below 1 is inside. Step 5.1 did not change it.
+
 ## Decisions
 
 * **Pin meaning.** A pin that is a fraction of the texture stays a fraction of the composition. At the full tile, the output is identical to the original. A preview at a lower resolution with the same aspect keeps the same pin values.
@@ -93,6 +101,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXConvertColor_TextureFX.sdsl` | G2 | New. The file of ConvertColor. ConvertColorSpace keeps its own file, see the ConvertColor presets | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXToneMapping_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The file of ToneMapping_Reinhard, Reinhard_Modified, Exponential, Logarithmic | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXToneMappingChannel_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The file of ToneMapping_Linear, Filmic_ALU | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXMosaic_TextureFX.sdsl` | G4, G5 | New. The file of Tiles, Mosaic, OldGlass, Dots, Halftone 0 to 4, LumaDots, ThermalPrinter, Hexagonize, CrossStitch, Crochet, Hatch_Line, Hatch_Dot, Hatch_Square, Hatch_Cross. The grid is in composition texels, so it continues across the seam of two tiles. Sample Mode sets the read of a Pixelate below 1, of the Repeat copy and of the Jitter, also with no Transform | `0.75 * Size`, plus `0.5 * Jitter * Size`, plus the Transform reach | Yes. Repeat and Repeat Scale are single machine: the copy reads across the composition. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -270,6 +279,38 @@ Luminance here too. Amount 0 gives the exact input. The alpha of the input passe
 |---|---|---|
 | Linear | Curve Linear, Amount 1 | The exposure and the clamp to Max Value, as the old node. The average luminance is a pin |
 | Filmic_ALU | Curve FilmicALU, Amount 1 | The same curve of John Hable. The average luminance is a pin |
+
+### Mosaic
+
+The defaults give a plain pixelate: cells of 32 composition texels, a full square, the cell color with its alpha. Size 1
+gives the exact input with Sample Mode Linear or NearestNeighbor. CubicBSpline smooths also at a texel center. The cell
+read is at the texel center of the cell center, so nothing moves by a part of a texel. A cell center is at the
+composition center. Sides is rounded, below 3 gives a circle. Size By is Read and Response, on the encoded color.
+Softness is in composition texels, and the soft edge mixes in linear light. Out of the shape the color is Outside, with
+its alpha. The shape has the color of the cell: for the fixed colors of an old node, add a GradientMap after the node.
+A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is
+(1, 1, 1, 1). R is `CompositionResolution`.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Tiles | Size: FactorXY.x of the old node. Row Height: FactorXY.y / FactorXY.x | The read is the texel at the cell center, not a linear mix a quarter texel off. A cell center, not a cell corner, is at the composition center, so the cells move by half a cell. The old default 0.5 was the exact input: Size 1 gives it |
+| Mosaic | Size R.x / Cells.x. Row Height (R.y / Cells.y) / Size. Pixelate 0. Repeat 1. Repeat Scale Cells.x * Scaling.x. Mirror 1 for the Mirror of the old node | One Repeat Scale replaces the Scaling per axis. The copy does not turn: Rotation has no pin. Stripes has no pin |
+| OldGlass | Size R.x / Steps.x. Row Height (R.y / Steps.y) / Size. Pixelate (1 - 0.5 ^ BubblePow) * Fade.x | The read moves toward the cell center, not the cell corner. The grid is centered on the composition. One Pixelate replaces the Fade per axis |
+| Dots | Size: PixelSize.x of the old node. Roundness 1. Fill 0.96. Read Max. Response 1, or 0 for Point. Outside (0, 0, 0, 1), or (0, 0, 0, 0) for Alpha. Shape Aspect Scale.x / Scale.y | The dot keeps the cell color: the old node divided the color by its max, and a black cell gave NaN. Softness replaces the `fwidth` edge, so the tiles need no 2^L alignment |
+| Halftone 0 | Size R.y / NumberOfTiles. Roundness 1. Fill DotSize * NumberOfTiles. Outside (0, 0, 0, 1) | The cells are square in composition texels, so a dot is round on a 16:9 composition. The grid is centered. Brightness has no pin: add a ColorGrading after the node |
+| Halftone 1 | As Halftone 0, with Read Length, Response 1, Fill 1.155 * DotSize * NumberOfTiles | The length reads the encoded color. The dot size has no division by the value, so a black cell gives no NaN |
+| Halftone 2 | As Halftone 1, with Softness Size / 4 | The soft edge is clamped from 0 to 1. The old ramp went below 0 and above 1 and divided by the value of a black cell |
+| Halftone 3 | Size R.y / NumberOfTiles. Roundness 1. Read Red. Response 1. Fill 2 * DotSize * NumberOfTiles. Outside (0, 0, 0, 1) | One dot per cell replaces the sum of three neighbour dots, so one read replaces three. The dot has the cell color: a Threshold after the node gives white dots |
+| Halftone 4 | Size R.y / NumberOfTiles. Shape Aspect 16. Shape Rotation 0.25. Read Length. Response 1. Fill 0.577 * DotSize * NumberOfTiles. Outside (0, 0, 0, 1) | The bar is in the middle of the cell, not at its left edge. The bar has the cell color, not white |
+| LumaDots | Size: PixelSize of the old node. Roundness 1. Fill 1.2. Read Luma. Response 1. Outside: ColorA of the old node | The dot size follows the luma, not four fixed steps that swap the dot and the background. A GradientMap from ColorA to ColorB after the node gives the two colors |
+| ThermalPrinter | Size: PixelSize of the old node. Shape Aspect 16. Shape Rotation 0.25. Read Luma. Response 1. Softness 0. Outside (0, 0, 0, 1) | The width of the bar follows the luma, not a table of six steps. The black between the bars is the ink. The bar is in the middle of the cell. A GradientMap after the node gives the paper color |
+| CrossStitch | Size: StitchSize of the old node. Star 0.85. Fill 0.95. Outside: Color of the old node | A cross with a soft edge replaces the diagonals of one texel. The read is the cell center, not the cell corner with a wrapping sampler. Invert has no pin |
+| Crochet | Size: PixelSize of the old node. Roundness 1. Shape Aspect 1.55. Shape Rotation 0.18. Mirror 1. Jitter 0.18. Softness Size / 4. Outside (0, 0, 0, 1) | The Jitter comes from the integer hash of the cell, so it is the same on every machine. Mirror turns the stitch in a checkerboard, not per column. The radial shade, the stripe noise and the hue jitter have no pin |
+| Hexagonize | Size: CellSize.x of the old node. Stagger 0.5. Row Height 0.866. Sides 6 | A plain hex pixelate replaces the partial pixelate weighted by the luma, which needed a second dependent read. Morph has no pin: Pixelate below 1 moves every cell alike |
+| Hatch_Line | Size: Thickness of the old node. Grid Rotation and Shape Rotation: Rotation of the old node. Shape Aspect 16. Read Max. Response -1. Pixelate 0. Outside (1, 1, 1, 1) | A dark area gets a wide line, as a drawing, not a bright area. Read Max reads the encoded color in place of the square root. The line has the color of the image |
+| Hatch_Dot | Size: Density of the old node. Roundness 1. Read Max. Response -1. Pixelate 0. Outside (1, 1, 1, 1) | Dots in a grid replace the dashes on a slope of 1:5. Read Max replaces the blue channel |
+| Hatch_Square | Size 8. Grid Rotation and Shape Rotation: Rotation of the old node. Read Luma. Response 1. Pixelate 0. Outside (0, 0, 0, 1) | The black lines are the gaps between the squares, and a dark area gets wide lines. One width from the luma replaces the widths from red and green per axis |
+| Hatch_Cross | As Hatch_Square, with Size: Density of the old node, Grid Rotation 0.125, Shape Rotation 0.125 | A diagonal grid with a width from the luma replaces three fixed tiers of diagonals of one texel |
 
 ## Removed shaders
 

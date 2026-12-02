@@ -1,0 +1,136 @@
+﻿[Category("Filter.Pattern")]
+[Summary("Cuts the image into the cells of a grid and draws one shape in each cell, in the color of the cell")]
+shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistance, CMiXValueRead, CMiXNoiseHash
+{
+    // The width of a cell in composition texels. 1 gives the exact input.
+    [Default(32.0f)]
+    compose ComputeFloat Size;
+
+    // Moves every second row by this fraction of a cell. Stagger 0.5 and Row Height 0.866 give hex.
+    [Default(0.0f)]
+    compose ComputeFloat Stagger;
+
+    // The height of a row as a fraction of Size.
+    [Default(1.0f)]
+    compose ComputeFloat RowHeight;
+
+    // Turns the grid around the composition center, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat GridRotation;
+
+    // Sides is rounded. Below 3 gives a circle. A large value goes toward a circle.
+    [Default(4.0f)]
+    compose ComputeFloat Sides;
+
+    // 0 is the polygon, 1 is a circle.
+    [Default(0.0f)]
+    compose ComputeFloat Roundness;
+
+    // 0 is the polygon, toward 1 a star.
+    [Default(0.0f)]
+    compose ComputeFloat Star;
+
+    // The width of the shape divided by its height.
+    [Default(1.0f)]
+    compose ComputeFloat ShapeAspect;
+
+    // Turns the shape in its cell, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat ShapeRotation;
+
+    // The size of the shape in its cell. At 1 a square touches the cell edge.
+    [Default(1.0f)]
+    compose ComputeFloat Fill;
+
+    // The width of the soft edge out of the shape, in composition texels. 1 is the antialias of one texel.
+    [Default(1.0f)]
+    compose ComputeFloat Softness;
+
+    // The value of the cell color that sets the size of the shape.
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int Read;
+
+    // 0 gives the size Fill, 1 Fill times the value, -1 Fill times 1 minus the value.
+    [Default(0.0f)]
+    compose ComputeFloat Response;
+
+    // The color out of the shape.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeColor Outside;
+
+    // 1 reads the cell center, 0 reads the pixel.
+    [Default(1.0f)]
+    compose ComputeFloat Pixelate;
+
+    // Moves the read of each cell by a random offset, up to half of Jitter cells.
+    [Default(0.0f)]
+    compose ComputeFloat Jitter;
+
+    // 1 shows a copy of the image in each cell. The copy reads across the composition: single machine.
+    [Default(0.0f)]
+    compose ComputeFloat Repeat;
+
+    // 1 fits the whole image into one cell.
+    [Default(1.0f)]
+    compose ComputeFloat RepeatScale;
+
+    // 1 flips every second cell: its shape and its copy.
+    [Default(0.0f)]
+    compose ComputeFloat Mirror;
+
+    // A pixel within this distance of the edge, in composition texels, is inside. So a full cell stays exact.
+    static const float EdgeTolerance = 0.001;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float size = max(Size.Compute(), 1e-3);
+        float rowHeight = max(RowHeight.Compute(), 1e-3);
+        LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, size, Stagger.Compute(), rowHeight, GridRotation.Compute());
+
+        float2 flip = 1 - 2 * float2(hit.Index & 1);
+        float2 local = lerp(hit.Local, hit.Local * flip, Mirror.Compute());
+
+        // The copy spans the cell at Repeat Scale 1.
+        float2 copyUV = 0.5 + local / float2(size, size * rowHeight) / max(RepeatScale.Compute(), 1e-3);
+        float2 pixelUV = lerp(cuv, copyUV, Repeat.Compute());
+
+        // The cell read is at the center of the composition texel that holds the cell center.
+        float2 jitter = (float2(Hash(hit.Index, 1), Hash(hit.Index, 2)) - 0.5) * Jitter.Compute() * size;
+        float2 centerUV = (floor(hit.Center + jitter) + 0.5) / CompositionResolution;
+        float4 color = SampleComposition(Texture0, lerp(pixelUV, centerUV, Pixelate.Compute()));
+
+        // The read value is a level, so it reads the encoded color.
+        float response = Response.Compute();
+        float value = ReadValue(color, Read);
+        float scale = 1 + (value - 1) * response;
+        if (response < 0)
+            scale = 1 + value * response;
+        float fill = max(Fill.Compute() * scale, 1e-4);
+
+        float sides = Sides.Compute();
+        float roundness = Roundness.Compute();
+        if (sides < 3)
+            roundness = 1;
+
+        // One shape unit is half the cell width at Fill 1. The shape distance is 1 at the edge.
+        float shapeAspect = max(ShapeAspect.Compute(), 1e-3);
+        float unit = size * 0.5 * fill;
+        float d = Shape(local / unit, sides, Star.Compute(), roundness, shapeAspect, ShapeRotation.Compute());
+
+        // The distance out of the edge in composition texels, along the short axis of the shape.
+        float edge = (d - 1) * unit * min(shapeAspect, 1) - EdgeTolerance;
+        float coverage = saturate(1 - edge / max(Softness.Compute(), 1e-4));
+
+        float4 outsideColor = Outside.Compute();
+        if (coverage >= 1)
+            return color;
+        if (coverage <= 0)
+            return outsideColor;
+
+        // The soft edge mixes the two colors in linear light, weighted by their alpha, so a transparent Outside gives no dark rim.
+        float alpha = lerp(outsideColor.a, color.a, coverage);
+        float3 rgb = lerp(outsideColor.rgb * outsideColor.a, color.rgb * color.a, coverage) / max(alpha, 1e-5);
+        return float4(rgb, alpha);
+    }
+};

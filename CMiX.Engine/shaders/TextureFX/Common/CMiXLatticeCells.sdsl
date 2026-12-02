@@ -4,6 +4,8 @@ shader CMiXLatticeCells
     {
         float2 Center;
         float2 Local;
+        // The column and the row of the cell in the turned grid. A hash per cell starts here.
+        int2 Index;
     };
 
     // The nearest cell center of ctex, and ctex seen from that center. ctex and Center are in composition texels.
@@ -34,6 +36,7 @@ shader CMiXLatticeCells
                 best = d;
                 hit.Center = c;
                 hit.Local = g - c;
+                hit.Index = int2(i, j);
             }
         }
 
