@@ -80,6 +80,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXSetAlpha_TextureFX.sdsl` | G2 | New. The file of SetAlpha, UnPremultiply and Premultiply. Alpha From reads the same tile or a whole picture | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXKeying_TextureFX.sdsl` | G2 | New. The file of Keying_Chroma | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorGrading_TextureFX.sdsl` | G2 | New. The file of ColorGrading, HSCB, Vibrance, Levels, Bias and Clamp | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXQuantize_TextureFX.sdsl` | G2, G4 (Bayer), G9 (noise) | New. The file of Quantize, Dither, Posterize and NoiseDithering. The Bayer pattern and the noise come from the integer composition texel, so they continue across the seam of two tiles | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -160,6 +161,20 @@ Color of the old node.
 | Levels | In Low, In High, Out Low and Out High: the grey value of FromBlack, FromWhite, ToBlack and ToWhite. Gamma grey 1 / (2 * the Gamma of the old node). Clip 1 for the Type Both or Top, 0 for None or Bottom | The old exponent was Gamma, so a Gamma above 1 made the image darker. The wheel uses 1 / (2 * Gamma), as Resolve. One level for the three channels replaces the levels per channel, and the alpha stays. The gamma runs after the output range in place of before it, and the clamp is at the end of the chain. A negative value decodes as 0, so None and Bottom give the same result |
 | Bias | Gamma grey ln(0.5) / (2 * ln(Amount)) per channel, for an Amount from 0 to 0.7. Amount 0.5 gives grey | A gamma curve replaces the Schlick curve x / ((1 / Amount - 2) * (1 - x) + 1). Both curves map 0.5 to Amount, the shoulders differ. The old default Amount 1 gave white, now grey is neutral. A negative Amount inverted the result: use Invert 1 |
 | Invert | Invert 1, or the Factor of the old node | Replaces the RGB mode of Invert_CMiX. The invert runs on the encoded value and decodes after it. The old mode encoded with a 2.2 gamma and wrote the inverted value without a decode, so the result was too light. InvertAlpha has no pin: the alpha passes through |
+
+### Quantize
+
+The steps run on encoded values. Each pin is neutral at its default: Levels 256 with Dither 0 gives the exact input. A
+row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1).
+The alpha of the input passes through.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Quantize | Levels 1 / (the StepSize of the old node) + 1. Bias 0.5 for the Mode Round, 0 for Floor, 1 for Ceil | The steps run on encoded values in place of linear values. One Levels for the three channels replaces the StepSize per channel, and the alpha passes through: QuantizeAlpha has no pin |
+| Dither | Levels 2, Dither 1 | The compare runs on the encoded value, and the limit is (index + 0.5) / 64 in place of index / (Threshold * 10), which reached 6.4 and made the image almost black. The 8 by 8 Bayer matrix replaces the old table, which repeated one 4 by 4 quadrant three times. Threshold has no pin: Bias moves the limit. DitherXY has no pin: Offset moves the pattern |
+| Dither PS1 | Levels 32, Bias 0, Dither 1 | The 8 by 8 Bayer matrix replaces the 4 by 4 PS1 table, and the top level is 1 in place of 248 / 255. The amplitude is one level, with no division by Threshold |
+| Posterize | Levels: the Levels of the old node + 1. Softness: the Smooth of the old node | The steps run on encoded values. One Levels for the three channels replaces the Levels per channel. The old Dithering read the tile UV, not a pixel pattern: Dither replaces it. Phase and the HSV, HSL and CMYK color spaces have no pin |
+| NoiseDithering | Levels 256, Dither 1, Dither Noise 1 | The integer hash of the composition texel replaces the sine hash of the tile pixel, so the noise is the same on every machine. One noise value for the three channels replaces one per channel. The grain exponent and the Uniform mode go. Time has no pin: Offset moves the noise |
 
 ## Removed shaders
 

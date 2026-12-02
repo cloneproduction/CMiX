@@ -1,0 +1,84 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Cuts each channel into a number of levels, with a soft step and a Bayer or noise dither")]
+shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
+{
+    // The number of levels per channel. 256 and above with no Dither gives the exact input.
+    [Default(256.0f)]
+    compose ComputeFloat Levels;
+
+    // 0 floors, 0.5 rounds, 1 ceils.
+    [Default(0.5f)]
+    compose ComputeFloat Bias;
+
+    // The amplitude of the dither in levels, 0 to 1.
+    [Default(0.0f)]
+    compose ComputeFloat Dither;
+
+    // 0 is the Bayer 8 by 8 pattern, 1 is the hash noise.
+    [Default(0.0f)]
+    compose ComputeFloat DitherNoise;
+
+    // Moves both dither patterns, in composition texels.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // 0 is a hard step, 1 is the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Softness;
+
+    // The Bayer 8 by 8 matrix, row by row, values 0 to 63.
+    static const float BayerTable[64] =
+    {
+         0, 32,  8, 40,  2, 34, 10, 42,
+        48, 16, 56, 24, 50, 18, 58, 26,
+        12, 44,  4, 36, 14, 46,  6, 38,
+        60, 28, 52, 20, 62, 30, 54, 22,
+         3, 35, 11, 43,  1, 33,  9, 41,
+        51, 19, 59, 27, 49, 17, 57, 25,
+        15, 47,  7, 39, 13, 45,  5, 37,
+        63, 31, 55, 23, 61, 29, 53, 21
+    };
+
+    // A value from -0.5 to 0.5 at the composition texel, so the pattern continues across the seam of two tiles.
+    // At 2 levels, Bayer gives 1 where p >= (table + 0.5) / 64, the compare of the old Dither on encoded values.
+    float DitherPattern(int2 texel, float noise)
+    {
+        float bayer = 0.5 - (BayerTable[(texel.x & 7) + (texel.y & 7) * 8] + 0.5) / 64;
+        return lerp(bayer, Hash(texel, 0) - 0.5, noise);
+    }
+
+    // q is the value in levels. The result is a level, or a ramp between two levels when softness is above 0.
+    float3 QuantizeLevels(float3 q, float bias, float softness)
+    {
+        if (softness <= 0)
+        {
+            // ceil keeps an exact level at Bias 1, where floor(q + 1) lifts it.
+            if (bias > 0.5)
+                return ceil(q + bias - 1);
+            return floor(q + bias);
+        }
+
+        // The ramp has the width softness. Softness also moves the step to the middle of the level, so at 1 the ramps join into q.
+        float3 t = q + lerp(bias, 0.5, softness) - 0.5;
+        return floor(t) + saturate((frac(t) - 0.5) / softness + 0.5);
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float levels = Levels.Compute();
+        float dither = Dither.Compute();
+        if (levels >= 256 && dither <= 0)
+            return src;
+
+        // Levels are what the user reads, so the quantize runs on the encoded color.
+        float steps = max(levels - 1, 1);
+        float3 q = ToPerceptual(src.rgb) * steps;
+
+        int2 texel = CompositionTexel() + int2(floor(Offset.Compute()));
+        float3 level = QuantizeLevels(q + DitherPattern(texel, DitherNoise.Compute()) * dither, Bias.Compute(), Softness.Compute());
+
+        // The dither never gives a level above the input range: a white pixel stays white.
+        level = clamp(level, 0, max(steps, ceil(q)));
+        return float4(ToLinear(level / steps), src.a);
+    }
+};
