@@ -1,0 +1,73 @@
+﻿[Category("Filter.Enhancement")]
+[Summary("Sharpens the input with an unsharp mask over up to 7 mip levels: it adds or multiplies the weighted detail")]
+[Tags("sharpen, unsharp mask, detail, enhance")]
+[WantsMips("Texture0")]
+shader CMiXSharpen_TextureFX : CMiXFilterBase
+{
+    // The strength of the sharpen. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The number of mip levels, 1 to 7.
+    int Levels = 3;
+
+    // The weight of level i is 2 ^ (-i * Shape), then the weights are normalized. 0 gives equal weights, a positive value favours the fine levels, a negative value the coarse levels.
+    [Default(0.0f)]
+    compose ComputeFloat Shape;
+
+    // 0 Add: src + Amount * detail. 1 Multiply: src * (1 + Amount * detail).
+    int Combine;
+
+    // A mip offset for every level. Level i reads the mip i + 1 + Radius. 0 reads the mip 1 as the first blur.
+    [Default(0.0f)]
+    compose ComputeFloat Radius;
+
+    // 1 clamps the result to 0 to 1. 0 clamps it at 0 only, so a float chain keeps its range.
+    [Default(0.0f)]
+    compose ComputeFloat Clip;
+
+    static const int MaxLevels = 7;
+
+    // The input less the weighted blurs at the mip levels. The mip chain belongs to the tile.
+    float3 Detail(float2 cuv, float3 center, int levels, float shape, float radius)
+    {
+        float2 uv = CompositionToTileUV(cuv);
+        float3 detail = 0;
+        float weightSum = 0;
+        for (int i = 0; i < MaxLevels; i++)
+        {
+            if (i >= levels)
+                break;
+
+            float weight = exp2(-i * shape);
+            float3 blurred = Texture0.SampleLevel(LinearClamp, uv, i + 1 + radius).rgb;
+            detail += weight * (center - blurred);
+            weightSum += weight;
+        }
+
+        return detail / max(weightSum, 1e-5);
+    }
+
+    // A sharpen is light, so it runs on linear values. The alpha of the result is the alpha of the input:
+    // a sharpened alpha gives fringes at the edges of a shape.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        int levels = clamp(Levels, 1, MaxLevels);
+        float radius = max(Radius.Compute(), 0);
+        float3 detail = Detail(cuv, src.rgb, levels, Shape.Compute(), radius);
+
+        float3 c;
+        switch (Combine)
+        {
+            case 1:  c = src.rgb * (1 + amount * detail); break;    // Multiply
+            default: c = src.rgb + amount * detail; break;          // Add
+        }
+
+        c = lerp(max(c, 0), saturate(c), saturate(Clip.Compute()));
+        return float4(c, src.a);
+    }
+};
