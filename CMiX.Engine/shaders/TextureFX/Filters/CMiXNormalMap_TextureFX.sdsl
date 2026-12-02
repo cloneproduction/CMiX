@@ -24,9 +24,12 @@ shader CMiXNormalMap_TextureFX : CMiXFilterBase, CMiXValueRead
     [Default(0.0f)]
     compose ComputeFloat Shape;
 
-    // Flips the x and y of the normal, as a height turned inside out.
+    // The number of glow levels, 1 to 7. Shape 0 reads one level only.
+    int Levels = 3;
+
+    // Flips the y of the normal: 0 points y down, 1 points y up, the green convention of other tools.
     [Default(0.0f)]
-    compose ComputeFloat Invert;
+    compose ComputeFloat FlipY;
 
     static const int MaxLevels = 7;
 
@@ -60,14 +63,14 @@ shader CMiXNormalMap_TextureFX : CMiXFilterBase, CMiXValueRead
     }
 
     // The weighted mean of the slopes of the glow levels. Level i reads at r * 2 ^ i texels on the mip mip + i.
-    float2 GlowSlope(float2 cuv, float r, float mip, float shape)
+    float2 GlowSlope(float2 cuv, float r, float mip, float shape, int levels)
     {
         float2 slope = 0;
         float weight = 1;
         float weightSum = 0;
         for (int i = 0; i < MaxLevels; i++)
         {
-            if (weight <= 0)
+            if (i >= levels || weight <= 0)
                 break;
 
             slope += weight * Slope(cuv, r * exp2(i), mip + i);
@@ -84,10 +87,12 @@ shader CMiXNormalMap_TextureFX : CMiXFilterBase, CMiXValueRead
         float radius = max(Radius.Compute(), 0);
         float mip = max(Mip.Compute(), 0);
         float shape = max(Shape.Compute(), 0);
-        float2 slope = GlowSlope(cuv, radius, mip, shape) * Strength.Compute();
+        int levels = clamp(Levels, 1, MaxLevels);
+        float2 slope = GlowSlope(cuv, radius, mip, shape, levels) * Strength.Compute();
 
         // A normal points away from the higher side.
-        float2 xy = lerp(-slope, slope, Invert.Compute());
+        float2 xy = -slope;
+        xy.y = lerp(xy.y, -xy.y, FlipY.Compute());
         float3 n = normalize(float3(xy, 1));
 
         // The base writes linear values. ToLinear makes n * 0.5 + 0.5 the stored value of an 8 bit sRGB map and the value that CMiXDisplace Mode Normal reads.
