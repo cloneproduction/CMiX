@@ -8,4 +8,9 @@
         <Setter Property="Corners" Value="Top" />
     </Style>
 
+    <!-- An open toggle with its dropdown above keeps only its bottom corners. The toggle of a ComboBox follows the class of the ComboBox. This style comes after the one above, so it wins. -->
+    <Style Selector="ToggleButton.dropdown-up:checked /template/ ui|BorderPositioned#border, ComboBox.dropdown-up /template/ ToggleButton.dropdown:checked /template/ ui|BorderPositioned#border">
+        <Setter Property="Corners" Value="Bottom" />
+    </Style>
+
 </Styles>

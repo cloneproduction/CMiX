@@ -22,6 +22,9 @@ namespace CMiX.UI.Popups
     {
         public const string DropdownClass = "dropdown";
 
+        // The button of a popup that PopupAnchoring placed above it, so the button joins the popup at its top side.
+        public const string DropdownUpClass = "dropdown-up";
+
         public static readonly AttachedProperty<ToggleButton?> ToggleProperty =
             AvaloniaProperty.RegisterAttached<Popup, ToggleButton?>("Toggle", typeof(TogglePopup));
 

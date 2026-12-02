@@ -20,6 +20,14 @@
                 </ui:PopupSurface>
             </ControlTemplate>
         </Setter>
+
+        <!-- A dropdown that PopupAnchoring joined to its button follows the side of the join. -->
+        <Style Selector="^[(ui|PopupAnchoring.JoinedSide)=Top]">
+            <Setter Property="ui:PositionedControl.Position" Value="Top" />
+        </Style>
+        <Style Selector="^[(ui|PopupAnchoring.JoinedSide)=Bottom]">
+            <Setter Property="ui:PositionedControl.Position" Value="Bottom" />
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>

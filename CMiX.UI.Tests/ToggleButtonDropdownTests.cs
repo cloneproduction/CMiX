@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -48,6 +49,55 @@ namespace CMiX.UI.Tests
             Assert.Equal(CornerSide.TopEnd, Parts.Find<BorderPositioned>(swatch, "checker").Corners);
             Assert.Equal(CornerSide.TopEnd, Parts.Find<BorderPositioned>(swatch, "borderAlpha").Corners);
             Assert.Equal(CornerSide.Top, Parts.Find<BorderPositioned>(swatch, "outline").Corners);
+        }
+
+        [AvaloniaFact]
+        public void Check_AToggleWithTheDropdownUpClass_KeepsOnlyTheBottomCornersWhileChecked()
+        {
+            var toggle = new ToggleButton { Content = "Open", Width = 120 };
+            toggle.Classes.Add(TogglePopup.DropdownClass);
+            toggle.Classes.Add(TogglePopup.DropdownUpClass);
+            TestWindow.Show(toggle);
+            Assert.Equal(CornerSide.All, Border(toggle).Corners);
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(CornerSide.Bottom, Border(toggle).Corners);
+        }
+
+        [AvaloniaFact]
+        public void Check_AColorSwatchWithTheDropdownUpClass_KeepsOnlyTheBottomCornersWhileChecked()
+        {
+            var swatch = new ToggleButton { Theme = Tokens.Theme("ToggleButtonColor"), Width = 120 };
+            swatch.Classes.Add(TogglePopup.DropdownClass);
+            swatch.Classes.Add(TogglePopup.DropdownUpClass);
+            TestWindow.Show(swatch);
+
+            swatch.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(CornerSide.BottomStart, Parts.Find<BorderPositioned>(swatch, "mask").Corners);
+            Assert.Equal(CornerSide.BottomEnd, Parts.Find<BorderPositioned>(swatch, "checker").Corners);
+            Assert.Equal(CornerSide.BottomEnd, Parts.Find<BorderPositioned>(swatch, "borderAlpha").Corners);
+            Assert.Equal(CornerSide.Bottom, Parts.Find<BorderPositioned>(swatch, "outline").Corners);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("ComboBox")]
+        [InlineData("ComboBoxWithButton")]
+        public void Check_AComboBoxWithTheDropdownUpClass_GivesItsToggleOnlyTheBottomCorners(string themeKey)
+        {
+            var combo = new ComboBox { ItemsSource = new[] { "A", "B" }, Width = 120 };
+            if (themeKey != "ComboBox")
+                combo.Theme = Tokens.Theme(themeKey);
+            combo.Classes.Add(TogglePopup.DropdownUpClass);
+            TestWindow.Show(combo);
+
+            var toggle = Parts.Find<ToggleButton>(combo, "toggle");
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(CornerSide.Bottom, Border(toggle).Corners);
         }
 
         [AvaloniaFact]

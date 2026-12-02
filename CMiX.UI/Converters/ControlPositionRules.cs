@@ -28,10 +28,10 @@ namespace CMiX.UI.Converters
             if (stitched)
                 placeOfRow = column;
 
-            var top = IsFirstOfColumn(position, placeOfRow);
+            var top = IsFirstOfColumn(position, placeOfRow) && side is not (CornerSide.Bottom or CornerSide.BottomStart or CornerSide.BottomEnd);
             var bottom = IsLastOfColumn(position, placeOfRow) && side is not (CornerSide.Top or CornerSide.TopStart or CornerSide.TopEnd);
-            var left = IsFirstOfRow(position) && side is not (CornerSide.End or CornerSide.TopEnd);
-            var right = IsLastOfRow(position) && side is not (CornerSide.Start or CornerSide.TopStart);
+            var left = IsFirstOfRow(position) && side is not (CornerSide.End or CornerSide.TopEnd or CornerSide.BottomEnd);
+            var right = IsLastOfRow(position) && side is not (CornerSide.Start or CornerSide.TopStart or CornerSide.BottomStart);
             return new CornerRadius(
                 top && left ? radius : 0,
                 top && right ? radius : 0,

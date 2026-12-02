@@ -15,6 +15,14 @@
                 </ui:PopupSurface>
             </ControlTemplate>
         </Setter>
+
+        <!-- A frame that PopupAnchoring joined to its button loses the corners at the join. -->
+        <Style Selector="^[(ui|PopupAnchoring.JoinedSide)=Top] /template/ ui|PopupSurface">
+            <Setter Property="ui:PositionedControl.Position" Value="Top" />
+        </Style>
+        <Style Selector="^[(ui|PopupAnchoring.JoinedSide)=Bottom] /template/ ui|PopupSurface">
+            <Setter Property="ui:PositionedControl.Position" Value="Bottom" />
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>

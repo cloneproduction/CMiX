@@ -150,6 +150,14 @@ namespace CMiX.UI.Popups
         public static void SetSide(Control control, PopupSide value) => control.SetValue(SideProperty, value);
         public static PopupSide GetSide(Control control) => control.GetValue(SideProperty);
 
+        // The side of the button where an UnderButton card is joined, on the popup, its child and the button. A frame and a toggle read it.
+        // It is null for the other places and while the popup is closed.
+        public static readonly AttachedProperty<PopupSide?> JoinedSideProperty =
+            AvaloniaProperty.RegisterAttached<Control, PopupSide?>("JoinedSide", typeof(PopupAnchoring));
+
+        public static void SetJoinedSide(Control control, PopupSide? value) => control.SetValue(JoinedSideProperty, value);
+        public static PopupSide? GetJoinedSide(Control control) => control.GetValue(JoinedSideProperty);
+
         // The place of a popup, for a style setter. The anchor is the placement target of the popup, as a button.
         public static readonly AttachedProperty<PopupPlace?> PlaceProperty =
             AvaloniaProperty.RegisterAttached<Popup, PopupPlace?>("Place", typeof(PopupAnchoring));
@@ -171,6 +179,7 @@ namespace CMiX.UI.Popups
         private PlacementRequest? used;
         private Popup? followed;
         private Control? followedChild;
+        private Control? joinedButton;
 
         static PopupAnchoring()
         {
@@ -277,8 +286,30 @@ namespace CMiX.UI.Popups
 
             used = request;
             Last = result;
+            JoinButton(target, result);
             Publish(popup, result);
             Placed?.Invoke(result);
+        }
+
+        // Only UnderButton is joined to its button.
+        private PopupSide? JoinedSideOf(PlacementResult result)
+        {
+            if (place == PopupPlace.UnderButton)
+                return result.Side;
+
+            return null;
+        }
+
+        // The button shows the join: the class DropdownUpClass while the card is above it.
+        private void JoinButton(Control button, PlacementResult result)
+        {
+            var joined = JoinedSideOf(result);
+            joinedButton = button;
+            SetJoinedSide(button, joined);
+            if (joined == PopupSide.Top)
+                button.Classes.Add(TogglePopup.DropdownUpClass);
+            else
+                button.Classes.Remove(TogglePopup.DropdownUpClass);
         }
 
         // UnderButton is joined to its button. The other places touch their anchor.
@@ -319,11 +350,14 @@ namespace CMiX.UI.Popups
             if (popup == null)
                 return;
 
+            var joined = JoinedSideOf(result);
             SetSide(popup, result.Side);
+            SetJoinedSide(popup, joined);
             if (popup.Child is not Control child)
                 return;
 
             SetSide(child, result.Side);
+            SetJoinedSide(child, joined);
             var maxHeight = result.MaxHeight + Shadow.Top + Shadow.Bottom;
             if (!child.MaxHeight.Equals(maxHeight))
                 child.MaxHeight = maxHeight;
@@ -348,12 +382,23 @@ namespace CMiX.UI.Popups
         private void OnClosed(object? sender, EventArgs e)
         {
             if (followed != null)
+            {
                 followed.ClearValue(SideProperty);
+                followed.ClearValue(JoinedSideProperty);
+            }
 
             if (followedChild != null)
             {
                 followedChild.ClearValue(SideProperty);
+                followedChild.ClearValue(JoinedSideProperty);
                 followedChild.ClearValue(Layoutable.MaxHeightProperty);
+            }
+
+            if (joinedButton != null)
+            {
+                joinedButton.ClearValue(JoinedSideProperty);
+                joinedButton.Classes.Remove(TogglePopup.DropdownUpClass);
+                joinedButton = null;
             }
 
             Unfollow();

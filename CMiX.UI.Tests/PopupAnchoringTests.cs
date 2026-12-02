@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
+using CMiX.UI.Panels;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -347,6 +348,87 @@ namespace CMiX.UI.Tests
 
             Assert.False(popup.IsSet(PopupAnchoring.SideProperty));
             Assert.False(((Control)popup.Child!).IsSet(Layoutable.MaxHeightProperty));
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithRoomBelow_JoinsTheButtonAtTheBottomWithoutTheUpClass()
+        {
+            var (window, button) = Show();
+            var popup = OpenAt(window, button, new Border { Width = 100, Height = 40 }, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(popup));
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide((Control)popup.Child!));
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(button));
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, button.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithNoRoomBelow_JoinsTheButtonAtTheTopWithTheUpClass()
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var popup = OpenAt(window, button, new Border { Width = 100, Height = 200 }, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(popup));
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide((Control)popup.Child!));
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(button));
+            Assert.Contains(TogglePopup.DropdownUpClass, button.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderCursor_JoinsNothing()
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var popup = OpenAt(window, button, new Border { Width = 100, Height = 200 }, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, ScreenHeight - 40), null));
+
+            Assert.Null(PopupAnchoring.GetJoinedSide(popup));
+            Assert.Null(PopupAnchoring.GetJoinedSide((Control)popup.Child!));
+            Assert.Null(PopupAnchoring.GetJoinedSide(button));
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, button.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Close_APopupJoinedAbove_ClearsTheJoinedSideAndTheUpClass()
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var popup = OpenAt(window, button, new Border { Width = 100, Height = 200 }, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            popup.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(popup.IsSet(PopupAnchoring.JoinedSideProperty));
+            Assert.False(((Control)popup.Child!).IsSet(PopupAnchoring.JoinedSideProperty));
+            Assert.False(button.IsSet(PopupAnchoring.JoinedSideProperty));
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, button.Classes);
+        }
+
+        // A frame joined above its button keeps only its top corners. A frame joined below keeps only its bottom corners.
+        [AvaloniaTheory]
+        [InlineData(PopupSide.Top, ControlPosition.Top)]
+        [InlineData(PopupSide.Bottom, ControlPosition.Bottom)]
+        public void JoinedSide_OnAFrame_GivesTheSurfaceThePlaceOfTheJoin(PopupSide side, ControlPosition expected)
+        {
+            var popupFrame = new PopupFrame { Content = new TextBlock { Text = "Row" } };
+            var dropdownFrame = new DropdownFrame { Content = new TextBlock { Text = "Row" } };
+            TestWindow.Show(new StackPanel { Children = { popupFrame, dropdownFrame } });
+
+            PopupAnchoring.SetJoinedSide(popupFrame, side);
+            PopupAnchoring.SetJoinedSide(dropdownFrame, side);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(expected, PositionedControl.GetPosition(popupFrame.GetVisualDescendants().OfType<PopupSurface>().First()));
+            Assert.Equal(expected, PositionedControl.GetPosition(dropdownFrame.GetVisualDescendants().OfType<PopupSurface>().First()));
+        }
+
+        // Without a join, a popup frame keeps its four corners and a dropdown frame keeps the place of its theme.
+        [AvaloniaFact]
+        public void JoinedSide_NullOnAFrame_KeepsTheLookOfTheFrame()
+        {
+            var popupFrame = new PopupFrame { Content = new TextBlock { Text = "Row" } };
+            var dropdownFrame = new DropdownFrame { Content = new TextBlock { Text = "Row" } };
+            TestWindow.Show(new StackPanel { Children = { popupFrame, dropdownFrame } });
+
+            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(popupFrame.GetVisualDescendants().OfType<PopupSurface>().First()));
+            Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(dropdownFrame.GetVisualDescendants().OfType<PopupSurface>().First()));
         }
 
         [AvaloniaFact]

@@ -208,21 +208,28 @@ namespace CMiX.Studio.Avalonia.Tests
             prepare(window, target);
             Dispatcher.UIThread.RunJobs();
 
-            var bounds = PixelBoundsOf(target, window);
-            var neighbours = findNeighbours().Select(neighbour => PixelBoundsOf(neighbour, window)).ToList();
-            var one = Capture(window, BackgroundOne);
-            var two = Capture(window, BackgroundTwo);
+            var measured = MeasureIn(window, target, findNeighbours());
             window.Close();
+            return measured;
+        }
 
-            var field = FieldOf(one, two, bounds, neighbours);
+        // The corners of a control in a shown top level: a window, or the root of a popup.
+        private static Measured MeasureIn(TopLevel top, Control target, IEnumerable<Control> neighbours)
+        {
+            var bounds = PixelBoundsOf(target, top);
+            var neighbourBounds = neighbours.Select(neighbour => PixelBoundsOf(neighbour, top)).ToList();
+            var one = Capture(top, BackgroundOne);
+            var two = Capture(top, BackgroundTwo);
+
+            var field = FieldOf(one, two, bounds, neighbourBounds);
             var blocks = Enum.GetValues<Corner>().ToDictionary(corner => corner, corner => CornerBlock(one, two, field, corner));
             var colors = Enum.GetValues<Corner>().ToDictionary(corner => corner, corner => ColorBlock(one, field, corner));
             return new Measured(new Size(field.Width, field.Height), blocks, colors);
         }
 
-        private static PixelRect PixelBoundsOf(Control control, Window window)
+        private static PixelRect PixelBoundsOf(Control control, TopLevel top)
         {
-            var origin = control.TranslatePoint(new Point(0, 0), window)!.Value;
+            var origin = control.TranslatePoint(new Point(0, 0), top)!.Value;
             return new PixelRect((int)Math.Round(origin.X), (int)Math.Round(origin.Y), (int)Math.Round(control.Bounds.Width), (int)Math.Round(control.Bounds.Height));
         }
 
@@ -255,12 +262,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private sealed record Frame(byte[] Pixels, int RowBytes);
 
-        private static Frame Capture(Window window, Color background)
+        private static Frame Capture(TopLevel top, Color background)
         {
-            window.Background = new SolidColorBrush(background);
+            top.Background = new SolidColorBrush(background);
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
+            var frame = top.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
             using var locked = frame.Lock();
             var pixels = new byte[locked.RowBytes * locked.Size.Height];
             Marshal.Copy(locked.Address, pixels, 0, pixels.Length);
@@ -695,6 +702,79 @@ namespace CMiX.Studio.Avalonia.Tests
             var wrong = Enum.GetValues<Corner>()
                 .Where(corner => !Matches(measured.Blocks[corner], expected.Blocks[corner]))
                 .Select(corner => $"{partName} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}")
+                .ToList();
+            Assert.True(wrong.Count == 0, "These corners differ from a Button:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
+        // The headless screen is 1920 by 1280. A window of the full height lets a test put a box near the bottom of the screen.
+        private const double ScreenHeight = 1280;
+
+        private sealed record OpenedList(Measured Box, Measured List);
+
+        // A ComboBox whose list opens at the place UnderButton. A style gives the place to its popup.
+        private static ComboBox ComboBoxUnderButton() => new()
+        {
+            Theme = new ControlTheme(typeof(ComboBox))
+            {
+                BasedOn = (ControlTheme)Application.Current!.FindResource(typeof(ComboBox))!,
+                Children =
+                {
+                    new Style(x => x.Nesting().Template().OfType<Popup>().Name("PART_Popup"))
+                    {
+                        Setters = { new Setter(PopupAnchoring.PlaceProperty, PopupPlace.UnderButton) },
+                    },
+                },
+            },
+            Width = Wide,
+            ItemsSource = Items,
+            SelectedIndex = 0,
+        };
+
+        // Opens the list of a ComboBox that is top from the top of the window. The list is in the root of its popup.
+        private static OpenedList MeasureOpenedComboBox(double top, PopupSide expectedSide)
+        {
+            var combo = ComboBoxUnderButton();
+            Canvas.SetLeft(combo, Inset);
+            Canvas.SetTop(combo, top);
+            var window = new Window { Width = 320, Height = ScreenHeight, Content = new Canvas { Children = { combo } } };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            combo.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var frame = (Control)combo.GetVisualDescendants().OfType<Popup>().First(popup => popup.Name == "PART_Popup").Child!;
+            Assert.Equal(expectedSide, PopupAnchoring.GetJoinedSide(frame));
+            var box = MeasureIn(window, combo, []);
+            var list = MeasureIn(TopLevel.GetTopLevel(frame)!, frame, []);
+            window.Close();
+            return new OpenedList(box, list);
+        }
+
+        private static IEnumerable<string> Differences(string name, Measured measured, Measured expected) =>
+            Enum.GetValues<Corner>()
+                .Where(corner => !Matches(measured.Blocks[corner], expected.Blocks[corner]))
+                .Select(corner => $"{name} {corner}: measured {Short(measured.Blocks[corner])} expected {Short(expected.Blocks[corner])}");
+
+        // The list above its box: the box keeps its bottom corners, the list keeps its top corners.
+        [AvaloniaFact]
+        public void Render_AComboBoxListOpenAbove_JoinsTheTopOfTheBoxToTheBottomOfTheList()
+        {
+            var opened = MeasureOpenedComboBox(ScreenHeight - 60, PopupSide.Top);
+
+            var wrong = Differences("box", opened.Box, MeasureButton(opened.Box.Size, Place.ColumnLast))
+                .Concat(Differences("list", opened.List, MeasureButton(opened.List.Size, Place.ColumnFirst)))
+                .ToList();
+            Assert.True(wrong.Count == 0, "These corners differ from a Button:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
+        // The list under its box: the box keeps its top corners, the list keeps its bottom corners.
+        [AvaloniaFact]
+        public void Render_AComboBoxListOpenBelow_JoinsTheBottomOfTheBoxToTheTopOfTheList()
+        {
+            var opened = MeasureOpenedComboBox(Inset, PopupSide.Bottom);
+
+            var wrong = Differences("box", opened.Box, MeasureButton(opened.Box.Size, Place.ColumnFirst))
+                .Concat(Differences("list", opened.List, MeasureButton(opened.List.Size, Place.ColumnLast)))
                 .ToList();
             Assert.True(wrong.Count == 0, "These corners differ from a Button:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
         }

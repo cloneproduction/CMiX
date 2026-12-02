@@ -256,6 +256,17 @@
         <Style Selector="^.dropdown:checked /template/ ui|BorderPositioned#outline">
             <Setter Property="Corners" Value="Top" />
         </Style>
+
+        <!-- An open swatch with its dropdown above keeps only its bottom corners. These styles come after the ones above, so they win. -->
+        <Style Selector="^.dropdown-up:checked /template/ ui|BorderPositioned#mask">
+            <Setter Property="Corners" Value="BottomStart" />
+        </Style>
+        <Style Selector="^.dropdown-up:checked /template/ ui|BorderPositioned#checker, ^.dropdown-up:checked /template/ ui|BorderPositioned#borderAlpha">
+            <Setter Property="Corners" Value="BottomEnd" />
+        </Style>
+        <Style Selector="^.dropdown-up:checked /template/ ui|BorderPositioned#outline">
+            <Setter Property="Corners" Value="Bottom" />
+        </Style>
     </ControlTheme>
 
     <!-- A row of a list to pick from. The look of the row is RowItem. -->
