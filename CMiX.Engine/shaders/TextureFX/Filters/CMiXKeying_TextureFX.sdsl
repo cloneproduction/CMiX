@@ -1,0 +1,76 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Measures the distance of each pixel to Key Color, writes the matte into the alpha, and can take the spill of the key color out of the color")]
+shader CMiXKeying_TextureFX : CMiXFilterBase, CMiXBandSelect, CMiXColorSpaceMath
+{
+    [Color]
+    [Default(0.0f, 1.0f, 0.0f, 1.0f)]
+    compose ComputeColor KeyColor;
+
+    // 0 measures the color only, 1 measures the brightness only.
+    [Default(0.0f)]
+    compose ComputeFloat LumaWeight;
+
+    // A distance below Low is removed. A distance above High is kept. Between is the soft edge.
+    [Default(0.1f)]
+    compose ComputeFloat Low;
+
+    [Default(0.3f)]
+    compose ComputeFloat High;
+
+    // Grows the soft edge outward above High, so the key color stays removed.
+    [Default(0.0f)]
+    compose ComputeFloat Softness;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // 0 to 1. Pulls the key channel of the color down to the larger of the two other channels.
+    [Default(0.0f)]
+    compose ComputeFloat Despill;
+
+    // Oklab takes the linear color and is perceptual: L is the brightness, ab is the color.
+    float KeyDistance(float3 color, float3 key, float lumaWeight)
+    {
+        float3 d = RgbToOklab(color) - RgbToOklab(key);
+        return sqrt(lumaWeight * d.x * d.x + (1 - lumaWeight) * dot(d.yz, d.yz));
+    }
+
+    // The channel where the key color has its largest value.
+    float3 KeyChannel(float3 key)
+    {
+        if (key.r >= key.g && key.r >= key.b)
+            return float3(1, 0, 0);
+
+        if (key.g >= key.b)
+            return float3(0, 1, 0);
+
+        return float3(0, 0, 1);
+    }
+
+    float3 RemoveSpill(float3 p, float3 channel)
+    {
+        float3 others = p * (1 - channel);
+        float limit = max(others.r, max(others.g, others.b));
+        return p - channel * max(dot(p, channel) - limit, 0);
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float3 key = KeyColor.Compute().rgb;
+        float keyDistance = KeyDistance(src.rgb, key, saturate(LumaWeight.Compute()));
+
+        float matte = Edge(Low.Compute(), High.Compute() + Softness.Compute(), keyDistance);
+        matte = lerp(matte, 1 - matte, Invert.Compute());
+
+        // The despill is a level, so it runs on the encoded color.
+        float3 color = src.rgb;
+        float despill = Despill.Compute();
+        if (despill > 0)
+        {
+            float3 p = ToPerceptual(src.rgb);
+            color = ToLinear(lerp(p, RemoveSpill(p, KeyChannel(key)), despill));
+        }
+
+        return float4(color, matte * src.a);
+    }
+};

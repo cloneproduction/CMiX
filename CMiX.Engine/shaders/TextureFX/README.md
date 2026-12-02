@@ -78,6 +78,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXSetAlpha_TextureFX.sdsl` | G2 | New. The file of SetAlpha, UnPremultiply and Premultiply. Alpha From reads the same tile or a whole picture | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXKeying_TextureFX.sdsl` | G2 | New. The file of Keying_Chroma | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -128,6 +129,17 @@ The patch must check this: a default texture that the node binds has a size, and
 | SetAlpha | Tile, a mask on Input 2 | Luma | 0 | 1 | Normal | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the HSL lightness on linear values, and Invert is 0 in place of the old default true. The old node multiplied the alpha: Alpha Blend Multiply gives the old look, Normal replaces the alpha |
 | UnPremultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | -1 | Normal | (1, 1, 1, 1) | The alpha is kept above 1e-6, so a pixel with alpha 0 gives no division by zero |
 | Premultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | 1 | Normal | (1, 1, 1, 1) | The color is multiplied by the final alpha only when the user asks, so the layer composite gets straight alpha by default |
+
+### Keying
+
+The distance to Key Color is measured in Oklab. A distance below Low is removed, a distance above High is kept, and the
+matte goes into the alpha. The color stays straight. The Oklab distance is about 0.6 times the YUV distance of the old node.
+
+| Preset | Key Color | Luma Weight | Low | High | Softness | Invert | Despill | Blend Mode | Mix | What the preset corrects |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Keying_Chroma | (0.05, 0.63, 0.14, 1) | 0 | 0.003 | 0.06 | 0 | 0 | 0 | Normal | (1, 1, 1, 1) | Writes the input color with the matte in the alpha in place of a one channel mask, and a smoothstep edge in an Oklab distance replaces the linear ramp in a YUV distance |
+| Keying_Chroma_Blue | (0.16, 0.31, 0.71, 1) | 0 | 0.003 | 0.06 | 0 | 0 | 0 | Normal | (1, 1, 1, 1) | As Keying_Chroma, for a blue screen |
+| Keep_Color | (0, 1, 0, 1) | 0 | 0.1 | 0.3 | 0 | 1 | 0 | Normal | (1, 1, 1, 1) | New. Invert keeps the pixels near the key color and removes the rest |
 
 ## Removed shaders
 
