@@ -1,0 +1,14 @@
+﻿[Category("Filter.Transformation")]
+[Summary("Moves, turns and scales the input around the composition center with the composition aspect, and reads it with Sample Mode")]
+shader CMiXTransform_TextureFX : CMiXFilterBase
+{
+    // The node is the base alone: the pins Transform, Sample Mode, Blend Mode, Compute Alpha and Mix of CMiXFilterBase.
+    // Transform maps an output position to the input position: a row vector times the matrix, as a VL Matrix pin. The default is the identity.
+    // The units: the composition center is 0, the composition height is 1, and y points down. The VL Transform node is y up, so the patch mirrors y.
+    // The pad reach is the translation times the composition size, plus 1 texel for CubicBSpline and CubicCatmullRom. A rotation or a scale is single machine.
+    // Outside the input the read clamps to the edge: a tile is never wrapped.
+    float4 Core(float2 cuv, float4 src)
+    {
+        return src;
+    }
+};

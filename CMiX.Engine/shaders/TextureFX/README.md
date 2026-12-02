@@ -103,6 +103,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXToneMappingChannel_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The file of ToneMapping_Linear, Filmic_ALU | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXMosaic_TextureFX.sdsl` | G4, G5 | New. The file of Tiles, Mosaic, OldGlass, Dots, Halftone 0 to 4, LumaDots, ThermalPrinter, Hexagonize, CrossStitch, Crochet, Hatch_Line, Hatch_Dot, Hatch_Square, Hatch_Cross. The grid is in composition texels, so it continues across the seam of two tiles. Sample Mode sets the read of a Pixelate below 1, of the Repeat copy and of the Jitter, also with no Transform | `0.75 * Size`, plus `0.5 * Jitter * Size`, plus the Transform reach | Yes. Repeat and Repeat Scale are single machine: the copy reads across the composition. Transform rotation and scale are single machine |
 | `Filters/CMiXGlyph_TextureFX.sdsl` | G4, G5, a static atlas on Input 2 | New. The file of ASCII and Halftone 5. The grid is in composition texels, so it continues across the seam of two tiles. The glyph read is at the texel center of the atlas, so every machine reads the same texel | one cell: `max(Size, Size * glyph width / glyph height)`, plus the Transform reach | Yes. The atlas is a shared static texture, not a tile. Transform rotation and scale are single machine |
+| `Filters/CMiXTransform_TextureFX.sdsl` | G5 bounded | New. The base alone: the file of Transform, TransformSRT, Translate, Rotate, Scale and AddonCrop. The read clamps to the edge of the input, as every tile read: no sampler wraps. A Crop is a Transform with Sample Mode NearestNeighbor and a scale | translation times R, plus 1 texel for BSpline and CatmullRom | Yes. Rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -330,6 +331,22 @@ Normal and Mix is (1, 1, 1, 1). R is `CompositionResolution`.
 | ASCII | Glyphs `Filters/charset_8x12.png`. Glyph Count 176. Size 12 (Character Size 4, 6 of the old node on its half resolution grid). Read Max. Response 5. Colorize 1. Outside (0, 0, 0, 1) | The index stops at glyph 175: the old round reached 176, one glyph past the atlas. The cell and the glyph reads are at the texel centers, not on the texel edges. The cell keeps the 2:3 shape of the glyph. The glyph has the cell color: the old normalize gave 1.73 for a pure color. The power runs on the encoded value, not on the linear value, so the midtones get a glyph |
 | ASCII_Gray | As ASCII, with Colorize 0 | Grayscale of the old node: a white glyph on Outside, with the same corrections |
 | Halftone_Textured | Glyphs: Texture1 of the old node. Glyph Count 1. Size R.y / NumberOfTiles. Colorize 1. Outside (0, 0, 0, 1) | Halftone 5 of the old node. The tile keeps its own shape on a 16:9 composition. The cell read is at the cell center, not at the cell corner. The tile is the coverage: a colored tile gives its luma. The gain of 2 and Brightness have no pin: add a ColorGrading after the node |
+
+### Transform
+
+Transform maps an output position to the input position, a row vector times the matrix: in a product the left matrix
+applies first. The composition center is 0, the composition height is 1 and y points down. A row names only the pins
+that it sets. The other pins keep their defaults: Transform identity, Sample Mode Linear, Blend Mode Normal and Mix
+(1, 1, 1, 1). In the rows, a is R.x / R.y and F is Scale (1, -1).
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Transform | Transform F * (the Transform of the old node) * F. Sample Mode: the Interpolation Mode of the old node, Sampler as Linear | The turn keeps the composition aspect: the old node turned in texture units, so a turn sheared a wide image. A translation of 1 is one composition height. The read clamps: the old sampler could wrap |
+| TransformSRT | Transform Scale (the Scale of the old node) * RotationZ (minus the Rotate of the old node, in cycles) * Translate (the Translate of the old node, with y negated) | The same corrections as Transform |
+| Translate | Transform Translate (a * the Translate X of the old node, the Translate Y of the old node) | The read clamps: the old sampler could wrap |
+| Rotate | Transform RotationZ (minus the Rotate of the old node, in cycles) | The turn keeps the composition aspect, as Transform |
+| Scale | Transform Scale (the Scale of the old node) | The read clamps: the old sampler could wrap |
+| AddonCrop | Sample Mode NearestNeighbor, or the Mode of the old node. Transform Scale (Size) * Translate ((TopLeft + Size / 2 - 0.5) * (a, 1)) | Crop is a preset of Transform, not its own node. The crop gets the Blend Mode and Mix pins of every filter |
 
 ## Removed shaders
 
