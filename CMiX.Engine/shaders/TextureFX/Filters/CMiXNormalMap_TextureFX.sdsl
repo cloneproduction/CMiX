@@ -1,0 +1,96 @@
+﻿[Category("Filter.Rendering")]
+[Summary("Makes a normal map from the height of the input, with a glow of the slope over the mip levels")]
+[Tags("normal map, normal glow, height, bump, relief")]
+[WantsMips("Texture0")]
+shader CMiXNormalMap_TextureFX : CMiXFilterBase, CMiXValueRead
+{
+    // The value that gives the height of a pixel. The read is encoded, so the slope is the slope of the level the user sees.
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int Read;
+
+    // Multiplies the slope. 0 gives a flat normal, stored as (128, 128, 255).
+    [Default(1.0f)]
+    compose ComputeFloat Strength;
+
+    // The distance of the taps in composition texels, the same on both axes. Glow level i doubles it i times.
+    [Default(1.0f)]
+    compose ComputeFloat Radius;
+
+    // The mip level of the first level. Glow level i reads the mip Mip + i. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // The weight of glow level i is Shape ^ i. 0 gives a plain normal map. 1 gives equal weights, so the slope fades slowly with the distance to an edge.
+    [Default(0.0f)]
+    compose ComputeFloat Shape;
+
+    // Flips the x and y of the normal, as a height turned inside out.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    static const int MaxLevels = 7;
+
+    // Reads the input at an offset in composition texels.
+    float4 Tap(float2 cuv, float2 offset, float mip)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
+    }
+
+    float Height(float2 cuv, float2 offset, float mip)
+    {
+        return ReadValue(Tap(cuv, offset, mip), Read);
+    }
+
+    // The change of the height from -r to +r, x right and y down: the Sobel kernel divided by 4, so a step of 1 gives 1.
+    float2 Slope(float2 cuv, float r, float mip)
+    {
+        float tl = Height(cuv, float2(-r, -r), mip);
+        float tm = Height(cuv, float2( 0, -r), mip);
+        float tr = Height(cuv, float2( r, -r), mip);
+        float ml = Height(cuv, float2(-r,  0), mip);
+        float mr = Height(cuv, float2( r,  0), mip);
+        float bl = Height(cuv, float2(-r,  r), mip);
+        float bm = Height(cuv, float2( 0,  r), mip);
+        float br = Height(cuv, float2( r,  r), mip);
+
+        float dx = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
+        float dy = (bl + 2 * bm + br) - (tl + 2 * tm + tr);
+        return float2(dx, dy) / 4;
+    }
+
+    // The weighted mean of the slopes of the glow levels. Level i reads at r * 2 ^ i texels on the mip mip + i.
+    float2 GlowSlope(float2 cuv, float r, float mip, float shape)
+    {
+        float2 slope = 0;
+        float weight = 1;
+        float weightSum = 0;
+        for (int i = 0; i < MaxLevels; i++)
+        {
+            if (weight <= 0)
+                break;
+
+            slope += weight * Slope(cuv, r * exp2(i), mip + i);
+            weightSum += weight;
+            weight *= shape;
+        }
+
+        return slope / max(weightSum, 1e-5);
+    }
+
+    // The output is a data texture: its colors mean nothing in linear light. The alpha of the result is the alpha of the input.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float radius = max(Radius.Compute(), 0);
+        float mip = max(Mip.Compute(), 0);
+        float shape = max(Shape.Compute(), 0);
+        float2 slope = GlowSlope(cuv, radius, mip, shape) * Strength.Compute();
+
+        // A normal points away from the higher side.
+        float2 xy = lerp(-slope, slope, Invert.Compute());
+        float3 n = normalize(float3(xy, 1));
+
+        // The base writes linear values. ToLinear makes n * 0.5 + 0.5 the stored value of an 8 bit sRGB map and the value that CMiXDisplace Mode Normal reads.
+        return float4(ToLinear(n * 0.5 + 0.5), src.a);
+    }
+};

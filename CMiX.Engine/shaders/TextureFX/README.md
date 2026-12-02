@@ -119,6 +119,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXEdge_TextureFX.sdsl` | G3, Mip, the ramp on Input 2 | New. The file of Edge and Charcoal. Five methods find the edge from taps at Radius composition texels on both axes, at one mip level. The edge value goes through Gain and Threshold and colors the ramp on Input 2. With no ramp, the edge value is a grey. Mip is a level, not a fraction of the size, so every machine reads the same level. AieKick takes the change to the next taps in place of `fwidth` | `Radius + 2 ^ Mip` on each axis, plus the Transform reach. Every method reads at most Radius away on each axis: Sobel and MotorSaw read the corners, `1.42 * Radius` on the diagonal | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXConvolution_TextureFX.sdsl` | G3, Mip | New. The file of Convolution and HighPass. A 3 by 3 kernel from the pins Row0, Row1 and Row2 weights nine taps at Radius composition texels on both axes, at one mip level. The default kernel gives the exact input. The alpha of the result is the alpha of the input | `Radius + 2 ^ Mip` on each axis, plus the Transform reach. The corner taps are `1.42 * Radius` away on the diagonal | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXSharpen_TextureFX.sdsl` | G3, Mip | New. The file of UnsharpMask and Sharpen. An unsharp mask over 1 to 7 mip levels: level i reads the mip `i + 1 + Radius` at the pixel, and the detail is the input less the weighted blurs. Combine adds the detail or multiplies by it. Amount 0 gives the exact input. The alpha of the result is the alpha of the input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `2 ^ (Levels + Radius)`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ (Levels + Radius)`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
+| `Filters/CMiXNormalMap_TextureFX.sdsl` | G3, Mip | New. The file of NormalMap and NormalGlow. The output is a data texture that Displace Mode Normal reads. The height is the encoded read value, and its slope is a Sobel of eight taps at Radius composition texels. Shape adds glow levels: level i reads at `Radius * 2 ^ i` on the mip `Mip + i`, with the weight `Shape ^ i`. The stored value of an 8 bit sRGB map is `n * 0.5 + 0.5`. The alpha of the result is the alpha of the input | Shape 0: `Radius + 2 ^ Mip` on each axis. Shape above 0: `64 * Radius + 2 ^ (Mip + 6)`. Plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`, or of `2 ^ (Mip + 6)` with Shape above 0: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -564,6 +565,23 @@ Amount of the old node.
 | UnsharpMask | Combine Add. Levels 7. Shape 0.5. Amount `2 * A`, 0.5 at the old default | The levels are whole mip levels from the composition in place of a fraction of the size of the tile, so every machine reads the same levels. The old Gamma curve and Saturation have no pin: the detail is linear and keeps its color |
 | Sharpen | Combine Multiply. Levels 1. Amount `60 * A`, 6 at the old default | The detail of the first blur multiplies the input in place of a power of 2 of a grey detail. The factor 60 is close to the old `128 * ln 2 / (1 + src)` on a mid tone. Radius is a mip offset in place of a fraction of the size of the tile |
 
+### NormalMap
+
+The height of a pixel is the value that Read gives. The read is encoded: the slope is the slope of the level the user
+sees. The slope is the change of the height from `-Radius` to `+Radius` on each axis, a Sobel of eight taps divided by 4,
+so a step of 1 gives 1. The normal is `normalize(-slope * Strength, 1)`, with x right and y down: the axes of Displace.
+Shape adds glow levels: level i reads at `Radius * 2 ^ i` composition texels on the mip `Mip + i`, with the weight
+`Shape ^ i`, up to 7 levels. The slope is the weighted mean of the levels. Shape 0 gives a plain normal map. Invert
+flips x and y. The output is a data texture: the stored value of an 8 bit sRGB map is `n * 0.5 + 0.5`, so a flat
+normal is (128, 128, 255) and Displace Mode Normal reads it back. The alpha of the result is the alpha of the input.
+A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1).
+r, D and S are the Radius, the Depth and the Shape of the old node.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| NormalMap | Read Luma. Strength `2 ^ D`, 2 at the old default. Radius r. Mip `max(log2(r), 0)`. Invert 1 | The old node wrote the slope in place of the normal, so Invert 1 keeps its direction. The slope is a Sobel of the encoded luma in place of the difference of two means divided by the root of their sum. The old node wrote `n + 0.5`, so a strong slope clipped. The taps are composition texels in place of tile texels |
+| NormalGlow | Read Max. Radius 1. Mip 1. Shape `2 ^ -S`, 1 at the old default. Strength D, 1 at the old default | Strength scales the mean slope in place of a power curve of the summed slopes, so the relief far from an edge differs. The glow has 7 levels in place of up to 14, and Max Radius has no pin. The levels are mip levels of the composition in place of a fraction of the size of the tile |
+
 ## Removed shaders
 
 These files were in the repository before this work. The project uses the package originals.
@@ -605,7 +623,7 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
    * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, and `CMiXSharpen` with an Amount above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, and `CMiXNormalMap` with a Mip or a Shape above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 
