@@ -104,6 +104,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXMosaic_TextureFX.sdsl` | G4, G5 | New. The file of Tiles, Mosaic, OldGlass, Dots, Halftone 0 to 4, LumaDots, ThermalPrinter, Hexagonize, CrossStitch, Crochet, Hatch_Line, Hatch_Dot, Hatch_Square, Hatch_Cross. The grid is in composition texels, so it continues across the seam of two tiles. Sample Mode sets the read of a Pixelate below 1, of the Repeat copy and of the Jitter, also with no Transform | `0.75 * Size`, plus `0.5 * Jitter * Size`, plus the Transform reach | Yes. Repeat and Repeat Scale are single machine: the copy reads across the composition. Transform rotation and scale are single machine |
 | `Filters/CMiXGlyph_TextureFX.sdsl` | G4, G5, a static atlas on Input 2 | New. The file of ASCII and Halftone 5. The grid is in composition texels, so it continues across the seam of two tiles. The glyph read is at the texel center of the atlas, so every machine reads the same texel | one cell: `max(Size, Size * glyph width / glyph height)`, plus the Transform reach | Yes. The atlas is a shared static texture, not a tile. Transform rotation and scale are single machine |
 | `Filters/CMiXTransform_TextureFX.sdsl` | G5 bounded | New. The base alone: the file of Transform, TransformSRT, Translate, Rotate, Scale and AddonCrop. The read clamps to the edge of the input, as every tile read: no sampler wraps. A Crop is a Transform with Sample Mode NearestNeighbor and a scale | translation times R, plus 1 texel for BSpline and CatmullRom | Yes. Rotation and scale are single machine |
+| `Filters/CMiXDisplace_TextureFX.sdsl` | G5 bounded, the Map on Input 2 reads the same tile or a whole picture | New. The file of Displace, Displace_Normal, Displace_Height, DistortFlow, DisplaceChannel and DisplaceWarp. The map is read at the position of the pixel and encoded, so the neutral value is the value the user sees | `1.42 * Amount * (1 + abs(Chromatic)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. A float map above 1 reaches more | Yes. Mode Radial is single machine: its offset grows with the distance from the composition center. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -349,6 +350,33 @@ R.x / R.y.
 | Rotate | Transform RotationZ (the Rotate of the old node, in cycles) | The turn keeps the composition aspect, as Transform |
 | Scale | Transform Scale (the Scale of the old node) | The read clamps: the old sampler could wrap |
 | AddonCrop | Sample Mode NearestNeighbor, or the Mode of the old node. Transform Scale (Size) * Translate (a * (TopLeft.x + Size.x / 2 - 0.5), 0.5 - TopLeft.y - Size.y / 2): TopLeft is y down | Crop is a preset of Transform, not its own node. The crop gets the Blend Mode and Mix pins of every filter |
+
+### Displace
+
+Mode sets what the map on Input 2 holds. Vector: an offset in red and green, around Neutral. Height: one value, read
+with Map Read; the offset is its slope from two neighbour reads, Step map texels away. Normal: a normal in red, green and
+blue; the offset is the x and y of the unit normal. Direction: one value; the offset is the value minus Neutral, along
+Angle. Radial: one value; the offset points away from the composition center and grows with the distance. The map is
+read in linear and then encoded, as Alpha From of SetAlpha: an 8 bit sRGB map gives the values it stores, so Neutral
+128/255 gives no offset, and a float picture gives the values the user sees, so a float map sets 0.5. The map read is at
+the position of the pixel: the texel center of a map of the tile size, with Map Space Tile, or of the composition size,
+with Map Space Composition. Amount is in composition heights, the same in x and y, and 0 gives the exact input. A
+positive y reads below, so the picture moves up, as the old Displace. Angle turns the offset counterclockwise, in
+cycles. Chromatic reads red at the offset times 1 - Chromatic and blue at the offset times 1 + Chromatic, with two more
+reads. ShiftRGB, a split per channel with a hue turn, is its own file in phase 7. The read of the input clamps at the
+edge of the tile. With no map on Input 2, the node gives the exact input. A row names only the pins that it sets. The
+other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Displace | Mode Vector. Neutral: the Offset of the old node, 128/255 for an 8 bit map. Amount: OffsetScale.y of the old node | A neutral 8 bit map gives the exact input: the old 0.5 moved the picture 0.4 px and softened it. A float picture map is encoded before the compare. One Amount in composition heights moves x and y alike: the old node moved x by a part of the width, a times more on a wide composition. The read clamps: the old sampler of VL.Addons wrapped |
+| Displace_Normal | Mode Normal. Amount: Offset times OffsetScale of the old node, divided by 2 (0.025 at the old defaults) | The normal map is a texture on Input 2 in place of a ComputeFloat4 pin. The offset is the x and y of the unit normal, so the blue channel sets the length. The neutral is 128/255, not 0.5. The read clamps in place of the mirror sampler |
+| Displace_Height | Mode Radial. Map Read Luma. Neutral 0. Amount: the Amount of the old node | The height map is a texture on Input 2 in place of a ComputeFloat4 pin. Rec.709 luma on encoded values replaces the luminance of the linear color. The read clamps in place of the mirror sampler |
+| DistortFlow | Mode Height. Map Read Max. Angle -0.25. Step: 2 ^ (6 * MapSmooth) of the old node, 8 at its default. Amount: set by eye | The flow runs along the lines of equal value, as the old node, from two neighbour reads in place of four reads on a mip. MapSmooth has no pin: put a Blur on the map. Iterations has no pin: one step. Max reads the encoded color without the alpha weight. The read clamps: the old sampler wrapped |
+| DisplaceWarp | Mode Direction. Map Read Red. Neutral 0.5. Angle -0.125, the diagonal of the old node. Amount: 0.1 * Width * a of the old node | The length of the offset follows the value in a straight line, in place of the sine of the folded value. Angle sets the direction: the sine of one value moved the old picture on the diagonal only. Twirl, Direction and MapSmooth have no pin |
+| DisplaceChannel Red, Green, Blue, Alpha, RedGreen, RedBlue, GreenBlue | As Displace. Mix: 1 on each moved channel, 0 on the others, for example (1, 0, 0, 0) for Red and (0, 1, 1, 0) for GreenBlue | The channel modes move a channel of the input, not of the map: Mix keeps the other channels of the input |
+| DisplaceChannel Hue, Saturation, Value, Lightness, Black | As Displace. Blend Mode Hue, Saturation, Value, Lightness, and Value for Black | The component modes of the Blend stage take the moved component and run on the encoded color, not on the linear color |
+| DisplaceChannel Cyan, Magenta, Yellow | As Displace. Blend Mode Red, Green, Blue | Close, not the same: the old node kept the black of the input and moved one ink |
 
 ## Removed shaders
 
