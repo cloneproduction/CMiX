@@ -137,6 +137,9 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXRectangle_TextureFX.sdsl` | G1 | New. The file of Rectangle_Glow; Pillow keeps its own file. A rectangle, a polygon or an ellipse with a glow outside its edge, in composition heights | 0 | Yes |
 | `Mixer/CMiXBlend_TextureFX.sdsl` | G8 | New. The file of Blend; the node of Pulse and GeometryFX after patch step P7. Blends input B over input A with Mix Mode. Fader 0 gives the exact input A | 0 | Yes. `Texture1` must be the same tile as `Texture0` |
 | `Mixer/CMiXWipe_TextureFX.sdsl` | G8, G9 (Dissolve) | New. The file of Blind, Circle_Reveal and Dissolve. A mask from 0 to 1 per pixel lerps from A to B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | 0 | Yes. `Texture1` must be the same tile as `Texture0`. Dissolve hashes the integer composition texel, so it is exact |
+| `Mixer/CMiXWipeRadial_TextureFX.sdsl` | G8, G5 | New. The file of Ripple and BandedSwirl. A and B read at a position that moves around Center: rings along the radius and a turn in bands. A takes the move with the weight Fader, B with the weight Fader - 1. Kind Fade lerps A and B by Fader, Kind Circle by the circle of Wipe, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus the turn of Twist: up to `2 * D * sin(min(pi * abs(Twist), pi / 2))` with D the distance of the pixel to Center in composition texels, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Twist grows with the distance to Center: beyond the pad it is single machine. Transform rotation and scale are single machine |
+| `Mixer/CMiXWipeChromatic_TextureFX.sdsl` | G8, G5, G4 | New. The file of FlyEye; Wave_Scrawler keeps its own file. Hexagons of Size composition texels, centered on the composition center, magnify about their centers: A with the weight Fader, B with the weight 1 - Fader. Red and blue read at their own zoom: six reads. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | one cell: `0.58 * Size`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. A cell edge can move by one pixel between two machines: the cell of a pixel comes from a float position. Transform rotation and scale are single machine |
+| `Mixer/CMiXWipeDrip_TextureFX.sdsl` | G8, G5, G9 | New. The file of DropFade and Leaking. The edge of Wipe Linear, with a lag from a value noise across the wipe, so the edge drips. Stretch pulls A ahead of the edge toward it, with one read. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `Stretch * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach. Noise moves the edge, not a read | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. The noise reads the composition position, so it is the same on every machine. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -743,6 +746,51 @@ travel end to end. A row names only the pins that it sets. The other pins keep t
 | Blind | Kind Blind. Count: LineAmount of the old node. Angle 0, or -0.25 when Horizontal. Softness 0 | The stripes are across the composition in place of the tile, so they continue over the tiles. Softness gives a soft edge |
 | Circle_Reveal | Kind Circle. Softness `2 * Fuzzy` | The circle is round on any composition and reaches the farthest corner from any Center. Fuzzy 0, the old default, divided by zero |
 | Dissolve | Kind Mask. Mask: Noise of the old node. Softness 0 | Fader 1 gives B at every pixel without the old 0.99 scale. Kind Dissolve gives a white noise from the hash of the composition texel with no Mask input, the same on every tile |
+
+### WipeRadial
+
+WipeRadial reads A and B at a position that moves around Center, in composition heights: 0 is the composition center and
+y points up. The rings move the read along the radius by `Amplitude * cos(2 pi (Frequency * r - Speed * Fader))`, with r
+the distance to Center. The bands turn the read by `Twist * sin(2 pi * Bands * r)` cycles. A takes the move with the
+weight Fader, B with the weight Fader - 1, so the rings and the turn run on through the change and each input is in place
+at its own end. Kind Fade lerps A and B by Fader. Kind Circle lerps them by the circle of Wipe, with Softness and Invert.
+Fader 0 gives the exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that
+it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Ripple | Center `(a * Center.x, -Center.y)` of the old node. Frequency `Frequency / (2 pi)` (3.18 at the old default). Speed `Speed / (2 pi)` (1.59). Amplitude: the Amplitude of the old node | The rings are round in composition heights and continue over the tiles: the old node measured in tile texture units, so the rings were ellipses on a wide image. B moves inward while it settles, so the rings run on through the change: the old B moved outward. The pixel at Center gives no NaN |
+| BandedSwirl | Amplitude 0. Twist `Twist / (2 pi)` (0.08 at the old default). Bands `Frequency / (2 pi)` (2.39) | The bands are round and the turn keeps the composition aspect: the old node turned in tile texture units. Center is a pin: the old center was fixed. The pixel at Center gives no NaN |
+
+### WipeChromatic
+
+WipeChromatic cuts the composition into hexagons of Size composition texels, centered on the composition center. Each
+cell magnifies about its center: the read moves from the pixel toward the cell center by `L * (1 - 1 / (1 + z))`, with L
+the pixel seen from the cell center and z the zoom. A takes the zoom `Zoom * Fader`, B the zoom `Zoom * (1 - Fader)`, so
+each input is in place at its own end. A zoom of 0 and below gives no magnification. Red reads at `1 - Chromatic` times
+the zoom, blue at `1 + Chromatic` times the zoom, green and the alpha at the zoom: six reads. A and B mix by Fader, the
+alpha too. The read clamps at the edge of the input. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| FlyEye | Size `2 pi / Zoom * R.y` of the old node (0.21 R.y at its default). Zoom 1: the old Size 0.05 moved the read by about half a cell. Chromatic: the ColorSeparation of the old node | Hexagon cells magnify in place of a sine offset in tile texture units, so the cells keep their shape on any composition and continue over the tiles. B splits its channels as A does. The alpha of A and B is mixed: the old node set the alpha to 1 |
+
+### WipeDrip
+
+WipeDrip moves the edge of Wipe Linear along Angle, in cycles counterclockwise with y up: -0.25 drips down. A value
+noise of the position across the wipe lags the edge by 0 to Noise composition heights, with NoiseScale cells per
+composition height and Seed. The noise hashes the integer cell corners, so it is the same on every machine. Softness is
+the width of the edge in composition heights, and Invert turns the travel end to end. Stretch pulls A ahead of the edge
+toward it: a pixel at the distance d ahead of the edge reads A at `min(d, Stretch * Fader)` back toward the edge. So the
+first part ahead of the edge shows the color at the edge, and the rest moves with the edge. A is read once. Fader 0 gives
+the exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that it sets. The
+other pins keep their defaults.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| DropFade | Angle -0.25, or 0.25 when Up. Noise 0.5. NoiseScale: the DistortAmount of the old node. Softness 0. Stretch 1 | The noise is the hash of the composition position: the old node read its noise from the colors of Texture1, so B also set the drip. B is B. The old node cut A at the border and showed B where A was black; here the edge shows B, and A stretches from the edge. The edge continues over the tiles |
+| Leaking | Softness 0.3. Stretch `5 * Amount` of the old node | Close, not the same: a broad soft edge in place of the plain fade by Fader. The drip comes from the noise of the edge, not from a texture on a third input, so no Texture2 is needed |
 
 ## Removed shaders
 
