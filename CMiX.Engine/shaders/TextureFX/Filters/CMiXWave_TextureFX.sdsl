@@ -1,0 +1,123 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Moves the input by a wave across the picture: a sine, a triangle, a square or a saw, with octaves and noise")]
+[Tags("wave, sine, square, saw, warp, distort")]
+shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
+{
+    // The read offset at the peak of the wave, in composition heights. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amplitude;
+
+    // The number of waves per composition height.
+    [Default(4.0f)]
+    compose ComputeFloat Frequency;
+
+    // Moves the wave along its direction, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat Phase;
+
+    // Turns the wave counterclockwise, in cycles. At 0 the wave runs along x and moves the read along y. y points up, as the Transform.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // The direction of the offset. 0 is across the wave: it bends the lines. 1 is along the wave: it compresses and stretches the picture.
+    // Between 0 and 1 the direction is a lerp of the two.
+    [Default(0.0f)]
+    compose ComputeFloat Direction;
+
+    // Adds the same wave turned a quarter turn counterclockwise, with this part of Amplitude. 1 moves x and y alike, as the old DistortSin.
+    [Default(0.0f)]
+    compose ComputeFloat Cross;
+
+    // The shape of the wave. -1 is a triangle, 0 is a sine, 1 is a square.
+    [Default(0.0f)]
+    compose ComputeFloat Sharpness;
+
+    // Moves the peak of each cycle from the middle, at 0, to the end, at 1. Skew 1 is a saw.
+    [Default(0.0f)]
+    compose ComputeFloat Skew;
+
+    // The number of waves in the chain, 0 to 8. Each octave reads at the position that the octave before gives.
+    int Octaves = 1;
+
+    // The amplitude of an octave is the amplitude of the octave before times OctaveScale. The frequency doubles.
+    [Default(0.5f)]
+    compose ComputeFloat OctaveScale;
+
+    // Moves the phase by a value noise along the wave, from -Noise to Noise cycles.
+    [Default(0.0f)]
+    compose ComputeFloat Noise;
+
+    // The number of noise cells per composition height.
+    [Default(4.0f)]
+    compose ComputeFloat NoiseScale;
+
+    // A triangle from -1 to 1 with its top at the part peak of the cycle. It is 0 and rises at t = 0.
+    float Triangle(float t, float peak)
+    {
+        float u = frac(t + peak * 0.5);
+        if (u < peak)
+            return 2 * u / max(peak, 1e-5) - 1;
+        return 1 - 2 * (u - peak) / max(1 - peak, 1e-5);
+    }
+
+    // sin(pi / 2 * triangle) is the sine. Below 0, a lerp to the triangle. Above 0, the sine scaled by 1 / (1 - sharpness) and clamped.
+    float Shape(float t, float sharpness, float peak)
+    {
+        float triangle = Triangle(t, peak);
+        float sine = sin(1.5707963 * triangle);
+        if (sharpness < 0)
+            return lerp(sine, triangle, -sharpness);
+        return clamp(sine / max(1 - sharpness, 1e-4), -1, 1);
+    }
+
+    // The value of one wave, -1 to 1, at a position along the wave in composition heights.
+    float Wave(float position, float frequency, float phase, float sharpness, float peak, float noise, float noiseScale, float seed)
+    {
+        float t = frequency * position - phase;
+        if (noise != 0)
+            t += noise * (2 * ValueNoise(float2(position * noiseScale, 0), seed, 0) - 1);
+        return Shape(t, sharpness, peak);
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amplitude = Amplitude.Compute();
+        int octaves = clamp(Octaves, 0, 8);
+        if (amplitude == 0 || octaves == 0)
+            return src;
+
+        float frequency = Frequency.Compute();
+        float phase = Phase.Compute();
+        float direction = saturate(Direction.Compute());
+        float cross = Cross.Compute();
+        float sharpness = clamp(Sharpness.Compute(), -1, 1);
+        float peak = 0.5 + 0.5 * saturate(Skew.Compute());
+        float octaveScale = OctaveScale.Compute();
+        float noise = Noise.Compute();
+        float noiseScale = NoiseScale.Compute();
+
+        // along is the direction the wave runs. across is along turned a quarter turn counterclockwise.
+        float s, c;
+        sincos(Angle.Compute() * 6.2831853, s, c);
+        float2 along = float2(c, s);
+        float2 across = float2(-s, c);
+        float2 move = lerp(across, along, direction);
+        float2 moveCross = lerp(-along, across, direction);
+
+        // The position in composition heights, 0 at the composition center, y up.
+        float2 up = float2(1, -1);
+        float2 start = (cuv - 0.5) * Aspect() * up;
+        float2 q = start;
+        for (int k = 0; k < octaves; k++)
+        {
+            float2 offset = Wave(dot(q, along), frequency, phase, sharpness, peak, noise, noiseScale, k) * move;
+            if (cross != 0)
+                offset += cross * Wave(dot(q, across), frequency, phase, sharpness, peak, noise, noiseScale, k + 0.5) * moveCross;
+            q += amplitude * offset;
+            amplitude *= octaveScale;
+            frequency *= 2;
+        }
+
+        return SampleComposition(Texture0, cuv + (q - start) * up / Aspect());
+    }
+};

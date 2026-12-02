@@ -106,6 +106,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXTransform_TextureFX.sdsl` | G5 bounded | New. The base alone: the file of Transform, TransformSRT, Translate, Rotate, Scale and AddonCrop. The read clamps to the edge of the input, as every tile read: no sampler wraps. A Crop is a Transform with Sample Mode NearestNeighbor and a scale | translation times R, plus 1 texel for BSpline and CatmullRom | Yes. Rotation and scale are single machine |
 | `Filters/CMiXDisplace_TextureFX.sdsl` | G5 bounded, the Map on Input 2 reads the same tile or a whole picture | New. The file of Displace, Displace_Normal, Displace_Height, DistortFlow, DisplaceChannel and DisplaceWarp. The map is read at the position of the pixel and encoded, so the neutral value is the value the user sees | `1.42 * Amount * (1 + abs(Chromatic)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. A float map above 1 reaches more | Yes. Mode Radial is single machine: its offset grows with the distance from the composition center. Transform rotation and scale are single machine |
 | `Filters/CMiXLens_TextureFX.sdsl` | G5 unbounded for Polar, and for Twirl beyond the pad | New. The file of Twirl, Magnify and PolarToCartesian, and Rings. One read of the input, around one Center, in composition heights. The read clamps to the edge of the input: the Mirror and Repeat samplers of the old nodes are gone | Twirl `2 * Radius * R.y`, Magnify `Radius * abs(1 - 2 ^ -Magnify) * R.y`, Rings `abs(Rings) * R.y`, the sum when several are on, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. Polar reads across the composition | Yes, while the reach is inside the pad. Polar is single machine. Twirl, Magnify and Rings beyond the pad are single machine. Transform rotation and scale are single machine |
+| `Filters/CMiXWave_TextureFX.sdsl` | G5 bounded, G9 for Noise | New. The file of Wave_Warp and DistortSin. One read of the input, at a position in composition heights. The noise reads the composition position, so it is the same on every machine. The read clamps to the edge of the input: the mirror sampler of Wave_Warp is gone | `abs(Amplitude) * (1 + abs(Cross)) * (1 + abs(OctaveScale) + ... + abs(OctaveScale) ^ (Octaves - 1)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -398,6 +399,31 @@ Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y.
 | Magnify | Magnify: log2 of the Magnification of the old node (1 at its default). Radius: the OuterRadius of the old node. Softness: 1 - InnerRadius / OuterRadius (0.5 at its defaults). Center (a * (Center.x - 0.5), 0.5 - Center.y) of the old node | The lens is a circle in composition heights: the old node measured the distance in texture units, so the lens was an ellipse on a wide image. A smoothstep replaces the cosine of the fade |
 | PolarToCartesian | Polar: the Interpolation of the old node (1 at its default). Radius 0.5. Center (a * Offset.x, -Offset.y) of the old node | The circle is round in composition heights: the old node read an ellipse that filled the width of a wide image. Offset moves the center of the circle, not the whole read. The read clamps in place of the repeat sampler |
 | Rings | Rings: the amplitude, for example 0.01. RingCount 8. Softness 1 | New. A radial ripple around Center. Muffy, a ripple along each axis, is its own file |
+
+### Wave
+
+A wave runs along Angle, in cycles counterclockwise with y up, as the Transform: at Angle 0 it runs along x and moves
+the read along y. The value of the wave at the position s along it, in composition heights from the composition center,
+is `Shape(Frequency * s - Phase)`, from -1 to 1. Shape starts from a triangle with its top at `0.5 + 0.5 * Skew` of the
+cycle, so Skew 1 is a saw. Sharpness 0 gives `sin(pi / 2 * triangle)`, the sine. Sharpness -1 gives the triangle, and
+between -1 and 0 the shape is a lerp of the two. Above 0 the sine is scaled by `1 / (1 - Sharpness)` and clamped, so
+Sharpness 1 is a square. The read moves by Amplitude times the value, in composition heights: across the wave at
+Direction 0, along the wave at Direction 1, on a lerp of the two between. Cross adds the same wave turned a quarter turn
+counterclockwise, with that part of Amplitude. Noise moves the phase by a value noise along the wave, from -Noise to
+Noise cycles, with NoiseScale cells per composition height. Octaves chains up to 8 waves: each octave reads at the
+position that the octave before gives, with twice the frequency and OctaveScale times the amplitude. With Amplitude 0,
+the node gives the exact input. The read clamps at the edge of the input. A row names only the pins that it sets. The
+other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). W, H and T are the Width, the Height and
+the Time of the old node.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Wave_Warp_Sine | Angle -0.25. Frequency `lerp(0.5, 45, W) / (2 pi)` (0.79 at W 0.1). Amplitude H. Phase `-T / (2 pi)` | The read moves along x only: the old node added one value to x and y, so it moved the picture on the diagonal. The old shift of the whole picture by H is gone. The read clamps in place of the mirror sampler |
+| Wave_Warp_Triangle | Angle -0.25. Sharpness -1. Frequency `lerp(1, 45, W)`. Amplitude H / 2. Phase -T | As Wave_Warp_Sine. The wave goes from -1 to 1 around the input, not from 0 to 1 |
+| Wave_Warp_Square | Angle -0.25. Sharpness 1. Frequency `lerp(1, 45, W)`. Amplitude H / 2. Phase -T | As Wave_Warp_Triangle. The old sine took radians and the other shapes cycles: Frequency is in cycles for every shape |
+| Wave_Warp_Saw | Angle -0.25. Sharpness -1. Skew 1. Frequency `lerp(1, 45, W)`. Amplitude H / 2. Phase -T | As Wave_Warp_Triangle. A negative Amplitude gives the falling saw |
+| Wave_Warp_Noise | Angle -0.25. Sharpness -1. Frequency 0. Noise 0.25. NoiseScale 200 * W. Amplitude H / 2 | The offset is a smooth value noise along y in place of a hard random band per row, and the noise hashes the composition position in place of a sine hash of the UV. T has no match: the noise does not change in time |
+| DistortSin | Angle -0.25. Cross 1. Frequency `2 ^ (3 + Frequency + Shape * Iterations / 2) / (2 pi)` (1.96 at the defaults). Amplitude `Amount * 2 ^ -(3 + Frequency + Shape * Iterations / 2)` (0.04 at the defaults). Octaves: Iterations. OctaveScale 0.5 | One frequency in composition heights for x and y: the old wave along x was stretched by the aspect. Each octave doubles the frequency: the old Shape set a ratio of `2 ^ -Shape` per iteration. The two waves share one Phase. The unused map on Texture1 is gone |
 
 ## Removed shaders
 
