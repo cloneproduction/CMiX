@@ -1,0 +1,115 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Smooths the input and keeps its edges: the mean of the sectors of a disk, each weighted by how flat it is")]
+[Tags("kuwahara, papari, painterly, oil paint, smooth, stylize")]
+[WantsMips("Texture0")]
+shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The number of equal wedges of the disk, 2 to 8.
+    int Sectors = 8;
+
+    // The radius of the disk in composition texels. 0 gives the exact input.
+    [Default(4.0f)]
+    compose ComputeFloat Radius;
+
+    // The weight of a tap in its sector. 0 Gaussian, 1 Polynomial.
+    int Weight;
+
+    // The weight of a sector is 1 / (1 + s ^ Sharpness), s the standard deviation of its luma in 8 bit steps. 0 to 12.
+    [Default(8.0f)]
+    compose ComputeFloat Sharpness;
+
+    // The number of taps in each sector, 1 to 32. The node reads Sectors times Samples taps.
+    int Samples = 16;
+
+    // The mip level of every tap. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    static const float Tau = 6.28318531;
+
+    // The fraction of the golden ratio: it spreads the taps across the wedge.
+    static const float GoldenFraction = 0.61803399;
+
+    // The zeta of Kyprianidis: the weight of the polynomial at the center.
+    static const float PolynomialOffset = 0.1;
+
+    // A standard deviation of 1 is 255 steps of an 8 bit channel.
+    static const float StepsPerUnit = 255;
+
+    // Reads the input at an offset in composition texels.
+    float4 Tap(float2 cuv, float2 offset, float mip)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
+    }
+
+    // Sigma is 1/3 of Radius, as the old Papari node.
+    float GaussianWeight(float u, float v)
+    {
+        return exp(-4.5 * (u * u + v * v));
+    }
+
+    // max((u + zeta) - eta * v * v, 0) ^ 2, after Kyprianidis. eta puts the 0 of the weight on the outer corners of the wedge.
+    float PolynomialWeight(float u, float v, float halfWedge)
+    {
+        float s = max(sin(halfWedge), 1e-3);
+        float eta = (PolynomialOffset + cos(halfWedge)) / (s * s);
+        float p = max(u + PolynomialOffset - eta * v * v, 0);
+        return p * p * GaussianWeight(u, v);
+    }
+
+    // u is along the axis of the sector, v across it, both as a fraction of Radius.
+    float TapWeight(float u, float v, float halfWedge)
+    {
+        switch (Weight)
+        {
+            case 1:  return PolynomialWeight(u, v, halfWedge);    // Polynomial
+            default: return GaussianWeight(u, v);                 // Gaussian
+        }
+    }
+
+    // The generalized Kuwahara of Papari: the sector means weighted by 1 / (1 + s ^ Sharpness).
+    // A smoothing is light, so the means and the variances use linear values. The alpha is reduced with the color, as Blur.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float radius = max(Radius.Compute(), 0);
+        if (radius == 0)
+            return src;
+
+        int sectors = clamp(Sectors, 2, 8);
+        int samples = clamp(Samples, 1, 32);
+        float mip = max(Mip.Compute(), 0);
+        float sharpness = clamp(Sharpness.Compute(), 0, 12);
+        float wedge = Tau / sectors;
+
+        float4 sum = 0;
+        float sectorWeights = 0;
+        for (int i = 0; i < sectors; i++)
+        {
+            float4 colorSum = 0;
+            float3 squareSum = 0;
+            float tapWeights = 0;
+            for (int j = 0; j < samples; j++)
+            {
+                // Tap j is at the distance sqrt((j + 0.5) / samples), so each tap covers the same area of the wedge.
+                float distance = sqrt((j + 0.5) / samples);
+                float across = (frac((j + 0.5) * GoldenFraction) - 0.5) * wedge;
+                float angle = i * wedge + across;
+                float4 c = Tap(cuv, distance * radius * float2(cos(angle), sin(angle)), mip);
+                float w = TapWeight(distance * cos(across), distance * sin(across), wedge / 2);
+                colorSum += c * w;
+                squareSum += c.rgb * c.rgb * w;
+                tapWeights += w;
+            }
+
+            float4 mean = colorSum / max(tapWeights, 1e-5);
+            float variance = max(Luma(squareSum / max(tapWeights, 1e-5) - mean.rgb * mean.rgb), 0);
+            float deviation = clamp(sqrt(variance) * StepsPerUnit, 1e-6, StepsPerUnit);
+            float sectorWeight = 1 / (1 + pow(deviation, sharpness));
+            sum += mean * sectorWeight;
+            sectorWeights += sectorWeight;
+        }
+
+        return sum / max(sectorWeights, 1e-30);
+    }
+};

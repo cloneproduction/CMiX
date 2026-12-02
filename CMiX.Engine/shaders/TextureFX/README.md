@@ -120,6 +120,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXConvolution_TextureFX.sdsl` | G3, Mip | New. The file of Convolution and HighPass. A 3 by 3 kernel from the pins Row0, Row1 and Row2 weights nine taps at Radius composition texels on both axes, at one mip level. The default kernel gives the exact input. The alpha of the result is the alpha of the input | `Radius + 2 ^ Mip` on each axis, plus the Transform reach. The corner taps are `1.42 * Radius` away on the diagonal | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXSharpen_TextureFX.sdsl` | G3, Mip | New. The file of UnsharpMask and Sharpen. An unsharp mask over 1 to 7 mip levels: level i reads the mip `i + 1 + Radius` at the pixel, and the detail is the input less the weighted blurs. Combine adds the detail or multiplies by it. Amount 0 gives the exact input. The alpha of the result is the alpha of the input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `2 ^ (Levels + Radius)`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ (Levels + Radius)`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXNormalMap_TextureFX.sdsl` | G3, Mip | New. The file of NormalMap and NormalGlow. The output is a data texture that Displace Mode Normal reads. The height is the encoded read value, and its slope is a Sobel of eight taps at Radius composition texels. Shape adds glow levels: level i of Levels reads at `Radius * 2 ^ i` on the mip `Mip + i`, with the weight `Shape ^ i`. The stored value of an 8 bit sRGB map is `n * 0.5 + 0.5`. The alpha of the result is the alpha of the input | Shape 0: `Radius + 2 ^ Mip` on each axis. Shape above 0: `Radius * 2 ^ (Levels - 1) + 2 ^ (Mip + Levels - 1)`. Plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`, or of `2 ^ (Mip + Levels - 1)` with Shape above 0: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
+| `Filters/CMiXKuwahara_TextureFX.sdsl` | G3, Mip | New. The file of Kuwahara_Papari and Kuwahara_PolynomalWeighting; the square Kuwahara keeps its own file. Sectors wedges of a disk of Radius composition texels, Samples taps in each wedge at one mip level. The node reads Sectors times Samples taps: 128 at the defaults, 256 at most. The old Papari read 640 taps at its default Radius 16 (8 sectors, 16 rings, 5 angles); the timing against it is a check in vvvv. The alpha is reduced with the color | `Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -584,6 +585,31 @@ r, D and S are the Radius, the Depth and the Shape of the old node.
 | NormalMap | Read Luma. Strength `2 ^ D`, 2 at the old default. Radius r. Mip `max(log2(r), 0)`. FlipY 1 | The old node wrote the slope in place of the normal: its green points y up, so FlipY 1 keeps it, and its red pointed toward the higher side, which no normal map does, so red is corrected. The slope is a Sobel of the encoded luma in place of the difference of two means divided by the root of their sum. The old node wrote `n + 0.5`, so a strong slope clipped. The taps are composition texels in place of tile texels |
 | NormalGlow | Read Max. Radius 1. Mip 1. Shape `2 ^ -S`, 1 at the old default. Levels 7. Strength D, 1 at the old default | Strength scales the mean slope in place of a power curve of the summed slopes, so the relief far from an edge differs. The glow has up to 7 levels in place of up to 14; Levels takes the place of Max Radius. The levels are mip levels of the composition in place of a fraction of the size of the tile |
 
+### Kuwahara
+
+The disk of Radius composition texels has Sectors equal wedges; wedge i has its axis at the angle `i / Sectors` cycles.
+Tap j of Samples is at the distance `sqrt((j + 0.5) / Samples) * Radius`, so each tap covers the same area of the wedge,
+and the golden ratio spreads the taps across the wedge. Every tap reads the input at the mip level Mip. Weight sets the
+weight of a tap in its sector, with u along the axis of the wedge and v across it, both as a fraction of Radius. Gaussian
+is `exp(-4.5 * (u * u + v * v))`, a sigma of Radius / 3. Polynomial is `max(u + 0.1 - eta * v * v, 0) ^ 2` times that
+Gaussian, after Kyprianidis, with `eta = (0.1 + cos(pi / Sectors)) / sin(pi / Sectors) ^ 2`: the weight falls to 0 at the
+outer corners of the wedge. Each sector gives the weighted mean m and the variance of its taps; s is the standard
+deviation of the Rec.709 luma of that variance in 8 bit steps, `255 * sqrt(variance)`, at most 255. The result is
+`sum(m / (1 + s ^ Sharpness)) / sum(1 / (1 + s ^ Sharpness))`: a flat sector counts much more than a sector across an
+edge. Sharpness 0 gives the plain mean of the sectors; Sharpness is clamped to 12, where the result comes near the sector
+with the lowest variance. A smoothing is light, so the means and the variances use linear values. The alpha is reduced with
+the color, as Blur. With Radius 0, the node gives the exact input. A row names only the pins that it sets. The other pins
+keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). r is the Radius of the old node, 16 at its default.
+
+Both rows correct the same four things. The weighted mean replaces the pick of the sector with the lowest variance, so no
+hard step shows where two sectors are almost as flat. The taps are composition texels in place of tile texels. The alpha is
+reduced with the color: the old alpha was 1. The variance is the Rec.709 luma of the linear variance in place of Rec.601.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Papari | Weight Gaussian. Radius r. Samples 32. Mip `max(log2(r / 8), 0)`, 1 at the old default | The 32 taps of a sector cover the wedge evenly in place of 5 angles on each ring of 1 texel, so the node reads 256 taps in place of 640 at the old default |
+| PolynomalWeighting | Weight Polynomial. Radius r. Samples 32. Mip `max(log2(r / 8), 0)`, 1 at the old default | The polynomial is in the coordinates of the wedge, as a fraction of Radius, with eta from the width of the wedge: the old one took the texel offset on the axes of the picture, so each sector had another weight and a big Radius gave a huge weight to the far taps |
+
 ## Removed shaders
 
 These files were in the repository before this work. The project uses the package originals.
@@ -625,7 +651,7 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
    * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, and `CMiXNormalMap` with a Mip or a Shape above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, and `CMiXKuwahara` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 
