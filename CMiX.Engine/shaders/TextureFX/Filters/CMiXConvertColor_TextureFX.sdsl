@@ -1,0 +1,46 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Converts the color from one color space to another: RGB, HSV, HSL, CMYK or Oklab")]
+[Tags("hsv hsl cmyk oklab rgb")]
+shader CMiXConvertColor_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // RGB is the color. HSV, HSL and CMYK are the plain components of the encoded color. Oklab is the components of the linear color.
+    // The black of CMYK is in the alpha channel. A float output texture keeps the components as they are.
+    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Shaders")]
+    int From;
+
+    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Shaders")]
+    int To;
+
+    // Gives the linear color of the input, read as the components of the space From.
+    float3 ReadLinear(float4 src)
+    {
+        if (From == 0) // RGB
+            return src.rgb;
+        if (From == 4) // Oklab
+            return OklabToRgb(src.rgb);
+        return ToLinear(max(ToRgb(src, From), 0));
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        if (From == To)
+            return src;
+
+        float3 linearRgb = ReadLinear(src);
+
+        // The alpha holds the black of CMYK, so a conversion from CMYK gives an opaque color.
+        float alpha = src.a;
+        if (From == 3) // CMYK
+            alpha = 1;
+
+        if (To == 0) // RGB
+            return float4(linearRgb, alpha);
+        if (To == 4) // Oklab
+            return float4(RgbToOklab(linearRgb), alpha);
+
+        float4 c = FromRgb(ToPerceptual(linearRgb), To);
+        if (To == 3) // CMYK
+            return c;
+        return float4(c.xyz, alpha);
+    }
+};

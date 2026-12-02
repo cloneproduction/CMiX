@@ -1,0 +1,70 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Multiplies the color by a 4 by 4 matrix and adds an offset, in RGB, HSV, HSL, CMYK or Oklab")]
+shader CMiXColorMatrix_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The space of the matrix. RGB, HSV, HSL and CMYK use the encoded color, Oklab the linear color.
+    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Shaders")]
+    int Space;
+
+    // Each row gives one output component: the three components of Space and the alpha. In CMYK the fourth component is the black, and the alpha passes through.
+    [Default(1.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeFloat4 Row0;
+
+    [Default(0.0f, 1.0f, 0.0f, 0.0f)]
+    compose ComputeFloat4 Row1;
+
+    [Default(0.0f, 0.0f, 1.0f, 0.0f)]
+    compose ComputeFloat4 Row2;
+
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeFloat4 Row3;
+
+    // Added after the matrix.
+    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeFloat4 Offset;
+
+    // 1 clips the color and the alpha of the result to 0 to 1, as the old ColorMatrix.
+    [Default(0.0f)]
+    compose ComputeFloat Clip;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float4 row0 = Row0.Compute();
+        float4 row1 = Row1.Compute();
+        float4 row2 = Row2.Compute();
+        float4 row3 = Row3.Compute();
+        float4 offset = Offset.Compute();
+
+        float4 result = src;
+        bool identity = all(row0 == float4(1, 0, 0, 0)) && all(row1 == float4(0, 1, 0, 0)) && all(row2 == float4(0, 0, 1, 0)) && all(row3 == float4(0, 0, 0, 1));
+        if (!identity || any(offset != 0))
+        {
+            float4x4 m = float4x4(row0, row1, row2, row3);
+
+            float3 rgb = src.rgb;
+            if (Space != 4) // Oklab
+                rgb = ToPerceptual(rgb);
+            float4 c = FromRgb(rgb, Space);
+
+            if (Space == 3) // CMYK
+            {
+                c = mul(m, c) + offset;
+                result.a = src.a;
+            }
+            else
+            {
+                c = mul(m, float4(c.xyz, src.a)) + offset;
+                result.a = c.w;
+                c.w = 0;
+            }
+
+            rgb = ToRgb(c, Space);
+            // ToLinear gives NaN below -0.055, so a negative channel decodes as 0.
+            if (Space != 4) // Oklab
+                rgb = ToLinear(max(rgb, 0));
+            result.rgb = rgb;
+        }
+
+        return lerp(result, saturate(result), Clip.Compute());
+    }
+};

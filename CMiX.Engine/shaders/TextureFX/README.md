@@ -31,6 +31,14 @@ The shaders inherit `AddonShaderUtils`, `BlurUtils`, `NoiseFunctions` and `Spect
 
 A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTile` changes `streams.TexCoord` to composition UV in the vertex stage, so the body of the source stays the same. A filter adds `TileParams`, keeps `streams.TexCoord` in tile UV to sample its input, and uses the methods for its position math and its offsets.
 
+`Common/CMiXColorSpaceMath.sdsl` holds the color space conversions of the uber files:
+
+* `ToPerceptual(c)` and `ToLinear(c)`: the sRGB encode and decode. `Luma(c)`: Rec.709.
+* `RgbToHsv(c)`, `HsvToRgb(c)`, `RgbToHsl(c)`, `HslToRgb(c)`: on the encoded color.
+* `RgbToCmyk(c)` gives cyan, magenta and yellow in xyz and black in w. `CmykToRgb(c)` takes the same `float4`. On the encoded color.
+* `RgbToOklab(c)` and `OklabToRgb(c)`: on the linear color.
+* `FromRgb(rgb, space)` and `ToRgb(c, space)`: a switch on the enum `CMiX.Shaders.ColorSpace`. The fourth component is the black of CMYK, and 0 for the other spaces. The caller gives the encoded color for RGB, HSV, HSL and CMYK, and the linear color for Oklab.
+
 ## Decisions
 
 * **Pin meaning.** A pin that is a fraction of the texture stays a fraction of the composition. At the full tile, the output is identical to the original. A preview at a lower resolution with the same aspect keeps the same pin values.
@@ -81,6 +89,8 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXKeying_TextureFX.sdsl` | G2 | New. The file of Keying_Chroma | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorGrading_TextureFX.sdsl` | G2 | New. The file of ColorGrading, HSCB, Vibrance, Levels, Bias and Clamp | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXQuantize_TextureFX.sdsl` | G2, G4 (Bayer), G9 (noise) | New. The file of Quantize, Dither, Posterize and NoiseDithering. The Bayer pattern and the noise come from the integer composition texel, so they continue across the seam of two tiles | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXColorMatrix_TextureFX.sdsl` | G2 | New. The file of ColorMatrix, TransformColor and the 16 Invert modes | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXConvertColor_TextureFX.sdsl` | G2 | New. The file of ConvertColor. ConvertColorSpace keeps its own file, see the ConvertColor presets | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -175,6 +185,58 @@ The alpha of the input passes through.
 | Dither PS1 | Levels 32, Bias 0, Dither 1 | The 8 by 8 Bayer matrix replaces the 4 by 4 PS1 table, and the top level is 1 in place of 248 / 255. The amplitude is one level, with no division by Threshold |
 | Posterize | Levels: the Levels of the old node + 1. Softness: the Smooth of the old node | The steps run on encoded values. One Levels for the three channels replaces the Levels per channel. The old Dithering read the tile UV, not a pixel pattern: Dither replaces it. Phase and the HSV, HSL and CMYK color spaces have no pin |
 | NoiseDithering | Levels 256, Dither 1, Dither Noise 1 | The integer hash of the composition texel replaces the sine hash of the tile pixel, so the noise is the same on every machine. One noise value for the three channels replaces one per channel. The grain exponent and the Uniform mode go. Time has no pin: Offset moves the noise |
+
+### ColorMatrix
+
+The matrix runs on the components of Space: the encoded color for RGB, HSV, HSL and CMYK, the linear color for Oklab.
+Each row gives one output component from the three components and the alpha, then Offset is added. In CMYK the fourth
+component is the black, and the alpha passes through. The default is the exact input: the identity rows, Offset 0, Clip 0.
+A row names only the pins that it sets. The other pins keep their defaults, Space is RGB, Blend Mode is Normal and Mix is
+(1, 1, 1, 1).
+
+For the Factor f of the old Invert, each -1 of a row becomes 1 - 2f and each 1 of Offset becomes f. For Invert Hue, the
+offset is 0.5 f. InvertAlpha of the old node had no effect: the code dropped its result. Row3 (0, 0, 0, -1) with the
+Offset w 1 inverts the alpha in every space except CMYK. A matrix with an offset gives all 16 modes of the old Invert.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ColorMatrix | Space: RGB for the RGBA type of the old node, HSL for HSLA, HSV for HSVA, CMYK for CMYK. Row0 to Row3: Channel0 to Channel3 of the old node. Clip 1 | The matrix runs on encoded values in place of linear values. The default is the identity in place of rows of 1. Clip is on the result color, not on the components, so a hue above 1 turns around in place of a stop at red |
+| TransformColor | Row0 to Row3: the columns 0 to 3 of the Transform of the old node. Clip 0 | The old node multiplied the color as a row vector, `mul(color, Transform)`, so a row of this file is a column of the old matrix. The matrix runs on encoded values |
+| Invert RGB | Row0 (-1, 0, 0, 0), Row1 (0, -1, 0, 0), Row2 (0, 0, -1, 0), Offset (1, 1, 1, 0) | The invert runs on encoded values, as the Invert pin of ColorGrading |
+| Invert Red | Row0 (-1, 0, 0, 0), Offset (1, 0, 0, 0) | As Invert RGB |
+| Invert Green | Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert RGB |
+| Invert Blue | Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | As Invert RGB |
+| Invert Red Green | Row0 (-1, 0, 0, 0), Row1 (0, -1, 0, 0), Offset (1, 1, 0, 0) | As Invert RGB |
+| Invert Red Blue | Row0 (-1, 0, 0, 0), Row2 (0, 0, -1, 0), Offset (1, 0, 1, 0) | As Invert RGB |
+| Invert Green Blue | Row1 (0, -1, 0, 0), Row2 (0, 0, -1, 0), Offset (0, 1, 1, 0) | As Invert RGB |
+| Invert Value | Space HSV, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | The value of the encoded color in place of the linear color |
+| Invert Lightness | Space HSL, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | The old mode read the hue, the chroma and the value, and wrote them back as hue, saturation and lightness, so the hue and the saturation changed too. Now only the HSL lightness changes |
+| Invert Saturation | Space HSL, Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert Lightness: the HSL saturation in place of the chroma. A grey gets saturation 1 and hue 0, so it turns red, as in the old mode |
+| Invert Hue | Space HSV, Offset (0.5, 0, 0, 0) | The complementary hue with the same saturation and value. The old mode mirrored the color around its mean, 2 * mean - c, which changed the saturation and the value. The rows (-1/3, 2/3, 2/3, 0), (2/3, -1/3, 2/3, 0), (2/3, 2/3, -1/3, 0) in RGB give that mirror |
+| RGB Shift | Row0 (1/3, -2/3, -2/3, 0), Row1 (-2/3, 1/3, -2/3, 0), Row2 (-2/3, -2/3, 1/3, 0), Offset (1, 1, 1, 0) | The same math as the old mode, Invert RGB then Invert Hue, c + 1 - 2 * mean, on encoded values |
+| Invert Cyan | Space CMYK, Row0 (-1, 0, 0, 0), Offset (1, 0, 0, 0) | The CMYK of the encoded color, with no clamp of the components to 1e-8 |
+| Invert Magenta | Space CMYK, Row1 (0, -1, 0, 0), Offset (0, 1, 0, 0) | As Invert Cyan |
+| Invert Yellow | Space CMYK, Row2 (0, 0, -1, 0), Offset (0, 0, 1, 0) | As Invert Cyan |
+| Invert Black | Space CMYK, Row3 (0, 0, 0, -1), Offset (0, 0, 0, 1) | As Invert Cyan |
+
+### ConvertColor
+
+The input is read as the components of From, and the output is written as the components of To. RGB is the color.
+HSV, HSL and CMYK are the plain components of the encoded color. Oklab is the components of the linear color. The black
+of CMYK is in the alpha channel: To CMYK writes it there, From CMYK reads it there and gives an opaque color. The other
+conversions keep the alpha. From and To are RGB by default, and the same From and To give the exact input. The
+components need a float output texture: an sRGB texture encodes them again.
+
+| Preset | From | To | What the preset corrects |
+|---|---|---|---|
+| HSVtoRGB | HSV | RGB | The components are of the encoded color, and the result decodes to linear values |
+| HSLtoRGB | HSL | RGB | As HSVtoRGB |
+| RGBtoHSV | RGB | HSV | The HSV of the encoded color in place of the linear color |
+| RGBtoHSL | RGB | HSL | As RGBtoHSV |
+
+No mode of ConvertColorSpace maps to this file. The six modes encode or decode the RGB values with the sRGB curve or a
+Gamma, and this file always reads and writes RGB as the linear color. ConvertColorSpace keeps its own file (plan, phase 7).
+Its Gamma pin has no pin here: ColorGrading has Gamma.
 
 ## Removed shaders
 
