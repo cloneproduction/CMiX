@@ -1,0 +1,124 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a square or hex grid between two colors: lines on the cell borders, a dot in each cell or a flat value per cell")]
+[Tags("grid, square, hex, lines, dots, cells, lattice")]
+shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The distance between two cell centers, in composition texels.
+    [Default(64.0f)]
+    compose ComputeFloat Size;
+
+    // Moves each row by this part of a cell. 0.5 with Row Height 0.866 gives hex.
+    [Default(0.0f)]
+    compose ComputeFloat Stagger;
+
+    // The distance between two rows, as a part of Size.
+    [Default(1.0f)]
+    compose ComputeFloat RowHeight;
+
+    // Turns the grid around the composition center, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat GridRotation;
+
+    // The width of a line of Lines, in composition texels.
+    [Default(2.0f)]
+    compose ComputeFloat Line;
+
+    // The soft edge of a line or a dot, in composition texels. It mixes in linear light.
+    [Default(1.0f)]
+    compose ComputeFloat Softness;
+
+    // 0 Lines, 1 Dots, 2 Cells.
+    int Shape = 0;
+
+    // The radius of a dot of Dots, as a part of Size.
+    [Default(0.25f)]
+    compose ComputeFloat Dot;
+
+    // Another seed gives other values of Cells, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // The background, and the value 0 of Cells.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The line or the dot, and the value 1 of Cells.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The part of a box of softness texels, centered at the distance d, that is inside a band of the given width around 0.
+    float BandCoverage(float d, float width, float softness)
+    {
+        float s = max(softness, 1e-3);
+        float overlap = min(d + s * 0.5, width * 0.5) - max(d - s * 0.5, -width * 0.5);
+        return saturate(overlap / s);
+    }
+
+    // The distance of local to the border between its cell and the neighbour cell at the offset n.
+    float BisectorDistance(float2 local, float2 n)
+    {
+        float len = max(length(n), 1e-3);
+        return len * 0.5 - abs(dot(local, n)) / len;
+    }
+
+    // The distance of local to the nearest border of its cell. local is in the grid, not turned.
+    // The neighbours are the next cell of the row and the two nearest cells of the next row.
+    float BorderDistance(float2 local, float size, float stagger, float rowHeight)
+    {
+        float rh = size * rowHeight;
+        float shift = frac(stagger) * size;
+        float d = BisectorDistance(local, float2(size, 0));
+        d = min(d, BisectorDistance(local, float2(shift, rh)));
+        return min(d, BisectorDistance(local, float2(shift - size, rh)));
+    }
+
+    // Turns Local of the lattice back into the grid.
+    float2 GridLocal(float2 local, float gridRotation)
+    {
+        float a = gridRotation * 6.2831853;
+        return float2(local.x * cos(a) + local.y * sin(a), -local.x * sin(a) + local.y * cos(a));
+    }
+
+    // A line on the cell borders. The coverage is light: the soft edge mixes in linear light.
+    float4 Lines(LatticeHit hit, float size, float stagger, float rowHeight, float gridRotation, float4 a, float4 b)
+    {
+        float d = BorderDistance(GridLocal(hit.Local, gridRotation), size, stagger, rowHeight);
+        return lerp(a, b, BandCoverage(d, max(Line.Compute(), 0), Softness.Compute()));
+    }
+
+    // A dot at the cell center. The coverage is light: the soft edge mixes in linear light.
+    float4 Dots(LatticeHit hit, float size, float4 a, float4 b)
+    {
+        float diameter = 2 * max(Dot.Compute(), 0) * size;
+        return lerp(a, b, BandCoverage(length(hit.Local), diameter, Softness.Compute()));
+    }
+
+    // A flat value per cell from the hash of its index. The value is a level: the lerp runs on encoded values, then decodes.
+    float4 Cells(LatticeHit hit, float4 a, float4 b)
+    {
+        float n = Hash(hit.Index, clamp(Seed.Compute(), 0, 65535));
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+
+    float4 Core(float2 cuv)
+    {
+        float size = max(Size.Compute(), 1);
+        float stagger = Stagger.Compute();
+        float rowHeight = max(RowHeight.Compute(), 0.01);
+        float gridRotation = GridRotation.Compute();
+        LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, size, stagger, rowHeight, gridRotation);
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        switch (Shape)
+        {
+            case 1:  return Dots(hit, size, a, b);                                          // Dots
+            case 2:  return Cells(hit, a, b);                                               // Cells
+            default: return Lines(hit, size, stagger, rowHeight, gridRotation, a, b);       // Lines
+        }
+    }
+};

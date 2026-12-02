@@ -131,6 +131,8 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXKuwahara_TextureFX.sdsl` | G3, Mip | New. The file of Kuwahara_Papari and Kuwahara_PolynomalWeighting; the square Kuwahara keeps its own file. Sectors wedges of a disk of Radius composition texels, Samples taps in each wedge at one mip level. The node reads Sectors times Samples taps: 128 at the defaults, 256 at most. The old Papari read 640 taps at its default Radius 16 (8 sectors, 16 rings, 5 angles); the timing against it is a check in vvvv. The alpha is reduced with the color | `Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Sources/CMiXNoise_TextureFX.sdsl` | G1, G9 | New. The file of Noise and Grain_Source. A value, gradient or white noise between two colors. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock. White hashes the integer composition texel | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float. White is exact |
 | `Sources/CMiXFbm_TextureFX.sdsl` | G1, G9 | New. Fbm, new; Lava and BubbleNoise keep their own files. A sum of up to 8 octaves of a value or gradient noise, plain or ridged, between two colors. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
+| `Sources/CMiXVoronoi_TextureFX.sdsl` | G1, G9 | New. The file of Voronoi_Border, Voronoi_Dots and Voronoi_Inside. A cellular noise between two colors: one point per cell from the integer hash of the cell, the nearest and the second nearest point of the 3 by 3 cells around the pixel. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
+| `Sources/CMiXGrid_TextureFX.sdsl` | G1, G4 | New. The file of Square and Hex. The lattice of `CMiXLatticeCells` in composition texels, centered on the composition center: lines on the cell borders, a dot in each cell or a flat value per cell | 0 | Yes. In Cells, a cell edge can move by one pixel between two machines: the index of a cell is the floor of a float |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -646,6 +648,39 @@ Noise. A row names only the pins that it sets. The other pins keep their default
 |---|---|---|
 | Fbm | The defaults | New. A fractal noise, soft clouds |
 | Ridged | Ridged 1 | New. Sharp ridges where each octave crosses 0.5 |
+
+### Voronoi
+
+Voronoi reads the position `cuv * aspect * Scale + Offset`: Scale cells per composition height, square cells on any
+composition. Each cell has one point from the integer hash of the cell and Seed. The point turns on a circle of radius
+0.25 cell around a hashed center, and Time 1 is one turn, so the points move smoothly with the shared time pin. Jitter
+0 puts every point on its cell center. Metric is Euclid, Manhattan or Chebyshev. Output Distance is the distance to the
+nearest point, Border the second distance less the first, CellId a flat hash per cell, Inside `Inside` rings from the
+cell border to the point. InsideFade 1 fades the rings out toward the border. Contrast, Bias and the colors are as in
+Noise. A row names only the pins that it sets. The other pins keep their defaults. For a band of width w that fades
+over f (f at least 0.01): Contrast `1 / f`, Bias `(0.5 - w) / f - 0.5`, so the value is 0 below w and 1 above w + f.
+The old Size is cells per composition, so Scale is Size.y. The old Time was in radians, so Time is the old Time / 6.283.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Voronoi_Border | Output Border. w 2 LineWidth, f 2 LineFade. ColorA the old ColorB, ColorB the old ColorA | The line is where the two nearest points are at the same distance: the second distance less the first is about twice the old distance to the border, so it works with every Metric. The integer hash replaces the sine hash, so the points are the same on every machine |
+| Voronoi_Dots | Output Distance. w PointSize, f PointFade. ColorA the old ColorB, ColorB the old ColorA | The dot is round on any composition: the cells are square. The integer hash replaces the sine hash |
+| Voronoi_Inside | Output Inside. Inside: the old Inside / 12.57. InsideFade 1 | The rings go from 0 to 1. The old value grew without a limit with InsideFade and went below 0, and the old defaults gave a flat ColorB |
+
+### Grid
+
+Grid is the lattice of `CMiXLatticeCells`: Size composition texels between two cell centers, Row Height times Size
+between two rows, each row moved by Stagger cells, turned by Grid Rotation around the composition center. A cell center
+is at the composition center, so the grid is the same on every machine. Shape Lines draws a line of Line texels on the
+cell borders, Dots a dot of radius Dot times Size at each center, Cells a flat hash per cell from Seed. Softness is in
+composition texels, and the soft edge of a line or a dot mixes in linear light. The value of Cells is a level, so its lerp
+runs on encoded colors. ColorA is the background, ColorB the line or the dot. A row names only the pins that it sets. The
+other pins keep their defaults. R is `CompositionResolution`.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Square | Size R.y / Scale.y. Line `(1 - SquareSize) * Size`. ColorA the old SquareColor, ColorB the old BackgroundColor | The squares are the cells between wide lines. The cells are square on any composition, and a cell center is at the composition center. Softness 1 replaces the hard step |
+| Hex | Size `1.732 * R.y / CellCount.y`. Stagger 0.5. Row Height 0.866. Line `2 * CellSize * R.y / CellCount.y` | The cells are regular hexagons on any composition: the old Aspect pin had no effect. The old default CellSize 5 covered every cell with the background; the new default shows the lines |
 
 ## Removed shaders
 

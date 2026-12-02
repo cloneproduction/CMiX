@@ -1,0 +1,133 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a cellular noise between two colors: the distance to the nearest point, the cell borders, a flat value per cell or rings inside the cells")]
+[Tags("voronoi, worley, cellular, cells, border, dots")]
+shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The number of cells per composition height. The cells are square on any composition.
+    [Default(8.0f)]
+    compose ComputeFloat Scale;
+
+    // Moves the cells, in cells.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin: each point turns on a circle in its cell, 1 is one turn.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives other points, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // 0 puts each point on the center of its cell, a square grid. 1 puts it anywhere in its cell.
+    [Default(1.0f)]
+    compose ComputeFloat Jitter;
+
+    // 0 Euclid, 1 Manhattan, 2 Chebyshev.
+    int Metric = 0;
+
+    // 0 Distance, 1 Border, 2 CellId, 3 Inside. The cases of VoronoiValue say what each output gives.
+    int Output = 0;
+
+    // The number of rings of Inside from the cell border to the point.
+    [Default(1.0f)]
+    compose ComputeFloat Inside;
+
+    // 0 keeps the full contrast of the rings of Inside. 1 fades them out toward the cell border.
+    [Default(0.0f)]
+    compose ComputeFloat InsideFade;
+
+    // Scales the value around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the value after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the value 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the value 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The point of the cell: a hashed center in the cell and a turn of radius 0.25 around it. It stays in the cell.
+    float2 FeaturePoint(int2 cell, float seed, float time, float jitter)
+    {
+        float2 center = float2(Hash3(int3(cell, 0), seed), Hash3(int3(cell, 1), seed)) - 0.5;
+        float angle = 6.2831853 * (Hash3(int3(cell, 2), seed) + time);
+        float2 turn = float2(cos(angle), sin(angle));
+        return float2(cell) + 0.5 + jitter * (0.5 * center + 0.25 * turn);
+    }
+
+    float MetricDistance(float2 d)
+    {
+        switch (Metric)
+        {
+            case 1:  return abs(d.x) + abs(d.y);                 // Manhattan
+            case 2:  return max(abs(d.x), abs(d.y));             // Chebyshev
+            default: return length(d);                           // Euclid
+        }
+    }
+
+    // 0 at the cell border, Inside rings toward the point. InsideFade multiplies the rings by the distance to the border.
+    float InsideValue(float border)
+    {
+        float rings = 0.5 - 0.5 * cos(6.2831853 * Inside.Compute() * border);
+        return rings * lerp(1, saturate(border), saturate(InsideFade.Compute()));
+    }
+
+    // The 3 by 3 cells around p keep the nearest and the second nearest point. p is in cells.
+    float VoronoiValue(float2 p, float seed)
+    {
+        float time = Time.Compute();
+        float jitter = saturate(Jitter.Compute());
+        int2 home = int2(floor(p));
+        int2 nearest = home;
+        float first = 1e9;
+        float second = 1e9;
+        for (int dy = -1; dy <= 1; dy++)
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            int2 cell = home + int2(dx, dy);
+            float d = MetricDistance(FeaturePoint(cell, seed, time, jitter) - p);
+            if (d < first)
+            {
+                second = first;
+                first = d;
+                nearest = cell;
+            }
+            else if (d < second)
+            {
+                second = d;
+            }
+        }
+
+        switch (Output)
+        {
+            case 1:  return second - first;                      // Border
+            case 2:  return Hash3(int3(nearest, 3), seed);       // CellId
+            case 3:  return InsideValue(second - first);         // Inside
+            default: return first;                               // Distance
+        }
+    }
+
+    // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
+        float n = VoronoiValue(p, seed);
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};
