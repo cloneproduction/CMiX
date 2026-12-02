@@ -21,7 +21,7 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
     compose ComputeFloat Seed;
 
     // 0 Value. 1 Gradient.
-    int Kind;
+    int Kind = 1;
 
     // Scales the noise around 0.5.
     [Default(1.0f)]

@@ -624,28 +624,28 @@ reduced with the color: the old alpha was 1. The variance is the Rec.709 luma of
 
 The noise reads the position `(cuv * aspect * Scale + Offset, Time)`: Scale cells per composition height, square cells
 on any composition, and Time as the third axis, so the noise changes smoothly in time. Kind Value is a value noise,
-Kind Gradient a Perlin style gradient noise, both from 0 to 1. Kind White is one hash per integer composition texel and
-per whole unit of Time: Scale, Offset and Transform do not apply to it. Contrast scales the noise around 0.5, then Bias
+Kind Gradient (the default) a Perlin style gradient noise, both from 0 to 1. Kind White is one hash per integer composition texel and
+per whole unit of Time, so a frame counter on Time gives new grain each frame: Scale, Offset and Transform do not apply to it. Contrast scales the noise around 0.5, then Bias
 adds to it. The noise is a level: 0.5 shows as mid grey, so the lerp from ColorA to ColorB runs on encoded colors and
 decodes at the end. The alpha is the lerp of the two alphas. A row names only the pins that it sets. The other pins keep
 their defaults. Z is the Z of the old node, s its Seed.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Noise | Kind Gradient. Scale 4. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind |
+| Noise | Scale 4. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind |
 | Grain_Source | Kind White. Seed s. ColorB (0, 1, 0, 1) | The integer hash of the composition texel replaces the sine hash of the UV, so the grain is the same on every machine and the same in every tile. One hash replaces the luma of three. Time steps the grain |
 
 ### Fbm
 
-Fbm sums Octaves octaves of the noise of Kind (Value or Gradient) at the position of Noise. Each octave multiplies the
+Fbm sums Octaves octaves of the noise of Kind (Value, or Gradient by default) at the position of Noise. Each octave multiplies the
 frequency by Lacunarity and the amplitude by Gain. Ridged 1 folds each octave to `1 - abs(2n - 1)`, a value between is a
 lerp. The sum is divided by the sum of the amplitudes, so it stays in 0 to 1. Contrast, Bias and the colors are as in
 Noise. A row names only the pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Fbm | Kind Gradient | New. A fractal noise, soft clouds |
-| Ridged | Kind Gradient. Ridged 1 | New. Sharp ridges where each octave crosses 0.5 |
+| Fbm | The defaults | New. A fractal noise, soft clouds |
+| Ridged | Ridged 1 | New. Sharp ridges where each octave crosses 0.5 |
 
 ## Removed shaders
 

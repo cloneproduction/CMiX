@@ -20,8 +20,8 @@ shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
     [Default(0.0f)]
     compose ComputeFloat Seed;
 
-    // 0 Value. 1 Gradient. 2 White: one value per composition texel. Scale, Offset and Transform do not apply to White.
-    int Kind;
+    // 0 Value. 1 Gradient. 2 White: one value per composition texel, new at each whole unit of Time, so a frame counter gives new grain each frame. Scale, Offset and Transform do not apply to White.
+    int Kind = 1;
 
     // Scales the noise around 0.5.
     [Default(1.0f)]
