@@ -1,0 +1,70 @@
+﻿[Category("Filter.Blur")]
+[Summary("Blurs the input with taps on a disk at a mip level: the mean, the min or the max of the taps")]
+[Tags("blur, max, min, dilate, erode, morphology")]
+[WantsMips("Texture0")]
+shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXValueRead
+{
+    // The radius of the disk in composition texels. With Radius 0 and Mip 0, the node gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Radius;
+
+    // The number of taps on the disk, 1 to 64. The first tap is at the center.
+    int Samples = 16;
+
+    // The mip level of every read. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // -1 gives the min of the taps, 0 the mean, 1 the max. A value between is a lerp of the mean and the end.
+    [Default(0.0f)]
+    compose ComputeFloat Reduce;
+
+    // 0 Channel: the min or the max of each channel. 1 Pixel: the whole tap with the min or the max Read value.
+    int ReduceBy;
+
+    // The value that picks the tap when Reduce By is Pixel.
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int Read;
+
+    // The weight of the mean from the center to the edge of the disk. 0 is a flat disk, 1 falls smoothly to 0 at the edge.
+    [Default(1.0f)]
+    compose ComputeFloat Softness;
+
+    // pi * (3 - sqrt(5)) in radians.
+    static const float GoldenAngle = 2.39996323;
+
+    // A Vogel spiral: tap i is at the distance sqrt(i / count) and at the angle i * GoldenAngle. Each tap covers the same area.
+    float2 KernelOffset(int i, int count)
+    {
+        float distance = sqrt(float(i) / float(max(count, 1)));
+        float angle = float(i) * GoldenAngle;
+        return distance * float2(cos(angle), sin(angle));
+    }
+
+    // lerp(1, (1 - d * d) ^ 2, Softness), with d the distance of the tap from the center as a fraction of Radius.
+    override float KernelWeight(float2 offset)
+    {
+        float falloff = 1 - saturate(dot(offset, offset));
+        return lerp(1, falloff * falloff, saturate(Softness.Compute()));
+    }
+
+    // The kernel reduces the alpha with the color, as the old blurs do.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float radius = max(Radius.Compute(), 0);
+        float mip = max(Mip.Compute(), 0);
+        if (radius == 0 && mip == 0)
+            return src;
+
+        int samples = clamp(Samples, 1, 64);
+        if (radius == 0)
+            samples = 1;
+
+        float reduce = clamp(Reduce.Compute(), -1, 1);
+        switch (ReduceBy)
+        {
+            case 1:  return ReducePixel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip, Read);   // Pixel
+            default: return ReduceKernel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip);        // Channel
+        }
+    }
+};

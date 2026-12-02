@@ -1,27 +1,79 @@
-shader CMiXKernelReduce : Texturing, CMiXTileParams
+shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
 {
-    // Each file places the points of its kernel: a disk, a line, a path. An offset of 1 is one composition texel.
+    // Each file places the points of its kernel: a disk, a line, a path. An offset of 1 is radius composition texels.
     abstract float2 KernelOffset(int i, int count);
 
-    // reduce: -1 the min, 0 the mean, 1 the max. radius is in composition texels: the pad reach. mip is the level of each read.
-    float4 ReduceKernel(Texture2D t, SamplerState linearSampler, float2 cuv, float radius, int samples, float reduce, float mip)
+    // The weight of a tap in the mean. offset is the KernelOffset of the tap. The min and the max take no weight.
+    float KernelWeight(float2 offset)
     {
-        float4 sum = 0;
-        float4 lo = 1e9;
-        float4 hi = -1e9;
-        for (int i = 0; i < samples; i++)
-        {
-            float2 at = CompositionToTileUV(cuv + KernelOffset(i, samples) * radius / CompositionResolution);
-            float4 c = t.SampleLevel(linearSampler, at, mip);
-            sum += c;
-            lo = min(lo, c);
-            hi = max(hi, c);
-        }
+        return 1;
+    }
 
-        float4 mean = sum / max(samples, 1);
+    // The tile UV of a tap. radius is in composition texels.
+    float2 KernelUV(float2 cuv, float2 offset, float radius)
+    {
+        return CompositionToTileUV(cuv + offset * radius / max(CompositionResolution, 1));
+    }
+
+    float4 ReduceEnds(float4 mean, float4 lo, float4 hi, float reduce)
+    {
         if (reduce >= 0)
             return lerp(mean, hi, reduce);
 
         return lerp(mean, lo, -reduce);
+    }
+
+    // reduce: -1 the min, 0 the mean, 1 the max, per channel. radius is in composition texels: the pad reach. mip is the level of each read.
+    float4 ReduceKernel(Texture2D t, SamplerState linearSampler, float2 cuv, float radius, int samples, float reduce, float mip)
+    {
+        float4 sum = 0;
+        float weights = 0;
+        float4 lo = 1e9;
+        float4 hi = -1e9;
+        for (int i = 0; i < samples; i++)
+        {
+            float2 offset = KernelOffset(i, samples);
+            float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
+            float w = KernelWeight(offset);
+            sum += c * w;
+            weights += w;
+            lo = min(lo, c);
+            hi = max(hi, c);
+        }
+
+        return ReduceEnds(sum / max(weights, 1e-5), lo, hi, reduce);
+    }
+
+    // As ReduceKernel, but the min and the max are the whole tap with the lowest or the highest ReadValue: its color and its alpha.
+    float4 ReducePixel(Texture2D t, SamplerState linearSampler, float2 cuv, float radius, int samples, float reduce, float mip, int read)
+    {
+        float4 sum = 0;
+        float weights = 0;
+        float4 lo = 0;
+        float4 hi = 0;
+        float loValue = 1e9;
+        float hiValue = -1e9;
+        for (int i = 0; i < samples; i++)
+        {
+            float2 offset = KernelOffset(i, samples);
+            float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
+            float w = KernelWeight(offset);
+            sum += c * w;
+            weights += w;
+
+            float value = ReadValue(c, read);
+            if (value < loValue)
+            {
+                loValue = value;
+                lo = c;
+            }
+            if (value > hiValue)
+            {
+                hiValue = value;
+                hi = c;
+            }
+        }
+
+        return ReduceEnds(sum / max(weights, 1e-5), lo, hi, reduce);
     }
 };

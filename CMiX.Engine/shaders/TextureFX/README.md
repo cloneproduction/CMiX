@@ -47,6 +47,12 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 
 `Common/CMiXShapeDistance.sdsl` holds `Shape(p, sides, star, roundness, aspect, rotation)`: 1 is the edge, below 1 is inside. Step 5.1 did not change it.
 
+`Common/CMiXKernelReduce.sdsl` reduces the taps of a kernel. A file places the taps with `KernelOffset(i, count)`: an offset of 1 is `radius` composition texels. Every tap reads the tile with `SampleLevel` at the level `mip`, so a read clamps at the tile edge.
+
+* `ReduceKernel(t, sampler, cuv, radius, samples, reduce, mip)`: per channel. `reduce` -1 gives the min, 0 the weighted mean, 1 the max. A value between is a lerp of the mean and the end.
+* `ReducePixel(..., mip, read)`: as `ReduceKernel`, but the min and the max are the whole tap with the lowest or the highest `ReadValue`: its color and its alpha. Step 6.1 added it for Blur, and `CMiXValueRead` as a base of the mixin.
+* `KernelWeight(offset)`: the weight of a tap in the mean. The default is 1, so the mean of a file that does not override it stays the plain mean. The min and the max take no weight. Step 6.1 added it for Blur.
+
 ## Decisions
 
 * **Pin meaning.** A pin that is a fraction of the texture stays a fraction of the composition. At the full tile, the output is identical to the original. A preview at a lower resolution with the same aspect keeps the same pin values.
@@ -107,6 +113,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXDisplace_TextureFX.sdsl` | G5 bounded, the Map on Input 2 reads the same tile or a whole picture | New. The file of Displace, Displace_Normal, Displace_Height, DistortFlow, DisplaceChannel and DisplaceWarp. The map is read at the position of the pixel and encoded, so the neutral value is the value the user sees | `1.42 * Amount * (1 + abs(Chromatic)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. A float map above 1 reaches more | Yes. Mode Radial is single machine: its offset grows with the distance from the composition center. Transform rotation and scale are single machine |
 | `Filters/CMiXLens_TextureFX.sdsl` | G5 unbounded for Polar, and for Twirl beyond the pad | New. The file of Twirl, Magnify and PolarToCartesian, and Rings. One read of the input, around one Center, in composition heights. The read clamps to the edge of the input: the Mirror and Repeat samplers of the old nodes are gone | Twirl `2 * Radius * R.y`, Magnify `Radius * abs(1 - 2 ^ -Magnify) * R.y`, Rings `abs(Rings) * R.y`, the sum when several are on, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. Polar reads across the composition | Yes, while the reach is inside the pad. Polar is single machine. Twirl, Magnify and Rings beyond the pad are single machine. Transform rotation and scale are single machine |
 | `Filters/CMiXWave_TextureFX.sdsl` | G5 bounded, G9 for Noise | New. The file of Wave_Warp and DistortSin. One read of the input, at a position in composition heights. The noise reads the composition position, so it is the same on every machine. The read clamps to the edge of the input: the mirror sampler of Wave_Warp is gone | `abs(Amplitude) * (1 + abs(Cross)) * (1 + abs(OctaveScale) + ... + abs(OctaveScale) ^ (Octaves - 1)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXBlur_TextureFX.sdsl` | G3, Mip | New. The file of the AddonBlur passes, BlurNoMips, BlurMips, the BlurMax passes, Dilate and Erode. One pass reads up to 64 taps on a disk at one mip level. The old blur is a chain of three passes of 9 taps; one node with more taps replaces it. A chain of three nodes gives the old look of each pass, and its pad reach is the sum of the three reaches. Mip is a level, not a fraction of the size, so every machine reads the same level | `Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -425,6 +432,28 @@ the Time of the old node.
 | Wave_Warp_Noise | Angle -0.25. Sharpness -1. Frequency 0. Noise 0.25. NoiseScale 200 * W. Amplitude H / 2 | The offset is a smooth value noise along y in place of a hard random band per row, and the noise hashes the composition position in place of a sine hash of the UV. T has no match: the noise does not change in time |
 | DistortSin | Angle -0.25. Cross 1. Frequency `2 ^ (3 + Frequency + Shape * Iterations / 2) / (2 pi)` (1.96 at the defaults). Amplitude `Amount * 2 ^ -(3 + Frequency + Shape * Iterations / 2)` (0.04 at the defaults). Octaves: Iterations. OctaveScale 0.5 | One frequency in composition heights for x and y: the old wave along x was stretched by the aspect. Each octave doubles the frequency: the old Shape set a ratio of `2 ^ -Shape` per iteration. The two waves share one Phase. The unused map on Texture1 is gone |
 
+### Blur
+
+Samples taps lie on a disk of Radius composition texels: tap i is at the distance `sqrt(i / Samples) * Radius` and at
+the angle `i * pi * (3 - sqrt(5))`, a Vogel spiral, so each tap covers the same area. The first tap is at the center.
+Every tap reads the input at the mip level Mip. Reduce -1 gives the min of the taps, 0 the mean, 1 the max; a value
+between is a lerp of the mean and the end. Reduce By Channel takes the min or the max of each channel. Reduce By Pixel
+takes the whole tap with the lowest or the highest Read value: its color and its alpha. The weight of a tap in the mean
+is `lerp(1, (1 - d * d) ^ 2, Softness)`, with d the distance of the tap as a fraction of Radius: 0 is a flat disk, 1 falls
+smoothly to 0 at the edge. The min and the max take no weight. The kernel reduces the alpha with the color, as the old
+blurs do. A blur is an amount of light, so it runs on linear values. With Radius 0 and Mip 0, the node gives the exact
+input. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is
+(1, 1, 1, 1). S is the Strength of the old node, W its Width, L is `log2(max R)`. A Mip below 0 reads level 0.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| AddonBlur | Radius `0.93 * 2 ^ (S * L)`. Mip `S * L - 2`. Samples 48 | One node replaces the chain of AddonBlurPass1, 2 and 3: 48 taps at the mip of pass 1 fill the disk, and the level comes from the composition, not from the size of the tile |
+| BlurNoMips | Radius `1.86 * 2 ^ (S * L)`. Samples 64 | The taps fill a disk with a smooth weight in place of 9 taps at two distances, and the offset comes from the composition, not from the size of the tile |
+| BlurMips | Mip `S * L` | The level comes from the composition, so every machine reads the same level |
+| BlurMax | Reduce 1. Reduce By Channel. Radius `0.93 * 2 ^ (W * L)`. Mip `W * L - 2`. Samples 32 | One node replaces the three passes, and the max starts at the first tap, not at 0, so a negative value of a float input stays |
+| Dilate | Reduce 1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | The taps fill a disk, the luma is Rec.709 on the encoded color in place of Rec.601 on the linear color, the picked tap gives its alpha too, and MinThreshold and MaxThreshold have no pin: every pixel takes the picked tap |
+| Erode | Reduce -1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | As Dilate, with the tap of the lowest luma |
+
 ## Removed shaders
 
 These files were in the repository before this work. The project uses the package originals.
@@ -466,7 +495,7 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
    * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX` and `HeightShadows_Pass1_CMiX`, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX` and `CMiXBlur` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 
