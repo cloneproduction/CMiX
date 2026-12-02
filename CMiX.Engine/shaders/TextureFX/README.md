@@ -91,6 +91,8 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXQuantize_TextureFX.sdsl` | G2, G4 (Bayer), G9 (noise) | New. The file of Quantize, Dither, Posterize and NoiseDithering. The Bayer pattern and the noise come from the integer composition texel, so they continue across the seam of two tiles | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorMatrix_TextureFX.sdsl` | G2 | New. The file of ColorMatrix, TransformColor and the 16 Invert modes | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXConvertColor_TextureFX.sdsl` | G2 | New. The file of ConvertColor. ConvertColorSpace keeps its own file, see the ConvertColor presets | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXToneMapping_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The file of ToneMapping_Reinhard, Reinhard_Modified, Exponential, Logarithmic | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXToneMappingChannel_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The file of ToneMapping_Linear, Filmic_ALU | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -237,6 +239,37 @@ components need a float output texture: an sRGB texture encodes them again.
 No mode of ConvertColorSpace maps to this file. The six modes encode or decode the RGB values with the sRGB curve or a
 Gamma, and this file always reads and writes RGB as the linear color. ConvertColorSpace keeps its own file (plan, phase 7).
 Its Gamma pin has no pin here: ColorGrading has Gamma.
+
+### ToneMapping
+
+The curve runs on the Rec.709 luminance of the linear color, and the color is scaled by the ratio of the two luminances,
+so it keeps its hue. The result is a display value, kept linear. Exposure is in stops and is multiplied by Key Value /
+Average Luminance. The old files read the average luminance from Texture1. It is now the pin Average Luminance, a value
+that the patch supplies, 1 by default. Amount 0 gives the exact input. A row names only the pins that it sets. The other
+pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). The alpha of the input passes through.
+
+The old pins: Auto Exposure 0 is Exposure. Auto Exposure 1 is Key Value with the measured Average Luminance. Bloom
+Threshold t is Exposure minus t. Luminance Saturation is Saturation. Max Value is Max Value, 1.25 by default as before.
+Auto Exposure 2 (the key 1.03 - 2 / (2 + log10(average + 1))) and Auto Exp React have no pin: the patch computes them
+from the measured value.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Reinhard | Curve Reinhard, Amount 1 | The luminance uses the Rec.709 weights of the linear color in place of the Rec.601 weights. The old default Luminance Saturation 0 gave grey: Saturation 1 keeps the color. Reinhard is Reinhard Modified with a high White Level |
+| Reinhard_Modified | Curve ReinhardModified, White Level 4, Amount 1 | As Reinhard. The old default White Level 0 divided by zero. At White Level 1 the curve does not change the luminance |
+| Exponential | Curve Exponential, Amount 1 | As Reinhard. The old default White Level 0 gave white |
+| Logarithmic | Curve Logarithmic, Amount 1 | As Reinhard. The old default White Level 0 divided by zero |
+
+### ToneMappingChannel
+
+The curve runs on each channel of the linear color, so a bright color goes to white. Exposure, Key Value, Average
+Luminance and Max Value are the same as in ToneMapping, and the old Texture1 average luminance is the pin Average
+Luminance here too. Amount 0 gives the exact input. The alpha of the input passes through.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Linear | Curve Linear, Amount 1 | The exposure and the clamp to Max Value, as the old node. The average luminance is a pin |
+| Filmic_ALU | Curve FilmicALU, Amount 1 | The same curve of John Hable. The average luminance is a pin |
 
 ## Removed shaders
 

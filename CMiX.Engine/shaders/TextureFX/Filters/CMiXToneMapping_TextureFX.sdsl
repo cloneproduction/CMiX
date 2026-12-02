@@ -1,0 +1,64 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Maps a high range of light into the display range with a curve on the luminance: Reinhard, Reinhard Modified, Exponential or Logarithmic")]
+[Tags("tonemap hdr reinhard exposure")]
+shader CMiXToneMapping_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The curve runs on the luminance of the linear color. The color keeps its hue: it is scaled by the ratio of the two luminances.
+    // The result is a display value, kept linear, so the next filter and the sRGB write stay correct.
+    // Amount 0 gives the exact input. The presets set Amount 1.
+    int Curve;
+
+    // In stops, on linear values.
+    [Default(0.0f)]
+    compose ComputeFloat Exposure;
+
+    // The luminance that the average of the picture maps to. The exposure is multiplied by Key Value / Average Luminance.
+    [Default(1.0f)]
+    compose ComputeFloat KeyValue;
+
+    // The average luminance of the whole composition, a global statistic that the patch supplies.
+    [Default(1.0f)]
+    compose ComputeFloat AverageLuminance;
+
+    // The luminance that maps to white. Reinhard Modified, Exponential and Logarithmic use it.
+    [Default(1.0f)]
+    compose ComputeFloat WhiteLevel;
+
+    // The power of the color ratio. 1 keeps the saturation, 0 gives grey.
+    [Default(1.0f)]
+    compose ComputeFloat Saturation;
+
+    // Clamps each channel of the result to 0 to Max Value.
+    [Default(1.25f)]
+    compose ComputeFloat MaxValue;
+
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    float MapLuminance(float l)
+    {
+        float white = max(WhiteLevel.Compute(), 1e-3);
+        switch (Curve)
+        {
+            case 1: return l * (1 + l / (white * white)) / (1 + l); // ReinhardModified
+            case 2: return 1 - exp(-l / white);                     // Exponential
+            case 3: return log10(1 + l) / log10(1 + white);         // Logarithmic
+            default: return l / (1 + l);                            // Reinhard
+        }
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float exposure = exp2(Exposure.Compute()) * max(KeyValue.Compute(), 0) / max(AverageLuminance.Compute(), 1e-3);
+        float3 c = max(src.rgb, 0) * exposure;
+
+        float l = max(Luma(c), 1e-4);
+        float3 ratio = c / l;
+        float saturation = Saturation.Compute();
+        if (saturation != 1)
+            ratio = pow(max(ratio, 1e-5), saturation);
+
+        float3 mapped = clamp(MapLuminance(l) * ratio, 0, max(MaxValue.Compute(), 0));
+        return float4(lerp(src.rgb, mapped, Amount.Compute()), src.a);
+    }
+};
