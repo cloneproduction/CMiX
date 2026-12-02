@@ -413,11 +413,32 @@ The owner shortened the process after S8: the other spike questions are settled 
 | 3.5 | The test patch of the owner, described in the README: old node and preset side by side, the difference, the frame time, the four tile tests of the README | `CMiX.Engine/shaders/TextureFX/README.md` section "Uber test patch" | 1 | none | the template runs on Threshold against the old Threshold | `Documents the test patch of the uber shaders` |
 | 3.6 | `CMiXThreshold_TextureFX.sdsl`: Read, Low, High, Softness, Blur (a mip level), Invert, the gradient strip as `Input 2`, Cycles, Phase; the README row; the preset table: Threshold, Pulse, Keying_Luma, Shadows, Midtones, Highlights, Keying_Channel. The open spike points are answered here and recorded in section 1.1: the enum pins and a restart, an unconnected strip, `[DontConvertToLinearOnRead("Name")]`, Mix fed by a texture sampler, the four sample modes, the GPU timing method and its noise, the cost of the strip read and of the `ValueRead` switch, whether the compiler drops an unused read | `Filters/CMiXThreshold_TextureFX.sdsl`, the README | 3 | `ShaderRuleTests` | a picture in, the threshold out; a grey ramp cuts at 0.5; Mix 0.5; Multiply; a translation; the strip connected and not; the timing against the old Threshold; the four tile tests (G2, reach 0) | `Adds the Threshold uber shader` |
 
+### Phase 3, the patch side: the owner patches, the agent guides
+
+The engine is the work of the owner (decision of 2026-12-01). These steps run in vvvv, one at a time, with the agent
+as the guide. The audit `shader-audit.md` (2026-12-02) gives the reasons: section 1 for the pipeline facts, section 5
+for the color space.
+
+| Step | What the owner does in the patch | What to look at | Why |
+|---|---|---|---|
+| P1 | An `Info (Texture)` on the output of every source class (Texture, the video player, Liquish, Gradient, CheckerBoard, GradientMesh) | the format is a `_Float` or a `_SRgb` one; a plain `_UNorm` is a finding | a plain UNorm texture runs every filter on encoded values, nothing decodes it (audit 5) |
+| P2 | A source with a 50 % grey color pin, a pipet on a float output | 0.214 in a float texture, 128 in an sRGB texture | a color pin must arrive linear |
+| P3 | The `Threshold` class of the engine: the Core members Read (`CMiX.Shaders.Read`), Low, High, Softness, Blur, Invert, Cycles, Phase into the pins of the `CMiXThreshold` node; the Core `Ramp` baked into a strip of 256 by 1 texels on Input 2 | the strip format is `R8G8B8A8_UNorm_SRgb`; the stops lerp in encoded values at the bake; the default ramp gives black to white on the old Threshold image | a plain UNorm strip shows a mid grey stop at 21 % (audit 5) |
+| P4 | The five `BlendMode` nodes of the patch (four in the definitions, one in the main document) on `CMiX.Shaders.BlendMode` | no red node; the modes of a saved project keep their names | the Core enum is gone since 0f48c2510; the integers are the same |
+| P5 | The test patch of step 3.5 on Threshold: the old node and the new one side by side, the difference, the frame time, the four tile tests | the acceptance list of `shader-audit.md` section 4 shows nothing | the gate of phase 4 |
+| P6, per wave step | The Core filter class of the engine on the new node: the old VL.Addons node goes, the pins of the new one come from the Core members, Mix from Opacity and Blend Mode from the Blend card | the Blend card works for that filter for the first time | the card is read by Pulse and GeometryFX only today (audit 1) |
+| P7, with 6.12 | Pulse and GeometryFX on `CMiXBlend` in place of the VL.Addons `Blend` mixer | a half transparent top layer at the right brightness | the VL.Addons `BlendOperations` has the compositing error (audit 1, B4, B5) |
+
 ### Phase 4: wave 1, the per pixel files
 
 The lowest risk: no gather, no position. Each step is one file, its README row (category, pad reach, single machine
 pins, the presets and what each one corrects) and its preset table. One Opus subagent per step. Each step passes the
 comparison and the timing of the owner before the next step starts.
+
+Every step of phases 4 to 7 carries two more inputs in its brief: the row of its file in `shader-audit.md` section 4,
+the defects of the old shader it must not repeat, and the color space rule of section 5, with the line that says which
+of its pins are a level (encoded) and which are light (linear). The step is done when the owner's test patch shows
+none of the listed defects.
 
 | Step | File | Presets | Complexity | Test | Owner checks | Commit |
 |---|---|---|---|---|---|---|
