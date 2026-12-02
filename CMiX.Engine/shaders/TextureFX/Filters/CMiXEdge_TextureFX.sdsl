@@ -1,0 +1,176 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Finds the edges of the input with one of five methods and colors the edge value with the ramp on Input 2")]
+[Tags("edge, sobel, charcoal, outline, stylize")]
+[WantsMips("Texture0")]
+shader CMiXEdge_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLookup
+{
+    // 0 Sobel, 1 MotorSaw, 2 AieKick, 3 CharcoalTinted, 4 Charcoal.
+    int Method;
+
+    // The distance of the taps in composition texels, the same on both axes.
+    [Default(1.0f)]
+    compose ComputeFloat Radius;
+
+    // The mip level of every tap. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // Multiplies the edge value.
+    [Default(1.0f)]
+    compose ComputeFloat Gain;
+
+    // Subtracts from the edge value. A value below Threshold gives 0.
+    [Default(0.0f)]
+    compose ComputeFloat Threshold;
+
+    // The width of the round knee at Threshold. 0 gives a sharp knee.
+    [Default(0.0f)]
+    compose ComputeFloat Softness;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // The color ramp: a strip of colors, one texel high. The node shows it as Input 2. With no strip, the edge value is a grey.
+    stage Texture2D Ramp;
+
+    [Default(1.0f)]
+    compose ComputeFloat Cycles;
+
+    [Default(0.0f)]
+    compose ComputeFloat Phase;
+
+    // 0 colors each channel of the edge on its own. 1 colors the luma of the edge.
+    [Default(0.0f)]
+    compose ComputeFloat Desaturate;
+
+    // Reads the input at an offset in composition texels.
+    float4 Tap(float2 cuv, float2 offset, float mip)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
+    }
+
+    // The Sobel kernel. The factor 3/4 keeps the value of the old node on a straight edge.
+    float3 Sobel(float2 cuv, float r, float mip)
+    {
+        float3 tl = Tap(cuv, float2(-r, -r), mip).rgb;
+        float3 tm = Tap(cuv, float2( 0, -r), mip).rgb;
+        float3 tr = Tap(cuv, float2( r, -r), mip).rgb;
+        float3 ml = Tap(cuv, float2(-r,  0), mip).rgb;
+        float3 mr = Tap(cuv, float2( r,  0), mip).rgb;
+        float3 bl = Tap(cuv, float2(-r,  r), mip).rgb;
+        float3 bm = Tap(cuv, float2( 0,  r), mip).rgb;
+        float3 br = Tap(cuv, float2( r,  r), mip).rgb;
+
+        float3 gx = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
+        float3 gy = (bl + 2 * bm + br) - (tl + 2 * tm + tr);
+        return 0.75 * sqrt(gx * gx + gy * gy);
+    }
+
+    // The center against five neighbours: a high pass.
+    float3 MotorSaw(float2 cuv, float r, float mip)
+    {
+        float3 neighbours = Tap(cuv, float2(r, 0), mip).rgb
+                          + Tap(cuv, float2(r, r), mip).rgb
+                          + Tap(cuv, float2(-r, -r), mip).rgb
+                          + Tap(cuv, float2(-r, 0), mip).rgb
+                          + Tap(cuv, float2(0, r), mip).rgb;
+        return 3 * (5 * Tap(cuv, float2(0, 0), mip).rgb - neighbours);
+    }
+
+    // The color times the length of its change to the next taps, after aiekick (shadertoy MdGGRt).
+    float3 AieKick(float2 cuv, float r, float mip)
+    {
+        float4 c = Tap(cuv, float2(0, 0), mip);
+        float4 change = abs(Tap(cuv, float2(r, 0), mip) - c) + abs(Tap(cuv, float2(0, r), mip) - c);
+        return c.rgb * length(change) * 5;
+    }
+
+    // The sum of the channel changes to the right tap and to the lower tap.
+    float ChangeSum(float2 cuv, float r, float mip, float3 c)
+    {
+        float3 right = Tap(cuv, float2(r, 0), mip).rgb;
+        float3 down = Tap(cuv, float2(0, r), mip).rgb;
+        return dot(abs(c - right) + abs(c - down), float3(1, 1, 1));
+    }
+
+    // The type 3 of the old Edge node: a band of the change, times the color.
+    float3 CharcoalTinted(float2 cuv, float r, float mip)
+    {
+        float3 c = Tap(cuv, float2(0, 0), mip).rgb;
+        float f = saturate(ChangeSum(cuv, r, mip, c) - 0.1);
+        return (1 - f) * f * c * 10;
+    }
+
+    // The old Charcoal node: the change itself.
+    float3 Charcoal(float2 cuv, float r, float mip)
+    {
+        float3 c = Tap(cuv, float2(0, 0), mip).rgb;
+        float f = ChangeSum(cuv, r, mip, c);
+        return float3(f, f, f);
+    }
+
+    float3 Edge(float2 cuv, float r, float mip)
+    {
+        switch (Method)
+        {
+            case 1:  return MotorSaw(cuv, r, mip);          // MotorSaw
+            case 2:  return AieKick(cuv, r, mip);           // AieKick
+            case 3:  return CharcoalTinted(cuv, r, mip);    // CharcoalTinted
+            case 4:  return Charcoal(cuv, r, mip);          // Charcoal
+            default: return Sobel(cuv, r, mip);             // Sobel
+        }
+    }
+
+    // 0 below threshold - softness, v - threshold above threshold + softness, a parabola between.
+    float Knee(float v, float threshold, float softness)
+    {
+        float x = v - threshold;
+        if (softness <= 0)
+            return max(x, 0);
+
+        if (x <= -softness)
+            return 0;
+
+        if (x >= softness)
+            return x;
+
+        return (x + softness) * (x + softness) / (4 * softness);
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float radius = max(Radius.Compute(), 0);
+        float mip = max(Mip.Compute(), 0);
+
+        // An edge is light: the methods, Gain and Threshold work on linear values.
+        float3 e = Edge(cuv, radius, mip) * Gain.Compute();
+        float threshold = Threshold.Compute();
+        float softness = Softness.Compute();
+        e = float3(Knee(e.r, threshold, softness), Knee(e.g, threshold, softness), Knee(e.b, threshold, softness));
+        e = saturate(lerp(e, Luma(e), Desaturate.Compute()));
+
+        // The ramp position is a level, so it is encoded: a black to white strip gives the edge value back.
+        float invert = Invert.Compute();
+        float3 p = ToPerceptual(e);
+        p = lerp(p, 1 - p, invert);
+        float luma = Luma(e);
+        float pa = ToPerceptual(float3(luma, luma, luma)).x;
+        pa = lerp(pa, 1 - pa, invert);
+
+        // An unconnected texture has the size 0. Then the ramp is black to white.
+        uint width, height;
+        Ramp.GetDimensions(width, height);
+        if (width == 0)
+            return float4(ToLinear(p), src.a);
+
+        // Each channel looks up its own position. The alpha looks up the position of the luma.
+        float cycles = Cycles.Compute();
+        float phase = Phase.Compute();
+        float red = LookupGradient(Ramp, LinearClamp, p.r, cycles, phase, 0).r;
+        float green = LookupGradient(Ramp, LinearClamp, p.g, cycles, phase, 0).g;
+        float blue = LookupGradient(Ramp, LinearClamp, p.b, cycles, phase, 0).b;
+        float alpha = LookupGradient(Ramp, LinearClamp, pa, cycles, phase, 0).a;
+        return float4(red, green, blue, alpha * src.a);
+    }
+};

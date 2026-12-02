@@ -116,6 +116,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXBlur_TextureFX.sdsl` | G3, Mip | New. The file of the AddonBlur passes, BlurNoMips, BlurMips, the BlurMax passes, Dilate and Erode. One pass reads up to 64 taps on a disk at one mip level. The old blur is a chain of three passes of 9 taps; one node with more taps replaces it. A chain of three nodes gives the old look of each pass, and its pad reach is the sum of the three reaches. Mip is a level, not a fraction of the size, so every machine reads the same level | `Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXMotion_TextureFX.sdsl` | G5, Mip, the FlowMap on Input 2 reads the same tile or a whole picture | New. The file of BlurDirectional, BlurRadialPass, BlurFlow, Blur_Radial_3D and Glow_Radial. Up to 64 taps along one path from each pixel, at one mip level: a straight line, a zoom and a spin around Center, and a flow from the map. The map is read once, at the texel center of the pixel | the longest tap: `(abs(Length) + 0.71 * abs(Flow)) * R.y`, plus Zoom `abs(Zoom) * D` and Spin `2 pi * abs(Spin) * D`, with D the distance of the pixel to Center in composition texels, plus `2 ^ Mip`, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`. Zoom and Spin read across the composition: beyond the pad they are single machine. Transform rotation and scale are single machine |
 | `Filters/CMiXSpread_TextureFX.sdsl` | G5, Mip | New. The file of CircleSpreadSampling, LinearSpreadSampling and RandomSpreadSampling. Up to 64 copies of the input around each pixel, at one mip level, folded one by one with Tap Blend: on a line, on a circle or at random places. The random places hash the copy index and Seed. The hash does not depend on the pixel, so G9 does not apply | `Width * R.y`, plus `2 ^ Mip`, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`. Jitter is the same on every machine. Transform rotation and scale are single machine |
+| `Filters/CMiXEdge_TextureFX.sdsl` | G3, Mip, the ramp on Input 2 | New. The file of Edge and Charcoal. Five methods find the edge from taps at Radius composition texels on both axes, at one mip level. The edge value goes through Gain and Threshold and colors the ramp on Input 2. With no ramp, the edge value is a grey. Mip is a level, not a fraction of the size, so every machine reads the same level. AieKick takes the change to the next taps in place of `fwidth` | `Radius + 2 ^ Mip` on each axis, plus the Transform reach. Every method reads at most Radius away on each axis: Sobel and MotorSaw read the corners, `1.42 * Radius` on the diagonal | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -501,6 +502,34 @@ that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix i
 | LinearSpread | Curve 0. Width `a * Width / 2` of the old node. Count and Tap Blend: the Count and the type of the old node | The length is in composition heights, so it is the same on every tile: the old Width was in tile texture units. Angle turns the line: the old line was horizontal only. Phase has no pin: Phase 0. Center has no pin: the Transform moves the read |
 | RandomSpread | Jitter 1. Width `Width.y` of the old node. Seed: the Seed of the old node. Count and Tap Blend: the Count and the type of the old node | Sharp copies at one place each for the whole picture, as the old node. The places are in a round disk, not in a box of two widths, and come from an integer hash in place of a sine hash. Center has no pin: the Transform moves the read |
 
+### Edge
+
+Method finds the edge from taps at Radius composition texels on both axes. Every tap reads the input at the mip level
+Mip. Sobel has the weights 1, 2, 1, times 3/4. MotorSaw is the center times 5 less five neighbours, times 3. AieKick is
+the color times the length of its change to the right tap and to the lower tap, times 5. CharcoalTinted is the type 3 of
+the old Edge node: `(1 - f) * f * color * 10`, with f the sum of the channel changes to the right tap and to the lower
+tap, less 0.1. Charcoal is the old Charcoal node: that sum alone. The edge is light, so the methods, Gain and Threshold
+run on linear values. The edge value is `max(Gain * edge - Threshold, 0)`; Softness rounds the knee. Desaturate 1 takes
+the luma of the edge. The value is clamped to 0 to 1 and encoded, and each channel looks up its own position on the
+ramp. The alpha looks up the position of the luma, times the alpha of the input. With no ramp, the edge value is a grey.
+A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is
+(1, 1, 1, 1). B, C, Bg, Ed and r are the Brightness, the Contrast, the BackgroundColor, the EdgeColor and the Radius of
+the old node. Desaturate is 1 when the old Desaturate was on.
+
+Every Edge row corrects the same four things. The mip comes from the Mip pin: the old node took `log2(max R) * r`,
+which read the 1 by 1 mip at Radius 1 and found no edge. The taps are r composition texels on both axes: the old ones
+were 1.78 times wider on x on a 16:9 composition. The value is clamped before the ramp: the old lerp of Bg and Ed was
+not clamped. The alpha of the result is the alpha of the ramp times the alpha of the input: the old alpha became 1. The two stop ramp blends Bg and
+Ed in encoded space, as every ramp; the old lerp was linear.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Edge_Sobel | Method Sobel. Radius r. Mip `max(log2(r), 0)`. Gain `(B + 1) * (C + 1)` (4 at the old defaults). Threshold `C / 2` (0.5). Ramp Bg to Ed | The kernel has the Sobel weights: the old one had the weights 1, 1, 1, so a diagonal edge differs |
+| Edge_MotorSaw | Method MotorSaw. Radius, Mip, Gain, Threshold and Ramp as Edge_Sobel | The fifth neighbour is at (0, Radius): the old one was at 0.001 of the tile, so it changed with the size of the tile |
+| Edge_AieKick | Method AieKick. Radius, Mip, Gain, Threshold and Ramp as Edge_Sobel | The change to the taps at Radius replaces `fwidth`, so the tiles need no 2^L alignment and Radius sets the width |
+| Edge_Charcoal | Method CharcoalTinted. Radius 1. Mip `max(log2(r), 0)`. Gain, Threshold and Ramp as Edge_Sobel | The step is one composition texel in place of one tile texel, and the alpha is not the square of the input alpha times 10 |
+| Charcoal | Method Charcoal. Radius: the Strength of the old node. Threshold 0.2. Ramp Bg to Ed | The fixed 0.2 is the Threshold, and the step is in composition texels in place of tile texels |
+
 ## Removed shaders
 
 These files were in the repository before this work. The project uses the package originals.
@@ -542,7 +571,7 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
    * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX` and `CMiXBlur` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur` and `CMiXEdge` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 
