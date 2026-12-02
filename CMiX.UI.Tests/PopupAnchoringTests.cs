@@ -3,8 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -16,7 +18,7 @@ namespace CMiX.UI.Tests
     {
         private static readonly Rect WindowBounds = new(0, 0, 300, 200);
 
-        private static (Window Window, Button Button) Show(double top = 20, Control? extra = null)
+        private static (Window Window, Button Button) Show(double top = 20, Control? extra = null, double height = 200)
         {
             var button = new Button
             {
@@ -29,7 +31,7 @@ namespace CMiX.UI.Tests
             if (extra != null)
                 panel.Children.Add(extra);
 
-            return (TestWindow.Show(panel, 300, 200), button);
+            return (TestWindow.Show(panel, 300, height), button);
         }
 
         // The box of the tooltip is the first border of its template. It has the room of the shadow around it.
@@ -186,6 +188,236 @@ namespace CMiX.UI.Tests
             var at = child.TranslatePoint(default, window)!.Value;
             Assert.Equal(52, at.Y, 0.51);
             Assert.Equal(80 - 50, at.X, 0.51);
+        }
+
+        // The headless screen is 1920 by 1280. A window of the full height lets a test put a button near the bottom of the screen.
+        private const double ScreenHeight = 1280;
+
+        private static double Stitched => (double)Application.Current!.FindResource("SpacingStitched")!;
+
+        // A card in the room of the shadow, as a popup frame has it.
+        private static Border Framed(Control card) => new() { Padding = PopupFrame.ShadowMargin, Child = card };
+
+        private static Rect RectIn(Window window, Control control) =>
+            new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
+
+        private static Popup OpenAt(Window window, Button button, Control card, PopupPlace place, PopupAnchor anchor)
+        {
+            var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
+            ((Panel)button.Parent!).Children.Add(popup);
+            PopupAnchoring.Use(popup, place, anchor);
+            popup.Open();
+            Dispatcher.UIThread.RunJobs();
+            return popup;
+        }
+
+        [AvaloniaFact]
+        public void Use_APopupAMenuOrAFlyoutAtAPlace_GivesThemTheCustomPlacement()
+        {
+            var popup = new Popup();
+            var menu = new ContextMenu();
+            var flyout = new Flyout();
+            var anchor = PopupAnchor.Button(new Button());
+
+            PopupAnchoring.Use(popup, PopupPlace.UnderButton, anchor);
+            PopupAnchoring.Use(menu, PopupPlace.UnderCursor, anchor);
+            PopupAnchoring.Use(flyout, PopupPlace.BesideRow, anchor);
+
+            Assert.Equal(PlacementMode.Custom, popup.Placement);
+            Assert.NotNull(popup.CustomPopupPlacementCallback);
+            Assert.Equal(PlacementMode.Custom, menu.Placement);
+            Assert.NotNull(menu.CustomPopupPlacementCallback);
+            Assert.Equal(PlacementMode.Custom, flyout.Placement);
+            Assert.NotNull(flyout.CustomPopupPlacementCallback);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithRoomBelow_JoinsTheCardUnderTheButtonAndPublishesTheSideBottom()
+        {
+            var (window, button) = Show();
+            var card = new Border { Width = 100, Height = 40 };
+
+            var popup = OpenAt(window, button, card, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            Assert.Equal(new Point(40, 20 + 24 + Stitched), RectIn(window, card).TopLeft);
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetSide(popup));
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetSide(popup.Child!));
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithNoRoomBelow_OpensAboveAndPublishesTheSideTop()
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var card = new Border { Width = 100, Height = 200 };
+
+            var popup = OpenAt(window, button, card, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            Assert.Equal(ScreenHeight - 60 - Stitched, RectIn(window, card).Bottom, 0.51);
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(popup));
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(popup.Child!));
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonAboveAndTheCardShrinks_KeepsTheSideOfTheOpen()
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var card = new Border { Width = 100, Height = 200 };
+            var popup = OpenAt(window, button, card, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            card.Height = 10;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(popup));
+            Assert.Equal(ScreenHeight - 60 - Stitched, RectIn(window, card).Bottom, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonACardTallerThanTheRoom_GivesTheChildTheMostHeight()
+        {
+            var (window, button) = Show(top: 600, height: ScreenHeight);
+            var card = new Border { Width = 100, Height = 2000 };
+
+            var popup = OpenAt(window, button, new ScrollViewer { Content = card }, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            var shadow = PopupFrame.ShadowMargin;
+            var room = ScreenHeight - 8 - (600 + 24 + Stitched);
+            Assert.Equal(room + shadow.Top + shadow.Bottom, ((Control)popup.Child!).MaxHeight, 0.51);
+            Assert.Equal(room, RectIn(window, (Control)((Border)popup.Child!).Child!).Height, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderCursorWithAnAnchorRow_PutsTheMiddleOfTheRowOnThePoint()
+        {
+            var (window, button) = Show();
+            var row = new Border { Height = 30 };
+            MenuAnchor.SetIsAnchor(row, true);
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, row, new Border { Height = 20 } } };
+
+            OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), null));
+
+            var middle = RectIn(window, row).Center;
+            Assert.Equal(new Point(150, 100), middle);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderCursorAndARowIsAddedAboveTheAnchorRow_PlacesTheCardAgain()
+        {
+            var (window, button) = Show();
+            var row = new Border { Height = 30 };
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, row } };
+            OpenAt(window, button, card, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), row));
+
+            card.Children.Insert(0, new Border { Height = 40 });
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(100, RectIn(window, row).Center.Y, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_BesideRow_PutsTheCardAtTheRightOfTheCardAndTheFirstRowOnTheRow()
+        {
+            var row = new Border { Height = 24 };
+            var holder = new StackPanel
+            {
+                Width = 120,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(20, 50, 0, 0),
+                Children = { new Border { Height = 30 }, row },
+            };
+            var (window, button) = Show(extra: holder);
+            var first = new ListBoxItem { Content = "First" };
+            var card = new StackPanel { Width = 100, Children = { new TextBlock { Text = "Title" }, first } };
+
+            var popup = OpenAt(window, button, card, PopupPlace.BesideRow, PopupAnchor.Row(row, holder));
+
+            Assert.Equal(20 + 120, RectIn(window, card).X, 0.51);
+            Assert.Equal(50 + 30, RectIn(window, first).Y, 0.51);
+            Assert.Equal(PopupSide.Right, PopupAnchoring.GetSide(popup));
+        }
+
+        [AvaloniaFact]
+        public void Close_APopupAtAPlace_ClearsTheSideAndTheMostHeight()
+        {
+            var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var popup = OpenAt(window, button, new Border { Width = 100, Height = 200 }, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            popup.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(popup.IsSet(PopupAnchoring.SideProperty));
+            Assert.False(((Control)popup.Child!).IsSet(Layoutable.MaxHeightProperty));
+        }
+
+        [AvaloniaFact]
+        public void Place_SetOnAPopup_OpensItUnderItsPlacementTarget()
+        {
+            var (window, button) = Show();
+            var card = new Border { Width = 100, Height = 40 };
+            var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
+            ((Panel)button.Parent!).Children.Add(popup);
+
+            PopupAnchoring.SetPlace(popup, PopupPlace.UnderButton);
+            popup.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(PlacementMode.Custom, popup.Placement);
+            Assert.Equal(new Point(40, 20 + 24 + Stitched), RectIn(window, card).TopLeft);
+        }
+
+        [AvaloniaFact]
+        public void Place_Cleared_GivesThePopupItsOwnPlacementBack()
+        {
+            var popup = new Popup();
+
+            PopupAnchoring.SetPlace(popup, PopupPlace.UnderButton);
+            PopupAnchoring.SetPlace(popup, null);
+
+            Assert.Equal(PlacementMode.Bottom, popup.Placement);
+            Assert.Null(popup.CustomPopupPlacementCallback);
+        }
+
+        // The default ComboBox gets its place from a style setter on its template popup. Near the bottom of the screen its list opens above.
+        [AvaloniaFact]
+        public void Place_FromAStyleOnTheComboBoxPopupWithNoRoomBelow_OpensTheListAboveTheBox()
+        {
+            var baseTheme = (ControlTheme)Application.Current!.FindResource(typeof(ComboBox))!;
+            var theme = new ControlTheme(typeof(ComboBox))
+            {
+                BasedOn = baseTheme,
+                Children =
+                {
+                    new Style(x => x.Nesting().Template().OfType<Popup>().Name("PART_Popup"))
+                    {
+                        Setters = { new Setter(PopupAnchoring.PlaceProperty, PopupPlace.UnderButton) },
+                    },
+                },
+            };
+            var combo = new ComboBox
+            {
+                Theme = theme,
+                ItemsSource = Enumerable.Range(1, 10).Select(i => "Item " + i).ToArray(),
+                Width = 200,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, ScreenHeight - 60, 0, 0),
+            };
+            var window = TestWindow.Show(new Panel { Children = { combo } }, 400, ScreenHeight);
+
+            combo.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var popup = combo.GetVisualDescendants().OfType<Popup>().First(part => part.Name == "PART_Popup");
+            var frame = (Control)popup.Child!;
+            var shadow = PopupFrame.ShadowMargin;
+            var box = RectIn(window, combo);
+            var list = RectIn(window, frame).Deflate(shadow);
+            Assert.True(popup.IsOpen);
+            Assert.Equal(PlacementMode.Custom, popup.Placement);
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(popup));
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(frame));
+            Assert.Equal(box.Top - Stitched, list.Bottom, 0.51);
+            Assert.Equal(box.Left, list.Left, 0.51);
         }
 
         [AvaloniaFact]

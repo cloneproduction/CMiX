@@ -13,7 +13,8 @@ namespace CMiX.UI.Popups
     // it is a y. When it is null, the middle of the anchor is used (the pointer gives a value for a tooltip).
     // AlignOffset is the distance from the start of the card to the point of the card that lines up with Along. When it is null,
     // the middle of the card lines up. TipInset is the least distance between the tip and a corner of the card.
-    // AnchorRowOffset is the distance from the top of the card to the middle of the anchor row (UnderCursor).
+    // AnchorRowOffset is the distance from the top of the card to the middle of the anchor row (UnderCursor), or to the top of
+    // the first row (BesideRow).
     // LockedSide is the side chosen on open. When it is set, the side is not chosen again. Alignment is the edge of the button
     // that the card lines up with (UnderButton).
     public readonly record struct PlacementRequest(

@@ -2,11 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Diagnostics;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
+using CMiX.UI.Menus;
+using CMiX.UI.Themes;
+using PositionerAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor;
 
 namespace CMiX.UI.Popups
 {
@@ -127,13 +134,267 @@ namespace CMiX.UI.Popups
             // The popup starts Shadow before the card. The rectangle is one point, and the popup hangs from it to the bottom right.
             var corner = new Point(result.Position.X - Shadow.Left, result.Position.Y - Shadow.Top);
             placement.AnchorRectangle = new Rect(corner, new Size(1, 1));
-            placement.Anchor = PopupAnchor.TopLeft;
+            placement.Anchor = PositionerAnchor.TopLeft;
             placement.Gravity = PopupGravity.BottomRight;
             placement.Offset = default;
             placement.ConstraintAdjustment = PopupPositionerConstraintAdjustment.None;
 
             Last = result;
             Placed?.Invoke(result);
+        }
+
+        // The side of the anchor where the card of a popup is, on the popup and on its child. A frame and a toggle read it.
+        public static readonly AttachedProperty<PopupSide> SideProperty =
+            AvaloniaProperty.RegisterAttached<Control, PopupSide>("Side", typeof(PopupAnchoring), PopupSide.Bottom);
+
+        public static void SetSide(Control control, PopupSide value) => control.SetValue(SideProperty, value);
+        public static PopupSide GetSide(Control control) => control.GetValue(SideProperty);
+
+        // The place of a popup, for a style setter. The anchor is the placement target of the popup, as a button.
+        public static readonly AttachedProperty<PopupPlace?> PlaceProperty =
+            AvaloniaProperty.RegisterAttached<Popup, PopupPlace?>("Place", typeof(PopupAnchoring));
+
+        public static void SetPlace(Popup popup, PopupPlace? value) => popup.SetValue(PlaceProperty, value);
+        public static PopupPlace? GetPlace(Popup popup) => popup.GetValue(PlaceProperty);
+
+        private static readonly ConditionalWeakTable<Popup, PopupAnchoring> placedByStyle = new();
+
+        private readonly PopupPlace place;
+        private readonly PopupAnchor? anchor;
+        private readonly Func<Popup?> popupOf;
+
+        // The state of one open popup: the frozen anchor, the locked side, and the last request.
+        private Rect? frozenAnchor;
+        private Rect frozenBounds;
+        private double frozenGap;
+        private PopupSide? lockedSide;
+        private PlacementRequest? used;
+        private Popup? followed;
+        private Control? followedChild;
+
+        static PopupAnchoring()
+        {
+            PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
+        }
+
+        public PopupAnchoring()
+        {
+            popupOf = () => null;
+        }
+
+        private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, Func<Popup?> popupOf)
+        {
+            this.place = place;
+            this.anchor = anchor;
+            this.popupOf = popupOf;
+        }
+
+        // Makes a popup open at a place.
+        public static PopupAnchoring Use(Popup popup, PopupPlace place, PopupAnchor anchor) => Attach(popup, place, anchor);
+
+        // Makes a flyout open at a place.
+        public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupPlace place, PopupAnchor anchor)
+        {
+            var anchoring = new PopupAnchoring(place, anchor, () => HostedPopup(flyout));
+            flyout.Placement = PlacementMode.Custom;
+            flyout.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
+            flyout.Opened += anchoring.OnOpened;
+            flyout.Closed += anchoring.OnClosed;
+            return anchoring;
+        }
+
+        // Makes a context menu open at a place.
+        public static PopupAnchoring Use(ContextMenu menu, PopupPlace place, PopupAnchor anchor)
+        {
+            var anchoring = new PopupAnchoring(place, anchor, () => menu.Parent as Popup);
+            menu.Placement = PlacementMode.Custom;
+            menu.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
+            menu.Opened += anchoring.OnOpened;
+            menu.Closed += anchoring.OnClosed;
+            return anchoring;
+        }
+
+        // A popup without an anchor opens at its placement target, as a button.
+        private static PopupAnchoring Attach(Popup popup, PopupPlace place, PopupAnchor? anchor)
+        {
+            var anchoring = new PopupAnchoring(place, anchor, () => popup);
+            popup.Placement = PlacementMode.Custom;
+            popup.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
+            popup.Opened += anchoring.OnOpened;
+            popup.Closed += anchoring.OnClosed;
+            return anchoring;
+        }
+
+        private static void FollowPlace(Popup popup)
+        {
+            if (placedByStyle.TryGetValue(popup, out var old))
+            {
+                popup.Opened -= old.OnOpened;
+                popup.Closed -= old.OnClosed;
+                popup.ClearValue(Popup.PlacementProperty);
+                popup.ClearValue(Popup.CustomPopupPlacementCallbackProperty);
+                placedByStyle.Remove(popup);
+            }
+
+            if (GetPlace(popup) is { } place)
+                placedByStyle.Add(popup, Attach(popup, place, null));
+        }
+
+        // The popup of a flyout, while the flyout is open.
+        private static Popup? HostedPopup(PopupFlyoutBase flyout) =>
+            (flyout as IPopupHostProvider)?.PopupHost?.Presenter?.Child?.Parent as Popup;
+
+        // The anchor and the bounds are read once, on open. The side is chosen once, when the card has a size.
+        private void PlaceAtThePlace(CustomPopupPlacement placement)
+        {
+            if (placement.Target is not Control target)
+                return;
+
+            if (frozenAnchor == null)
+            {
+                var opened = anchor ?? PopupAnchor.Button(target);
+                frozenAnchor = opened.RectFor(target);
+                frozenBounds = WorkingAreaOf(opened.ScreenOf(target));
+                frozenGap = GapOf(target);
+            }
+
+            var popup = popupOf();
+            var card = new Size(
+                Math.Max(0, placement.PopupSize.Width - Shadow.Left - Shadow.Right),
+                Math.Max(0, placement.PopupSize.Height - Shadow.Top - Shadow.Bottom));
+            var request = new PlacementRequest(frozenAnchor.Value, card, frozenBounds, PopupSide.Bottom, frozenGap, Margin,
+                AnchorRowOffset: RowOffset(popup?.Child, card), LockedSide: lockedSide);
+            var result = PopupPlacement.Place(place, request);
+            if (lockedSide == null && card.Height > 0)
+                lockedSide = result.Side;
+
+            var corner = new Point(result.Position.X - Shadow.Left, result.Position.Y - Shadow.Top);
+            placement.AnchorRectangle = new Rect(corner, new Size(1, 1));
+            placement.Anchor = PositionerAnchor.TopLeft;
+            placement.Gravity = PopupGravity.BottomRight;
+            placement.Offset = default;
+            placement.ConstraintAdjustment = PopupPositionerConstraintAdjustment.None;
+
+            used = request;
+            Last = result;
+            Publish(popup, result);
+            Placed?.Invoke(result);
+        }
+
+        // UnderButton is joined to its button. The other places touch their anchor.
+        private double GapOf(Control target)
+        {
+            if (place == PopupPlace.UnderButton)
+                return ThemeResource.Get(target, "SpacingStitched", 0d);
+
+            return 0;
+        }
+
+        // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideRow.
+        private double RowOffset(Control? content, Size card)
+        {
+            if (content == null || place == PopupPlace.UnderButton)
+                return 0;
+
+            if (place == PopupPlace.BesideRow)
+            {
+                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && row is MenuItem or ListBoxItem);
+                if (first?.TranslatePoint(default, content) is { } top)
+                    return top.Y - Shadow.Top;
+
+                return 0;
+            }
+
+            var anchorRow = anchor?.AnchorRow
+                ?? content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && MenuAnchor.GetIsAnchor(row));
+            if (anchorRow?.TranslatePoint(new Point(0, anchorRow.Bounds.Height / 2), content) is { } middle)
+                return middle.Y - Shadow.Top;
+
+            return card.Height / 2;
+        }
+
+        // Gives the side to the popup and its child, and the most height to the child, so a ScrollViewer inside can scroll.
+        private void Publish(Popup? popup, PlacementResult result)
+        {
+            if (popup == null)
+                return;
+
+            SetSide(popup, result.Side);
+            if (popup.Child is not Control child)
+                return;
+
+            SetSide(child, result.Side);
+            var maxHeight = result.MaxHeight + Shadow.Top + Shadow.Bottom;
+            if (!child.MaxHeight.Equals(maxHeight))
+                child.MaxHeight = maxHeight;
+
+            if (followedChild != child)
+            {
+                Unfollow();
+                followed = popup;
+                followedChild = child;
+                child.LayoutUpdated += OnLayoutUpdated;
+            }
+        }
+
+        private void OnOpened(object? sender, EventArgs e)
+        {
+            if (Last is { } result)
+                Publish(popupOf(), result);
+
+            PlaceAgainWhenTheRowMoved();
+        }
+
+        private void OnClosed(object? sender, EventArgs e)
+        {
+            if (followed != null)
+                followed.ClearValue(SideProperty);
+
+            if (followedChild != null)
+            {
+                followedChild.ClearValue(SideProperty);
+                followedChild.ClearValue(Layoutable.MaxHeightProperty);
+            }
+
+            Unfollow();
+            frozenAnchor = null;
+            lockedSide = null;
+            used = null;
+        }
+
+        private void Unfollow()
+        {
+            if (followedChild != null)
+                followedChild.LayoutUpdated -= OnLayoutUpdated;
+
+            followed = null;
+            followedChild = null;
+        }
+
+        private void OnLayoutUpdated(object? sender, EventArgs e) => PlaceAgainWhenTheRowMoved();
+
+        // The offset of the anchor row is known only after the content is arranged. A change of the offset places the popup again.
+        private void PlaceAgainWhenTheRowMoved()
+        {
+            if (used is not { } request || followed == null)
+                return;
+
+            if (RowOffset(followedChild, request.Card).Equals(request.AnchorRowOffset))
+                return;
+
+            PlaceAgain(followed);
+        }
+
+        // A change of the placement rectangle makes Avalonia call the placement callback. The custom placement does not read it.
+        private static void PlaceAgain(Popup popup)
+        {
+            var rect = popup.PlacementRect;
+            if (rect == null)
+                popup.PlacementRect = default(Rect);
+            else
+                popup.PlacementRect = null;
+
+            popup.PlacementRect = rect;
         }
     }
 }

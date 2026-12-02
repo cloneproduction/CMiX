@@ -65,6 +65,7 @@ namespace CMiX.UI.Popups
         };
 
         // The middle of the anchor row goes on the point, the card is centered on it, then slides into the bounds. It never flips.
+        // A point in the margin keeps the card on the point, so the cursor stays inside the card.
         private static PlacementResult PlaceUnderCursor(PlacementRequest request)
         {
             var point = request.Anchor.Center;
@@ -75,7 +76,18 @@ namespace CMiX.UI.Popups
 
             var x = Limit(point.X - card.Width / 2, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
             var y = Limit(point.Y - request.AnchorRowOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
+            x = KeepOnPoint(x, card.Width, point.X, bounds.Left, bounds.Right);
+            y = KeepOnPoint(y, height, point.Y, bounds.Top, bounds.Bottom);
             return new PlacementResult(new Point(x, y), PopupSide.Bottom, 0, false, maxHeight);
+        }
+
+        // Moves the start of a card that fits in the bounds, so the point is on the card. The card stays in the bounds.
+        private static double KeepOnPoint(double start, double length, double point, double least, double greatest)
+        {
+            if (length > greatest - least)
+                return start;
+
+            return Limit(Limit(start, point - length, point), least, greatest - length);
         }
 
         // Below the button, or above it when there is no room below and more room above. The card slides sideways only.
@@ -110,6 +122,7 @@ namespace CMiX.UI.Popups
         }
 
         // On the right of the row, or on the left when there is no room on the right and more on the left. The card slides vertically.
+        // The top of the first row of the card lines up with the top of the row.
         private static PlacementResult PlaceBesideRow(PlacementRequest request)
         {
             var side = PopupSide.Right;
@@ -132,7 +145,7 @@ namespace CMiX.UI.Popups
             if (side == PopupSide.Left)
                 x = anchor.Left - request.Gap - card.Width;
             x = Limit(x, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
-            var y = Limit(anchor.Top, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
+            var y = Limit(anchor.Top - request.AnchorRowOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
 
             return new PlacementResult(new Point(x, y), side, 0, side != PopupSide.Right, maxHeight);
         }

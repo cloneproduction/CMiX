@@ -239,9 +239,40 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Place_UnderCursorNearTheLeftEdge_SlidesRightToTheMargin()
         {
-            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(5, 300)));
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(20, 300)));
 
             Assert.Equal(8, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_UnderCursorAPointInTheLeftMargin_PutsTheLeftEdgeOfTheCardOnThePoint()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(5, 300)));
+
+            Assert.Equal(5, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_UnderCursorAPointInTheRightMargin_PutsTheRightEdgeOfTheCardOnThePoint()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(996, 300)));
+
+            Assert.Equal(996 - 200, result.Position.X);
+        }
+
+        [Theory]
+        [InlineData(2, 300)]
+        [InlineData(998, 300)]
+        [InlineData(500, 3)]
+        [InlineData(500, 597)]
+        [InlineData(1, 599)]
+        public void Place_UnderCursorAPointInTheMargin_KeepsThePointInsideTheCardAndTheCardInsideTheBounds(double x, double y)
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(x, y)) with { AnchorRowOffset = 30 });
+
+            var rect = new Rect(result.Position, Menu);
+            Assert.True(rect.Contains(new Point(x, y)));
+            Assert.True(Screen.Contains(rect));
         }
 
         [Fact]
@@ -389,6 +420,16 @@ namespace CMiX.UI.Tests
             Assert.Equal(PopupSide.Right, result.Side);
             Assert.False(result.Flipped);
             Assert.Equal(600 - 16, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_BesideRowWithAFirstRowOffset_LinesUpTheFirstRowWithTheRow()
+        {
+            var request = At(new Rect(100, 200, 220, 24)) with { AnchorRowOffset = 12 };
+
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+
+            Assert.Equal(200 - 12, result.Position.Y);
         }
 
         [Fact]

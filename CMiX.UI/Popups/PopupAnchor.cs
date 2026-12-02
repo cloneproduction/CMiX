@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+
+namespace CMiX.UI.Popups
+{
+    // What a popup opens at: a point, a button, or a row of a card. PopupAnchoring reads the rectangle once, when the popup opens.
+    // The rectangle is in the coordinates of the window, in device independent pixels.
+    public sealed class PopupAnchor
+    {
+        private readonly Point? point;
+        private readonly Control? control;
+        private readonly Control? card;
+
+        private PopupAnchor(Point? point, Control? control, Control? card, Control? anchorRow)
+        {
+            this.point = point;
+            this.control = control;
+            this.card = card;
+            AnchorRow = anchorRow;
+        }
+
+        // The row of the popup that goes on the point (UnderCursor). When it is null, the row of MenuAnchor is used.
+        public Control? AnchorRow { get; }
+
+        // A point in the coordinates of the window of the placement target, such as the pointer of a right press.
+        public static PopupAnchor Point(Point point, Control? anchorRow) => new(point, null, null, anchorRow);
+
+        public static PopupAnchor Button(Control button) => new(null, button, null, null);
+
+        // The anchor is as tall as the row and as wide as the card that holds the row.
+        public static PopupAnchor Row(Control row, Control card) => new(null, row, card, null);
+
+        // The rectangle of the anchor. A point anchor uses the window of the target.
+        public Rect RectFor(Visual target)
+        {
+            if (point is { } at)
+                return new Rect(at, default(Size));
+
+            var rect = PopupAnchoring.RectOf(control!);
+            if (card == null)
+                return rect;
+
+            var cardRect = PopupAnchoring.RectOf(card);
+            return new Rect(cardRect.Left, rect.Top, cardRect.Width, rect.Height);
+        }
+
+        // The control whose screen gives the bounds of the popup.
+        internal Visual ScreenOf(Visual target)
+        {
+            if (control != null)
+                return control;
+
+            return target;
+        }
+    }
+}
