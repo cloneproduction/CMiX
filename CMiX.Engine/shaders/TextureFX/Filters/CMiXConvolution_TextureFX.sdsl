@@ -1,0 +1,92 @@
+﻿[Category("Filter.Enhancement")]
+[Summary("Convolves the input with a 3 by 3 kernel of taps at Radius composition texels, at one mip level")]
+[Tags("convolution, kernel, highpass, sharpen, emboss")]
+[WantsMips("Texture0")]
+shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The top row of the kernel, from left to right. The default kernel gives the exact input.
+    [Default(0.0f, 0.0f, 0.0f)]
+    compose ComputeFloat3 Row0;
+
+    // The middle row of the kernel. Its second value is the weight of the center tap.
+    [Default(0.0f, 1.0f, 0.0f)]
+    compose ComputeFloat3 Row1;
+
+    // The bottom row of the kernel.
+    [Default(0.0f, 0.0f, 0.0f)]
+    compose ComputeFloat3 Row2;
+
+    // The distance of the taps in composition texels, the same on both axes.
+    [Default(1.0f)]
+    compose ComputeFloat Radius;
+
+    // The mip level of every tap. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // 1 divides the result by the sum of the kernel when the sum is not 0, so a blur kernel keeps the brightness. 0 keeps the raw sum.
+    [Default(1.0f)]
+    compose ComputeFloat Normalize;
+
+    // A level added to the result: 0.5 is mid grey, so a kernel with the sum 0 centers on grey.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // Reads the input at an offset in composition texels.
+    float4 Tap(float2 cuv, float2 offset, float mip)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
+    }
+
+    bool IsIdentity(float3 row0, float3 row1, float3 row2)
+    {
+        return all(row0 == 0) && all(row2 == 0) && all(row1 == float3(0, 1, 0));
+    }
+
+    // The level as a linear value. The sign stays, so a negative Bias darkens.
+    float LevelToLinear(float level)
+    {
+        float a = abs(level);
+        return sign(level) * ToLinear(float3(a, a, a)).x;
+    }
+
+    // The kernel is light, so it runs on linear values. The alpha of the result is the alpha of the input:
+    // a convolution of the alpha gives dark fringes at the edges of a shape.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float3 row0 = Row0.Compute();
+        float3 row1 = Row1.Compute();
+        float3 row2 = Row2.Compute();
+        float r = max(Radius.Compute(), 0);
+        float mip = max(Mip.Compute(), 0);
+        float bias = Bias.Compute();
+        if (IsIdentity(row0, row1, row2) && bias == 0 && mip == 0)
+            return src;
+
+        float3 center = src.rgb;
+        if (mip > 0)
+            center = Tap(cuv, float2(0, 0), mip).rgb;
+
+        // Row0 is at -r on y, the top of the composition.
+        float3 c = row0.x * Tap(cuv, float2(-r, -r), mip).rgb
+                 + row0.y * Tap(cuv, float2( 0, -r), mip).rgb
+                 + row0.z * Tap(cuv, float2( r, -r), mip).rgb
+                 + row1.x * Tap(cuv, float2(-r,  0), mip).rgb
+                 + row1.y * center
+                 + row1.z * Tap(cuv, float2( r,  0), mip).rgb
+                 + row2.x * Tap(cuv, float2(-r,  r), mip).rgb
+                 + row2.y * Tap(cuv, float2( 0,  r), mip).rgb
+                 + row2.z * Tap(cuv, float2( r,  r), mip).rgb;
+
+        float sum = dot(row0 + row1 + row2, float3(1, 1, 1));
+        float3 normalized = c;
+        if (abs(sum) > 1e-5)
+            normalized = c / sum;
+
+        c = lerp(c, normalized, saturate(Normalize.Compute()));
+
+        // Light is not negative. The result is not clamped at 1, so a float chain keeps its range.
+        return float4(max(c + LevelToLinear(bias), 0), src.a);
+    }
+};
