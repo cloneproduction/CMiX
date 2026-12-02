@@ -114,6 +114,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXLens_TextureFX.sdsl` | G5 unbounded for Polar, and for Twirl beyond the pad | New. The file of Twirl, Magnify and PolarToCartesian, and Rings. One read of the input, around one Center, in composition heights. The read clamps to the edge of the input: the Mirror and Repeat samplers of the old nodes are gone | Twirl `2 * Radius * R.y`, Magnify `Radius * abs(1 - 2 ^ -Magnify) * R.y`, Rings `abs(Rings) * R.y`, the sum when several are on, plus 1 texel for BSpline and CatmullRom, plus the Transform reach. Polar reads across the composition | Yes, while the reach is inside the pad. Polar is single machine. Twirl, Magnify and Rings beyond the pad are single machine. Transform rotation and scale are single machine |
 | `Filters/CMiXWave_TextureFX.sdsl` | G5 bounded, G9 for Noise | New. The file of Wave_Warp and DistortSin. One read of the input, at a position in composition heights. The noise reads the composition position, so it is the same on every machine. The read clamps to the edge of the input: the mirror sampler of Wave_Warp is gone | `abs(Amplitude) * (1 + abs(Cross)) * (1 + abs(OctaveScale) + ... + abs(OctaveScale) ^ (Octaves - 1)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXBlur_TextureFX.sdsl` | G3, Mip | New. The file of the AddonBlur passes, BlurNoMips, BlurMips, the BlurMax passes, Dilate and Erode. One pass reads up to 64 taps on a disk at one mip level. The old blur is a chain of three passes of 9 taps; one node with more taps replaces it. A chain of three nodes gives the old look of each pass, and its pad reach is the sum of the three reaches. Mip is a level, not a fraction of the size, so every machine reads the same level | `Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
+| `Filters/CMiXMotion_TextureFX.sdsl` | G5, Mip, the FlowMap on Input 2 reads the same tile or a whole picture | New. The file of BlurDirectional, BlurRadialPass, BlurFlow, Blur_Radial_3D and Glow_Radial. Up to 64 taps along one path from each pixel, at one mip level: a straight line, a zoom and a spin around Center, and a flow from the map. The map is read once, at the texel center of the pixel | the longest tap: `(abs(Length) + 0.71 * abs(Flow)) * R.y`, plus Zoom `abs(Zoom) * D` and Spin `2 pi * abs(Spin) * D`, with D the distance of the pixel to Center in composition texels, plus `2 ^ Mip`, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`. Zoom and Spin read across the composition: beyond the pad they are single machine. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -453,6 +454,31 @@ input. A row names only the pins that it sets. The other pins keep their default
 | BlurMax | Reduce 1. Reduce By Channel. Radius `0.93 * 2 ^ (W * L)`. Mip `W * L - 2`. Samples 32 | One node replaces the three passes, and the max starts at the first tap, not at 0, so a negative value of a float input stays |
 | Dilate | Reduce 1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | The taps fill a disk, the luma is Rec.709 on the encoded color in place of Rec.601 on the linear color, the picked tap gives its alpha too, and MinThreshold and MaxThreshold have no pin: every pixel takes the picked tap |
 | Erode | Reduce -1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | As Dilate, with the tap of the lowest luma |
+
+### Motion
+
+Samples taps lie on one path from each pixel. Tap i has the place `t = (i + 0.5) / Samples` and the place
+`s = t + Spread - 1` on the path, so Spread 0 puts all taps behind the pixel, 0.5 centers them on it and 1 puts them
+all ahead. The path is the sum of four motions, each 0 at its default. Length: a straight line of Length composition
+heights along Angle, in cycles counterclockwise with y up, as the Transform. Zoom: toward or away from Center, the tap
+at `distance * (1 + Zoom * s)`, so a positive Zoom points away. Spin: an arc around Center of `Spin * s` cycles,
+counterclockwise. Flow: `Flow * s` times the vector of the FlowMap on Input 2, in composition heights. The map is read
+once at the position of the pixel, in linear and then encoded, as the Vector mode of Displace: red points right and
+green points down, around FlowNeutral (128/255 for an 8 bit map, 0.5 for a float map). Center is in composition
+heights, 0 is the composition center and y points up. Every tap reads the input at the mip level Mip. The result is the
+mean of the taps with the weight `lerp(1, (1 - d * d) ^ 2, Softness)`, with d the distance of the tap from the middle of
+the path as a fraction of half the path: 0 is flat, 1 falls smoothly to 0 at the ends. The alpha is reduced with the
+color, as Blur. A blur is an amount of light, so it runs on linear values. With Length, Zoom, Spin and Flow at 0 and Mip
+0, the node gives the exact input. The read clamps at the edge of the input. A row names only the pins that it sets. The
+other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| BlurDirectional | Length `a * Strength * length(Direction)` (0.125 a at the old defaults). Angle `atan2(Direction.y, Direction.x) / (2 pi)`. Spread `0.46875 - SampleCenter.x / 2` (0.22 at the old default). Softness 0 | The taps of the old 16 at the same places. One Spread replaces the SampleCenter of two values, which bent the path when x and y differed. Pass0 and Pass1 were the same node: BlurPass was never called. The read clamps at the edge of the tile |
+| BlurRadialPass | Center `(0.5 * a * Center.x, 0.5 * Center.y)` of the old node. Zoom `-0.69 * Zoom` of the old node. Spin `Rotate / (2 pi)`. Spread 0.71875. Softness 0 | The spin taps at the same places as the old 16. The zoom is linear in the distance in place of a power of 2: close up to a Zoom of 1 of the old node |
+| BlurFlow | Flow: set by eye. Spread 0.96875. Softness 0. A vector map on Input 2 | The flow is the vector of the map in red and green, in place of the turned slope of the green of a height map: make the vector map in the patch. The path keeps the aspect: the old node measured it in texture units. MapSmooth and Direction have no pin: put a Blur on the map. Flow replaces Width. Strength had no effect |
+| Blur_Radial_3D | Center `(a * x / 2, y / 2)` from the point that the patch projects, x and y divided by w. Zoom: the Zoom of the old node. Spread 0. Samples `min(Iteration, 64)`. Softness 0 | The patch projects the point and divides by w: the old node divided by z. The taps keep an equal weight: Fade has no pin. 64 taps in place of 80 at most |
+| Glow_Radial | Center `(a * Direction.x, -Direction.y)` of the old node. Zoom: the Density of the old node. Spread 0. Samples 32. Softness 0. Blend Mode Add. Mix `(0.4 * Weight * Decay / (1 - Decay) * Color.rgb, 0)` (1.36 at the old defaults) | The 32 taps run: the old loop ran its body once. The taps keep an equal weight in place of the decay per tap. Exposure has no pin: put a ColorGrading after the node. Mix alpha 0 keeps the alpha of the input |
 
 ## Removed shaders
 

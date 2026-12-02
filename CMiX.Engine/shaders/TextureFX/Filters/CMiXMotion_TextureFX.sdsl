@@ -1,0 +1,143 @@
+﻿[Category("Filter.Blur")]
+[Summary("Blurs the input along a path from each pixel: a straight line, a zoom and a spin around Center, and a flow from the map on Input 2")]
+[Tags("blur, motion, directional, radial, zoom, spin, flow")]
+[WantsMips("Texture0")]
+shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMath
+{
+    // The length of the straight path in composition heights. 0 gives no straight path.
+    [Default(0.0f)]
+    compose ComputeFloat Length;
+
+    // The direction of the straight path, in cycles counterclockwise from +x. y points up, as the Transform.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // The path toward or away from Center, as a fraction of the distance to Center. A positive value points away.
+    [Default(0.0f)]
+    compose ComputeFloat Zoom;
+
+    // The arc around Center, in cycles. A positive value points counterclockwise.
+    [Default(0.0f)]
+    compose ComputeFloat Spin;
+
+    // The path along the vector of the flow map, in composition heights per unit of the map value.
+    [Default(0.0f)]
+    compose ComputeFloat Flow;
+
+    // The flow map. The node shows it as Input 2. It is read in linear and then encoded, as the map of Displace.
+    stage Texture2D FlowMap;
+
+    // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    int FlowSpace;
+
+    // The map value that gives no flow. An 8 bit map stores 128/255. A float map sets 0.5.
+    [Default(0.50196f)]
+    compose ComputeFloat FlowNeutral;
+
+    // The center of Zoom and Spin in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The number of taps along the path, 1 to 64.
+    int Samples = 16;
+
+    // The mip level of every read. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // Where the taps lie along the path: 0 all behind the pixel, 0.5 centered on it, 1 all ahead.
+    [Default(0.5f)]
+    compose ComputeFloat Spread;
+
+    // The weight from the middle to the ends of the path. 0 is flat, 1 falls smoothly to 0 at the ends.
+    [Default(1.0f)]
+    compose ComputeFloat Softness;
+
+    // Center in composition UV, y down.
+    float2 CenterUV()
+    {
+        return Center.Compute() * float2(1, -1) / Aspect() + 0.5;
+    }
+
+    // A vector in composition heights with y up, as a composition UV offset.
+    float2 HeightsToUV(float2 v)
+    {
+        return v * float2(1, -1) / Aspect();
+    }
+
+    // The flow vector of this pixel in composition heights, y up. 0 when no map is connected.
+    float2 FlowVector(float2 cuv)
+    {
+        uint width, height;
+        FlowMap.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return 0;
+
+        // The map is read at the position of this pixel: the texel center of a map of the tile size or the composition size.
+        float2 uv = cuv;
+        if (FlowSpace == 0)
+            uv = CompositionToTileUV(cuv);
+
+        // Red points right and green points down, as the Vector mode of Displace.
+        float2 v = ToPerceptual(FlowMap.SampleLevel(LinearClamp, uv, 0).rgb).rg - FlowNeutral.Compute();
+        return v * float2(1, -1);
+    }
+
+    // The mean of the taps along the path. The alpha is reduced with the color, as Blur.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float pathLength = Length.Compute();
+        float zoom = Zoom.Compute();
+        float spin = Spin.Compute();
+        float flow = Flow.Compute();
+        float mip = max(Mip.Compute(), 0);
+        bool path = pathLength != 0 || zoom != 0 || spin != 0 || flow != 0;
+        if (!path && mip == 0)
+            return src;
+
+        int samples = clamp(Samples, 1, 64);
+        if (!path)
+            samples = 1;
+
+        // The straight part of the path at s = 1, in composition UV.
+        float turn = Angle.Compute() * 6.2831853;
+        float2 straight = HeightsToUV(pathLength * float2(cos(turn), sin(turn)));
+        if (flow != 0)
+            straight += HeightsToUV(flow * FlowVector(cuv));
+
+        // The angle is not defined at the center, so the zoom and the spin of the center stay at the center.
+        float2 center = CenterUV();
+        float2 polar = ToPolar(cuv, center);
+        if (polar.y < 1e-6)
+            polar = 0;
+
+        bool around = zoom != 0 || spin != 0;
+        float spread = saturate(Spread.Compute());
+        float softness = saturate(Softness.Compute());
+        float4 sum = 0;
+        float weights = 0;
+        for (int i = 0; i < samples; i++)
+        {
+            // t is the place of the tap from 0 to 1. s is its place on the path, from Spread - 1 to Spread.
+            float t = (float(i) + 0.5) / float(samples);
+            float s = t + spread - 1;
+
+            // ToPolar turns clockwise on the screen, so a counterclockwise spin subtracts.
+            float2 position = cuv;
+            if (around)
+                position = FromPolar(float2(polar.x - spin * s, polar.y * (1 + zoom * s)), center);
+            position += straight * s;
+
+            // lerp(1, (1 - d * d) ^ 2, Softness), with d the distance of the tap from the middle of the path as a fraction of half the path.
+            float d = 2 * t - 1;
+            float falloff = 1 - d * d;
+            float w = lerp(1, falloff * falloff, softness);
+
+            sum += Texture0.SampleLevel(LinearClamp, CompositionToTileUV(position), mip) * w;
+            weights += w;
+        }
+
+        return sum / max(weights, 1e-5);
+    }
+};
