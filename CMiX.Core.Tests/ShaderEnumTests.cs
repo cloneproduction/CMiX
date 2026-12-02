@@ -15,6 +15,7 @@ namespace CMiX.Core.Tests
             { typeof(CMiX.Shaders.SampleMode), ["NearestNeighbor", "Linear", "CubicBSpline", "CubicCatmullRom"] },
             { typeof(CMiX.Shaders.Orientation), ["Horizontal", "Vertical"] },
             { typeof(CMiX.Shaders.TextureSpace), ["Tile", "Composition"] },
+            { typeof(CMiX.Shaders.ColorSpace), ["RGB", "HSV", "HSL", "CMYK", "Oklab"] },
             { typeof(CMiX.Shaders.BlendMode), ["Normal", "Average", "GeometricMean", "Darken", "Multiply", "ColorBurn", "LinearBurn", "DarkerColor", "Lighten", "Screen", "Add", "LighterColor", "Glow", "Overlay", "Softlight", "ColorDodge", "Reflect", "HardMix", "Freeze", "Pinlight", "Hardlight", "VividLight", "LinearLight", "Difference", "Exclusion", "Subtract", "Divide", "Negation", "AdditiveSubstractive", "Heat", "Phoenix", "GrainExtract", "GrainMerge", "Hue", "Saturation", "Color", "Lightness", "Value", "Red", "Green", "Blue"] },
         };
 
