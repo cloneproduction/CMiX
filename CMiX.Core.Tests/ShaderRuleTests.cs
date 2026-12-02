@@ -22,7 +22,8 @@ namespace CMiX.Core.Tests
         private static readonly Regex ShaderBases = new(@"\bshader\s+\w+[^:{]*:([^{]*)\{", RegexOptions.Compiled);
         private static readonly Regex TextureSource = new(@"\[\s*TextureSource\s*\]", RegexOptions.Compiled);
         private static readonly Regex ReadCase = new(@"case\s+(\d+)\s*:[^\n]*//\s*(\w+)", RegexOptions.Compiled);
-        private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*(\w+)\s*\(", RegexOptions.Compiled);
+        // The methods carry the prefix Blend, so a pin of a filter can take the name of a mode (Hue, Saturation, Color).
+        private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*Blend(\w+)\s*\(", RegexOptions.Compiled);
 
         private static readonly string[] UberBases = { "CMiXFilterBase", "CMiXSourceBase", "CMiXMixerBase" };
         private static readonly string[] OldBases = { "FilterBase", "MixerBase" };

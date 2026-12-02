@@ -49,57 +49,57 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         switch(type)
         {
             //MIX
-            case 0 : col = Normal(c0, c1); break;
-            case 1 : col = Average(c0, c1); break;
-            case 2 : col = GeometricMean(c0, c1); break;
+            case 0 : col = BlendNormal(c0, c1); break;
+            case 1 : col = BlendAverage(c0, c1); break;
+            case 2 : col = BlendGeometricMean(c0, c1); break;
 
             //DARKEN
-            case 3 : col = Darken(c0, c1); break;
-            case 4 : col = Multiply(c0, c1); break;
-            case 5 : col = ColorBurn(c0, c1); break;
-            case 6 : col = LinearBurn(c0, c1); break;
-            case 7 : col = DarkerColor(c0, c1); break;
+            case 3 : col = BlendDarken(c0, c1); break;
+            case 4 : col = BlendMultiply(c0, c1); break;
+            case 5 : col = BlendColorBurn(c0, c1); break;
+            case 6 : col = BlendLinearBurn(c0, c1); break;
+            case 7 : col = BlendDarkerColor(c0, c1); break;
 
             //LIGHTEN
-            case 8 : col = Lighten(c0, c1); break;
-            case 9 : col = Screen(c0, c1); break;
-            case 10 : col = Add(c0, c1); break;
-            case 11 : col = LighterColor(c0, c1); break;
-            case 12 : col = Glow(c0, c1); break;
+            case 8 : col = BlendLighten(c0, c1); break;
+            case 9 : col = BlendScreen(c0, c1); break;
+            case 10 : col = BlendAdd(c0, c1); break;
+            case 11 : col = BlendLighterColor(c0, c1); break;
+            case 12 : col = BlendGlow(c0, c1); break;
 
             //CONTRAST
-            case 13 : col = Overlay(c0, c1); break;
-            case 14 : col = Softlight(c0, c1); break;
-            case 15 : col = ColorDodge(c0, c1); break;
-            case 16 : col = Reflect(c0, c1); break;
-            case 17 : col = HardMix(c0, c1); break;
-            case 18 : col = Freeze(c0, c1); break;
-            case 19 : col = Pinlight(c0, c1); break;
-            case 20 : col = Hardlight(c0, c1); break;
-            case 21 : col = VividLight(c0, c1); break;
-            case 22 : col = LinearLight(c0, c1); break;
+            case 13 : col = BlendOverlay(c0, c1); break;
+            case 14 : col = BlendSoftlight(c0, c1); break;
+            case 15 : col = BlendColorDodge(c0, c1); break;
+            case 16 : col = BlendReflect(c0, c1); break;
+            case 17 : col = BlendHardMix(c0, c1); break;
+            case 18 : col = BlendFreeze(c0, c1); break;
+            case 19 : col = BlendPinlight(c0, c1); break;
+            case 20 : col = BlendHardlight(c0, c1); break;
+            case 21 : col = BlendVividLight(c0, c1); break;
+            case 22 : col = BlendLinearLight(c0, c1); break;
 
             //INVERSION
-            case 23 : col = Difference(c0, c1); break;
-            case 24 : col = Exclusion(c0, c1); break;
-            case 25 : col = Subtract(c0, c1); break;
-            case 26 : col = Divide(c0, c1); break;
-            case 27 : col = Negation(c0, c1); break;
-            case 28 : col = AdditiveSubstractive(c0, c1); break;
-            case 29 : col = Heat(c0, c1); break;
-            case 30 : col = Phoenix(c0, c1); break;
-            case 31 : col = GrainExtract(c0, c1); break;
-            case 32 : col = GrainMerge(c0, c1); break;
+            case 23 : col = BlendDifference(c0, c1); break;
+            case 24 : col = BlendExclusion(c0, c1); break;
+            case 25 : col = BlendSubtract(c0, c1); break;
+            case 26 : col = BlendDivide(c0, c1); break;
+            case 27 : col = BlendNegation(c0, c1); break;
+            case 28 : col = BlendAdditiveSubstractive(c0, c1); break;
+            case 29 : col = BlendHeat(c0, c1); break;
+            case 30 : col = BlendPhoenix(c0, c1); break;
+            case 31 : col = BlendGrainExtract(c0, c1); break;
+            case 32 : col = BlendGrainMerge(c0, c1); break;
 
             //COMPONENT
-            case 33 : col = Hue(c0, c1); break;
-            case 34 : col = Saturation(c0, c1); break;
-            case 35 : col = Color(c0, c1); break;
-            case 36 : col = Lightness(c0, c1); break;
-            case 37 : col = Value(c0, c1); break;
-            case 38 : col = Red(c0, c1); break;
-            case 39 : col = Green(c0, c1); break;
-            case 40 : col = Blue(c0, c1); break;
+            case 33 : col = BlendHue(c0, c1); break;
+            case 34 : col = BlendSaturation(c0, c1); break;
+            case 35 : col = BlendColor(c0, c1); break;
+            case 36 : col = BlendLightness(c0, c1); break;
+            case 37 : col = BlendValue(c0, c1); break;
+            case 38 : col = BlendRed(c0, c1); break;
+            case 39 : col = BlendGreen(c0, c1); break;
+            case 40 : col = BlendBlue(c0, c1); break;
         }
 
         // CHANGED: only the color part of the blend mode result is used.
@@ -121,172 +121,172 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
     // These still return float4 so the originals stay intact.
     // Their .a component is ignored by Blend.
 
-    float4 Normal(float4 c0, float4 c1)
+    float4 BlendNormal(float4 c0, float4 c1)
     {
         return c1;
     }
     
-    float4 Add(float4 c0, float4 c1)
+    float4 BlendAdd(float4 c0, float4 c1)
     {
         return c0 + c1;
     }
 
-    float4 Multiply(float4 c0, float4 c1)
+    float4 BlendMultiply(float4 c0, float4 c1)
     {
         return c0 * c1;
     }
 
-    float4 Average(float4 c0, float4 c1)
+    float4 BlendAverage(float4 c0, float4 c1)
     {
         return (c0 + c1) * 0.5;
     }
 
-    float4 HardMix(float4 c0, float4 c1)
+    float4 BlendHardMix(float4 c0, float4 c1)
     {
         return floor(c0 + c1);
     }
 
-    float4 LighterColor(float4 c0, float4 c1)
+    float4 BlendLighterColor(float4 c0, float4 c1)
     {
         return (c0.r + c0.g + c0.b > c1.r + c1.g + c1.b) ? c0 : c1;
     }
 
-    float4 DarkerColor(float4 c0, float4 c1)
+    float4 BlendDarkerColor(float4 c0, float4 c1)
     {
         return (c0.r + c0.g + c0.b < c1.r + c1.g + c1.b) ? c0 : c1;
     }
 
-    float4 Reflect(float4 c0, float4 c1)
+    float4 BlendReflect(float4 c0, float4 c1)
     {
         return (c1 == 1.0) ? c1 : min(c0 * c0 / (1.0 - c1), 1.0);
     }
 
-    float4 Screen(float4 c0, float4 c1)
+    float4 BlendScreen(float4 c0, float4 c1)
     {
         return 1.0 - ((1.0 - c0) * (1.0 - c1));
     }
 
-    float4 Subtract(float4 c0, float4 c1)
+    float4 BlendSubtract(float4 c0, float4 c1)
     {
         return c0 - c1;
     }
 
-    float4 Darken(float4 c0, float4 c1)
+    float4 BlendDarken(float4 c0, float4 c1)
     {
         return min(c0, c1);
     }
 
-    float4 Lighten(float4 c0, float4 c1)
+    float4 BlendLighten(float4 c0, float4 c1)
     {
         return max(c0, c1);
     }
 
-    float4 Difference(float4 c0, float4 c1)
+    float4 BlendDifference(float4 c0, float4 c1)
     {
         return abs(c0 - c1);
     }
 
-    float4 Exclusion(float4 c0, float4 c1)
+    float4 BlendExclusion(float4 c0, float4 c1)
     {
         return c0 + c1 - 2.0 * c0 * c1;
     }
 
-    float4 Overlay(float4 c0, float4 c1)
+    float4 BlendOverlay(float4 c0, float4 c1)
     {
         return (c0 < 0.5) ? (2.0 * c0 * c1) : 1.0 - 2.0 * (1 - c0) * (1.0 - c1);
     }
 
-    float4 Negation(float4 c0, float4 c1)
+    float4 BlendNegation(float4 c0, float4 c1)
     {
         return 1.0 - abs(1.0 - c0 - c1);
     }
 
-    float4 Divide(float4 c0, float4 c1)
+    float4 BlendDivide(float4 c0, float4 c1)
     {
         return c0 / c1;
     }
 
-    float4 ColorDodge(float4 c0, float4 c1)
+    float4 BlendColorDodge(float4 c0, float4 c1)
     {
         return c0 / (1.0 - c1);
     }
 
-    float4 Hardlight(float4 c0, float4 c1)
+    float4 BlendHardlight(float4 c0, float4 c1)
     {
         return (c1 < 0.5) ? (2.0 * c0 * c1) : 1.0 - 2.0 * (1.0 - c0) * (1.0 - c1);
     }
 
-    float4 Glow(float4 c0, float4 c1)
+    float4 BlendGlow(float4 c0, float4 c1)
     {
-        return Reflect(c1, c0);
+        return BlendReflect(c1, c0);
     }
 
-    float4 Pinlight(float4 c0, float4 c1)
+    float4 BlendPinlight(float4 c0, float4 c1)
     {
-        return (c1 < 0.5) ? Darken(c0, (2.0 * c1)) : Lighten(c0, (2.0 * (c1 - 0.5)));
+        return (c1 < 0.5) ? BlendDarken(c0, (2.0 * c1)) : BlendLighten(c0, (2.0 * (c1 - 0.5)));
     }
  
-    float4 Softlight(float4 c0, float4 c1)
+    float4 BlendSoftlight(float4 c0, float4 c1)
     {
         return 2.0 * c0 * c1 + c0 * c0 - 2.0 * c0 * c0 * c1;
     }
 
-    float4 ColorBurn(float4 c0, float4 c1)
+    float4 BlendColorBurn(float4 c0, float4 c1)
     {
         return (c1 == 0.0) ? c1 : max((1.0 - (1.0 - c0) / c1), 0.0);
     }
 
-    float4 LinearBurn(float4 c0, float4 c1)
+    float4 BlendLinearBurn(float4 c0, float4 c1)
     {
         return (c0 + c1) - 1.0;
     }
 
-    float4 Heat(float4 c0, float4 c1)
+    float4 BlendHeat(float4 c0, float4 c1)
     {
-        return 1.0 - Glow(c0, c1);
+        return 1.0 - BlendGlow(c0, c1);
     }
 
-    float4 Freeze(float4 c0, float4 c1)
+    float4 BlendFreeze(float4 c0, float4 c1)
     {
         return (c1 == 0.0) ? 0.0 : 1.0 - pow(1.0 - c0, 2.0) / c1;
     }
 
-    float4 VividLight(float4 c0, float4 c1)
+    float4 BlendVividLight(float4 c0, float4 c1)
     {
-        return (c1 < 0.5) ? ColorBurn(c0, 2.0 * c1) : ColorDodge(c0, (2.0 * (c1 - 0.5)));
+        return (c1 < 0.5) ? BlendColorBurn(c0, 2.0 * c1) : BlendColorDodge(c0, (2.0 * (c1 - 0.5)));
     }
 
-    float4 LinearLight(float4 c0, float4 c1)
+    float4 BlendLinearLight(float4 c0, float4 c1)
     {
         return (c1 < 0.5) ? max(c0 + 2.0 * c1 - 1.0, 0.0) : min(c0 + 2.0 * (c1 - 0.5), 1.0);
     }
 
-    float4 Phoenix(float4 c0, float4 c1)
+    float4 BlendPhoenix(float4 c0, float4 c1)
     {
         return min(c0, c1) - max(c0, c1) + 1.0;
     }
 
-    float4 Red(float4 c0, float4 c1)
+    float4 BlendRed(float4 c0, float4 c1)
     {
         return float4(c1.r, c0.g, c0.b, 1.0);
     }
 
-    float4 Green(float4 c0, float4 c1)
+    float4 BlendGreen(float4 c0, float4 c1)
     {
         return float4(c0.r, c1.g, c0.b, 1.0);
     }
 
-    float4 Blue(float4 c0, float4 c1)
+    float4 BlendBlue(float4 c0, float4 c1)
     {
         return float4(c0.r, c0.g, c1.b, 1.0);
     }
 
-    float4 GeometricMean(float4 c0, float4 c1)
+    float4 BlendGeometricMean(float4 c0, float4 c1)
     {
         return sqrt(c0 * c1);
     }
 
-    float4 Value(float4 c0, float4 c1)
+    float4 BlendValue(float4 c0, float4 c1)
     {
         float3 hsv0 = RGBtoHSV(c0.rgb);
         float3 hsv1 = RGBtoHSV(c1.rgb);
@@ -294,7 +294,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         return float4(col, c1.a);
     }
 
-    float4 Lightness(float4 c0, float4 c1)
+    float4 BlendLightness(float4 c0, float4 c1)
     {
         float3 hsv0 = RGBtoHSL(c0.rgb);
         float3 hsv1 = RGBtoHSL(c1.rgb);
@@ -302,7 +302,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         return float4(col, c1.a);
     }
 
-    float4 Color(float4 c0, float4 c1)
+    float4 BlendColor(float4 c0, float4 c1)
     {
         float3 hsv0 = RGBtoHSL(c0.rgb);
         float3 hsv1 = RGBtoHSL(c1.rgb);
@@ -310,7 +310,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         return float4(col, c1.a);
     }
 
-    float4 Hue(float4 c0, float4 c1)
+    float4 BlendHue(float4 c0, float4 c1)
     {
         float3 hsv0 = RGBtoHSL(c0.rgb);
         float3 hsv1 = RGBtoHSL(c1.rgb);
@@ -318,7 +318,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         return float4(col, c1.a);
     }
 
-    float4 Saturation(float4 c0, float4 c1)
+    float4 BlendSaturation(float4 c0, float4 c1)
     {
         float3 hsv0 = RGBtoHSV(c0.rgb);
         float3 hsv1 = RGBtoHSV(c1.rgb);
@@ -326,18 +326,18 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         return float4(col, c1.a);
     }
 
-    float4 GrainExtract(float4 c0, float4 c1)
+    float4 BlendGrainExtract(float4 c0, float4 c1)
     {
         return (c0 - c1) + 0.5;
     }
 
     // CHANGED: was (c0 - c1) - 0.5
-    float4 GrainMerge(float4 c0, float4 c1)
+    float4 BlendGrainMerge(float4 c0, float4 c1)
     {
         return c0 + c1 - 0.5;
     }
 
-    float4 AdditiveSubstractive(float4 c0, float4 c1)
+    float4 BlendAdditiveSubstractive(float4 c0, float4 c1)
     {
         return c1 - sqrt(c0);
     }
