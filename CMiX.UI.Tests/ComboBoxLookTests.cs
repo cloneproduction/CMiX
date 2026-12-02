@@ -109,5 +109,20 @@ namespace CMiX.UI.Tests
 
             AssertNoFillAround(path);
         }
+
+        [AvaloniaFact]
+        public void Open_AComboBoxWithARowLongerThanTheList_TrimsTheRowText()
+        {
+            var combo = new ComboBox { ItemsSource = new[] { "A row with a text much longer than the narrow box" }, Width = 100 };
+            TestWindow.Show(combo, 300, 200);
+
+            combo.IsDropDownOpen = true;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            var popup = combo.GetVisualDescendants().OfType<Popup>().Single(part => part.Name == "PART_Popup");
+            var item = popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>().Single();
+            var text = item.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.Contains(text.TextLayout.TextLines, line => line.HasCollapsed);
+        }
     }
 }

@@ -114,7 +114,7 @@ namespace CMiX.UI.Tests
             var (_, list, _) = Show();
 
             var headers = list.RowVisuals.Where(row => row.Classes.Contains("header")).ToList();
-            var chevrons = headers.Select(header => ((StackPanel)header.Content!).Children.OfType<Chevron>().Single()).ToList();
+            var chevrons = headers.Select(header => ((Panel)header.Content!).Children.OfType<Chevron>().Single()).ToList();
 
             Assert.Equal(list.Groups!.Select(list.IsOpen), chevrons.Select(chevron => chevron.IsOpen));
             Assert.Contains(chevrons, chevron => chevron.IsOpen);
@@ -145,12 +145,12 @@ namespace CMiX.UI.Tests
         {
             var (_, list, _) = Show();
 
-            var header = (StackPanel)list.RowVisuals[0].Content!;
+            var header = (Panel)list.RowVisuals[0].Content!;
             var icon = header.Children.OfType<AppIcon>().Single();
 
             Assert.Equal(1, header.Children.IndexOf(icon));
             Assert.Equal(Colors.Red, ((ISolidColorBrush)icon.Foreground!).Color);
-            Assert.Single(((StackPanel)list.RowVisuals[1].Content!).Children);
+            Assert.Single(((Panel)list.RowVisuals[1].Content!).Children);
         }
 
         [AvaloniaFact]
@@ -158,9 +158,9 @@ namespace CMiX.UI.Tests
         {
             var (_, list, _) = Show();
 
-            var modifier = list.RowVisuals.First(row => row.Classes.Contains("header") && ((StackPanel)row.Content!).Children.OfType<TextBlock>().Single().Text == "Modifier");
+            var modifier = list.RowVisuals.First(row => row.Classes.Contains("header") && ((Panel)row.Content!).Children.OfType<TextBlock>().Single().Text == "Modifier");
 
-            Assert.Empty(((StackPanel)modifier.Content!).Children.OfType<AppIcon>());
+            Assert.Empty(((Panel)modifier.Content!).Children.OfType<AppIcon>());
         }
 
         [AvaloniaFact]
@@ -175,7 +175,7 @@ namespace CMiX.UI.Tests
             };
             TestWindow.Show(list, 400, 600);
 
-            var icon = ((StackPanel)list.RowVisuals[0].Content!).Children.OfType<AppIcon>().Single();
+            var icon = ((Panel)list.RowVisuals[0].Content!).Children.OfType<AppIcon>().Single();
 
             Assert.Contains("dimmed", list.RowVisuals[0].Classes);
             Assert.Equal(Tokens.Color("IconMutedBrush"), ((ISolidColorBrush)icon.Foreground!).Color);
@@ -191,7 +191,7 @@ namespace CMiX.UI.Tests
             };
             TestWindow.Show(list, 400, 600);
 
-            Assert.All(list.RowVisuals.Skip(1), row => Assert.Single(((StackPanel)row.Content!).Children));
+            Assert.All(list.RowVisuals.Skip(1), row => Assert.Single(((Panel)row.Content!).Children));
             Assert.Equal(new[] { "Group", "No color" }, list.VisibleTexts);
         }
 

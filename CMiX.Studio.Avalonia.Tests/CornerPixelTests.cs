@@ -711,7 +711,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private sealed record OpenedList(Measured Box, Measured List);
 
-        // A ComboBox whose list opens at the place UnderButton. A style gives the place to its popup.
+        // A ComboBox whose list opens at the place UnderButton, as wide as the box. A style gives the place and the width to its popup.
         private static ComboBox ComboBoxUnderButton() => new()
         {
             Theme = new ControlTheme(typeof(ComboBox))
@@ -721,7 +721,11 @@ namespace CMiX.Studio.Avalonia.Tests
                 {
                     new Style(x => x.Nesting().Template().OfType<Popup>().Name("PART_Popup"))
                     {
-                        Setters = { new Setter(PopupAnchoring.PlaceProperty, PopupPlace.UnderButton) },
+                        Setters =
+                        {
+                            new Setter(PopupAnchoring.PlaceProperty, PopupPlace.UnderButton),
+                            new Setter(PopupWidth.MatchesButtonProperty, true),
+                        },
                     },
                 },
             },

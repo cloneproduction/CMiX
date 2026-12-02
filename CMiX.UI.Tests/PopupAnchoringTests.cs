@@ -236,7 +236,7 @@ namespace CMiX.UI.Tests
         public void Use_UnderButtonWithRoomBelow_JoinsTheCardUnderTheButtonAndPublishesTheSideBottom()
         {
             var (window, button) = Show();
-            var card = new Border { Width = 100, Height = 40 };
+            var card = new Border { Height = 40 };
 
             var popup = OpenAt(window, button, card, PopupPlace.UnderButton, PopupAnchor.Button(button));
 
@@ -328,7 +328,7 @@ namespace CMiX.UI.Tests
             };
             var (window, button) = Show(extra: holder);
             var first = new ListBoxItem { Content = "First" };
-            var card = new StackPanel { Width = 100, Children = { new TextBlock { Text = "Title" }, first } };
+            var card = new StackPanel { Children = { new TextBlock { Text = "Title" }, first } };
 
             var popup = OpenAt(window, button, card, PopupPlace.BesideRow, PopupAnchor.Row(row, holder));
 
@@ -435,7 +435,7 @@ namespace CMiX.UI.Tests
         public void Place_SetOnAPopup_OpensItUnderItsPlacementTarget()
         {
             var (window, button) = Show();
-            var card = new Border { Width = 100, Height = 40 };
+            var card = new Border { Height = 40 };
             var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
             ((Panel)button.Parent!).Children.Add(popup);
 
@@ -500,6 +500,107 @@ namespace CMiX.UI.Tests
             Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(frame));
             Assert.Equal(box.Top - Stitched, list.Bottom, 0.51);
             Assert.Equal(box.Left, list.Left, 0.51);
+        }
+
+        private static double Token(string key) => (double)Application.Current!.FindResource(key)!;
+
+        // A popup UnderButton under a button of the width, with a card that takes the width the popup gives it.
+        private static (Window Window, Button Button, Popup Popup, Border Card) NewUnderButton(double buttonWidth)
+        {
+            var button = new Button
+            {
+                Width = buttonWidth, Height = 24,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, 20, 0, 0),
+            };
+            var window = TestWindow.Show(new Panel { Children = { button } }, 600, 300);
+            var card = new Border { Height = 40 };
+            var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
+            ((Panel)button.Parent!).Children.Add(popup);
+            PopupAnchoring.Use(popup, PopupPlace.UnderButton, PopupAnchor.Button(button));
+            return (window, button, popup, card);
+        }
+
+        private static void Open(Popup popup)
+        {
+            popup.Open();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonUnderANarrowButton_GivesTheCardThePopupMinWidth()
+        {
+            var (window, _, popup, card) = NewUnderButton(80);
+
+            Open(popup);
+
+            Assert.Equal(Token("PopupMinWidth"), RectIn(window, card).Width, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonUnderAWideButton_GivesTheCardTheButtonWidth()
+        {
+            var (window, _, popup, card) = NewUnderButton(300);
+
+            Open(popup);
+
+            Assert.Equal(300, RectIn(window, card).Width, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithMatchesButtonUnderANarrowButton_GivesTheCardTheButtonWidth()
+        {
+            var (window, _, popup, card) = NewUnderButton(80);
+            PopupWidth.SetMatchesButton(popup, true);
+
+            Open(popup);
+
+            Assert.Equal(80, RectIn(window, card).Width, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithALeastWidth_GivesTheCardTheLeastWidth()
+        {
+            var (window, _, popup, card) = NewUnderButton(80);
+            PopupWidth.SetLeastWidth(popup, 260);
+
+            Open(popup);
+
+            Assert.Equal(260, RectIn(window, card).Width, 0.51);
+        }
+
+        // A trimmed row ends at a whole character, so the card can be a little narrower than its most width.
+        [AvaloniaFact]
+        public void Use_UnderCursorAMenuWithAVeryLongRow_StaysInPopupMaxWidthAndTrimsTheRow()
+        {
+            var row = new MenuItem { Header = string.Concat(Enumerable.Repeat("redis://user@a.very.long.host.name:6379 ", 10)) };
+            var menu = new ContextMenu { Theme = (ControlTheme)Application.Current!.FindResource("ContextMenuDefault")!, ItemsSource = new[] { row } };
+            var owner = new Border { Width = 200, Height = 30, ContextMenu = menu };
+            TestWindow.Show(owner, 800, 400);
+            PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(400, 100), null));
+
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+
+            var shadow = PopupFrame.ShadowMargin;
+            var text = row.GetVisualDescendants().OfType<AccessText>().Single();
+            Assert.Equal(Token("PopupMaxWidth"), menu.MaxWidth - shadow.Left - shadow.Right, 0.51);
+            Assert.True(menu.Bounds.Width <= menu.MaxWidth);
+            Assert.Contains(text.TextLayout.TextLines, line => line.HasCollapsed);
+        }
+
+        [AvaloniaFact]
+        public void Close_APopupAtAPlace_ClearsTheWidth()
+        {
+            var (_, _, popup, _) = NewUnderButton(80);
+            Open(popup);
+
+            popup.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(((Control)popup.Child!).IsSet(Layoutable.MinWidthProperty));
+            Assert.False(((Control)popup.Child!).IsSet(Layoutable.MaxWidthProperty));
         }
 
         [AvaloniaFact]

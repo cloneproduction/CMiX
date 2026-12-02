@@ -270,7 +270,7 @@ namespace CMiX.UI.Controls.Collection
 
         private RowRef HeaderRow(PickerGroup group, RowLook look)
         {
-            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = look.IconSpacing };
+            var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
 
             // A list that is not collapsible shows the name of the category only.
             Chevron? chevron = null;
@@ -285,7 +285,7 @@ namespace CMiX.UI.Controls.Collection
             if (brush != null && iconKey != null)
                 panel.Children.Add(new AppIcon { IconKey = iconKey, CategoryBrush = brush, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
 
-            panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+            panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
 
             var row = Row(panel, look);
             row.Classes.Add("header");
@@ -300,8 +300,8 @@ namespace CMiX.UI.Controls.Collection
 
         private ContentControl ItemRow(PickerItem item, RowLook look)
         {
-            var panel = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Margin = new Thickness(look.ItemIndent, 0, 0, 0) };
-            panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+            var panel = new DockPanel { Margin = new Thickness(look.ItemIndent, 0, 0, 0) };
+            panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
 
             var row = Row(panel, look);
             if (!item.IsEnabled)

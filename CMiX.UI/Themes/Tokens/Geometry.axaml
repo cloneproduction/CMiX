@@ -38,6 +38,8 @@
     <!-- The least width of the visible panel of every menu and popup, without the margin of the shadow.
          More content makes it wider. A popup can follow the width of its toggle instead: TogglePopup.MatchesToggleWidth. -->
     <x:Double x:Key="PopupMinWidth">200</x:Double>
+    <!-- The most width of the visible panel of a popup at a place (see PopupWidth). A longer row ends with an ellipsis. -->
+    <x:Double x:Key="PopupMaxWidth">400</x:Double>
     <!-- The least width of the visible panel of a message dialog. -->
     <x:Double x:Key="DialogMinWidth">380</x:Double>
     <x:Double x:Key="ColorWheelSize">200</x:Double>

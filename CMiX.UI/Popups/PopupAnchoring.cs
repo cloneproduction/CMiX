@@ -171,6 +171,9 @@ namespace CMiX.UI.Popups
         private readonly PopupAnchor? anchor;
         private readonly Func<Popup?> popupOf;
 
+        // The object that holds the PopupWidth options: the popup, the flyout or the context menu.
+        private readonly AvaloniaObject? options;
+
         // The state of one open popup: the frozen anchor, the locked side, and the last request.
         private Rect? frozenAnchor;
         private Rect frozenBounds;
@@ -191,11 +194,12 @@ namespace CMiX.UI.Popups
             popupOf = () => null;
         }
 
-        private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, Func<Popup?> popupOf)
+        private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, Func<Popup?> popupOf, AvaloniaObject options)
         {
             this.place = place;
             this.anchor = anchor;
             this.popupOf = popupOf;
+            this.options = options;
         }
 
         // Makes a popup open at a place.
@@ -204,7 +208,7 @@ namespace CMiX.UI.Popups
         // Makes a flyout open at a place.
         public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupPlace place, PopupAnchor anchor)
         {
-            var anchoring = new PopupAnchoring(place, anchor, () => HostedPopup(flyout));
+            var anchoring = new PopupAnchoring(place, anchor, () => HostedPopup(flyout), flyout);
             flyout.Placement = PlacementMode.Custom;
             flyout.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
             flyout.Opened += anchoring.OnOpened;
@@ -215,7 +219,7 @@ namespace CMiX.UI.Popups
         // Makes a context menu open at a place.
         public static PopupAnchoring Use(ContextMenu menu, PopupPlace place, PopupAnchor anchor)
         {
-            var anchoring = new PopupAnchoring(place, anchor, () => menu.Parent as Popup);
+            var anchoring = new PopupAnchoring(place, anchor, () => menu.Parent as Popup, menu);
             menu.Placement = PlacementMode.Custom;
             menu.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
             menu.Opened += anchoring.OnOpened;
@@ -226,7 +230,7 @@ namespace CMiX.UI.Popups
         // A popup without an anchor opens at its placement target, as a button.
         private static PopupAnchoring Attach(Popup popup, PopupPlace place, PopupAnchor? anchor)
         {
-            var anchoring = new PopupAnchoring(place, anchor, () => popup);
+            var anchoring = new PopupAnchoring(place, anchor, () => popup, popup);
             popup.Placement = PlacementMode.Custom;
             popup.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
             popup.Opened += anchoring.OnOpened;
@@ -362,6 +366,8 @@ namespace CMiX.UI.Popups
             if (!child.MaxHeight.Equals(maxHeight))
                 child.MaxHeight = maxHeight;
 
+            ApplyWidth(child);
+
             if (followedChild != child)
             {
                 Unfollow();
@@ -369,6 +375,33 @@ namespace CMiX.UI.Popups
                 followedChild = child;
                 child.LayoutUpdated += OnLayoutUpdated;
             }
+        }
+
+        // Gives the card the width of its place (see PopupWidth). The child holds the room of the shadow around the card.
+        private void ApplyWidth(Control child)
+        {
+            var least = ThemeResource.Get(child, "PopupMinWidth", 0d);
+            var most = ThemeResource.Get(child, "PopupMaxWidth", double.PositiveInfinity);
+            if (place == PopupPlace.UnderButton && frozenAnchor is { } button && options != null)
+            {
+                var leastWidth = PopupWidth.GetLeastWidth(options);
+                if (!double.IsNaN(leastWidth))
+                    least = leastWidth;
+
+                least = Math.Max(least, button.Width);
+                most = Math.Max(most, least);
+                if (PopupWidth.GetMatchesButton(options))
+                {
+                    least = button.Width;
+                    most = button.Width;
+                }
+            }
+
+            var room = Shadow.Left + Shadow.Right;
+            if (!child.MinWidth.Equals(least + room))
+                child.MinWidth = least + room;
+            if (!child.MaxWidth.Equals(most + room))
+                child.MaxWidth = most + room;
         }
 
         private void OnOpened(object? sender, EventArgs e)
@@ -392,6 +425,8 @@ namespace CMiX.UI.Popups
                 followedChild.ClearValue(SideProperty);
                 followedChild.ClearValue(JoinedSideProperty);
                 followedChild.ClearValue(Layoutable.MaxHeightProperty);
+                followedChild.ClearValue(Layoutable.MinWidthProperty);
+                followedChild.ClearValue(Layoutable.MaxWidthProperty);
             }
 
             if (joinedButton != null)

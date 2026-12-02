@@ -49,7 +49,7 @@
                             ContentTemplate="{TemplateBinding HeaderTemplate}">
                             <ContentPresenter.DataTemplates>
                                 <DataTemplate DataType="sys:String">
-                                    <AccessText Text="{Binding}" />
+                                    <AccessText Text="{Binding}" TextTrimming="CharacterEllipsis" />
                                 </DataTemplate>
                             </ContentPresenter.DataTemplates>
                         </ContentPresenter>
