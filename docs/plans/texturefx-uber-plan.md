@@ -557,3 +557,17 @@ What can still fail after the plan, and where the plan finds it.
 | A mip level above Lmax differs per machine in Blur, Edge, Sharpen, NormalMap | the mip alignment test of each kernel step |
 | A visible `Linear Clamp` pin on every node invites a Wrap sampler from the patch | the README says to leave it unconnected; the test patch of step 3.5 checks the edge |
 | The 64 own files of wave 4 take longer than the 35 uber files | the order of phase 7 puts the files with a `_CMiX` copy first, so phase 9 can start early |
+
+## 5. Questions from the waves, for the owner
+
+Collected while the shader steps ran (2026-12-02). Each one is a small change of a file or a README line, none blocks a step.
+
+| Step | Question | The choice made for now |
+|---|---|---|
+| 4.1 | A Hue read gives 0 for pure red and the ramp gives the last color at 1: a hue preset needs a strip whose first and last colors are the same. A README note, or a Phase default per read? | a README note |
+| 4.2 | An unconnected Alpha From is detected with `GetDimensions` = 0 and falls back to the input alpha. If VL binds a default texture, the fallback does not run (patch step P3 checks it) | the `GetDimensions` test |
+| 4.5 | The Quantize shader has no Color Space pin; the mockup lists one (quantize in HSV, HSL, CMYK as the old Posterize). Add the pin with the `ColorSpace` enum? | no pin yet |
+| 4.6 | Invert Hue is the complementary hue (Space HSV, Offset 0.5), not the old RGB mirror around the mean, which is listed as RGB rows | the complementary hue |
+| 4.7 | Curve 0 Reinhard equals ReinhardModified with a very high White Level. Drop Curve 0? | four curves kept |
+| 4.7 | The Reinhard_Modified preset sets White Level 4: the old default 0 divided by zero, 1 leaves the luminance unchanged | 4 |
+| 4.7 | The old automatic key (Auto Exposure 2) has no pin; the patch computes it from the measured luminance. A pin instead? | the patch |
