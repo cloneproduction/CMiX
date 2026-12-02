@@ -209,5 +209,252 @@ namespace CMiX.UI.Tests
             Assert.Equal(side, result.Side);
             Assert.Equal(edge, result.TipEdge);
         }
+
+        private static readonly Size Menu = new(200, 150);
+
+        private static PlacementRequest At(Rect anchor, Rect? bounds = null, Size? card = null) =>
+            new(anchor, card ?? Menu, bounds ?? Screen, PopupSide.Bottom);
+
+        private static Rect PointAt(double x, double y) => new(x, y, 0, 0);
+
+        [Fact]
+        public void Place_UnderCursorInTheMiddle_PutsTheMiddleOfTheAnchorRowOnThePoint()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 300)) with { AnchorRowOffset = 30 });
+
+            Assert.Equal(new Point(400, 270), result.Position);
+            Assert.Equal(PopupSide.Bottom, result.Side);
+            Assert.False(result.Flipped);
+            Assert.Equal(600 - 16, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_UnderCursorNearTheRightEdge_SlidesLeftToTheMargin()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(990, 300)));
+
+            Assert.Equal(1000 - 8 - 200, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_UnderCursorNearTheLeftEdge_SlidesRightToTheMargin()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(5, 300)));
+
+            Assert.Equal(8, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_UnderCursorNearTheBottomEdge_SlidesUpAndDoesNotFlip()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 590)) with { AnchorRowOffset = 30 });
+
+            Assert.Equal(600 - 8 - 150, result.Position.Y);
+            Assert.Equal(PopupSide.Bottom, result.Side);
+            Assert.False(result.Flipped);
+        }
+
+        [Fact]
+        public void Place_UnderCursorNearTheTopEdge_SlidesDownToTheMargin()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 10)) with { AnchorRowOffset = 30 });
+
+            Assert.Equal(8, result.Position.Y);
+        }
+
+        [Fact]
+        public void Place_UnderCursorACardLargerThanTheBounds_StartsAtTheMarginAndTakesTheBoundsHeight()
+        {
+            var bounds = new Rect(0, 0, 300, 200);
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(150, 100), bounds, new Size(400, 500)));
+
+            Assert.Equal(new Point(8, 8), result.Position);
+            Assert.Equal(200 - 16, result.MaxHeight);
+        }
+
+        [Theory]
+        [InlineData(980)]
+        [InlineData(20)]
+        [InlineData(500)]
+        public void Place_UnderCursorAWideCard_KeepsThePointInsideTheCard(double x)
+        {
+            var card = new Size(600, 200);
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(x, 300), card: card) with { AnchorRowOffset = 10 });
+
+            var rect = new Rect(result.Position, card);
+            Assert.True(rect.Contains(new Point(x, 300)));
+        }
+
+        [Fact]
+        public void Place_UnderButtonWithRoomBelow_LinesUpTheStartEdgesBelowTheButton()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, At(new Rect(400, 100, 80, 24)));
+
+            Assert.Equal(new Point(400, 132), result.Position);
+            Assert.Equal(PopupSide.Bottom, result.Side);
+            Assert.False(result.Flipped);
+            Assert.Equal(600 - 8 - 132, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_UnderButtonEndAlignment_LinesUpTheEndEdges()
+        {
+            var request = At(new Rect(400, 100, 80, 24)) with { Alignment = PopupAlignment.End };
+
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, request);
+
+            Assert.Equal(480 - 200, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_UnderButtonNearTheRightEdge_SlidesLeftToTheMargin()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, At(new Rect(950, 100, 40, 24)));
+
+            Assert.Equal(1000 - 8 - 200, result.Position.X);
+            Assert.Equal(132, result.Position.Y);
+        }
+
+        [Fact]
+        public void Place_UnderButtonEndAlignmentNearTheLeftEdge_SlidesRightToTheMargin()
+        {
+            var request = At(new Rect(10, 100, 40, 24)) with { Alignment = PopupAlignment.End };
+
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, request);
+
+            Assert.Equal(8, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_UnderButtonNearTheBottomEdge_OpensAboveWithTheRoomAbove()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, At(new Rect(400, 500, 80, 24)));
+
+            Assert.Equal(PopupSide.Top, result.Side);
+            Assert.True(result.Flipped);
+            Assert.Equal(500 - 8 - 150, result.Position.Y);
+            Assert.Equal(500 - 8 - 8, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_UnderButtonNearTheTopEdge_OpensBelow()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, At(new Rect(400, 10, 80, 24)));
+
+            Assert.Equal(PopupSide.Bottom, result.Side);
+            Assert.Equal(42, result.Position.Y);
+            Assert.Equal(600 - 8 - 42, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_UnderButtonACardLargerThanTheRoomOnBothSides_TakesTheLargerRoomAndItsHeight()
+        {
+            var bounds = new Rect(0, 0, 1000, 200);
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, At(new Rect(400, 120, 80, 24), bounds));
+
+            Assert.Equal(PopupSide.Top, result.Side);
+            Assert.Equal(120 - 8 - 8, result.MaxHeight);
+            Assert.Equal(8, result.Position.Y);
+        }
+
+        [Fact]
+        public void Place_UnderButtonALockedSideBelowWithNoRoom_DoesNotFlip()
+        {
+            var request = At(new Rect(400, 500, 80, 24)) with { LockedSide = PopupSide.Bottom };
+
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, request);
+
+            Assert.Equal(PopupSide.Bottom, result.Side);
+            Assert.Equal(532, result.Position.Y);
+            Assert.Equal(600 - 8 - 532, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_UnderButtonALockedSideAboveWithRoomBelow_StaysAbove()
+        {
+            var request = At(new Rect(400, 300, 80, 24)) with { LockedSide = PopupSide.Top };
+
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, request);
+
+            Assert.Equal(PopupSide.Top, result.Side);
+            Assert.Equal(300 - 8 - 150, result.Position.Y);
+        }
+
+        [Fact]
+        public void Place_BesideRowWithRoomOnTheRight_PutsTheTopOfTheCardAtTheTopOfTheRow()
+        {
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 200, 220, 24)));
+
+            Assert.Equal(new Point(328, 200), result.Position);
+            Assert.Equal(PopupSide.Right, result.Side);
+            Assert.False(result.Flipped);
+            Assert.Equal(600 - 16, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_BesideRowNearTheRightEdge_OpensOnTheLeft()
+        {
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(700, 200, 220, 24)));
+
+            Assert.Equal(PopupSide.Left, result.Side);
+            Assert.True(result.Flipped);
+            Assert.Equal(new Point(700 - 8 - 200, 200), result.Position);
+        }
+
+        [Fact]
+        public void Place_BesideRowALockedSideOnTheLeftNearTheLeftEdge_DoesNotFlipAndStopsAtTheMargin()
+        {
+            var request = At(new Rect(0, 200, 220, 24)) with { LockedSide = PopupSide.Left };
+
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+
+            Assert.Equal(PopupSide.Left, result.Side);
+            Assert.Equal(8, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_BesideRowALockedSideOnTheRightNearTheRightEdge_DoesNotFlip()
+        {
+            var request = At(new Rect(700, 200, 220, 24)) with { LockedSide = PopupSide.Right };
+
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+
+            Assert.Equal(PopupSide.Right, result.Side);
+            Assert.Equal(1000 - 8 - 200, result.Position.X);
+        }
+
+        [Fact]
+        public void Place_BesideRowNearTheBottomEdge_SlidesUp()
+        {
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 550, 220, 24)));
+
+            Assert.Equal(600 - 8 - 150, result.Position.Y);
+        }
+
+        [Fact]
+        public void Place_BesideRowNearTheTopEdge_SlidesDownToTheMargin()
+        {
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 2, 220, 24)));
+
+            Assert.Equal(8, result.Position.Y);
+        }
+
+        [Fact]
+        public void Place_BesideRowACardTallerThanTheBounds_StartsAtTheMarginAndTakesTheBoundsHeight()
+        {
+            var bounds = new Rect(0, 0, 1000, 100);
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 50, 220, 24), bounds));
+
+            Assert.Equal(8, result.Position.Y);
+            Assert.Equal(100 - 16, result.MaxHeight);
+        }
+
+        [Fact]
+        public void Place_OldRule_HasNoMostHeight()
+        {
+            var result = PopupPlacement.Place(Request(new Rect(400, 100, 80, 24), PopupSide.Bottom));
+
+            Assert.Equal(double.PositiveInfinity, result.MaxHeight);
+        }
     }
 }

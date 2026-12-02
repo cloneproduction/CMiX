@@ -56,6 +56,91 @@ namespace CMiX.UI.Popups
             return new PlacementResult(position, side, tip, flipped);
         }
 
+        // Places the card of a popup at one of the three places. The tooltips use the rule above.
+        public static PlacementResult Place(PopupPlace place, PlacementRequest request) => place switch
+        {
+            PopupPlace.UnderButton => PlaceUnderButton(request),
+            PopupPlace.BesideRow => PlaceBesideRow(request),
+            _ => PlaceUnderCursor(request),
+        };
+
+        // The middle of the anchor row goes on the point, the card is centered on it, then slides into the bounds. It never flips.
+        private static PlacementResult PlaceUnderCursor(PlacementRequest request)
+        {
+            var point = request.Anchor.Center;
+            var card = request.Card;
+            var bounds = request.Bounds;
+            var maxHeight = InnerHeight(request);
+            var height = Math.Min(card.Height, maxHeight);
+
+            var x = Limit(point.X - card.Width / 2, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
+            var y = Limit(point.Y - request.AnchorRowOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
+            return new PlacementResult(new Point(x, y), PopupSide.Bottom, 0, false, maxHeight);
+        }
+
+        // Below the button, or above it when there is no room below and more room above. The card slides sideways only.
+        private static PlacementResult PlaceUnderButton(PlacementRequest request)
+        {
+            var side = PopupSide.Bottom;
+            if (request.LockedSide is PopupSide.Top or PopupSide.Bottom)
+            {
+                side = request.LockedSide.Value;
+            }
+            else if (Room(request, PopupSide.Bottom) < request.Card.Height && Room(request, PopupSide.Top) > Room(request, PopupSide.Bottom))
+            {
+                side = PopupSide.Top;
+            }
+
+            var anchor = request.Anchor;
+            var card = request.Card;
+            var bounds = request.Bounds;
+            var maxHeight = Math.Max(0, Room(request, side));
+            var height = Math.Min(card.Height, maxHeight);
+
+            var y = anchor.Bottom + request.Gap;
+            if (side == PopupSide.Top)
+                y = anchor.Top - request.Gap - height;
+
+            var x = anchor.Left;
+            if (request.Alignment == PopupAlignment.End)
+                x = anchor.Right - card.Width;
+            x = Limit(x, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
+
+            return new PlacementResult(new Point(x, y), side, 0, side != PopupSide.Bottom, maxHeight);
+        }
+
+        // On the right of the row, or on the left when there is no room on the right and more on the left. The card slides vertically.
+        private static PlacementResult PlaceBesideRow(PlacementRequest request)
+        {
+            var side = PopupSide.Right;
+            if (request.LockedSide is PopupSide.Left or PopupSide.Right)
+            {
+                side = request.LockedSide.Value;
+            }
+            else if (Room(request, PopupSide.Right) < request.Card.Width && Room(request, PopupSide.Left) > Room(request, PopupSide.Right))
+            {
+                side = PopupSide.Left;
+            }
+
+            var anchor = request.Anchor;
+            var card = request.Card;
+            var bounds = request.Bounds;
+            var maxHeight = InnerHeight(request);
+            var height = Math.Min(card.Height, maxHeight);
+
+            var x = anchor.Right + request.Gap;
+            if (side == PopupSide.Left)
+                x = anchor.Left - request.Gap - card.Width;
+            x = Limit(x, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
+            var y = Limit(anchor.Top, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
+
+            return new PlacementResult(new Point(x, y), side, 0, side != PopupSide.Right, maxHeight);
+        }
+
+        // The height of the bounds inside the margins.
+        private static double InnerHeight(PlacementRequest request) =>
+            Math.Max(0, request.Bounds.Height - 2 * request.Margin);
+
         // The space between the anchor and the margin of the bounds, on one side, after the gap.
         private static double Room(PlacementRequest request, PopupSide side) => side switch
         {
