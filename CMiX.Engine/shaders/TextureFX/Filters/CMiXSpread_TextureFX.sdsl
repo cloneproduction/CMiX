@@ -1,0 +1,98 @@
+﻿[Category("Filter.Blur")]
+[Summary("Folds copies of the input onto each other with a blend mode: the copies lie on a line, on a circle or at random places around each pixel")]
+[Tags("spread, copies, echo, circle, linear, random, blur")]
+[WantsMips("Texture0")]
+shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
+{
+    // The reach of the copies in composition heights. With Width 0 and Mip 0, the node gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Width;
+
+    // The number of copies, 1 to 64.
+    int Count = 8;
+
+    // 0 puts the copies on a line along Angle, 1 on a circle around the pixel. A value between is a lerp of the two places.
+    [Default(0.0f)]
+    compose ComputeFloat Curve;
+
+    // The direction of the line and the place of the first copy on the circle, in cycles counterclockwise from +x. y points up, as the Transform.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // 0 puts the copies at even places. 1 puts each copy at a random place in the disk of radius Width, new for each composition texel.
+    [Default(0.0f)]
+    compose ComputeFloat Jitter;
+
+    // The seed of Jitter, 0 to 65535.
+    int Seed;
+
+    // The mode that blends each copy onto the copies before it. Normal shows the last copy.
+    [EnumType("CMiX.Shaders.BlendMode, CMiX.Shaders")]
+    int TapBlend;
+
+    // The opacity of the copies from the first to the last. 0 keeps every copy opaque, 1 fades the last copy to 0.
+    [Default(0.0f)]
+    compose ComputeFloat Fade;
+
+    // The mip level of every read. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // A vector in composition heights with y up, as a composition UV offset.
+    float2 HeightsToUV(float2 v)
+    {
+        return v * float2(1, -1) / Aspect();
+    }
+
+    // A random number for copy i from the composition texel and Seed, the same on every machine. k picks one of two numbers.
+    float TapHash(int2 texel, int i, int k)
+    {
+        return Hash(texel, float(clamp(Seed, 0, 65535)) + float(2 * i + k) / 128);
+    }
+
+    // The fold of the copies. The alpha of the result is the alpha of the fold.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float width = max(Width.Compute(), 0);
+        float mip = max(Mip.Compute(), 0);
+        if (width == 0 && mip == 0)
+            return src;
+
+        int count = clamp(Count, 1, 64);
+        if (width == 0)
+            count = 1;
+
+        float curve = saturate(Curve.Compute());
+        float jitter = saturate(Jitter.Compute());
+        float fade = saturate(Fade.Compute());
+        float angle = Angle.Compute();
+        float2 direction = float2(cos(angle * 6.2831853), sin(angle * 6.2831853));
+        int2 texel = CompositionTexel();
+
+        float4 fold = 0;
+        for (int i = 0; i < count; i++)
+        {
+            // On the line, the copies lie evenly from -Width to Width. On the circle, they lie evenly around the turn.
+            float t = (float(i) + 0.5) / float(count);
+            float2 onLine = (2 * t - 1) * direction;
+            float circleTurn = (angle + float(i) / float(count)) * 6.2831853;
+            float2 onCircle = float2(cos(circleTurn), sin(circleTurn));
+            float2 even = lerp(onLine, onCircle, curve);
+
+            // A random point in the unit disk. The square root spreads the points evenly over the area.
+            float scatterTurn = TapHash(texel, i, 0) * 6.2831853;
+            float2 scatter = sqrt(TapHash(texel, i, 1)) * float2(cos(scatterTurn), sin(scatterTurn));
+
+            float2 offset = width * lerp(even, scatter, jitter);
+            float4 tap = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + HeightsToUV(offset)), mip);
+
+            // The fold starts at the first copy, so the first copy enters as it is in every mode.
+            if (i == 0)
+                fold = tap;
+            else
+                fold = Blend(fold, tap, 1 - fade * float(i) / float(max(count - 1, 1)), ComputeAlpha, TapBlend);
+        }
+
+        return fold;
+    }
+};
