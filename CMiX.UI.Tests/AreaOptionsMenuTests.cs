@@ -289,6 +289,41 @@ namespace CMiX.UI.Tests
             Assert.Equal(1 - TreeRatio, areas.Root.Ratio, 0.0001);
         }
 
+        [AvaloniaFact]
+        public void SwapAreas_Clicked_KeepsTheRowUsedLastOfTheValueMenu()
+        {
+            using var areas = Show();
+            MenuAnchor.SetLastUsed(areas.Window, "value", "value.reset");
+
+            Click(Open(areas, areas.Root), AreaOptionsMenu.SwapId);
+
+            Assert.Equal(AreaOptionsMenu.SwapId, MenuAnchor.GetLastUsed(areas.Window, "area"));
+            Assert.Equal("value.reset", MenuAnchor.GetLastUsed(areas.Window, "value"));
+        }
+
+        [AvaloniaFact]
+        public void CloseArea_Clicked_IsNotRemembered()
+        {
+            using var areas = Show();
+            var menu = OpenArea(areas, areas.Inspector);
+
+            Click(menu, AreaOptionsMenu.CloseId);
+
+            Assert.Null(MenuAnchor.GetLastUsed(areas.Window, "area"));
+        }
+
+        [AvaloniaFact]
+        public void Open_TheMenuOfAnEdge_MarksTheJoinRowsAsRowsThatReplaceData()
+        {
+            using var areas = Show();
+
+            var menu = Open(areas, areas.Root);
+
+            Assert.True(MenuAnchor.GetReplacesData(MenuRows.ById(menu.ItemsSource!, AreaOptionsMenu.JoinFirstId)));
+            Assert.True(MenuAnchor.GetReplacesData(MenuRows.ById(menu.ItemsSource!, AreaOptionsMenu.JoinSecondId)));
+            Assert.False(MenuAnchor.GetReplacesData(MenuRows.ById(menu.ItemsSource!, AreaOptionsMenu.SwapId)));
+        }
+
         private static ContextMenu OpenArea(AreaScreen areas, AreaLeaf leaf) =>
             AreaOptionsMenu.BuildForArea(areas.Panel, leaf, areas.Panel.HostOf(leaf)!);
 

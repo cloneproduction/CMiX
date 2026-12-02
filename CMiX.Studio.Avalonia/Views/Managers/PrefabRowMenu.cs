@@ -39,6 +39,10 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private const string RemoveId = "row.remove";
         private const string RemoveEverywhereId = "row.remove-everywhere";
 
+        // The keys of the menus (see MenuAnchor.GetLastUsed). The menus of a list box take the name of their kind.
+        private const string TreeMenuKey = "tree";
+        private const string CardMenuKey = "card";
+
         private readonly Func<TextBoxEditable?> _nameBox;
         private readonly Func<(PrefabManager Manager, IControl Item)?> _target;
         private readonly IReadOnlyList<RowMenuAdd> _adds;
@@ -56,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private ContextMenu? _menu;
         private AddPanelHover? _hover;
 
-        private PrefabRowMenu(Control row, Func<TextBoxEditable?> nameBox, Func<(PrefabManager Manager, IControl Item)?> target,
+        private PrefabRowMenu(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<(PrefabManager Manager, IControl Item)?> target,
                               IReadOnlyList<RowMenuAdd> adds, Func<string>? title, AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             _nameBox = nameBox;
@@ -67,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             // The menu opens on the row that was used last, if it has it. Before that it opens on the first row that adds, so a click
             // right after the creation of an item can add what goes in it (a layer in a composition). Rows without such an add open on Duplicate.
             // The Add row of the panel counts as such an add.
-            _builder = new ContextMenuTitled(row, title ?? (() => (row.DataContext as IPrefab)?.PrefabService.Name.Value?.Trim() ?? string.Empty),
+            _builder = new ContextMenuTitled(row, menuKey, title ?? (() => (row.DataContext as IPrefab)?.PrefabService.Name.Value?.Trim() ?? string.Empty),
                                              addRow is { Primary: true } ? AddId : adds.FirstOrDefault()?.Id ?? DuplicateId);
         }
 
@@ -80,10 +84,11 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
             nameBox ??= () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
 
+            var menuKey = kind.ToString().ToLowerInvariant();
             if (row.IsAttachedToVisualTree())
-                row.ContextMenu = new PrefabRowMenu(row, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
+                row.ContextMenu = new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
             else
-                row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new PrefabRowMenu(row, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
+                row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
         }
 
         // Gives a card of a ListPanelItem the menu of the kind of the list, with the shortcuts of the window.
@@ -92,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         {
             if (kind == RowMenuKind.None || card.ContextMenu != null) return;
 
-            var builder = new PrefabRowMenu(card, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
+            var builder = new PrefabRowMenu(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
                                             Array.Empty<RowMenuAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
             if (card.IsAttachedToVisualTree())
                 card.ContextMenu = builder.BuildFor(kind);
@@ -144,7 +149,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
                                          AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             nameBox ??= () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
-            var builder = new PrefabRowMenu(row, nameBox, target, adds, title, addRow, gestureOf);
+            var builder = new PrefabRowMenu(row, TreeMenuKey, nameBox, target, adds, title, addRow, gestureOf);
             var menu = builder.BuildFor(kind);
 
             // The caller opens the menu in code, which does not raise Opening, and builds a new menu for each opening.
@@ -272,9 +277,11 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             _towardsTheEnd.Add(Row(MoveToBottomId, "Move To Bottom", "MoveToBottom", (manager, item) => manager.MoveItemTo(item, manager.ManagerData.Items.Count - 1)));
         }
 
-        private void Remove(string header) => ShowShortcut(Row(RemoveId, header, "Remove", (manager, item) => manager.RemoveItem(item)), "List.Remove");
+        private void Remove(string header) =>
+            MenuAnchor.SetReplacesData(ShowShortcut(Row(RemoveId, header, "Remove", (manager, item) => manager.RemoveItem(item)), "List.Remove"), true);
 
-        private void RemoveEverywhere(string header) => Row(RemoveEverywhereId, header, "Remove", (manager, item) => manager.RemoveEverywhere(item));
+        private void RemoveEverywhere(string header) =>
+            MenuAnchor.SetReplacesData(Row(RemoveEverywhereId, header, "Remove", (manager, item) => manager.RemoveEverywhere(item)), true);
 
         private void Line() => _builder.Line();
 

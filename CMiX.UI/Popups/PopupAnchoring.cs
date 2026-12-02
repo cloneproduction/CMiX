@@ -344,8 +344,7 @@ namespace CMiX.UI.Popups
                 return 0;
             }
 
-            var anchorRow = anchor?.AnchorRow
-                ?? content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && MenuAnchor.GetIsAnchor(row));
+            var anchorRow = anchor?.AnchorRow ?? MenuAnchor.RowIn(content);
             if (anchorRow?.TranslatePoint(new Point(0, anchorRow.Bounds.Height / 2), content) is { } middle)
                 return middle.Y - Shadow.Top;
 

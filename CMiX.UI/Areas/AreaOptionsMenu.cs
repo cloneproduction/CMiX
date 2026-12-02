@@ -22,17 +22,19 @@ namespace CMiX.UI.Areas
         public const string SwapId = "area.swap";
         public const string MaximizeId = "area.maximize";
         public const string CloseId = "area.close";
+        private const string MenuKey = "area";
         private const int AreasOfASplit = 2;
 
         // The rows of an edge. The split rows split the area under the pointer.
         internal static ContextMenu BuildForEdge(PanelAreas panel, AreaSplit split, Control edge)
         {
             var tree = TreeOf(panel);
-            var builder = new ContextMenuTitled(edge, () => Title, SplitVerticalId);
+            var builder = new ContextMenuTitled(edge, MenuKey, () => Title, SplitVerticalId);
             AddRows(builder, SplitRows(panel, panel.AreaUnderPointer));
             builder.Line();
-            builder.Action(JoinFirstId, JoinWord(split, AreaSide.First), () => Run(() => tree.JoinArea(split, AreaSide.First)));
-            builder.Action(JoinSecondId, JoinWord(split, AreaSide.Second), () => Run(() => tree.JoinArea(split, AreaSide.Second)));
+            // A join removes an area, as Close Area does.
+            MenuAnchor.SetReplacesData(builder.Action(JoinFirstId, JoinWord(split, AreaSide.First), () => Run(() => tree.JoinArea(split, AreaSide.First))), true);
+            MenuAnchor.SetReplacesData(builder.Action(JoinSecondId, JoinWord(split, AreaSide.Second), () => Run(() => tree.JoinArea(split, AreaSide.Second))), true);
             builder.Action(SwapId, "Swap Areas", () => Run(() => tree.SwapAreas(split)));
             return builder.Build();
         }
@@ -40,7 +42,7 @@ namespace CMiX.UI.Areas
         // The Area menu of a host whose content has no menu of its own.
         internal static ContextMenu BuildForArea(PanelAreas panel, AreaLeaf area, Control owner)
         {
-            var builder = new ContextMenuTitled(owner, () => Title, SplitVerticalId);
+            var builder = new ContextMenuTitled(owner, MenuKey, () => Title, SplitVerticalId);
             AddRows(builder, AreaRows(panel, area));
             return builder.Build();
         }
@@ -56,6 +58,7 @@ namespace CMiX.UI.Areas
             rows.Add(maximize);
             var close = Row(CloseId, "Close Area", () => tree.CloseArea(area));
             close.IsEnabled = tree.CanClose(area);
+            MenuAnchor.SetReplacesData(close, true);
             rows.Add(close);
             return rows;
         }

@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -36,6 +37,9 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly Converters.CategoryToneConverter tone = new();
         private bool closedByCode;
 
+        // The Id of the add that the user picked last. A tree has one panel, so the panel keeps it for that tree, for the session.
+        private string? lastPickedId;
+
         public AddPanel()
         {
             card.Content = list;
@@ -47,6 +51,7 @@ namespace CMiX.Studio.Avalonia.Views
             flyout.Closed += OnFlyoutClosed;
             list.Picked += OnPicked;
             list.Cancelled += (_, _) => Close();
+            list.AttachedToVisualTree += (_, _) => MarkAnchor();
         }
 
         public bool IsOpen => flyout.IsOpen;
@@ -73,6 +78,35 @@ namespace CMiX.Studio.Avalonia.Views
         internal ListGroupedSearch List => list;
         internal PopupCard Card => card;
         internal string? Title => PopupTitle.GetText(card);
+
+        // The row that goes under the pointer: the row of the add picked last, else the search field (D1).
+        // The list builds its rows each time it shows, so the row is known only while the panel is open.
+        internal Control? AnchorRow
+        {
+            get
+            {
+                var picked = (list.Groups ?? Enumerable.Empty<PickerGroup>())
+                    .SelectMany(group => group.Items)
+                    .FirstOrDefault(item => item.Value is TreeAdd add && add.Id == lastPickedId);
+                if (picked != null && list.RowOf(picked) is { } row)
+                    return row;
+
+                return SearchField;
+            }
+        }
+
+        private Control? SearchField => list.FindControl<Control>("PART_Search");
+
+        // The rows are new each time the list shows, so the anchor is marked again then.
+        private void MarkAnchor()
+        {
+            var anchor = AnchorRow;
+            foreach (var row in list.RowVisuals)
+                MenuAnchor.SetIsAnchor(row, row == anchor);
+
+            if (SearchField is { } search)
+                MenuAnchor.SetIsAnchor(search, search == anchor);
+        }
 
         // passThrough keeps the pointer on the menu that opened the panel, in the overlay mode of the popups.
         public void Open(Control anchor, PopupSide side, IReadOnlyList<TreeAddGroup> groups, string? header = null, Rect? anchorRect = null,
@@ -190,6 +224,7 @@ namespace CMiX.Studio.Avalonia.Views
         private void OnPicked(object? sender, PickerPickedEventArgs e)
         {
             var add = e.Item.Value as TreeAdd;
+            lastPickedId = add?.Id;
             Picked?.Invoke(this, EventArgs.Empty);
             Close();
 

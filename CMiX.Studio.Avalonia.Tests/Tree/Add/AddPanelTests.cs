@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 using Xunit;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
@@ -243,6 +244,27 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.False(setup.Panel.IsOpen);
             Assert.IsType<Camera>(Assert.Single(setup.Scene.Layer.CameraManager.ManagerData.Items));
+        }
+
+        [AvaloniaFact]
+        public void AnchorRow_BeforeAndAfterAPick_IsTheSearchFieldThenThePickedRow()
+        {
+            var setup = Show();
+            Open(setup, PopupSide.Right);
+            var search = setup.Panel.List.GetVisualDescendants().OfType<Control>().First(control => control.Name == "PART_Search");
+
+            Assert.Same(search, setup.Panel.AnchorRow);
+            Assert.True(MenuAnchor.GetIsAnchor(search));
+
+            var index = setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera");
+            setup.Window.Click(setup.Panel.List.RowVisuals[index]);
+            Dispatcher.UIThread.RunJobs();
+            Open(setup, PopupSide.Right);
+
+            var camera = setup.Panel.List.RowVisuals[setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera")];
+            Assert.Same(camera, setup.Panel.AnchorRow);
+            Assert.True(MenuAnchor.GetIsAnchor(camera));
+            Assert.False(MenuAnchor.GetIsAnchor(search));
         }
 
         [AvaloniaFact]

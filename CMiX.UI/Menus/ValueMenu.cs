@@ -17,7 +17,7 @@ namespace CMiX.UI.Menus
     // The menu starts with the title of the owner (see ControlTitle) and a line (see ContextMenuTitled).
     // An owner that is an IValueText also gets the rows Copy and Paste. They use the clipboard of the system (see ClipboardProperty).
     // An owner with a ResetAllCommand also gets a Reset All row while that command is set.
-    // The menu opens with the row that the user used last under the pointer. The first time, it is Copy.
+    // The menu opens with the row that the user used last under the pointer. The first time, it is Copy. Reset All is never under the pointer.
     // The binding has an explicit Source because a menu popup cannot reach back to its owner through TemplatedParent.
     internal static class ValueMenu
     {
@@ -26,10 +26,11 @@ namespace CMiX.UI.Menus
         private const string PasteId = "value.paste";
         private const string ResetId = "value.reset";
         private const string ResetAllId = "value.reset-all";
+        private const string MenuKey = "value";
 
         public static ContextMenu Create(Control owner, bool withResetAll = false)
         {
-            var builder = new ContextMenuTitled(owner, () => ControlTitle.Of(owner), CopyId);
+            var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner), CopyId);
 
             MenuItem? copyItem = null;
             MenuItem? pasteItem = null;
@@ -47,6 +48,7 @@ namespace CMiX.UI.Menus
             if (withResetAll)
             {
                 var resetAllItem = builder.Action(ResetAllId, new MenuItem { Header = "Reset All" });
+                MenuAnchor.SetReplacesData(resetAllItem, true);
                 resetAllItem.Bind(MenuItem.CommandProperty, new Binding("ResetAllCommand") { Source = owner });
             }
 

@@ -135,6 +135,9 @@ namespace CMiX.UI.Controls.Collection
 
         public IReadOnlyList<ContentControl> RowVisuals => rows.Select(row => row.Visual).ToList();
 
+        // The row of an item, or null when the list has not shown it. The list builds its rows again each time it shows.
+        public Control? RowOf(PickerItem item) => allRows.FirstOrDefault(row => ReferenceEquals(row.Item, item))?.Visual;
+
         // The state of a group: open or closed, as the user sees it.
         public bool IsOpen(PickerGroup group) => !Collapsible || Searching || StartsOpen(group) != flipped.Contains(group);
 

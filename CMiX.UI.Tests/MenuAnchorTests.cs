@@ -1,6 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Headless.XUnit;
+using Avalonia.Styling;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -88,18 +92,48 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AfterARowThatTheMenuDoesNotHave_PutsCopyUnderThePointer()
+        public void Use_ResetAll_IsNotRememberedAndTheMenuOpensOnCopy()
         {
             var withAll = Box(withResetAll: true);
-            var plain = Box();
-            var window = ShowIn(withAll, plain);
+            var window = ShowIn(withAll);
             Open(withAll);
 
             Use(withAll, "Reset All");
-            Assert.Equal(MenuAnchor.GetId(RowOf(withAll, "Reset All")), MenuAnchor.GetLastUsed(window));
-            var frame = Open(plain);
+            var frame = Open(withAll);
 
-            Assert.Equal(OffsetOf(plain, frame, "Copy"), frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Null(MenuAnchor.GetLastUsed(window, "value"));
+            Assert.False(MenuAnchor.GetIsAnchor(RowOf(withAll, "Reset All")));
+            Assert.Equal(OffsetOf(withAll, frame, "Copy"), frame.PointerOffset(frame.Bounds.Size).Y);
+        }
+
+        private sealed record Choice(string Label, bool IsAssigned);
+
+        // The rows of a flyout of data items: a style binds IsCurrent to the value of the row.
+        [AvaloniaFact]
+        public void PointerOffset_ADataRowThatIsCurrent_PutsThatRowUnderThePointerOverTheAnchorRow()
+        {
+            var rows = new ItemsControl
+            {
+                ItemsSource = new[] { new Choice("One", false), new Choice("Two", true), new Choice("Three", false) },
+                ItemTemplate = new FuncDataTemplate<Choice>((choice, _) => new TextBlock { Text = choice.Label, Height = 24 }),
+                Styles =
+                {
+                    new Style(x => x.OfType<ContentPresenter>())
+                    {
+                        Setters = { new Setter(MenuAnchor.IsCurrentProperty, new Binding(nameof(Choice.IsAssigned))) }
+                    }
+                }
+            };
+            var frame = new PopupFrame { Content = rows };
+            TestWindow.Show(frame, 300, 200);
+            var containers = rows.GetRealizedContainers().ToList();
+            MenuAnchor.SetIsAnchor(containers[0], true);
+            frame.UpdateLayout();
+
+            var current = containers[1];
+            var middle = current.TranslatePoint(new Point(current.Bounds.Width / 2, current.Bounds.Height / 2), frame)!.Value;
+            Assert.True(MenuAnchor.GetIsCurrent(current));
+            Assert.Equal(-middle.Y, frame.PointerOffset(frame.Bounds.Size).Y);
         }
 
         [AvaloniaFact]

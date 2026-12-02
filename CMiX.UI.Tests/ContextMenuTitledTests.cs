@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -42,7 +43,7 @@ namespace CMiX.UI.Tests
         private static Shown Show()
         {
             var owner = new Border();
-            var builder = new ContextMenuTitled(owner, () => "Owner");
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
             builder.Action("test.one", "One", () => { });
             var menu = builder.Build();
             owner.ContextMenu = menu;
@@ -72,7 +73,7 @@ namespace CMiX.UI.Tests
         {
             var owner = new Border();
             var window = TestWindow.Show(owner);
-            var builder = new ContextMenuTitled(owner, () => title);
+            var builder = new ContextMenuTitled(owner, "test", () => title);
             var first = builder.Action("test.one", "One", () => { });
             builder.Action("test.two", "Two", () => { });
             var menu = builder.Build();
@@ -172,11 +173,11 @@ namespace CMiX.UI.Tests
         {
             var owner = new Border();
             var window = TestWindow.Show(owner);
-            var builder = new ContextMenuTitled(owner, () => "Owner");
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
             var one = builder.Action("test.one", "One", () => { });
             var two = builder.Action("test.two", "Two", () => { });
             var menu = builder.Build();
-            MenuAnchor.SetLastUsed(window, "test.two");
+            MenuAnchor.SetLastUsed(window, "test", "test.two");
 
             menu.Open(owner);
             Dispatcher.UIThread.RunJobs();
@@ -186,6 +187,78 @@ namespace CMiX.UI.Tests
             var frame = menu.GetVisualDescendants().OfType<PopupFrame>().Single();
             var middle = two.TranslatePoint(new Point(two.Bounds.Width / 2, two.Bounds.Height / 2), frame)!.Value;
             Assert.Equal(-middle.Y, frame.PointerOffset(frame.Bounds.Size).Y);
+            menu.Close();
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void Open_WithACurrentRow_PutsTheCurrentRowUnderThePointerOverTheRowUsedLast()
+        {
+            var owner = new Border();
+            var window = TestWindow.Show(owner);
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
+            var one = builder.Action("test.one", "One", () => { });
+            var two = builder.Action("test.two", "Two", () => { });
+            var three = builder.Action("test.three", "Three", () => { });
+            var menu = builder.Build();
+            MenuAnchor.SetLastUsed(window, "test", "test.two");
+            MenuAnchor.SetIsCurrent(three, true);
+
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(MenuAnchor.GetIsAnchor(three));
+            Assert.False(MenuAnchor.GetIsAnchor(two));
+            Assert.False(MenuAnchor.GetIsAnchor(one));
+            menu.Close();
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void Click_ARowThatReplacesData_IsNotRememberedAndTheMenuOpensOnTheNextRow()
+        {
+            var owner = new Border();
+            var window = TestWindow.Show(owner);
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner", "test.replace");
+            var replace = builder.Action("test.replace", "Replace", () => { });
+            MenuAnchor.SetReplacesData(replace, true);
+            var keep = builder.Action("test.keep", "Keep", () => { });
+            var menu = builder.Build();
+
+            replace.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Null(MenuAnchor.GetLastUsed(window, "test"));
+            Assert.False(MenuAnchor.GetIsAnchor(replace));
+            Assert.True(MenuAnchor.GetIsAnchor(keep));
+            menu.Close();
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void Open_AfterAPickInAMenuOfAnotherKey_KeepsItsOwnRowUsedLast()
+        {
+            var owner = new Border();
+            var other = new Border();
+            var window = TestWindow.Show(new StackPanel { Children = { owner, other } });
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
+            var one = builder.Action("test.one", "One", () => { });
+            var two = builder.Action("test.two", "Two", () => { });
+            var menu = builder.Build();
+            var otherBuilder = new ContextMenuTitled(other, "other", () => "Other");
+            var otherRow = otherBuilder.Action("other.one", "One", () => { });
+            otherBuilder.Build();
+
+            two.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            otherRow.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("test.two", MenuAnchor.GetLastUsed(window, "test"));
+            Assert.Equal("other.one", MenuAnchor.GetLastUsed(window, "other"));
+            Assert.True(MenuAnchor.GetIsAnchor(two));
+            Assert.False(MenuAnchor.GetIsAnchor(one));
             menu.Close();
             window.Close();
         }

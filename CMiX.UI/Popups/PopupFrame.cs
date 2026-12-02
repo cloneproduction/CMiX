@@ -67,7 +67,7 @@ namespace CMiX.UI.Popups
         internal Point PointerOffset(Size size)
         {
             var y = -size.Height / 2;
-            var anchor = this.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && MenuAnchor.GetIsAnchor(row));
+            var anchor = MenuAnchor.RowIn(this);
             if (anchor != null && anchor.TranslatePoint(new Point(anchor.Bounds.Width / 2, anchor.Bounds.Height / 2), this) is { } middle)
                 y = -middle.Y;
 

@@ -473,7 +473,7 @@ namespace CMiX.UI.Tests
         private static Border TitledContent()
         {
             var content = new Border { Background = Brushes.Transparent };
-            var builder = new ContextMenuTitled(content, () => "Content");
+            var builder = new ContextMenuTitled(content, "content", () => "Content");
             builder.Action("content.one", "One", () => { });
             builder.Action("content.two", "Two", () => { });
             content.ContextMenu = builder.Build();
