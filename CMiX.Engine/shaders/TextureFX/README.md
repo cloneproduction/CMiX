@@ -53,6 +53,14 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * `ReducePixel(..., mip, read)`: as `ReduceKernel`, but the min and the max are the whole tap with the lowest or the highest `ReadValue`: its color and its alpha. Step 6.1 added it for Blur, and `CMiXValueRead` as a base of the mixin.
 * `KernelWeight(offset)`: the weight of a tap in the mean. The default is 1, so the mean of a file that does not override it stays the plain mean. The min and the max take no weight. Step 6.1 added it for Blur.
 
+`Common/CMiXNoiseHash.sdsl` holds the integer hash and the noises. The cell corners are integer, so they hash the same on every machine.
+
+* `Hash(p, seed)` and `ValueNoise(p, seed, time)`: the 2D hash and value noise. `ValueNoise` adds `time` to the position.
+* `Hash3(p, seed)`: the hash of an `int3`, with z for the time. z 0 gives the value of `Hash`. Step 6.9 added it, and the functions below, for Noise and Fbm.
+* `ValueNoise3(p, seed)` and `GradientNoise3(p, seed)`: a value noise and a Perlin style gradient noise from 0 to 1. p.xy is in cells, p.z is the shared time pin, so the noise changes smoothly in time.
+* `SmoothNoise(p, seed, kind)`: kind 0 is `ValueNoise3`, 1 is `GradientNoise3`.
+* `Fbm(p, seed, kind, octaves, lacunarity, gain, ridged)`: the sum of up to 8 octaves of `SmoothNoise`, divided by the sum of the amplitudes, so it stays in 0 to 1.
+
 ## Decisions
 
 * **Pin meaning.** A pin that is a fraction of the texture stays a fraction of the composition. At the full tile, the output is identical to the original. A preview at a lower resolution with the same aspect keeps the same pin values.
@@ -121,6 +129,8 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXSharpen_TextureFX.sdsl` | G3, Mip | New. The file of UnsharpMask and Sharpen. An unsharp mask over 1 to 7 mip levels: level i reads the mip `i + 1 + Radius` at the pixel, and the detail is the input less the weighted blurs. Combine adds the detail or multiplies by it. Amount 0 gives the exact input. The alpha of the result is the alpha of the input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `2 ^ (Levels + Radius)`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ (Levels + Radius)`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXNormalMap_TextureFX.sdsl` | G3, Mip | New. The file of NormalMap and NormalGlow. The output is a data texture that Displace Mode Normal reads. The height is the encoded read value, and its slope is a Sobel of eight taps at Radius composition texels. Shape adds glow levels: level i of Levels reads at `Radius * 2 ^ i` on the mip `Mip + i`, with the weight `Shape ^ i`. The stored value of an 8 bit sRGB map is `n * 0.5 + 0.5`. The alpha of the result is the alpha of the input | Shape 0: `Radius + 2 ^ Mip` on each axis. Shape above 0: `Radius * 2 ^ (Levels - 1) + 2 ^ (Mip + Levels - 1)`. Plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`, or of `2 ^ (Mip + Levels - 1)` with Shape above 0: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXKuwahara_TextureFX.sdsl` | G3, Mip | New. The file of Kuwahara_Papari and Kuwahara_PolynomalWeighting; the square Kuwahara keeps its own file. Sectors wedges of a disk of Radius composition texels, Samples taps in each wedge at one mip level. The node reads Sectors times Samples taps: 128 at the defaults, 256 at most. The old Papari read 640 taps at its default Radius 16 (8 sectors, 16 rings, 5 angles); the timing against it is a check in vvvv. The alpha is reduced with the color | `Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
+| `Sources/CMiXNoise_TextureFX.sdsl` | G1, G9 | New. The file of Noise and Grain_Source. A value, gradient or white noise between two colors. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock. White hashes the integer composition texel | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float. White is exact |
+| `Sources/CMiXFbm_TextureFX.sdsl` | G1, G9 | New. Fbm, new; Lava and BubbleNoise keep their own files. A sum of up to 8 octaves of a value or gradient noise, plain or ridged, between two colors. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -609,6 +619,33 @@ reduced with the color: the old alpha was 1. The variance is the Rec.709 luma of
 |---|---|---|
 | Papari | Weight Gaussian. Radius r. Samples 32. Mip `max(log2(r / 8), 0)`, 1 at the old default | The 32 taps of a sector cover the wedge evenly in place of 5 angles on each ring of 1 texel, so the node reads 256 taps in place of 640 at the old default |
 | PolynomalWeighting | Weight Polynomial. Radius r. Samples 32. Mip `max(log2(r / 8), 0)`, 1 at the old default | The polynomial is in the coordinates of the wedge, as a fraction of Radius, with eta from the width of the wedge: the old one took the texel offset on the axes of the picture, so each sector had another weight and a big Radius gave a huge weight to the far taps |
+
+### Noise
+
+The noise reads the position `(cuv * aspect * Scale + Offset, Time)`: Scale cells per composition height, square cells
+on any composition, and Time as the third axis, so the noise changes smoothly in time. Kind Value is a value noise,
+Kind Gradient a Perlin style gradient noise, both from 0 to 1. Kind White is one hash per integer composition texel and
+per whole unit of Time: Scale, Offset and Transform do not apply to it. Contrast scales the noise around 0.5, then Bias
+adds to it. The noise is a level: 0.5 shows as mid grey, so the lerp from ColorA to ColorB runs on encoded colors and
+decodes at the end. The alpha is the lerp of the two alphas. A row names only the pins that it sets. The other pins keep
+their defaults. Z is the Z of the old node, s its Seed.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Noise | Kind Gradient. Scale 4. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind |
+| Grain_Source | Kind White. Seed s. ColorB (0, 1, 0, 1) | The integer hash of the composition texel replaces the sine hash of the UV, so the grain is the same on every machine and the same in every tile. One hash replaces the luma of three. Time steps the grain |
+
+### Fbm
+
+Fbm sums Octaves octaves of the noise of Kind (Value or Gradient) at the position of Noise. Each octave multiplies the
+frequency by Lacunarity and the amplitude by Gain. Ridged 1 folds each octave to `1 - abs(2n - 1)`, a value between is a
+lerp. The sum is divided by the sum of the amplitudes, so it stays in 0 to 1. Contrast, Bias and the colors are as in
+Noise. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Fbm | Kind Gradient | New. A fractal noise, soft clouds |
+| Ridged | Kind Gradient. Ridged 1 | New. Sharp ridges where each octave crosses 0.5 |
 
 ## Removed shaders
 

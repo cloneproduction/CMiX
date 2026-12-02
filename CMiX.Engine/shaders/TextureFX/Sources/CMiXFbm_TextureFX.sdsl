@@ -1,0 +1,72 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a fractal sum of octaves of a value or gradient noise between two colors, plain or ridged")]
+[Tags("noise, fbm, fractal, octaves, ridged, clouds")]
+shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The number of cells of the first octave per composition height. The cells are square on any composition.
+    [Default(8.0f)]
+    compose ComputeFloat Scale;
+
+    // Moves the noise, in cells of the first octave.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin, the third axis of the noise: 1 is one cell of the first octave.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives another noise, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // 0 Value. 1 Gradient.
+    int Kind;
+
+    // Scales the noise around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the noise after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the noise 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the noise 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The number of octaves, 1 to 8.
+    int Octaves = 4;
+
+    // Each octave multiplies the frequency by Lacunarity.
+    [Default(2.0f)]
+    compose ComputeFloat Lacunarity;
+
+    // Each octave multiplies the amplitude by Gain, 0 or more.
+    [Default(0.5f)]
+    compose ComputeFloat Gain;
+
+    // 0 is the plain sum. 1 folds each octave to 1 - abs(2n - 1), sharp ridges. A value between is a lerp.
+    [Default(0.0f)]
+    compose ComputeFloat Ridged;
+
+    // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), Time.Compute());
+        float n = Fbm(p, seed, Kind, clamp(Octaves, 1, MaxOctaves), Lacunarity.Compute(), max(Gain.Compute(), 0), saturate(Ridged.Compute()));
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};

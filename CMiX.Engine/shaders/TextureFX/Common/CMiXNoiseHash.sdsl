@@ -19,4 +19,92 @@ shader CMiXNoiseHash
         return lerp(lerp(Hash(i, seed), Hash(i + int2(1, 0), seed), u.x),
                     lerp(Hash(i + int2(0, 1), seed), Hash(i + 1, seed), u.x), u.y);
     }
+
+    // The 12 edge directions of the improved Perlin noise.
+    static const float3 GradientDirections[12] =
+    {
+        float3(1, 1, 0), float3(-1, 1, 0), float3(1, -1, 0), float3(-1, -1, 0),
+        float3(1, 0, 1), float3(-1, 0, 1), float3(1, 0, -1), float3(-1, 0, -1),
+        float3(0, 1, 1), float3(0, -1, 1), float3(0, 1, -1), float3(0, -1, -1)
+    };
+
+    // 1 / sqrt(2) makes the directions unit length. 1 / sqrt(0.75) keeps the gradient noise in -1 to 1.
+    static const float GradientRange = 0.81649658;
+
+    // The most octaves of Fbm.
+    static const int MaxOctaves = 8;
+
+    // An integer hash of a point in space and time: the same bits on every machine. z 0 gives the value of Hash.
+    float Hash3(int3 p, float seed)
+    {
+        uint h = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(p.z) * 2798796415u ^ uint(seed * 65536);
+        h = (h ^ (h >> 16)) * 2246822519u;
+        return float(h ^ (h >> 13)) / 4294967295.0;
+    }
+
+    // A value noise from 0 to 1. p.xy in composition space, p.z is the shared time pin. The cell corners are integer.
+    float ValueNoise3(float3 p, float seed)
+    {
+        int3 i = int3(floor(p));
+        float3 f = p - floor(p);
+        float3 u = f * f * (3 - 2 * f);
+        float slice0 = lerp(lerp(Hash3(i, seed), Hash3(i + int3(1, 0, 0), seed), u.x),
+                            lerp(Hash3(i + int3(0, 1, 0), seed), Hash3(i + int3(1, 1, 0), seed), u.x), u.y);
+        float slice1 = lerp(lerp(Hash3(i + int3(0, 0, 1), seed), Hash3(i + int3(1, 0, 1), seed), u.x),
+                            lerp(Hash3(i + int3(0, 1, 1), seed), Hash3(i + 1, seed), u.x), u.y);
+        return lerp(slice0, slice1, u.z);
+    }
+
+    // The dot of the hashed direction of the corner i with the offset f from that corner.
+    float GradientDot(int3 i, float3 f, float seed)
+    {
+        int index = min(int(Hash3(i, seed) * 12), 11);
+        return dot(GradientDirections[index], f);
+    }
+
+    // A Perlin style gradient noise from 0 to 1, from the same hash. p as in ValueNoise3.
+    float GradientNoise3(float3 p, float seed)
+    {
+        int3 i = int3(floor(p));
+        float3 f = p - floor(p);
+        float3 u = f * f * f * (f * (f * 6 - 15) + 10);
+        float slice0 = lerp(lerp(GradientDot(i, f, seed), GradientDot(i + int3(1, 0, 0), f - float3(1, 0, 0), seed), u.x),
+                            lerp(GradientDot(i + int3(0, 1, 0), f - float3(0, 1, 0), seed), GradientDot(i + int3(1, 1, 0), f - float3(1, 1, 0), seed), u.x), u.y);
+        float slice1 = lerp(lerp(GradientDot(i + int3(0, 0, 1), f - float3(0, 0, 1), seed), GradientDot(i + int3(1, 0, 1), f - float3(1, 0, 1), seed), u.x),
+                            lerp(GradientDot(i + int3(0, 1, 1), f - float3(0, 1, 1), seed), GradientDot(i + 1, f - 1, seed), u.x), u.y);
+        return saturate(lerp(slice0, slice1, u.z) * GradientRange * 0.5 + 0.5);
+    }
+
+    // kind 0 is ValueNoise3, 1 is GradientNoise3.
+    float SmoothNoise(float3 p, float seed, int kind)
+    {
+        if (kind == 1)
+            return GradientNoise3(p, seed);
+
+        return ValueNoise3(p, seed);
+    }
+
+    // The sum of octaves of SmoothNoise, from 0 to 1. Each octave multiplies the frequency by lacunarity and the amplitude by gain.
+    // ridged 1 folds each octave to 1 - abs(2n - 1), a value between is a lerp. The sum is divided by the sum of the amplitudes.
+    float Fbm(float3 p, float seed, int kind, int octaves, float lacunarity, float gain, float ridged)
+    {
+        float sum = 0;
+        float amplitudes = 0;
+        float amplitude = 1;
+        for (int octave = 0; octave < MaxOctaves; octave++)
+        {
+            if (octave >= octaves)
+                break;
+
+            float n = SmoothNoise(p, seed, kind);
+            n = lerp(n, 1 - abs(2 * n - 1), ridged);
+            sum += amplitude * n;
+            amplitudes += amplitude;
+            amplitude *= gain;
+            // The shift keeps the cell corners of two octaves apart.
+            p = p * lacunarity + float3(17.31, 31.17, 7.13);
+        }
+
+        return sum / max(amplitudes, 1e-5);
+    }
 };

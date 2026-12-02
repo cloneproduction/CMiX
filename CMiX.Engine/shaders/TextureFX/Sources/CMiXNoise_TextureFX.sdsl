@@ -1,0 +1,66 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a value, gradient or white noise between two colors")]
+[Tags("noise, value noise, perlin, gradient noise, white noise, grain")]
+shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The number of cells per composition height. The cells are square on any composition.
+    [Default(8.0f)]
+    compose ComputeFloat Scale;
+
+    // Moves the noise, in cells.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin, the third axis of the noise: 1 is one cell. White steps once per unit.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives another noise, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // 0 Value. 1 Gradient. 2 White: one value per composition texel. Scale, Offset and Transform do not apply to White.
+    int Kind;
+
+    // Scales the noise around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the noise after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the noise 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the noise 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    float NoiseValue(float2 cuv, float seed)
+    {
+        float time = Time.Compute();
+        if (Kind == 2)
+            return Hash3(int3(CompositionTexel(), int(floor(time))), seed);
+
+        float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), time);
+        return SmoothNoise(p, seed, Kind);
+    }
+
+    // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float n = NoiseValue(cuv, seed);
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};
