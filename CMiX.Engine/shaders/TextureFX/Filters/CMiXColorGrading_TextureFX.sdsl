@@ -55,9 +55,9 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.0f)]
     compose ComputeFloat Invert;
 
-    // 1 clamps the result from 0 to 1. 0 lets the values above 1 pass.
-    [Default(1.0f)]
-    compose ComputeFloat Clamp;
+    // 1 clips the result to 0 to 1, as the old Clamp.
+    [Default(0.0f)]
+    compose ComputeFloat Clip;
 
     float4 Core(float2 cuv, float4 src)
     {
@@ -103,7 +103,7 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         }
 
         p = lerp(p, 1 - p, Invert.Compute());
-        p = lerp(p, saturate(p), Clamp.Compute());
+        p = lerp(p, saturate(p), Clip.Compute());
 
         // ToLinear gives NaN below -0.055, so a negative channel decodes as 0, as ToPerceptual encodes it.
         return float4(ToLinear(max(p, 0)), src.a);

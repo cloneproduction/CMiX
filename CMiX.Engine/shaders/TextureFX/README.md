@@ -146,7 +146,7 @@ distance is about 0.6 times the YUV distance of the old node.
 ### ColorGrading
 
 The chain has a fixed order: Exposure on linear values, then on encoded values Levels, Lift and Gain, Gamma, Contrast,
-Saturation and Vibrance, Hue, Invert and Clamp. Each pin is neutral at its default. Lift, Gamma, Gain and Vibrance are
+Saturation and Vibrance, Hue, Invert and Clip. Each pin is neutral at its default. Lift, Gamma, Gain and Vibrance are
 colors, and grey is neutral. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is
 Normal and Mix is (1, 1, 1, 1). The alpha of the input passes through. In the rows, s is the Strength and C is the
 Color of the old node.
@@ -154,11 +154,12 @@ Color of the old node.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Vibrance | Vibrance ((the VibranceRGB of the old node) + 1) / 2 per channel: the old default (1, 1, 1) is white | The vibrance runs on encoded values around the Rec.709 luma in place of linear values. Grey is neutral, and the alpha passes through |
-| Clamp | Clamp 1 | The same result as the old node at Min 0 and Max 1, and the alpha passes through. Other Min and Max values have no pin: Out Low and Out High remap, they do not clamp |
+| Clamp | Clip 1 | The same result as the old node at Min 0 and Max 1, and the alpha passes through. Other Min and Max values have no pin: Out Low and Out High remap, they do not clamp |
 | ColorGrading | By the Grading Function of the old node. Brightness: Out Low s, Out High 1 + s. Contrast: Contrast s. Saturation: Vibrance grey (s + 1) / 2. Hue: Hue s. Gamma: Gamma (s * C + 1) / 2. Exposure: Exposure s. Gain: Gain (s * C + 1) / 2. Lift: Lift (s * C + 1) / 2 | One node holds every function in place of one function per node. The Adjustment Weight goes: a Threshold file into Mix weights the grade per pixel. The levels run on encoded values and Exposure on linear values. Gain multiplies the encoded value: for the old linear gain, use Exposure log2(s + 1). The old operations changed the alpha, now it passes through |
 | HSCB | Hue: the Hue of the old node. Saturation: the Saturation of the old node. Contrast 2 ^ (the Contrast of the old node) - 1. Exposure: the Brightness of the old node | Brightness was a multiply by 2 ^ Brightness, which is Exposure. A linear contrast around Pivot replaces the power contrast on the length of the color vector. Saturation scales the distance from the Rec.709 luma in place of the HSV saturation. HueCycles and the saturation gamma (SaturationBalance) go: Vibrance boosts the dull colors |
-| Levels | In Low, In High, Out Low and Out High: the grey value of FromBlack, FromWhite, ToBlack and ToWhite. Gamma grey 1 / (2 * the Gamma of the old node). Clamp 1 for the Type Both or Top, 0 for None or Bottom | The old exponent was Gamma, so a Gamma above 1 made the image darker. The wheel uses 1 / (2 * Gamma), as Resolve. One level for the three channels replaces the levels per channel, and the alpha stays. The gamma runs after the output range in place of before it, and the clamp is at the end of the chain. A negative value decodes as 0, so None and Bottom give the same result |
+| Levels | In Low, In High, Out Low and Out High: the grey value of FromBlack, FromWhite, ToBlack and ToWhite. Gamma grey 1 / (2 * the Gamma of the old node). Clip 1 for the Type Both or Top, 0 for None or Bottom | The old exponent was Gamma, so a Gamma above 1 made the image darker. The wheel uses 1 / (2 * Gamma), as Resolve. One level for the three channels replaces the levels per channel, and the alpha stays. The gamma runs after the output range in place of before it, and the clamp is at the end of the chain. A negative value decodes as 0, so None and Bottom give the same result |
 | Bias | Gamma grey ln(0.5) / (2 * ln(Amount)) per channel, for an Amount from 0 to 0.7. Amount 0.5 gives grey | A gamma curve replaces the Schlick curve x / ((1 / Amount - 2) * (1 - x) + 1). Both curves map 0.5 to Amount, the shoulders differ. The old default Amount 1 gave white, now grey is neutral. A negative Amount inverted the result: use Invert 1 |
+| Invert | Invert 1, or the Factor of the old node | Replaces the RGB mode of Invert_CMiX. The invert runs on the encoded value and decodes after it. The old mode encoded with a 2.2 gamma and wrote the inverted value without a decode, so the result was too light. InvertAlpha has no pin: the alpha passes through |
 
 ## Removed shaders
 
