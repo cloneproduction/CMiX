@@ -1,0 +1,46 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a checkerboard of two colors, with four cells that meet at the composition center")]
+[Tags("checkerboard, chessboard, checker, cells")]
+shader CMiXCheckerboard_TextureFX : CMiXSourceBase
+{
+    // The width of a cell, in composition texels.
+    [Default(64.0f)]
+    compose ComputeFloat Size;
+
+    // The height of a cell, as a part of Size. 1 gives square cells.
+    [Default(1.0f)]
+    compose ComputeFloat RowHeight;
+
+    // The soft edge between two cells, in composition texels. It mixes in linear light.
+    [Default(1.0f)]
+    compose ComputeFloat Softness;
+
+    // The color of the cell left of and above the composition center, and of every second cell from it.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color of the other cells.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The coverage is light: the soft edge mixes the two colors in linear light.
+    float4 Core(float2 cuv)
+    {
+        float size = max(Size.Compute(), 1e-3);
+        float2 cell = float2(size, size * max(RowHeight.Compute(), 1e-3));
+
+        // The position in cells. A cell corner is at the composition center.
+        float2 u = (cuv - 0.5) * CompositionResolution / cell;
+
+        // 1 on an even column or row, -1 on an odd one. The box of Softness texels around the pixel blurs the step.
+        float2 side = 1 - 2 * float2(int2(floor(u)) & 1);
+        float2 edge = (0.5 - abs(frac(u) - 0.5)) * cell;
+        float2 smoothSide = side * saturate(2 * edge / max(Softness.Compute(), 1e-3));
+        float coverage = 0.5 - 0.5 * smoothSide.x * smoothSide.y;
+
+        return lerp(ColorA.Compute(), ColorB.Compute(), coverage);
+    }
+};

@@ -145,6 +145,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXShiftRGB_TextureFX.sdsl` | G5 bounded | New. The own file of ShiftRGB. Red, green and blue read the input at their own offset along Angle, in composition heights: three reads. Hue turns the hue of each read before the split and back after it, on the encoded color. Shift 0 gives the exact input | `abs(Shift) * max(abs(ChannelFactors)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Sources/CMiXBubbleNoise_TextureFX.sdsl` | G1, G9 | New. The own file of BubbleNoise. The sum of Octaves octaves of the absolute value of the gradient noise of `CMiXNoiseHash`, at the position of Fbm, between two colors. Four neighbour taps Softness composition texels away soften the creases. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXLiquish_TextureFX.sdsl` | G1, G9 | New. The own file of Liquish. A fractal value noise, warped twice by two more fractal noises, colors three colors and a shade. The noise hashes the integer cell corners of `CMiXNoiseHash`. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
+| `Sources/CMiXCheckerboard_TextureFX.sdsl` | G1, G4 | New. The own file of Checkerboard. Cells of Size by `Size * RowHeight` composition texels, with a cell corner at the composition center, in two colors. The soft edge is the exact box blur of Softness texels, with no `fwidth` | 0 | Yes |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -837,6 +838,18 @@ defaults.
 | Preset | Pins | What differs |
 |---|---|---|
 | Liquish | Scale: Scale.y of the old node (5). Time, ColorA, ColorB and ColorC of the old node | The cells are square in composition heights: the old node had Scale cells per composition width in x, so the pattern stretched on a wide composition. The integer hash replaces the sine hash, so the pattern is the same on every machine. The colors lerp on encoded values. The old `atan` of the color is gone: it dimmed white to 0.785, so set a darker color for the old look. The shade is clamped to 1 |
+
+### Checkerboard
+
+Checkerboard cuts the composition into cells of Size composition texels wide and `Size * RowHeight` high. Four cells
+meet at the composition center, so the board is the same on every machine. The cells of the same parity in x and y have
+ColorA, the others ColorB. Softness is the width of the soft edge in composition texels: the step is blurred with a box
+of that width, and the two colors mix in linear light, the alpha too. The defaults give square cells of 64 texels. A row
+names only the pins that it sets. The other pins keep their defaults. R is `CompositionResolution`.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Checkerboard | Size `R.x / CellCount.x` of the old node (240 at the old default on 1920 by 1080). RowHeight `(R.y / CellCount.y) / Size` (0.5625). Softness 0. ColorA Black, ColorB White | The cells have a size in composition texels, so the default cells are square on any composition: the old CellCount gave cells 1.78 times wider than high on 16:9. Softness gives an antialiased edge, also with a turn of Transform |
 
 ## Removed shaders
 
