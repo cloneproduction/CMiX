@@ -20,6 +20,7 @@ namespace CMiX.UI.Popups
     // The close rule of a popup at a place. PopupAnchoring.Use attaches it to the Popup, the flyout or the ContextMenu.
     //     The pointer goes away: the popup closes (see PointerAwayCloser). Set ClosesOnPointerAway and PointerAwayDistance on the host.
     //     A popup that opens from a control inside another popup is the child of that popup. The pointer near a child is near its parent.
+    //     The pointer near the menu bar is near the dropdown of a menu bar item. The dropdown closes the whole bar (Menu.Close).
     //     Escape closes the top popup only. A pick closes the popup and every popup that it is a child of.
     //     A pick is a click of a Button or of a menu row, or the routed event Picked of the content.
     //     The window of the popup is deactivated: the popup closes.
@@ -61,7 +62,7 @@ namespace CMiX.UI.Popups
         {
             Detach(popup);
             var watch = new Watch(popup, () => popup.Child, () => popup.PlacementTarget ?? popup.Parent as Control, () => popup,
-                () => popup.IsOpen, () => ClosePopup(popup));
+                () => popup.IsOpen, () => ClosePopup(popup), () => BarOf(popup));
             watches.Add(popup, watch);
             popup.Opened += watch.OnOpened;
             popup.Closed += watch.OnClosed;
@@ -71,7 +72,7 @@ namespace CMiX.UI.Popups
         {
             Detach(flyout);
             var watch = new Watch(flyout, () => ContentOf(flyout), () => flyout.Target, () => ContentOf(flyout)?.Parent as Popup,
-                () => flyout.IsOpen, flyout.Hide);
+                () => flyout.IsOpen, flyout.Hide, () => null);
             watches.Add(flyout, watch);
             flyout.Opened += watch.OnOpened;
             flyout.Closed += watch.OnClosed;
@@ -81,7 +82,7 @@ namespace CMiX.UI.Popups
         {
             Detach(menu);
             var watch = new Watch(menu, () => menu, () => menu.PlacementTarget ?? (menu.Parent as Popup)?.PlacementTarget, () => menu.Parent as Popup,
-                () => menu.IsOpen, menu.Close);
+                () => menu.IsOpen, menu.Close, () => null);
             watches.Add(menu, watch);
             menu.Opened += watch.OnOpened;
             menu.Closed += watch.OnClosed;
@@ -133,9 +134,26 @@ namespace CMiX.UI.Popups
         // The presenter that holds the content of an open flyout.
         private static Control? ContentOf(PopupFlyoutBase flyout) => (flyout as IPopupHostProvider)?.PopupHost?.Presenter?.Child;
 
+        // The menu bar of the window that holds the item of a popup, or null.
+        internal static Menu? BarOf(Popup popup)
+        {
+            if (popup.TemplatedParent is MenuItem item)
+                return item.FindLogicalAncestorOfType<Menu>();
+
+            return null;
+        }
+
         // The binding of the template of a ComboBox keeps working when the value is set as the current value.
+        // A popup of the menu bar closes the whole bar, so the bar leaves its open mode.
         private static void ClosePopup(Popup popup)
         {
+            if (BarOf(popup) is { } bar)
+            {
+                bar.Close();
+                if (!popup.IsOpen)
+                    return;
+            }
+
             if (popup.PlacementTarget is ToggleButton toggle)
                 toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
 
@@ -151,6 +169,7 @@ namespace CMiX.UI.Popups
             private readonly Func<Popup?> hostedPopup;
             private readonly Func<bool> isOpen;
             private readonly Action hide;
+            private readonly Func<Control?> near;
             private readonly PointerAwayCloser closer;
             private readonly List<Watch> children = new();
             private Watch? parent;
@@ -162,7 +181,9 @@ namespace CMiX.UI.Popups
             // A ContextMenu is not IsOpen yet when it raises Opened, so the watch keeps its own state.
             private bool watching;
 
-            public Watch(AvaloniaObject host, Func<Control?> content, Func<Control?> opener, Func<Popup?> hostedPopup, Func<bool> isOpen, Action hide)
+            // The pointer near the control that near gives is near the popup, as the menu bar for its dropdown.
+            public Watch(AvaloniaObject host, Func<Control?> content, Func<Control?> opener, Func<Popup?> hostedPopup, Func<bool> isOpen, Action hide,
+                         Func<Control?> near)
             {
                 this.host = host;
                 this.content = content;
@@ -170,8 +191,9 @@ namespace CMiX.UI.Popups
                 this.hostedPopup = hostedPopup;
                 this.isOpen = isOpen;
                 this.hide = hide;
+                this.near = near;
                 closer = new PointerAwayCloser(() => GetPointerAwayDistance(host), () => GetClosesOnPointerAway(host), content, () => openedBy,
-                    Close, ChildContents);
+                    Close, NearParts);
             }
 
             public void OnOpened(object? sender, EventArgs e)
@@ -259,6 +281,8 @@ namespace CMiX.UI.Popups
 
             private IEnumerable<Control?> ChildContents() =>
                 children.SelectMany(child => child.ChildContents().Prepend(child.content()));
+
+            private IEnumerable<Control?> NearParts() => ChildContents().Append(near());
 
             private void WatchContent()
             {

@@ -9,7 +9,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.UI.Interaction;
 
@@ -105,7 +104,7 @@ namespace CMiX.UI.Popups
         // whole menu, so the bar leaves its open mode.
         private static void Close(Popup popup)
         {
-            if (popup.TemplatedParent is MenuItem item && item.FindLogicalAncestorOfType<Menu>() is { } bar)
+            if (PopupClose.BarOf(popup) is { } bar)
             {
                 bar.Close();
                 if (!popup.IsOpen)

@@ -43,14 +43,11 @@
                         </ContentPresenter>
                         <Popup
                             Name="PART_Popup"
-                            HorizontalOffset="-8"
+                            ui:PopupAnchoring.Place="UnderButton"
                             IsLightDismissEnabled="True"
                             IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
                             OverlayInputPassThroughElement="{Binding $parent[Menu]}"
-                            Placement="BottomEdgeAlignedLeft"
-                            VerticalOffset="-4">
-                            <!-- The frame has 8 of room for its shadow on every side. The offsets take it back: the panel starts at the left
-                                 edge of the row of the bar, 4 under it. -->
+                            PlacementTarget="{TemplateBinding}">
                             <ui:PopupFrame PanelMinWidth="{DynamicResource PopupMinWidth}">
                                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                     <ItemsPresenter

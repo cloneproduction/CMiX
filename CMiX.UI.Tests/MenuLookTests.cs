@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -118,6 +119,36 @@ namespace CMiX.UI.Tests
             double LeftOf(MenuItem row) => Parts.Find<ContentPresenter>(row, "PART_HeaderPresenter").TranslatePoint(default, panel)!.Value.X;
 
             Assert.Equal(LeftOf(withIcon), LeftOf(withoutIcon));
+        }
+
+        // The card of the dropdown lines up with the left edge of its top item and is joined under it.
+        [AvaloniaFact]
+        public void Open_ATopItem_PutsTheCardUnderTheLeftEdgeOfTheItem()
+        {
+            var file = new MenuItem
+            {
+                Header = "File",
+                Theme = Tokens.Theme("MenuItemTop"),
+                ItemsSource = new object[] { new MenuItem { Header = "Open" } },
+            };
+            var menu = new Menu
+            {
+                Theme = Tokens.Theme("MenuDefault"),
+                ItemsSource = new object[] { file },
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, 20, 0, 0),
+            };
+            var window = TestWindow.Show(menu, 500, 400);
+            file.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            var frame = (Control)Parts.Find<Popup>(file, "PART_Popup").Child!;
+            var item = new Rect(file.TranslatePoint(default, window)!.Value, file.Bounds.Size);
+            var card = new Rect(frame.TranslatePoint(default, window)!.Value, frame.Bounds.Size).Deflate(PopupFrame.ShadowMargin);
+            Assert.Equal(item.Left, card.Left, 0.51);
+            Assert.Equal(item.Bottom + Tokens.Get<double>("SpacingStitched"), card.Top, 0.51);
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(frame));
         }
 
         [AvaloniaFact]

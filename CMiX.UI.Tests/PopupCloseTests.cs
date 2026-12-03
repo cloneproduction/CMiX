@@ -398,5 +398,103 @@ namespace CMiX.UI.Tests
             Assert.True(combo.IsDropDownOpen);
             Assert.True(panel.IsOpen);
         }
+
+        // The main menu bar: File at the start, and Edit far along the bar, farther than the pointer away distance from File and its card.
+        private sealed class BarScreen
+        {
+            public Window Window { get; init; } = null!;
+            public Menu Bar { get; init; } = null!;
+            public MenuItem File { get; init; } = null!;
+            public MenuItem FileRow { get; init; } = null!;
+            public MenuItem Edit { get; init; } = null!;
+        }
+
+        private static BarScreen ShowBarWithFileOpen()
+        {
+            var fileRow = new MenuItem { Header = "Open" };
+            var file = new MenuItem { Header = "File", Theme = Tokens.Theme("MenuItemTop"), ItemsSource = new object[] { fileRow } };
+            var edit = new MenuItem
+            {
+                Header = "Edit",
+                Theme = Tokens.Theme("MenuItemTop"),
+                Margin = new Thickness(500, 0, 0, 0),
+                ItemsSource = new object[] { new MenuItem { Header = "Undo" } },
+            };
+            var bar = new Menu
+            {
+                Theme = Tokens.Theme("MenuDefault"),
+                ItemsSource = new object[] { file, edit },
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, 20, 0, 0),
+            };
+            var window = TestWindow.Show(bar, 900, 600);
+            TestWindow.Render();
+            PointerInput.Click(window, MiddleOf(window, file));
+            Assert.True(file.IsSubMenuOpen);
+            Assert.True(bar.IsOpen);
+            return new BarScreen { Window = window, Bar = bar, File = file, FileRow = fileRow, Edit = edit };
+        }
+
+        private static Point MiddleOf(Window window, Control control) =>
+            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+        private static Popup DropdownOf(MenuItem item) => Parts.Find<Popup>(item, "PART_Popup");
+
+        [AvaloniaFact]
+        public void PointerAway_AlongTheMenuBar_KeepsTheMenuOpenAndTheHoverOpensTheNextItem()
+        {
+            var screen = ShowBarWithFileOpen();
+            var betweenTheItems = MiddleOf(screen.Window, screen.Edit) - new Point(200, 0);
+
+            PointerInput.Move(screen.Window, betweenTheItems);
+
+            Assert.True(screen.File.IsSubMenuOpen);
+
+            PointerInput.Move(screen.Window, MiddleOf(screen.Window, screen.Edit));
+
+            Assert.False(screen.File.IsSubMenuOpen);
+            Assert.True(screen.Edit.IsSubMenuOpen);
+            Assert.True(screen.Bar.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void PointerAway_FarFromTheMenuBar_ClosesTheBar()
+        {
+            var screen = ShowBarWithFileOpen();
+
+            PointerInput.Move(screen.Window, Far);
+
+            Assert.False(screen.File.IsSubMenuOpen);
+            Assert.False(screen.Bar.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Escape_InTheDropdownOfTheMenuBar_ClosesTheBar()
+        {
+            var screen = ShowBarWithFileOpen();
+
+            KeyInput.Press(screen.FileRow, Key.Escape);
+
+            Assert.False(screen.File.IsSubMenuOpen);
+            Assert.False(screen.Bar.IsOpen);
+        }
+
+        // Light dismiss and the close rule both see the press. The dropdown closes once.
+        [AvaloniaFact]
+        public void PressOutside_TheDropdownOfTheMenuBar_ClosesTheBarOnce()
+        {
+            var screen = ShowBarWithFileOpen();
+            var closes = 0;
+            DropdownOf(screen.File).Closed += (_, _) => closes++;
+            var card = (Control)DropdownOf(screen.File).Child!;
+            var besideTheCard = card.TranslatePoint(new Point(card.Bounds.Width + 20, card.Bounds.Height / 2), screen.Window)!.Value;
+
+            PointerInput.Click(screen.Window, besideTheCard);
+
+            Assert.False(screen.File.IsSubMenuOpen);
+            Assert.False(screen.Bar.IsOpen);
+            Assert.Equal(1, closes);
+        }
     }
 }
