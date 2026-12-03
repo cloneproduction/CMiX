@@ -168,6 +168,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXDroste_TextureFX.sdsl` | G5 unbounded | New. The own file of Droste. The log polar position around Center, in composition heights, turns into a spiral, and the input repeats inside itself, Scale times smaller each copy, one read. The position mirrors into the input in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the spiral reads across the composition |
 | `Filters/CMiXTunnels_TextureFX.sdsl` | G5 unbounded | New. The own file of Tunnels. Kind Square, Cylinder or Fly maps the position around Center, in composition heights, to a place along and around a tunnel, one read, with a fog toward the far end. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the tunnel reads across the composition |
 | `Filters/CMiXUndistortOpenCV_TextureFX.sdsl` | G5 bounded | New. The own file of Undistort_OpenCV. The camera model of OpenCV in composition texels: the position goes into the normalized camera plane with FocalLength and OpticalCenter, takes the radial and the tangential distortion, and comes back, one read. The coefficients 0 give the exact input | the largest distance between a pixel and its read position, in composition texels: it follows from the calibration. Plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
+| `Filters/CMiXCartesianToPolar_TextureFX.sdsl` | G5 unbounded | New. The own file of CartesianToPolar. The angle around Center, in composition heights, reads x of the input and the distance reads y, with Squeeze, Zoom, Lens and Twirl on the distance, one read. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the polar read reads across the composition |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1166,6 +1167,20 @@ defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Undistort_OpenCV | FocalLength, OpticalCenter, RadialCoefficients and TangentialCoefficients as the old node. PixelCenter Integer for CenterPixel on, Half for CenterPixel off | The calibration is in composition texels: the old node used the size of the view, so each tile undistorted itself around its own center. CenterPixel on moved the position by half a texel the wrong way and did not move it back, so even the coefficients 0 shifted the picture by half a texel: the position now goes in and back with the same shift |
+
+### CartesianToPolar
+
+CartesianToPolar wraps the input around Center, in composition heights: 0 is the composition center and y points up, as
+the Transform. The angle reads x of the input: x from 0 to 1 is one turn counterclockwise from straight up, Repeats
+times per turn. The distance d, 0 at Center and 1 at Radius, reads y: `d ^ (1 / Squeeze) * Zoom`, then
+`lerp(d, d * d / sqrt(2), Lens)`. Twirl adds `(1 - smoothstep(-1, 1, d)) * Twirl` to x. Phase moves the read. x repeats
+in the position math; y repeats with Outside Repeat, or stops at the bottom row with Outside Clamp. Amount moves the read
+from the pixel to the polar position. At the default, Amount 0, the node gives the exact input. A row names only the pins
+that it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| CartesianToPolar | Amount: Interpolation of the old node (1). Center `(a * Offset.x, -Offset.y)` of the old node. Radius `0.5 / Scale` of the old node. Repeats, Squeeze, Zoom, Lens and Twirl as the old node. Phase: Tunnel of the old node. Outside Repeat for Clamp on, Clamp for Clamp off | The circle is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. The old Clamp pin did the opposite of its name. Clamp stops the read at the bottom row: the old one clamped the distance before Zoom and Tunnel, and the repeat sampler still wrapped the read. The repeat is done in the position math: the old repeat sampler wrapped each tile on its own |
 
 ### Droste
 

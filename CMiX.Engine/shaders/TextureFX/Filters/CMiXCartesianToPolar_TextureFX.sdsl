@@ -1,0 +1,74 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Wraps the input around Center: x of the input runs around the circle, y runs from Center outward")]
+[Tags("polar, circle, wrap, cartesian, twirl")]
+shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
+{
+    // The center of the circle in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // Moves the read from the pixel (0) to the polar position (1). 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The distance from Center that reads the bottom of the input, in composition heights.
+    [Default(0.5f)]
+    compose ComputeFloat Radius;
+
+    // The number of times the input goes around the circle.
+    [Default(1.0f)]
+    compose ComputeFloat Repeats;
+
+    // The distance d, 0 to 1 at Radius, reads at d ^ (1 / Squeeze). Above 1 pushes the input outward.
+    [Default(1.0f)]
+    compose ComputeFloat Squeeze;
+
+    // Multiplies the distance after Squeeze. Above 1 shows less of the input.
+    [Default(1.0f)]
+    compose ComputeFloat Zoom;
+
+    // 1 reads the distance at d * d / sqrt(2): a fisheye.
+    [Default(0.0f)]
+    compose ComputeFloat Lens;
+
+    // Turns the inner part of the circle, in cycles at Center, less outward.
+    [Default(0.0f)]
+    compose ComputeFloat Twirl;
+
+    // Moves the read: x around the circle, y along the distance, in input widths and heights.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Phase;
+
+    // What the read does past the bottom of the input. 0 Repeat: the input repeats outward. 1 Clamp: the bottom row stretches outward.
+    int Outside;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        // The position in composition heights from Center, y up. The angle is not defined at Center, so Center reads the angle 0.
+        float2 d = (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
+        float angle = 0;
+        if (dot(d, d) > 1e-12)
+            angle = atan2(d.y, d.x) / 6.28318531;
+
+        // x from 0 to 1 is one turn counterclockwise from straight up.
+        float around = angle * Repeats.Compute() - 0.25;
+        float distance = length(d) / max(Radius.Compute(), 1e-5);
+        distance = pow(distance, 1 / max(Squeeze.Compute(), 1e-3)) * Zoom.Compute();
+        distance = lerp(distance, distance * distance / sqrt(2.0), Lens.Compute());
+        around += (1 - smoothstep(-1, 1, distance)) * Twirl.Compute();
+
+        // The input repeats around the circle in the position math, so the read never wraps a tile.
+        float2 position = lerp(cuv, float2(around, distance) + Phase.Compute(), amount);
+        position.x = frac(position.x);
+        if (Outside == 1) // Clamp
+            position.y = saturate(position.y);
+        else              // Repeat
+            position.y = frac(position.y);
+
+        return SampleComposition(Texture0, position);
+    }
+};
