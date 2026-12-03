@@ -198,6 +198,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXWaveWipe_TextureFX.sdsl` | G8, G5 | New. The own file of the mixer Wave; the name `CMiXWave` belongs to the warp. A sine wave across Angle moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1; the weight scales the move and the number of waves. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXCircleStretch_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Circle_Stretch. A circle grows from Center until it covers the farthest corner, with the edge of Wipe Circle, Softness and Invert. Each pixel reads along the ray from Center through it: the disk squeezes the whole ray of B, the ring outside squeezes the whole ray of A. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves along the ray from Center up to the edge of the composition | Single machine. A tile reads the ray across the composition |
 | `Mixer/CMiXSlide_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Slide. A moves along Angle by Fader times the width of the composition along Angle, and B follows it one width behind. The seam is the edge of Wipe Linear, with Softness and Invert. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves up to the width of the composition | Single machine. A tile reads the part of the composition that moves onto it |
+| `Mixer/CMiXMorph_TextureFX.sdsl` | G8, G5 | New. The own file of Morph. The mean luma of A and B on the encoded color, from -1 to 1, times Strength moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Strength) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1598,6 +1599,18 @@ it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Slide | Angle 0.5, or 0.25 when Horizontal | The slide moves the whole composition: the old node moved each tile on its own and wrapped B with `frac`. Angle gives every direction. Softness gives a soft seam |
+
+### Morph
+
+Morph takes the luma of A and of B on the encoded color at each pixel, and `v = luma A + luma B - 1`, from -1 to 1. The
+read moves by `v * Strength` composition heights along Angle, in cycles counterclockwise with y up. A takes the move
+with the weight Fader, B with the weight Fader - 1, so the two pictures flow into each other and each input is in place
+at its own end. A and B mix by Fader, the alpha too. Fader 0 gives the exact A, Fader 1 the exact B. The read clamps at
+the edge of the input. A row names only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Morph | Angle -0.25, Strength: Strength of the old node. Horizontal: Angle 0, Strength `a * Strength` | The value is the luma: the old node put a `float2` into a `float`, so it took red plus blue minus 1. The read clamps at the edge in place of a repeat, and the move is in composition heights, so it continues over the tiles |
 
 ## Removed shaders
 
