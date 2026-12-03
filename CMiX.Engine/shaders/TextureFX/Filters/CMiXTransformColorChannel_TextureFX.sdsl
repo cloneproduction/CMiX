@@ -1,0 +1,65 @@
+﻿[Category("Filter.Transformation")]
+[Summary("Moves, turns and scales the read of each color component on its own, in RGB, HSV, HSL, CMYK or Oklab")]
+[Tags("transform, channel, split, rgb, hsv, cmyk")]
+shader CMiXTransformColorChannel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The space of the components. RGB moves the channels of the linear color. HSV, HSL and CMYK use the encoded color, Oklab the linear color.
+    [EnumType("CMiX.Shaders.ColorSpace, CMiX.Shaders")]
+    int Space;
+
+    // Each matrix moves the read of one component, as the Transform of the base: around the composition center, a unit is
+    // one composition height, and y points up. Transform0 to Transform2 move the three components of Space. Transform3 moves
+    // the alpha, or the black in CMYK. The default is the identity.
+    float4x4 Transform0 = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    float4x4 Transform1 = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    float4x4 Transform2 = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    float4x4 Transform3 = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+
+    bool IsIdentity(float4x4 m)
+    {
+        return all(m[0] == float4(1, 0, 0, 0)) && all(m[1] == float4(0, 1, 0, 0)) && all(m[2] == float4(0, 0, 1, 0)) && all(m[3] == float4(0, 0, 0, 1));
+    }
+
+    float4 ReadMoved(float2 cuv, float4x4 m)
+    {
+        float2 up = float2(1, -1);
+        float2 centered = (cuv - 0.5) * Aspect() * up;
+        return SampleComposition(Texture0, mul(float4(centered, 0, 1), m).xy * up / Aspect() + 0.5);
+    }
+
+    // The components are levels: they come from the encoded color, Oklab from the linear color.
+    float4 Components(float3 rgb)
+    {
+        if (Space != 4) // Oklab
+            rgb = ToPerceptual(rgb);
+        return FromRgb(rgb, Space);
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        if (IsIdentity(Transform0) && IsIdentity(Transform1) && IsIdentity(Transform2) && IsIdentity(Transform3))
+            return src;
+
+        float4 read0 = ReadMoved(cuv, Transform0);
+        float4 read1 = ReadMoved(cuv, Transform1);
+        float4 read2 = ReadMoved(cuv, Transform2);
+        float4 read3 = ReadMoved(cuv, Transform3);
+
+        if (Space == 0) // RGB
+            return float4(read0.r, read1.g, read2.b, read3.a);
+
+        float4 c = float4(Components(read0.rgb).x, Components(read1.rgb).y, Components(read2.rgb).z, 0);
+        float alpha = read3.a;
+        if (Space == 3) // CMYK
+        {
+            c.w = Components(read3.rgb).w;
+            alpha = src.a;
+        }
+
+        float3 rgb = ToRgb(c, Space);
+        // ToLinear gives NaN below -0.055, so a negative channel decodes as 0.
+        if (Space != 4) // Oklab
+            rgb = ToLinear(max(rgb, 0));
+        return float4(rgb, alpha);
+    }
+};
