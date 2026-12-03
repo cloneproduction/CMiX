@@ -1,0 +1,70 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a white noise between two colors: one random value per grain, which fades to a new value over each unit of Time")]
+[Tags("noise, white noise, grain, static, random")]
+shader CMiXWhiteNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The width and the height of a grain, in composition texels. 1 gives one value per composition texel.
+    [Default(1.0f)]
+    compose ComputeFloat Size;
+
+    // The shared time pin. Each whole unit gives new values.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives another noise, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // The part of a unit of Time that fades to the next values. 1 fades all the time, 0 steps at each whole unit.
+    [Default(1.0f)]
+    compose ComputeFloat Morph;
+
+    // Scales the noise around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the noise after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the noise 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the noise 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The value of the grain: a fade between the hashes of two whole units of Time.
+    float GrainValue(int2 grain, float seed)
+    {
+        float time = Time.Compute();
+        float unit = floor(time);
+        float morph = saturate(Morph.Compute());
+        float w = saturate((time - unit - 1 + morph) / max(morph, 1e-5));
+
+        float current = Hash3(int3(grain, int(unit)), seed);
+        float next = Hash3(int3(grain, int(unit) + 1), seed);
+
+        // The fade of two random values has less spread in the middle. The division keeps the contrast the same.
+        float spread = sqrt((1 - w) * (1 - w) + w * w);
+        return 0.5 + (lerp(current, next, w) - 0.5) / spread;
+    }
+
+    // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        int2 grain = int2(floor(cuv * CompositionResolution / max(Size.Compute(), 1e-3)));
+        float n = GrainValue(grain, seed);
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};

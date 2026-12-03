@@ -148,6 +148,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXCheckerboard_TextureFX.sdsl` | G1, G4 | New. The own file of Checkerboard. Cells of Size by `Size * RowHeight` composition texels, with a cell corner at the composition center, in two colors. The soft edge is the exact box blur of Softness texels, with no `fwidth` | 0 | Yes |
 | `Filters/CMiXLedPanel_TextureFX.sdsl` | G4, G5 | New. The own file of LEDPanel. Cells of Size composition texels, each of three sub pixel columns, with a grid in composition texels from a texel corner next to the composition center, so it continues across the seam of two tiles. Each sub pixel reads the input once, at the texel center of the middle of its lit area, and a mask darkens its border. Size 1 gives the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Sources/CMiXGradientMesh_TextureFX.sdsl` | G1, G9 | New. The own file of Gradient_Mesh. Four corner colors, mixed across the composition and turned by the gradient noise of `CMiXNoiseHash`, then bent by two sine waves. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The noise is smooth, so a float position that differs by a bit gives the same color |
+| `Sources/CMiXWhiteNoise_TextureFX.sdsl` | G1, G9 | New. The own file of MyNoise. One value per grain of Size composition texels from the integer hash of the grain and of the whole unit of Time, faded to the value of the next unit, between two colors. Time is the shared pin, never a local clock | 0 | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines, as a cell edge of Noise |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -882,6 +883,19 @@ A row names only the pins that it sets. The other pins keep their defaults.
 | Preset | Pins | What differs |
 |---|---|---|
 | Gradient_Mesh | TwistSpeed: RotationSpeed of the old node (0.1). ColorA Color2, ColorB Color1, ColorC Color4, ColorD Color3 of the old node. Interpolation: GradientType of the old node | The RGBA type lerps the encoded colors in place of the linear colors, so the middle of two colors is not too bright. The integer hash replaces the float hash of the twist noise, so the twist is the same on every machine, and Seed gives another twist. The alpha of the colors is used: the old alpha was 1. The unused Color pin is gone |
+
+### WhiteNoise
+
+WhiteNoise gives each grain of Size composition texels one value from the integer hash of the grain, the whole unit of
+Time and Seed. Over each unit of Time the value fades to the value of the next unit: Morph is the part of the unit that
+fades, 1 fades all the time, 0 steps at each whole unit as Kind White of Noise. The fade is divided by its spread, so
+the contrast stays the same in the middle of a fade. Contrast, Bias and the colors are as in Noise. A row names only the
+pins that it sets. The other pins keep their defaults. Z, MB and FB are the Z, MorphBalance and FrequencyBalance of the
+old node.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| MyNoise | Time `Z * 2 ^ (5 * MB)` (32 Z at the old default). Contrast `2 ^ (3 * FB)` (1 at the old default). Seed: RandomSeed of the old node | The value goes from 0 to 1 between ColorA and ColorB: the old value went from -1 to 1 in every channel and in the alpha, so half the pixels were black and transparent. The integer hash of the composition texel replaces a sine hash of the position, so the grain is the same on every machine and on every tile. The contrast stays the same through the fade: the old lerp of two values lost contrast in the middle. The Amplitude pin of the old node did nothing and is gone |
 
 ## Removed shaders
 
