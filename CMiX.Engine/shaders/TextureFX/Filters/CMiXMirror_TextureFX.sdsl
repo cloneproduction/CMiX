@@ -1,0 +1,39 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Mirrors one side of the input onto the other side of a line through Center")]
+[Tags("mirror, flip, symmetry, reflect")]
+shader CMiXMirror_TextureFX : CMiXFilterBase
+{
+    // A point on the mirror line in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The direction from the mirror line to the side that stays, counterclockwise in cycles. 0 keeps the right side.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // Moves the read of the other side from the pixel (0) to its mirror image (1). 0.5 stretches the mirror line over the side.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        // The position in composition heights from Center, y up.
+        float2 up = float2(1, -1);
+        float2 center = Center.Compute();
+        float2 d = (cuv - 0.5) * Aspect() * up - center;
+
+        float s, c;
+        sincos(Angle.Compute() * 6.28318531, s, c);
+        float2 normal = float2(c, s);
+        float side = dot(d, normal);
+        if (side >= 0)
+            return src;
+
+        float2 mirrored = d - 2 * amount * side * normal;
+        return SampleComposition(Texture0, (mirrored + center) * up / Aspect() + 0.5);
+    }
+};

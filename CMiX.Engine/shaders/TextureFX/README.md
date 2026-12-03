@@ -163,6 +163,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXConvertColorSpace_TextureFX.sdsl` | G2 | New. The own file of ConvertColorSpace. Mode Decode or Encode, with the exact sRGB curve or a Gamma, on the RGB of the input. The defaults, Curve Gamma and Gamma 1, give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXLego_TextureFX.sdsl` | G4, G5, G9 (the hue jitter hashes the integer brick index) | New. The own file of Lego. Square bricks of Size composition texels, with a grid from a texel corner next to the composition center, so it continues across the seam of two tiles. Each brick reads the input once, at the texel center of its center, quantizes and turns the hue on the encoded color, and a lit stud and a dark border multiply the linear color. The defaults, Size 1, Levels 256 and HueJitter 0, give the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The hue jitter hashes the integer brick index, so it is the same on every machine. Transform rotation and scale are single machine |
 | `Filters/CMiXCRT_TextureFX.sdsl` | G4, G5 bounded | New. The own file of CRT. Emulated pixels of Size composition texels, with a grid from a texel corner next to the composition center. Each pixel reads 11 taps at the texel centers of the emulated pixels: five on its line and three on each neighbour line, with Gaussian weights along x and y, so the gaps between the scan lines are dark. A shadow mask in composition texels multiplies the linear color. Warp curves the screen. The defaults, Size 1, MaskDark 1, MaskLight 1 and Warp 0, give the exact input | `2.5 * Size + 1` on x and `1.5 * Size + 1` on y, plus Warp `0.5 * abs(Warp.x) * R.x` on x and `0.5 * abs(Warp.y) * R.y` on y, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The mask reads the integer composition texel, so it continues across the seam of two tiles. Transform rotation and scale are single machine |
+| `Filters/CMiXMirror_TextureFX.sdsl` | G5 unbounded | New. The own file of Mirror. A line through Center, in composition heights, at Angle. A pixel on the other side reads its mirror image across the line, one read. Amount 0 gives the exact input | the distance of the pixel to the line, up to the whole composition | Single machine: the mirror image reads across the composition |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1099,6 +1100,19 @@ and Warp 0, the node gives the exact input. A row names only the pins that it se
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | CRT | Size `R.y / Resolution.y` of the old node (one Resolution for both axes). PixelSharpness 3 and LineSharpness 8, the values of the original shader by Timothy Lottes (`-HardPix` and `-HardScan` of the old node). MaskDark 0.5 and MaskLight 1.5, as the old defaults. Warp: Warp of the old node (0.1, 0.1) | The emulated pixel is square in composition texels and read at its texel center: the old read was at the corner of the pixel. The old defaults HardPix 0 and HardScan 0 gave a flat box and three times the light: the line weights no longer brighten. The mask is in composition texels: the old mask divided the position by the size of the view, so it gave one red tint over the whole picture. The alpha is the mean of the lines, not darkened by the gaps |
+
+### Mirror
+
+Mirror draws a line through Center, in composition heights: 0 is the composition center and y points up, as the
+Transform. Angle is the direction from the line to the side that stays, counterclockwise in cycles: 0 keeps the right
+side, 0.25 the top, 0.5 the left, 0.75 the bottom. A pixel on the other side reads at `d - 2 * Amount * dot(d, n) * n`,
+with d its position from Center and n the direction of Angle: at Amount 1 it reads its mirror image, at 0.5 the mirror
+line. The read clamps at the edge of the input. At the default, Amount 0, the node gives the exact input. A row names
+only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Mirror | Amount 1. Horizontal: Center `((Border - 0.5) * a, 0)` of the old node, Angle 0 with SwitchSides on, 0.5 with SwitchSides off. Vertical: Center `(0, 0.5 - Border)`, Angle 0.75 with SwitchSides on, 0.25 with SwitchSides off | The line is on the composition: the old node mirrored each tile on its own. The line can turn to any Angle. The read clamps: the old sampler could wrap a mirror image that reached past the edge |
 
 ## Removed shaders
 
