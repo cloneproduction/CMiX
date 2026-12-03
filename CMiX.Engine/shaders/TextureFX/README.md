@@ -187,6 +187,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXQuasiCrystal_TextureFX.sdsl` | G1, G9 | New. The own file of QuasiCrystal. The sum of Waves plane waves at equal angles, Scale crests per composition height, around the composition center, folded into 0 to 1 by a triangle wave, lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The waves are smooth, so a float position that differs by a bit gives the same color, except on the fold where the value is 0 or 1 |
 | `Sources/CMiXNeurons_TextureFX.sdsl` | G1, G9 | New. The own file of Neurons. A ray from the view through the pixel, with the composition center on the axis of the view, takes Iterations steps through a field of sine and cosine strands that turn along the ray; the luma of a shade of the end point lerps two colors. The view is the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The ray starts from the float composition position, so a pixel on the edge of a strand can differ between two machines |
 | `Sources/CMiXMandelbrot_TextureFX.sdsl` | G1 | New. The own file of AddonMandelbrot. The composition shows the complex plane around Center, with the composition aspect, zoomed by Zoom. z goes to `z * z + c` for Iterations steps, at most 2000, until it leaves the circle of radius 2; c is the position for the Mandelbrot set and Control for the Julia set, Morph lerps them. The mean of `1 - smoothstep(0, 2, abs(z))` over the steps lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. Near the edge of the set, a float position that differs by a bit can give another value |
+| `Sources/CMiXElectricity_TextureFX.sdsl` | G1, G9 | New. The own file of AddonElectricity. A flash along the horizontal center line moves up and down by a value noise of x and Time from `CMiXNoiseHash`, in place of the noise volume of the old node; a second flash along a diagonal widens the glow. The glow and an ambient glow mix the two colors in linear light, and a glow above 1 adds more light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge of the noise can move the flash by one pixel between two machines: the position of a cell is the floor of a float |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1464,6 +1465,21 @@ Noise: ColorA outside the set, ColorB inside. A row names only the pins that it 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | AddonMandelbrot | Zoom `16 * Zoom + 2` of the old node (10 at the old default). Center: the point that the old Transform put at the composition center. Iterations, Control and Morph of the old node. ColorA BackgroundColor, ColorB Color | The plane has the composition aspect, so the set does not stretch on a wide composition: the old Aspect pin did nothing. The imaginary axis points up: the old one pointed down, so a Julia set shows mirrored. The escape test is `abs(z) > 2`: the old test `z > 2` stopped only on a positive real or imaginary part. The colors lerp on encoded values, and the alpha is the lerp of the two alphas in place of 1. The old Transform was all zeros by default, so the old default showed one flat color |
+
+### Electricity
+
+Electricity reads the position `cuv - 0.5`, in parts of the composition width and height, so the flash crosses the
+composition on any aspect. The height of the flash at x is `Height * (2 n - 1) * (1 - x * x)`, with n the value noise of
+`CMiXNoiseHash` at `Scale * (x, Time - VertexNoise * abs(y), Time)` and Seed. A second flash at `x + y` adds width. The
+glow is `1 - (0.5 (3 d0 + d1)) ^ (GlowFalloff / 10)`, clamped to 0 to 1, with d0 and d1 the distances to the two flashes.
+The ambient glow is `AmbientGlow * (1 - x^2) * (1 - (AmbientGlowHeightScale * y)^2)`. The light is
+`(20 * GlowStrength * glow^2 + ambient^2)^2`. The light is a coverage: up to 1 it mixes ColorA and ColorB in linear
+light, the alpha too, and above 1 it adds ColorB times the rest, a core brighter than 1 in a float texture. A row names
+only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| AddonElectricity | Scale 128, the size of the noise volume of the old wrapper. Time, Height, VertexNoise, GlowStrength, GlowFalloff (GlowFallOff), AmbientGlow and AmbientGlowHeightScale of the old node. ColorA BackgroundColor, ColorB ElectricityColor | The value noise of `CMiXNoiseHash` replaces the noise volume, so no texture is loaded and Seed gives another flash. The light above 1 adds ColorB to the full ColorB: the old lerp extrapolated, so a background that is not black went negative around the flash. The glow is clamped to 0 and above: far from the flash the old glow went below 0, and its square came back as a faint light |
 
 ## Removed shaders
 

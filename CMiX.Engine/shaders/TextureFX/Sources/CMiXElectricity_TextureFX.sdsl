@@ -1,0 +1,87 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a flash of electricity across the composition, with a glow, on a background color")]
+[Tags("electricity, lightning, flash, bolt, glow")]
+shader CMiXElectricity_TextureFX : CMiXSourceBase, CMiXNoiseHash
+{
+    // The number of cells of the noise per composition width. Time uses the same unit.
+    [Default(128.0f)]
+    compose ComputeFloat Scale;
+
+    // The shared time pin: 1 moves the noise by Scale cells.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives another flash, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // The largest distance of the flash from the horizontal center line, as a part of the composition height.
+    [Default(0.25f)]
+    compose ComputeFloat Height;
+
+    // Delays the noise by VertexNoise times the distance to the center line, so the glow trails the flash.
+    [Default(0.5f)]
+    compose ComputeFloat VertexNoise;
+
+    // The light of the glow around the flash.
+    [Default(0.5f)]
+    compose ComputeFloat GlowStrength;
+
+    // The curve of the glow. Above 0.5 the glow is wider, below 0.5 narrower.
+    [Default(0.5f)]
+    compose ComputeFloat GlowFalloff;
+
+    // The light in the air around the flash, strongest at the composition center.
+    [Default(0.25f)]
+    compose ComputeFloat AmbientGlow;
+
+    // How fast the ambient glow falls toward the top and the bottom edge.
+    [Default(0.5f)]
+    compose ComputeFloat AmbientGlowHeightScale;
+
+    // The color of the background.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color of the flash.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The height of the flash at x, as a part of the composition height. The flash ends at x -1 and 1.
+    float FlashHeight(float x, float2 t, float seed)
+    {
+        float n = ValueNoise3(float3(x, t) * Scale.Compute(), seed);
+        return Height.Compute() * (n * 2 - 1) * (1 - x * x);
+    }
+
+    // The glow is light: it mixes the two colors in linear light, and a glow above 1 adds more light of ColorB.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float time = Time.Compute();
+
+        // The position from the composition center, in parts of the composition width and height.
+        float2 uv = cuv - 0.5;
+        float2 t = float2(time - VertexNoise.Compute() * abs(uv.y), time);
+
+        // Two flashes, the second one along a diagonal, give the glow some width.
+        float x0 = uv.x;
+        float x1 = uv.x + uv.y;
+        float distance0 = abs(uv.y - FlashHeight(x0, t, seed));
+        float distance1 = abs(uv.y - FlashHeight(x1, t, seed));
+        float glow = saturate(1 - pow(0.5 * (3 * distance0 + distance1), max(GlowFalloff.Compute() / 10, 1e-5)));
+
+        float heightScale = AmbientGlowHeightScale.Compute();
+        float ambient = AmbientGlow.Compute() * (1 - uv.x * uv.x) * (1 - heightScale * heightScale * uv.y * uv.y);
+        float s = GlowStrength.Compute() * glow * glow * 20 + ambient * ambient;
+        float light = s * s;
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = lerp(a.rgb, b.rgb, saturate(light)) + b.rgb * max(light - 1, 0);
+        return float4(c, lerp(a.a, b.a, saturate(light)));
+    }
+};
