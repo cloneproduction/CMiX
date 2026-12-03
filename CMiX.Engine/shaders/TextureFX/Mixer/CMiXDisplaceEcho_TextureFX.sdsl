@@ -1,0 +1,38 @@
+﻿[Category("Mixer")]
+[Summary("Mixes input A with the last frame on input B, read at the positions of the map on Input 3: trails that move and fade")]
+[Tags("echo, feedback, trail, displace, position, map")]
+shader CMiXDisplaceEcho_TextureFX : CMiXMixerBase
+{
+    // The position map. The node shows it as Input 3. Red and green hold a composition position, 0 to 1, y down, as the output
+    // of TexCoord. The values are data, read as they are. It must be the same tile as the input.
+    stage Texture2D Map;
+
+    // The part of the way from the pixel to the position of the map that B moves at Fader 0. 1 reads B at the position of the map.
+    [Default(0.5f)]
+    compose ComputeFloat Speed;
+
+    // The position of the map at this pixel, read at the texel center. The pixel itself when no map is connected.
+    float2 MapPosition(float2 cuv)
+    {
+        uint width, height;
+        Map.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return cuv;
+
+        return Map.SampleLevel(LinearClamp, CompositionToTileUV(cuv), 0).rg;
+    }
+
+    // Input B is the last frame. A stays in place. B reads at lerp(pixel, map position, Speed * (1 - Fader)),
+    // so the trails move by the map and settle at Fader 1. The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        fader = saturate(fader);
+        if (fader <= 0)
+            return a;
+        if (fader >= 1)
+            return b;
+
+        float2 position = lerp(cuv, MapPosition(cuv), Speed.Compute() * (1 - fader));
+        return lerp(a, ReadB(position), fader);
+    }
+};
