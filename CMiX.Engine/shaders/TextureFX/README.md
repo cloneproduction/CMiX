@@ -153,6 +153,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXSiftHSV_TextureFX.sdsl` | G2 | New. The own file of SiftHSV. A soft match of the encoded hue, saturation and value to Key Color. The matching pixels and the other pixels each take a color or a texture on Input 2 and Input 3, by Match Amount and Other Amount. The amounts 0 give the exact input | 0, plus the Transform reach | Yes. Match Texture and Other Texture in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Filters/CMiXBackgroundSubtraction_TextureFX.sdsl` | G2 | New. The own file of BackgroundSubtraction. The distance of the encoded color to the encoded Background on Input 2 gives a matte in the alpha, as Keying. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. Background in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Filters/CMiXColorWaveShaper_TextureFX.sdsl` | G2 | New. The own file of ColorWaveShaper. Each encoded channel goes through a curve: Linear, Inverse, Triangle, Sine, Square or Sawtooth, with a Frequency and a Phase per channel. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXLomograph_TextureFX.sdsl` | G2, G4 | New. The own file of Lomograph. A color shift, a vignette, a contrast and a level curve run Iterations times on the encoded color, then a film curve per channel by Kind. The vignette reads the distance to the composition center in composition widths. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -949,6 +950,20 @@ pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | ColorWaveShaper | Curve: the type of the old node, Rectangle is Square and Frac is Sawtooth. Frequency and Phase of the old node. Grayscale 1 for the old Grayscale true. Shape Alpha 1 for the old Alpha true | The curves run on the encoded color in place of the linear color, so a wave has the same width in the dark tones and in the light tones. The wrap keeps white at 1 without the old factor 254 / 255, which moved every edge of Square and Sawtooth. Linear keeps the alpha unless Shape Alpha is 1: the old Linear always changed it. The luma is Rec.709 on the encoded color |
+
+### Lomograph
+
+Lomograph runs four steps Iterations times on the encoded color: Color moves blue to yellow, the vignette darkens from
+Vignette Start outward by Vignette Amount and lightens the middle by Vignette Dodge, Contrast bends an S curve, and Level
+darkens below 0.5 and lightens above it. Then Kind picks a film curve per channel, by the strength Effect. The curves are
+the fitted curves of the old node, which ran on encoded values too. The vignette reads the distance from the composition
+center in composition widths, so it is the same on every tile. The defaults, Color 0.5, Contrast 0, Level 0.5, Vignette
+Amount 0, Vignette Dodge 0 and Effect 0, give the exact input. The alpha of the input passes through. A row names only
+the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Lomograph | Kind: the Type of the old node. Effect 0.5. Color 0.6. Contrast 0.5. Level 0.5. Vignette Start 0.1. Vignette Amount 0.25. Vignette Dodge 0.1. Iterations 4 | The values are the defaults that the old file meant: its attribute `[Defaul]` has a typo, so the old node started at 0 on every pin. The vignette is centered on the composition in place of the tile. BlackWhite and the pre mix of E6C41 follow Effect: the old node applied them at full strength. A negative channel decodes as 0, and tanh takes a clamped value, so no pixel gives NaN |
 
 ## Removed shaders
 
