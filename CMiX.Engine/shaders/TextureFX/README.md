@@ -166,6 +166,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXMirror_TextureFX.sdsl` | G5 unbounded | New. The own file of Mirror. A line through Center, in composition heights, at Angle. A pixel on the other side reads its mirror image across the line, one read. Amount 0 gives the exact input | the distance of the pixel to the line, up to the whole composition | Single machine: the mirror image reads across the composition |
 | `Filters/CMiXKaleidoscope_TextureFX.sdsl` | G5 unbounded, the map on Input 2 reads the same tile or a whole picture | New. The own file of Kaleidoscope. The position around Center, in composition heights, folds into Count mirrored pairs of wedges, then Iterations folds mirror it back into the wedge, and the result reads the input at CellOffset, one read. The position mirrors into the input in the position math, so the read clamps. The map changes the turn, the zoom and the offset per pixel. Amount 0 gives the exact input | the whole composition | Single machine: the fold reads across the composition |
 | `Filters/CMiXDroste_TextureFX.sdsl` | G5 unbounded | New. The own file of Droste. The log polar position around Center, in composition heights, turns into a spiral, and the input repeats inside itself, Scale times smaller each copy, one read. The position mirrors into the input in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the spiral reads across the composition |
+| `Filters/CMiXTunnels_TextureFX.sdsl` | G5 unbounded | New. The own file of Tunnels. Kind Square, Cylinder or Fly maps the position around Center, in composition heights, to a place along and around a tunnel, one read, with a fog toward the far end. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the tunnel reads across the composition |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1133,6 +1134,22 @@ the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Kaleidoscope | Amount 1. Count: Divisions of the old node (3). Center `(-a * Center.x, Center.y)` of the old node. Rotation and CellRotation: minus the values of the old node. Zoom `1 - 5 * Zoom` of the old node (-1.5 at its default). Iterations 1, or Iterations of the old node with IterationZoom `-0.1 * IterationZoom`. CellOffset `((2 * CellOffset.x - 1) * a, 1 - 2 * CellOffset.y)` of the old node: `(-a, 1)` at its default, the picture turned half a turn through the mirror. CellScale: CellScale of the old node. MapFactors `(-3 * ControlFactor.x, -ControlFactor.y, 2 * a * ControlFactor.z, -2 * ControlFactor.w)` of the old node | The wedges are round in composition heights: the old Aspect off stretched them with the view. The iterations scale about Center: the old loop scaled about a point off the center, so it did nothing at IterationZoom 0 and folded off center at other values. The map is read once at level 0 as an encoded picture, in place of a mip 1 in linear values, and an unconnected map changes nothing. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
+
+### Tunnels
+
+Tunnels takes the position p of the pixel from Center, with 1 at half a composition height: 0 is the composition center
+and y points up, as the Transform. Angle turns the tunnel counterclockwise, in cycles. Kind Square reads along the
+tunnel at `Phase + 0.5 / r`, with `r = (p.x ^ 6 + p.y ^ 6) ^ (1 / (8 * Distance))`, and around it at
+`atan2(p.y, p.x) / pi + Offset`. Kind Cylinder does the same with `r = length(p) * (1 - Distance)`. Kind Fly reads a
+floor and a ceiling: x at `0.25 * p.x / abs(p.y) * Distance + Offset + 0.5`, y at `Phase + 0.25 / abs(p.y) * Distance`.
+The input repeats in the position math, so a tile is never wrapped. The fog mixes the linear color toward FogColor by
+`1 / (1 + 10 * FogDistance * (depth / Distance) ^ 2)`, with depth r, or `abs(p.y)` for Fly. Amount moves the read from
+the pixel to the tunnel position, and the fog fades in with it. At the default, Amount 0, the node gives the exact
+input. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Tunnels | Amount 1. Kind: Type of the old node. Square: Angle `-Rotation` of the old node, Offset: Offset of the old node, Phase `0.5 * Time`. Cylinder: Offset: Rotation of the old node, Phase `0.5 * Time`. Fly: Angle `Rotation / (2 pi)` of the old node, Offset: Offset of the old node, Phase `0.25 * Time`. Distance, FogDistance and FogColor as the old node | The tunnel is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. Center moves the far end. The input repeats in the position math: the old sampler had no set address mode. The far end and the horizon of Fly read a near point in place of a division by zero |
 
 ### Droste
 

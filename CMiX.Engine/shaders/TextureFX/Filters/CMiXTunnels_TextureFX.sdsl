@@ -1,0 +1,93 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Maps the input onto the wall of a square or round tunnel, or onto a floor and a ceiling, around Center, with a fog toward the far end")]
+[Tags("tunnel, cylinder, fly, depth, fog")]
+shader CMiXTunnels_TextureFX : CMiXFilterBase
+{
+    // 0 Square, 1 Cylinder, 2 Fly. The cases of TunnelPosition say what each kind reads.
+    int Kind;
+
+    // The far end of the tunnel in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // Moves the read from the pixel (0) to the tunnel position (1). The fog fades in with it. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // Turns the tunnel counterclockwise, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // The shape of the tunnel. Square: the power of the distance. Cylinder: the width, 1 is the narrowest. Fly: the height of the floor and the ceiling.
+    [Default(0.5f)]
+    compose ComputeFloat Distance;
+
+    // Moves the input along the tunnel, in input widths for Square and Cylinder, in input heights for Fly.
+    [Default(0.0f)]
+    compose ComputeFloat Phase;
+
+    // Moves the input around the tunnel, in input heights for Square and Cylinder, and sideways in input widths for Fly.
+    [Default(0.0f)]
+    compose ComputeFloat Offset;
+
+    // A larger value keeps the fog nearer the far end. 0 fills the tunnel with fog.
+    [Default(0.5f)]
+    compose ComputeFloat FogDistance;
+
+    // The color of the fog at the far end.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeColor FogColor;
+
+    // Counterclockwise with y up.
+    float2 Turn(float2 v, float cycles)
+    {
+        float s, c;
+        sincos(cycles * 6.28318531, s, c);
+        return float2(c * v.x - s * v.y, s * v.x + c * v.y);
+    }
+
+    // xy is the read position before the repeat, z is the depth that the fog reads. p is the position from Center, 1 is half a composition height.
+    float3 TunnelPosition(float2 p, float distance)
+    {
+        float around = atan2(p.y, p.x) / 3.14159265 + Offset.Compute();
+        switch (Kind)
+        {
+            case 1: // Cylinder
+            {
+                float r = max(length(p) * (1 - distance), 1e-6);
+                return float3(Phase.Compute() + 0.5 / r, around, r);
+            }
+            case 2: // Fly
+            {
+                float y = max(abs(p.y), 1e-6);
+                return float3(0.25 * p.x / y * distance + Offset.Compute() + 0.5, Phase.Compute() + 0.25 / y * distance, y);
+            }
+            default: // Square
+            {
+                float2 q = p * p;
+                float r = max(pow(q.x * q.x * q.x + q.y * q.y * q.y, 1 / (distance * 8)), 1e-6);
+                return float3(Phase.Compute() + 0.5 / r, around, r);
+            }
+        }
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        float2 p = Turn(((cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute()) * 2, -Angle.Compute());
+        float distance = max(Distance.Compute(), 1e-3);
+        float3 tunnel = TunnelPosition(p, distance);
+
+        // The input repeats along and around the tunnel in the position math, so the read never wraps a tile.
+        float4 color = SampleComposition(Texture0, lerp(cuv, frac(tunnel.xy), amount));
+
+        // The fog is light: it mixes the linear color toward FogColor, near 1 at the far end.
+        float depth = tunnel.z / distance;
+        float fog = 1 / (1 + FogDistance.Compute() * 10 * depth * depth);
+        return lerp(color, FogColor.Compute(), fog * amount);
+    }
+};
