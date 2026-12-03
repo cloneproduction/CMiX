@@ -1,0 +1,133 @@
+﻿[Category("Filter.Blur")]
+[Summary("Smears the input along the flow of a noise field, with a tint by direction, a relief, a shade and a vignette")]
+[Tags("blur, noise, flow, smear, paint, vignette")]
+shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // 0 gives the exact input, 1 the full effect.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The length of the path in composition heights.
+    [Default(0.25f)]
+    compose ComputeFloat Length;
+
+    // The number of taps along the path, 1 to 64.
+    int Samples = 32;
+
+    // The number of noise cells per composition height.
+    [Default(1.0f)]
+    compose ComputeFloat Size;
+
+    // The shared time. It moves the noise field and turns its directions.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // The tint of a tap that flows toward the bottom left.
+    [Color]
+    [Default(0.6f, 0.7f, 0.7f, 1.0f)]
+    compose ComputeColor TintA;
+
+    // The tint of a tap that flows toward the top right.
+    [Color]
+    [Default(1.0f, 0.95f, 0.9f, 1.0f)]
+    compose ComputeColor TintB;
+
+    // The level of the relief of the smear, added to the encoded color.
+    [Default(0.4f)]
+    compose ComputeFloat Emboss;
+
+    // The darkening at the edges of the composition. 0 gives no vignette.
+    [Default(0.8f)]
+    compose ComputeFloat Vignette;
+
+    // Multiplies the light of the result.
+    [Default(1.0f)]
+    compose ComputeFloat Gain;
+
+    static const float Tau = 6.28318531;
+
+    struct PathResult
+    {
+        float4 Color;
+        float2 End;
+    };
+
+    // The unit direction of the noise field at a position in composition heights, y down.
+    float2 FlowDirection(float2 p, float time, float size)
+    {
+        p.x += 0.1 * sin(time + 2 * p.y);
+        p.y += 0.1 * sin(time + 2 * p.x);
+        float angle = ValueNoise(p * size + sin(0.1 * time), 0, 0) * Tau - time;
+        return float2(cos(angle), sin(angle));
+    }
+
+    // The weighted mean of the tinted taps along the path from cuv, and the end of the path.
+    // The weight is 4 t (1 - t), with t the place of the tap from 0 to 1. The alpha is reduced with the color.
+    PathResult Walk(float2 cuv, int samples, float stepLength, float time, float size, float3 tintA, float3 tintB)
+    {
+        float2 position = cuv;
+        float4 sum = 0;
+        float weights = 0;
+        for (int i = 0; i < samples; i++)
+        {
+            float2 dir = FlowDirection(position * Aspect(), time, size);
+            float t = (float(i) + 0.5) / float(samples);
+            float w = 4 * t * (1 - t);
+            float4 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(position), 0);
+
+            // A tint lerps on encoded values.
+            float f = 0.5 - 0.5 * 0.70710678 * (dir.y - dir.x);
+            float3 tint = ToLinear(lerp(tintA, tintB, f));
+            sum += w * float4(c.rgb * tint, c.a);
+            weights += w;
+            position += stepLength * dir / Aspect();
+        }
+
+        PathResult result = (PathResult)0;
+        result.Color = sum / max(weights, 1e-5);
+        result.End = position;
+        return result;
+    }
+
+    float Grey(float3 linearColor)
+    {
+        float3 p = ToPerceptual(linearColor);
+        return (p.r + p.g + p.b) / 3;
+    }
+
+    // The smear, the shade and the vignette are light, so they run on linear values. The relief is a level on the encoded color.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = saturate(Amount.Compute());
+        if (amount == 0)
+            return src;
+
+        int samples = clamp(Samples, 1, 64);
+        float stepLength = Length.Compute() / samples;
+        float time = Time.Compute();
+        float size = Size.Compute();
+        float3 tintA = ToPerceptual(TintA.Compute().rgb);
+        float3 tintB = ToPerceptual(TintB.Compute().rgb);
+        float2 texel = 1 / max(CompositionResolution, 1);
+
+        // The relief takes the change of the grey to the paths of the next composition texel on x and on y.
+        PathResult center = Walk(cuv, samples, stepLength, time, size, tintA, tintB);
+        PathResult right = Walk(cuv + float2(texel.x, 0), samples, stepLength, time, size, tintA, tintB);
+        PathResult below = Walk(cuv + float2(0, texel.y), samples, stepLength, time, size, tintA, tintB);
+
+        float grey = Grey(center.Color.rgb);
+        float3 normal = normalize(float3(Grey(right.Color.rgb) - grey, 0.5, Grey(below.Color.rgb) - grey));
+        float3 p = ToPerceptual(center.Color.rgb) + Emboss.Compute() * dot(normal, float3(0.7, 0.01, 0.7));
+        float3 c = ToLinear(max(p, 0));
+
+        float2 end = FlowDirection(center.End * Aspect(), time, size);
+        c *= 0.65 + 0.35 * dot(end, float2(0.70710678, 0.70710678));
+
+        float edge = pow(saturate(16 * cuv.x * cuv.y * (1 - cuv.x) * (1 - cuv.y)), 0.1);
+        float vignette = saturate(Vignette.Compute());
+        c *= (1 - vignette) + vignette * edge;
+
+        c *= Gain.Compute();
+        return lerp(src, float4(max(c, 0), center.Color.a), amount);
+    }
+};

@@ -181,6 +181,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXFrost_TextureFX.sdsl` | G3, G9 (a hash of the composition texel), the NoiseMap on Input 2 is a whole picture | New. The own file of Frost. A random number per pixel picks a point on the path through the 3 by 3 taps at Radius composition texels, row by row; the two taps next to that point are lerped. The number comes from the map on Input 2, or from a hash of the integer composition texel when Input 2 is not connected. Two reads, three with the map. Radius 0 gives the exact input | `abs(Radius)` on each axis, plus the Transform reach | Yes. The hash takes the integer composition texel, so it is the same on every machine. Transform rotation and scale are single machine |
 | `Filters/CMiXKuwaharaSquare_TextureFX.sdsl` | G3, Mip | New. The own file of the square Kuwahara; the sector form is `CMiXKuwahara`. Four square boxes of Radius composition texels toward the four corners share the row and the column of the pixel; each has Samples by Samples taps at one mip level, and the box with the lowest variance gives its mean. The node reads `4 * Samples ^ 2` taps: 100 at the default, 1024 at most. The alpha is reduced with the color | `1.42 * Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXBarrelBlurChroma_TextureFX.sdsl` | G5 bounded | New. The own file of BarrelBlurChroma. Samples taps along a barrel distortion around the composition center, in composition heights, from no distortion to the full Distort; each tap has a spectral weight per channel, red at the start, green in the middle, blue at the end. Samples reads, 12 at the default. Distort 0 gives the exact input | `abs(Distort) * D ^ 3 / R.y ^ 2`, with D the distance of the pixel to the composition center in composition texels, plus the Transform reach | Yes, while the reach is inside the pad. The reach grows toward the corners of the composition. Transform rotation and scale are single machine |
+| `Filters/CMiXBlurNoise_TextureFX.sdsl` | G5 bounded, G9 (Time and a value noise) | New. The own file of Blur_Noise. Samples taps follow the flow of a value noise field in composition heights for Length composition heights; each tap is tinted by its direction. The same path from the next composition texel on x and on y gives the relief in place of `ddx` and `ddy`. A shade by the flow at the end of the path and a vignette of the composition follow. `3 * Samples` reads, 96 at the default. Amount 0 gives the exact input | `abs(Length) * R.y + 1`, plus the Transform reach | Yes, while the reach is inside the pad. The noise takes a float position, so a pixel on a cell edge can differ by one pixel: the documented limit of G9. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1375,6 +1376,25 @@ that it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | BarrelBlurChroma | Distort 0.15, the value the old file meant. Samples: Iterations of the old node, at least 3 | Below 3 taps, the blue or the green had no weight. The barrel is round in composition heights around the composition center: the old one was in tile units, an ellipse around the center of each tile. The alpha is reduced with the color: the old alpha was 1. The sums of the weights start at 0: the old ones were not set. The old attribute `[Dafault]` has a typo, so the old node started at Distort 0 |
+
+### BlurNoise
+
+BlurNoise walks Samples steps of `Length / Samples` composition heights from the pixel. Each step goes along the
+direction of a noise field: the position p in composition heights is warped by `0.1 * sin(Time + 2 p)` on each axis, and
+the angle is `ValueNoise(p * Size + sin(0.1 * Time)) * 2 pi - Time`. Each tap reads the input and is tinted by a lerp of
+TintA and TintB on encoded values, by its direction: TintA toward the bottom left, TintB toward the top right. The weight
+of a tap is `4 t (1 - t)`, with t its place from 0 to 1, and the result is the weighted mean, alpha too. The same path
+from the next composition texel on x and on y gives the change of the encoded grey; the normal `(dx, 0.5, dy)` gives the
+relief `Emboss * dot(normal, (0.7, 0.01, 0.7))`, a level added to the encoded color. The direction at the end of the path
+shades the color by `0.65 + 0.35 * dot(direction, (0.71, 0.71))`, and the vignette multiplies it by
+`lerp(1, (16 x y (1 - x) (1 - y)) ^ 0.1, Vignette)`, with x and y the composition position. Gain multiplies the light. The
+smear, the shade and the vignette are light, so they run on linear values. Amount lerps from the input to the result. At
+the default, Amount 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Blur_Noise | Amount 1. Samples 32. Length 0.256. Size and Time: the values of the old node. Gain 1.36 | The relief takes two more paths in place of `ddx` and `ddy`, which take their difference across a block of 2 by 2 pixels. The mean is normalized: the old node weighted each tap twice and divided once, then multiplied by 1.7; Gain 1.36 gives the old brightness. The noise is the shared value noise of `CMiXNoiseHash`, in composition heights, in place of a sine hash on tile UV. The vignette darkens the four edges of the composition: the old one darkened the left and the right edge of each tile. The old Iterations started at 0, which gave no picture, and the old weight was set for 32 taps. The alpha is reduced with the color: the old alpha was 1 |
 
 ## Removed shaders
 
