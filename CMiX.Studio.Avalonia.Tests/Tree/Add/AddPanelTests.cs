@@ -148,6 +148,19 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(112, SearchOf(setup).Center.Y, 0.51);
         }
 
+        // Ctrl+Right opens the panel with a tip, then the + opens the same card without one.
+        [AvaloniaFact]
+        public void Open_UnderButtonAfterAnOpenWithATip_ShowsNoTip()
+        {
+            var setup = Show();
+            OpenBeside(setup);
+
+            Open(setup, PopupPlace.UnderButton, PopupAnchor.Button(setup.Anchor), new AddPanelOptions(null));
+
+            Assert.True(setup.Panel.IsOpen);
+            Assert.False(setup.Panel.Card.ShowsTip);
+        }
+
         [AvaloniaFact]
         public void Open_BesideARowWithATitle_KeepsTheSearchFieldOnTheRow()
         {

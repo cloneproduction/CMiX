@@ -48,6 +48,13 @@ namespace CMiX.UI.Popups
             UpdateTip();
         }
 
+        public void HideTip()
+        {
+            tipPlace = null;
+            if (tip != null)
+                tip.IsVisible = false;
+        }
+
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {
             base.OnApplyTemplate(e);

@@ -104,13 +104,10 @@ namespace CMiX.Studio.Avalonia.Views
             if (anchor.Target is not { } target || !Prepare(target, groups, options.Title))
                 return;
 
-            card.ShowsTip = false;
             list.ShowsSearch = options.ShowsSearch;
             hasAnchorRow = place == PopupPlace.UnderCursor;
             PopupTip.SetShows(flyout, options.ShowsTip);
             anchoring = PopupAnchoring.Use(flyout, place, anchor);
-            if (options.ShowsTip)
-                anchoring.Placed += card.Place;
 
             ShowAt(target, options.PassThrough);
         }

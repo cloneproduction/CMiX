@@ -519,14 +519,26 @@ namespace CMiX.UI.Popups
                 PopupTitle.SetText(child, title);
         }
 
-        // A menu shows its tip on its frame. A PopupCard gets its tip from its use (see PopupCard.Place).
+        // A flyout shows its tip on its PopupCard, a menu on its frame. An open without PopupTip.Shows hides the tip of the last open.
         private void GiveTip(Control child, PlacementResult result)
         {
-            if (!ShowsTip())
+            if (CardOf(child) is PopupCard card)
+            {
+                if (ShowsTip())
+                    card.Place(result);
+                else
+                    card.HideTip();
                 return;
+            }
 
             var frame = child as PopupFrame ?? child.GetVisualDescendants().OfType<PopupFrame>().FirstOrDefault();
-            frame?.Place(result);
+            if (frame == null)
+                return;
+
+            if (ShowsTip())
+                frame.Place(result);
+            else
+                frame.HideTip();
         }
 
         private void OnOpened(object? sender, EventArgs e)
