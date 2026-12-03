@@ -471,7 +471,7 @@ A `Popup` that a `ToggleButton` opens uses the attached property `TogglePopup.To
 
 ```xml
 <ToggleButton x:Name="MyToggle" />
-<Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}" Placement="Bottom">
+<Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}">
 ```
 
 The popup is open while the toggle is checked. The property sets the placement target, switches the light dismiss off and sets the place `UnderButton`, so `PopupClose` closes the popup. Do not set these by hand. `ButtonPopup` is a ready-made toggle with a popup. `PopupWiringGuardTests` fails when a `Popup` outside the Themes folder does not use the property.
@@ -489,6 +489,39 @@ A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlac
 `PopupClose` uses the class `PointerAwayCloser`. A popup that `PopupClose` watches is a child of the popup that holds its target, so the pointer on the child is near the parent, and a pick in the child closes both.
 
 The pointer is away when it is farther than `PointerAwayDistance` (the same name on `TogglePopup` and on `PopupClose`) from the content and from the control that opened it. The default is 64. The pointer on the control that opened the popup is never away, also when the control is much wider than the popup. After the user types in a text box of the popup, the popup stays open, because a close would lose the text. The rule only checks the distance when the pointer moves.
+
+### The three places of a popup
+
+Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `PopupPlace`. The place is the strategy;
+`PopupAnchoring.Use(host, place, anchor)` is the one entry point, and a style or a view can set `PopupAnchoring.Place`.
+
+| Place | Anchor | Where the card goes | Users |
+|---|---|---|---|
+| `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. | ComboBox lists, toggle popups, the main menu bar, the + of the tree |
+| `UnderCursor` | `PopupAnchor.Point` | The anchor row on the point: the current row, else the row used last (`MenuAnchor`), else the default row. | Context menus, Shift+A, W, the modulator dot, Resolve Sync |
+| `BesideRow` | `PopupAnchor.Row` | Beside the card that holds the row, the first row (or the search field) at the height of the row. Left when there is no room on the right. | Submenus, the Add panel of a row, Ctrl+Right |
+
+The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
+`PopupMaxWidth`), `PopupTip.Shows` (a tip that points at the anchor; the gap grows by `PopupTip.Depth`) and the close
+rule of `PopupClose`. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
+on a `new Popup`, `new Flyout` or `new ContextMenu` outside `CMiX.UI/Popups`, `CMiX.UI/Menus` and `AddPanel`, and on a
+`Placement` or an offset on a popup.
+
+The rules that the shared parts keep:
+
+1. The anchor row is placed after the layout: a second placement runs after the arrange.
+2. The side is chosen on open and held while the popup is open. A new `Use` on the same host replaces the old place.
+3. A card that does not fit gets a max height and scrolls. The bounds are the working area of the screen.
+4. The point under the cursor is never stale: `CursorPoint.Of` (a context request), `OfPointer` (a key while the
+   pointer is over the control), `OfFocus` (a key with no pointer).
+5. A popup opened from a popup is its child: the pointer on the child is near the parent, and a pick closes the chain.
+6. A close gives the focus back to the control that opened the popup.
+7. A pick closes the popup (`PopupClose.RaisePicked`).
+8. The close rules are set per use (`PopupClose.ClosesOnPointerAway`, `PointerAwayDistance`).
+9. A button opens its menu on the press (`PopupPressDrag`).
+10. A row that replaces data (`MenuAnchor.ReplacesData`) is never the anchor row.
+11. The anchor is frozen while the popup is open.
+12. The main menu bar is one target: a move along the bar keeps the menu open.
 
 ### The card, the tip and the place of a popup
 

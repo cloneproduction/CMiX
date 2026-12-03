@@ -154,9 +154,23 @@ A control never sets the space around itself. Its parent sets it.
 - A part inside a `BorderPositioned` paints no square fill at its edge. A round clip never makes the corner of a fill.
 - A fill that covers a part of a shape is a `BorderPositioned` with the place of the shape and `Corners` Start or End.
 - A shape made of parts gives each part its place: the header of a card is Top, its content is Bottom.
-- An open toggle with an attached dropdown keeps only its top corners: the class `dropdown`.
+- An open toggle with an attached dropdown keeps only its top corners: the class `dropdown`. When the dropdown
+  opens up, the toggle keeps only its bottom corners: the class `dropdown-up`.
 - The parts of a stitched group overlap by one line: `SpacingStitched`.
 - Check: `CornerPixelTests` and `CornerRuleTests`.
+
+## Popups
+
+- A popup, a flyout, a menu and a context menu open with `PopupAnchoring` at one `PopupPlace`:
+  - `UnderButton`: a dropdown under its button, as a ComboBox list or the + of the tree. It opens up only when
+    there is no room below.
+  - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu, Shift+A or the modulator dot.
+    The row used last is under the pointer. A row that replaces data (`MenuAnchor.ReplacesData`) is never under it.
+  - `BesideRow`: beside the row that opens it, as a submenu or the Add panel of a row.
+- A new place is a question for the owner.
+- The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
+  and the close rule (`PopupClose`). Never a `Placement` or an offset on a popup.
+- `PopupWiringGuardTests` keeps it so. The rules and the design are in docs/DEVELOPMENT.md.
 
 ## Folders and names of the Studio
 
@@ -168,7 +182,7 @@ A control never sets the space around itself. Its parent sets it.
 - A new type goes into the folder of its job. When no folder fits, make a folder with the
   name of the job. Do not put it into a folder because it is "a service".
 - The same holds for CMiX.UI. An attached property, a behavior and a converter go into the
-  folder of their job, next to the types they serve: `ClosePopupBehavior` is in `Popups`.
+  folder of their job, next to the types they serve: `PopupClose` is in `Popups`.
   There is no AttachedProperties, Behaviors or Resources folder. A converter that serves
   the views of many folders (`ColorToBrushConverter`) stays in `Converters`.
 - One type per file. A file has the name of its type. A private nested type is allowed.
