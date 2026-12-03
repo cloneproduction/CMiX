@@ -60,10 +60,11 @@ namespace CMiX.UI.Tests
             return TrackIsUnderThePointer(slider);
         }
 
-        // The color selector with its popup open, without the clips for the hit test.
+        // The color selector with its popup open, without the clips for the hit test. The popup is placed in the bounds of the
+        // screen, not of the window. The window fills the height of the screen, so the popup opens above the swatch, in the window.
         private static (Window Window, Popup Popup) ShowColorPickerPopup()
         {
-            var (window, _, _, popup) = SelectorColorHost.ShowOpen(300, 1000, 600);
+            var (window, _, _, popup) = SelectorColorHost.ShowOpen(300, 1000, 1280);
             foreach (var visual in window.GetVisualDescendants().Where(v => v.Clip != null))
                 visual.Clip = null;
             Dispatcher.UIThread.RunJobs();
