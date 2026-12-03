@@ -1,0 +1,90 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates bubbles between two colors: the sum of octaves of the absolute value of a gradient noise, with dark creases between the bubbles")]
+[Tags("noise, bubbles, turbulence, foam, cells")]
+shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The number of cells of the first octave per composition height. The cells are square on any composition.
+    [Default(3.5f)]
+    compose ComputeFloat Scale;
+
+    // Moves the noise, in cells of the first octave.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin, the third axis of the noise: 1 is one cell of the first octave.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives other bubbles, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // The number of octaves, 1 to 8.
+    int Octaves = 3;
+
+    // Each octave multiplies the frequency by Lacunarity.
+    [Default(2.0f)]
+    compose ComputeFloat Lacunarity;
+
+    // Each octave multiplies the amplitude by Gain, 0 or more.
+    [Default(0.5f)]
+    compose ComputeFloat Gain;
+
+    // Scales the noise around 0.5. The defaults give two times the sum, so the middle of a bubble comes near 1.
+    [Default(2.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the noise after Contrast.
+    [Default(0.5f)]
+    compose ComputeFloat Bias;
+
+    // The distance of the four neighbour taps that soften the creases, in composition texels. 0 reads one tap.
+    [Default(1.0f)]
+    compose ComputeFloat Softness;
+
+    // The color of the creases, at the noise 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color of the bubbles, at the noise 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The sum of the octaves of abs(2n - 1), from 0 to 1: 0 on the creases, where the noise crosses 0.5.
+    float Bubbles(float2 cuv, float seed, int octaves, float lacunarity, float gain)
+    {
+        float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), Time.Compute());
+        return 1 - Fbm(p, seed, 1, octaves, lacunarity, gain, 1);
+    }
+
+    // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        int octaves = clamp(Octaves, 1, MaxOctaves);
+        float lacunarity = Lacunarity.Compute();
+        float gain = max(Gain.Compute(), 0);
+
+        float n = Bubbles(cuv, seed, octaves, lacunarity, gain);
+        float softness = Softness.Compute();
+        if (softness > 0)
+        {
+            float2 texel = softness / CompositionResolution;
+            n += Bubbles(cuv + float2(texel.x, 0), seed, octaves, lacunarity, gain);
+            n += Bubbles(cuv - float2(texel.x, 0), seed, octaves, lacunarity, gain);
+            n += Bubbles(cuv + float2(0, texel.y), seed, octaves, lacunarity, gain);
+            n += Bubbles(cuv - float2(0, texel.y), seed, octaves, lacunarity, gain);
+            n /= 5;
+        }
+
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};

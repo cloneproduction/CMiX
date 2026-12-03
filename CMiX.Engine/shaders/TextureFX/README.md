@@ -143,6 +143,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXWipeChromatic_TextureFX.sdsl` | G8, G5, G4 | New. The file of FlyEye; Wave_Scrawler keeps its own file. Hexagons of Size composition texels, centered on the composition center, magnify about their centers: A with the weight Fader, B with the weight 1 - Fader. Red and blue read at their own zoom: six reads. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | one cell: `0.58 * Size`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. A cell edge can move by one pixel between two machines: the cell of a pixel comes from a float position. Transform rotation and scale are single machine |
 | `Mixer/CMiXWipeDrip_TextureFX.sdsl` | G8, G5, G9 | New. The file of DropFade and Leaking. The edge of Wipe Linear, with a lag from a value noise across the wipe, so the edge drips. Stretch pulls A ahead of the edge toward it, with one read. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `Stretch * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach. Noise moves the edge, not a read | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. The noise reads the composition position, so it is the same on every machine. Transform rotation and scale are single machine |
 | `Filters/CMiXShiftRGB_TextureFX.sdsl` | G5 bounded | New. The own file of ShiftRGB. Red, green and blue read the input at their own offset along Angle, in composition heights: three reads. Hue turns the hue of each read before the split and back after it, on the encoded color. Shift 0 gives the exact input | `abs(Shift) * max(abs(ChannelFactors)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Sources/CMiXBubbleNoise_TextureFX.sdsl` | G1, G9 | New. The own file of BubbleNoise. The sum of Octaves octaves of the absolute value of the gradient noise of `CMiXNoiseHash`, at the position of Fbm, between two colors. Four neighbour taps Softness composition texels away soften the creases. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -807,6 +808,20 @@ The other pins keep their defaults. a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | ShiftRGB | Shift `0.1 * Shift * a` of the old node for a horizontal split (0.018 at the old default on 16:9), `0.1 * Shift` for a vertical one. Angle `Direction - 0.25` of the old node (0 at the old default). Hue: the Hue of the old node (0.1) | One Shift in composition heights moves x and y alike: the old offset was a part of the width in x and of the height in y, so the split changed with the direction on a wide composition. The hue turn runs on encoded values in place of linear values |
+
+### BubbleNoise
+
+BubbleNoise sums Octaves octaves of `abs(2n - 1)` of the gradient noise n at the position of Fbm, with Lacunarity and
+Gain, and divides the sum by the sum of the amplitudes: 0 on the creases, where the noise crosses 0.5, and higher inside
+the bubbles. With Softness above 0, four more taps Softness composition texels away in x and y average with the pixel,
+so the creases are soft; Softness 0 reads one tap. Contrast and Bias are as in Noise. Their defaults, 2 and 0.5, give
+two times the sum, so the middle of a bubble comes near 1. The lerp from ColorA (the creases) to ColorB (the bubbles)
+runs on encoded colors and decodes at the end. A row names only the pins that it sets. The other pins keep their
+defaults. c is the Contrast of the old node.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| BubbleNoise | Scale: Frequency of the old node (3.5). Time `0.35 * Time` of the old node. Bias `0.5 + c / 2` (0.575 at the old default), Contrast: set by eye. ColorA BackgroundColor, ColorB BubbleColor | The cells are square in composition heights: the old node had Frequency cells per composition width and per composition height. The value is clamped to 0 to 1 and the lerp runs on encoded colors: the old lerp ran on linear colors with a value up to about 2, so the bubbles extrapolated past BubbleColor. The integer hash replaces the permutation of the old noise. Softness sets the tap distance, and 0 makes the node five times cheaper |
 
 ## Removed shaders
 
