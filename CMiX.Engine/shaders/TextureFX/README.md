@@ -183,6 +183,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXBarrelBlurChroma_TextureFX.sdsl` | G5 bounded | New. The own file of BarrelBlurChroma. Samples taps along a barrel distortion around the composition center, in composition heights, from no distortion to the full Distort; each tap has a spectral weight per channel, red at the start, green in the middle, blue at the end. Samples reads, 12 at the default. Distort 0 gives the exact input | `abs(Distort) * D ^ 3 / R.y ^ 2`, with D the distance of the pixel to the composition center in composition texels, plus the Transform reach | Yes, while the reach is inside the pad. The reach grows toward the corners of the composition. Transform rotation and scale are single machine |
 | `Filters/CMiXBlurNoise_TextureFX.sdsl` | G5 bounded, G9 (Time and a value noise) | New. The own file of Blur_Noise. Samples taps follow the flow of a value noise field in composition heights for Length composition heights; each tap is tinted by its direction. The same path from the next composition texel on x and on y gives the relief in place of `ddx` and `ddy`. A shade by the flow at the end of the path and a vignette of the composition follow. `3 * Samples` reads, 96 at the default. Amount 0 gives the exact input | `abs(Length) * R.y + 1`, plus the Transform reach | Yes, while the reach is inside the pad. The noise takes a float position, so a pixel on a cell edge can differ by one pixel: the documented limit of G9. Transform rotation and scale are single machine |
 | `Sources/CMiXVoronoise_TextureFX.sdsl` | G1, G9 | New. The own file of Voronoise. Each cell has a point and a value from the integer hash of the cell and Seed, as in `CMiXVoronoi`. The value of a pixel is the mean of the values of the 5 by 5 cells around it, weighted by the distance to their points: Blur 0 gives flat cells, Blur 1 a smooth noise. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
+| `Sources/CMiXPlasma_TextureFX.sdsl` | G1, G9 | New. The own file of Plasma. The position in composition heights from the composition center goes through three sine warps and three ring steps, then a sine of the rings per channel; the luma of the three channels lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The plasma is smooth, so a float position that differs by a bit gives the same color |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1410,6 +1411,18 @@ the pins that it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Voronoise | Scale: Size.y of the old node (24). Jitter: Voronoi of the old node. Blur: Blur of the old node. ColorA (0, 0, 0, 0) | The cells are square in composition heights, and the integer hash replaces the sine hash, so the cells are the same on every machine: the old Size gave Size.x cells per composition width, so the cells stretched on a wide composition. The colors lerp on encoded values. Jitter 0 puts a point on the cell center in place of the cell corner, so the cells move by half a cell. Time moves the points: the old node had no Time |
+
+### Plasma
+
+Plasma reads the position `(cuv - 0.5) * aspect * Scale + Offset`, in composition heights from the composition center.
+Three sine warps move the position, and after each warp the distances to three points give the rings of the next step.
+The last rings take Frequency, and a sine of the rings gives three channels from 0 to 1. Time moves the phase of every
+sine by one radian per unit. The Rec.709 luma of the three channels is the value. Contrast, Bias and the colors are as in
+Noise. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Plasma | Time, Frequency (FrequencyA, FrequencyB) of the old node. ColorA (0, 0, 0, 0) | The position is in composition heights, so the plasma does not stretch on a wide composition: the old position was the UV of the texture. The colors lerp on encoded values in place of linear values |
 
 ## Removed shaders
 

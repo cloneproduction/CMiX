@@ -1,0 +1,72 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a plasma between two colors: rings of sine waves, warped three times by more sine waves")]
+[Tags("plasma, sine, waves, rings, psychedelic")]
+shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+{
+    // Multiplies the position, in composition heights from the composition center. 1 gives the size of the old node on the composition height.
+    [Default(1.0f)]
+    compose ComputeFloat Scale;
+
+    // Moves the plasma, in composition heights after Scale.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin: 1 moves the phase of each wave by one radian.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // The frequency of the last rings along x and y: sqrt(100 * Frequency) radians per unit of position.
+    [Default(1.0f, 1.0f)]
+    compose ComputeFloat2 Frequency;
+
+    // Scales the value around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the value after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the value 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the value 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The distance of x to the three points -c.r, -c.g and -c.b on the diagonal.
+    float3 Lengths(float2 x, float3 c)
+    {
+        return float3(length(x + c.r), length(x + c.g), length(x + c.b));
+    }
+
+    // Three sine warps of the position and three ring steps, then a sine of the rings per channel, 0 to 1.
+    float PlasmaValue(float2 x, float time)
+    {
+        x += sin(time + x.yx * sqrt(float2(13, 9))) / 5;
+        float3 c = Lengths(sin(-time + x * sqrt(float2(33, 43))), float3(5, 6, 7));
+        x += sin(time + x.yx * sqrt(float2(73, 53))) / 5;
+        c = 2 * Lengths(sin(-time + x * sqrt(float2(33, 23))), c / 9);
+        x += sin(time + x.yx * sqrt(float2(93, 73))) / 7;
+        c = Lengths(sin(-time + x * sqrt(max(Frequency.Compute(), 0) * 100)), c / 2);
+        c = 0.5 + 0.5 * sin(time + c * 8);
+        return Luma(c);
+    }
+
+    // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float2 x = (cuv - 0.5) * Aspect() * Scale.Compute() + Offset.Compute();
+        float n = PlasmaValue(x, Time.Compute());
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};
