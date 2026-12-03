@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Pattern")]
 [Summary("Shows the input as an LED panel: cells of three sub pixel columns in the color of the cell, with a dark mask around each sub pixel")]
 [Tags("led, panel, screen, subpixel, pixelate, mosaic")]
-shader CMiXLedPanel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXLEDPanel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The width and the height of a cell in composition texels. A cell holds three sub pixel columns. 1 gives the exact input.
     [Default(1.0f)]
