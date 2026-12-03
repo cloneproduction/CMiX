@@ -31,6 +31,7 @@ namespace CMiX.UI.Controls.Boolean
 
         public ButtonMomentary()
         {
+            ContextMenuGuard.Install(this);
             ValueMenu.Follow(this, ResetCommandProperty);
         }
 

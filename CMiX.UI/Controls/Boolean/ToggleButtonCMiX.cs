@@ -37,6 +37,7 @@ namespace CMiX.UI.Controls.Boolean
 
         public ToggleButtonCMiX()
         {
+            ContextMenuGuard.Install(this);
             ValueMenu.Follow(this, ResetCommandProperty);
         }
     }

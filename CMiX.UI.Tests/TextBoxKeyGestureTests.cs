@@ -198,5 +198,19 @@ namespace CMiX.UI.Tests
 
             Assert.True(shown.Box.ContextMenu!.IsOpen);
         }
+
+        [AvaloniaFact]
+        public void ContextRequest_WhileRecording_OpensNoMenu()
+        {
+            var box = new TextBoxKeyGesture { ResetCommand = new RelayCommand(() => { }) };
+            TestWindow.Show(box, 300, 100);
+            box.Focus();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(box.IsFocused);
+
+            ContextMenuInput.Request(box);
+
+            Assert.False(box.ContextMenu!.IsOpen);
+        }
     }
 }

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -70,6 +71,22 @@ namespace CMiX.UI.Tests
             button.ContextMenu!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")).Command!.Execute(null);
 
             Assert.True(ran);
+        }
+
+        [AvaloniaFact]
+        public void ContextRequest_FromAPopupBelowTheButton_OpensNoMenu()
+        {
+            var inside = new Border { Width = 20, Height = 20 };
+            var popup = new Popup { Child = inside };
+            var button = new ButtonMomentary { Content = popup, ResetCommand = new RelayCommand(() => { }) };
+            TestWindow.Show(button, 300, 100);
+            popup.IsOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            inside.RaiseEvent(new ContextRequestedEventArgs { Source = inside });
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(button.ContextMenu!.IsOpen);
         }
     }
 }
