@@ -1,0 +1,84 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a liquid pattern of three colors: a fractal noise warped by two more fractal noises")]
+[Tags("noise, liquid, warp, fbm, marble")]
+shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The number of cells of the first octave per composition height. The cells are square on any composition.
+    [Default(5.0f)]
+    compose ComputeFloat Scale;
+
+    // Moves the pattern, in cells of the first octave.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin. The warp moves 0.15 and 0.126 cells per unit.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives another pattern, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // 1 darkens the colors where the noise is low. 0 shows the flat colors.
+    [Default(1.0f)]
+    compose ComputeFloat Shade;
+
+    // The color where the noise is low.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color where the noise or the first warp is high.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The color where the second warp is high.
+    [Color]
+    [Default(0.5f, 0.0f, 0.15f, 1.0f)]
+    compose ComputeColor ColorC;
+
+    // Four octaves of the square of a value noise, from 0 to 1.875.
+    float LiquidFbm(float2 p, float seed)
+    {
+        float sum = 0;
+        float amplitude = 1;
+        for (int octave = 0; octave < 4; octave++)
+        {
+            float n = ValueNoise(p, seed, 0);
+            sum += amplitude * n * n;
+            p *= 2;
+            amplitude *= 0.5;
+        }
+
+        return sum;
+    }
+
+    // The colors are levels: the three lerps run on encoded values. The shade is light: it multiplies the linear color.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float time = Time.Compute();
+        float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
+
+        float2 q = float2(LiquidFbm(p, seed), LiquidFbm(p + 1, seed));
+        float2 r = float2(LiquidFbm(p + q + float2(1.7, 9.2) + 0.15 * time, seed), LiquidFbm(p + q + float2(8.3, 2.8) + 0.126 * time, seed));
+        float f = LiquidFbm(p + r, seed);
+
+        float toB = saturate(4 * f * f);
+        float toFirstWarp = saturate(length(q));
+        float toSecondWarp = saturate(abs(r.x));
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float4 c = ColorC.Compute();
+        float3 encoded = lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), toB);
+        encoded = lerp(encoded, ToPerceptual(b.rgb), toFirstWarp);
+        encoded = lerp(encoded, ToPerceptual(c.rgb), toSecondWarp);
+        float alpha = lerp(lerp(lerp(a.a, b.a, toB), b.a, toFirstWarp), c.a, toSecondWarp);
+
+        float shade = lerp(1, saturate(0.2 * f * f * f + 0.6 * f * f + 0.5 * f), Shade.Compute());
+        return float4(ToLinear(encoded) * shade, alpha);
+    }
+};

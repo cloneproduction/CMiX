@@ -144,6 +144,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXWipeDrip_TextureFX.sdsl` | G8, G5, G9 | New. The file of DropFade and Leaking. The edge of Wipe Linear, with a lag from a value noise across the wipe, so the edge drips. Stretch pulls A ahead of the edge toward it, with one read. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `Stretch * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach. Noise moves the edge, not a read | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. The noise reads the composition position, so it is the same on every machine. Transform rotation and scale are single machine |
 | `Filters/CMiXShiftRGB_TextureFX.sdsl` | G5 bounded | New. The own file of ShiftRGB. Red, green and blue read the input at their own offset along Angle, in composition heights: three reads. Hue turns the hue of each read before the split and back after it, on the encoded color. Shift 0 gives the exact input | `abs(Shift) * max(abs(ChannelFactors)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Sources/CMiXBubbleNoise_TextureFX.sdsl` | G1, G9 | New. The own file of BubbleNoise. The sum of Octaves octaves of the absolute value of the gradient noise of `CMiXNoiseHash`, at the position of Fbm, between two colors. Four neighbour taps Softness composition texels away soften the creases. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
+| `Sources/CMiXLiquish_TextureFX.sdsl` | G1, G9 | New. The own file of Liquish. A fractal value noise, warped twice by two more fractal noises, colors three colors and a shade. The noise hashes the integer cell corners of `CMiXNoiseHash`. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -822,6 +823,20 @@ defaults. c is the Contrast of the old node.
 | Preset | Pins | What differs |
 |---|---|---|
 | BubbleNoise | Scale: Frequency of the old node (3.5). Time `0.35 * Time` of the old node. Bias `0.5 + c / 2` (0.575 at the old default), Contrast: set by eye. ColorA BackgroundColor, ColorB BubbleColor | The cells are square in composition heights: the old node had Frequency cells per composition width and per composition height. The value is clamped to 0 to 1 and the lerp runs on encoded colors: the old lerp ran on linear colors with a value up to about 2, so the bubbles extrapolated past BubbleColor. The integer hash replaces the permutation of the old noise. Softness sets the tap distance, and 0 makes the node five times cheaper |
+
+### Liquish
+
+Liquish reads the position `cuv * aspect * Scale + Offset`: Scale cells per composition height, square cells on any
+composition. A fractal noise f is four octaves of the square of a value noise. Two fractal noises q warp the position of
+two more, r, and r warps the position of f, so the pattern flows; Time moves r by 0.15 and 0.126 cells per unit. The
+colors are levels: ColorA goes to ColorB where f is high, to ColorB where q is long and to ColorC where r.x is high,
+three lerps on encoded colors, the alpha too. The shade is light: `0.2 f^3 + 0.6 f^2 + 0.5 f`, clamped to 0 to 1,
+multiplies the linear color, and Shade 0 turns it off. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Liquish | Scale: Scale.y of the old node (5). Time, ColorA, ColorB and ColorC of the old node | The cells are square in composition heights: the old node had Scale cells per composition width in x, so the pattern stretched on a wide composition. The integer hash replaces the sine hash, so the pattern is the same on every machine. The colors lerp on encoded values. The old `atan` of the color is gone: it dimmed white to 0.785, so set a darker color for the old look. The shade is clamped to 1 |
 
 ## Removed shaders
 
