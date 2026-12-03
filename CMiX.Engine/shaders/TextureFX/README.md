@@ -195,6 +195,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXLava_TextureFX.sdsl` | G1, G9 | New. The own file of Lava. The sum of Octaves octaves of the absolute value of a gradient noise, between two colors. The noise is the classic noise of the old node, with its gradients near an octahedron, its scale `2.2` and the gradient scale `1.79 - 4.27 * Phi * g . g` that Phi changes; the integer hash of the cell corners of `CMiXNoiseHash` replaces its permutation polynomial. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors in linear light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
 | `Mixer/CMiXColorDistance_TextureFX.sdsl` | G8 | New. The own file of ColorDistance. The edge of Wipe travels over the Oklab distance of A and B with Softness and Invert, so the pixels where A and B are alike change to B first, and a fade by `Fader ^ FadePower` covers the rest. The alpha is mixed with the color. Fader 0 gives the exact input A, Fader 1 gives B | 0, plus the Transform reach | Yes. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
+| `Mixer/CMiXWaveWipe_TextureFX.sdsl` | G8, G5 | New. The own file of the mixer Wave; the name `CMiXWave` belongs to the warp. A sine wave across Angle moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1; the weight scales the move and the number of waves. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1556,6 +1557,19 @@ that it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | ColorDistance | FadePower: InterpolationPower of the old node. Softness 0 | The distance is perceptual: the old node took the length of the linear RGBA difference, so the dark pixels changed first. The inputs are read with a clamp in place of a repeat, and B is the same tile as A |
+
+### WaveWipe
+
+WaveWipe moves the read along Angle, in cycles counterclockwise with y up, by `Amplitude * w * sin(2 pi * Frequency * w * x)`,
+with x the place of the pixel across Angle in composition heights from the composition center. A takes the weight
+`w = Fader`, B the weight `w = Fader - 1`, so the wave grows and gets denser toward the middle of the change, and each
+input is in place at its own end. A and B mix by Fader, the alpha too. Fader 0 gives the exact A, Fader 1 the exact B.
+The read clamps at the edge of the input. A row names only the pins that it sets. The other pins keep their defaults.
+a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Wave | Angle -0.25, Amplitude: Deform of the old node, Frequency `Frequency / (2 pi * a)`. Horizontal: Angle 0, Amplitude `-Deform`, Frequency `Frequency / (2 pi)` | Close, not the same: the wave starts at the composition center, not at the left or the top edge of the tile, so it continues over the tiles. B takes the wave on its way in: the old B stayed in place. The read clamps at the edge in place of the sampler of the old node |
 
 ## Removed shaders
 

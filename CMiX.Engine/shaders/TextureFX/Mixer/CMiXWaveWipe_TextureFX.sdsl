@@ -1,0 +1,46 @@
+﻿[Category("Mixer")]
+[Summary("Mixes input A and input B through a sine wave that moves the read: the wave grows and gets denser toward the middle of the change")]
+[Tags("wipe, transition, wave, sine, distortion")]
+shader CMiXWaveWipe_TextureFX : CMiXMixerBase
+{
+    // The direction of the move of the read, in cycles counterclockwise from +x. y points up, as the Transform.
+    // The wave runs across this direction.
+    [Default(0.25f)]
+    compose ComputeFloat Angle;
+
+    // The move of the read at the top of the wave at the weight 1, in composition heights.
+    [Default(0.05f)]
+    compose ComputeFloat Amplitude;
+
+    // The number of waves per composition height at the weight 1.
+    [Default(4.0f)]
+    compose ComputeFloat Frequency;
+
+    // A reads with the weight Fader and B with the weight Fader - 1, so each input reads in place at its own end.
+    // The weight scales the move and the number of waves. The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        fader = saturate(fader);
+        if (fader <= 0)
+            return a;
+        if (fader >= 1)
+            return b;
+
+        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
+        float s, c;
+        sincos(Angle.Compute() * 6.2831853, s, c);
+        float2 direction = float2(c, s);
+        float across = dot(p, float2(-s, c));
+        float amplitude = Amplitude.Compute();
+        float frequency = Frequency.Compute();
+
+        float wA = fader;
+        float wB = fader - 1;
+        float moveA = amplitude * wA * sin(6.2831853 * frequency * wA * across);
+        float moveB = amplitude * wB * sin(6.2831853 * frequency * wB * across);
+
+        float4 warpedA = SampleComposition(Texture0, cuv + HeightsToUV(direction * moveA));
+        float4 warpedB = ReadB(cuv + HeightsToUV(direction * moveB));
+        return lerp(warpedA, warpedB, fader);
+    }
+};
