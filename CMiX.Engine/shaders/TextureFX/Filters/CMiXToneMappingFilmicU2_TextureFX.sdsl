@@ -1,0 +1,75 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Maps a high range of light into the display range with the filmic curve of Uncharted 2 on each channel")]
+[Tags("tonemap hdr filmic uncharted hable exposure")]
+shader CMiXToneMappingFilmicU2_TextureFX : CMiXFilterBase
+{
+    // In stops, on linear values.
+    [Default(0.0f)]
+    compose ComputeFloat Exposure;
+
+    // The luminance that the average of the picture maps to. The exposure is multiplied by Key Value / Average Luminance.
+    [Default(1.0f)]
+    compose ComputeFloat KeyValue;
+
+    // The average luminance of the whole composition, a global statistic that the patch supplies.
+    [Default(1.0f)]
+    compose ComputeFloat AverageLuminance;
+
+    // A to F of the curve of John Hable, with his values as defaults.
+    [Default(0.15f)]
+    compose ComputeFloat ShoulderStrength;
+
+    [Default(0.5f)]
+    compose ComputeFloat LinearStrength;
+
+    [Default(0.1f)]
+    compose ComputeFloat LinearAngle;
+
+    [Default(0.2f)]
+    compose ComputeFloat ToeStrength;
+
+    [Default(0.02f)]
+    compose ComputeFloat ToeNumerator;
+
+    [Default(0.3f)]
+    compose ComputeFloat ToeDenominator;
+
+    // The channel value that maps to white.
+    [Default(11.2f)]
+    compose ComputeFloat LinearWhite;
+
+    // Clamps each channel of the result to 0 to Max Value.
+    [Default(1.25f)]
+    compose ComputeFloat MaxValue;
+
+    // 0 gives the exact input. The preset sets Amount 1.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // (x (A x + C B) + D E) / (x (A x + B) + D F) - E / F.
+    float3 Curve(float3 x, float a, float b, float c, float d, float e, float f)
+    {
+        float3 denominator = x * (a * x + b) + d * f;
+        return (x * (a * x + c * b) + d * e) / max(denominator, 1e-5) - e / f;
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float exposure = exp2(Exposure.Compute()) * max(KeyValue.Compute(), 0) / max(AverageLuminance.Compute(), 1e-3);
+        float3 c = max(src.rgb, 0) * exposure;
+
+        float a = ShoulderStrength.Compute();
+        float b = LinearStrength.Compute();
+        float angle = LinearAngle.Compute();
+        float d = ToeStrength.Compute();
+        float e = ToeNumerator.Compute();
+        float f = max(ToeDenominator.Compute(), 1e-5);
+
+        // The curve runs on each channel of the linear color and gives a display value, kept linear.
+        float white = Curve(max(LinearWhite.Compute(), 1e-3), a, b, angle, d, e, f).x;
+        float3 mapped = Curve(c, a, b, angle, d, e, f) / max(white, 1e-5);
+
+        mapped = clamp(mapped, 0, max(MaxValue.Compute(), 0));
+        return float4(lerp(src.rgb, mapped, Amount.Compute()), src.a);
+    }
+};

@@ -158,6 +158,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXScanline_TextureFX.sdsl` | G2, G4 | New. The own file of Scanline. The positive half of a cosine along x and along y, Frequency lines per composition height, with a shift per color channel, multiplies the linear color by Amount. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. The lines read the composition position, so they continue across the seam of two tiles. Transform rotation and scale are single machine |
 | `Filters/CMiXHatchFromTexture_TextureFX.sdsl` | G2, G4 | New. The own file of Hatch_FromTexture. The encoded luma times Brightness picks the strokes of the hatch texture on Input 2, a pattern that repeats every Size composition texels from the composition origin, and the paper takes Color, by Amount. Amount 0 or nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The hatch is the same texture on every machine, not a tile, and it repeats on the composition position. Transform rotation and scale are single machine |
 | `Filters/CMiXToneMappingDrago_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Logarithmic_Drago. The logarithmic curve of Drago with Bias on the luminance of the linear color, as ToneMapping. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXToneMappingFilmicU2_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Filmic_U2. The filmic curve of Uncharted 2 by John Hable on each channel of the linear color, divided by the curve at Linear White, as ToneMappingChannel. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1022,6 +1023,20 @@ sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | ToneMapping_Logarithmic_Drago | Amount 1. White Level 1 and Bias 0.85, the defaults | The bias term is the power of Drago: the old code multiplied by `log10(b) / log10(0.5)` in place of the power. The luminance uses the Rec.709 weights of the linear color in place of the Rec.601 weights. The old defaults White Level 0 and Bias 0 divided by zero and took the log of 0, and Luminance Saturation 0 gave grey. The average luminance is a pin |
+
+### ToneMappingFilmicU2
+
+ToneMappingFilmicU2 maps each channel x of the linear color with the curve of John Hable,
+`(x (A x + C B) + D E) / (x (A x + B) + D F) - E / F`, and divides it by the curve at Linear White, so Linear White
+maps to 1. A to F are Shoulder Strength, Linear Strength, Linear Angle, Toe Strength, Toe Numerator and Toe Denominator.
+The pins default to the values of Hable. Exposure, Key Value, Average Luminance and Max Value are as in
+ToneMappingChannel, and the old pins map to them as there. The result is a display value, kept linear. Amount 0 gives
+the exact input. The alpha of the input passes through. A row names only the pins that it sets. The other pins keep
+their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ToneMapping_Filmic_U2 | Amount 1. Exposure: the Exposure of the old node, 1 for the exposure bias 2 of Hable. A to F and Linear White of the old node, or the defaults | The defaults are the values of Hable: the old pins had no default, so every curve value was 0 and the curve divided 0 by 0. Each denominator is kept above 0. The average luminance is a pin |
 
 ## Removed shaders
 
