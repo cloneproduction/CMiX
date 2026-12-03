@@ -160,6 +160,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXToneMappingDrago_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Logarithmic_Drago. The logarithmic curve of Drago with Bias on the luminance of the linear color, as ToneMapping. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXToneMappingFilmicU2_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Filmic_U2. The filmic curve of Uncharted 2 by John Hable on each channel of the linear color, divided by the curve at Linear White, as ToneMappingChannel. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXMapColor2D_TextureFX.sdsl` | G2 | New. The own file of the 2D lookups of MapColor; its 1D modes are presets of GradientMap. Two values of the encoded color give a place between Start and End on the 2D map on Input 2, at a mip level from Soften. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The map is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
+| `Filters/CMiXConvertColorSpace_TextureFX.sdsl` | G2 | New. The own file of ConvertColorSpace. Mode Decode or Encode, with the exact sRGB curve or a Gamma, on the RGB of the input. The defaults, Curve Gamma and Gamma 1, give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1053,6 +1054,18 @@ their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | MapColor 2D | The map on Input 2 of the old node. Mode by the Type of the old node: HueSaturation 4, HueValue 5, SaturationValue 6, Tone 7, RedBlue 8. Start: the Start of the old node. End: Start + End of the old node. Soften: MapSmooth of the old node | End is the place of the values (1, 1): the old End was a size added to Start. Tone and RedBlue go from 0 to 1 around the middle of the map: the old values went from -1 to 1, so three quarters of the place fell outside the map. The values come from the encoded color in place of the linear color. Soften is a part of the mip chain of the map in place of a level from the size of the view |
+
+### ConvertColorSpace
+
+ConvertColorSpace changes how the RGB values are stored. Mode Decode reads the input as encoded values and gives linear
+values: `pow(c, Gamma)` or the exact sRGB decode. Mode Encode gives encoded values: `pow(c, 1 / Gamma)` or the exact
+sRGB encode. Curve picks the Gamma pin or the sRGB curve. An encoded result needs a float output texture: an sRGB
+texture encodes it again. A negative channel converts as 0. The defaults, Curve Gamma and Gamma 1, give the exact input.
+The alpha of the input passes through. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ConvertColorSpace | By the type of the old node. GammaToLinear: Mode Decode, Curve Gamma, Gamma 2.2. SRgbToLinear and SRgbToLinearPrecise: Mode Decode, Curve SRgb. LinearToGamma: Mode Encode, Curve Gamma, Gamma 2.2. LinearToSRgb and LinearToSRgbPrecise: Mode Encode, Curve SRgb | GammaToLinear decodes with `pow(c, Gamma)` and LinearToGamma encodes with `pow(c, 1 / Gamma)`: the old code swapped the two powers, so each mode did the opposite of its name. The fast sRGB curves give the exact curve, which costs little more. The node sets no output format: the old node forced a 16 bit float output, so the patch sets a float output for an encoded result. A negative channel gives 0 in place of NaN |
 
 ## Removed shaders
 

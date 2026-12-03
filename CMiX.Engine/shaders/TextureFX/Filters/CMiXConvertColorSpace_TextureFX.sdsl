@@ -1,0 +1,48 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Decodes the RGB of the input to linear values or encodes it, with the sRGB curve or a gamma")]
+[Tags("srgb, gamma, linear, encode, decode, convert")]
+shader CMiXConvertColorSpace_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // 0 Decode reads the input as encoded values and gives linear values. 1 Encode gives encoded values.
+    // An encoded result needs a float output texture: an sRGB texture encodes it again.
+    int Mode;
+
+    // 0 Gamma uses the pin Gamma. 1 SRgb uses the exact sRGB curve.
+    int Curve;
+
+    // Decode gives pow(c, Gamma), Encode gives pow(c, 1 / Gamma). 1 gives the exact input.
+    [Default(1.0f)]
+    compose ComputeFloat Gamma;
+
+    float3 DecodeRgb(float3 c, float gamma)
+    {
+        switch (Curve)
+        {
+            case 1:  return ToLinear(c);                // SRgb
+            default: return pow(c, gamma);              // Gamma
+        }
+    }
+
+    float3 EncodeRgb(float3 c, float gamma)
+    {
+        switch (Curve)
+        {
+            case 1:  return ToPerceptual(c);            // SRgb
+            default: return pow(c, 1 / gamma);          // Gamma
+        }
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float gamma = max(Gamma.Compute(), 1e-3);
+        if (Curve == 0 && gamma == 1)
+            return src;
+
+        // A negative channel gives NaN in pow and in the sRGB curve, so it converts as 0.
+        float3 c = max(src.rgb, 0);
+        if (Mode == 1) // Encode
+            return float4(EncodeRgb(c, gamma), src.a);
+
+        return float4(DecodeRgb(c, gamma), src.a);
+    }
+};
