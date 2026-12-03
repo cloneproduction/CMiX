@@ -1,0 +1,57 @@
+﻿[Category("Mixer")]
+[Summary("Slides input A out and input B in along Angle, with a lag per column from a noise, so the change drips")]
+[Tags("wipe, transition, blood, drip, smear, slide, noise")]
+shader CMiXBlood_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
+{
+    // The direction in which the pictures move, in cycles counterclockwise from +x. y points up, as the Transform: -0.25 drips down.
+    [Default(-0.25f)]
+    compose ComputeFloat Angle;
+
+    // The lead of a column from the noise, as a part of Fader. 0 moves every column alike.
+    [Default(1.0f)]
+    compose ComputeFloat Drip;
+
+    // The number of noise cells per composition height, across the move.
+    [Default(16.0f)]
+    compose ComputeFloat NoiseScale;
+
+    // The seed of the noise, 0 to 65535.
+    int Seed;
+
+    // The width of the seam, in composition heights.
+    [Default(0.0f)]
+    compose ComputeFloat Softness;
+
+    // 1 turns the travel end to end: the pictures move against Angle. A value between is a lerp.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // Each column moves as Slide with its own progress, min(Fader * (1 + Drip * noise), 1), so some columns lead.
+    // The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        fader = saturate(fader);
+        if (fader <= 0)
+            return a;
+        if (fader >= 1)
+            return b;
+
+        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
+        float s, c;
+        sincos(Angle.Compute() * 6.2831853, s, c);
+        float invert = Invert.Compute();
+        float2 direction = float2(c, s) * (1 - 2 * invert);
+
+        // The width of the composition along direction, in composition heights, and the place of the pixel on it.
+        float extent = abs(c) * Aspect().x + abs(s);
+        float along = dot(p, float2(c, s)) + extent * 0.5;
+
+        float noise = ValueNoise(float2(dot(p, float2(-s, c)) * NoiseScale.Compute(), 0), float(clamp(Seed, 0, 65535)), 0);
+        float progress = saturate(fader * (1 + max(Drip.Compute(), 0) * noise));
+        float share = Sweep(along, extent, progress, Softness.Compute(), invert);
+
+        float4 movedA = SampleComposition(Texture0, cuv + HeightsToUV(-direction * progress * extent));
+        float4 movedB = ReadB(cuv + HeightsToUV(direction * (1 - progress) * extent));
+        return lerp(movedA, movedB, share);
+    }
+};
