@@ -190,6 +190,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXElectricity_TextureFX.sdsl` | G1, G9 | New. The own file of AddonElectricity. A flash along the horizontal center line moves up and down by a value noise of x and Time from `CMiXNoiseHash`, in place of the noise volume of the old node; a second flash along a diagonal widens the glow. The glow and an ambient glow mix the two colors in linear light, and a glow above 1 adds more light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge of the noise can move the flash by one pixel between two machines: the position of a cell is the floor of a float |
 | `Filters/CMiXGrain_TextureFX.sdsl` | G2, G9 (a hash of the grain and of Time) | New. The own file of Grain. A film grain: one value per grain of Size composition texels from the integer hash of the grain, the whole unit of Time and Seed, one per channel or one for the three channels by GreyScale, added to the encoded color by Amount. The old file returned a random pattern of four channels, warped by a read of the input at another place; its unused code meant a random threshold of the input. The read at another place and the random alpha are gone. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines. Transform rotation and scale are single machine |
 | `Sources/CMiXSolidColor_TextureFX.sdsl` | G1 | New. The own file of AddonColor. Every pixel takes Color, its alpha too | 0 | Yes |
+| `Sources/CMiXTexCoord_TextureFX.sdsl` | G1 | New. The own file of TexCoord. Red and green hold x and y of the composition position after Transform, 0 to 1, y down; blue is 0 and alpha 1. The output is data, not a color, in a 32 bit float texture. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The value is the float composition position of the pixel center, so two machines can differ by a bit |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1503,6 +1504,17 @@ SolidColor gives every pixel of the composition the linear value of Color, its a
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | AddonColor | Color of the old node | Nothing: the old node was already correct. The file is on the base, so it renders any tile of the composition |
+
+### TexCoord
+
+TexCoord writes the composition position of each pixel after Transform: x in red, y in green, from 0 at the top left to 1
+at the bottom right. Blue is 0 and alpha is 1. The output is data, not a color: a filter that reads it must take the
+values as they are, with no sRGB step. The output format is `R32G32B32A32_Float`: a 16 bit float has too few bits for the
+position of a texel at 4K. The file has no pin of its own.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| TexCoord | None | The position is the composition position in place of the UV of the tile, so two tiles continue each other. The 32 bit float replaces the 16 bit float of the old node, so the position of each texel is exact at 4K |
 
 ## Removed shaders
 

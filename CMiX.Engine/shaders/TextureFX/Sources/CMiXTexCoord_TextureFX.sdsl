@@ -1,0 +1,13 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Writes the composition position of each pixel as data: x in red, y in green")]
+[Tags("texcoord, uv, position, coordinates, data")]
+[OutputFormat("R32G32B32A32_Float")]
+shader CMiXTexCoord_TextureFX : CMiXSourceBase
+{
+    // The output is data, not a color: red is x and green is y of the composition position, 0 to 1, y down. Blue is 0, alpha 1.
+    float4 Core(float2 cuv)
+    {
+        return float4(cuv, 0, 1);
+    }
+};
