@@ -170,6 +170,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXUndistortOpenCV_TextureFX.sdsl` | G5 bounded | New. The own file of Undistort_OpenCV. The camera model of OpenCV in composition texels: the position goes into the normalized camera plane with FocalLength and OpticalCenter, takes the radial and the tangential distortion, and comes back, one read. The coefficients 0 give the exact input | the largest distance between a pixel and its read position, in composition texels: it follows from the calibration. Plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
 | `Filters/CMiXCartesianToPolar_TextureFX.sdsl` | G5 unbounded | New. The own file of CartesianToPolar. The angle around Center, in composition heights, reads x of the input and the distance reads y, with Squeeze, Zoom, Lens and Twirl on the distance, one read. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the polar read reads across the composition |
 | `Filters/CMiXTransformColorChannel_TextureFX.sdsl` | G5 bounded | New. The own file of TransformColorChannel. Four reads, each at a position that its own matrix moves around the composition center, as the Transform of the base: the three components of Space and the alpha, or the black in CMYK. HSV, HSL and CMYK work on the encoded color. The identity matrices give the exact input | the largest translation of the four matrices times R, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. A rotation or a scale in a matrix is single machine, as the Transform rotation and scale |
+| `Filters/CMiXAnaglyph_TextureFX.sdsl` | G5 bounded, Mip | New. The own file of Anaglyph. The depth is a value of the input itself at the mip level Mip. Red reads at the offset `-Shift * (depth - Neutral)` along x, green and blue at the opposite offset, in composition heights: three reads. Shift 0 gives the exact input | `abs(Shift) * max(Neutral, 1 - Neutral) * R.y`, plus `2 ^ Mip`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1197,6 +1198,19 @@ pins that it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | TransformColorChannel | Space by the type of the old node: RGBA RGB, HSVA HSV, HSLA HSL, CMYK CMYK. Transform0 to Transform3: the matrices of the old node | A matrix works in composition heights with the composition aspect: the old one worked in texture units, so a turn sheared a wide picture and a move of 1 was one width along x. HSV, HSL and CMYK convert the encoded color. Sample Mode of the base replaces the four sampler pins |
+
+### Anaglyph
+
+Anaglyph reads the depth from the input itself: the value DepthRead of the input at the mip level Mip, on the encoded
+color. Red reads at `cuv - offset` and green and blue at `cuv + offset`, with the offset `Shift * (depth - Neutral)`
+along x, in composition heights. So a depth above Neutral moves red to the right and cyan to the left. The alpha of the
+result is the larger alpha of the two reads. The read clamps at the edge of the input. Mip is a level, not a fraction of
+the size, so every machine reads the same level. At the default, Shift 0, the node gives the exact input. A row names
+only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Anaglyph | Shift `Boost / 256 * a` of the old node. Neutral: Distance of the old node (0.1). DepthRead Red. Mip `1 + MapBlur * log2(max R)` of the old node | The alpha is the larger alpha of the two reads: the old node added them, up to 2. The mip level is a level of the composition: the old one came from the size of the view, so two tiles read two levels. The node asks for the mips of the input: the old one asked for the mips of Texture1, which it did not read. The depth is a level, so it reads the encoded color |
 
 ### Droste
 
