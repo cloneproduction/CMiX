@@ -1,0 +1,80 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Smooths the input and keeps its edges: the mean of the flattest of four square boxes around the pixel")]
+[Tags("kuwahara, painterly, oil paint, smooth, stylize")]
+[WantsMips("Texture0")]
+shader CMiXKuwaharaSquare_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The side of each box in composition texels. 0 gives the exact input.
+    [Default(4.0f)]
+    compose ComputeFloat Radius;
+
+    // The number of taps on each side of a box, 2 to 16. The node reads 4 times Samples times Samples taps.
+    int Samples = 5;
+
+    // The mip level of every tap. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    static const int BoxCount = 4;
+
+    // Reads the input at an offset in composition texels.
+    float4 Tap(float2 cuv, float2 offset, float mip)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
+    }
+
+    // The box toward the top left, the top right, the bottom left and the bottom right of the pixel.
+    float2 BoxDirection(int box)
+    {
+        switch (box)
+        {
+            case 1:  return float2( 1, -1);    // TopRight
+            case 2:  return float2(-1,  1);    // BottomLeft
+            case 3:  return float2( 1,  1);    // BottomRight
+            default: return float2(-1, -1);    // TopLeft
+        }
+    }
+
+    // The four boxes share the row and the column of the pixel. A smoothing is light, so the means and the variances use
+    // linear values. The alpha is reduced with the color, as Blur.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float radius = max(Radius.Compute(), 0);
+        if (radius == 0)
+            return src;
+
+        int samples = clamp(Samples, 2, 16);
+        float mip = max(Mip.Compute(), 0);
+        float spacing = radius / (samples - 1);
+
+        float4 result = src;
+        float lowest = 1e30;
+        for (int box = 0; box < BoxCount; box++)
+        {
+            float2 direction = BoxDirection(box) * spacing;
+            float4 colorSum = 0;
+            float3 squareSum = 0;
+            for (int y = 0; y < samples; y++)
+            {
+                for (int x = 0; x < samples; x++)
+                {
+                    float4 c = Tap(cuv, float2(x, y) * direction, mip);
+                    colorSum += c;
+                    squareSum += c.rgb * c.rgb;
+                }
+            }
+
+            float count = samples * samples;
+            float4 mean = colorSum / count;
+            float variance = Luma(squareSum / count - mean.rgb * mean.rgb);
+            if (variance < lowest)
+            {
+                lowest = variance;
+                result = mean;
+            }
+        }
+
+        return result;
+    }
+};

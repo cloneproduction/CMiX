@@ -179,6 +179,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXMetallica_TextureFX.sdsl` | G3, Mip | New. The own file of Metallica. On each mip level i from 0 to Mip, four taps `2 ^ (i - 1)` composition texels away give the slope of the brightest encoded channel; the weighted slope lights ColorA and ColorB along two axes. Four reads per level, 24 at the default, 56 at most. Amount 0 gives the exact input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `1.5 * 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXRemoveGrain_TextureFX.sdsl` | G3, Mip | New. The own file of RemoveGrain. The change of the color length to the next composition texel on x and on y, on the mip levels 2 to 5, finds the edges; a flat area reads the input at the level Mip, an edge at the level EdgeMip. Two taps per level replace `fwidth`. 13 reads. With Mip 0 and EdgeMip 0, the node gives the exact input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `max(32, 2 ^ Mip, 2 ^ EdgeMip) + 1`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `max(32, 2 ^ Mip, 2 ^ EdgeMip)`: the edge test reads the level 5 (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXFrost_TextureFX.sdsl` | G3, G9 (a hash of the composition texel), the NoiseMap on Input 2 is a whole picture | New. The own file of Frost. A random number per pixel picks a point on the path through the 3 by 3 taps at Radius composition texels, row by row; the two taps next to that point are lerped. The number comes from the map on Input 2, or from a hash of the integer composition texel when Input 2 is not connected. Two reads, three with the map. Radius 0 gives the exact input | `abs(Radius)` on each axis, plus the Transform reach | Yes. The hash takes the integer composition texel, so it is the same on every machine. Transform rotation and scale are single machine |
+| `Filters/CMiXKuwaharaSquare_TextureFX.sdsl` | G3, Mip | New. The own file of the square Kuwahara; the sector form is `CMiXKuwahara`. Four square boxes of Radius composition texels toward the four corners share the row and the column of the pixel; each has Samples by Samples taps at one mip level, and the box with the lowest variance gives its mean. The node reads `4 * Samples ^ 2` taps: 100 at the default, 1024 at most. The alpha is reduced with the color | `1.42 * Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1346,6 +1347,20 @@ input. A row names only the pins that it sets. The other pins keep their default
 |---|---|---|
 | Frost | Radius: Pixel of the old node. Frequency: the value of the old node, with the same noise map on Input 2. Without the map: Seed 0 | Two taps in place of nine: the old spline gave a weight of 0 to seven of them. The taps are composition texels in place of tile texels. The map repeats over the composition, mirrored in the position math: the old mirror sampler repeated it over each tile. Without a map, a hash of the composition texel gives the same frost on every machine |
 
+### KuwaharaSquare
+
+KuwaharaSquare lays four square boxes of the side Radius composition texels toward the top left, the top right, the bottom
+left and the bottom right of the pixel. The boxes share the row and the column of the pixel. Each box has Samples by
+Samples taps, `Radius / (Samples - 1)` apart, at the mip level Mip. Each box gives the mean m and the variance of its taps;
+the variance is the Rec.709 luma of the variance of each channel. The result is the m of the box with the lowest
+variance. A smoothing is light, so the means and the variances use linear values. The alpha is reduced with the color, as
+Blur. With Radius 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep their
+defaults. K is the KernelSize of the old node, 8 at its default.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Kuwahara | Radius K. Samples `K + 1`, at most 16 | The boxes share the row and the column of the pixel: the old boxes on the left and above the pixel left it out, so the window was half a texel off toward the top left. The taps are composition texels in place of tile texels. The alpha is reduced with the color: the old alpha was 1. The variance is the Rec.709 luma in place of Rec.601 |
+
 ## Removed shaders
 
 These files were in the repository before this work. The project uses the package originals.
@@ -1387,7 +1402,7 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
    * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, `CMiXKuwahara` with a Mip above 0, `CMiXBlurGlow` with an Amount above 0, `CMiXDropShadow` with a Mip above 0, `CMiXEmboss` with a Mip above 0, `CMiXMetallica` with an Amount above 0, and `CMiXRemoveGrain` with a Mip or an EdgeMip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, `CMiXKuwahara` with a Mip above 0, `CMiXBlurGlow` with an Amount above 0, `CMiXDropShadow` with a Mip above 0, `CMiXEmboss` with a Mip above 0, `CMiXMetallica` with an Amount above 0, `CMiXRemoveGrain` with a Mip or an EdgeMip above 0, and `CMiXKuwaharaSquare` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 
