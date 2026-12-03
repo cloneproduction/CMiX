@@ -456,7 +456,6 @@ Every menu and popup has one look. The control `PopupFrame` holds it: the dark c
 |---|---|---|
 | Context menu | `ContextMenuDefault` | `<ContextMenu Theme="{StaticResource ContextMenuDefault}">`. It opens with its middle on the click. |
 | Menu popup | `MenuFlyoutPresenterDefault` | A `MenuFlyout` with this `FlyoutPresenterTheme`. |
-| Panel popup | `FlyoutPresenterPanel` | A `Flyout` for settings and other content. It is 300 wide. |
 
 The themes and `PopupFrame` are in CMiX.UI.
 

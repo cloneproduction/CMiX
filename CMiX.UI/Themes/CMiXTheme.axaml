@@ -59,7 +59,6 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/Ramp.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/PanelItem.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/Windows/Window.axaml" />
-                <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/Menu/PopupFlyout.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/KeyCap.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/Styles/ContentIconName.axaml" />
             </ResourceDictionary.MergedDictionaries>

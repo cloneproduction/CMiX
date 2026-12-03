@@ -18,8 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The three frames: the PopupFrame template, the DropdownFrame of a combo box, the FlyoutPresenterPanel,
-    // and the least width of a menu.
+    // The two frames: the PopupFrame template and the DropdownFrame of a combo box, and the least width of a menu.
     public class PopupFrameTests
     {
         // The PopupFrame theme gives the frame its template.
@@ -78,39 +77,6 @@ namespace CMiX.UI.Tests
             TestWindow.Show(frame, 400, 300);
 
             Assert.True(TitleRowOf(frame).IsVisible);
-        }
-
-        [AvaloniaFact]
-        public void PopupFlyoutTheme_InAWindow_WrapsItsContentInAPopupFrame()
-        {
-            var text = new TextBlock { Text = "Item" };
-            var presenter = new FlyoutPresenter
-            {
-                Theme = Tokens.Theme("FlyoutPresenterPanel"),
-                Content = text
-            };
-            TestWindow.Show(presenter, 400, 300);
-
-            var frame = presenter.GetVisualDescendants().OfType<PopupFrame>().Single();
-            Assert.Equal(300, presenter.Width);
-            Assert.Contains(text, frame.GetVisualDescendants());
-        }
-
-        [AvaloniaFact]
-        public void PopupFlyoutTheme_CentersTheFlyoutOnThePointer_WhateverItsWidth()
-        {
-            var presenter = new FlyoutPresenter
-            {
-                Theme = Tokens.Theme("FlyoutPresenterPanel"),
-                Content = new TextBlock { Text = "Item" },
-                Width = 420
-            };
-            TestWindow.Show(presenter, 400, 300);
-
-            var frame = presenter.GetVisualDescendants().OfType<PopupFrame>().Single();
-            Assert.True(frame.CentersOnPointer);
-            Assert.Equal(-frame.Bounds.Width / 2, frame.PointerOffset(frame.Bounds.Size).X);
-            Assert.Equal(-frame.Bounds.Height / 2, frame.PointerOffset(frame.Bounds.Size).Y);
         }
 
         // The dropdown panels share one frame: the same color and the same position.

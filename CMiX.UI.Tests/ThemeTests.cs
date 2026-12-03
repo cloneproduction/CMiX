@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests
         {
             var app = Avalonia.Application.Current!;
 
-            foreach (var key in new[] { "ForegroundBrush", "SurfaceWindowBrush", "AccentBrush", "SpacingXXS", "ControlHeightMD", "ContextMenuDefault", "FlyoutPresenterPanel" })
+            foreach (var key in new[] { "ForegroundBrush", "SurfaceWindowBrush", "AccentBrush", "SpacingXXS", "ControlHeightMD", "ContextMenuDefault" })
                 Assert.True(app.TryFindResource(key, app.ActualThemeVariant, out var value) && value != null, $"The resource '{key}' was not found.");
         }
     }
