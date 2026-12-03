@@ -1,0 +1,61 @@
+﻿[Category("Filter.Blur")]
+[Summary("Removes the grain of the input: a flat area reads a high mip level, an edge a low one")]
+[Tags("denoise, grain, smooth, blur, edge")]
+[WantsMips("Texture0")]
+shader CMiXRemoveGrain_TextureFX : CMiXFilterBase
+{
+    // The mip level that a flat area reads. With Mip 0 and EdgeMip 0, the node gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // The mip level that an edge reads.
+    [Default(0.0f)]
+    compose ComputeFloat EdgeMip;
+
+    // The flatness goes to the power Falloff before the lerp of EdgeMip and Mip. A higher value keeps more pixels near EdgeMip.
+    [Default(1.0f)]
+    compose ComputeFloat Falloff;
+
+    // How strongly a change of the mip levels 2 to 5 counts as an edge.
+    [Default(0.25f)]
+    compose ComputeFloat SharpEdges;
+
+    // Multiplies the change of the coarse levels more than the change of the fine levels. 0 weights them alike.
+    [Default(0.0f)]
+    compose ComputeFloat Balance;
+
+    // The length of the color at an offset in composition texels, at a mip level.
+    float Brightness(float2 cuv, float2 offset, float mip)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        return length(Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip).rgb);
+    }
+
+    // The change of the length to the next texel on x and on y, at a mip level: two taps in place of fwidth.
+    float Change(float2 cuv, float mip)
+    {
+        float center = Brightness(cuv, float2(0, 0), mip);
+        return abs(Brightness(cuv, float2(1, 0), mip) - center) + abs(Brightness(cuv, float2(0, 1), mip) - center);
+    }
+
+    // The edge test and the read are light, so they run on linear values. The alpha of the result is the alpha of the input.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float flatMip = max(Mip.Compute(), 0);
+        float edgeMip = max(EdgeMip.Compute(), 0);
+        if (flatMip == 0 && edgeMip == 0)
+            return src;
+
+        float balance = Balance.Compute();
+        float sharp = 0;
+        sharp = max(sharp, Change(cuv, 5)) * exp2(balance);
+        sharp = max(sharp, Change(cuv, 4)) * exp2(balance / 2);
+        sharp = max(sharp, Change(cuv, 3)) * exp2(balance / 3);
+        sharp = max(sharp, Change(cuv, 2)) * exp2(balance / 4);
+
+        float flatness = saturate(1 - pow(max(sharp * SharpEdges.Compute(), 0), 0.05));
+        float level = lerp(edgeMip, flatMip, pow(flatness, max(Falloff.Compute(), 1e-3)));
+        float4 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv), level);
+        return float4(c.rgb, src.a);
+    }
+};
