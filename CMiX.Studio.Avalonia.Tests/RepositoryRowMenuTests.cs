@@ -124,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void Menu_StartsWithTheNameOfTheItemAndALine_ThenListsTheRepositoryRows(Type kind)
+        public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheRepositoryRows(Type kind)
         {
             var screen = Show(kind, 1);
             var item = screen.Manager.ManagerData.Items.Single();

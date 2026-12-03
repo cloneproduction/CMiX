@@ -363,7 +363,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Menu_StartsWithTheNameOfTheItemAndALine_ThenListsTheRows()
+        public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheRows()
         {
             var (manager, rows, _) = ShowRows(1);
             var name = ((Layer)manager.ManagerData.Items[0]).PrefabService.Name.Value;

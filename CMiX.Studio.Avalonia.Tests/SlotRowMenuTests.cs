@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [MemberData(nameof(Kinds))]
-        public void Menu_StartsWithTheNameOfTheItemAndALine_ThenListsTheSlotRows(Type kind)
+        public void Menu_OfAnItem_HasItsNameAsTitleAndListsTheSlotRows(Type kind)
         {
             var screen = Show(kind, 1);
             var name = ((IPrefab)screen.Manager.ManagerData.Items[0]).PrefabService.Name.Value;

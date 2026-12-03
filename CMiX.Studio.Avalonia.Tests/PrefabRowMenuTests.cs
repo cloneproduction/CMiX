@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheSlotMenu_StartsWithTheNameAndListsDuplicateRenameMovesAndRemove()
+        public void Open_TheSlotMenu_HasTheNameAsTitleAndListsDuplicateRenameMovesAndRemove()
         {
             var (manager, list) = ShowSlotList(RowMenuKind.Slot, 2);
 
@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheRepositoryMenu_StartsWithTheNameAndListsDuplicateRenameAndRemoveEverywhere()
+        public void Open_TheRepositoryMenu_HasTheNameAsTitleAndListsDuplicateRenameAndRemoveEverywhere()
         {
             var (manager, list) = ShowRepositoryList(RowMenuKind.Repository, 2);
 
