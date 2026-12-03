@@ -5,15 +5,19 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Animations;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Popups;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -197,6 +201,58 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(button.Flyout.IsOpen);
+        }
+
+        // The headless screen is 1920 wide. A window of the full width puts the assign button near the right edge of the screen.
+        private const double ScreenWidth = 1920;
+
+        private static PixelRect ScreenRectOf(Visual visual, Thickness inset)
+        {
+            var topLeft = visual.PointToScreen(new Point(inset.Left, inset.Top));
+            var size = visual.Bounds.Size.Deflate(inset);
+            return new PixelRect(topLeft, new PixelSize((int)size.Width, (int)size.Height));
+        }
+
+        // A Redis modulator with a long address gives a long row. The menu opens on the dot, the row of the address under the pointer.
+        [AvaloniaFact]
+        public void Press_TheDotNearTheRightEdgeWithALongRow_KeepsThePointerInTheCardAndStaysOpenOnASmallMove()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+            var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
+            modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
+            var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
+            address.Value = "cmix:" + string.Concat(Enumerable.Repeat("a.very.long.redis.address.", 10));
+            modulator.SelectedAddress = address;
+            Bind(blur, typeof(RedisFloatModulator));
+
+            var view = new Views.Blur { DataContext = blur };
+            // The room above the view lets the card put the assigned row at the height of the dot.
+            var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(0, 300, 0, 0), Child = view }, Width = ScreenWidth, Height = 1000 });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
+            var button = assign.FindControl<Button>("assignButton")!;
+            var press = PointerInput.CenterOf(window, button);
+            Assert.True(press.X > ScreenWidth - 100, $"The dot is at {press.X}, not near the right edge.");
+
+            PointerInput.Press(window, button, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(button.Flyout!.IsOpen);
+            var presenter = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single();
+            var frame = presenter.GetVisualDescendants().OfType<PopupFrame>().First();
+            var row = presenter.GetVisualDescendants().OfType<MenuItem>().Single(item => item.IsChecked);
+            var pointer = window.PointToScreen(press);
+            Assert.True(ScreenRectOf(frame, PopupFrame.ShadowMargin).Contains(pointer), $"The pointer {pointer} is outside the card {ScreenRectOf(frame, PopupFrame.ShadowMargin)}.");
+            // At the edge of the screen the card stops at its margin, so only the height of the row holds the pointer.
+            var rowRect = ScreenRectOf(row, default);
+            Assert.True(pointer.Y >= rowRect.Y && pointer.Y < rowRect.Bottom, $"The pointer {pointer} is not at the height of the assigned row {rowRect}.");
+
+            PointerInput.Move(window, press + new Point(-6, 4));
+
+            Assert.True(button.Flyout.IsOpen);
         }
 
         // The assign button is flat, as the decorator of Blender: no fill and no outline, also under the pointer.

@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests
             bindable.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
 
         [AvaloniaFact]
-        public void Build_TwoModulators_ListsTitleSeparatorOneRowPerOutputAndUnassignLast()
+        public void Build_TwoModulators_ListsOneRowPerOutputAndUnassignLast()
         {
             var (blur, random, fft) = CreateBlurWithModulators();
             var selections = Selections(random, fft);
@@ -61,11 +61,9 @@ namespace CMiX.Studio.Avalonia.Tests
             var rows = ModulatorOutputChoice.Build(selections, blur.Strength);
 
             Assert.Equal(
-                new[] { "Assign Modulator", "-", "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
+                new[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
                 rows.Select(r => r.Label).ToArray());
-            Assert.Equal<ModulatorOutputSelection?>(selections, rows.Skip(2).Take(selections.Count).Select(r => r.Selection));
-            Assert.Null(rows[0].Selection);
-            Assert.Null(rows[1].Selection);
+            Assert.Equal<ModulatorOutputSelection?>(selections, rows.Take(selections.Count).Select(r => r.Selection));
             Assert.Null(rows[^1].Selection);
         }
 
@@ -79,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var rows = ModulatorOutputChoice.ForBindable(blur.ModulatorManager.ManagerData.Items, blur.Strength);
 
             Assert.Equal(
-                new[] { "Assign Modulator", "-", "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
+                new[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
                 rows.Select(r => r.Label).ToArray());
             Assert.DoesNotContain(rows, r => r.Selection != null && r.Selection.Modulator == refused);
         }
@@ -95,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal<ModulatorOutputSelection?>(
                 Selections(random, fft, redisBool),
-                rows.Skip(2).Take(rows.Count - 3).Select(r => r.Selection));
+                rows.Take(rows.Count - 1).Select(r => r.Selection));
         }
 
         [AvaloniaFact]
@@ -111,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
 
-            Assert.EndsWith(" cmix:speed", rows[2].Label);
+            Assert.EndsWith(" cmix:speed", rows[0].Label);
         }
 
         [AvaloniaFact]
@@ -129,8 +127,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = ModulatorOutputChoice.Build(Selections(modulator), player.Playing);
 
-            Assert.EndsWith(" cmix:play", rows[2].Label);
-            Assert.True(rows[2].IsAssigned);
+            Assert.EndsWith(" cmix:play", rows[0].Label);
+            Assert.True(rows[0].IsAssigned);
         }
 
         [AvaloniaFact]
@@ -148,8 +146,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = ModulatorOutputChoice.Build(Selections(modulator), player.SeekTarget);
 
-            Assert.EndsWith(" cmix:seek", rows[2].Label);
-            Assert.True(rows[2].IsAssigned);
+            Assert.EndsWith(" cmix:seek", rows[0].Label);
+            Assert.True(rows[0].IsAssigned);
         }
 
         [AvaloniaFact]
@@ -161,7 +159,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = ModulatorOutputChoice.Build(Selections(modulator), blur.Strength);
 
-            Assert.EndsWith(" Value", rows[2].Label);
+            Assert.EndsWith(" Value", rows[0].Label);
         }
 
         [AvaloniaFact]
@@ -210,19 +208,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(unassign.Command.CanExecute(null));
         }
 
-        [Fact]
-        public void Title_CannotExecute_AndSeparatorHasADashAndNoCommand()
-        {
-            var title = ModulatorOutputChoice.Title("Assign Modulator");
-            var separator = ModulatorOutputChoice.Separator();
-
-            Assert.Equal("Assign Modulator", title.Label);
-            Assert.False(title.IsAssigned);
-            Assert.False(title.Command!.CanExecute(null));
-            Assert.Equal("-", separator.Label);
-            Assert.Null(separator.Command);
-        }
-
         [AvaloniaFact]
         public void Build_NoBindable_AssignsNoRowAndGivesNoCommand()
         {
@@ -264,16 +249,17 @@ namespace CMiX.Studio.Avalonia.Tests
         private static MenuItem Row(List<MenuItem> rows, string header) => rows.Single(r => Equals(r.Header, header));
 
         [AvaloniaFact]
-        public void AssignPopup_ListsTheTitleTheOutputsAndUnassign_InAPopupFrame()
+        public void AssignPopup_ListsTheOutputsAndUnassign_InAPopupFrameWithTheTitle()
         {
             var (_, _, window, button) = Show();
 
             var rows = Open(window, button);
 
             Assert.Equal(
-                new object?[] { "Assign Modulator", "-", "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
+                new object?[] { "Random Value", "FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High", "Unassign" },
                 rows.Select(r => r.Header).ToArray());
             Assert.All(rows, row => Assert.NotNull(row.FindAncestorOfType<PopupFrame>()));
+            Assert.Equal("Assign Modulator", PopupTitle.GetText(rows[0].FindAncestorOfType<PopupFrame>()!));
         }
 
         [AvaloniaFact]
@@ -285,7 +271,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.DoesNotContain(rows, r => r.Classes.Contains(":checked"));
             Assert.False(Row(rows, "Unassign").IsEffectivelyEnabled);
-            Assert.False(Row(rows, "Assign Modulator").IsEffectivelyEnabled);
             Assert.True(Row(rows, "FFT Bass").IsEffectivelyEnabled);
         }
 
@@ -324,25 +309,27 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void AssignPopup_OpensAtThePointer_LikeAContextMenu()
+        public void AssignPopup_Open_UsesThePlaceOfPopupAnchoring()
         {
-            var (_, _, _, button) = Show();
+            var (_, _, window, button) = Show();
 
-            Assert.Equal(PlacementMode.Pointer, ((PopupFlyoutBase)FlyoutOf(button)).Placement);
+            Open(window, button);
+
+            Assert.Equal(PlacementMode.Custom, ((PopupFlyoutBase)FlyoutOf(button)).Placement);
         }
 
         [AvaloniaFact]
-        public void AssignPopup_WithNothingBound_HasNoAnchorRow()
+        public void AssignPopup_WithNothingBound_HasNoCurrentRow()
         {
             var (_, _, window, button) = Show();
 
             var rows = Open(window, button);
 
-            Assert.DoesNotContain(rows, row => MenuAnchor.GetIsAnchor(row));
+            Assert.DoesNotContain(rows, row => MenuAnchor.GetIsCurrent(row));
         }
 
         [AvaloniaFact]
-        public void AssignPopup_WithABoundOutput_AnchorsOnlyTheAssignedRow()
+        public void AssignPopup_WithABoundOutput_MarksOnlyTheAssignedRowCurrent()
         {
             var (_, _, window, button) = Show();
             PointerInput.Click(window, Row(Open(window, button), "FFT Bass"), MouseButton.Left);
@@ -350,12 +337,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = Open(window, button);
 
-            Assert.True(MenuAnchor.GetIsAnchor(Row(rows, "FFT Bass")));
-            Assert.Single(rows, row => MenuAnchor.GetIsAnchor(row));
+            Assert.True(MenuAnchor.GetIsCurrent(Row(rows, "FFT Bass")));
+            Assert.Single(rows, row => MenuAnchor.GetIsCurrent(row));
         }
 
         [AvaloniaFact]
-        public void AssignPopup_AfterUnassign_HasNoAnchorRowAgain()
+        public void AssignPopup_AfterUnassign_HasNoCurrentRowAgain()
         {
             var (_, _, window, button) = Show();
             PointerInput.Click(window, Row(Open(window, button), "FFT Bass"), MouseButton.Left);
@@ -365,7 +352,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = Open(window, button);
 
-            Assert.DoesNotContain(rows, row => MenuAnchor.GetIsAnchor(row));
+            Assert.DoesNotContain(rows, row => MenuAnchor.GetIsCurrent(row));
         }
 
         [AvaloniaFact]

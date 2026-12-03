@@ -427,6 +427,7 @@ namespace CMiX.UI.Popups
                 child.MaxHeight = maxHeight;
 
             ApplyWidth(child);
+            GiveTitle(child);
 
             if (followedChild != child)
             {
@@ -465,6 +466,17 @@ namespace CMiX.UI.Popups
                 child.MinWidth = least + room;
             if (!child.MaxWidth.Equals(most + room))
                 child.MaxWidth = most + room;
+        }
+
+        // A flyout is not a control, so its presenter shows the title that the use sets on the flyout (see PopupTitle).
+        private void GiveTitle(Control child)
+        {
+            if (options is not PopupFlyoutBase flyout || !flyout.IsSet(PopupTitle.TextProperty))
+                return;
+
+            var title = PopupTitle.GetText(flyout);
+            if (PopupTitle.GetText(child) != title)
+                PopupTitle.SetText(child, title);
         }
 
         private void OnOpened(object? sender, EventArgs e)

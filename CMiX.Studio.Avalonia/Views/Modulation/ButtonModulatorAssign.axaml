@@ -2,7 +2,6 @@
     x:Class="CMiX.Studio.Avalonia.Views.Modulation.ButtonModulatorAssign"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="buttonModulatorAssign"
@@ -11,12 +10,12 @@
     d:DesignWidth="400">
 
     <Modulation:UserControlModulatable.Resources>
-        <!-- A menu row bound to a ModulatorOutputChoice. The assigned row is the anchor: the popup opens with it under the pointer. -->
+        <!-- A menu row bound to a ModulatorOutputChoice. The assigned row is the current row: the menu opens with it under the pointer. -->
         <ControlTheme x:Key="MenuItemModulatorOutput" TargetType="MenuItem" BasedOn="{StaticResource MenuItemContext}">
             <Setter Property="Header" Value="{Binding Label}" />
             <Setter Property="IsChecked" Value="{Binding IsAssigned}" />
             <Setter Property="Command" Value="{Binding Command}" />
-            <Setter Property="ui:MenuAnchor.IsAnchor" Value="{Binding IsAssigned}" />
+            <Setter Property="ui:MenuAnchor.IsCurrent" Value="{Binding IsAssigned}" />
         </ControlTheme>
     </Modulation:UserControlModulatable.Resources>
 
@@ -52,11 +51,7 @@
             <MenuFlyout
                 FlyoutPresenterTheme="{StaticResource MenuFlyoutPresenterDefault}"
                 ItemContainerTheme="{StaticResource MenuItemModulatorOutput}"
-                Placement="Pointer">
-                <i:Interaction.Behaviors>
-                    <ui:CloseFlyoutOnPointerAwayBehavior />
-                </i:Interaction.Behaviors>
-            </MenuFlyout>
+                ui:PopupTitle.Text="Assign Modulator" />
         </Button.Flyout>
     </Button>
 

@@ -8,7 +8,6 @@ using System.Windows.Input;
 using CMiX.Core;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.UI.Menus;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
@@ -45,16 +44,10 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
                 new RelayCommand(() => bindable?.SetModulatorCommand.Execute(null), () => bindable?.BoundModulator != null),
                 null);
 
-        // A row that cannot execute shows as a muted title.
-        public static ModulatorOutputChoice Title(string text) =>
-            new(text, false, new RelayCommand(() => { }, () => false), null);
-
-        public static ModulatorOutputChoice Separator() => new(ContextMenuTitled.LineHeader, false, null, null);
-
+        // The menu shows its title itself (see PopupTitle in ButtonModulatorAssign.axaml).
         public static IReadOnlyList<ModulatorOutputChoice> Build(IEnumerable<ModulatorOutputSelection> selections, IModulatorBindable? bindable)
         {
-            var choices = new List<ModulatorOutputChoice> { Title("Assign Modulator"), Separator() };
-            choices.AddRange(selections.Select(selection => For(selection, bindable)));
+            var choices = selections.Select(selection => For(selection, bindable)).ToList();
             choices.Add(Unassign(bindable));
             return choices;
         }

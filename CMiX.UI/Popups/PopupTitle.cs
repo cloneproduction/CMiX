@@ -8,14 +8,14 @@ namespace CMiX.UI.Popups
 {
     // The title row of a popup: a quiet name and a line above the content. No text, no title row.
     // Set it on PopupFrame, DropdownFrame or PopupCard. A host whose template holds a frame gives its own Text to the frame,
-    // as the context menu does (see ContextMenu.axaml).
+    // as the context menu does (see ContextMenu.axaml). PopupAnchoring gives the Text of a flyout to its presenter.
     public static class PopupTitle
     {
         public static readonly AttachedProperty<string?> TextProperty =
-            AvaloniaProperty.RegisterAttached<Control, string?>("Text", typeof(PopupTitle));
+            AvaloniaProperty.RegisterAttached<AvaloniaObject, string?>("Text", typeof(PopupTitle));
 
-        public static void SetText(Control element, string? value) => element.SetValue(TextProperty, value);
-        public static string? GetText(Control element) => element.GetValue(TextProperty);
+        public static void SetText(AvaloniaObject element, string? value) => element.SetValue(TextProperty, value);
+        public static string? GetText(AvaloniaObject element) => element.GetValue(TextProperty);
 
         // The height of the title row, its line and the gap to the content, from the tokens that PopupSurface.axaml uses.
         public static double HeightOf(Control scope)
