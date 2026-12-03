@@ -591,6 +591,62 @@ namespace CMiX.UI.Tests
             Assert.False(((Control)popup.Child!).IsSet(Layoutable.MaxWidthProperty));
         }
 
+        private static FlyoutPresenter ShowFlyout(Flyout flyout, Button button, Control card)
+        {
+            flyout.ShowAt(button);
+            Dispatcher.UIThread.RunJobs();
+            return card.GetVisualAncestors().OfType<FlyoutPresenter>().First();
+        }
+
+        // The first place opens above the button. The second place must not get the side, the join or the height of the first.
+        [AvaloniaFact]
+        public void Use_TwiceOnOneFlyout_PlacesOnlyByTheSecond()
+        {
+            var (_, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);
+            var card = new Border { Width = 100, Height = 200 };
+            var flyout = new Flyout { Content = card };
+            var first = PopupAnchoring.Use(flyout, PopupPlace.UnderButton, PopupAnchor.Button(button));
+            ShowFlyout(flyout, button, card);
+            Assert.Equal(PopupSide.Top, first.Last!.Value.Side);
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+
+            var second = PopupAnchoring.Use(flyout, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 300), null));
+            var presenter = ShowFlyout(flyout, button, card);
+
+            var shadow = PopupFrame.ShadowMargin;
+            Assert.Null(first.Last);
+            Assert.NotNull(second.Last);
+            Assert.Null(PopupAnchoring.GetJoinedSide(presenter));
+            Assert.Null(PopupAnchoring.GetJoinedSide(button));
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, button.Classes);
+            Assert.Equal(second.Last!.Value.MaxHeight + shadow.Top + shadow.Bottom, presenter.MaxHeight, 0.51);
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // The old openers of a flyout keep their own close behavior after the flyout opened at a place.
+        [AvaloniaFact]
+        public void Use_TheOldPathAfterAPlace_LeavesNoCloseRule()
+        {
+            var (_, button) = Show();
+            var card = new Border { Width = 100, Height = 40 };
+            var flyout = new Flyout { Content = card };
+            PopupAnchoring.Use(flyout, PopupPlace.UnderButton, PopupAnchor.Button(button));
+            ShowFlyout(flyout, button, card);
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+
+            var old = PopupAnchoring.Use(flyout);
+            var presenter = ShowFlyout(flyout, button, card);
+
+            Assert.False(PopupClose.Governs(flyout));
+            Assert.NotNull(old.Last);
+            Assert.False(presenter.IsSet(PopupAnchoring.JoinedSideProperty));
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+        }
+
         [AvaloniaFact]
         public void RectOf_AControlInAWindow_IsItsBoundsInTheWindow()
         {
