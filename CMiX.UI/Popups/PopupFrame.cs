@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.VisualTree;
 
 namespace CMiX.UI.Popups
 {

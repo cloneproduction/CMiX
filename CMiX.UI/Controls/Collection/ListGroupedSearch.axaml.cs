@@ -67,7 +67,7 @@ namespace CMiX.UI.Controls.Collection
         {
             keys = new PickerKeys(this);
             InitializeComponent();
-            PART_Search.KeyDown += OnSearchKeyDown;
+            PART_Search.KeyDown += OnRowKeyDown;
             KeyDown += OnListKeyDown;
         }
 
@@ -446,10 +446,10 @@ namespace CMiX.UI.Controls.Collection
         private void OnListKeyDown(object? sender, KeyEventArgs e)
         {
             if (!ShowsSearch)
-                OnSearchKeyDown(sender, e);
+                OnRowKeyDown(sender, e);
         }
 
-        private void OnSearchKeyDown(object? sender, KeyEventArgs e)
+        private void OnRowKeyDown(object? sender, KeyEventArgs e)
         {
             var onHeader = highlighted >= 0 && highlighted < rows.Count && rows[highlighted].Item == null;
             switch (e.Key)
