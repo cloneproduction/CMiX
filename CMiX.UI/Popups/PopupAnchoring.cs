@@ -66,36 +66,6 @@ namespace CMiX.UI.Popups
             return anchoring;
         }
 
-        // Makes a popup use this rule.
-        public static PopupAnchoring Use(Popup popup, PopupAnchoring? anchoring = null)
-        {
-            Release(popup);
-            anchoring ??= new PopupAnchoring();
-            popup.Placement = PlacementMode.Custom;
-            popup.CustomPopupPlacementCallback = anchoring.Place;
-            return anchoring;
-        }
-
-        // Makes a flyout use this rule.
-        public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupAnchoring? anchoring = null)
-        {
-            Release(flyout);
-            anchoring ??= new PopupAnchoring();
-            flyout.Placement = PlacementMode.Custom;
-            flyout.CustomPopupPlacementCallback = anchoring.Place;
-            return anchoring;
-        }
-
-        // Makes a context menu use this rule.
-        public static PopupAnchoring Use(ContextMenu menu, PopupAnchoring? anchoring = null)
-        {
-            Release(menu);
-            anchoring ??= new PopupAnchoring();
-            menu.Placement = PlacementMode.Custom;
-            menu.CustomPopupPlacementCallback = anchoring.Place;
-            return anchoring;
-        }
-
         // The rectangle of a control in the coordinates of its window. It is empty when the control is not in a window.
         public static Rect RectOf(Visual visual)
         {

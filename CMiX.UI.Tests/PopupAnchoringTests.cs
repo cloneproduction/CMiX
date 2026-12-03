@@ -67,24 +67,6 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_APopupAMenuOrAFlyout_GivesThemTheCustomPlacement()
-        {
-            var popup = new Popup();
-            var menu = new ContextMenu();
-            PopupAnchoring.Use(popup);
-            PopupAnchoring.Use(menu);
-            var flyout = new Flyout();
-            PopupAnchoring.Use(flyout);
-
-            Assert.Equal(PlacementMode.Custom, popup.Placement);
-            Assert.NotNull(popup.CustomPopupPlacementCallback);
-            Assert.Equal(PlacementMode.Custom, menu.Placement);
-            Assert.NotNull(menu.CustomPopupPlacementCallback);
-            Assert.Equal(PlacementMode.Custom, flyout.Placement);
-            Assert.NotNull(flyout.CustomPopupPlacementCallback);
-        }
-
-        [AvaloniaFact]
         public void Open_ABottomTooltip_PutsTheCardAtTheGapBelowTheControlAndCentersIt()
         {
             var (window, button) = Show();
@@ -170,25 +152,6 @@ namespace CMiX.UI.Tests
 
             Assert.NotNull(seen);
             Assert.Equal(anchoring.Last, seen);
-        }
-
-        [AvaloniaFact]
-        public void Open_APopupWithoutShadow_PutsItsChildAtTheCorner()
-        {
-            var child = new Border { Width = 100, Height = 40 };
-            var popup = new Popup { Child = child, IsLightDismissEnabled = false };
-            var (window, button) = Show(extra: popup);
-            popup.PlacementTarget = button;
-            var anchoring = PopupAnchoring.Use(popup);
-            anchoring.Shadow = default;
-            anchoring.Bounds = WindowBounds;
-
-            popup.Open();
-            Dispatcher.UIThread.RunJobs();
-
-            var at = child.TranslatePoint(default, window)!.Value;
-            Assert.Equal(52, at.Y, 0.51);
-            Assert.Equal(80 - 50, at.X, 0.51);
         }
 
         // The headless screen is 1920 by 1280. A window of the full height lets a test put a button near the bottom of the screen.
@@ -728,28 +691,6 @@ namespace CMiX.UI.Tests
             Assert.Null(PopupAnchoring.GetJoinedSide(button));
             Assert.DoesNotContain(TogglePopup.DropdownUpClass, button.Classes);
             Assert.Equal(second.Last!.Value.MaxHeight + shadow.Top + shadow.Bottom, presenter.MaxHeight, 0.51);
-            flyout.Hide();
-            Dispatcher.UIThread.RunJobs();
-        }
-
-        // The old openers of a flyout keep their own close behavior after the flyout opened at a place.
-        [AvaloniaFact]
-        public void Use_TheOldPathAfterAPlace_LeavesNoCloseRule()
-        {
-            var (_, button) = Show();
-            var card = new Border { Width = 100, Height = 40 };
-            var flyout = new Flyout { Content = card };
-            PopupAnchoring.Use(flyout, PopupPlace.UnderButton, PopupAnchor.Button(button));
-            ShowFlyout(flyout, button, card);
-            flyout.Hide();
-            Dispatcher.UIThread.RunJobs();
-
-            var old = PopupAnchoring.Use(flyout);
-            var presenter = ShowFlyout(flyout, button, card);
-
-            Assert.False(PopupClose.Governs(flyout));
-            Assert.NotNull(old.Last);
-            Assert.False(presenter.IsSet(PopupAnchoring.JoinedSideProperty));
             flyout.Hide();
             Dispatcher.UIThread.RunJobs();
         }
