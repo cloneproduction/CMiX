@@ -1,0 +1,53 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Draws the input with the hatch texture on Input 2: its blue, green and red channels are the strokes of the dark, the middle and the light tones")]
+[Tags("hatch, pencil, sketch, drawing")]
+shader CMiXHatchFromTexture_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The strokes: blue for the dark tones, green for the middle tones, red for the light tones, 1 where a stroke is. The node shows it as Input 2.
+    // A pattern that repeats every Size composition texels, not a tile.
+    stage Texture2D Hatch;
+
+    // The color of the paper. The strokes are black.
+    [Color]
+    [Default(0.5f, 0.5f, 0.5f, 1.0f)]
+    compose ComputeColor Color;
+
+    // Multiplies the luma before the strokes are picked. A higher value gives fewer strokes.
+    [Default(2.5f)]
+    compose ComputeFloat Brightness;
+
+    // The hatch texture repeats every Size composition texels.
+    [Default(8.0f)]
+    compose ComputeFloat Size;
+
+    // 0 gives the exact input, 1 the full hatch.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // An unconnected texture has the size 0. Then the node gives the exact input.
+        uint width, height;
+        Hatch.GetDimensions(width, height);
+        float amount = Amount.Compute();
+        if (width == 0 || height == 0 || amount == 0)
+            return src;
+
+        // The pattern starts at the composition origin and repeats with frac, so it continues across the seam of two tiles.
+        float2 texel = cuv * CompositionResolution - 0.5;
+        float3 strokes = Hatch.SampleLevel(LinearClamp, frac(texel / max(Size.Compute(), 1e-3)), 0).rgb;
+
+        // The tone is a level, so it is the luma of the encoded color, in three bands.
+        float tone = Luma(ToPerceptual(src.rgb)) * Brightness.Compute() * 3;
+        float g;
+        if (tone >= 2)
+            g = lerp(strokes.r, 0, saturate(tone - 2));
+        else if (tone >= 1)
+            g = lerp(strokes.g, strokes.r, tone - 1);
+        else
+            g = lerp(strokes.b, strokes.g, max(tone, 0));
+
+        float3 hatched = (1 - g) * Color.Compute().rgb;
+        return float4(lerp(src.rgb, hatched, amount), src.a);
+    }
+};

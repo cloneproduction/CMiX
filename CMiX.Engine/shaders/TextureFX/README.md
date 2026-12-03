@@ -156,6 +156,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXLomograph_TextureFX.sdsl` | G2, G4 | New. The own file of Lomograph. A color shift, a vignette, a contrast and a level curve run Iterations times on the encoded color, then a film curve per channel by Kind. The vignette reads the distance to the composition center in composition widths. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorEncoderLUTZ_TextureFX.sdsl` | G2 | New. The own file of ColorEncoder_LUTZ. The encoded color is the index into the 3D lookup table on Input 2, a strip of Size slices, with two reads and a lerp along blue. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The table is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
 | `Filters/CMiXScanline_TextureFX.sdsl` | G2, G4 | New. The own file of Scanline. The positive half of a cosine along x and along y, Frequency lines per composition height, with a shift per color channel, multiplies the linear color by Amount. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. The lines read the composition position, so they continue across the seam of two tiles. Transform rotation and scale are single machine |
+| `Filters/CMiXHatchFromTexture_TextureFX.sdsl` | G2, G4 | New. The own file of Hatch_FromTexture. The encoded luma times Brightness picks the strokes of the hatch texture on Input 2, a pattern that repeats every Size composition texels from the composition origin, and the paper takes Color, by Amount. Amount 0 or nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The hatch is the same texture on every machine, not a tile, and it repeats on the composition position. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -993,6 +994,20 @@ defaults. a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Scanline | Amount 1. Brightness: the Brightness of the old node. Frequency `(100 * Amount.y / (2 pi a), 100 * Amount.x / (2 pi))` of the old node ((8.95, 15.9) at the old default on 16:9). Red Shift `(RedShift.y / (2 pi) - 0.25, RedShift.x / (2 pi) - 0.25)` of the old node, and the same for green and blue | The mask stays at 0 and above: the old sine went negative and gave negative colors on a float output. A Frequency of 0 gives no line on that axis in place of black. One Frequency in composition heights gives square cells on any composition, and the lines continue over the tiles in place of starting again on each tile. The alpha passes through: the old node also multiplied the alpha, and its Alpha Shift has no pin |
+
+### HatchFromTexture
+
+HatchFromTexture reads the hatch texture on Input 2 at the composition texel divided by Size, wrapped with frac, so the
+pattern repeats every Size composition texels from the composition origin. The tone is the Rec.709 luma of the encoded
+color times Brightness, in three bands: the dark tones lerp from the blue strokes to the green strokes, the middle tones
+from green to red, the light tones from red to no stroke. The result is `(1 - stroke) * Color`, and Amount lerps from the
+input to it. The hatch is a pattern, not a tile, so it has no space pin. Amount 0 or nothing on Input 2 gives the exact
+input. The alpha of the input passes through. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Hatch_FromTexture | The hatch texture on Input 2. Amount 1. Color and Brightness of the old node. Size `2 / Scale` of the old node (8) | The tone is the Rec.709 luma of the encoded color: the old tone was `dot(col, 0.33)` with the alpha in it. The light tones stop at the paper color: the old band extrapolated past it up to 4.5 times the color. The input is read with a clamp sampler, and the hatch repeats on the composition position in place of a Repeat sampler on the tile. The alpha passes through: the old node multiplied it by the alpha of Color |
 
 ## Removed shaders
 
