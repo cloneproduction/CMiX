@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -182,6 +183,91 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(110 - ToolTipDefaults.PointerAlign, box.Y, 0.51);
             Assert.Equal(side == PopupSide.Right ? PopupSide.Left : PopupSide.Right, card.TipEdge);
+        }
+
+        // A tooltip never blocks: the pointer on a tooltip has left its control, so the tooltip closes, and the control under it gets the click.
+
+        private sealed class Over
+        {
+            public Window Window = null!;
+            public Button Owner = null!;
+            public Button Under = null!;
+        }
+
+        // A button with a tip, and under it a second button where its tooltip opens.
+        private static Over ShowOverAButton()
+        {
+            var owner = new Button
+            {
+                Content = "Hover", Width = 80, Height = 24,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, 100, 0, 0),
+            };
+            var under = new Button
+            {
+                Content = "Under", Width = 300, Height = 100,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(20, 128, 0, 0),
+            };
+            ToolTip.SetTip(owner, "A tip");
+            ToolTip.SetShowDelay(owner, 0);
+            var window = TestWindow.Show(new Panel { Children = { under, owner } }, 400, 300);
+            ToolTipDefaults.AnchoringOf(owner)!.Bounds = new Rect(0, 0, 400, 300);
+            return new Over { Window = window, Owner = owner, Under = under };
+        }
+
+        [AvaloniaFact]
+        public void MouseMove_OntoTheControl_OpensItsTooltip()
+        {
+            var over = ShowOverAButton();
+
+            PointerInput.Move(over.Window, new Point(80, 112));
+
+            Assert.True(ToolTip.GetIsOpen(over.Owner));
+        }
+
+        [AvaloniaFact]
+        public void MouseMove_OnTheControl_KeepsTheTooltipOpen()
+        {
+            var over = ShowOverAButton();
+            PointerInput.Move(over.Window, new Point(80, 112));
+
+            PointerInput.Move(over.Window, new Point(110, 118));
+
+            Assert.True(ToolTip.GetIsOpen(over.Owner));
+        }
+
+        [AvaloniaFact]
+        public void MouseMove_OntoTheTooltip_ClosesItAndTheClickReachesTheButtonUnderIt()
+        {
+            var over = ShowOverAButton();
+            PointerInput.Move(over.Window, new Point(80, 112));
+            var (_, box) = Read(over.Window);
+            var clicks = 0;
+            over.Under.Click += (_, _) => clicks++;
+
+            PointerInput.Move(over.Window, box.Center);
+
+            Assert.False(ToolTip.GetIsOpen(over.Owner));
+            Assert.Empty(over.Window.GetVisualDescendants().OfType<ToolTipCard>());
+
+            PointerInput.Click(over.Window, box.Center);
+
+            Assert.Equal(1, clicks);
+        }
+
+        [AvaloniaFact]
+        public void Press_OnTheTooltip_ClosesIt()
+        {
+            var over = ShowOverAButton();
+            var (card, box) = Open(over.Window, over.Owner);
+
+            card.RaiseEvent(new PointerPressedEventArgs(card, PointerInput.NewPointer(), over.Window, box.Center, 1,
+                new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+
+            Assert.False(ToolTip.GetIsOpen(over.Owner));
         }
 
         // A tooltip is a card: the color of the token SurfacePopupBrush, with the outline OutlineTooltip (see PopupLookTests).

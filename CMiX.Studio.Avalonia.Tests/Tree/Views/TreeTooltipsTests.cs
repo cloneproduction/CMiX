@@ -146,6 +146,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void MouseMove_OntoTheOpenTooltip_ClosesIt()
+        {
+            var mask = MaskOf(Composition);
+            ToolTip.SetShowDelay(mask, 0);
+            MoveTo(MiddleOf(mask));
+            var card = window.GetVisualDescendants().OfType<ToolTipCard>().First();
+
+            MoveTo(MiddleOf(card));
+
+            Assert.False(ToolTip.GetIsOpen(mask));
+        }
+
+        [AvaloniaFact]
         public void KeyPress_WhileATooltipWaits_StopsTheWait()
         {
             var mask = MaskOf(Composition);

@@ -4,7 +4,9 @@
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 
 namespace CMiX.UI.Popups
 {
@@ -51,6 +53,20 @@ namespace CMiX.UI.Popups
                 if (followers.TryGetValue(control, out var follower))
                     follower.Refresh();
             });
+            InputElement.PointerEnteredEvent.AddClassHandler<ToolTip>((toolTip, _) => Close(toolTip));
+            InputElement.PointerPressedEvent.AddClassHandler<ToolTip>((toolTip, _) => Close(toolTip), handledEventsToo: true);
+        }
+
+        // The control of a tooltip is the target of the popup that holds the tooltip.
+        internal static Control? ControlOf(StyledElement part) => part.FindLogicalAncestorOfType<Popup>()?.PlacementTarget;
+
+        // A tooltip never covers its own control, so the pointer on a tooltip has left the control. Avalonia keeps a tooltip open while
+        // the pointer is on it, and the tooltip then blocks the control under it. The tooltip closes, and the next move and the click go
+        // to that control.
+        private static void Close(ToolTip toolTip)
+        {
+            if (ControlOf(toolTip) is { } control)
+                ToolTip.SetIsOpen(control, false);
         }
 
         // The place of the tooltip of a control, or null when the control has none. A test reads it.

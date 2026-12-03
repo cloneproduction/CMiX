@@ -77,11 +77,10 @@ namespace CMiX.UI.Popups
             following = null;
         }
 
-        // The control of the tooltip is the target of the popup that holds the tooltip.
         private void Follow()
         {
             Stop();
-            if (this.FindLogicalAncestorOfType<Popup>()?.PlacementTarget is not { } target)
+            if (ToolTipDefaults.ControlOf(this) is not { } target)
                 return;
 
             following = target.GetObservable(ResultProperty).Subscribe(new Observer(this));
