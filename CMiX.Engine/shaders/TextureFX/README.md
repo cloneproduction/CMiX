@@ -164,6 +164,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXLego_TextureFX.sdsl` | G4, G5, G9 (the hue jitter hashes the integer brick index) | New. The own file of Lego. Square bricks of Size composition texels, with a grid from a texel corner next to the composition center, so it continues across the seam of two tiles. Each brick reads the input once, at the texel center of its center, quantizes and turns the hue on the encoded color, and a lit stud and a dark border multiply the linear color. The defaults, Size 1, Levels 256 and HueJitter 0, give the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The hue jitter hashes the integer brick index, so it is the same on every machine. Transform rotation and scale are single machine |
 | `Filters/CMiXCRT_TextureFX.sdsl` | G4, G5 bounded | New. The own file of CRT. Emulated pixels of Size composition texels, with a grid from a texel corner next to the composition center. Each pixel reads 11 taps at the texel centers of the emulated pixels: five on its line and three on each neighbour line, with Gaussian weights along x and y, so the gaps between the scan lines are dark. A shadow mask in composition texels multiplies the linear color. Warp curves the screen. The defaults, Size 1, MaskDark 1, MaskLight 1 and Warp 0, give the exact input | `2.5 * Size + 1` on x and `1.5 * Size + 1` on y, plus Warp `0.5 * abs(Warp.x) * R.x` on x and `0.5 * abs(Warp.y) * R.y` on y, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The mask reads the integer composition texel, so it continues across the seam of two tiles. Transform rotation and scale are single machine |
 | `Filters/CMiXMirror_TextureFX.sdsl` | G5 unbounded | New. The own file of Mirror. A line through Center, in composition heights, at Angle. A pixel on the other side reads its mirror image across the line, one read. Amount 0 gives the exact input | the distance of the pixel to the line, up to the whole composition | Single machine: the mirror image reads across the composition |
+| `Filters/CMiXKaleidoscope_TextureFX.sdsl` | G5 unbounded, the map on Input 2 reads the same tile or a whole picture | New. The own file of Kaleidoscope. The position around Center, in composition heights, folds into Count mirrored pairs of wedges, then Iterations folds mirror it back into the wedge, and the result reads the input at CellOffset, one read. The position mirrors into the input in the position math, so the read clamps. The map changes the turn, the zoom and the offset per pixel. Amount 0 gives the exact input | the whole composition | Single machine: the fold reads across the composition |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1113,6 +1114,24 @@ only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Mirror | Amount 1. Horizontal: Center `((Border - 0.5) * a, 0)` of the old node, Angle 0 with SwitchSides on, 0.5 with SwitchSides off. Vertical: Center `(0, 0.5 - Border)`, Angle 0.75 with SwitchSides on, 0.25 with SwitchSides off | The line is on the composition: the old node mirrored each tile on its own. The line can turn to any Angle. The read clamps: the old sampler could wrap a mirror image that reached past the edge |
+
+### Kaleidoscope
+
+Kaleidoscope takes the position of the pixel from Center, in composition heights: 0 is the composition center and y
+points up, as the Transform. Rotation turns the mirrors counterclockwise, in cycles, and Zoom scales the read by
+`2 ^ -Zoom`. The position turns into the wedge that points up from Center, one of Count wedges, and mirrors across the
+middle of the wedge. Each of the Iterations folds after the first scales the position by `2 ^ -IterationZoom` about
+Center and mirrors the part beyond half a composition height back into the wedge. CellRotation turns the picture in the
+wedge, CellScale scales it, and CellOffset is the place of the input it shows, in composition heights from the
+composition center. A read past the edge mirrors back into the input in the position math, as a mirror sampler, so a
+tile is never wrapped. The map on Input 2 is a picture: its encoded red adds `MapFactors.x * red` to CellRotation and
+`MapFactors.y * red` to Zoom, and its red and green add `(red, green) * MapFactors.zw` to CellOffset. Amount moves the
+read from the pixel to the folded position. At the default, Amount 0, the node gives the exact input. A row names only
+the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Kaleidoscope | Amount 1. Count: Divisions of the old node (3). Center `(-a * Center.x, Center.y)` of the old node. Rotation and CellRotation: minus the values of the old node. Zoom `1 - 5 * Zoom` of the old node (-1.5 at its default). Iterations 1, or Iterations of the old node with IterationZoom `-0.1 * IterationZoom`. CellOffset `((2 * CellOffset.x - 1) * a, 1 - 2 * CellOffset.y)` of the old node: `(-a, 1)` at its default, the picture turned half a turn through the mirror. CellScale: CellScale of the old node. MapFactors `(-3 * ControlFactor.x, -ControlFactor.y, 2 * a * ControlFactor.z, -2 * ControlFactor.w)` of the old node | The wedges are round in composition heights: the old Aspect off stretched them with the view. The iterations scale about Center: the old loop scaled about a point off the center, so it did nothing at IterationZoom 0 and folded off center at other values. The map is read once at level 0 as an encoded picture, in place of a mip 1 in linear values, and an unconnected map changes nothing. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
 
 ## Removed shaders
 

@@ -1,0 +1,134 @@
+﻿[Category("Filter.Pattern")]
+[Summary("Folds the input into mirrored wedges around Center, with a recursive fold and a map that turns, zooms and moves the picture per pixel")]
+[Tags("kaleidoscope, mirror, symmetry, wedge, fold")]
+shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The center of the mirrors in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // Moves the read from the pixel (0) to the folded position (1). 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The number of mirrored pairs of wedges around Center. Count is rounded, 1 and more.
+    [Default(3.0f)]
+    compose ComputeFloat Count;
+
+    // Turns the mirrors counterclockwise, in cycles. The picture in the wedge keeps its turn.
+    [Default(0.0f)]
+    compose ComputeFloat Rotation;
+
+    // The read scale is 2 ^ -Zoom. 1 doubles the size of the pattern, -1 halves it.
+    [Default(0.0f)]
+    compose ComputeFloat Zoom;
+
+    // The number of folds. Iterations is rounded, 1 to 90. Each fold after the first scales the position by 2 ^ -IterationZoom
+    // and mirrors the part beyond half a composition height from Center back into the wedge.
+    [Default(1.0f)]
+    compose ComputeFloat Iterations;
+
+    [Default(0.0f)]
+    compose ComputeFloat IterationZoom;
+
+    // Turns the picture in the wedge counterclockwise, in cycles.
+    [Default(0.0f)]
+    compose ComputeFloat CellRotation;
+
+    // The place of the input that the wedge shows, in composition heights from the composition center, y up.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 CellOffset;
+
+    // The read scale of the picture in the wedge, along x and y. 2 shows twice as much of the input.
+    [Default(1.0f, 1.0f)]
+    compose ComputeFloat2 CellScale;
+
+    // The map. The node shows it as Input 2. Its encoded red and green change the fold per pixel by MapFactors.
+    stage Texture2D Map;
+
+    // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    int MapSpace;
+
+    // x: the turn of CellRotation per unit of red, in cycles. y: the change of Zoom per unit of red.
+    // z and w: the move of CellOffset per unit of red and green, in composition heights. 0 gives no change.
+    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeFloat4 MapFactors;
+
+    // The fold of Iterations mirrors the position at this distance from Center along the wedge, in composition heights.
+    static const float IterationEdge = 0.5;
+
+    // Counterclockwise with y up.
+    float2 Turn(float2 v, float cycles)
+    {
+        float s, c;
+        sincos(cycles * 6.28318531, s, c);
+        return float2(c * v.x - s * v.y, s * v.x + c * v.y);
+    }
+
+    // Turns v into the wedge that points up from Center and mirrors it across the middle of the wedge.
+    float2 Fold(float2 v, float count)
+    {
+        // The angle is not defined at Center, so Center stays.
+        if (dot(v, v) < 1e-12)
+            return v;
+
+        float angle = atan2(-v.x, v.y) / 6.28318531;
+        v = Turn(v, -round(angle * count) / count);
+        v.x = abs(v.x);
+        return v;
+    }
+
+    // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.
+    float2 MirrorInside(float2 uv)
+    {
+        return 1 - abs(1 - 2 * frac(uv * 0.5));
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        float zoom = Zoom.Compute();
+        float cellRotation = CellRotation.Compute();
+        float2 cellOffset = CellOffset.Compute();
+
+        // An unconnected texture has the size 0. Then the map changes nothing.
+        uint width, height;
+        Map.GetDimensions(width, height);
+        if (width > 0 && height > 0)
+        {
+            float2 uv = cuv;
+            if (MapSpace == 0)
+                uv = CompositionToTileUV(cuv);
+            float2 value = ToPerceptual(Map.SampleLevel(LinearClamp, uv, 0).rgb).rg;
+            float4 factors = MapFactors.Compute();
+            cellRotation += factors.x * value.r;
+            zoom += factors.y * value.r;
+            cellOffset += value * factors.zw;
+        }
+
+        // The position in composition heights from Center, y up.
+        float2 up = float2(1, -1);
+        float2 v = (cuv - 0.5) * Aspect() * up - Center.Compute();
+
+        float count = max(round(Count.Compute()), 1);
+        float rotation = Rotation.Compute();
+        v = Fold(Turn(v, -rotation) * exp2(-zoom), count);
+
+        int iterations = int(clamp(round(Iterations.Compute()), 1, 90));
+        float iterationScale = exp2(-IterationZoom.Compute());
+        for (int i = 1; i < iterations; i++)
+        {
+            v *= iterationScale;
+            if (v.y > IterationEdge)
+                v = Fold(float2(v.x, 2 * IterationEdge - v.y), count);
+        }
+
+        v = Turn(v, rotation - cellRotation) * CellScale.Compute() + cellOffset;
+        float2 folded = MirrorInside(v * up / Aspect() + 0.5);
+        return SampleComposition(Texture0, lerp(cuv, folded, amount));
+    }
+};
