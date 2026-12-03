@@ -202,6 +202,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXBlood_TextureFX.sdsl` | G8, G5 unbounded, G9 | New. The own file of Blood. Slide, with a progress per column of `min(Fader * (1 + Drip * n), 1)`, n a value noise across the move from `CMiXNoiseHash`, so some columns lead and the change drips. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves up to the width of the composition | Single machine. A tile reads the part of the composition that moves onto it. The noise reads the composition position, so it is the same on every machine |
 | `Mixer/CMiXDispersionBlur_TextureFX.sdsl` | G8, G5 | New. The own file of Dispersion_Blur. A disk blur of Samples taps on the golden angle spiral, in linear light: A with the radius `Fader * Radius`, B with `(1 - Fader) * Radius`, in composition heights. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Radius) * R.y`, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXAngularFlow_TextureFX.sdsl` | G8, G4, G5 | New. The own file of AngularFlow, a filter with two inputs that is now a mixer. The composition is cut into square cells of Size composition texels, centered on the composition center. The map on Input 3 is read once per cell, at its center; the sign of its red and its green gives a diagonal step of Amount, and Direction adds a move. A stays in place, B reads at the move times 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | B: `(1.42 * abs(Amount) + length(Direction)) * R.y`. The map: `0.71 * Size`. Plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` and the map must be the same tile as `Texture0`. Transform rotation and scale are single machine |
+| `Mixer/CMiXVerticalFlow_TextureFX.sdsl` | G8, G5 | New. The own file of VerticalFlow, a filter with two inputs that is now a mixer. The value of A by Read, on the encoded color, times Amount moves the read of B along Angle. A stays in place, B reads at the move times 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amount) * v * R.y`, v the largest value of the Read (1, or 1.73 for Length, more for a value above 1), plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1652,6 +1653,18 @@ other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | AngularFlow | Input 3: Input 3 of the old node. Size `R.y / SquareSize`. Amount `0.01 * Scale`. Direction `0.01 * (a * Direction.x, -Direction.y)` of the old node, a is R.x / R.y. Fader: Progress of the old node | The cells are square and continue over the tiles: the old cells were in tile texture units. The map is read at the center of a cell, not at a cell corner. B moves into place at Fader 1, so Fader 1 gives the exact B: the old B kept its step at Progress 1. Green steps down above the neutral value, as the map of Displace: the old green stepped up |
+
+### VerticalFlow
+
+VerticalFlow reads a value of A by Read, on the encoded color, and moves the read of B by `value * Amount` composition
+heights along Angle, in cycles counterclockwise with y up: -0.25 reads below. A stays in place. B reads at the move times
+`1 - Fader`, so the bright parts of A pull B the most and B flows into place. A and B mix by Fader. Fader 0 gives the
+exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that it sets. The
+other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| VerticalFlow | Read Red. Amount: Scale of the old node. Fader: Progress of the old node | B moves into place at Fader 1, so Fader 1 gives the exact B: the old B kept its move at Progress 1. The red is read on the encoded color, so mid grey moves B by half of Amount on any texture. The read clamps at the edge in place of a repeat. Angle gives every direction |
 
 ## Removed shaders
 
