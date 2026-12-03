@@ -271,6 +271,82 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(screen.Menu.IsOpen);
         }
 
+        private static MenuItem AddRowOfMenu(Screen screen) => screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+
+        private static void OpenAddPanelOfMenu(Screen screen)
+        {
+            screen.Window.Press(PhysicalKey.W);
+            AddRowOfMenu(screen).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Settle(screen.Window);
+        }
+
+        private static Rect PanelBox(Screen screen)
+        {
+            var box = screen.View.MenuAddPanel.Card.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
+            return new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheAddRowOfTheMenu_OpensThePanelRightOfTheMenuWithTheSearchFieldOnTheRow()
+        {
+            var screen = Show();
+
+            OpenAddPanelOfMenu(screen);
+
+            var search = screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
+            var rowTop = AddRowOfMenu(screen).TranslatePoint(default, screen.Window)!.Value.Y;
+            Assert.Equal(MenuBox(screen).Right, PanelBox(screen).X, 0.51);
+            Assert.Equal(rowTop, search.TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
+            Assert.False(screen.View.MenuAddPanel.Card.ShowsTip);
+        }
+
+        [AvaloniaFact]
+        public void PointerMove_FromTheAddRowIntoThePanel_KeepsTheMenuAndThePanelOpen()
+        {
+            var screen = Show();
+            OpenAddPanelOfMenu(screen);
+
+            screen.Window.MouseMove(screen.Window.CenterOf(AddRowOfMenu(screen)));
+            screen.Window.MouseMove(SearchFieldMiddle(screen));
+            var panel = PanelBox(screen);
+            screen.Window.MouseMove(new Point(panel.Center.X, panel.Bottom + 20));
+            Settle(screen.Window);
+
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+            Assert.True(screen.Menu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Pick_InTheAddPanelOfTheMenu_ClosesThePanelAndTheMenu()
+        {
+            var screen = Show();
+            OpenAddPanelOfMenu(screen);
+
+            screen.Window.Click(AddRow(screen, "Camera"));
+            Settle(screen.Window);
+
+            Assert.False(screen.View.MenuAddPanel.IsOpen);
+            Assert.False(screen.Menu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void CtrlRight_OnTheCursorRow_OpensThePanelBesideTheRowWithItsTipOnTheRow()
+        {
+            var screen = Show();
+            var box = screen.RowOf(screen.Tree.CursorNode!).Box;
+            var row = new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);
+
+            screen.Window.Press(PhysicalKey.ArrowRight, RawInputModifiers.Control);
+            Settle(screen.Window);
+
+            var panel = PanelBox(screen);
+            var card = screen.View.MenuAddPanel.Card;
+            Assert.Equal(row.Right + PopupTip.Depth, panel.X, 0.51);
+            Assert.True(card.ShowsTip);
+            Assert.Equal(PopupSide.Left, card.TipEdge);
+            Assert.Equal(row.Center.Y - panel.Y, card.TipOffset, 0.51);
+        }
+
         [AvaloniaFact]
         public void Close_TheAddPanelBesideTheCursor_GivesTheFocusBackToTheCursorRow()
         {

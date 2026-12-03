@@ -362,8 +362,9 @@ namespace CMiX.UI.Controls.Collection
                 return;
             }
 
-            Picked?.Invoke(this, new PickerPickedEventArgs(row.Group, row.Item));
+            // The popup chain sees the pick first, because a handler of Picked can close the popup that holds the list.
             PopupClose.RaisePicked(this);
+            Picked?.Invoke(this, new PickerPickedEventArgs(row.Group, row.Item));
         }
 
         int IPickerRows.Count => rows.Count;

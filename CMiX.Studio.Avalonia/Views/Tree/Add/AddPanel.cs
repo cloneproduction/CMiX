@@ -20,20 +20,14 @@ using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Beside the anchor, the search field lines up with the middle of the anchor, so the pointer moves only a little.
+    // Beside a row, the search field lines up with the row, so the pointer moves only a little.
     public sealed class AddPanel
     {
         // The title of the panel in the tree.
         public const string Title = "Add";
 
-        // Under the anchor, the card starts this far before the anchor.
-        private const double BelowOverhang = 8;
-
-        // The value of ControlHeightMD, when the resource is not found.
-        private const double FallbackRowHeight = 24;
-
         private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
-        private readonly PopupAnchoring anchoring;
+        private PopupAnchoring? anchoring;
         private readonly PopupCard card = new() { Classes = { "rows" } };
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
@@ -48,8 +42,6 @@ namespace CMiX.Studio.Avalonia.Views
             card.Content = list;
             flyout.Content = card;
 
-            anchoring = PopupAnchoring.Use(flyout);
-            anchoring.Placed += result => card.Place(result);
             PopupClose.SetClosesOnPointerAway(flyout, false);
 
             flyout.Closed += OnFlyoutClosed;
@@ -78,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Views
         public event EventHandler? Dismissed;
 
         // For the tests.
-        internal PopupAnchoring Anchoring => anchoring;
+        internal PopupAnchoring? Anchoring => anchoring;
         internal ListGroupedSearch List => list;
         internal PopupCard Card => card;
         internal string? ShownTitle => PopupTitle.GetText(card);
@@ -112,55 +104,22 @@ namespace CMiX.Studio.Avalonia.Views
                 MenuAnchor.SetIsAnchor(search, search == anchor);
         }
 
-        // passThrough keeps the pointer on the menu that opened the panel, in the overlay mode of the popups.
-        public void Open(Control anchor, PopupSide side, IReadOnlyList<TreeAddGroup> groups, string? header = null, Rect? anchorRect = null,
-                         IInputElement? passThrough = null)
-        {
-            if (!Prepare(anchor, groups, header))
-                return;
-
-            showsTip = false;
-            ShowBeside(anchor, side, anchorRect, passThrough);
-        }
-
         // Opens the panel at a place of PopupAnchoring. The place and the anchor hold while the panel is open.
-        // Only UnderCursor has an anchor row: under a button, no row goes on the button.
+        // Only UnderCursor has an anchor row: under a button, no row goes on the button. Beside a row, the search field goes on the row.
         public void Open(PopupPlace place, PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, AddPanelOptions options)
         {
             if (anchor.Target is not { } target || !Prepare(target, groups, options.Title))
                 return;
 
-            showsTip = false;
             card.ShowsTip = false;
             hasAnchorRow = place == PopupPlace.UnderCursor;
-            PopupAnchoring.Use(flyout, place, anchor);
-            ShowAt(target, null);
+            PopupTip.SetShows(flyout, options.ShowsTip);
+            anchoring = PopupAnchoring.Use(flyout, place, anchor);
+            if (options.ShowsTip)
+                anchoring.Placed += card.Place;
+
+            ShowAt(target, options.PassThrough);
         }
-
-        public void OpenWithTip(Control anchor, PopupSide side, IReadOnlyList<TreeAddGroup> groups, string? header, Rect? anchorRect)
-        {
-            if (!Prepare(anchor, groups, header))
-                return;
-
-            showsTip = true;
-            ShowBeside(anchor, side, anchorRect, null);
-        }
-
-        private void ShowBeside(Control anchor, PopupSide side, Rect? anchorRect, IInputElement? passThrough)
-        {
-            var rowHeight = TreeResources.Read<double>(anchor, "ControlHeightMD", FallbackRowHeight);
-            anchoring.Gap = DefaultGap;
-            anchoring.Side = side;
-            anchoring.Along = null;
-            anchoring.Anchor = anchorRect;
-            anchoring.AlignOffset = side is PopupSide.Left or PopupSide.Right
-                ? SearchCenter(anchor, rowHeight)
-                : anchor.Bounds.Width / 2 + BelowOverhang;
-
-            Show(anchor, passThrough);
-        }
-
-        private const double DefaultGap = 8;
 
         private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
         {
@@ -178,20 +137,10 @@ namespace CMiX.Studio.Avalonia.Views
             return true;
         }
 
-        private bool showsTip;
-
         // True when the panel marks a row to go on the point (see AnchorRow).
         private bool hasAnchorRow = true;
 
-        // The old openers take back the rule of the anchoring, after an open at a place.
-        private void Show(Control anchor, IInputElement? passThrough)
-        {
-            card.ShowsTip = showsTip;
-            hasAnchorRow = true;
-            PopupAnchoring.Use(flyout, anchoring);
-            ShowAt(anchor, passThrough);
-        }
-
+        // The pass through keeps the pointer on the menu that opened the panel, in the overlay mode of the popups.
         private void ShowAt(Control anchor, IInputElement? passThrough)
         {
             if (anchor.TryFindResource("FlyoutPresenterCard", out var theme) && theme is ControlTheme presenterTheme)
@@ -216,18 +165,6 @@ namespace CMiX.Studio.Avalonia.Views
             closedByCode = false;
             if (!byCode)
                 Dismissed?.Invoke(this, EventArgs.Empty);
-        }
-
-        private static Thickness PaddingOf(Control scope) =>
-            TreeResources.Read(scope, "PaddingPopup", new Thickness(4));
-
-        // The outline of the card sits above its padding, so the search field is one line further down.
-        private double SearchCenter(Control scope, double rowHeight)
-        {
-            var padding = PaddingOf(scope);
-            var outline = TreeResources.Read(scope, "OutlineThickness", new Thickness(1));
-            var header = string.IsNullOrEmpty(ShownTitle) ? 0 : PopupTitle.HeightOf(scope);
-            return outline.Top + padding.Top + header + rowHeight / 2;
         }
 
         private void OnPicked(object? sender, PickerPickedEventArgs e)

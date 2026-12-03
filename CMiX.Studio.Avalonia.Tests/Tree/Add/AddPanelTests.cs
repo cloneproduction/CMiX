@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private Setup Show(double left = 40, double top = 100)
+        private Setup Show(double left = 40, double top = 100, double width = 900)
         {
             var scene = TreeFixtures.CreateScene([2]);
             var anchor = new Button
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(left, top, 0, 0),
             };
-            var window = new Window { Content = new Panel { Children = { anchor } }, Width = 900, Height = 600 };
+            var window = new Window { Content = new Panel { Children = { anchor } }, Width = width, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var setup = new Setup(window, anchor, new AddPanel(), scene);
@@ -58,12 +58,27 @@ namespace CMiX.Studio.Avalonia.Tests
             return setup;
         }
 
-        private static void Open(Setup setup, PopupSide side, string? header = null, TreeNode? node = null)
+        // Beside the anchor with a tip, as Ctrl+Right opens it beside a row of the tree. The anchor is its own card.
+        private static void OpenBeside(Setup setup, string? title = null, TreeNode? node = null)
         {
-            setup.Panel.Open(setup.Anchor, side, setup.Scene.Tree.GetAddGroups(node ?? setup.Scene.LayerNode), header);
+            Open(setup, PopupPlace.BesideRow, PopupAnchor.Row(setup.Anchor, setup.Anchor), new AddPanelOptions(title) { ShowsTip = true }, node);
+        }
+
+        private static void Open(Setup setup, PopupPlace place, PopupAnchor anchor, AddPanelOptions options, TreeNode? node = null)
+        {
+            setup.Panel.Open(place, anchor, setup.Scene.Tree.GetAddGroups(node ?? setup.Scene.LayerNode), options);
             Dispatcher.UIThread.RunJobs();
             setup.Window.UpdateLayout();
         }
+
+        // At the middle of the anchor, as Shift+A opens it. The search field or the row picked last goes on the point.
+        private static void OpenUnderCursor(Setup setup)
+        {
+            var middle = setup.Anchor.TranslatePoint(new Point(40, 12), setup.Window)!.Value;
+            Open(setup, PopupPlace.UnderCursor, PopupAnchor.Point(middle, null, setup.Anchor), new AddPanelOptions(null));
+        }
+
+        private static double Stitched => (double)Application.Current!.FindResource("SpacingStitched")!;
 
         private static Rect BoxOf(Setup setup)
         {
@@ -85,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
 
             var groups = setup.Panel.List.Groups!.ToList();
             Assert.Contains(groups, group => group.Items.Count > 8);
@@ -97,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
 
             Assert.True(setup.Panel.IsOpen);
             var texts = setup.Panel.List.VisibleTexts;
@@ -106,15 +121,15 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ToTheRight_PutsTheCardAtTheGapAndTheSearchFieldOnTheAnchor()
+        public void Open_BesideARowWithATip_PutsTheCardTheTipAwayAndTheSearchFieldAndTheTipOnTheRow()
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
 
             var box = BoxOf(setup);
             var search = SearchOf(setup);
-            Assert.Equal(40 + 80 + 8, box.X, 0.51);
+            Assert.Equal(40 + 80 + PopupTip.Depth, box.X, 0.51);
             Assert.Equal(100 + 12, search.Center.Y, 0.51);
             Assert.Equal(PopupSide.Left, setup.Panel.Card.TipEdge);
             Assert.True(setup.Panel.Card.ShowsTip);
@@ -122,11 +137,23 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ToTheRightWithAHeader_KeepsTheSearchFieldOnTheAnchor()
+        public void Open_BesideARowWithoutATip_ShowsNoTipAndTouchesTheCard()
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Right, "Add to Layer 02");
+            Open(setup, PopupPlace.BesideRow, PopupAnchor.Row(setup.Anchor, setup.Anchor), new AddPanelOptions(null));
+
+            Assert.False(setup.Panel.Card.ShowsTip);
+            Assert.Equal(40 + 80, BoxOf(setup).X, 0.51);
+            Assert.Equal(112, SearchOf(setup).Center.Y, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Open_BesideARowWithATitle_KeepsTheSearchFieldOnTheRow()
+        {
+            var setup = Show();
+
+            OpenBeside(setup, "Add to Layer 02");
 
             Assert.True(TitleRowOf(setup).IsVisible);
             Assert.Equal("Add to Layer 02", setup.Panel.ShownTitle);
@@ -134,42 +161,43 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Open_WithoutAHeader_HidesTheHeaderLine()
+        public void Open_WithoutATitle_HidesTheTitleLine()
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Right, "Add to Layer 02");
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup, "Add to Layer 02");
+            OpenBeside(setup);
 
             Assert.False(TitleRowOf(setup).IsVisible);
             Assert.Equal(112, SearchOf(setup).Center.Y, 0.51);
         }
 
         [AvaloniaFact]
-        public void Open_Below_PutsTheCardAtTheGapAndTheTipOnTheMiddleOfTheAnchor()
+        public void Open_UnderButtonWithATip_PutsTheCardTheTipAwayAndTheTipOnTheMiddleOfTheButton()
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Bottom);
+            Open(setup, PopupPlace.UnderButton, PopupAnchor.Button(setup.Anchor), new AddPanelOptions(null) { ShowsTip = true });
 
             var box = BoxOf(setup);
-            Assert.Equal(100 + 24 + 8, box.Y, 0.51);
+            Assert.Equal(100 + 24 + Stitched + PopupTip.Depth, box.Y, 0.51);
             Assert.Equal(PopupSide.Top, setup.Panel.Card.TipEdge);
             Assert.Equal(80 - box.X, setup.Panel.Card.TipOffset, 0.51);
         }
 
         [AvaloniaFact]
-        public void Open_NoRoomAtTheRight_FlipsToTheLeft()
+        public void Open_BesideARowNearTheRightEdgeOfTheScreen_OpensOnTheLeft()
         {
-            var setup = Show(left: 500);
-            setup.Panel.Anchoring.Bounds = new Rect(0, 0, 640, 600);
+            var screenRight = PopupAnchoring.WorkingAreaOf(Show().Anchor).Right;
+            var left = screenRight - 120;
+            var setup = Show(left: left, width: screenRight);
 
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
 
             var box = BoxOf(setup);
-            Assert.Equal(PopupSide.Left, setup.Panel.Anchoring.Last!.Value.Side);
+            Assert.Equal(PopupSide.Left, setup.Panel.Anchoring!.Last!.Value.Side);
             Assert.Equal(PopupSide.Right, setup.Panel.Card.TipEdge);
-            Assert.Equal(500 - 8, box.Right, 0.51);
+            Assert.Equal(left - PopupTip.Depth, box.Right, 0.51);
         }
 
         [AvaloniaFact]
@@ -177,7 +205,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = Show();
 
-            setup.Panel.Open(setup.Anchor, PopupSide.Right, Array.Empty<TreeAddGroup>());
+            setup.Panel.Open(PopupPlace.BesideRow, PopupAnchor.Row(setup.Anchor, setup.Anchor), Array.Empty<TreeAddGroup>(), new AddPanelOptions(null));
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(setup.Panel.IsOpen);
@@ -188,8 +216,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Right);
-            Open(setup, PopupSide.Right, node: setup.Scene.CompositionNode);
+            OpenBeside(setup);
+            OpenBeside(setup, node: setup.Scene.CompositionNode);
 
             Assert.Equal(new[] { "Layer", "Layer" }, setup.Panel.List.VisibleTexts.Take(2));
             Assert.True(setup.Panel.IsOpen);
@@ -200,7 +228,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var setup = Show();
 
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
 
             var texts = setup.Panel.List.VisibleTexts;
             var filterHeader = CMiX.Studio.Avalonia.ViewModels.Tree.Nodes.TreeCategories.Label(CMiX.Studio.Avalonia.ViewModels.Tree.Nodes.TreeCategory.Filter, 1);
@@ -217,7 +245,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Pick_ARow_ClosesThePanelThenAddsTheItem()
         {
             var setup = Show();
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
             var index = setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera");
 
             setup.Window.Click(setup.Panel.List.RowVisuals[index]);
@@ -231,7 +259,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void AnchorRow_BeforeAndAfterAPick_IsTheSearchFieldThenThePickedRow()
         {
             var setup = Show();
-            Open(setup, PopupSide.Right);
+            OpenUnderCursor(setup);
             var search = setup.Panel.List.GetVisualDescendants().OfType<Control>().First(control => control.Name == "PART_Search");
 
             Assert.Same(search, setup.Panel.AnchorRow);
@@ -240,7 +268,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var index = setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera");
             setup.Window.Click(setup.Panel.List.RowVisuals[index]);
             Dispatcher.UIThread.RunJobs();
-            Open(setup, PopupSide.Right);
+            OpenUnderCursor(setup);
 
             var camera = setup.Panel.List.RowVisuals[setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera")];
             Assert.Same(camera, setup.Panel.AnchorRow);
@@ -252,7 +280,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Press_EscapeInTheSearchField_ClosesThePanelAndAddsNothing()
         {
             var setup = Show();
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
             var search = setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
 
             search.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
@@ -268,7 +296,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var setup = Show();
             var closed = 0;
             setup.Panel.Closed += (_, _) => closed++;
-            Open(setup, PopupSide.Right);
+            OpenBeside(setup);
 
             setup.Panel.Close();
             Dispatcher.UIThread.RunJobs();

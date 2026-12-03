@@ -225,28 +225,5 @@ namespace CMiX.UI.Tests
 
             Assert.True(drag.ContextMenu.IsOpen);
         }
-
-        [AvaloniaFact]
-        public void TheMenu_WithACompanion_StaysOpenWhileThePointerIsNearTheCompanion()
-        {
-            var drag = NewDragValueAtTheTop(200);
-            var companion = new Border
-            {
-                Width = 100, Height = 100,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Bottom,
-                Background = Avalonia.Media.Brushes.Transparent,
-            };
-            var window = TestWindow.Show(new Panel { Children = { drag, companion } }, 800, 500);
-            ContextMenuInput.Request(drag);
-            ContextMenuPointerAway.SetCompanion(drag.ContextMenu!, companion);
-
-            PointerInput.Move(window, new Point(790, 490));
-            Assert.True(drag.ContextMenu.IsOpen);
-
-            ContextMenuPointerAway.SetCompanion(drag.ContextMenu, null);
-            PointerInput.Move(window, new Point(789, 489));
-            Assert.False(drag.ContextMenu.IsOpen);
-        }
     }
 }

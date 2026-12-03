@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
@@ -34,11 +33,11 @@ namespace CMiX.Studio.Avalonia.Views
         public void Open()
         {
             var addPanel = Context.AddPanel;
-            if (tree?.CursorNode is not { } node || Context.Rows.RowOf(node) is not { } row || TopLevel.GetTopLevel(row) is not { } window)
+            if (tree?.CursorNode is not { } node || Context.Rows.RowOf(node) is not { } row || TopLevel.GetTopLevel(row) == null)
                 return;
 
-            var anchor = row.Box.TranslatePoint(default, window) is { } topLeft ? new Rect(topLeft, row.Box.Bounds.Size) : (Rect?)null;
-            addPanel.OpenWithTip(row, PopupSide.Right, tree.GetAddGroups(node), AddPanel.Title, anchor);
+            var options = new AddPanelOptions(AddPanel.Title) { ShowsTip = true };
+            addPanel.Open(PopupPlace.BesideRow, PopupAnchor.Row(row, row.Box), tree.GetAddGroups(node), options);
             openedBesideTheCursor = addPanel.IsOpen;
         }
 

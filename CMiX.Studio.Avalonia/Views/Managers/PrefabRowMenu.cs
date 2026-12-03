@@ -227,7 +227,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             };
         }
 
-        // Opens the panel on the right of the menu, with its search field on the Add row.
+        // Opens the panel beside the menu, with its search field on the Add row.
         private void OpenAddPanel()
         {
             _hover?.Stop();
@@ -239,7 +239,6 @@ namespace CMiX.Studio.Avalonia.Views.Managers
                 return;
 
             _hover.Open(groups);
-            ContextMenuPointerAway.SetCompanion(_menu, _addRow.Panel.Card);
         }
 
         // The shortcut of a command, on the right of its row. Only a menu that is given the gestures shows them (the menus of the tree and of the cards).
@@ -294,41 +293,32 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             _menu = menu;
             menu.Opening += (_, _) => RefreshRows();
             if (_addRow != null)
-                WireAddPanel(menu, _addRow);
+                WireAddPanel(menu);
 
             return menu;
         }
 
-        // The panel and the menu close together. A pick or a click away from the panel closes the menu too. Escape in the panel, and
-        // the pointer on another row, close only the panel. The menu looks after the panel only while it is open, because one panel
-        // serves many menus.
-        private void WireAddPanel(ContextMenu menu, AddMenuRow addRow)
+        // The panel is a child of the menu in PopupClose: a pick in the panel closes the menu too, and the pointer on the panel is near
+        // the menu. The pointer on another row closes only the panel. The menu looks after the panel only while it is open, because
+        // one panel serves many menus.
+        private void WireAddPanel(ContextMenu menu)
         {
-            var panel = addRow.Panel;
-            EventHandler closeMenu = (_, _) => menu.Close();
-
             foreach (var item in menu.ItemsSource?.OfType<MenuItem>() ?? Enumerable.Empty<MenuItem>())
             {
                 if (!ReferenceEquals(item, _addItem))
                     item.PointerEntered += (_, _) => _hover?.Close();
             }
 
+            // The Add row can open under the pointer (see MenuAnchor), and then no enter comes.
             menu.Opened += (_, _) =>
             {
-                panel.Picked += closeMenu;
-                panel.Dismissed += closeMenu;
-
-                // The Add row can open under the pointer (see MenuAnchor), and then no enter comes.
                 if (_addItem != null && MenuAnchor.GetIsAnchor(_addItem))
                     _hover?.Schedule();
             };
             menu.Closed += (_, _) =>
             {
-                panel.Picked -= closeMenu;
-                panel.Dismissed -= closeMenu;
                 _hover?.Close();
                 _hover?.Dispose();
-                ContextMenuPointerAway.SetCompanion(menu, null);
             };
         }
 

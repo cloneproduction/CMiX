@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -13,7 +12,7 @@ using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Opens the Add panel at the right of the Add row of a menu, after the pointer rests on the row for the delay.
+    // Opens the Add panel beside the Add row of a menu, after the pointer rests on the row for the delay.
     internal sealed class AddPanelHover : IDisposable
     {
         private readonly AddPanel _panel;
@@ -44,10 +43,11 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void Stop() => _timer?.Stop();
 
-        // The panel keeps away from the card of the menu, not from the row, because the row is inside the padding of the card.
+        // The panel goes beside the card of the menu, not beside the row, because the row is inside the padding of the card.
         public void Open(IReadOnlyList<TreeAddGroup> groups)
         {
-            _panel.Open(_item, PopupSide.Right, groups, null, CardEdgeRect(_item), _item.FindAncestorOfType<PopupFrame>());
+            var anchor = PopupAnchor.Row(_item, PopupAnchoring.CardAround(_item) ?? _item);
+            _panel.Open(PopupPlace.BesideRow, anchor, groups, new AddPanelOptions(null) { PassThrough = _item.FindAncestorOfType<PopupFrame>() });
         }
 
         public void Close()
@@ -70,18 +70,6 @@ namespace CMiX.Studio.Avalonia.Views
         {
             Stop();
             _due();
-        }
-
-        // The rectangle of the row, made wider up to the right edge of the visible card of the menu.
-        private static Rect CardEdgeRect(Control row)
-        {
-            var rect = PopupAnchoring.RectOf(row);
-            if (row.FindAncestorOfType<PopupFrame>() is not { } frame || TopLevel.GetTopLevel(row) is not { } top
-                || frame.TranslatePoint(new Point(frame.Bounds.Width, 0), top) is not { } corner)
-                return rect;
-
-            var edge = corner.X - PopupFrame.ShadowMargin.Right;
-            return new Rect(rect.X, rect.Y, Math.Max(rect.Width, edge - rect.X), rect.Height);
         }
     }
 }
