@@ -1,0 +1,49 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Darkens the input with lines of light: a wave along x and a wave along y, with a shift per color channel")]
+[Tags("scanline, crt, lines, retro")]
+shader CMiXScanline_TextureFX : CMiXFilterBase
+{
+    // 0 gives the exact input, 1 the full lines.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // Multiplies the lines.
+    [Default(1.0f)]
+    compose ComputeFloat Brightness;
+
+    // The number of lines per composition height: x gives vertical lines, y horizontal lines. 0 is no line on that axis.
+    [Default(16.0f, 16.0f)]
+    compose ComputeFloat2 Frequency;
+
+    // Moves the lines of a channel along x and y, in lines.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 RedShift;
+
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 GreenShift;
+
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 BlueShift;
+
+    // The positive half of a cosine on each axis: 1 on the middle of a line, 0 between two lines.
+    float Lines(float2 cycles, float2 shift)
+    {
+        float2 wave = max(cos((cycles + shift) * 6.28318531), 0);
+        return wave.x * wave.y;
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        // The position in composition heights from the top left corner, so the lines continue across the seam of two tiles.
+        float2 cycles = cuv * Aspect() * Frequency.Compute();
+        float3 mask = float3(Lines(cycles, RedShift.Compute()), Lines(cycles, GreenShift.Compute()), Lines(cycles, BlueShift.Compute()));
+
+        // The lines are an amount of light, so they multiply the linear color.
+        float3 lit = src.rgb * mask * Brightness.Compute();
+        return float4(lerp(src.rgb, lit, amount), src.a);
+    }
+};

@@ -155,6 +155,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXColorWaveShaper_TextureFX.sdsl` | G2 | New. The own file of ColorWaveShaper. Each encoded channel goes through a curve: Linear, Inverse, Triangle, Sine, Square or Sawtooth, with a Frequency and a Phase per channel. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXLomograph_TextureFX.sdsl` | G2, G4 | New. The own file of Lomograph. A color shift, a vignette, a contrast and a level curve run Iterations times on the encoded color, then a film curve per channel by Kind. The vignette reads the distance to the composition center in composition widths. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorEncoderLUTZ_TextureFX.sdsl` | G2 | New. The own file of ColorEncoder_LUTZ. The encoded color is the index into the 3D lookup table on Input 2, a strip of Size slices, with two reads and a lerp along blue. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The table is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
+| `Filters/CMiXScanline_TextureFX.sdsl` | G2, G4 | New. The own file of Scanline. The positive half of a cosine along x and along y, Frequency lines per composition height, with a shift per color channel, multiplies the linear color by Amount. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. The lines read the composition position, so they continue across the seam of two tiles. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -979,6 +980,19 @@ defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | ColorEncoder_LUTZ | The table on Input 2. Size: the Size of the old node (32) | The texel positions come from the size of the table texture in place of the size of the output, so the table works at any output size and on a tile. The index is the encoded color: the old index was the linear color on a float input. Blue 1 reads the last slice at the full weight in place of a lerp toward a slice outside the table |
+
+### Scanline
+
+Scanline takes the position in composition heights from the top left corner of the composition and gives each channel
+the mask `max(cos(2 pi (f * p + s)), 0)` on x times the same on y, with f the Frequency and s the shift of the channel.
+Frequency x gives vertical lines, Frequency y horizontal lines, and 0 gives no line on that axis. The mask is light: it
+multiplies the linear color, times Brightness, and Amount lerps from the input to the lit color. Amount 0 gives the
+exact input. The alpha of the input passes through. A row names only the pins that it sets. The other pins keep their
+defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Scanline | Amount 1. Brightness: the Brightness of the old node. Frequency `(100 * Amount.y / (2 pi a), 100 * Amount.x / (2 pi))` of the old node ((8.95, 15.9) at the old default on 16:9). Red Shift `(RedShift.y / (2 pi) - 0.25, RedShift.x / (2 pi) - 0.25)` of the old node, and the same for green and blue | The mask stays at 0 and above: the old sine went negative and gave negative colors on a float output. A Frequency of 0 gives no line on that axis in place of black. One Frequency in composition heights gives square cells on any composition, and the lines continue over the tiles in place of starting again on each tile. The alpha passes through: the old node also multiplied the alpha, and its Alpha Shift has no pin |
 
 ## Removed shaders
 
