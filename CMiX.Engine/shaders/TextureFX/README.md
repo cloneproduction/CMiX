@@ -159,6 +159,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXHatchFromTexture_TextureFX.sdsl` | G2, G4 | New. The own file of Hatch_FromTexture. The encoded luma times Brightness picks the strokes of the hatch texture on Input 2, a pattern that repeats every Size composition texels from the composition origin, and the paper takes Color, by Amount. Amount 0 or nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The hatch is the same texture on every machine, not a tile, and it repeats on the composition position. Transform rotation and scale are single machine |
 | `Filters/CMiXToneMappingDrago_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Logarithmic_Drago. The logarithmic curve of Drago with Bias on the luminance of the linear color, as ToneMapping. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXToneMappingFilmicU2_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Filmic_U2. The filmic curve of Uncharted 2 by John Hable on each channel of the linear color, divided by the curve at Linear White, as ToneMappingChannel. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXMapColor2D_TextureFX.sdsl` | G2 | New. The own file of the 2D lookups of MapColor; its 1D modes are presets of GradientMap. Two values of the encoded color give a place between Start and End on the 2D map on Input 2, at a mip level from Soften. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The map is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1037,6 +1038,21 @@ their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | ToneMapping_Filmic_U2 | Amount 1. Exposure: the Exposure of the old node, 1 for the exposure bias 2 of Hable. A to F and Linear White of the old node, or the defaults | The defaults are the values of Hable: the old pins had no default, so every curve value was 0 and the curve divided 0 by 0. Each denominator is kept above 0. The average luminance is a pin |
+
+### MapColor2D
+
+MapColor2D takes two values of the encoded color, each from 0 to 1, and reads the map on Input 2 at
+`lerp(Start, End, values)`. HueSaturation, HueValue and SaturationValue read the HSV of the encoded color. Tone puts
+the hue on a circle around the middle of the map: `0.5 + 0.5 * (cos(2 pi h), sin(2 pi h))`. RedBlue reads
+`0.5 + 0.5 * (r - g, b - g)`, so grey reads the middle of the map. Soften is a mip level of the map from 0 to 1, 1 is the
+last level: the map needs mips for a value above 0. The map is a picture: load it as an sRGB texture, or as a float
+texture with linear values. The map is not a tile, so it has no space pin. The alpha is the alpha of the map times the
+alpha of the input. Nothing on Input 2 gives the exact input. A row names only the pins that it sets. The other pins keep
+their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| MapColor 2D | The map on Input 2 of the old node. Mode by the Type of the old node: HueSaturation 4, HueValue 5, SaturationValue 6, Tone 7, RedBlue 8. Start: the Start of the old node. End: Start + End of the old node. Soften: MapSmooth of the old node | End is the place of the values (1, 1): the old End was a size added to Start. Tone and RedBlue go from 0 to 1 around the middle of the map: the old values went from -1 to 1, so three quarters of the place fell outside the map. The values come from the encoded color in place of the linear color. Soften is a part of the mip chain of the map in place of a level from the size of the view |
 
 ## Removed shaders
 

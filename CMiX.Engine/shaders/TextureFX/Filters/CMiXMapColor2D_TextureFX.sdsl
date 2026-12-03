@@ -1,0 +1,53 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Reads two values of each pixel and gives the color of the 2D map on Input 2 at that place")]
+[Tags("lookup, map, colorize, hue, lut")]
+shader CMiXMapColor2D_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The color map. The node shows it as Input 2. A picture: an sRGB or a float texture gives the colors it stores.
+    // The map is not a tile: the whole map is the lookup.
+    stage Texture2D Map;
+
+    // The two values that give the place on the map, in x and y.
+    // 0 HueSaturation, 1 HueValue, 2 SaturationValue, 3 Tone, 4 RedBlue. The cases of Place say what each mode reads.
+    int Mode;
+
+    // The place on the map of the values (0, 0).
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Start;
+
+    // The place on the map of the values (1, 1).
+    [Default(1.0f, 1.0f)]
+    compose ComputeFloat2 End;
+
+    // A mip level of the map, from 0 to 1: 1 is the last level. The map needs mips for a value above 0.
+    [Default(0.0f)]
+    compose ComputeFloat Soften;
+
+    // The values are levels, so they come from the encoded color. Each value goes from 0 to 1.
+    float2 Place(float3 p)
+    {
+        float3 hsv = RgbToHsv(p);
+        switch (Mode)
+        {
+            case 1:  return hsv.xz;                                                     // HueValue
+            case 2:  return hsv.yz;                                                     // SaturationValue
+            case 3:  return 0.5 + 0.5 * float2(cos(hsv.x * 6.28318531), sin(hsv.x * 6.28318531)); // Tone
+            case 4:  return 0.5 + 0.5 * (p.rb - p.g);                                   // RedBlue
+            default: return hsv.xy;                                                     // HueSaturation
+        }
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // An unconnected texture has the size 0. Then the node gives the exact input.
+        uint width, height, levels;
+        Map.GetDimensions(0, width, height, levels);
+        if (width == 0 || height == 0)
+            return src;
+
+        float2 uv = lerp(Start.Compute(), End.Compute(), Place(ToPerceptual(src.rgb)));
+        float lod = saturate(Soften.Compute()) * (float(max(levels, 1)) - 1);
+        float4 color = Map.SampleLevel(LinearClamp, uv, lod);
+        return float4(color.rgb, color.a * src.a);
+    }
+};
