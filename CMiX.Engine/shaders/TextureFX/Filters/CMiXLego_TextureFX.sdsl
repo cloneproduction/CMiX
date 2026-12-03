@@ -1,0 +1,81 @@
+﻿[Category("Filter.Pattern")]
+[Summary("Shows the input as toy bricks: square cells in the color of the cell, with fewer colors, a lit stud and a dark border on each brick")]
+[Tags("lego, brick, stud, pixelate, mosaic")]
+shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
+{
+    // The width and the height of a brick in composition texels. 1 gives the exact input.
+    [Default(1.0f)]
+    compose ComputeFloat Size;
+
+    // The number of levels per channel of the encoded color. 256 and above gives no quantize.
+    [Default(256.0f)]
+    compose ComputeFloat Levels;
+
+    // The direction and the strength of the light on the stud, y up. The default lights the top of the stud.
+    [Default(0.0f, 0.8f)]
+    compose ComputeFloat2 Light;
+
+    // The width of the dark border of a brick. 0 gives no border.
+    [Default(1.5f)]
+    compose ComputeFloat MaskBorder;
+
+    // The largest hue turn of a brick, in cycles. The turn of each brick comes from the integer hash of the brick.
+    [Default(0.0f)]
+    compose ComputeFloat HueJitter;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float size = max(Size.Compute(), 1e-3);
+
+        // The position in bricks. The grid starts at a composition texel corner next to the composition center.
+        float2 middle = floor(CompositionResolution * 0.5);
+        float2 p = (cuv * CompositionResolution - middle) / size;
+        float2 brick = floor(p);
+
+        // The read is at the center of the composition texel that holds the center of the brick.
+        float2 center = (brick + 0.5) * size + middle;
+        float4 color = SampleComposition(Texture0, (floor(center) + 0.5) / CompositionResolution);
+
+        // The levels and the hue turn are levels: they run on the encoded color.
+        float3 rgb = color.rgb;
+        float levels = Levels.Compute();
+        float hueJitter = HueJitter.Compute();
+        if (levels < 256 || hueJitter != 0)
+        {
+            float3 encoded = ToPerceptual(rgb);
+            if (levels < 256)
+            {
+                float steps = max(levels - 1, 1);
+                encoded = saturate(floor(encoded * steps + 0.5) / steps);
+            }
+
+            if (hueJitter != 0)
+            {
+                float3 hsv = RgbToHsv(encoded);
+                encoded = HsvToRgb(float3(frac(hsv.x + Hash(int2(brick), 1) * hueJitter), hsv.yz));
+            }
+
+            rgb = ToLinear(encoded);
+        }
+
+        // The position in the brick, -1 to 1 on both axes, y up.
+        float2 local = (p - brick) * 2 - 1;
+        local.y = -local.y;
+
+        // The stud is a ring at half the brick radius. Light brightens the side it points to and darkens the other side.
+        float distance = length(local);
+        float ring = smoothstep(0.1, 0, abs(distance - 0.5));
+        float lighting = 0;
+        if (distance > 1e-5)
+            lighting = dot(local / distance, Light.Compute()) * 0.7;
+
+        // The border darkens the edge of the brick to 8/9 of its color. The center of the brick keeps its color.
+        float2 l2 = local * local;
+        float2 border = 1.05 - l2 * l2 * l2 * l2 * MaskBorder.Compute();
+        float shade = 1 - (1 - smoothstep(0, 0.8, border.x * border.y)) / 9;
+
+        // The stud and the border are light: they multiply the linear color, never below 0. The alpha of the brick stays.
+        float light = max(ring * lighting + 1, 0) * shade;
+        return float4(rgb * light, color.a);
+    }
+};

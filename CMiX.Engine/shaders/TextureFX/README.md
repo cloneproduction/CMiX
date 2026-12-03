@@ -161,6 +161,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXToneMappingFilmicU2_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Filmic_U2. The filmic curve of Uncharted 2 by John Hable on each channel of the linear color, divided by the curve at Linear White, as ToneMappingChannel. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXMapColor2D_TextureFX.sdsl` | G2 | New. The own file of the 2D lookups of MapColor; its 1D modes are presets of GradientMap. Two values of the encoded color give a place between Start and End on the 2D map on Input 2, at a mip level from Soften. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The map is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
 | `Filters/CMiXConvertColorSpace_TextureFX.sdsl` | G2 | New. The own file of ConvertColorSpace. Mode Decode or Encode, with the exact sRGB curve or a Gamma, on the RGB of the input. The defaults, Curve Gamma and Gamma 1, give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXLego_TextureFX.sdsl` | G4, G5, G9 (the hue jitter hashes the integer brick index) | New. The own file of Lego. Square bricks of Size composition texels, with a grid from a texel corner next to the composition center, so it continues across the seam of two tiles. Each brick reads the input once, at the texel center of its center, quantizes and turns the hue on the encoded color, and a lit stud and a dark border multiply the linear color. The defaults, Size 1, Levels 256 and HueJitter 0, give the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The hue jitter hashes the integer brick index, so it is the same on every machine. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1066,6 +1067,21 @@ The alpha of the input passes through. A row names only the pins that it sets. T
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | ConvertColorSpace | By the type of the old node. GammaToLinear: Mode Decode, Curve Gamma, Gamma 2.2. SRgbToLinear and SRgbToLinearPrecise: Mode Decode, Curve SRgb. LinearToGamma: Mode Encode, Curve Gamma, Gamma 2.2. LinearToSRgb and LinearToSRgbPrecise: Mode Encode, Curve SRgb | GammaToLinear decodes with `pow(c, Gamma)` and LinearToGamma encodes with `pow(c, 1 / Gamma)`: the old code swapped the two powers, so each mode did the opposite of its name. The fast sRGB curves give the exact curve, which costs little more. The node sets no output format: the old node forced a 16 bit float output, so the patch sets a float output for an encoded result. A negative channel gives 0 in place of NaN |
+
+### Lego
+
+Lego cuts the composition into square bricks of Size composition texels, from a texel corner next to the composition
+center. Each brick shows the input read at the texel center of its center. Levels cuts each channel of the encoded color
+into that number of levels, and HueJitter turns the hue of each brick by up to HueJitter cycles, from the integer hash of
+the brick. The stud is a ring at half the brick radius: Light, a direction with y up, brightens the side it points to and
+darkens the other side. MaskBorder darkens the edge of the brick to 8/9 of its color. The stud and the border are light
+and multiply the linear color, never below 0. The alpha of the result is the alpha of the brick. At the defaults, Size 1,
+Levels 256 and HueJitter 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep
+their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Lego | Size: PixelSize of the old node (24). Levels: ColorNum of the old node (16). Light (LightPosition.x, -LightPosition.y) of the old node, for the same lit side. MaskBorder: MaskBorder of the old node (1.5). HueJitter 0.02 | The read is at the texel center of the brick center: the old read was at the brick corner with a linear sampler, so the picture moved half a brick. The levels and the hue turn run on the encoded color. The center of the brick keeps its color: the old border darkened the whole brick to 0.9. The hue jitter comes from the integer hash of the brick, so it is the same on every machine. The grid starts next to the composition center in place of the tile origin |
 
 ## Removed shaders
 
