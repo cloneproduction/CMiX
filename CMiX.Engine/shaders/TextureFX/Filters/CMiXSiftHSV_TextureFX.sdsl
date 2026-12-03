@@ -1,0 +1,94 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Matches each pixel to Key Color by hue, saturation and value, and replaces the matching pixels and the other pixels with a color or a texture")]
+[Tags("key, hsv, sift, replace, color")]
+shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor KeyColor;
+
+    // The hue distance where the match ends, in cycles. The hue wraps, so the largest distance is 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat HueRange;
+
+    // The saturation distance where the match ends.
+    [Default(1.0f)]
+    compose ComputeFloat SaturationRange;
+
+    // The value distance where the match ends.
+    [Default(1.0f)]
+    compose ComputeFloat ValueRange;
+
+    // The color of the matching pixels when nothing is connected to Match Texture.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor MatchColor;
+
+    // The color of the other pixels when nothing is connected to Other Texture.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor OtherColor;
+
+    // Replaces the matching pixels. The node shows it as Input 2.
+    stage Texture2D MatchTexture;
+
+    // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    int MatchSpace;
+
+    // Replaces the other pixels. The node shows it as Input 3.
+    stage Texture2D OtherTexture;
+
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    int OtherSpace;
+
+    // 0 keeps the matching pixels, 1 replaces them.
+    [Default(0.0f)]
+    compose ComputeFloat MatchAmount;
+
+    // 0 keeps the other pixels, 1 replaces them.
+    [Default(0.0f)]
+    compose ComputeFloat OtherAmount;
+
+    // 1 at the key, 0 at a distance of the range or more, on each of hue, saturation and value.
+    float Match(float3 hsv, float3 key, float3 range)
+    {
+        float3 d = abs(hsv - key);
+        d.x = min(d.x, 1 - d.x);
+        float3 m = 1 - smoothstep(0, max(range, 1e-5), d);
+        return m.x * m.y * m.z;
+    }
+
+    // An unconnected texture has the size 0. Then the color pin replaces the pixel.
+    float3 Replacement(Texture2D t, int space, float3 color, float2 cuv)
+    {
+        uint width, height;
+        t.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return color;
+
+        float2 uv = cuv;
+        if (space == 0)
+            uv = CompositionToTileUV(cuv);
+
+        return t.SampleLevel(LinearClamp, uv, 0).rgb;
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float matchAmount = MatchAmount.Compute();
+        float otherAmount = OtherAmount.Compute();
+        if (matchAmount == 0 && otherAmount == 0)
+            return src;
+
+        // Hue, saturation and value are levels, so the match runs on the encoded color.
+        float3 hsv = RgbToHsv(ToPerceptual(src.rgb));
+        float3 key = RgbToHsv(ToPerceptual(KeyColor.Compute().rgb));
+        float m = Match(hsv, key, float3(HueRange.Compute(), SaturationRange.Compute(), ValueRange.Compute()));
+
+        // The replacement covers the pixel as a part of its area, so it mixes in linear light.
+        float3 match = lerp(src.rgb, Replacement(MatchTexture, MatchSpace, MatchColor.Compute().rgb, cuv), matchAmount);
+        float3 other = lerp(src.rgb, Replacement(OtherTexture, OtherSpace, OtherColor.Compute().rgb, cuv), otherAmount);
+        return float4(lerp(other, match, m), src.a);
+    }
+};

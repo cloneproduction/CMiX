@@ -150,6 +150,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXGradientMesh_TextureFX.sdsl` | G1, G9 | New. The own file of Gradient_Mesh. Four corner colors, mixed across the composition and turned by the gradient noise of `CMiXNoiseHash`, then bent by two sine waves. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The noise is smooth, so a float position that differs by a bit gives the same color |
 | `Sources/CMiXWhiteNoise_TextureFX.sdsl` | G1, G9 | New. The own file of MyNoise. One value per grain of Size composition texels from the integer hash of the grain and of the whole unit of Time, faded to the value of the next unit, between two colors. Time is the shared pin, never a local clock | 0 | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines, as a cell edge of Noise |
 | `Filters/CMiXPhotoFilm_TextureFX.sdsl` | G2 | New. The own file of PhotoFilm. The Rec.709 luma of the encoded color takes a tint from ColorA in the dark tones to ColorB in the light tones and to white at the top, then the color of the input comes back through a gain and a curve, and a gamma bends the result, all on the encoded color. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXSiftHSV_TextureFX.sdsl` | G2 | New. The own file of SiftHSV. A soft match of the encoded hue, saturation and value to Key Color. The matching pixels and the other pixels each take a color or a texture on Input 2 and Input 3, by Match Amount and Other Amount. The amounts 0 give the exact input | 0, plus the Transform reach | Yes. Match Texture and Other Texture in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -910,6 +911,18 @@ it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | PhotoFilm | ColorA and ColorB: the ColorA and ColorB of the old node. Brightness 0.1. Chroma `1.414 * SrcRgbAmount` of the old node (1.414). ChromaGamma: SrcRgbGamma of the old node (1). Gamma 0.1 | The luma, the tint and the curves run on the encoded color in place of the linear color, so the tint changes at the mid grey the user sees. The white blend stops at white for a luma above 1: the old lerp extrapolated past white. A negative channel before the gamma gives 0 in place of NaN. The defaults give the exact input: the old defaults changed the picture |
+
+### SiftHSV
+
+SiftHSV measures the distance of the HSV of the encoded color to the HSV of Key Color. The hue distance wraps. Each
+distance gives `1 - smoothstep(0, range, d)`, and the match m is the product of the three. The matching pixels take Match
+Texture (Input 2), or Match Color when nothing is connected, by Match Amount. The other pixels take Other Texture
+(Input 3), or Other Color, by Other Amount. The two results mix by m in linear light. The amounts 0 give the exact input.
+The alpha of the input passes through. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| SiftHSV | Key Color: ReferenceColor of the old node. Hue Range, Saturation Range and Value Range: HueTol, SatTol and ValTol of the old node. Match Color: ReplaceMatchRefColor. Other Color: ReplaceNONmatchRefColor. A texture on Input 2 or Input 3 for SwitchMatchColTex or SwitchNONmatchColTex. Match Amount 1, Other Amount 1 | One Key Color for both sides: the old node matched the match side to ReferenceColor and the other side to RefCol, so a pixel could be in both or in none. The hue distance wraps, so a red near 0 matches a red near 1. The match runs on the encoded HSV in place of the linear HSV. The alpha of the input passes through: the old alpha was the alpha of the replacements |
 
 ## Removed shaders
 
