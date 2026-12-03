@@ -200,6 +200,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXSlide_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Slide. A moves along Angle by Fader times the width of the composition along Angle, and B follows it one width behind. The seam is the edge of Wipe Linear, with Softness and Invert. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves up to the width of the composition | Single machine. A tile reads the part of the composition that moves onto it |
 | `Mixer/CMiXMorph_TextureFX.sdsl` | G8, G5 | New. The own file of Morph. The mean luma of A and B on the encoded color, from -1 to 1, times Strength moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Strength) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXBlood_TextureFX.sdsl` | G8, G5 unbounded, G9 | New. The own file of Blood. Slide, with a progress per column of `min(Fader * (1 + Drip * n), 1)`, n a value noise across the move from `CMiXNoiseHash`, so some columns lead and the change drips. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves up to the width of the composition | Single machine. A tile reads the part of the composition that moves onto it. The noise reads the composition position, so it is the same on every machine |
+| `Mixer/CMiXDispersionBlur_TextureFX.sdsl` | G8, G5 | New. The own file of Dispersion_Blur. A disk blur of Samples taps on the golden angle spiral, in linear light: A with the radius `Fader * Radius`, B with `(1 - Fader) * Radius`, in composition heights. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Radius) * R.y`, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1624,6 +1625,18 @@ the exact A, Fader 1 the exact B. A row names only the pins that it sets. The ot
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Blood | Seed: from RandomSeed of the old node | The lead of a column comes from the noise of the composition position: the old node read the red of A along the row RandomSeed.y, a read across the composition, so the drip changed with the picture. The slide moves the whole composition: the old node moved each tile on its own and wrapped B with `frac` |
+
+### DispersionBlur
+
+DispersionBlur blurs A with a disk of the radius `Fader * Radius` and B with a disk of the radius `(1 - Fader) * Radius`,
+in composition heights, so A blurs out while B comes in sharp. Each disk is the mean of Samples taps, 1 to 64, on the
+golden angle spiral, the alpha too. A blur is light, so it runs on the linear color. A and B mix by Fader. Fader 0 gives
+the exact A, Fader 1 the exact B. The read clamps at the edge of the input. A row names only the pins that it sets. The
+other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Dispersion_Blur | Radius: Radius of the old node. Samples 64 | The disk is round on any composition: the old radius was in tile texture units, so the disk was an ellipse on a wide image. The alpha is the mean of the taps: the old sum started at an alpha of 1. The taps sit in the middle of their rings, so the first tap is not on the pixel |
 
 ## Removed shaders
 
