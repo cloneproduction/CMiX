@@ -1,0 +1,55 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Moves the red, green and blue channels of the input apart along one direction, with a hue turn around the split")]
+[Tags("rgb, split, shift, chromatic, aberration")]
+shader CMiXShiftRGB_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The offset of a channel in composition heights, times its factor in Channel Factors. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Shift;
+
+    // The direction of the offset, counterclockwise in cycles. 0 points right.
+    [Default(0.0f)]
+    compose ComputeFloat Angle;
+
+    // The factor of the offset of red, green and blue. The default moves red forward, keeps green and moves blue back.
+    [Default(1.0f, 0.0f, -1.0f)]
+    compose ComputeFloat3 ChannelFactors;
+
+    // Turns the hue before the split and back after it, in cycles. So the split moves other colors than red, green and blue.
+    [Default(0.0f)]
+    compose ComputeFloat Hue;
+
+    // The hue turn is a level: it runs on the encoded color.
+    float3 TurnHue(float3 encoded, float cycles)
+    {
+        float3 hsv = RgbToHsv(encoded);
+        return HsvToRgb(float3(frac(hsv.x + cycles), hsv.yz));
+    }
+
+    float3 ReadAt(float2 cuv, float2 shift)
+    {
+        return SampleComposition(Texture0, cuv + shift).rgb;
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float shift = Shift.Compute();
+        if (shift == 0)
+            return src;
+
+        float s, c;
+        sincos(Angle.Compute() * 6.28318531, s, c);
+        float2 offset = HeightsToUV(float2(c, s) * shift);
+        float3 factors = ChannelFactors.Compute();
+
+        float hue = Hue.Compute();
+        if (hue == 0)
+            return float4(ReadAt(cuv, offset * factors.r).r, ReadAt(cuv, offset * factors.g).g, ReadAt(cuv, offset * factors.b).b, src.a);
+
+        float3 encoded;
+        encoded.r = TurnHue(ToPerceptual(ReadAt(cuv, offset * factors.r)), hue).r;
+        encoded.g = TurnHue(ToPerceptual(ReadAt(cuv, offset * factors.g)), hue).g;
+        encoded.b = TurnHue(ToPerceptual(ReadAt(cuv, offset * factors.b)), hue).b;
+        return float4(ToLinear(TurnHue(encoded, -hue)), src.a);
+    }
+};

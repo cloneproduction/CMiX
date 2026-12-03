@@ -142,6 +142,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXWipeRadial_TextureFX.sdsl` | G8, G5 | New. The file of Ripple and BandedSwirl. A and B read at a position that moves around Center: rings along the radius and a turn in bands. A takes the move with the weight Fader, B with the weight Fader - 1. Kind Fade lerps A and B by Fader, Kind Circle by the circle of Wipe, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus the turn of Twist: up to `2 * D * sin(min(pi * abs(Twist), pi / 2))` with D the distance of the pixel to Center in composition texels, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Twist grows with the distance to Center: beyond the pad it is single machine. Transform rotation and scale are single machine |
 | `Mixer/CMiXWipeChromatic_TextureFX.sdsl` | G8, G5, G4 | New. The file of FlyEye; Wave_Scrawler keeps its own file. Hexagons of Size composition texels, centered on the composition center, magnify about their centers: A with the weight Fader, B with the weight 1 - Fader. Red and blue read at their own zoom: six reads. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | one cell: `0.58 * Size`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. A cell edge can move by one pixel between two machines: the cell of a pixel comes from a float position. Transform rotation and scale are single machine |
 | `Mixer/CMiXWipeDrip_TextureFX.sdsl` | G8, G5, G9 | New. The file of DropFade and Leaking. The edge of Wipe Linear, with a lag from a value noise across the wipe, so the edge drips. Stretch pulls A ahead of the edge toward it, with one read. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `Stretch * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach. Noise moves the edge, not a read | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. The noise reads the composition position, so it is the same on every machine. Transform rotation and scale are single machine |
+| `Filters/CMiXShiftRGB_TextureFX.sdsl` | G5 bounded | New. The own file of ShiftRGB. Red, green and blue read the input at their own offset along Angle, in composition heights: three reads. Hue turns the hue of each read before the split and back after it, on the encoded color. Shift 0 gives the exact input | `abs(Shift) * max(abs(ChannelFactors)) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -793,6 +794,19 @@ other pins keep their defaults.
 |---|---|---|
 | DropFade | Angle -0.25, or 0.25 when Up. Noise 0.5. NoiseScale: the DistortAmount of the old node. Softness 0. Stretch 1 | The noise is the hash of the composition position: the old node read its noise from the colors of Texture1, so B also set the drip. B is B. The old node cut A at the border and showed B where A was black; here the edge shows B, and A stretches from the edge. The edge continues over the tiles |
 | Leaking | Softness 0.3. Stretch `5 * Amount` of the old node | Close, not the same: a broad soft edge in place of the plain fade by Fader. The drip comes from the noise of the edge, not from a texture on a third input, so no Texture2 is needed |
+
+### ShiftRGB
+
+ShiftRGB reads red at the offset `Shift * ChannelFactors.r` along Angle, green at `Shift * ChannelFactors.g` and blue at
+`Shift * ChannelFactors.b`, in composition heights. Angle is in cycles, counterclockwise with y up: 0 points right. Hue
+turns the hue of each read before the split and turns the split color back after it, on encoded values, so the split
+moves other colors than red, green and blue. The alpha of the result is the alpha of the input. The read clamps at the
+edge of the input. At the defaults, Shift 0, the node gives the exact input. A row names only the pins that it sets.
+The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ShiftRGB | Shift `0.1 * Shift * a` of the old node for a horizontal split (0.018 at the old default on 16:9), `0.1 * Shift` for a vertical one. Angle `Direction - 0.25` of the old node (0 at the old default). Hue: the Hue of the old node (0.1) | One Shift in composition heights moves x and y alike: the old offset was a part of the width in x and of the height in y, so the split changed with the direction on a wide composition. The hue turn runs on encoded values in place of linear values |
 
 ## Removed shaders
 
