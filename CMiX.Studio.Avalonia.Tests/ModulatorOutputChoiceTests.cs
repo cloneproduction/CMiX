@@ -319,43 +319,6 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void AssignPopup_WithNothingBound_HasNoCurrentRow()
-        {
-            var (_, _, window, button) = Show();
-
-            var rows = Open(window, button);
-
-            Assert.DoesNotContain(rows, row => MenuAnchor.GetIsCurrent(row));
-        }
-
-        [AvaloniaFact]
-        public void AssignPopup_WithABoundOutput_MarksOnlyTheAssignedRowCurrent()
-        {
-            var (_, _, window, button) = Show();
-            PointerInput.Click(window, Row(Open(window, button), "FFT Bass"), MouseButton.Left);
-            TestServiceProviderFactory.Pump();
-
-            var rows = Open(window, button);
-
-            Assert.True(MenuAnchor.GetIsCurrent(Row(rows, "FFT Bass")));
-            Assert.Single(rows, row => MenuAnchor.GetIsCurrent(row));
-        }
-
-        [AvaloniaFact]
-        public void AssignPopup_AfterUnassign_HasNoCurrentRowAgain()
-        {
-            var (_, _, window, button) = Show();
-            PointerInput.Click(window, Row(Open(window, button), "FFT Bass"), MouseButton.Left);
-            TestServiceProviderFactory.Pump();
-            PointerInput.Click(window, Row(Open(window, button), "Unassign"), MouseButton.Left);
-            TestServiceProviderFactory.Pump();
-
-            var rows = Open(window, button);
-
-            Assert.DoesNotContain(rows, row => MenuAnchor.GetIsCurrent(row));
-        }
-
-        [AvaloniaFact]
         public void Open_ThePopupAfterAnAdd_ShowsTheNewModulator()
         {
             var (blur, _, window, button) = Show();

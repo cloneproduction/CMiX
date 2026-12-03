@@ -510,7 +510,7 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 | Place | Anchor | Where the card goes | Users |
 |---|---|---|---|
 | `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the + of the tree, the modulator dot (with a tip) |
-| `UnderCursor` | `PopupAnchor.Point` | The anchor row on the point: the current row, else the row used last (`MenuAnchor`), else the default row. | Context menus, Shift+A, W, Resolve Sync |
+| `UnderCursor` | `PopupAnchor.Point` | The anchor row on the point: the row used last (`MenuAnchor`), else the default row. | Context menus, Shift+A, W, Resolve Sync |
 | `BesideRow` | `PopupAnchor.Row` | Beside the card that holds the row, the first row (or the search field) at the height of the row. Left when there is no room on the right. | Submenus, the Add panel of a row, Ctrl+Right |
 
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most

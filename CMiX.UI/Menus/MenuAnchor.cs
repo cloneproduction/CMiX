@@ -30,13 +30,6 @@ namespace CMiX.UI.Menus
         public static void SetId(Control row, string? value) => row.SetValue(IdProperty, value);
         public static string? GetId(Control row) => row.GetValue(IdProperty);
 
-        // A row that shows the current value, such as the assigned modulator. It is the anchor before the row used last.
-        public static readonly AttachedProperty<bool> IsCurrentProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>("IsCurrent", typeof(MenuAnchor));
-
-        public static void SetIsCurrent(Control row, bool value) => row.SetValue(IsCurrentProperty, value);
-        public static bool GetIsCurrent(Control row) => row.GetValue(IsCurrentProperty);
-
         // A row that replaces data, such as Reset All. It is never the anchor and the window does not remember it,
         // so a release on the spot never runs it.
         public static readonly AttachedProperty<bool> ReplacesDataProperty =
@@ -66,18 +59,14 @@ namespace CMiX.UI.Menus
             return memory;
         }
 
-        // The row of the content that goes under the pointer: the current row, else the anchor row. A row that replaces data is never chosen.
-        internal static Control? RowIn(Visual content)
-        {
-            var rows = content.GetVisualDescendants().OfType<Control>().Where(row => row.IsVisible && !GetReplacesData(row)).ToList();
-            return rows.FirstOrDefault(GetIsCurrent) ?? rows.FirstOrDefault(GetIsAnchor);
-        }
+        // The row of the content that goes under the pointer: the anchor row. A row that replaces data is never chosen.
+        internal static Control? RowIn(Visual content) =>
+            content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && !GetReplacesData(row) && GetIsAnchor(row));
 
         static MenuAnchor()
         {
             // A new anchor moves the menu, so the frame around the row arranges again.
             IsAnchorProperty.Changed.AddClassHandler<Control>((row, _) => row.FindAncestorOfType<PopupFrame>()?.InvalidateArrange());
-            IsCurrentProperty.Changed.AddClassHandler<Control>((row, _) => row.FindAncestorOfType<PopupFrame>()?.InvalidateArrange());
         }
     }
 }

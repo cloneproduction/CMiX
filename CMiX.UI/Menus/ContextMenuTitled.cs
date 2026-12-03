@@ -125,14 +125,13 @@ namespace CMiX.UI.Menus
         private void PlaceUnderCursor(ContextMenu menu, Point point, Control target) =>
             PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(point, MarkAnchor(), target));
 
-        // The current row, if this menu has one. Else the row with the id used last, if this menu has it. Else the default row.
-        // Else the first row. A row that replaces data is never the anchor.
+        // The row with the id used last, if this menu has it. Else the default row. Else the first row.
+        // A row that replaces data is never the anchor.
         private MenuItem? MarkAnchor()
         {
             var last = TopLevel.GetTopLevel(owner) is { } window ? MenuAnchor.GetLastUsed(window, menuKey) : null;
             var candidates = actionRows.Where(row => !MenuAnchor.GetReplacesData(row)).ToList();
-            var anchor = candidates.FirstOrDefault(MenuAnchor.GetIsCurrent)
-                         ?? candidates.FirstOrDefault(row => MenuAnchor.GetId(row) == last)
+            var anchor = candidates.FirstOrDefault(row => MenuAnchor.GetId(row) == last)
                          ?? candidates.FirstOrDefault(row => MenuAnchor.GetId(row) == defaultAnchorId)
                          ?? candidates.FirstOrDefault();
             foreach (var row in actionRows)

@@ -1,10 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
-using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Headless.XUnit;
-using Avalonia.Styling;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -95,35 +91,6 @@ namespace CMiX.UI.Tests
             Assert.Null(MenuAnchor.GetLastUsed(window, "value"));
             Assert.False(MenuAnchor.GetIsAnchor(RowOf(withAll, "Reset All")));
             Assert.Same(RowOf(withAll, "Copy"), MenuAnchor.RowIn(frame));
-        }
-
-        private sealed record Choice(string Label, bool IsAssigned);
-
-        // The rows of a flyout of data items: a style binds IsCurrent to the value of the row.
-        [AvaloniaFact]
-        public void RowIn_ADataRowThatIsCurrent_IsThatRowOverTheAnchorRow()
-        {
-            var rows = new ItemsControl
-            {
-                ItemsSource = new[] { new Choice("One", false), new Choice("Two", true), new Choice("Three", false) },
-                ItemTemplate = new FuncDataTemplate<Choice>((choice, _) => new TextBlock { Text = choice.Label, Height = 24 }),
-                Styles =
-                {
-                    new Style(x => x.OfType<ContentPresenter>())
-                    {
-                        Setters = { new Setter(MenuAnchor.IsCurrentProperty, new Binding(nameof(Choice.IsAssigned))) }
-                    }
-                }
-            };
-            var frame = new PopupFrame { Content = rows };
-            TestWindow.Show(frame, 300, 200);
-            var containers = rows.GetRealizedContainers().ToList();
-            MenuAnchor.SetIsAnchor(containers[0], true);
-            frame.UpdateLayout();
-
-            var current = containers[1];
-            Assert.True(MenuAnchor.GetIsCurrent(current));
-            Assert.Same(current, MenuAnchor.RowIn(frame));
         }
 
         [AvaloniaFact]

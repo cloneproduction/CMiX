@@ -10,12 +10,11 @@
     d:DesignWidth="400">
 
     <Modulation:UserControlModulatable.Resources>
-        <!-- A menu row bound to a ModulatorOutputChoice. The assigned row is the current row. -->
+        <!-- A menu row bound to a ModulatorOutputChoice. -->
         <ControlTheme x:Key="MenuItemModulatorOutput" TargetType="MenuItem" BasedOn="{StaticResource MenuItemContext}">
             <Setter Property="Header" Value="{Binding Label}" />
             <Setter Property="IsChecked" Value="{Binding IsAssigned}" />
             <Setter Property="Command" Value="{Binding Command}" />
-            <Setter Property="ui:MenuAnchor.IsCurrent" Value="{Binding IsAssigned}" />
         </ControlTheme>
     </Modulation:UserControlModulatable.Resources>
 

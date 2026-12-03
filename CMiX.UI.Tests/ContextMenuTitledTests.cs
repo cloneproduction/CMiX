@@ -192,29 +192,6 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_WithACurrentRow_PutsTheCurrentRowUnderThePointerOverTheRowUsedLast()
-        {
-            var owner = new Border();
-            var window = TestWindow.Show(owner);
-            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
-            var one = builder.Action("test.one", "One", () => { });
-            var two = builder.Action("test.two", "Two", () => { });
-            var three = builder.Action("test.three", "Three", () => { });
-            var menu = builder.Build();
-            MenuAnchor.SetLastUsed(window, "test", "test.two");
-            MenuAnchor.SetIsCurrent(three, true);
-
-            menu.Open(owner);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.True(MenuAnchor.GetIsAnchor(three));
-            Assert.False(MenuAnchor.GetIsAnchor(two));
-            Assert.False(MenuAnchor.GetIsAnchor(one));
-            menu.Close();
-            window.Close();
-        }
-
-        [AvaloniaFact]
         public void Click_ARowThatReplacesData_IsNotRememberedAndTheMenuOpensOnTheNextRow()
         {
             var owner = new Border();
