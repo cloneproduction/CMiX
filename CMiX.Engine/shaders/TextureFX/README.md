@@ -146,6 +146,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXBubbleNoise_TextureFX.sdsl` | G1, G9 | New. The own file of BubbleNoise. The sum of Octaves octaves of the absolute value of the gradient noise of `CMiXNoiseHash`, at the position of Fbm, between two colors. Four neighbour taps Softness composition texels away soften the creases. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXLiquish_TextureFX.sdsl` | G1, G9 | New. The own file of Liquish. A fractal value noise, warped twice by two more fractal noises, colors three colors and a shade. The noise hashes the integer cell corners of `CMiXNoiseHash`. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXCheckerboard_TextureFX.sdsl` | G1, G4 | New. The own file of Checkerboard. Cells of Size by `Size * RowHeight` composition texels, with a cell corner at the composition center, in two colors. The soft edge is the exact box blur of Softness texels, with no `fwidth` | 0 | Yes |
+| `Filters/CMiXLedPanel_TextureFX.sdsl` | G4, G5 | New. The own file of LEDPanel. Cells of Size composition texels, each of three sub pixel columns, with a grid in composition texels from a texel corner next to the composition center, so it continues across the seam of two tiles. Each sub pixel reads the input once, at the texel center of the middle of its lit area, and a mask darkens its border. Size 1 gives the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -850,6 +851,22 @@ names only the pins that it sets. The other pins keep their defaults. R is `Comp
 | Preset | Pins | What differs |
 |---|---|---|
 | Checkerboard | Size `R.x / CellCount.x` of the old node (240 at the old default on 1920 by 1080). RowHeight `(R.y / CellCount.y) / Size` (0.5625). Softness 0. ColorA Black, ColorB White | The cells have a size in composition texels, so the default cells are square on any composition: the old CellCount gave cells 1.78 times wider than high on 16:9. Softness gives an antialiased edge, also with a turn of Transform |
+
+### LedPanel
+
+LedPanel cuts the composition into square cells of Size composition texels, from a texel corner next to the
+composition center. A cell holds three sub pixel columns. Stagger moves every second cell column and each sub pixel
+column of a cell up by a part of a cell: sub pixel k moves by `k * Stagger`, plus Stagger on an odd column. Each sub
+pixel shows the input read at the texel center of the middle of its lit area. A mask darkens the border of each sub
+pixel: MaskBorder sets its width on the encoded luma of the cell, so a bright cell has a narrow border, and
+MaskIntensity its strength. The mask is light and multiplies the linear color, never below 0. The alpha of the result
+is the alpha of the cell. At the defaults, Size 1 and Stagger 0, the node gives the exact input. A file cannot change the
+default Mix of the base, so the exact input comes from Size 1 and not from Mix 0. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| LEDPanel | Size: PixelSize of the old node (8). Stagger: MaskStagger of the old node (0.5). MaskBorder 0.9 and MaskIntensity 1.25, as the old defaults | The read is at the center of the lit sub pixel, at a texel center: the old read was at a corner of the moved grid with a linear sampler, so the picture moved half a cell and bled across cells. The old `+ 0.005` on every channel is gone, so black stays black and the alpha stays the alpha of the cell. The mask stays at 0 and above: the old MaskIntensity 1.25 gave negative colors on the border. The grid starts next to the composition center in place of the composition origin, so it can move by half a cell |
 
 ## Removed shaders
 

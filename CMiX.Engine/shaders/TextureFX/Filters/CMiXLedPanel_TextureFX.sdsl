@@ -1,0 +1,50 @@
+﻿[Category("Filter.Pattern")]
+[Summary("Shows the input as an LED panel: cells of three sub pixel columns in the color of the cell, with a dark mask around each sub pixel")]
+[Tags("led, panel, screen, subpixel, pixelate, mosaic")]
+shader CMiXLedPanel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The width and the height of a cell in composition texels. A cell holds three sub pixel columns. 1 gives the exact input.
+    [Default(1.0f)]
+    compose ComputeFloat Size;
+
+    // Moves every second cell column and each sub pixel column of a cell up by this part of a cell. 0.5 gives the staggered panel.
+    [Default(0.0f)]
+    compose ComputeFloat Stagger;
+
+    // The width of the dark border of a sub pixel. A bright cell gets a narrower border.
+    [Default(0.9f)]
+    compose ComputeFloat MaskBorder;
+
+    // The strength of the mask. 0 shows the cell colors with no mask.
+    [Default(1.25f)]
+    compose ComputeFloat MaskIntensity;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float size = max(Size.Compute(), 1e-3);
+        float stagger = Stagger.Compute();
+
+        // The position in cells. The grid starts at a composition texel corner next to the composition center.
+        float2 middle = floor(CompositionResolution * 0.5);
+        float2 p = (cuv * CompositionResolution - middle) / size;
+
+        int column = int(floor(p.x));
+        int subPixel = int(floor(p.x * 3)) - 3 * column;
+        float shift = (float(column & 1) + subPixel) * stagger;
+        float row = floor(p.y + shift);
+
+        // The read is at the center of the composition texel that holds the center of the lit sub pixel.
+        float2 center = float2(column + 0.5, row + 0.5 - shift) * size + middle;
+        float4 color = SampleComposition(Texture0, (floor(center) + 0.5) / CompositionResolution);
+
+        // The position in the sub pixel, -1 to 1 on both axes. The value of the cell is a level: it reads the encoded color.
+        float2 local = float2(frac(p.x * 3), frac(p.y + shift)) * 2 - 1;
+        float value = Luma(ToPerceptual(color.rgb));
+        float2 border = saturate(1 - local * local * (MaskBorder.Compute() - value * 0.25));
+        float mask = smoothstep(0, 0.95, border.x * border.y);
+
+        // The mask is light: it multiplies the linear color, never below 0. The alpha of the cell stays.
+        float light = max(1 + (mask - 1) * MaskIntensity.Compute(), 0);
+        return float4(color.rgb * light, color.a);
+    }
+};
