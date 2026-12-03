@@ -1,0 +1,48 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Adds a film grain to the input: one random value per grain and per unit of Time, on the encoded color")]
+[Tags("grain, film grain, noise, stylize")]
+shader CMiXGrain_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The strength of the grain on the encoded color. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The width and the height of a grain, in composition texels. 1 gives one value per composition texel.
+    [Default(1.0f)]
+    compose ComputeFloat Size;
+
+    // The shared time pin. Each whole unit gives a new grain.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives another grain, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // 1 gives one value for the three channels, a grey grain. 0 gives one value per channel, a colored grain.
+    [Default(1.0f)]
+    compose ComputeFloat GreyScale;
+
+    // One value per channel, from -0.5 to 0.5. Each channel and each whole unit of Time has its own third axis of the hash.
+    float3 GrainValues(int2 grain, float seed)
+    {
+        int unit = int(floor(Time.Compute()));
+        float3 values = float3(Hash3(int3(grain, unit * 3), seed),
+                               Hash3(int3(grain, unit * 3 + 1), seed),
+                               Hash3(int3(grain, unit * 3 + 2), seed));
+        return lerp(values, values.xxx, saturate(GreyScale.Compute())) - 0.5;
+    }
+
+    // The grain is a level: it adds to the encoded color, then decodes.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        int2 grain = int2(floor(cuv * CompositionResolution / max(Size.Compute(), 1e-3)));
+        float3 encoded = ToPerceptual(src.rgb) + amount * GrainValues(grain, seed);
+        return float4(ToLinear(max(encoded, 0)), src.a);
+    }
+};

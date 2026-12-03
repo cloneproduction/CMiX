@@ -188,6 +188,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXNeurons_TextureFX.sdsl` | G1, G9 | New. The own file of Neurons. A ray from the view through the pixel, with the composition center on the axis of the view, takes Iterations steps through a field of sine and cosine strands that turn along the ray; the luma of a shade of the end point lerps two colors. The view is the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The ray starts from the float composition position, so a pixel on the edge of a strand can differ between two machines |
 | `Sources/CMiXMandelbrot_TextureFX.sdsl` | G1 | New. The own file of AddonMandelbrot. The composition shows the complex plane around Center, with the composition aspect, zoomed by Zoom. z goes to `z * z + c` for Iterations steps, at most 2000, until it leaves the circle of radius 2; c is the position for the Mandelbrot set and Control for the Julia set, Morph lerps them. The mean of `1 - smoothstep(0, 2, abs(z))` over the steps lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. Near the edge of the set, a float position that differs by a bit can give another value |
 | `Sources/CMiXElectricity_TextureFX.sdsl` | G1, G9 | New. The own file of AddonElectricity. A flash along the horizontal center line moves up and down by a value noise of x and Time from `CMiXNoiseHash`, in place of the noise volume of the old node; a second flash along a diagonal widens the glow. The glow and an ambient glow mix the two colors in linear light, and a glow above 1 adds more light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge of the noise can move the flash by one pixel between two machines: the position of a cell is the floor of a float |
+| `Filters/CMiXGrain_TextureFX.sdsl` | G2, G9 (a hash of the grain and of Time) | New. The own file of Grain. A film grain: one value per grain of Size composition texels from the integer hash of the grain, the whole unit of Time and Seed, one per channel or one for the three channels by GreyScale, added to the encoded color by Amount. The old file returned a random pattern of four channels, warped by a read of the input at another place; its unused code meant a random threshold of the input. The read at another place and the random alpha are gone. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1480,6 +1481,18 @@ only the pins that it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | AddonElectricity | Scale 128, the size of the noise volume of the old wrapper. Time, Height, VertexNoise, GlowStrength, GlowFalloff (GlowFallOff), AmbientGlow and AmbientGlowHeightScale of the old node. ColorA BackgroundColor, ColorB ElectricityColor | The value noise of `CMiXNoiseHash` replaces the noise volume, so no texture is loaded and Seed gives another flash. The light above 1 adds ColorB to the full ColorB: the old lerp extrapolated, so a background that is not black went negative around the flash. The glow is clamped to 0 and above: far from the flash the old glow went below 0, and its square came back as a faint light |
+
+### Grain
+
+Grain gives each grain of Size composition texels three values from the integer hash of the grain, the whole unit of
+Time and Seed, one per channel. GreyScale 1 takes the first value for the three channels, a grey grain; 0 keeps one value
+per channel, a colored grain; a value between is a lerp. The values go from -0.5 to 0.5. The grain is a level: Amount
+times the values adds to the encoded color, and the result decodes, never below 0. The alpha stays. At the default,
+Amount 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Grain | Amount: set by eye, 0.1 to start. Seed: Seed of the old node. GreyScale: 1 when GreyScale of the old node, else 0 | The old node gave no grain on the input: it returned a random pattern of four channels, the alpha too, and read the input only to warp that pattern, at another place of the texture, so it was not tile safe and its Amount and GreyScale did nothing. The integer hash of the composition texel replaces the sine hash of the UV, so the grain is the same on every machine. Time gives a new grain at each whole unit |
 
 ## Removed shaders
 
