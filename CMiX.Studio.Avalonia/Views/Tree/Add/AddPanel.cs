@@ -32,7 +32,6 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
         private readonly Converters.CategoryToneConverter tone = new();
-        private bool closedByCode;
 
         // The Id of the add that the user picked last. A tree has one panel, so the panel keeps it for that tree, for the session.
         private string? lastPickedId;
@@ -44,7 +43,6 @@ namespace CMiX.Studio.Avalonia.Views
 
             PopupClose.SetClosesOnPointerAway(flyout, false);
 
-            flyout.Closed += OnFlyoutClosed;
             list.Picked += OnPicked;
             list.Cancelled += (_, _) => Close();
             list.AttachedToVisualTree += (_, _) => MarkAnchor();
@@ -63,11 +61,6 @@ namespace CMiX.Studio.Avalonia.Views
             add => flyout.Closed += value;
             remove => flyout.Closed -= value;
         }
-
-        public event EventHandler? Picked;
-
-        // Not raised when the code, Escape or a pick closes the panel.
-        public event EventHandler? Dismissed;
 
         // For the tests.
         internal PopupAnchoring? Anchoring => anchoring;
@@ -155,23 +148,13 @@ namespace CMiX.Studio.Avalonia.Views
             if (!flyout.IsOpen)
                 return;
 
-            closedByCode = true;
             flyout.Hide();
-        }
-
-        private void OnFlyoutClosed(object? sender, EventArgs e)
-        {
-            var byCode = closedByCode;
-            closedByCode = false;
-            if (!byCode)
-                Dismissed?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnPicked(object? sender, PickerPickedEventArgs e)
         {
             var add = e.Item.Value as TreeAdd;
             lastPickedId = add?.Id;
-            Picked?.Invoke(this, EventArgs.Empty);
             Close();
 
             // Posted so the popup is gone before the lists change.
