@@ -590,3 +590,14 @@ Collected while the shader steps ran (2026-12-02). Each one is a small change of
 | 6.11 | The vertical Gradient runs top to bottom, as the old node, while the other pins have y up | top to bottom |
 | 6.12 | Wipe Invert reverses the travel of the edge, so Fader 0 still gives A; Softness has two units (heights for the sweeps, mask values for Dissolve and Mask) | as built |
 | 6.13 | WipeRadial Kind is Fade or Circle (the mask); Ripple and BandedSwirl are presets of Amplitude and Twist | as built |
+| 7 A | LEDPanel shows the whole cell color in every sub pixel, as the old node. A pin for real red, green and blue sub pixels? | as the old node |
+| 7 A | WhiteNoise (the old MyNoise) is its own file; it repeats Noise Kind White with a Morph and a grain Size | its own file, as the plan |
+| 7 B | Drago and FilmicU2 are own files; as curves of ToneMapping and ToneMappingChannel they would remove the copied exposure line | own files |
+| 7 B | Scanline keeps the alpha and has no Alpha Shift; MapColor2D maps Tone and RedBlue onto 0 to 1; SiftHSV replaces by two Amount pins; ConvertColorSpace forces no 16 bit output; Lomograph gates BlackWhite and E6C41 by Effect | as built |
+| 7 C | The unbounded warps (Mirror, Kaleidoscope, Droste, Tunnels, CartesianToPolar) and Muffy get the exact input from Amount 0; a value between smears | Amount 0 |
+| 7 C | Kaleidoscope: the fold is around Center (the old one around a point off the centre); the control map on Input 2 stays; CRT clamps at the curved corners (Lottes drew them black) | as built |
+| 7 D | BlurGlow, Cartoon, Metallica, BlurNoise, ToneMapping, Lens, Wave and others have an Amount pin so the default is the exact input; it overlaps with Mix of the base. Keep Amount, or drop it and set the effect at full strength by default? | Amount kept |
+| 7 D | Frost hashes the composition texel when Input 2 is empty; Emboss reads the height from Input 2 or the input; BlurNoise reads three paths for its relief (96 reads); RemoveGrain splits Width into Mip, EdgeMip and Falloff | as built |
+| 7 E | TexCoord writes R32G32B32A32_Float (a 16 bit float cannot hold a texel position at 4K); Grain defaults to a grey grain | as built |
+| 7 F | DisplaceEcho moves B by Speed times (1 - Fader) so Fader 1 gives B exactly; at a long trail the trails move slowly. The other choice is Speed at every Fader, as the old node, which breaks the exact B rule for this feedback file only | exact B |
+| 7 F | ThresholdDiscard shows B where the key is (the old node kept A there; the preset uses Invert 1); DisplaceEcho reads its map as data; Blood with Drip 0 equals Slide; WaveScrawler has no pin for the old moving pole | as built |
