@@ -36,7 +36,7 @@
     <Thickness x:Key="ScrollBarGutter">0,0,8,0</Thickness>
     <x:Double x:Key="SeparatorSize">0.5</x:Double>
     <!-- The least width of the visible panel of every menu and popup, without the margin of the shadow.
-         More content makes it wider. A popup can follow the width of its toggle instead: TogglePopup.MatchesToggleWidth. -->
+         More content makes it wider. A popup can follow the width of its button instead: PopupWidth.MatchesButton. -->
     <x:Double x:Key="PopupMinWidth">200</x:Double>
     <!-- The most width of the visible panel of a popup at a place (see PopupWidth). A longer row ends with an ellipsis. -->
     <x:Double x:Key="PopupMaxWidth">400</x:Double>

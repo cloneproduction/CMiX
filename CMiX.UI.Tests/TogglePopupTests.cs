@@ -276,7 +276,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(expectedOpen, list.GetLogicalDescendants().OfType<Popup>().Single().IsOpen);
         }
 
-        // The width: at least PopupMinWidth, or as wide as the toggle when MatchesToggleWidth is set (see PopupWidth).
+        // The width: at least PopupMinWidth, or as wide as the toggle when PopupWidth.MatchesButton is set.
 
         [AvaloniaFact]
         public void Open_ShortContent_IsAtLeastTheMinimumWidth()
@@ -295,19 +295,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void MatchesToggleWidth_ShortContent_MakesThePopupAsWideAsTheToggle()
+        public void MatchesButton_ShortContent_MakesThePopupAsWideAsTheToggle()
         {
-            var (_, toggle, popup) = ShowOpen(new TextBlock { Text = "Short" }, p => TogglePopup.SetMatchesToggleWidth(p, true));
+            var (_, toggle, popup) = ShowOpen(new TextBlock { Text = "Short" }, p => PopupWidth.SetMatchesButton(p, true));
 
-            Assert.True(PopupWidth.GetMatchesButton(popup));
             Assert.Equal(toggle.Bounds.Width, PanelWidth(popup));
             Assert.True(double.IsNaN(popup.Width));
         }
 
         [AvaloniaFact]
-        public void MatchesToggleWidth_ANewToggleWidth_ResizesThePopupOnTheNextOpen()
+        public void MatchesButton_ANewToggleWidth_ResizesThePopupOnTheNextOpen()
         {
-            var (window, toggle, popup) = ShowOpen(new TextBlock { Text = "Short" }, p => TogglePopup.SetMatchesToggleWidth(p, true), toggleWidth: 120);
+            var (window, toggle, popup) = ShowOpen(new TextBlock { Text = "Short" }, p => PopupWidth.SetMatchesButton(p, true), toggleWidth: 120);
             toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
 

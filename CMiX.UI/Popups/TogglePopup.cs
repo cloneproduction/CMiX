@@ -13,8 +13,8 @@ namespace CMiX.UI.Popups
     // The popup is open while the toggle is checked. The popup has the toggle as its placement target, no light dismiss,
     // and the place UnderButton: PopupAnchoring places it and PopupClose closes it.
     // The way the popup closes is set with ClosesOnPointerAway and PointerAwayDistance (see below).
-    // The width follows PopupWidth. With MatchesToggleWidth the card is as wide as the toggle:
-    //     <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}" ui:TogglePopup.MatchesToggleWidth="True">
+    // The width follows PopupWidth. With PopupWidth.MatchesButton the card is as wide as the toggle:
+    //     <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}" ui:PopupWidth.MatchesButton="True">
     // The toggle has the class DropdownClass while the hook is on, so ToggleButton.Dropdown.axaml joins it to its dropdown.
     public static class TogglePopup
     {
@@ -28,13 +28,6 @@ namespace CMiX.UI.Popups
 
         public static void SetToggle(Popup popup, ToggleButton? value) => popup.SetValue(ToggleProperty, value);
         public static ToggleButton? GetToggle(Popup popup) => popup.GetValue(ToggleProperty);
-
-        // True: the card is as wide as its toggle when the popup opens (PopupWidth.MatchesButton).
-        public static readonly AttachedProperty<bool> MatchesToggleWidthProperty =
-            AvaloniaProperty.RegisterAttached<Popup, bool>("MatchesToggleWidth", typeof(TogglePopup));
-
-        public static void SetMatchesToggleWidth(Popup popup, bool value) => popup.SetValue(MatchesToggleWidthProperty, value);
-        public static bool GetMatchesToggleWidth(Popup popup) => popup.GetValue(MatchesToggleWidthProperty);
 
         // True (the default): the popup closes when the pointer is farther than PointerAwayDistance from the popup and from the toggle.
         // False: only a press outside the popup, a click on a button of it, or the toggle closes it.
@@ -56,7 +49,6 @@ namespace CMiX.UI.Popups
         static TogglePopup()
         {
             ToggleProperty.Changed.AddClassHandler<Popup>(OnToggleChanged);
-            MatchesToggleWidthProperty.Changed.AddClassHandler<Popup>((popup, e) => PopupWidth.SetMatchesButton(popup, e.GetNewValue<bool>()));
             ClosesOnPointerAwayProperty.Changed.AddClassHandler<Popup>((popup, e) => PopupClose.SetClosesOnPointerAway(popup, e.GetNewValue<bool>()));
             PointerAwayDistanceProperty.Changed.AddClassHandler<Popup>((popup, e) => PopupClose.SetPointerAwayDistance(popup, e.GetNewValue<double>()));
         }

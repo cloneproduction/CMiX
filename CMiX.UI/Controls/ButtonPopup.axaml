@@ -16,7 +16,7 @@
 
         <Popup
             ui:TogglePopup.ClosesOnPointerAway="{Binding ClosesOnPointerAway, ElementName=buttonPopup}"
-            ui:TogglePopup.MatchesToggleWidth="True"
+            ui:PopupWidth.MatchesButton="True"
             ui:TogglePopup.PointerAwayDistance="{Binding PointerAwayDistance, ElementName=buttonPopup}"
             ui:TogglePopup.Toggle="{Binding ElementName=popupToggle}">
             <ui:DropdownFrame>
