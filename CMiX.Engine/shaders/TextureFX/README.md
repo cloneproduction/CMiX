@@ -171,6 +171,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXCartesianToPolar_TextureFX.sdsl` | G5 unbounded | New. The own file of CartesianToPolar. The angle around Center, in composition heights, reads x of the input and the distance reads y, with Squeeze, Zoom, Lens and Twirl on the distance, one read. The input repeats in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the polar read reads across the composition |
 | `Filters/CMiXTransformColorChannel_TextureFX.sdsl` | G5 bounded | New. The own file of TransformColorChannel. Four reads, each at a position that its own matrix moves around the composition center, as the Transform of the base: the three components of Space and the alpha, or the black in CMYK. HSV, HSL and CMYK work on the encoded color. The identity matrices give the exact input | the largest translation of the four matrices times R, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. A rotation or a scale in a matrix is single machine, as the Transform rotation and scale |
 | `Filters/CMiXAnaglyph_TextureFX.sdsl` | G5 bounded, Mip | New. The own file of Anaglyph. The depth is a value of the input itself at the mip level Mip. Red reads at the offset `-Shift * (depth - Neutral)` along x, green and blue at the opposite offset, in composition heights: three reads. Shift 0 gives the exact input | `abs(Shift) * max(Neutral, 1 - Neutral) * R.y`, plus `2 ^ Mip`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
+| `Filters/CMiXMuffy_TextureFX.sdsl` | G5 bounded | New. The own file of Muffy. The read moves along x by a sine of x and along y by a sine of y, in composition heights from the composition center, one read. A read past the edge mirrors back into the input in the position math, so the read clamps. Amount 0 gives the exact input | `abs(Amount) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1211,6 +1212,18 @@ only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Anaglyph | Shift `Boost / 256 * a` of the old node. Neutral: Distance of the old node (0.1). DepthRead Red. Mip `1 + MapBlur * log2(max R)` of the old node | The alpha is the larger alpha of the two reads: the old node added them, up to 2. The mip level is a level of the composition: the old one came from the size of the view, so two tiles read two levels. The node asks for the mips of the input: the old one asked for the mips of Texture1, which it did not read. The depth is a level, so it reads the encoded color |
+
+### Muffy
+
+Muffy takes the position of the pixel in composition heights from the composition center, y up, and moves the read by
+`Amount * sin(2 pi (Frequency * position + Phase))` on each axis: x by a sine of x, y by a sine of y, so the picture
+ripples in rings along each axis. A radial ripple around one center is Rings of Lens. A read past the edge mirrors back
+into the input in the position math, as a mirror sampler, so a tile is never wrapped. At the default, Amount 0, the node
+gives the exact input. A row names only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Muffy | Amount `2 * RingAmount` of the old node (5 at its default). Frequency `(10 * RingSize.x / (2 pi a), 10 * RingSize.y / (2 pi))` of the old node (`(3.18 / a, 3.18)` at its default) | One Amount in composition heights moves x and y alike: the old move was a part of the width in x and of the height in y. The move has the same size over the whole composition: the old factor `1 + cos(uv)` made it smaller toward the right and the bottom edge. The waves start at the composition center, not at the top left corner. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
 
 ### Droste
 

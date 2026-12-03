@@ -1,0 +1,35 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Moves the read of the input along x by a sine of x and along y by a sine of y, so the picture ripples in rings along each axis")]
+[Tags("muffy, ripple, rings, sine, distort")]
+shader CMiXMuffy_TextureFX : CMiXFilterBase
+{
+    // The largest move of the read, in composition heights. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The number of waves per composition height, along x and along y.
+    [Default(3.0f, 3.0f)]
+    compose ComputeFloat2 Frequency;
+
+    // Moves the waves along x and along y, in cycles. At 0 a wave starts at the composition center.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Phase;
+
+    // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.
+    float2 MirrorInside(float2 uv)
+    {
+        return 1 - abs(1 - 2 * frac(uv * 0.5));
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        // The position in composition heights from the composition center, y up.
+        float2 position = (cuv - 0.5) * Aspect() * float2(1, -1);
+        float2 offset = amount * sin(6.28318531 * (Frequency.Compute() * position + Phase.Compute()));
+        return SampleComposition(Texture0, MirrorInside(cuv + HeightsToUV(offset)));
+    }
+};
