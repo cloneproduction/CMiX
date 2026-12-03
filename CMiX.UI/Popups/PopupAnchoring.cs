@@ -375,14 +375,16 @@ namespace CMiX.UI.Popups
         public static Control? CardAround(Control control) =>
             control.GetVisualAncestors().OfType<Control>().FirstOrDefault(part => part.Name == "PART_Surface" && part.TemplatedParent is PopupSurface);
 
-        // Only UnderButton is joined to its button.
+        // Only UnderButton is joined to its button. A card with a tip is apart from its button, so it keeps all its corners.
         private PopupSide? JoinedSideOf(PlacementResult result)
         {
-            if (place == PopupPlace.UnderButton)
+            if (place == PopupPlace.UnderButton && !ShowsTip())
                 return result.Side;
 
             return null;
         }
+
+        private bool ShowsTip() => options != null && PopupTip.GetShows(options);
 
         // The button shows the join: the class DropdownUpClass while the card is above it.
         private void JoinButton(Control button, PlacementResult result)
@@ -404,17 +406,17 @@ namespace CMiX.UI.Popups
             return GetAlignment(options);
         }
 
-        // UnderButton is joined to its button. The other places touch their anchor. A tip adds its depth, so the tip touches the anchor.
+        // A card with a tip is the depth of the tip away from its anchor, so the tip touches the anchor. Else UnderButton is joined to its
+        // button, and the other places touch their anchor.
         private double GapOf(Control target)
         {
-            var gap = 0d;
+            if (ShowsTip())
+                return PopupTip.Depth;
+
             if (place == PopupPlace.UnderButton)
-                gap = ThemeResource.Get(target, "SpacingStitched", 0d);
+                return ThemeResource.Get(target, "SpacingStitched", 0d);
 
-            if (options != null && PopupTip.GetShows(options))
-                gap += PopupTip.Depth;
-
-            return gap;
+            return 0;
         }
 
         // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideRow.
@@ -466,6 +468,7 @@ namespace CMiX.UI.Popups
 
             ApplyWidth(child);
             GiveTitle(child);
+            GiveTip(child, result);
 
             if (followedChild != child)
             {
@@ -514,6 +517,16 @@ namespace CMiX.UI.Popups
             var title = PopupTitle.GetText(flyout);
             if (PopupTitle.GetText(child) != title)
                 PopupTitle.SetText(child, title);
+        }
+
+        // A menu shows its tip on its frame. A PopupCard gets its tip from its use (see PopupCard.Place).
+        private void GiveTip(Control child, PlacementResult result)
+        {
+            if (!ShowsTip())
+                return;
+
+            var frame = child as PopupFrame ?? child.GetVisualDescendants().OfType<PopupFrame>().FirstOrDefault();
+            frame?.Place(result);
         }
 
         private void OnOpened(object? sender, EventArgs e)

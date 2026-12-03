@@ -10,7 +10,7 @@
     d:DesignWidth="400">
 
     <Modulation:UserControlModulatable.Resources>
-        <!-- A menu row bound to a ModulatorOutputChoice. The assigned row is the current row: the menu opens with it under the pointer. -->
+        <!-- A menu row bound to a ModulatorOutputChoice. The assigned row is the current row. -->
         <ControlTheme x:Key="MenuItemModulatorOutput" TargetType="MenuItem" BasedOn="{StaticResource MenuItemContext}">
             <Setter Property="Header" Value="{Binding Label}" />
             <Setter Property="IsChecked" Value="{Binding IsAssigned}" />
@@ -51,7 +51,8 @@
             <MenuFlyout
                 FlyoutPresenterTheme="{StaticResource MenuFlyoutPresenterDefault}"
                 ItemContainerTheme="{StaticResource MenuItemModulatorOutput}"
-                ui:PopupAnchoring.Place="UnderCursor"
+                ui:PopupAnchoring.Place="UnderButton"
+                ui:PopupTip.Shows="True"
                 ui:PopupTitle.Text="Assign Modulator" />
         </Button.Flyout>
     </Button>

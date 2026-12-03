@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace CMiX.UI.Popups
@@ -86,6 +87,38 @@ namespace CMiX.UI.Popups
                 PopupSide.Left => new[] { new Point(Depth, 0), new Point(0, middle), new Point(Depth, Base) },
                 _ => new[] { new Point(Overlap, 0), new Point(Depth + Overlap, middle), new Point(Overlap, Base) },
             };
+        }
+
+        // Puts the tip on the outside of an edge of the card box, with its base on the border. The offset is the distance from the start
+        // of the edge (its left or its top end) to the middle of the tip. The tip must be a child of the card box.
+        public void Place(PopupSide edge, double offset)
+        {
+            var along = offset - Base / 2;
+            var outside = -Depth;
+            Edge = edge;
+            switch (edge)
+            {
+                case PopupSide.Top:
+                    HorizontalAlignment = HorizontalAlignment.Left;
+                    VerticalAlignment = VerticalAlignment.Top;
+                    Margin = new Thickness(along, outside, 0, 0);
+                    break;
+                case PopupSide.Bottom:
+                    HorizontalAlignment = HorizontalAlignment.Left;
+                    VerticalAlignment = VerticalAlignment.Bottom;
+                    Margin = new Thickness(along, 0, 0, outside);
+                    break;
+                case PopupSide.Left:
+                    HorizontalAlignment = HorizontalAlignment.Left;
+                    VerticalAlignment = VerticalAlignment.Top;
+                    Margin = new Thickness(outside, along, 0, 0);
+                    break;
+                default:
+                    HorizontalAlignment = HorizontalAlignment.Right;
+                    VerticalAlignment = VerticalAlignment.Top;
+                    Margin = new Thickness(0, along, outside, 0);
+                    break;
+            }
         }
 
         protected override Size MeasureOverride(Size availableSize) => SizeOf(Edge);

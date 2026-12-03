@@ -180,7 +180,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Open(setup, PopupPlace.UnderButton, PopupAnchor.Button(setup.Anchor), new AddPanelOptions(null) { ShowsTip = true });
 
             var box = BoxOf(setup);
-            Assert.Equal(100 + 24 + Stitched + PopupTip.Depth, box.Y, 0.51);
+            Assert.Equal(100 + 24 + PopupTip.Depth, box.Y, 0.51);
             Assert.Equal(PopupSide.Top, setup.Panel.Card.TipEdge);
             Assert.Equal(80 - box.X, setup.Panel.Card.TipOffset, 0.51);
         }

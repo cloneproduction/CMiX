@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 
 namespace CMiX.UI.Popups
@@ -35,6 +36,32 @@ namespace CMiX.UI.Popups
             set => SetValue(PanelMinWidthProperty, value);
         }
 
+        private PopupTip? tip;
+        private PlacementResult? tipPlace;
+
         protected override Type StyleKeyOverride => typeof(PopupFrame);
+
+        // Shows the tip on the edge and at the offset that the placement gives. PopupAnchoring calls it when PopupTip.Shows is set.
+        public void Place(PlacementResult result)
+        {
+            tipPlace = result;
+            UpdateTip();
+        }
+
+        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+        {
+            base.OnApplyTemplate(e);
+            tip = e.NameScope.Find<PopupTip>("PART_Tip");
+            UpdateTip();
+        }
+
+        private void UpdateTip()
+        {
+            if (tip == null || tipPlace is not { } result)
+                return;
+
+            tip.Place(result.TipEdge, result.TipOffset);
+            tip.IsVisible = true;
+        }
     }
 }

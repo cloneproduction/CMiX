@@ -15,6 +15,14 @@
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}"
                         ui:EditCycle.IsLoop="True" />
+                    <!-- The tip shows when the popup has PopupTip.Shows. See PopupFrame.Place. -->
+                    <ui:PopupSurface.Overlay>
+                        <ui:PopupTip
+                            Name="PART_Tip"
+                            Fill="{DynamicResource SurfacePopupBrush}"
+                            Stroke="{DynamicResource OutlinePopupBrush}"
+                            IsVisible="False" />
+                    </ui:PopupSurface.Overlay>
                 </ui:PopupSurface>
             </ControlTemplate>
         </Setter>

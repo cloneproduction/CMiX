@@ -223,7 +223,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The dot of the assign button of a Blur, with a Random and an FFT modulator. A pick assigns another output.
-        // With an assigned output, the menu opens with the row of that output under the pointer.
+        // The menu opens under the dot. With an assigned output, the row of that output is checked.
         private Shown ShowModulatorDot(Action<Blur> prepare)
         {
             var provider = TestServiceProviderFactory.Create();
@@ -233,7 +233,8 @@ namespace CMiX.Studio.Avalonia.Tests
             prepare(blur);
 
             var view = new Views.Blur { DataContext = blur };
-            var window = ShowWindow(view, 900, 900);
+            // The dot is at the right edge of the view. A window of the width of the screen holds the card, which stops at the edge of the screen.
+            var window = ShowWindow(view, 1920, 900);
             var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(button => button.DataContext == blur.Strength);
             var button = assign.FindControl<Button>("assignButton")!;
             var modulatorBefore = blur.Strength.BoundModulator;

@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -206,6 +207,9 @@ namespace CMiX.Studio.Avalonia.Tests
         // The headless screen is 1920 wide. A window of the full width puts the assign button near the right edge of the screen.
         private const double ScreenWidth = 1920;
 
+        // The headless screen is 1280 high.
+        private const double ScreenHeight = 1280;
+
         private static PixelRect ScreenRectOf(Visual visual, Thickness inset)
         {
             var topLeft = visual.PointToScreen(new Point(inset.Left, inset.Top));
@@ -213,9 +217,67 @@ namespace CMiX.Studio.Avalonia.Tests
             return new PixelRect(topLeft, new PixelSize((int)size.Width, (int)size.Height));
         }
 
-        // A Redis modulator with a long address gives a long row. The menu opens on the dot, the row of the address under the pointer.
+        // The dot of the Strength is at the top of the view. The view starts at the given height in a window of the size of the screen.
+        // A press on the dot opens the menu.
+        private (Window Window, Button Button, PopupFrame Frame) PressTheDot(double viewTop)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            blur.ModulatorManager.AddItem(typeof(RandomModulator));
+            blur.ModulatorManager.AddItem(typeof(FFTModulator));
+            // The view is narrower than the window, so the card has room on the right of the dot.
+            var view = new Views.Blur { DataContext = blur, Width = 900, HorizontalAlignment = HorizontalAlignment.Left };
+            var content = new Border { Padding = new Thickness(0, viewTop, 0, 0), Child = view };
+            var window = windows.Add(new Window { Content = content, Width = ScreenWidth, Height = ScreenHeight });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
+            var button = assign.FindControl<Button>("assignButton")!;
+
+            PointerInput.Press(window, button, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(button.Flyout!.IsOpen);
+            var presenter = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single();
+            return (window, button, presenter.GetVisualDescendants().OfType<PopupFrame>().First());
+        }
+
+        private static PopupTip TipOf(PopupFrame frame) => frame.GetVisualDescendants().OfType<PopupTip>().Single();
+
+        private static double MiddleXOnScreen(Visual visual) => visual.PointToScreen(new Point(visual.Bounds.Width / 2, 0)).X;
+
         [AvaloniaFact]
-        public void Press_TheDotNearTheRightEdgeWithALongRow_KeepsThePointerInTheCardAndStaysOpenOnASmallMove()
+        public void Press_TheDotWithRoomBelow_OpensTheMenuUnderTheDotWithATipUpOnTheMiddleOfTheDot()
+        {
+            var (_, button, frame) = PressTheDot(0);
+
+            var card = ScreenRectOf(frame, PopupFrame.ShadowMargin);
+            var dot = ScreenRectOf(button, default);
+            var tip = TipOf(frame);
+            Assert.True(card.Y >= dot.Bottom, $"The card {card} covers the dot {dot}.");
+            Assert.True(tip.IsVisible);
+            Assert.Equal(PopupSide.Top, tip.Edge);
+            Assert.Equal(MiddleXOnScreen(button), MiddleXOnScreen(tip), 1.0);
+            Assert.Null(PopupAnchoring.GetJoinedSide(frame));
+        }
+
+        [AvaloniaFact]
+        public void Press_TheDotNearTheBottomOfTheScreen_OpensTheMenuAboveTheDotWithATipDown()
+        {
+            var (_, button, frame) = PressTheDot(ScreenHeight - 100);
+
+            var card = ScreenRectOf(frame, PopupFrame.ShadowMargin);
+            var dot = ScreenRectOf(button, default);
+            var tip = TipOf(frame);
+            Assert.True(card.Bottom <= dot.Y, $"The card {card} is not above the dot {dot}.");
+            Assert.Equal(PopupSide.Bottom, tip.Edge);
+            Assert.Equal(MiddleXOnScreen(button), MiddleXOnScreen(tip), 1.0);
+            Assert.False(button.Classes.Contains(TogglePopup.DropdownUpClass));
+        }
+
+        // A Redis modulator with a long address gives a long row. The card stops at the margin of the screen, and the tip still points at the dot.
+        [AvaloniaFact]
+        public void Press_TheDotNearTheRightEdgeWithALongRow_KeepsTheTipOnTheDotAndStaysOpenOnASmallMove()
         {
             var provider = TestServiceProviderFactory.Create();
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
@@ -228,8 +290,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Bind(blur, typeof(RedisFloatModulator));
 
             var view = new Views.Blur { DataContext = blur };
-            // The room above the view lets the card put the assigned row at the height of the dot.
-            var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(0, 300, 0, 0), Child = view }, Width = ScreenWidth, Height = 1000 });
+            var window = windows.Add(new Window { Content = view, Width = ScreenWidth, Height = 1000 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single(b => b.DataContext == blur.Strength);
@@ -243,12 +304,12 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(button.Flyout!.IsOpen);
             var presenter = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single();
             var frame = presenter.GetVisualDescendants().OfType<PopupFrame>().First();
-            var row = presenter.GetVisualDescendants().OfType<MenuItem>().Single(item => item.IsChecked);
-            var pointer = window.PointToScreen(press);
-            Assert.True(ScreenRectOf(frame, PopupFrame.ShadowMargin).Contains(pointer), $"The pointer {pointer} is outside the card {ScreenRectOf(frame, PopupFrame.ShadowMargin)}.");
-            // At the edge of the screen the card stops at its margin, so only the height of the row holds the pointer.
-            var rowRect = ScreenRectOf(row, default);
-            Assert.True(pointer.Y >= rowRect.Y && pointer.Y < rowRect.Bottom, $"The pointer {pointer} is not at the height of the assigned row {rowRect}.");
+            // The card stops at the margin of the screen and the tip stops at the inset of the corner, so the tip is on the dot, not on its middle.
+            var card = ScreenRectOf(frame, PopupFrame.ShadowMargin);
+            var dot = ScreenRectOf(button, default);
+            var tip = MiddleXOnScreen(TipOf(frame));
+            Assert.True(card.Right <= ScreenWidth, $"The card {card} goes over the right edge of the screen.");
+            Assert.True(tip > dot.X && tip < dot.Right, $"The tip at {tip} is not on the dot {dot}.");
 
             PointerInput.Move(window, press + new Point(-6, 4));
 

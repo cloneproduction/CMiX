@@ -331,7 +331,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_UnderButtonWithATip_GrowsTheGapByTheDepthOfTheTip()
+        public void Use_UnderButtonWithATip_PutsTheCardTheDepthOfTheTipAwayAndJoinsNothing()
         {
             var (window, button) = Show();
             var card = new Border { Height = 40 };
@@ -343,7 +343,9 @@ namespace CMiX.UI.Tests
             popup.Open();
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(20 + 24 + Stitched + PopupTip.Depth, RectIn(window, card).Y, 0.51);
+            Assert.Equal(20 + 24 + PopupTip.Depth, RectIn(window, card).Y, 0.51);
+            Assert.Null(PopupAnchoring.GetJoinedSide(popup));
+            Assert.Null(PopupAnchoring.GetJoinedSide(button));
         }
 
         [AvaloniaFact]

@@ -509,8 +509,8 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 
 | Place | Anchor | Where the card goes | Users |
 |---|---|---|---|
-| `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. | ComboBox lists, toggle popups, the main menu bar, the + of the tree |
-| `UnderCursor` | `PopupAnchor.Point` | The anchor row on the point: the current row, else the row used last (`MenuAnchor`), else the default row. | Context menus, Shift+A, W, the modulator dot, Resolve Sync |
+| `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the + of the tree, the modulator dot (with a tip) |
+| `UnderCursor` | `PopupAnchor.Point` | The anchor row on the point: the current row, else the row used last (`MenuAnchor`), else the default row. | Context menus, Shift+A, W, Resolve Sync |
 | `BesideRow` | `PopupAnchor.Row` | Beside the card that holds the row, the first row (or the search field) at the height of the row. Left when there is no room on the right. | Submenus, the Add panel of a row, Ctrl+Right |
 
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
@@ -541,7 +541,7 @@ The rules that the shared parts keep:
 A tooltip and the Add panel use one card. A menu uses the same colors. These parts are in CMiX.UI:
 
 - `PopupCard` is the content of a tooltip or a panel: a dark card with an outline of `OutlineThickness`, the room of `PopupFrame.ShadowMargin` around it for the tip, and a tip that is hidden until the placement shows it. Its colors are the tokens `SurfacePopupBrush` and `OutlinePopupBrush` (`OutlineTooltipBrush` for a tooltip). Its padding is the token `PopupCardPadding`. `PopupFrame` has the same fill and outline, so a menu and a card look alike.
-- `PopupTip` is the small triangle on one edge of the card. `PopupCard.Place` puts it on the edge that faces the anchor, at the offset that the placement gives.
+- `PopupTip` is the small triangle on one edge of the card. `PopupCard.Place` puts it on the edge that faces the anchor, at the offset that the placement gives. A menu with `PopupTip.Shows` has the tip on its `PopupFrame`: `PopupAnchoring` calls `PopupFrame.Place`.
 - `PopupPlacement.Place` is the one rule that puts a card next to an anchor. It has no UI, so a test can check numbers. It takes the anchor, the size of the card, the room that the card may use, the wanted side (top, bottom, left or right), the gap (8) and the margin (8). The card goes on the wanted side. With no room there, it goes on the opposite side. With room on neither side, it goes on the side with more room. Along the side, the card follows a point (`Along`), stops at the margin, and the tip keeps pointing at the point.
 - `PopupAnchoring` applies the rule to a tooltip, a popup, a flyout or a context menu. Avalonia asks for the place with a callback and gives the size of the popup and the control. `PopupAnchoring` turns them into a request, runs the rule, and gives the corner of the card back. The coordinates are those of the window of the control, in device independent pixels. For a control inside a menu, the window is the popup of the menu. The room is the working area of the screen of the control. A popup is larger than its card by the room around the card (`PopupFrame.ShadowMargin`, where the tip lies), and `PopupAnchoring` takes that room out.
 

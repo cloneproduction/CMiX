@@ -5,7 +5,6 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
 
 namespace CMiX.UI.Popups
 {
@@ -69,39 +68,6 @@ namespace CMiX.UI.Popups
                 UpdateTip();
         }
 
-        // The tip is a child of the card box. It sits on the outside of its edge, with its base on the border, and is moved along the
-        // edge by its margin.
-        private void UpdateTip()
-        {
-            if (tip == null)
-                return;
-
-            var along = TipOffset - PopupTip.Base / 2;
-            var outside = -PopupTip.Depth;
-            tip.Edge = TipEdge;
-            switch (TipEdge)
-            {
-                case PopupSide.Top:
-                    tip.HorizontalAlignment = HorizontalAlignment.Left;
-                    tip.VerticalAlignment = VerticalAlignment.Top;
-                    tip.Margin = new Thickness(along, outside, 0, 0);
-                    break;
-                case PopupSide.Bottom:
-                    tip.HorizontalAlignment = HorizontalAlignment.Left;
-                    tip.VerticalAlignment = VerticalAlignment.Bottom;
-                    tip.Margin = new Thickness(along, 0, 0, outside);
-                    break;
-                case PopupSide.Left:
-                    tip.HorizontalAlignment = HorizontalAlignment.Left;
-                    tip.VerticalAlignment = VerticalAlignment.Top;
-                    tip.Margin = new Thickness(outside, along, 0, 0);
-                    break;
-                default:
-                    tip.HorizontalAlignment = HorizontalAlignment.Right;
-                    tip.VerticalAlignment = VerticalAlignment.Top;
-                    tip.Margin = new Thickness(0, along, outside, 0);
-                    break;
-            }
-        }
+        private void UpdateTip() => tip?.Place(TipEdge, TipOffset);
     }
 }
