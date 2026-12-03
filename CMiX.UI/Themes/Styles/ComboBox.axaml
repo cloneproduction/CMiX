@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ControlTheme x:Key="ComboBoxToggle" TargetType="ToggleButton">
-        <Setter Property="ClickMode" Value="Press" />
+        <Setter Property="ui:PopupPressDrag.Opens" Value="True" />
         <Setter Property="Focusable" Value="True" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />

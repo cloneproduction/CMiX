@@ -112,6 +112,15 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void SetToggle_AToggle_SetsOpensOnTheToggle()
+        {
+            var (_, toggle, _) = Show();
+
+            Assert.True(PopupPressDrag.GetOpens(toggle));
+            Assert.Equal(ClickMode.Press, toggle.ClickMode);
+        }
+
+        [AvaloniaFact]
         public void Open_ThePopup_ChecksAndUnchecksTheToggle()
         {
             var (_, toggle, popup) = Show();

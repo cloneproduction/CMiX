@@ -34,6 +34,31 @@ namespace CMiX.UI.Popups
 
         public static void SetIsRow(Control control, bool value) => control.SetValue(IsRowProperty, value);
 
+        // True on a control that opens a popup on a press. It puts a Button in ClickMode.Press.
+        // The Button.Flyout hook, TogglePopup and the ComboBox style set it. A button that opens a popup in code sets it in its XAML.
+        public static readonly AttachedProperty<bool> OpensProperty =
+            AvaloniaProperty.RegisterAttached<Control, bool>("Opens", typeof(PopupPressDrag));
+
+        public static bool GetOpens(Control control) => control.GetValue(OpensProperty);
+
+        public static void SetOpens(Control control, bool value) => control.SetValue(OpensProperty, value);
+
+        static PopupPressDrag()
+        {
+            OpensProperty.Changed.AddClassHandler<Button>(OnOpensChanged);
+        }
+
+        private static void OnOpensChanged(Button button, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.GetNewValue<bool>())
+            {
+                button.SetCurrentValue(Button.ClickModeProperty, ClickMode.Press);
+                return;
+            }
+
+            button.SetCurrentValue(Button.ClickModeProperty, Button.ClickModeProperty.GetDefaultValue(button.GetType()));
+        }
+
         // The release picks a row that is not a ComboBoxItem, a ListBoxItem, a MenuItem or a Button with this event. The list of the row picks it.
         public static readonly RoutedEvent<RoutedEventArgs> PickEvent =
             RoutedEvent.Register<RoutedEventArgs>("Pick", RoutingStrategies.Bubble, typeof(PopupPressDrag));
@@ -69,7 +94,7 @@ namespace CMiX.UI.Popups
         private static void OnFlyoutChanged(Button button, AvaloniaPropertyChangedEventArgs e)
         {
             if (e.NewValue != null)
-                button.SetCurrentValue(Button.ClickModeProperty, ClickMode.Press);
+                button.SetCurrentValue(OpensProperty, true);
         }
 
         private static void OnPopupIsOpenChanged(Popup popup, AvaloniaPropertyChangedEventArgs e)

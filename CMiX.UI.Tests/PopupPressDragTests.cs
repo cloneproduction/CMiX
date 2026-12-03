@@ -105,6 +105,47 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Opens_True_PutsAButtonInClickModePress()
+        {
+            var button = new Button();
+
+            PopupPressDrag.SetOpens(button, true);
+
+            Assert.Equal(ClickMode.Press, button.ClickMode);
+        }
+
+        [AvaloniaFact]
+        public void Opens_False_GivesTheDefaultClickModeBack()
+        {
+            var button = new ToggleButton();
+            PopupPressDrag.SetOpens(button, true);
+
+            PopupPressDrag.SetOpens(button, false);
+
+            Assert.Equal(ClickMode.Release, button.ClickMode);
+        }
+
+        [AvaloniaFact]
+        public void Flyout_OnAButton_SetsOpens()
+        {
+            var button = new Button { Flyout = new MenuFlyout() };
+
+            Assert.True(PopupPressDrag.GetOpens(button));
+            Assert.Equal(ClickMode.Press, button.ClickMode);
+        }
+
+        [AvaloniaFact]
+        public void ComboBox_TheToggleOfItsTheme_HasOpens()
+        {
+            var (_, combo) = ShowCombo();
+
+            var toggle = combo.GetVisualDescendants().OfType<ToggleButton>().First();
+
+            Assert.True(PopupPressDrag.GetOpens(toggle));
+            Assert.Equal(ClickMode.Press, toggle.ClickMode);
+        }
+
+        [AvaloniaFact]
         public void ComboBox_ClickWithoutDrag_KeepsThePopupOpen()
         {
             var (window, combo) = ShowCombo();

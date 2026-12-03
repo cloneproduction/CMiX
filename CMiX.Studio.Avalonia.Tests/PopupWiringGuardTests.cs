@@ -36,6 +36,13 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex PlacementSetter = new(
             @"Property\s*=\s*""(?:(?:Popup|PopupFlyoutBase|Flyout|MenuFlyout|ContextMenu)\.)?(?:Placement|HorizontalOffset|VerticalOffset)""");
 
+        // A button that anchors a popup in code. Group 1 is the argument.
+        private static readonly Regex ButtonAnchor = new(@"\bPopupAnchor\.Button\(\s*([^()]*?)\s*\)");
+
+        // The opening tag of an element. Group 1 is its attributes.
+        private static readonly Regex ElementTag = new(@"<(?![/!?])[\w:.]+((?:""[^""]*""|[^>""])*)>");
+        private static readonly Regex OpensAttribute = new(@"(?<![\w.])(?:\w+:)?PopupPressDrag\.Opens\s*=\s*""True""");
+
         // The shared parts that make a popup in code. ContextMenuTitled in CMiX.UI/Menus builds the context menus.
         private static readonly string[] HostOwners = { "CMiX.UI/Popups/", "CMiX.UI/Menus/", "CMiX.Studio.Avalonia/Views/Tree/Add/AddPanel.cs" };
         private const string PlacementOwner = "CMiX.UI/Popups/";
@@ -44,6 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // uses the shared parts. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
+            ("Views/Tree/Toolbar/ToolbarProjectTree.axaml.cs", "PopupAnchor.Button(addButton)", "Step 2.3 of the press and release plan sets Opens on the +."),
         };
 
         // The number of the places that a scan looked at, and the findings of the scan before the Allowed list.
@@ -208,6 +216,51 @@ namespace CMiX.Studio.Avalonia.Tests
             return scan;
         }
 
+        // Each PopupAnchor.Button(name) outside CMiX.UI/Popups. The element of that x:Name in the AXAML of the same view must set PopupPressDrag.Opens.
+        private static Scan ButtonAnchorsWithoutOpens()
+        {
+            var scan = new Scan();
+
+            foreach (var file in SourceTree.CSharpFiles())
+            {
+                var relative = Relative(file);
+                if (relative.StartsWith(PlacementOwner, StringComparison.Ordinal))
+                    continue;
+
+                var text = LineComment.Replace(File.ReadAllText(file), "");
+                var axaml = file.EndsWith(".axaml.cs", StringComparison.Ordinal) ? file[..^".cs".Length] : null;
+                var view = axaml != null && File.Exists(axaml) ? WithoutComments(File.ReadAllText(axaml)) : "";
+
+                foreach (Match match in ButtonAnchor.Matches(text))
+                {
+                    scan.Count++;
+                    var name = match.Groups[1].Value;
+                    var tag = ElementTag.Matches(view)
+                        .FirstOrDefault(t => NameAttribute.Match(t.Groups[1].Value) is { Success: true } n && n.Groups[1].Value == name);
+
+                    if (tag != null && OpensAttribute.IsMatch(tag.Groups[1].Value))
+                        continue;
+
+                    scan.Findings.Add((relative, Normalized(match.Value)));
+                }
+            }
+
+            return scan;
+        }
+
+        [Fact]
+        public void Scan_EveryButtonAnchorInCSharp_OpensOnThePress()
+        {
+            var scan = ButtonAnchorsWithoutOpens();
+            var wrong = NotAllowed(scan);
+
+            // The + of the tree opens the Add panel in code.
+            Assert.True(scan.Count >= 1, $"The scan found only {scan.Count} button anchors. The scan is broken.");
+            Assert.True(wrong.Count == 0,
+                "Set ui:PopupPressDrag.Opens=\"True\" on the element of that x:Name in the AXAML of the view, or add the line to the list with its reason:"
+                + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        }
+
         [Fact]
         public void Scan_EveryPopupFlyoutAndContextMenuInTheAxaml_HasAPlace()
         {
@@ -263,7 +316,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Allowed_EveryEntry_IsStillFound()
         {
-            var all = new[] { HostsWithoutAPlace(), NewHostsOutsideTheSharedParts(), PlacementsInTheAxaml(), PlacementsInCSharp() }
+            var all = new[] { HostsWithoutAPlace(), NewHostsOutsideTheSharedParts(), PlacementsInTheAxaml(), PlacementsInCSharp(), ButtonAnchorsWithoutOpens() }
                 .SelectMany(scan => scan.Findings)
                 .ToList();
             var stale = Allowed
