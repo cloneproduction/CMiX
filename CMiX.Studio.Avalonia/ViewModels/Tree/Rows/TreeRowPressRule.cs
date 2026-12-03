@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Rows
             Stop
         }
 
-        // A part that does not select, such as the icon or the chevron of a card, opens or closes the card on its tap and never changes the selection. Ctrl wins over Shift.
+        // A part that does not select, such as the icon or the chevron of a card, never changes the selection. Ctrl wins over Shift.
         public static Action ActionOf(Keys keys, RowPart part)
         {
             if (!RowPressRules.ClickSelects(part))

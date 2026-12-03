@@ -219,18 +219,17 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(rowB, RowOf(scene.NodeB));
         }
 
-        // Two clicks at once are a double click, so each state takes one click.
         [AvaloniaTheory]
         [InlineData(true)]
         [InlineData(false)]
-        public void OnRowTapped_TheIconOfACard_ClosesAndOpensTheCard(bool isExpanded)
+        public void OnRowTapped_TheIconOfACard_KeepsTheCardAsItIs(bool isExpanded)
         {
             scene.NodeA.IsExpanded = isExpanded;
             window.Settle();
 
             window.Click(RowOf(scene.NodeA).IconHit);
 
-            Assert.Equal(!isExpanded, scene.NodeA.IsExpanded);
+            Assert.Equal(isExpanded, scene.NodeA.IsExpanded);
         }
 
         [AvaloniaFact]

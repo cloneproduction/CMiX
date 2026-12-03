@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private void Click(TreeNode node, RawInputModifiers modifiers = RawInputModifiers.None) =>
             window.Click(BlankOf(RowOf(node)), modifiers: modifiers);
 
-        // A click on the empty area of a card also opens or closes it, a click on the name only selects it.
+        // A click on the name selects the row.
         private void ClickTheName(TreeNode node)
         {
             var name = RowOf(node).NameText;

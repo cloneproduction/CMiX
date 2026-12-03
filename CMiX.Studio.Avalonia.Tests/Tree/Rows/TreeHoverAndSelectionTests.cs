@@ -280,11 +280,11 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_TheIconOfACard_OnlyOpensOrClosesIt()
+        public void Click_TheIconOfACard_KeepsTheCardAndTheSelectionAsTheyAre()
         {
             window.Click(RowOf(Layer).IconHit);
 
-            Assert.False(Layer.IsExpanded);
+            Assert.True(Layer.IsExpanded);
             Assert.Null(scene.Tree.SelectedNode);
         }
 

@@ -52,6 +52,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             InitializeComponent();
             Tapped += OnRowTapped;
+            DoubleTapped += OnRowDoubleTapped;
         }
 
         public TreePlace? Place
@@ -157,11 +158,23 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal RowPart PressPartOf(object? source) => content.PartOf(source);
 
-        // Avalonia sends the second click of a double click as a double tap and not as a tap, so a double click opens or closes the row once. A Ctrl or Shift click on the empty area only changes the selection.
+        // A click on the disclosure opens or closes the row.
+        // Avalonia sends the second click of a double click as a double tap and not as a tap, so a double click on the disclosure opens or closes the row once.
         private void OnRowTapped(object? sender, TappedEventArgs e)
         {
+            if (!RowPressRules.ClickOpensAndCloses(PressPartOf(e.Source)))
+                return;
+
+            ToggleCard();
+            e.Handled = true;
+        }
+
+        // A double click on the kind icon or on the empty area opens or closes the row.
+        // A Ctrl or Shift double click on the empty area only changes the selection.
+        private void OnRowDoubleTapped(object? sender, TappedEventArgs e)
+        {
             var part = PressPartOf(e.Source);
-            if (!RowPressRules.ClickOpensAndCloses(part))
+            if (!RowPressRules.DoubleClickOpensAndCloses(part))
                 return;
 
             if (part == RowPart.Empty && TreeRowDrag.ChangesTheSelection(e.KeyModifiers))

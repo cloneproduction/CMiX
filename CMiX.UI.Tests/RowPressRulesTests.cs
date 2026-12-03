@@ -10,13 +10,24 @@ namespace CMiX.UI.Tests
     {
         [Theory]
         [InlineData(RowPart.Disclosure, true)]
+        [InlineData(RowPart.KindIcon, false)]
+        [InlineData(RowPart.Name, false)]
+        [InlineData(RowPart.Empty, false)]
+        [InlineData(RowPart.Toggle, false)]
+        public void ClickOpensAndCloses_EachPart_OpensAndClosesOnTheDisclosureOnly(RowPart part, bool opensAndCloses)
+        {
+            Assert.Equal(opensAndCloses, RowPressRules.ClickOpensAndCloses(part));
+        }
+
+        [Theory]
+        [InlineData(RowPart.Disclosure, false)]
         [InlineData(RowPart.KindIcon, true)]
         [InlineData(RowPart.Name, false)]
         [InlineData(RowPart.Empty, true)]
         [InlineData(RowPart.Toggle, false)]
-        public void ClickOpensAndCloses_EachPart_OpensAndClosesOnTheDisclosureTheIconAndTheEmptyArea(RowPart part, bool opensAndCloses)
+        public void DoubleClickOpensAndCloses_EachPart_OpensAndClosesOnTheIconAndTheEmptyArea(RowPart part, bool opensAndCloses)
         {
-            Assert.Equal(opensAndCloses, RowPressRules.ClickOpensAndCloses(part));
+            Assert.Equal(opensAndCloses, RowPressRules.DoubleClickOpensAndCloses(part));
         }
 
         [Theory]

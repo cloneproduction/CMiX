@@ -21,7 +21,8 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A double click on the name or F2 renames a row of the tree in place. Enter or a click outside keeps the name, Escape cancels.
-    // A click on the name selects only, a click on the icon of a card opens or closes it only, a click on the empty area selects and opens or closes it.
+    // A click on the name or on the empty area selects. A click on the chevron of a card opens or closes it.
+    // A double click on the icon or on the empty area of a card opens or closes it once.
     public class TreeRenameTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -147,28 +148,52 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_TheEmptyAreaOfAClosedCard_OpensItAndSelectsIt()
+        public void Click_TheEmptyAreaOfAClosedCard_SelectsItAndKeepsItClosed()
         {
             Layer.IsExpanded = false;
             window.Settle();
 
             window.Click(BlankOf(RowOf(Layer)));
 
-            Assert.True(Layer.IsExpanded);
+            Assert.False(Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
             Assert.False(IsRenaming(RowOf(Layer)));
         }
 
         [AvaloniaFact]
-        public void Click_TheEmptyAreaOfAnOpenCard_ClosesItAndSelectsIt()
+        public void Click_TheEmptyAreaOfAnOpenCard_SelectsItAndKeepsItOpen()
         {
             Layer.IsExpanded = true;
             window.Settle();
 
             window.Click(BlankOf(RowOf(Layer)));
 
-            Assert.False(Layer.IsExpanded);
+            Assert.True(Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheChevronOfAClosedCard_OpensIt()
+        {
+            Layer.IsExpanded = false;
+            window.Settle();
+
+            window.Click(window.CenterOf(RowOf(Layer).ChevronHit));
+
+            Assert.True(Layer.IsExpanded);
+            Assert.False(IsRenaming(RowOf(Layer)));
+        }
+
+        [AvaloniaFact]
+        public void DoubleClick_TheNameOfAClosedCard_RenamesItAndKeepsItClosed()
+        {
+            Layer.IsExpanded = false;
+            window.Settle();
+
+            window.DoubleClick(OnTheName(RowOf(Layer)));
+
+            Assert.True(IsRenaming(RowOf(Layer)));
+            Assert.False(Layer.IsExpanded);
         }
 
         [AvaloniaFact]
@@ -219,13 +244,13 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_TheIconOfACard_OpensOrClosesItOnly()
+        public void Click_TheIconOfACard_KeepsTheCardAndTheSelectionAsTheyAre()
         {
             var before = Layer.IsExpanded;
 
             window.Click(RowOf(Layer).IconHit);
 
-            Assert.Equal(!before, Layer.IsExpanded);
+            Assert.Equal(before, Layer.IsExpanded);
             Assert.Same(Entity, Tree.SelectedNode);
             Assert.False(IsRenaming(RowOf(Layer)));
         }
