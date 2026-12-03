@@ -123,6 +123,34 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal((double)view.FindResource("SpacingItem")!, modifiersTop - filtersBottom);
         }
 
+        // Every view of a filter, by the name that it shares with its filter class.
+        public static TheoryData<string> EveryFilterView()
+        {
+            var names = new TheoryData<string>();
+            foreach (var type in typeof(Views.PanelFilter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Views.PanelFilter))))
+                names.Add(type.Name);
+            return names;
+        }
+
+        [AvaloniaTheory]
+        [MemberData(nameof(EveryFilterView))]
+        public void Show_EveryFilter_PutsTheGapOfTheSectionsAboveTheBlend(string filter)
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var view = (Control)Activator.CreateInstance(typeof(Views.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
+            view.DataContext = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Filters.Blur).Assembly.GetType("CMiX.Core.Texturing.Filters." + filter)!);
+            windows.Add(new Window { Content = view, Width = 500, Height = 2000 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var blend = view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander => Equals(expander.Header, "Blend"));
+            var sections = blend.FindAncestorOfType<StackPanelSections>()!;
+            var content = (Control)sections.Children[0];
+            var contentBottom = content.TranslatePoint(new Point(0, content.Bounds.Height), view)!.Value.Y;
+            var blendTop = blend.TranslatePoint(new Point(0, 0), view)!.Value.Y;
+
+            Assert.Equal((double)view.FindResource("SpacingMD")!, blendTop - contentBottom, 3);
+        }
+
         public static TheoryData<string> FiltersWithSections => new() { "Blur", "Threshold" };
 
         private static Control CreateFilterView(string filter) => filter switch

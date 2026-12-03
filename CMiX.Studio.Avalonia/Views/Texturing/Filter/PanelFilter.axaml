@@ -69,7 +69,7 @@
     <HeaderedContentControl.Template>
         <ControlTemplate TargetType="Views:PanelFilter">
 
-            <StackPanel Spacing="{DynamicResource SpacingSM}">
+            <ui:StackPanelSections>
 
                 <ContentPresenter
                     Content="{TemplateBinding Content}"
@@ -79,7 +79,7 @@
                     Content="{TemplateBinding Header}"
                     ContentTemplate="{TemplateBinding HeaderTemplate}" />
 
-            </StackPanel>
+            </ui:StackPanelSections>
 
         </ControlTemplate>
     </HeaderedContentControl.Template>
