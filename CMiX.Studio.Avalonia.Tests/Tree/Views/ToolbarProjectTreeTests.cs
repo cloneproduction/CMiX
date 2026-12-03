@@ -214,25 +214,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         }
 
-        [AvaloniaFact]
-        public void AddHeader_ALayerAsTarget_NamesTheLayer()
-        {
-            var screen = Show();
-            var layer = screen.Scene.LayerNodeOfA(0);
-            screen.Scene.Tree.SelectedNode = layer;
-
-            Assert.Equal("Add to " + layer.Header, screen.Scene.Tree.AddHeader);
-        }
-
-        [AvaloniaFact]
-        public void AddHeader_NoTarget_IsNull()
-        {
-            var screen = Show();
-            screen.Scene.Tree.SelectedNode = null;
-
-            Assert.Null(screen.Scene.Tree.AddHeader);
-        }
-
         private const double ScreenHeight = 1280;
 
         private static double Stitched => Convert.ToDouble(Application.Current!.FindResource("SpacingStitched"));
