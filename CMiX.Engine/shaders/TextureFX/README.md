@@ -165,6 +165,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXCRT_TextureFX.sdsl` | G4, G5 bounded | New. The own file of CRT. Emulated pixels of Size composition texels, with a grid from a texel corner next to the composition center. Each pixel reads 11 taps at the texel centers of the emulated pixels: five on its line and three on each neighbour line, with Gaussian weights along x and y, so the gaps between the scan lines are dark. A shadow mask in composition texels multiplies the linear color. Warp curves the screen. The defaults, Size 1, MaskDark 1, MaskLight 1 and Warp 0, give the exact input | `2.5 * Size + 1` on x and `1.5 * Size + 1` on y, plus Warp `0.5 * abs(Warp.x) * R.x` on x and `0.5 * abs(Warp.y) * R.y` on y, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The mask reads the integer composition texel, so it continues across the seam of two tiles. Transform rotation and scale are single machine |
 | `Filters/CMiXMirror_TextureFX.sdsl` | G5 unbounded | New. The own file of Mirror. A line through Center, in composition heights, at Angle. A pixel on the other side reads its mirror image across the line, one read. Amount 0 gives the exact input | the distance of the pixel to the line, up to the whole composition | Single machine: the mirror image reads across the composition |
 | `Filters/CMiXKaleidoscope_TextureFX.sdsl` | G5 unbounded, the map on Input 2 reads the same tile or a whole picture | New. The own file of Kaleidoscope. The position around Center, in composition heights, folds into Count mirrored pairs of wedges, then Iterations folds mirror it back into the wedge, and the result reads the input at CellOffset, one read. The position mirrors into the input in the position math, so the read clamps. The map changes the turn, the zoom and the offset per pixel. Amount 0 gives the exact input | the whole composition | Single machine: the fold reads across the composition |
+| `Filters/CMiXDroste_TextureFX.sdsl` | G5 unbounded | New. The own file of Droste. The log polar position around Center, in composition heights, turns into a spiral, and the input repeats inside itself, Scale times smaller each copy, one read. The position mirrors into the input in the position math, so the read clamps. Amount 0 gives the exact input | the whole composition | Single machine: the spiral reads across the composition |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1132,6 +1133,20 @@ the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Kaleidoscope | Amount 1. Count: Divisions of the old node (3). Center `(-a * Center.x, Center.y)` of the old node. Rotation and CellRotation: minus the values of the old node. Zoom `1 - 5 * Zoom` of the old node (-1.5 at its default). Iterations 1, or Iterations of the old node with IterationZoom `-0.1 * IterationZoom`. CellOffset `((2 * CellOffset.x - 1) * a, 1 - 2 * CellOffset.y)` of the old node: `(-a, 1)` at its default, the picture turned half a turn through the mirror. CellScale: CellScale of the old node. MapFactors `(-3 * ControlFactor.x, -ControlFactor.y, 2 * a * ControlFactor.z, -2 * ControlFactor.w)` of the old node | The wedges are round in composition heights: the old Aspect off stretched them with the view. The iterations scale about Center: the old loop scaled about a point off the center, so it did nothing at IterationZoom 0 and folded off center at other values. The map is read once at level 0 as an encoded picture, in place of a mip 1 in linear values, and an unconnected map changes nothing. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
+
+### Droste
+
+Droste takes the angle and the logarithm of the distance of the pixel from Center, in composition heights: 0 is the
+composition center and y points up, as the Transform. The two turn by the angle that makes one turn around Center step
+the zoom by Strands copies, with Periodicity copies in one turn. x of the read runs around Center, y runs along the zoom:
+one input height is one copy, Scale times larger than the next copy inside it. Phase moves the copies, in copies. A read
+past the edge mirrors back into the input in the position math, as a mirror sampler. Amount moves the read from the
+pixel to the spiral position. At the default, Amount 0, the node gives the exact input. A row names only the pins that
+it sets. The other pins keep their defaults. a is R.x / R.y.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Droste | Amount 1. Center `(a * Center.x, -Center.y)` of the old node. Scale `exp(1 / Twirl)` of the old node. Strands: Iteration.x of the old node. Periodicity: Iteration.y of the old node. Phase: Time of the old node. Sample Mode CubicBSpline | The spiral is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. The old defaults, Twirl 0 and Iteration (0, 0), divided by zero: the new defaults give a spiral. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
 
 ## Removed shaders
 

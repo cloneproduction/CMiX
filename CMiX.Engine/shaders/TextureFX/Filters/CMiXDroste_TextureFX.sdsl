@@ -1,0 +1,63 @@
+﻿[Category("Filter.Pattern")]
+[Summary("Repeats the input inside itself around Center, smaller each time, on a spiral: the Droste effect of Escher")]
+[Tags("droste, escher, spiral, infinite zoom, log polar")]
+shader CMiXDroste_TextureFX : CMiXFilterBase
+{
+    // The center of the spiral in composition heights. 0 is the composition center, and y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // Moves the read from the pixel (0) to the spiral position (1). 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The size of one copy divided by the size of the next copy inside it. Above 1.
+    [Default(4.0f)]
+    compose ComputeFloat Scale;
+
+    // The number of spiral arms. Strands is rounded.
+    [Default(1.0f)]
+    compose ComputeFloat Strands;
+
+    // The number of copies in one turn around Center. Periodicity is rounded.
+    [Default(1.0f)]
+    compose ComputeFloat Periodicity;
+
+    // Moves the copies: x around Center, y along the zoom, in copies.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Phase;
+
+    // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.
+    float2 MirrorInside(float2 uv)
+    {
+        return 1 - abs(1 - 2 * frac(uv * 0.5));
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        if (amount == 0)
+            return src;
+
+        // The position in composition heights from Center, y up. The logarithm is not defined at Center, so Center reads a near point.
+        float2 d = (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
+        float angle = atan2(d.y, d.x);
+        float radius = log(max(length(d), 1e-6));
+
+        // The log polar position turns, so one turn around Center steps the zoom by Strands copies.
+        float period = log(max(Scale.Compute(), 1.001));
+        float corner = 6.28318531 * round(Periodicity.Compute());
+        float rise = period * round(Strands.Compute());
+        float diagonal = max(sqrt(corner * corner + rise * rise), 1e-6);
+        float s = rise / diagonal;
+        float c = corner / diagonal;
+        float stretch = diagonal / 6.28318531;
+
+        float2 spiral;
+        spiral.x = (angle * c + radius * s) * stretch / 6.28318531;
+        spiral.y = (-angle * s + radius * c) * stretch / period;
+
+        float2 folded = MirrorInside(spiral - Phase.Compute());
+        return SampleComposition(Texture0, lerp(cuv, folded, amount));
+    }
+};
