@@ -82,10 +82,14 @@ namespace CMiX.Studio.Avalonia.Tests
             return (ToolTip)control.GetValue(property)!;
         }
 
+        // The texts of an open tooltip that show. The hidden title row of the popup surface is not one of them.
+        private static IEnumerable<TextBlock> VisibleTextsOf(ToolTip tooltip) =>
+            tooltip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible);
+
         // Opens the tooltip of a control and returns the texts that the user sees.
         private List<string> TextOfTooltip(Control control)
         {
-            var texts = OpenTooltip(control).GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text ?? string.Empty).ToList();
+            var texts = VisibleTextsOf(OpenTooltip(control)).Select(text => text.Text ?? string.Empty).ToList();
             ToolTip.SetIsOpen(control, false);
             return texts;
         }
@@ -267,7 +271,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(BadgesOf(Layer).IsHovered);
             var badge = KindBadgesOf(Layer).First();
 
-            var text = OpenTooltip(badge).GetVisualDescendants().OfType<TextBlock>().Single();
+            var text = VisibleTextsOf(OpenTooltip(badge)).Single();
             var source = global::Avalonia.Diagnostics.AvaloniaObjectExtensions.GetDiagnostic(text, TextBlock.ForegroundProperty).Priority;
             ToolTip.SetIsOpen(badge, false);
 
