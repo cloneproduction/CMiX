@@ -1,0 +1,83 @@
+﻿[Category("Filter.Rendering")]
+[Summary("Puts a soft shadow of the alpha of the input under the input: the alpha, moved and blurred on a disk of taps")]
+[Tags("shadow, drop shadow, blur, alpha")]
+[WantsMips("Texture0")]
+shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXValueRead
+{
+    // The opacity of the shadow. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Opacity;
+
+    // The color of the shadow. Its alpha multiplies Opacity.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor Color;
+
+    // The distance of the shadow from the input in composition heights.
+    [Default(0.05f)]
+    compose ComputeFloat Offset;
+
+    // The direction of the shadow, in cycles counterclockwise from +x. y points up, as the Transform.
+    [Default(0.875f)]
+    compose ComputeFloat Angle;
+
+    // The radius of the blur disk in composition texels.
+    [Default(8.0f)]
+    compose ComputeFloat Radius;
+
+    // The number of taps on the disk, 1 to 64. The first tap is at the center.
+    int Samples = 16;
+
+    // The mip level of every read. The level is the same on every machine. The mip chain belongs to the tile.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // Multiplies the alpha of the blur by 2 ^ Extension before the clamp, so a positive value spreads the shadow.
+    [Default(0.0f)]
+    compose ComputeFloat Extension;
+
+    // pi * (3 - sqrt(5)) in radians.
+    static const float GoldenAngle = 2.39996323;
+
+    // A Vogel spiral, as Blur: tap i is at the distance sqrt(i / count) and at the angle i * GoldenAngle.
+    float2 KernelOffset(int i, int count)
+    {
+        float distance = sqrt(float(i) / float(max(count, 1)));
+        float angle = float(i) * GoldenAngle;
+        return distance * float2(cos(angle), sin(angle));
+    }
+
+    // (1 - d * d) ^ 2, with d the distance of the tap from the center as a fraction of Radius.
+    override float KernelWeight(float2 offset)
+    {
+        float falloff = 1 - saturate(dot(offset, offset));
+        return falloff * falloff;
+    }
+
+    // The input over the shadow, with a straight alpha. The color pin arrives premultiplied.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float opacity = saturate(Opacity.Compute());
+        if (opacity == 0)
+            return src;
+
+        float radius = max(Radius.Compute(), 0);
+        int samples = clamp(Samples, 1, 64);
+        if (radius == 0)
+            samples = 1;
+
+        float turn = Angle.Compute() * 6.2831853;
+        float2 shift = HeightsToUV(Offset.Compute() * float2(cos(turn), sin(turn)));
+        float blurred = ReduceKernel(Texture0, LinearClamp, cuv - shift, radius, samples, 0, max(Mip.Compute(), 0)).a;
+        float cover = saturate(exp2(Extension.Compute()) * blurred) * opacity;
+
+        float4 color = Color.Compute();
+        float shadowAlpha = cover * color.a;
+        float alpha = src.a + shadowAlpha * (1 - src.a);
+        if (alpha <= 1e-5)
+            return float4(src.rgb, 0);
+
+        float3 premultiplied = src.rgb * src.a + color.rgb * cover * (1 - src.a);
+        return float4(premultiplied / alpha, alpha);
+    }
+};
