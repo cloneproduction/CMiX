@@ -488,7 +488,7 @@ A control that opens a popup on a press declares it with `PopupPressDrag.Opens`.
 
 A row of a popup has `PopupPressDrag.IsRow` (the theme `RowItem` sets it). A release on a row raises `PopupPressDrag.PickEvent` on it, and the owner of the row handles the pick.
 
-`PressReleaseTests` keeps the contract. It opens every opener of the Studio, presses it, drags to a row and releases, and clicks it twice. A new opener goes into `OpenerNames` of the test.
+`PressReleaseTests` keeps the contract. It opens every opener of the Studio, presses it, drags to a row and releases, and clicks it twice. A new opener goes into `OpenerNames` of the test. `PopupWiringGuardTests` finds each `PopupAnchor.Button(name)` in C# and fails when the control of that `x:Name` does not set `PopupPressDrag.Opens`.
 
 A tooltip never blocks the pointer. `ToolTipDefaults` closes a tooltip on `PointerEntered` of the tooltip and on a press on it.
 
