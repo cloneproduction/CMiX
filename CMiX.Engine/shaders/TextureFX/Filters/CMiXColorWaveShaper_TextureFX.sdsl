@@ -1,0 +1,56 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Maps each channel through a wave: a line, an inverted line, a triangle, a sine, a square or a sawtooth, with a frequency and a phase per channel")]
+[Tags("wave, shaper, curve, color, cycle")]
+shader CMiXColorWaveShaper_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // 0 Linear, 1 Inverse, 2 Triangle, 3 Sine, 4 Square, 5 Sawtooth. The cases of Shape say what each curve gives.
+    int Curve;
+
+    // The number of waves from 0 to 1, per channel: red, green, blue and alpha.
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeFloat4 Frequency;
+
+    // Moves each wave, in waves.
+    [Default(0.0f, 0.0f, 0.0f, 0.0f)]
+    compose ComputeFloat4 Phase;
+
+    // 1 shapes the luma in place of each channel, so the result is grey.
+    [Default(0.0f)]
+    compose ComputeFloat Grayscale;
+
+    // 1 shapes the alpha too. 0 keeps the alpha of the input.
+    [Default(0.0f)]
+    compose ComputeFloat ShapeAlpha;
+
+    // frac, but a whole number above 0 gives 1, so white stays white at Frequency 1 and Phase 0.
+    float4 Wrap(float4 x)
+    {
+        return x > 0 ? x - ceil(x) + 1 : frac(x);
+    }
+
+    float4 Shape(float4 x)
+    {
+        switch (Curve)
+        {
+            case 1:  return 1 - x;                                  // Inverse
+            case 2:  return 1 - 2 * abs(frac(x) - 0.5);             // Triangle
+            case 3:  return 0.5 + 0.5 * cos(x * 6.28318531);        // Sine
+            case 4:  return step(0.5, Wrap(x));                     // Square
+            case 5:  return Wrap(x);                                // Sawtooth
+            default: return x;                                      // Linear
+        }
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // The wave runs on the values the user reads, so on the encoded color.
+        float3 p = ToPerceptual(src.rgb);
+        p = lerp(p, Luma(p), Grayscale.Compute());
+
+        float4 shaped = Shape(float4(p, src.a) * Frequency.Compute() + Phase.Compute());
+        float alpha = lerp(src.a, shaped.a, ShapeAlpha.Compute());
+
+        // ToLinear gives NaN below -0.055, so a negative channel decodes as 0.
+        return float4(ToLinear(max(shaped.rgb, 0)), alpha);
+    }
+};

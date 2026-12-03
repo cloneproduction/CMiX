@@ -152,6 +152,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXPhotoFilm_TextureFX.sdsl` | G2 | New. The own file of PhotoFilm. The Rec.709 luma of the encoded color takes a tint from ColorA in the dark tones to ColorB in the light tones and to white at the top, then the color of the input comes back through a gain and a curve, and a gamma bends the result, all on the encoded color. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXSiftHSV_TextureFX.sdsl` | G2 | New. The own file of SiftHSV. A soft match of the encoded hue, saturation and value to Key Color. The matching pixels and the other pixels each take a color or a texture on Input 2 and Input 3, by Match Amount and Other Amount. The amounts 0 give the exact input | 0, plus the Transform reach | Yes. Match Texture and Other Texture in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Filters/CMiXBackgroundSubtraction_TextureFX.sdsl` | G2 | New. The own file of BackgroundSubtraction. The distance of the encoded color to the encoded Background on Input 2 gives a matte in the alpha, as Keying. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. Background in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
+| `Filters/CMiXColorWaveShaper_TextureFX.sdsl` | G2 | New. The own file of ColorWaveShaper. Each encoded channel goes through a curve: Linear, Inverse, Triangle, Sine, Square or Sawtooth, with a Frequency and a Phase per channel. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -935,6 +936,19 @@ row names only the pins that it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | BackgroundSubtraction | The background on Input 2. Threshold and Softness of the old node (0.05 and 0.05). Invert 1 for the old Invert true | The distance runs on the encoded colors in place of the linear colors, so Threshold is the same step in the dark tones and in the light tones. The matte multiplies the alpha of the input in place of a new alpha |
+
+### ColorWaveShaper
+
+ColorWaveShaper takes the encoded color, or its Rec.709 luma by Grayscale, and the alpha, and computes
+`x * Frequency + Phase` per channel. Curve gives the result: Linear x, Inverse `1 - x`, Triangle `1 - 2 * abs(frac(x) - 0.5)`,
+Sine `0.5 + 0.5 * cos(2 pi x)`, Square 1 where the wrap of x is 0.5 or more, Sawtooth the wrap of x. The wrap is frac, but a
+whole number above 0 gives 1. The result decodes at the end, a negative channel as 0. Shape Alpha 1 shapes the alpha too.
+The defaults, Curve Linear, Frequency 1 and Phase 0, give the exact input. A row names only the pins that it sets. The other
+pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ColorWaveShaper | Curve: the type of the old node, Rectangle is Square and Frac is Sawtooth. Frequency and Phase of the old node. Grayscale 1 for the old Grayscale true. Shape Alpha 1 for the old Alpha true | The curves run on the encoded color in place of the linear color, so a wave has the same width in the dark tones and in the light tones. The wrap keeps white at 1 without the old factor 254 / 255, which moved every edge of Square and Sawtooth. Linear keeps the alpha unless Shape Alpha is 1: the old Linear always changed it. The luma is Rec.709 on the encoded color |
 
 ## Removed shaders
 
