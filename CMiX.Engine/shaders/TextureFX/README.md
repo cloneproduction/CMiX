@@ -173,6 +173,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXAnaglyph_TextureFX.sdsl` | G5 bounded, Mip | New. The own file of Anaglyph. The depth is a value of the input itself at the mip level Mip. Red reads at the offset `-Shift * (depth - Neutral)` along x, green and blue at the opposite offset, in composition heights: three reads. Shift 0 gives the exact input | `abs(Shift) * max(Neutral, 1 - Neutral) * R.y`, plus `2 ^ Mip`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXMuffy_TextureFX.sdsl` | G5 bounded | New. The own file of Muffy. The read moves along x by a sine of x and along y by a sine of y, in composition heights from the composition center, one read. A read past the edge mirrors back into the input in the position math, so the read clamps. Amount 0 gives the exact input | `abs(Amount) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
 | `Filters/CMiXBlurGlow_TextureFX.sdsl` | G3, Mip | New. The own file of BlurGlow. The weighted sum of the mip levels 1 to Mip at the pixel, one read per level, at most 14. Brightness multiplies the light of the glow. Amount 0 gives the exact input. Mip is a level, not a fraction of the size, so every machine reads the same levels | `2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
+| `Filters/CMiXCartoon_TextureFX.sdsl` | G3 | New. The own file of Cartoon. Samples taps on a circle of Radius composition texels give the brightest value; the value of the pixel is divided by it, the saturation goes up and the value goes through shade steps, on the encoded color. Samples reads, 16 at the default. Amount 0 gives the exact input | `Radius`, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1252,6 +1253,20 @@ L is `log2(max R)`.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | BlurGlow | Amount 1. Mip `1 + Radius * L` of the old node (`1 + 0.5 * L` at its default). Shape and Brightness: the values of the old node. GlowAlpha 1 when Alpha of the old node is on | The levels come from the Mip pin, not from the size of the tile, so every machine reads the same levels |
+
+### Cartoon
+
+Cartoon reads Samples taps on a circle of Radius composition texels around the pixel and keeps the brightest HSV value.
+The value of the pixel is divided by `lerp(brightest, value, 1 - 2 * EdgeBoost)`, so a pixel next to a bright edge goes
+dark. The saturation grows by `value * saturation ^ 2 * 9 ^ ColorBoost`, at most 1. The value is then multiplied by
+`smoothstep(0.2, 0.8, sqrt(value ^ ShadeGamma)) ^ 2`, with the value of the pixel before the steps. The steps are levels,
+so they work on the encoded color. The alpha of the input passes through. Amount lerps from the input to the cartoon. At
+the default, Amount 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Cartoon | Amount 1. Radius: EdgeWidth of the old node. EdgeBoost, ColorBoost and ShadeGamma: the values of the old node | The taps are composition texels in place of tile texels. The saturation stops at 1: above 1 the old node gave negative channels. The steps work on the encoded color: the old node ran them on linear values, so the shade steps sat too dark |
 
 ## Removed shaders
 

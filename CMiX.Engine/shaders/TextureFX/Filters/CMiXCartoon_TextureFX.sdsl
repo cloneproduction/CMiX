@@ -1,0 +1,68 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Draws the input as a cartoon: dark edges from the brightest value on a circle of taps, stronger colors and flat shades")]
+[Tags("cartoon, toon, comic, edge, stylize")]
+shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // 0 gives the exact input, 1 the full cartoon.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The radius of the circle of taps in composition texels.
+    [Default(1.0f)]
+    compose ComputeFloat Radius;
+
+    // The number of taps on the circle, 1 to 64.
+    int Samples = 16;
+
+    // The darkness of the edges. The value is divided by a lerp of itself and the brightest tap: 0 gives no edge, 0.5 the brightest tap.
+    [Default(0.25f)]
+    compose ComputeFloat EdgeBoost;
+
+    // The increase of the saturation. 0 adds the value times the square of the saturation.
+    [Default(0.25f)]
+    compose ComputeFloat ColorBoost;
+
+    // The gamma of the value before the shade steps. A lower value makes the shades brighter.
+    [Default(0.5f)]
+    compose ComputeFloat ShadeGamma;
+
+    static const float Tau = 6.28318531;
+
+    // The value of HSV of the encoded color of a tap at an offset in composition texels.
+    float TapValue(float2 cuv, float2 offset)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        float3 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), 0).rgb;
+        return RgbToHsv(ToPerceptual(c)).z;
+    }
+
+    // The steps are levels, so they work on encoded values. The alpha of the result is the alpha of the input.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = saturate(Amount.Compute());
+        if (amount == 0)
+            return src;
+
+        float radius = max(Radius.Compute(), 0);
+        int samples = clamp(Samples, 1, 64);
+        float brightest = 0;
+        for (int i = 0; i < samples; i++)
+        {
+            float angle = Tau * float(i) / float(samples);
+            brightest = max(brightest, TapValue(cuv, radius * float2(cos(angle), sin(angle))));
+        }
+
+        float3 hsv = RgbToHsv(ToPerceptual(src.rgb));
+        float shade = hsv.z;
+        float edge = lerp(brightest, hsv.z, 1 - 2 * EdgeBoost.Compute());
+
+        hsv.y = saturate(hsv.y + hsv.z * hsv.y * hsv.y * pow(9, ColorBoost.Compute()));
+        hsv.z /= max(edge, 1e-5);
+
+        float steps = smoothstep(0.2, 0.8, sqrt(pow(max(shade, 1e-6), max(ShadeGamma.Compute(), 0))));
+        hsv.z *= steps * steps;
+
+        float3 cartoon = ToLinear(max(HsvToRgb(hsv), 0));
+        return float4(lerp(src.rgb, cartoon, amount), src.a);
+    }
+};
