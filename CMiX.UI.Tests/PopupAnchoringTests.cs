@@ -338,6 +338,52 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Use_BesideRowWithATip_PutsTheCardTheDepthOfTheTipAwayAndThePlacedTipOnTheRow()
+        {
+            var row = new Border { Height = 24 };
+            var holder = new StackPanel
+            {
+                Width = 120,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(20, 50, 0, 0),
+                Children = { new Border { Height = 30 }, row },
+            };
+            var (window, button) = Show(extra: holder);
+            var card = new Border { Height = 60 };
+            var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
+            ((Panel)button.Parent!).Children.Add(popup);
+            PopupTip.SetShows(popup, true);
+            var anchoring = PopupAnchoring.Use(popup, PopupPlace.BesideRow, PopupAnchor.Row(row, holder));
+            PlacementResult? placed = null;
+            anchoring.Placed += result => placed = result;
+
+            popup.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            var rect = RectIn(window, card);
+            Assert.Equal(20 + 120 + PopupTip.Depth, rect.X, 0.51);
+            Assert.Equal(PopupSide.Left, placed!.Value.TipEdge);
+            Assert.Equal(50 + 30 + 12 - rect.Y, placed.Value.TipOffset, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void Use_UnderButtonWithATip_GrowsTheGapByTheDepthOfTheTip()
+        {
+            var (window, button) = Show();
+            var card = new Border { Height = 40 };
+            var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
+            ((Panel)button.Parent!).Children.Add(popup);
+            PopupTip.SetShows(popup, true);
+            PopupAnchoring.Use(popup, PopupPlace.UnderButton, PopupAnchor.Button(button));
+
+            popup.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(20 + 24 + Stitched + PopupTip.Depth, RectIn(window, card).Y, 0.51);
+        }
+
+        [AvaloniaFact]
         public void Close_APopupAtAPlace_ClearsTheSideAndTheMostHeight()
         {
             var (window, button) = Show(top: ScreenHeight - 60, height: ScreenHeight);

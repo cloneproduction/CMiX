@@ -423,6 +423,50 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
+        public void Place_BesideRowWithAFirstRowOffset_PointsTheTipAtTheMiddleOfTheRow()
+        {
+            var request = At(new Rect(100, 200, 220, 24)) with { AnchorRowOffset = 30 };
+
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+
+            Assert.Equal(PopupSide.Left, result.TipEdge);
+            Assert.Equal(212 - result.Position.Y, result.TipOffset);
+        }
+
+        [Fact]
+        public void Place_BesideRowNearTheTopEdge_KeepsTheTipInsideTheInset()
+        {
+            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, -40, 220, 24)));
+
+            Assert.Equal(6, result.TipOffset);
+        }
+
+        [Fact]
+        public void Place_UnderButton_PointsTheTipAtTheMiddleOfTheButton()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, At(new Rect(400, 100, 80, 24)));
+
+            Assert.Equal(PopupSide.Top, result.TipEdge);
+            Assert.Equal(40, result.TipOffset);
+        }
+
+        [Fact]
+        public void Place_UnderButtonNearTheRightEdge_PointsTheTipAtTheButtonInsideTheInset()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderButton, At(new Rect(980, 100, 20, 24)));
+
+            Assert.Equal(200 - 6, result.TipOffset);
+        }
+
+        [Fact]
+        public void Place_UnderCursor_GivesNoTip()
+        {
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 300)));
+
+            Assert.Equal(0, result.TipOffset);
+        }
+
+        [Fact]
         public void Place_BesideRowWithAFirstRowOffset_LinesUpTheFirstRowWithTheRow()
         {
             var request = At(new Rect(100, 200, 220, 24)) with { AnchorRowOffset = 12 };

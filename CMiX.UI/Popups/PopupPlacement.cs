@@ -49,8 +49,7 @@ namespace CMiX.UI.Popups
                 ? Limit(start, bounds.Left + request.Margin, bounds.Right - request.Margin - length)
                 : Limit(start, bounds.Top + request.Margin, bounds.Bottom - request.Margin - length);
 
-            var inset = Math.Min(request.TipInset, length / 2);
-            var tip = Limit(target - start, inset, length - inset);
+            var tip = TipAt(target - start, length, request.TipInset);
 
             var position = vertical ? new Point(start, cross) : new Point(cross, start);
             return new PlacementResult(position, side, tip, flipped);
@@ -91,6 +90,7 @@ namespace CMiX.UI.Popups
         }
 
         // Below the button, or above it when there is no room below and more room above. The card slides sideways only.
+        // The tip points at the middle of the button.
         private static PlacementResult PlaceUnderButton(PlacementRequest request)
         {
             var side = PopupSide.Bottom;
@@ -117,12 +117,13 @@ namespace CMiX.UI.Popups
             if (request.Alignment == PopupAlignment.End)
                 x = anchor.Right - card.Width;
             x = Limit(x, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
+            var tip = TipAt(anchor.Center.X - x, card.Width, request.TipInset);
 
-            return new PlacementResult(new Point(x, y), side, 0, side != PopupSide.Bottom, maxHeight);
+            return new PlacementResult(new Point(x, y), side, tip, side != PopupSide.Bottom, maxHeight);
         }
 
         // On the right of the row, or on the left when there is no room on the right and more on the left. The card slides vertically.
-        // The top of the first row of the card lines up with the top of the row.
+        // The top of the first row of the card lines up with the top of the row. The tip points at the middle of the row.
         private static PlacementResult PlaceBesideRow(PlacementRequest request)
         {
             var side = PopupSide.Right;
@@ -146,8 +147,16 @@ namespace CMiX.UI.Popups
                 x = anchor.Left - request.Gap - card.Width;
             x = Limit(x, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
             var y = Limit(anchor.Top - request.AnchorRowOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
+            var tip = TipAt(anchor.Center.Y - y, height, request.TipInset);
 
-            return new PlacementResult(new Point(x, y), side, 0, side != PopupSide.Right, maxHeight);
+            return new PlacementResult(new Point(x, y), side, tip, side != PopupSide.Right, maxHeight);
+        }
+
+        // The offset of the tip along its edge, inside the inset of the corners of the edge.
+        private static double TipAt(double offset, double length, double tipInset)
+        {
+            var inset = Math.Min(tipInset, length / 2);
+            return Limit(offset, inset, length - inset);
         }
 
         // The height of the bounds inside the margins.

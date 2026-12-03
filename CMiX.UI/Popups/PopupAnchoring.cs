@@ -434,13 +434,17 @@ namespace CMiX.UI.Popups
             return GetAlignment(options);
         }
 
-        // UnderButton is joined to its button. The other places touch their anchor.
+        // UnderButton is joined to its button. The other places touch their anchor. A tip adds its depth, so the tip touches the anchor.
         private double GapOf(Control target)
         {
+            var gap = 0d;
             if (place == PopupPlace.UnderButton)
-                return ThemeResource.Get(target, "SpacingStitched", 0d);
+                gap = ThemeResource.Get(target, "SpacingStitched", 0d);
 
-            return 0;
+            if (options != null && PopupTip.GetShows(options))
+                gap += PopupTip.Depth;
+
+            return gap;
         }
 
         // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideRow.
