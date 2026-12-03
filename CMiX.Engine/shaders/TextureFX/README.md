@@ -197,6 +197,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXColorDistance_TextureFX.sdsl` | G8 | New. The own file of ColorDistance. The edge of Wipe travels over the Oklab distance of A and B with Softness and Invert, so the pixels where A and B are alike change to B first, and a fade by `Fader ^ FadePower` covers the rest. The alpha is mixed with the color. Fader 0 gives the exact input A, Fader 1 gives B | 0, plus the Transform reach | Yes. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXWaveWipe_TextureFX.sdsl` | G8, G5 | New. The own file of the mixer Wave; the name `CMiXWave` belongs to the warp. A sine wave across Angle moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1; the weight scales the move and the number of waves. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXCircleStretch_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Circle_Stretch. A circle grows from Center until it covers the farthest corner, with the edge of Wipe Circle, Softness and Invert. Each pixel reads along the ray from Center through it: the disk squeezes the whole ray of B, the ring outside squeezes the whole ray of A. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves along the ray from Center up to the edge of the composition | Single machine. A tile reads the ray across the composition |
+| `Mixer/CMiXSlide_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Slide. A moves along Angle by Fader times the width of the composition along Angle, and B follows it one width behind. The seam is the edge of Wipe Linear, with Softness and Invert. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves up to the width of the composition | Single machine. A tile reads the part of the composition that moves onto it |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1585,6 +1586,18 @@ their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Circle_Stretch | Input A: Input 2 of the old node. Input B: Input of the old node. Softness 0 | The old node showed its second input at Fader 0, so the inputs swap. The circle grows to the farthest corner, so Fader 1 gives the exact B: the old radius was `Fader * Radius`, and Radius 0, its default, never showed the first input. The circle is round on any composition, and the disk reads B along the ray from Center: the old disk read on the far side of the center, a sign error |
+
+### Slide
+
+Slide moves the two inputs along Angle, in cycles counterclockwise with y up, as two pictures side by side. W is the
+width of the composition along Angle. A moves by `Fader * W` and B follows it at W behind, so B is in place at Fader 1.
+The seam is the edge of Wipe Linear: Softness is its width in composition heights, and Invert turns the travel end to
+end, so the pictures move against Angle. Fader 0 gives the exact A, Fader 1 the exact B. A row names only the pins that
+it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Slide | Angle 0.5, or 0.25 when Horizontal | The slide moves the whole composition: the old node moved each tile on its own and wrapped B with `frac`. Angle gives every direction. Softness gives a soft seam |
 
 ## Removed shaders
 
