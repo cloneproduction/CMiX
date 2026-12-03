@@ -1786,7 +1786,7 @@ These files were in the repository before this work. The project uses the packag
 | `Filters/Kaleidoscope_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXKaleidoscope`: single machine beyond the pad. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
 | `Filters/Transform_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXTransform`: single machine beyond the pad. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
 
-The folder `HappyLibs/` is gone. `Utils/` holds `SetAlpha_CMiX`. `Common/` contains only the two shared mixins.
+The folder `HappyLibs/` is gone. `Utils/` holds `SetAlpha_CMiX`. `Common/` holds the two old tile mixins and the CMiX bases and mixins of the Layers section.
 
 ## Verification
 
