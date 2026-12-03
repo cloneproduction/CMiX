@@ -219,16 +219,18 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(rowB, RowOf(scene.NodeB));
         }
 
-        [AvaloniaFact]
-        public void OnRowTapped_TheIconOfACard_ClosesAndOpensTheCard()
+        // Two clicks at once are a double click, so each state takes one click.
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void OnRowTapped_TheIconOfACard_ClosesAndOpensTheCard(bool isExpanded)
         {
-            var iconHit = RowOf(scene.NodeA).IconHit;
-
-            window.Click(iconHit);
-            Assert.False(scene.NodeA.IsExpanded);
+            scene.NodeA.IsExpanded = isExpanded;
+            window.Settle();
 
             window.Click(RowOf(scene.NodeA).IconHit);
-            Assert.True(scene.NodeA.IsExpanded);
+
+            Assert.Equal(!isExpanded, scene.NodeA.IsExpanded);
         }
 
         [AvaloniaFact]
@@ -369,14 +371,17 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(LeftIn(cardRow.NameText, cardRow) - card.Indent, LeftIn(itemRow.NameText, itemRow) - item.Indent);
         }
 
-        [AvaloniaFact]
-        public void OnRowTapped_TheChevronOfACard_ClosesAndOpensTheCard()
+        [AvaloniaTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void OnRowTapped_TheChevronOfACard_ClosesAndOpensTheCard(bool isExpanded)
         {
-            window.Click(RowOf(scene.NodeA).ChevronHit);
-            Assert.False(scene.NodeA.IsExpanded);
+            scene.NodeA.IsExpanded = isExpanded;
+            window.Settle();
 
             window.Click(RowOf(scene.NodeA).ChevronHit);
-            Assert.True(scene.NodeA.IsExpanded);
+
+            Assert.Equal(!isExpanded, scene.NodeA.IsExpanded);
         }
 
         [AvaloniaFact]

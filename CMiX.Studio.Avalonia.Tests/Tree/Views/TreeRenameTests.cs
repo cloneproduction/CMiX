@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.String;
+using CMiX.UI.Rows;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
@@ -83,16 +84,66 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(Layer, Tree.SelectedNode);
         }
 
-        [AvaloniaFact]
-        public void DoubleClick_TheEmptyAreaOfACard_OpensOrClosesItOncePerClickAndRenamesNothing()
+        private Point PointOf(RowTree row, RowPart part)
         {
-            var before = Layer.IsExpanded;
+            if (part == RowPart.Disclosure)
+                return window.CenterOf(row.ChevronHit);
+            if (part == RowPart.KindIcon)
+                return window.CenterOf(row.IconHit);
+            return BlankOf(row);
+        }
 
+        [AvaloniaTheory]
+        [InlineData(RowPart.Disclosure, false)]
+        [InlineData(RowPart.Disclosure, true)]
+        [InlineData(RowPart.KindIcon, false)]
+        [InlineData(RowPart.KindIcon, true)]
+        [InlineData(RowPart.Empty, false)]
+        [InlineData(RowPart.Empty, true)]
+        public void DoubleClick_APartThatOpensAndClosesACard_OpensOrClosesItOnce(RowPart part, bool isExpanded)
+        {
+            Layer.IsExpanded = isExpanded;
+            window.Settle();
+
+            window.DoubleClick(PointOf(RowOf(Layer), part));
+
+            Assert.Equal(!isExpanded, Layer.IsExpanded);
+            Assert.False(IsRenaming(RowOf(Layer)));
+        }
+
+        [AvaloniaFact]
+        public void DoubleClick_TheEmptyAreaOfACard_SelectsIt()
+        {
             window.DoubleClick(BlankOf(RowOf(Layer)));
 
-            Assert.False(IsRenaming(RowOf(Layer)));
-            Assert.Equal(before, Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
+        }
+
+        [AvaloniaFact]
+        public void DoubleClick_TheEmptyAreaOfACardWithCtrl_KeepsItAsItIs()
+        {
+            var before = Layer.IsExpanded;
+            var point = BlankOf(RowOf(Layer));
+            TreeDragMouse.Render(window);
+            window.MouseMove(point, RawInputModifiers.Control);
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.Control);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.Control);
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.Control);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.Control);
+            window.Settle();
+
+            Assert.Equal(before, Layer.IsExpanded);
+        }
+
+        [AvaloniaFact]
+        public void DoubleClick_TheEmptyAreaOfAnItem_KeepsTheRowsAsTheyAre()
+        {
+            var rowCount = view.Rows.Layout.Places.Count;
+
+            window.DoubleClick(BlankOf(RowOf(Entity)));
+
+            Assert.Equal(rowCount, view.Rows.Layout.Places.Count);
+            Assert.False(IsRenaming(RowOf(Entity)));
         }
 
         [AvaloniaFact]
@@ -154,16 +205,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(Entity, Tree.SelectedNode);
             Assert.Equal(rowCount, view.Rows.Layout.Places.Count);
-        }
-
-        [AvaloniaFact]
-        public void DoubleClick_TheIconOfACard_OpensOrClosesItOncePerClick()
-        {
-            var before = Layer.IsExpanded;
-
-            window.DoubleClick(window.CenterOf(RowOf(Layer).IconHit));
-
-            Assert.Equal(before, Layer.IsExpanded);
         }
 
         [AvaloniaFact]
