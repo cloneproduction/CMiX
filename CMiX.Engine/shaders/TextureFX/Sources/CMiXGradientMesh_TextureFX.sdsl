@@ -1,0 +1,98 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a mesh gradient of four corner colors, turned by a slow noise and bent by waves")]
+[Tags("gradient, mesh, four colors, corners, soft")]
+shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, Spectral
+{
+    // The shared time pin. 1 moves the waves by 2 radians and the twist noise by Twist Speed cells.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // The speed of the twist noise, in cells per unit of Time.
+    [Default(0.1f)]
+    compose ComputeFloat TwistSpeed;
+
+    // The largest turn of the gradient by the noise, in cycles. 0 gives no turn.
+    [Default(1.0f)]
+    compose ComputeFloat Twist;
+
+    // The height of the waves that bend the gradient. 0 gives no waves.
+    [Default(1.0f)]
+    compose ComputeFloat Wave;
+
+    // Another seed gives another twist, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // 0 Perceptual: the lerp on encoded colors. 1 Spectral: the mix of paints, on linear colors.
+    int Interpolation = 0;
+
+    // The color at the top left.
+    [Color]
+    [Default(0.192f, 0.384f, 0.933f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the top right.
+    [Color]
+    [Default(0.957f, 0.804f, 0.623f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The color at the bottom left.
+    [Color]
+    [Default(0.35f, 0.71f, 0.953f, 1.0f)]
+    compose ComputeColor ColorC;
+
+    // The color at the bottom right.
+    [Color]
+    [Default(0.91f, 0.51f, 0.8f, 1.0f)]
+    compose ComputeColor ColorD;
+
+    float2x2 Rotation(float cycles)
+    {
+        float s, c;
+        sincos(cycles * 6.28318531, s, c);
+        return float2x2(c, -s, s, c);
+    }
+
+    // The colors are levels: Perceptual lerps the encoded colors and decodes at the end.
+    float3 MixCorners(float3 a, float3 b, float3 c, float3 d, float toLeft, float toBottom)
+    {
+        if (Interpolation == 1)
+            return spectral_lerp(spectral_lerp(b, a, toLeft), spectral_lerp(d, c, toLeft), toBottom);
+
+        float3 top = lerp(ToPerceptual(b), ToPerceptual(a), toLeft);
+        float3 bottom = lerp(ToPerceptual(d), ToPerceptual(c), toLeft);
+        return ToLinear(lerp(top, bottom, toBottom));
+    }
+
+    float4 Core(float2 cuv)
+    {
+        float time = Time.Compute();
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float aspect = Aspect().x;
+
+        // The position from the composition center, in parts of the composition.
+        float2 t = cuv - 0.5;
+
+        // The turn follows a slow noise of time and of x times y. The half turn puts ColorA at the top left.
+        float n = GradientNoise3(float3(time * TwistSpeed.Compute(), t.x * t.y, 0), seed);
+        t.y /= aspect;
+        t = mul(Rotation((n - 0.5) * 2 * Twist.Compute() + 0.5), t);
+        t.y *= aspect;
+
+        float wave = Wave.Compute();
+        t.x += wave * sin(t.y * 5 + time * 2) / 30;
+        t.y += wave * sin(t.x * 7.5 + time * 2) / 15;
+
+        float toLeft = smoothstep(-0.3, 0.2, mul(t, Rotation(-5.0 / 360.0)).x);
+        float toBottom = smoothstep(0.5, -0.3, t.y);
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float4 c = ColorC.Compute();
+        float4 d = ColorD.Compute();
+        float3 rgb = MixCorners(a.rgb, b.rgb, c.rgb, d.rgb, toLeft, toBottom);
+        float alpha = lerp(lerp(b.a, a.a, toLeft), lerp(d.a, c.a, toLeft), toBottom);
+        return float4(rgb, alpha);
+    }
+};

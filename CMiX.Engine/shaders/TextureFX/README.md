@@ -147,6 +147,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXLiquish_TextureFX.sdsl` | G1, G9 | New. The own file of Liquish. A fractal value noise, warped twice by two more fractal noises, colors three colors and a shade. The noise hashes the integer cell corners of `CMiXNoiseHash`. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXCheckerboard_TextureFX.sdsl` | G1, G4 | New. The own file of Checkerboard. Cells of Size by `Size * RowHeight` composition texels, with a cell corner at the composition center, in two colors. The soft edge is the exact box blur of Softness texels, with no `fwidth` | 0 | Yes |
 | `Filters/CMiXLedPanel_TextureFX.sdsl` | G4, G5 | New. The own file of LEDPanel. Cells of Size composition texels, each of three sub pixel columns, with a grid in composition texels from a texel corner next to the composition center, so it continues across the seam of two tiles. Each sub pixel reads the input once, at the texel center of the middle of its lit area, and a mask darkens its border. Size 1 gives the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Sources/CMiXGradientMesh_TextureFX.sdsl` | G1, G9 | New. The own file of Gradient_Mesh. Four corner colors, mixed across the composition and turned by the gradient noise of `CMiXNoiseHash`, then bent by two sine waves. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The noise is smooth, so a float position that differs by a bit gives the same color |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -867,6 +868,20 @@ defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | LEDPanel | Size: PixelSize of the old node (8). Stagger: MaskStagger of the old node (0.5). MaskBorder 0.9 and MaskIntensity 1.25, as the old defaults | The read is at the center of the lit sub pixel, at a texel center: the old read was at a corner of the moved grid with a linear sampler, so the picture moved half a cell and bled across cells. The old `+ 0.005` on every channel is gone, so black stays black and the alpha stays the alpha of the cell. The mask stays at 0 and above: the old MaskIntensity 1.25 gave negative colors on the border. The grid starts next to the composition center in place of the composition origin, so it can move by half a cell |
+
+### GradientMesh
+
+GradientMesh mixes four corner colors over the composition: ColorA top left, ColorB top right, ColorC bottom left,
+ColorD bottom right. The shape works in parts of the composition, so the four colors fill the frame on any aspect. A
+slow gradient noise of `Time * TwistSpeed` and of x times y turns the shape around the composition center with the
+composition aspect, by up to Twist cycles each way. Two sine waves of height Wave bend it, and Time moves them by 2
+radians per unit. Interpolation Perceptual lerps the encoded colors and decodes at the end; Spectral mixes the linear
+colors as paints (Kubelka-Munk). The alpha is the lerp of the four alphas. The defaults give the look of the old node.
+A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What differs |
+|---|---|---|
+| Gradient_Mesh | TwistSpeed: RotationSpeed of the old node (0.1). ColorA Color2, ColorB Color1, ColorC Color4, ColorD Color3 of the old node. Interpolation: GradientType of the old node | The RGBA type lerps the encoded colors in place of the linear colors, so the middle of two colors is not too bright. The integer hash replaces the float hash of the twist noise, so the twist is the same on every machine, and Seed gives another twist. The alpha of the colors is used: the old alpha was 1. The unused Color pin is gone |
 
 ## Removed shaders
 
