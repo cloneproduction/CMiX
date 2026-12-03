@@ -20,7 +20,6 @@ namespace CMiX.UI.Tests
     // A button that opens a popup with any content, in a DropdownFrame under the button.
     public class ButtonPopupTests
     {
-        private const double ShadowRoom = 8;
         // The offset of an attached dropdown from the bottom of its toggle.
         private static double SpacingStitched => (double)Application.Current!.FindResource("SpacingStitched")!;
 
@@ -150,26 +149,28 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_ThePopup_MovesByTheOffsetOfAnAttachedDropdownAndTheRoomOfTheShadow()
+        public void Open_ThePopup_IsUnderTheButtonAsWideAsTheToggleWithoutAnOffset()
         {
             var shown = ShowOpen();
 
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(shown.Popup));
+            Assert.True(PopupWidth.GetMatchesButton(shown.Popup));
             Assert.Equal(0, shown.Popup.HorizontalOffset);
-            Assert.Equal(SpacingStitched - ShadowRoom, shown.Popup.VerticalOffset);
+            Assert.Equal(0, shown.Popup.VerticalOffset);
             Assert.Equal(300, PanelOf(shown.Popup).Bounds.Width);
         }
 
         [AvaloniaFact]
-        public void Open_ASecondTime_KeepsTheOffsets()
+        public void Open_ASecondTime_KeepsThePlace()
         {
             var shown = ShowOpen();
+            var first = OnScreen(PanelOf(shown.Popup));
             shown.Toggle.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
 
             Open(shown.Toggle);
 
-            Assert.Equal(0, shown.Popup.HorizontalOffset);
-            Assert.Equal(SpacingStitched - ShadowRoom, shown.Popup.VerticalOffset);
+            Assert.Equal(first, OnScreen(PanelOf(shown.Popup)));
         }
 
         [AvaloniaFact]
@@ -190,6 +191,42 @@ namespace CMiX.UI.Tests
             var target = OnScreen(shown.Toggle);
             Assert.Equal(target.Left, panel.Left);
             Assert.Equal(target.Width, panel.Width);
+        }
+
+        [AvaloniaFact]
+        public void Open_WithRoomBelow_JoinsThePanelAtTheBottomOfTheToggle()
+        {
+            var shown = ShowOpen();
+
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(shown.Popup.Child!));
+            Assert.Contains(TogglePopup.DropdownClass, shown.Toggle.Classes);
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, shown.Toggle.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Open_WithNoRoomBelow_JoinsThePanelAboveTheToggle()
+        {
+            var button = new ButtonPopup
+            {
+                Caption = "Add",
+                PopupContent = new Border { Height = 200 },
+                Width = 300,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(100, 0, 0, 0)
+            };
+            TestWindow.Show(button, 1200, 1280);
+            var toggle = button.FindControl<ToggleButton>("popupToggle")!;
+            var popup = button.GetLogicalDescendants().OfType<Popup>().Single();
+
+            Open(toggle);
+
+            var panel = PanelOf(popup);
+            Assert.Equal(OnScreen(toggle).Top - SpacingStitched, panel.PointToScreen(new Point(0, panel.Bounds.Height)).Y, 0.51);
+            Assert.Equal(OnScreen(toggle).Left, OnScreen(panel).Left);
+            Assert.Equal(300, panel.Bounds.Width);
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(popup.Child!));
+            Assert.Contains(TogglePopup.DropdownUpClass, toggle.Classes);
         }
 
         [AvaloniaFact]

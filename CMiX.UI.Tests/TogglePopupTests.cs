@@ -21,14 +21,14 @@ using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;
 
 namespace CMiX.UI.Tests
 {
-    // The attached property TogglePopup: the popup is open while its toggle is checked, it closes when the pointer goes away,
-    // it has a least width, and a value in edit mode keeps it open.
+    // The attached property TogglePopup: the popup is open while its toggle is checked, it opens under the toggle, it closes when
+    // the pointer goes away, it has a least width, and a value in edit mode keeps it open.
     public class TogglePopupTests
     {
         private static (Window Window, ToggleButton Toggle, Popup Popup) Show(Control? content = null, Action<Popup>? configure = null, double toggleWidth = 120)
         {
             var toggle = new ToggleButton { Content = "Open", Width = toggleWidth, HorizontalAlignment = HorizontalAlignment.Left };
-            var popup = new Popup { Child = new Border { Child = content ?? new TextBlock { Text = "Content" } } };
+            var popup = new Popup { Child = new DropdownFrame { Content = content ?? new TextBlock { Text = "Content" } } };
             TogglePopup.SetToggle(popup, toggle);
             configure?.Invoke(popup);
             return (ShowInPanel(toggle, popup), toggle, popup);
@@ -36,7 +36,7 @@ namespace CMiX.UI.Tests
 
         private static Window ShowInPanel(params Control[] children)
         {
-            var panel = new StackPanel { Margin = new Thickness(0, 100, 0, 0) };
+            var panel = new StackPanel { Margin = new Thickness(20, 100, 0, 0) };
             panel.Children.AddRange(children);
             return TestWindow.Show(panel, 1200, 800);
         }
@@ -127,13 +127,26 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SetToggle_APopup_TargetsTheToggleWithOneCloseBehaviorAndNoLightDismiss()
+        public void SetToggle_APopup_PlacesItUnderTheToggleWithPopupCloseAndNoLightDismiss()
         {
             var (_, toggle, popup) = Show();
 
             Assert.Same(toggle, popup.PlacementTarget);
             Assert.False(popup.IsLightDismissEnabled);
-            Assert.Single(AvaloniaInteraction.GetBehaviors(popup).OfType<ClosePopupBehavior>());
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
+            Assert.True(PopupClose.Governs(popup));
+            Assert.Empty(AvaloniaInteraction.GetBehaviors(popup).OfType<ClosePopupBehavior>());
+        }
+
+        [AvaloniaFact]
+        public void SetToggle_Null_ClearsThePlace()
+        {
+            var (_, _, popup) = Show();
+
+            TogglePopup.SetToggle(popup, null);
+
+            Assert.Null(PopupAnchoring.GetPlace(popup));
+            Assert.False(PopupClose.Governs(popup));
         }
 
         [AvaloniaFact]
@@ -148,14 +161,16 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SetToggle_TheSameToggleAgain_AddsNoSecondBehavior()
+        public void SetToggle_TheSameToggleAgain_KeepsThePlaceAndAddsNoBehavior()
         {
             var (_, toggle, popup) = Show();
 
             TogglePopup.SetToggle(popup, null);
             TogglePopup.SetToggle(popup, toggle);
 
-            Assert.Single(AvaloniaInteraction.GetBehaviors(popup).OfType<ClosePopupBehavior>());
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
+            Assert.True(PopupClose.Governs(popup));
+            Assert.Empty(AvaloniaInteraction.GetBehaviors(popup).OfType<ClosePopupBehavior>());
         }
 
         [AvaloniaFact]
@@ -175,6 +190,19 @@ namespace CMiX.UI.Tests
         }
 
         // Each popup chooses how it closes when the pointer goes away: ClosesOnPointerAway and PointerAwayDistance.
+
+        [AvaloniaFact]
+        public void SetTheCloseOptions_APopup_SetsTheOptionsOfPopupClose()
+        {
+            var (_, _, popup) = Show(configure: p =>
+            {
+                TogglePopup.SetClosesOnPointerAway(p, false);
+                TogglePopup.SetPointerAwayDistance(p, 300);
+            });
+
+            Assert.False(PopupClose.GetClosesOnPointerAway(popup));
+            Assert.Equal(300, PopupClose.GetPointerAwayDistance(popup));
+        }
 
         [AvaloniaFact]
         public void PointerAway_ByDefault_ClosesThePopup()
@@ -251,17 +279,14 @@ namespace CMiX.UI.Tests
             Assert.Equal(expectedOpen, list.GetLogicalDescendants().OfType<Popup>().Single().IsOpen);
         }
 
-        // The width: at least PopupMinWidth, or as wide as the toggle when MatchesToggleWidth is set.
+        // The width: at least PopupMinWidth, or as wide as the toggle when MatchesToggleWidth is set (see PopupWidth).
 
         [AvaloniaFact]
         public void Open_ShortContent_IsAtLeastTheMinimumWidth()
         {
-            var minWidth = Tokens.Get<double>("PopupMinWidth");
-
             var (_, _, popup) = ShowOpen(new TextBlock { Text = "Short" });
 
-            Assert.Equal(minWidth, popup.Child!.MinWidth);
-            Assert.True(popup.Child.Bounds.Width >= minWidth);
+            Assert.Equal(Tokens.Get<double>("PopupMinWidth"), PanelWidth(popup));
         }
 
         [AvaloniaFact]
@@ -269,7 +294,7 @@ namespace CMiX.UI.Tests
         {
             var (_, _, popup) = ShowOpen(new Border { Width = 350, Height = 20 });
 
-            Assert.Equal(350, popup.Child!.Bounds.Width);
+            Assert.True(PanelWidth(popup) > 350);
         }
 
         [AvaloniaFact]
@@ -277,19 +302,54 @@ namespace CMiX.UI.Tests
         {
             var (_, toggle, popup) = ShowOpen(new TextBlock { Text = "Short" }, p => TogglePopup.SetMatchesToggleWidth(p, true));
 
-            Assert.Equal(toggle.Bounds.Width, popup.Width);
-            Assert.Equal(0.0, popup.Child!.MinWidth);
+            Assert.True(PopupWidth.GetMatchesButton(popup));
+            Assert.Equal(toggle.Bounds.Width, PanelWidth(popup));
+            Assert.True(double.IsNaN(popup.Width));
         }
 
         [AvaloniaFact]
-        public void MatchesToggleWidth_ANewToggleWidth_ResizesThePopup()
+        public void MatchesToggleWidth_ANewToggleWidth_ResizesThePopupOnTheNextOpen()
         {
-            var (_, toggle, popup) = ShowOpen(new TextBlock { Text = "Short" }, p => TogglePopup.SetMatchesToggleWidth(p, true), toggleWidth: 120);
+            var (window, toggle, popup) = ShowOpen(new TextBlock { Text = "Short" }, p => TogglePopup.SetMatchesToggleWidth(p, true), toggleWidth: 120);
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
 
             toggle.Width = 300;
             Dispatcher.UIThread.RunJobs();
+            Open(window, toggle);
 
-            Assert.Equal(300, popup.Width);
+            Assert.Equal(300, PanelWidth(popup));
+        }
+
+        // The place: under the toggle and joined to it, above it when there is no room below.
+
+        [AvaloniaFact]
+        public void Open_WithRoomBelow_JoinsThePanelUnderTheToggle()
+        {
+            var (_, toggle, popup) = ShowOpen();
+
+            var panel = Parts.Find<Border>(popup.Child!, "PART_Surface");
+            Assert.Equal(toggle.PointToScreen(new Point(0, toggle.Bounds.Height)).Y + Tokens.Get<double>("SpacingStitched"), panel.PointToScreen(default).Y);
+            Assert.Equal(toggle.PointToScreen(default).X, panel.PointToScreen(default).X);
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(popup.Child!));
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, toggle.Classes);
+        }
+
+        [AvaloniaFact]
+        public void Open_WithNoRoomBelow_JoinsThePanelAboveTheToggle()
+        {
+            var toggle = new ToggleButton { Content = "Open", Width = 120, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
+            var popup = new Popup { Child = new DropdownFrame { Content = new Border { Height = 200 } } };
+            TogglePopup.SetToggle(popup, toggle);
+            var window = TestWindow.Show(new Panel { Children = { toggle, popup } }, 600, 1280);
+
+            Open(window, toggle);
+
+            var panel = Parts.Find<Border>(popup.Child!, "PART_Surface");
+            Assert.Equal(toggle.PointToScreen(default).Y - Tokens.Get<double>("SpacingStitched"), panel.PointToScreen(new Point(0, panel.Bounds.Height)).Y, 0.51);
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(popup.Child!));
+            Assert.Contains(TogglePopup.DropdownClass, toggle.Classes);
+            Assert.Contains(TogglePopup.DropdownUpClass, toggle.Classes);
         }
 
         [AvaloniaFact]

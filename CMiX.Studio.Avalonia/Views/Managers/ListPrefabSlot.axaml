@@ -70,13 +70,9 @@
                     <ui:AppIcon IconKey="Swap" />
                 </ToggleButton>
 
-                <Popup
-                    ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}"
-                    Placement="BottomEdgeAlignedLeft"
-                    VerticalOffset="{DynamicResource SpacingStitched}">
+                <Popup ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}">
                     <ui:DropdownFrame>
                         <ui:ListSearchableItemPicker
-                            Picked="OnSwapListPicked"
                             ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
                             ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
                             TextPath="PrefabService.Name.Value" />

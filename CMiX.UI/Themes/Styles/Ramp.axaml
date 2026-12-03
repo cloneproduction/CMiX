@@ -65,9 +65,7 @@
                             Theme="{DynamicResource ToggleButtonColor}" />
                         <Popup
                             Name="PART_Popup"
-                            ui:TogglePopup.Toggle="{Binding ElementName=PART_Color}"
-                            Placement="BottomEdgeAlignedLeft"
-                            VerticalOffset="{DynamicResource SpacingStitched}">
+                            ui:TogglePopup.Toggle="{Binding ElementName=PART_Color}">
                             <ui:DropdownFrame>
                                 <ui:ColorPickerFull Name="PART_Picker" />
                             </ui:DropdownFrame>

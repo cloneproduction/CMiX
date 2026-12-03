@@ -71,8 +71,8 @@
                         <ui:AppIcon IconKey="Settings" />
                     </ToggleButton>
                     <Popup
-                        ui:TogglePopup.Toggle="{Binding ElementName=sourceSettingsToggle}"
-                        Placement="BottomEdgeAlignedRight">
+                        ui:PopupAnchoring.Alignment="End"
+                        ui:TogglePopup.Toggle="{Binding ElementName=sourceSettingsToggle}">
                         <ui:PopupFrame>
                             <Views:PanelClockSourceSettings />
                         </ui:PopupFrame>

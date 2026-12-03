@@ -21,9 +21,7 @@
 
             <Popup
                 x:Name="colorPickerPopup"
-                ui:TogglePopup.Toggle="{Binding ElementName=popupToggle}"
-                Placement="BottomEdgeAlignedLeft"
-                VerticalOffset="{DynamicResource SpacingStitched}">
+                ui:TogglePopup.Toggle="{Binding ElementName=popupToggle}">
                 <ui:DropdownFrame>
                     <ui:ColorPickerFull SelectedColor="{Binding Value, Converter={StaticResource HexToColor}, Mode=TwoWay}" />
                 </ui:DropdownFrame>

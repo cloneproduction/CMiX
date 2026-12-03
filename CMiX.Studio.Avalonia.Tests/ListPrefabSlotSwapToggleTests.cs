@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static ToggleButton SwapToggle(ListPrefabSlot view) => view.FindControl<ToggleButton>("swapToggle")!;
 
         [AvaloniaFact]
-        public void ThePopupOfTheToggle_HasTheSharedDropdownFrame_AndKeepsItsPosition()
+        public void ThePopupOfTheToggle_HasTheSharedDropdownFrame_AndOpensUnderTheToggleWithoutAnOffset()
         {
             var (view, repository, provider) = Show();
             repository.Add(provider.GetRequiredService<ControlFactory>().Create(typeof(Entity)));
@@ -54,8 +54,36 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
             Assert.IsType<DropdownFrame>(popup.Child);
-            Assert.Equal(-8, popup.HorizontalOffset);
-            Assert.Equal((double)Application.Current!.FindResource("SpacingStitched")! - 8, popup.VerticalOffset);
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
+            Assert.Equal(0, popup.HorizontalOffset);
+            Assert.Equal(0, popup.VerticalOffset);
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(popup.Child!));
+        }
+
+        [AvaloniaFact]
+        public void Open_ThePanelOfTheToggleWithNoRoomBelow_JoinsItAboveTheToggle()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var repository = new ObservableCollection<IControl> { provider.GetRequiredService<ControlFactory>().Create(typeof(Entity)) };
+            var view = new ListPrefabSlot
+            {
+                DataContext = provider.GetRequiredService<PrefabManager>(),
+                ItemsSource = repository,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Bottom
+            };
+            windows.Add(new Window { Content = view, Width = 400, Height = 1280 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var toggle = SwapToggle(view);
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
+            var panel = popup.Child!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Surface");
+            var stitched = (double)Application.Current!.FindResource("SpacingStitched")!;
+            Assert.Equal(toggle.PointToScreen(new Point(0, 0)).Y - stitched, panel.PointToScreen(new Point(0, panel.Bounds.Height)).Y, 0.51);
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(popup.Child!));
+            Assert.Contains(TogglePopup.DropdownUpClass, toggle.Classes);
         }
 
         [AvaloniaFact]

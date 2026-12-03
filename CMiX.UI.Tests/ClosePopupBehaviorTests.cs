@@ -22,7 +22,7 @@ namespace CMiX.UI.Tests
     // The control that opened the popup counts as near, also when it is much wider than the popup.
     public class ClosePopupBehaviorTests
     {
-        // The swatch is 540 wide and the popup 232, so the ends of the swatch are 154 from the popup.
+        // The swatch is 540 wide, and the panel of the popup is as wide as the swatch.
         private static (Window Window, ToggleButton Swatch, Popup Popup) ShowWideSelectorWithOpenPopup()
         {
             var (window, _, swatch, popup) = SelectorColorHost.ShowOpen(900, 1000, 500);
@@ -105,9 +105,8 @@ namespace CMiX.UI.Tests
         public void PointerAway_ABiggerDistance_KeepsThePopupOpenFartherAway()
         {
             var (window, _, popup) = ShowWideSelectorWithOpenPopup();
-            var behavior = AvaloniaInteraction.GetBehaviors(popup).OfType<ClosePopupBehavior>().Single();
 
-            behavior.PointerAwayDistance = 2000;
+            TogglePopup.SetPointerAwayDistance(popup, 2000);
             PointerInput.Move(window, new Point(5, 5));
 
             Assert.True(popup.IsOpen);

@@ -165,6 +165,13 @@ namespace CMiX.UI.Popups
         public static void SetPlace(Popup popup, PopupPlace? value) => popup.SetValue(PlaceProperty, value);
         public static PopupPlace? GetPlace(Popup popup) => popup.GetValue(PlaceProperty);
 
+        // The edge of the button that an UnderButton card lines up with. Set it on the popup, the flyout or the context menu.
+        public static readonly AttachedProperty<PopupAlignment> AlignmentProperty =
+            AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupAlignment>("Alignment", typeof(PopupAnchoring));
+
+        public static void SetAlignment(AvaloniaObject host, PopupAlignment value) => host.SetValue(AlignmentProperty, value);
+        public static PopupAlignment GetAlignment(AvaloniaObject host) => host.GetValue(AlignmentProperty);
+
         private static readonly ConditionalWeakTable<Popup, PopupAnchoring> placedByStyle = new();
 
         private readonly PopupPlace place;
@@ -280,7 +287,7 @@ namespace CMiX.UI.Popups
                 Math.Max(0, placement.PopupSize.Width - Shadow.Left - Shadow.Right),
                 Math.Max(0, placement.PopupSize.Height - Shadow.Top - Shadow.Bottom));
             var request = new PlacementRequest(frozenAnchor.Value, card, frozenBounds, PopupSide.Bottom, frozenGap, Margin,
-                AnchorRowOffset: RowOffset(popup?.Child, card), LockedSide: lockedSide);
+                AnchorRowOffset: RowOffset(popup?.Child, card), LockedSide: lockedSide, Alignment: AlignmentOf());
             var result = PopupPlacement.Place(place, request);
             if (lockedSide == null && card.Height > 0)
                 lockedSide = result.Side;
@@ -318,6 +325,14 @@ namespace CMiX.UI.Popups
                 button.Classes.Add(TogglePopup.DropdownUpClass);
             else
                 button.Classes.Remove(TogglePopup.DropdownUpClass);
+        }
+
+        private PopupAlignment AlignmentOf()
+        {
+            if (options == null)
+                return PopupAlignment.Start;
+
+            return GetAlignment(options);
         }
 
         // UnderButton is joined to its button. The other places touch their anchor.

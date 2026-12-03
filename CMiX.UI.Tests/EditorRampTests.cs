@@ -448,6 +448,42 @@ namespace CMiX.UI.Tests
             Assert.Equal("#FFFFFFFF", stops.Stops[1].Color);
         }
 
+        // The picker of the color button opens under the button, joined to it and as wide, and above it when there is no room below.
+
+        [AvaloniaFact]
+        public void ColorButton_OpenWithRoomBelow_JoinsThePickerUnderTheButton()
+        {
+            var shown = Show();
+            var button = Part<ToggleButton>(shown.Editor, "PART_Color");
+            var popup = Part<Popup>(shown.Editor, "PART_Popup");
+
+            button.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var panel = Parts.Find<Border>(popup.Child!, "PART_Surface");
+            Assert.Equal(button.PointToScreen(default).X, panel.PointToScreen(default).X);
+            Assert.Equal(button.PointToScreen(new Point(0, button.Bounds.Height)).Y + Tokens.Get<double>("SpacingStitched"), panel.PointToScreen(default).Y);
+            Assert.Equal(button.Bounds.Width, panel.Bounds.Width);
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(popup.Child!));
+        }
+
+        [AvaloniaFact]
+        public void ColorButton_OpenWithNoRoomBelow_JoinsThePickerAboveTheButton()
+        {
+            var editor = new EditorRamp { Stops = Ramp.Default(), ResetCommand = new RelayCommand(() => { }), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
+            TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 1280);
+            var button = Part<ToggleButton>(editor, "PART_Color");
+            var popup = Part<Popup>(editor, "PART_Popup");
+
+            button.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var panel = Parts.Find<Border>(popup.Child!, "PART_Surface");
+            Assert.Equal(button.PointToScreen(default).Y - Tokens.Get<double>("SpacingStitched"), panel.PointToScreen(new Point(0, panel.Bounds.Height)).Y, 0.51);
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(popup.Child!));
+            Assert.Contains(TogglePopup.DropdownUpClass, button.Classes);
+        }
+
         [AvaloniaFact]
         public void Stops_AnotherInstance_StopsFollowingTheOldOne()
         {
