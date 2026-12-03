@@ -1,0 +1,110 @@
+﻿[Category("Filter.Rendering")]
+[Summary("Draws the input as embossed metal: the slope of the brightest channel over the mip levels 0 to Mip lights two colors")]
+[Tags("metal, emboss, bump, relief, chrome, gold")]
+[WantsMips("Texture0")]
+shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // 0 gives the exact input, 1 the full metal.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The first metal color. Its light falls along the axis Angle.x.
+    [Color]
+    [Default(0.60f, 0.99f, 0.96f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The second metal color. Its light falls along the axis a quarter turn clockwise from Angle.y.
+    [Color]
+    [Default(0.57f, 0.41f, 0.07f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The axis of the light of ColorA (x) and of ColorB (y), in cycles counterclockwise from +x. y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Angle;
+
+    // The strength of the slope in the light of ColorA (x) and of ColorB (y).
+    [Default(1.0f, 1.0f)]
+    compose ComputeFloat2 BumpAmount;
+
+    // Bends the slope before the light, per axis: the slope goes to the power 2 ^ (BumpGamma * sqrt(smoothstep(0, 1, slope))).
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 BumpGamma;
+
+    // Multiplies ColorA (x) and ColorB (y) by 2 ^ Brightness.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Brightness;
+
+    // The strength of the relief.
+    [Default(1.0f)]
+    compose ComputeFloat Emboss;
+
+    // The weight of level i is 2 ^ (-i * Shape). 0 gives equal weights, a positive value favours the fine levels.
+    [Default(0.0f)]
+    compose ComputeFloat Shape;
+
+    // The number of mip levels of the slope, from level 0, 0 to 14. A fraction gives a part of the weight to the last level.
+    [Default(6.0f)]
+    compose ComputeFloat Mip;
+
+    static const int MaxLevels = 14;
+
+    // The brightest channel of the encoded color at an offset in composition texels: a height is a level.
+    float Height(float2 cuv, float2 offset, float mip)
+    {
+        float2 uvOffset = offset / max(CompositionResolution, 1);
+        float3 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip).rgb;
+        float3 p = ToPerceptual(c);
+        return max(p.r, max(p.g, p.b));
+    }
+
+    // The weighted slope of all levels, y up, scaled by Emboss. Level i reads four taps 2 ^ (i - 1) composition texels away.
+    float2 Slope(float2 cuv)
+    {
+        float top = clamp(Mip.Compute(), 0, MaxLevels);
+        float shape = Shape.Compute();
+        float2 sum = 0;
+        float lengths = 0;
+        float weights = 0;
+        for (int i = 0; i < MaxLevels; i++)
+        {
+            float k = exp2(-i * shape) * saturate(top - i);
+            if (k <= 0)
+                break;
+
+            float d = exp2(i - 1);
+            float2 slope = float2(Height(cuv, float2(-d, 0), i) - Height(cuv, float2(d, 0), i),
+                                  Height(cuv, float2(0, d), i) - Height(cuv, float2(0, -d), i));
+            sum += slope * k;
+            lengths += length(slope * k);
+            weights += k;
+        }
+
+        if (weights <= 0)
+            return 0;
+
+        float2 flattened = sum / max(pow(lengths * 0.1, 0.3) / 0.1, 1e-8);
+        return flattened * Emboss.Compute() / pow(weights, 0.7) * 8;
+    }
+
+    // The colors are light, so the light runs on linear values. The alpha of the result is the alpha of the input.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = saturate(Amount.Compute());
+        if (amount == 0)
+            return src;
+
+        float2 dir = Slope(cuv);
+        float2 bend = exp2(BumpGamma.Compute() * sqrt(smoothstep(0, 1, abs(dir))));
+        dir = sign(dir) * pow(abs(dir), bend) / 2;
+
+        float2 angle = Angle.Compute() * 6.2831853;
+        float2 bump = BumpAmount.Compute();
+        float2 brightness = exp2(Brightness.Compute());
+        float alongA = dot(dir, float2(cos(angle.x), sin(angle.x)));
+        float alongB = dot(dir, float2(cos(angle.y - 1.5707963), sin(angle.y - 1.5707963)));
+
+        float3 a = lerp(ColorA.Compute().rgb * brightness.x, 0, saturate(alongA * bump.x + 0.5));
+        float3 b = lerp(ColorB.Compute().rgb * brightness.y, 0, saturate(alongB * bump.y + 0.5)) * saturate(1 - abs(alongA));
+        return float4(lerp(src.rgb, a + b, amount), src.a);
+    }
+};
