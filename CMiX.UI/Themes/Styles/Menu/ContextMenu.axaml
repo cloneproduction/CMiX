@@ -120,15 +120,6 @@
             <Setter Property="IsVisible" Value="True" />
         </Style>
 
-        <!-- The first row of a menu names its owner. It is quiet, and it is not dimmed as a disabled row. -->
-        <Style Selector="^.title /template/ Border#root">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="^.title /template/ ContentPresenter#PART_HeaderPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-            <Setter Property="FontWeight" Value="Medium" />
-        </Style>
-
         <!-- A row that takes something away, such as Delete. -->
         <Style Selector="^.danger /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="Foreground" Value="{DynamicResource StatusDangerBrush}" />

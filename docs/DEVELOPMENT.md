@@ -450,7 +450,7 @@ editor with the mouse clears the clips first. See `InteractionHostTests`.
 
 ## Menus and popups
 
-Every menu and popup has one look. The control `PopupFrame` holds it: the dark card of `SurfacePopupBrush` with the outline `OutlinePopupBrush`, no shadow, and the padding. No other file defines this look. A row of a menu can show a shortcut, an arrow, a quiet title and a warning color (see `ContextMenu.axaml`).
+Every menu and popup has one look. The control `PopupFrame` holds it: the dark card of `SurfacePopupBrush` with the outline `OutlinePopupBrush`, no shadow, and the padding. No other file defines this look. A row of a menu can show a shortcut, an arrow and a warning color (see `ContextMenu.axaml`).
 
 | Popup | Theme | Use |
 |---|---|---|

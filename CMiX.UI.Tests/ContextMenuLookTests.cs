@@ -23,7 +23,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // The look of a menu with ContextMenuDefault: the card, the separator row,
-    // the rows (shortcut, arrow, title, danger, disabled), the row of the arrow keys, the submenu and the inset.
+    // the rows (shortcut, arrow, danger, disabled), the row of the arrow keys, the submenu and the inset.
     public class ContextMenuLookTests
     {
         private static ContextMenu NewMenu(params object[] items) => new()
@@ -43,18 +43,15 @@ namespace CMiX.UI.Tests
             return menu;
         }
 
-        // A menu with a title, a separator, rows with and without a shortcut, a submenu and a danger row.
+        // A menu with a separator, rows with and without a shortcut, a submenu and a danger row.
         private static (ContextMenu Menu, Dictionary<string, MenuItem> Rows) OpenFull()
         {
             var add = new MenuItem { Header = "Add", InputGesture = new KeyGesture(Key.A, KeyModifiers.Shift) };
             add.Classes.Add("opens");
-            var title = new MenuItem { Header = "Layer 02", IsEnabled = false };
-            title.Classes.Add("title");
             var danger = new MenuItem { Header = "Delete", InputGesture = new KeyGesture(Key.Delete) };
             danger.Classes.Add("danger");
             var submenu = new MenuItem { Header = "More", Items = { new MenuItem { Header = "One" } } };
             var menu = Open(
-                title,
                 new MenuItem { Header = "-" },
                 add,
                 new MenuItem { Header = "Duplicate", InputGesture = new KeyGesture(Key.D, KeyModifiers.Control) },
@@ -207,18 +204,6 @@ namespace CMiX.UI.Tests
             var icon = Assert.IsType<AppIcon>(reset.Icon);
             Assert.Equal("Reset", icon.IconKey);
             Assert.Equal(Tokens.Get<double>("IconSize"), icon.Size);
-        }
-
-        [AvaloniaFact]
-        public void Open_TheTitleRow_IsQuietAndNotDimmed()
-        {
-            var (_, rows) = OpenFull();
-
-            var root = Parts.Find<Border>(rows["Layer 02"], "root");
-            var header = Parts.Find<ContentPresenter>(rows["Layer 02"], "PART_HeaderPresenter");
-            Assert.Equal(1, root.Opacity);
-            Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)header.Foreground!).Color);
-            Assert.Equal(FontWeight.Medium, header.FontWeight);
         }
 
         [AvaloniaFact]
