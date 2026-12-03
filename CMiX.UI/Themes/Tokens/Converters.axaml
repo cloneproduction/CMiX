@@ -12,7 +12,6 @@
 
     <ui:DoubleToStringConverter x:Key="DoubleToString" />
     <ui:KeyGestureTextConverter x:Key="KeyGestureText" />
-    <ui:DoubleAddConverter x:Key="DoubleAdd" />
 
     <ui:NullToVisibilityConverter x:Key="NullToVisibility" />
     <ui:CountToVisibilityConverter x:Key="CountToVisibility" />
