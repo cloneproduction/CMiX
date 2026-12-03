@@ -37,7 +37,7 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * `RgbToHsv(c)`, `HsvToRgb(c)`, `RgbToHsl(c)`, `HslToRgb(c)`: on the encoded color.
 * `RgbToCmyk(c)` gives cyan, magenta and yellow in xyz and black in w. `CmykToRgb(c)` takes the same `float4`. On the encoded color.
 * `RgbToOklab(c)` and `OklabToRgb(c)`: on the linear color.
-* `OklabDistance(a, b)`: the distance of two linear colors in Oklab, with the difference of the alpha. Black to white is 1. ColorDistance uses it.
+* `OklabDistance(a, b)`: the distance of two linear colors in Oklab, with the difference of the alpha. Black to white is 1. ColorDistance and ThresholdDiscard use it.
 * `FromRgb(rgb, space)` and `ToRgb(c, space)`: a switch on the enum `CMiX.Shaders.ColorSpace`. The fourth component is the black of CMYK, and 0 for the other spaces. The caller gives the encoded color for RGB, HSV, HSL and CMYK, and the linear color for Oklab.
 
 `Common/CMiXLatticeCells.sdsl` holds `Cell(ctex, compositionResolution, size, stagger, rowHeight, gridRotation)`. It gives a `LatticeHit`:
@@ -205,6 +205,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXVerticalFlow_TextureFX.sdsl` | G8, G5 | New. The own file of VerticalFlow, a filter with two inputs that is now a mixer. The value of A by Read, on the encoded color, times Amount moves the read of B along Angle. A stays in place, B reads at the move times 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amount) * v * R.y`, v the largest value of the Read (1, or 1.73 for Length, more for a value above 1), plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXDisplaceEcho_TextureFX.sdsl` | G8, G5 | New. The own file of Displace_Echo, the Echo of the shader audit (B2), a filter with three inputs that is now a mixer. Input B is the last frame: the engine feeds the output of the node back. The map on Input 3 holds a composition position in red and green, as the output of TexCoord, read as data at the texel center. A stays in place, B reads at `lerp(pixel, map position, Speed * (1 - Fader))`. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Speed) * D`, D the largest distance in composition texels from a pixel to its map position, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` and the map must be the same tile as `Texture0`, and the map holds composition positions, not tile positions. Transform rotation and scale are single machine |
 | `Mixer/CMiXWaveScrawler_TextureFX.sdsl` | G8, G5 | New. The own file of Wave_Scrawler. The butterfly curve of Temple Fay at the angle from Center times Waves, times Amplitude, moves the read along Angle. A takes the move with the weight Fader, its red at `1 - Chromatic` and its blue at `1 + Chromatic` times the move; B takes the move with the weight 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `5.72 * abs(Amplitude) * (1 + abs(Chromatic)) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
+| `Mixer/CMiXThresholdDiscard_TextureFX.sdsl` | G8 | New. The own file of ThresholdDiscard, a filter with two inputs that is now a mixer. The edge of Wipe travels over the Oklab distance of A to Key Color, from 0 to Range, with Softness and Invert: `Fader * Range` is the threshold, and B shows where A is near the key. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | 0, plus the Transform reach | Yes. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1694,6 +1695,18 @@ input. A row names only the pins that it sets. The other pins keep their default
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Wave_Scrawler | Amplitude 0.1. Waves: Waves of the old node. Chromatic: ColorSeparation of the old node | Close, not the same: the curve takes the angle from Center. The old node took the arc cosine of x of a vector that it did not normalize, with a pole that moved with Fader and Amplitude, so the old Amplitude has no pin. The move is in composition heights along Angle: the old move was the same number on both axes of the tile texture. The fifth power gives no NaN on a negative base. The alpha of A is kept: the old node set it to 1 |
+
+### ThresholdDiscard
+
+ThresholdDiscard measures the distance d of A to Key Color in Oklab, with the difference of the alpha, as Keying. The
+edge of Wipe travels over d from 0 to Range as Fader goes from 0 to 1, so `Fader * Range` is the threshold: B shows
+where A is nearer to the key. A pixel farther than Range changes at Fader 1. Softness is the width of the edge in Oklab
+distance, and Invert turns the travel end to end, so B shows where A is far from the key. Fader 0 gives the exact A,
+Fader 1 the exact B. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ThresholdDiscard | Key Color: Discard of the old node. Invert 1. Fader `1 - Threshold`. Softness 0 | The old node kept A near Discard and showed B elsewhere, so the preset inverts. The distance is perceptual: the old node took the length of the linear RGBA difference. Softness gives a soft edge in place of the hard compare, and Fader 1 gives the exact B |
 
 ## Removed shaders
 

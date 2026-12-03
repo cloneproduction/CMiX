@@ -1,0 +1,31 @@
+﻿[Category("Mixer")]
+[Summary("Shows input B where input A is near Key Color: the edge travels over the color distance to the key as Fader goes up")]
+[Tags("wipe, transition, key, color, distance, threshold, oklab")]
+shader CMiXThresholdDiscard_TextureFX : CMiXMixerBase, CMiXColorSpaceMath, CMiXWipeSweep
+{
+    // The color of A that changes to B first. Its alpha counts in the distance.
+    [Color]
+    [Default(0.0f, 1.0f, 0.0f, 1.0f)]
+    compose ComputeColor KeyColor;
+
+    // The Oklab distance to Key Color that the edge reaches at Fader 1. A pixel farther away changes at Fader 1.
+    [Default(1.0f)]
+    compose ComputeFloat Range;
+
+    // The width of the edge, in Oklab distance.
+    [Default(0.02f)]
+    compose ComputeFloat Softness;
+
+    // 1 turns the travel end to end: the pixels far from Key Color change first. A value between is a lerp.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // The edge travels over the Oklab distance of A to Key Color, from 0 to Range: Fader times Range is the threshold.
+    // The distance is a level, so it is perceptual. The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        float keyDistance = OklabDistance(a, KeyColor.Compute());
+        float share = Sweep(keyDistance,max(Range.Compute(), 1e-5), saturate(fader), Softness.Compute(), Invert.Compute());
+        return lerp(a, b, share);
+    }
+};
