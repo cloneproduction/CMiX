@@ -1,0 +1,81 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a Mandelbrot or Julia fractal between two colors")]
+[Tags("mandelbrot, julia, fractal, complex")]
+shader CMiXMandelbrot_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+{
+    // The most iterations.
+    static const int MaxIterations = 2000;
+
+    // The point of the complex plane at the composition center. The imaginary axis points up.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The composition height shows 4 / 2 ^ Zoom units of the complex plane. Each step of 1 zooms in by 2.
+    [Default(0.0f)]
+    compose ComputeFloat Zoom;
+
+    // The number of iterations, 1 to 2000.
+    int Iterations = 16;
+
+    // The constant of the Julia set, a point of the complex plane.
+    [Default(0.35f, 0.35f)]
+    compose ComputeFloat2 Control;
+
+    // 0 is the Mandelbrot set: the constant is the position. 1 is the Julia set of Control. A value between is a lerp.
+    [Default(1.0f)]
+    compose ComputeFloat Morph;
+
+    // Scales the value around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the value after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the value 0, outside the set.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the value 1, inside the set.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // z goes to z * z + c until it leaves the circle of radius 2. The value is the mean of 1 - smoothstep(0, 2, |z|) over the iterations.
+    float FractalValue(float2 position)
+    {
+        int iterations = clamp(Iterations, 1, MaxIterations);
+        float2 c = lerp(position, Control.Compute(), Morph.Compute());
+        float2 z = position;
+        float sum = 0;
+        for (int i = 0; i < MaxIterations; i++)
+        {
+            if (i >= iterations)
+                break;
+
+            z = float2(z.x * z.x - z.y * z.y, 2 * z.x * z.y) + c;
+            float r = length(z);
+            sum += 1 - smoothstep(0, 2, r);
+            if (r > 2)
+                break;
+        }
+
+        return sum / iterations;
+    }
+
+    // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float2 position = Center.Compute() + (cuv - 0.5) * Aspect() * float2(1, -1) * 4 / exp2(Zoom.Compute());
+        float n = FractalValue(position);
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};

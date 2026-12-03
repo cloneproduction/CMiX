@@ -186,6 +186,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXPlasma_TextureFX.sdsl` | G1, G9 | New. The own file of Plasma. The position in composition heights from the composition center goes through three sine warps and three ring steps, then a sine of the rings per channel; the luma of the three channels lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The plasma is smooth, so a float position that differs by a bit gives the same color |
 | `Sources/CMiXQuasiCrystal_TextureFX.sdsl` | G1, G9 | New. The own file of QuasiCrystal. The sum of Waves plane waves at equal angles, Scale crests per composition height, around the composition center, folded into 0 to 1 by a triangle wave, lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The waves are smooth, so a float position that differs by a bit gives the same color, except on the fold where the value is 0 or 1 |
 | `Sources/CMiXNeurons_TextureFX.sdsl` | G1, G9 | New. The own file of Neurons. A ray from the view through the pixel, with the composition center on the axis of the view, takes Iterations steps through a field of sine and cosine strands that turn along the ray; the luma of a shade of the end point lerps two colors. The view is the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The ray starts from the float composition position, so a pixel on the edge of a strand can differ between two machines |
+| `Sources/CMiXMandelbrot_TextureFX.sdsl` | G1 | New. The own file of AddonMandelbrot. The composition shows the complex plane around Center, with the composition aspect, zoomed by Zoom. z goes to `z * z + c` for Iterations steps, at most 2000, until it leaves the circle of radius 2; c is the position for the Mandelbrot set and Control for the Julia set, Morph lerps them. The mean of `1 - smoothstep(0, 2, abs(z))` over the steps lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. Near the edge of the set, a float position that differs by a bit can give another value |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1450,6 +1451,19 @@ defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Neurons | Time, Scale, Length and Iterations (Iteration) of the old node | The view is centered on the composition center and has the composition aspect: the old view took `ViewSize`, so the center was at half the height from the left edge and each tile showed its own view. The ray starts at 0: the old start point was not set. The value is clamped to 0 to 1 and the colors lerp on encoded values: the old value had no limit, so the colors extrapolated. The old defaults Scale 0, Length 0 and Iteration 0 gave no strands or a division by 0; the new defaults show the strands |
+
+### Mandelbrot
+
+Mandelbrot puts the point Center of the complex plane at the composition center. The composition height shows
+`4 / 2 ^ Zoom` units, with the composition aspect, and the imaginary axis points up. z starts at the position and goes to
+`z * z + c` for Iterations steps, 1 to 2000, and stops when it leaves the circle of radius 2. c is
+`lerp(position, Control, Morph)`: Morph 0 gives the Mandelbrot set, Morph 1 the Julia set of Control. Each step adds
+`1 - smoothstep(0, 2, abs(z))`, and the value is the sum divided by Iterations. Contrast, Bias and the colors are as in
+Noise: ColorA outside the set, ColorB inside. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| AddonMandelbrot | Zoom `16 * Zoom + 2` of the old node (10 at the old default). Center: the point that the old Transform put at the composition center. Iterations, Control and Morph of the old node. ColorA BackgroundColor, ColorB Color | The plane has the composition aspect, so the set does not stretch on a wide composition: the old Aspect pin did nothing. The imaginary axis points up: the old one pointed down, so a Julia set shows mirrored. The escape test is `abs(z) > 2`: the old test `z > 2` stopped only on a positive real or imaginary part. The colors lerp on encoded values, and the alpha is the lerp of the two alphas in place of 1. The old Transform was all zeros by default, so the old default showed one flat color |
 
 ## Removed shaders
 
