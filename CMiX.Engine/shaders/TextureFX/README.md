@@ -182,6 +182,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXKuwaharaSquare_TextureFX.sdsl` | G3, Mip | New. The own file of the square Kuwahara; the sector form is `CMiXKuwahara`. Four square boxes of Radius composition texels toward the four corners share the row and the column of the pixel; each has Samples by Samples taps at one mip level, and the box with the lowest variance gives its mean. The node reads `4 * Samples ^ 2` taps: 100 at the default, 1024 at most. The alpha is reduced with the color | `1.42 * Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXBarrelBlurChroma_TextureFX.sdsl` | G5 bounded | New. The own file of BarrelBlurChroma. Samples taps along a barrel distortion around the composition center, in composition heights, from no distortion to the full Distort; each tap has a spectral weight per channel, red at the start, green in the middle, blue at the end. Samples reads, 12 at the default. Distort 0 gives the exact input | `abs(Distort) * D ^ 3 / R.y ^ 2`, with D the distance of the pixel to the composition center in composition texels, plus the Transform reach | Yes, while the reach is inside the pad. The reach grows toward the corners of the composition. Transform rotation and scale are single machine |
 | `Filters/CMiXBlurNoise_TextureFX.sdsl` | G5 bounded, G9 (Time and a value noise) | New. The own file of Blur_Noise. Samples taps follow the flow of a value noise field in composition heights for Length composition heights; each tap is tinted by its direction. The same path from the next composition texel on x and on y gives the relief in place of `ddx` and `ddy`. A shade by the flow at the end of the path and a vignette of the composition follow. `3 * Samples` reads, 96 at the default. Amount 0 gives the exact input | `abs(Length) * R.y + 1`, plus the Transform reach | Yes, while the reach is inside the pad. The noise takes a float position, so a pixel on a cell edge can differ by one pixel: the documented limit of G9. Transform rotation and scale are single machine |
+| `Sources/CMiXVoronoise_TextureFX.sdsl` | G1, G9 | New. The own file of Voronoise. Each cell has a point and a value from the integer hash of the cell and Seed, as in `CMiXVoronoi`. The value of a pixel is the mean of the values of the 5 by 5 cells around it, weighted by the distance to their points: Blur 0 gives flat cells, Blur 1 a smooth noise. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1395,6 +1396,20 @@ defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Blur_Noise | Amount 1. Samples 32. Length 0.256. Size and Time: the values of the old node. Gain 1.36 | The relief takes two more paths in place of `ddx` and `ddy`, which take their difference across a block of 2 by 2 pixels. The mean is normalized: the old node weighted each tap twice and divided once, then multiplied by 1.7; Gain 1.36 gives the old brightness. The noise is the shared value noise of `CMiXNoiseHash`, in composition heights, in place of a sine hash on tile UV. The vignette darkens the four edges of the composition: the old one darkened the left and the right edge of each tile. The old Iterations started at 0, which gave no picture, and the old weight was set for 32 taps. The alpha is reduced with the color: the old alpha was 1 |
+
+### Voronoise
+
+Voronoise reads the position `cuv * aspect * Scale + Offset`: Scale cells per composition height, square cells on any
+composition. Each cell has a point and a value from the integer hash of the cell and Seed. The points are the points of
+Voronoi: Jitter 0 puts each point on its cell center, and Time 1 turns each point once on a circle of radius 0.25 cell.
+The value of a pixel is the mean of the values of the 5 by 5 cells around it. The weight of a cell is
+`(1 - smoothstep(0, 1.414, d)) ^ k`, with d the distance to its point and `k = 1 + 63 (1 - Blur) ^ 4`: Blur 0 gives the
+value of the nearest point, Blur 1 a smooth value noise. Contrast, Bias and the colors are as in Noise. A row names only
+the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Voronoise | Scale: Size.y of the old node (24). Jitter: Voronoi of the old node. Blur: Blur of the old node. ColorA (0, 0, 0, 0) | The cells are square in composition heights, and the integer hash replaces the sine hash, so the cells are the same on every machine: the old Size gave Size.x cells per composition width, so the cells stretched on a wide composition. The colors lerp on encoded values. Jitter 0 puts a point on the cell center in place of the cell corner, so the cells move by half a cell. Time moves the points: the old node had no Time |
 
 ## Removed shaders
 

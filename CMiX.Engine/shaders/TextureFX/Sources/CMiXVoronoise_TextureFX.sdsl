@@ -1,0 +1,94 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a cellular noise between two colors: from flat cells to a smooth noise, with points on a grid or anywhere in the cells")]
+[Tags("voronoise, voronoi, cells, value noise, smooth, cellular")]
+shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The number of cells per composition height. The cells are square on any composition.
+    [Default(24.0f)]
+    compose ComputeFloat Scale;
+
+    // Moves the cells, in cells.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin: each point turns on a circle in its cell, 1 is one turn.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives other points and values, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // 0 puts each point on the center of its cell, a square grid. 1 puts it anywhere in its cell.
+    [Default(1.0f)]
+    compose ComputeFloat Jitter;
+
+    // 0 gives the flat value of the nearest point, a Voronoi. 1 gives a smooth mean of the near values, a value noise.
+    [Default(0.5f)]
+    compose ComputeFloat Blur;
+
+    // Scales the value around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the value after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the value 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the value 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The point of the cell, as in CMiXVoronoi: a hashed center in the cell and a turn of radius 0.25 around it.
+    float2 FeaturePoint(int2 cell, float seed, float time, float jitter)
+    {
+        float2 center = float2(Hash3(int3(cell, 0), seed), Hash3(int3(cell, 1), seed)) - 0.5;
+        float angle = 6.2831853 * (Hash3(int3(cell, 2), seed) + time);
+        float2 turn = float2(cos(angle), sin(angle));
+        return float2(cell) + 0.5 + jitter * (0.5 * center + 0.25 * turn);
+    }
+
+    // The mean of the values of the 5 by 5 cells around p, each weighted by the distance to its point. p is in cells.
+    // Blur 0 gives the weight only to the nearest point. A weight is 0 at 1.414 cells.
+    float VoronoiseValue(float2 p, float seed)
+    {
+        float time = Time.Compute();
+        float jitter = saturate(Jitter.Compute());
+        float sharpness = 1 + 63 * pow(1 - saturate(Blur.Compute()), 4);
+        int2 home = int2(floor(p));
+        float sum = 0;
+        float weights = 0;
+        for (int dy = -2; dy <= 2; dy++)
+        for (int dx = -2; dx <= 2; dx++)
+        {
+            int2 cell = home + int2(dx, dy);
+            float d = length(FeaturePoint(cell, seed, time, jitter) - p);
+            float w = pow(1 - smoothstep(0, 1.414, d), sharpness);
+            sum += w * Hash3(int3(cell, 3), seed);
+            weights += w;
+        }
+
+        return sum / max(weights, 1e-5);
+    }
+
+    // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
+        float n = VoronoiseValue(p, seed);
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};
