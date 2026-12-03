@@ -149,6 +149,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXLEDPanel_TextureFX.sdsl` | G4, G5 | New. The own file of LEDPanel. Cells of Size composition texels, each of three sub pixel columns, with a grid in composition texels from a texel corner next to the composition center, so it continues across the seam of two tiles. Each sub pixel reads the input once, at the texel center of the middle of its lit area, and a mask darkens its border. Size 1 gives the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Sources/CMiXGradientMesh_TextureFX.sdsl` | G1, G9 | New. The own file of Gradient_Mesh. Four corner colors, mixed across the composition and turned by the gradient noise of `CMiXNoiseHash`, then bent by two sine waves. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The noise is smooth, so a float position that differs by a bit gives the same color |
 | `Sources/CMiXWhiteNoise_TextureFX.sdsl` | G1, G9 | New. The own file of MyNoise. One value per grain of Size composition texels from the integer hash of the grain and of the whole unit of Time, faded to the value of the next unit, between two colors. Time is the shared pin, never a local clock | 0 | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines, as a cell edge of Noise |
+| `Filters/CMiXPhotoFilm_TextureFX.sdsl` | G2 | New. The own file of PhotoFilm. The Rec.709 luma of the encoded color takes a tint from ColorA in the dark tones to ColorB in the light tones and to white at the top, then the color of the input comes back through a gain and a curve, and a gamma bends the result, all on the encoded color. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -896,6 +897,19 @@ old node.
 | Preset | Pins | What differs |
 |---|---|---|
 | MyNoise | Time `Z * 2 ^ (5 * MB)` (32 Z at the old default). Contrast `2 ^ (3 * FB)` (1 at the old default). Seed: RandomSeed of the old node | The value goes from 0 to 1 between ColorA and ColorB: the old value went from -1 to 1 in every channel and in the alpha, so half the pixels were black and transparent. The integer hash of the composition texel replaces a sine hash of the position, so the grain is the same on every machine and on every tile. The contrast stays the same through the fade: the old lerp of two values lost contrast in the middle. The Amplitude pin of the old node did nothing and is gone |
+
+### PhotoFilm
+
+PhotoFilm takes the Rec.709 luma g of the encoded color. The tint goes from ColorA to ColorB as g goes from 0 to 0.8,
+and to white as g squared. The tinted grey is `g * 2 ^ Brightness * tint`. The color of the input, each channel minus
+g, comes back as `sign(d) * pow(abs(d) * Chroma, 2 ^ ChromaGamma)`, and the result takes the exponent `2 ^ Gamma`. Every
+step is a level, so it runs on the encoded color and decodes at the end. White colors, Brightness 0, Chroma 1,
+ChromaGamma 0 and Gamma 0 give the exact input. The alpha of the input passes through. A row names only the pins that
+it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| PhotoFilm | ColorA and ColorB: the ColorA and ColorB of the old node. Brightness 0.1. Chroma `1.414 * SrcRgbAmount` of the old node (1.414). ChromaGamma: SrcRgbGamma of the old node (1). Gamma 0.1 | The luma, the tint and the curves run on the encoded color in place of the linear color, so the tint changes at the mid grey the user sees. The white blend stops at white for a luma above 1: the old lerp extrapolated past white. A negative channel before the gamma gives 0 in place of NaN. The defaults give the exact input: the old defaults changed the picture |
 
 ## Removed shaders
 

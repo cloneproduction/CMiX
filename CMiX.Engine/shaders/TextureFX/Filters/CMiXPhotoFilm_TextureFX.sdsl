@@ -1,0 +1,49 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Tints the grey of the input with a dark color and a light color, adds the color of the input back with a gain and a curve, and bends the result with a gamma")]
+[Tags("film, tint, photo, toning, sepia")]
+shader CMiXPhotoFilm_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The tint of the dark tones. White is no tint.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The tint of the light tones. White is no tint.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // Multiplies the tinted grey by 2 ^ Brightness.
+    [Default(0.0f)]
+    compose ComputeFloat Brightness;
+
+    // Multiplies the color of the input, the distance of each channel from the grey, before its curve. 0 gives the tinted grey only.
+    [Default(1.0f)]
+    compose ComputeFloat Chroma;
+
+    // The exponent of the color curve is 2 ^ Chroma Gamma. 0 is a straight line.
+    [Default(0.0f)]
+    compose ComputeFloat ChromaGamma;
+
+    // The exponent of the result is 2 ^ Gamma. A Gamma above 0 makes the result darker.
+    [Default(0.0f)]
+    compose ComputeFloat Gamma;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // The tint, the curves and the gamma are levels, so they run on the encoded color.
+        float3 p = ToPerceptual(src.rgb);
+        float grey = Luma(p);
+        float3 chroma = p - grey;
+
+        // The color pins arrive linear. The tint encodes them back to the color the user picks.
+        float3 tint = lerp(ToPerceptual(ColorA.Compute().rgb), ToPerceptual(ColorB.Compute().rgb), smoothstep(0, 0.8, grey));
+        tint = lerp(tint, 1, saturate(grey * grey));
+
+        float3 c = grey * exp2(Brightness.Compute()) * tint;
+        c += sign(chroma) * pow(abs(chroma) * max(Chroma.Compute(), 0), exp2(ChromaGamma.Compute()));
+        c = pow(max(c, 0), exp2(Gamma.Compute()));
+
+        return float4(ToLinear(c), src.a);
+    }
+};
