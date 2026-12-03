@@ -1,0 +1,46 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Compares each pixel with the background on Input 2 and writes the difference as a matte into the alpha")]
+[Tags("key, matte, background, difference, subtraction")]
+shader CMiXBackgroundSubtraction_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The empty scene. The node shows it as Input 2.
+    stage Texture2D Background;
+
+    // Tile reads at the position of the input. Composition reads a whole picture once over the composition.
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    int BackgroundSpace;
+
+    // The color distance below which a pixel is background.
+    [Default(0.05f)]
+    compose ComputeFloat Threshold;
+
+    // The width of the soft edge above Threshold.
+    [Default(0.05f)]
+    compose ComputeFloat Softness;
+
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // An unconnected texture has the size 0. Then the node gives the exact input.
+        uint width, height;
+        Background.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return src;
+
+        float2 uv = cuv;
+        if (BackgroundSpace == 0)
+            uv = CompositionToTileUV(cuv);
+
+        float3 background = Background.SampleLevel(LinearClamp, uv, 0).rgb;
+
+        // The distance is compared with a level, so it runs on the encoded colors.
+        float d = length(ToPerceptual(src.rgb) - ToPerceptual(background));
+        float threshold = Threshold.Compute();
+        float matte = smoothstep(threshold, threshold + max(Softness.Compute(), 1e-5), d);
+        matte = lerp(matte, 1 - matte, Invert.Compute());
+
+        return float4(src.rgb, matte * src.a);
+    }
+};

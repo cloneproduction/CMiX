@@ -151,6 +151,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXWhiteNoise_TextureFX.sdsl` | G1, G9 | New. The own file of MyNoise. One value per grain of Size composition texels from the integer hash of the grain and of the whole unit of Time, faded to the value of the next unit, between two colors. Time is the shared pin, never a local clock | 0 | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines, as a cell edge of Noise |
 | `Filters/CMiXPhotoFilm_TextureFX.sdsl` | G2 | New. The own file of PhotoFilm. The Rec.709 luma of the encoded color takes a tint from ColorA in the dark tones to ColorB in the light tones and to white at the top, then the color of the input comes back through a gain and a curve, and a gamma bends the result, all on the encoded color. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXSiftHSV_TextureFX.sdsl` | G2 | New. The own file of SiftHSV. A soft match of the encoded hue, saturation and value to Key Color. The matching pixels and the other pixels each take a color or a texture on Input 2 and Input 3, by Match Amount and Other Amount. The amounts 0 give the exact input | 0, plus the Transform reach | Yes. Match Texture and Other Texture in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
+| `Filters/CMiXBackgroundSubtraction_TextureFX.sdsl` | G2 | New. The own file of BackgroundSubtraction. The distance of the encoded color to the encoded Background on Input 2 gives a matte in the alpha, as Keying. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. Background in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -923,6 +924,17 @@ The alpha of the input passes through. A row names only the pins that it sets. T
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | SiftHSV | Key Color: ReferenceColor of the old node. Hue Range, Saturation Range and Value Range: HueTol, SatTol and ValTol of the old node. Match Color: ReplaceMatchRefColor. Other Color: ReplaceNONmatchRefColor. A texture on Input 2 or Input 3 for SwitchMatchColTex or SwitchNONmatchColTex. Match Amount 1, Other Amount 1 | One Key Color for both sides: the old node matched the match side to ReferenceColor and the other side to RefCol, so a pixel could be in both or in none. The hue distance wraps, so a red near 0 matches a red near 1. The match runs on the encoded HSV in place of the linear HSV. The alpha of the input passes through: the old alpha was the alpha of the replacements |
+
+### BackgroundSubtraction
+
+BackgroundSubtraction measures the length of the difference of the encoded color and the encoded Background (Input 2),
+read at the same place. The matte is `smoothstep(Threshold, Threshold + Softness, d)`, then Invert, and the alpha of the
+result is the matte times the alpha of the input. The color passes through. Nothing on Input 2 gives the exact input. A
+row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| BackgroundSubtraction | The background on Input 2. Threshold and Softness of the old node (0.05 and 0.05). Invert 1 for the old Invert true | The distance runs on the encoded colors in place of the linear colors, so Threshold is the same step in the dark tones and in the light tones. The matte multiplies the alpha of the input in place of a new alpha |
 
 ## Removed shaders
 
