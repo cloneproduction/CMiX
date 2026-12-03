@@ -1,0 +1,85 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates an endless structure of neurons between two colors: a ray steps through a field of sine and cosine strands")]
+[Tags("neurons, raymarch, strands, tunnel, organic")]
+shader CMiXNeurons_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+{
+    // The most steps of the ray.
+    static const int MaxIterations = 128;
+
+    // The shared time pin: 1 moves the view by one unit of the field along the ray.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Multiplies the field across the view, in x and y. Above 1 gives more and thinner strands.
+    [Default(1.0f, 1.0f)]
+    compose ComputeFloat2 Scale;
+
+    // Multiplies the distance term of the field. Above 1 gives thinner strands, 0 gives no strands.
+    [Default(1.0f)]
+    compose ComputeFloat Length;
+
+    // The number of steps of the ray, 1 to 128.
+    int Iterations = 64;
+
+    // Scales the value around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the value after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the value 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the value 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The step of the ray at p: the strands turn slowly along z.
+    float Field(float3 p, float time, float2 scale, float distanceScale)
+    {
+        p.z -= time;
+        float a = p.z * 0.1;
+        p.xy = mul(p.xy, float2x2(cos(a), sin(a), -sin(a), cos(a))) * scale;
+        return 0.1 - length(cos(p.xy) + sin(p.yz)) * distanceScale;
+    }
+
+    // The ray starts at 0 and goes through the pixel, with the composition center on the axis of the view.
+    float NeuronsValue(float2 cuv)
+    {
+        float time = Time.Compute();
+        float2 scale = Scale.Compute();
+        float distanceScale = Length.Compute();
+        int iterations = clamp(Iterations, 1, MaxIterations);
+
+        float3 direction = float3((0.5 - cuv) * Aspect(), 0.5);
+        float3 p = 0;
+        for (int i = 0; i < MaxIterations; i++)
+        {
+            if (i >= iterations)
+                break;
+
+            p += Field(p, time, scale, distanceScale) * direction;
+        }
+
+        float3 shade = (sin(p) + float3(2, 5, 9)) / max(length(p), 1e-5);
+        return Luma(shade);
+    }
+
+    // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float n = NeuronsValue(cuv);
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};

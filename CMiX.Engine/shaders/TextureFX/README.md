@@ -185,6 +185,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXVoronoise_TextureFX.sdsl` | G1, G9 | New. The own file of Voronoise. Each cell has a point and a value from the integer hash of the cell and Seed, as in `CMiXVoronoi`. The value of a pixel is the mean of the values of the 5 by 5 cells around it, weighted by the distance to their points: Blur 0 gives flat cells, Blur 1 a smooth noise. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPlasma_TextureFX.sdsl` | G1, G9 | New. The own file of Plasma. The position in composition heights from the composition center goes through three sine warps and three ring steps, then a sine of the rings per channel; the luma of the three channels lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The plasma is smooth, so a float position that differs by a bit gives the same color |
 | `Sources/CMiXQuasiCrystal_TextureFX.sdsl` | G1, G9 | New. The own file of QuasiCrystal. The sum of Waves plane waves at equal angles, Scale crests per composition height, around the composition center, folded into 0 to 1 by a triangle wave, lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The waves are smooth, so a float position that differs by a bit gives the same color, except on the fold where the value is 0 or 1 |
+| `Sources/CMiXNeurons_TextureFX.sdsl` | G1, G9 | New. The own file of Neurons. A ray from the view through the pixel, with the composition center on the axis of the view, takes Iterations steps through a field of sine and cosine strands that turn along the ray; the luma of a shade of the end point lerps two colors. The view is the composition, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The ray starts from the float composition position, so a pixel on the edge of a strand can differ between two machines |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1436,6 +1437,19 @@ it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | QuasiCrystal | Scale `Scale.y * 100 / 6.283` of the old node (56 at the old default). Time: Time / 6.283 of the old node. Waves: N of the old node. ColorA the old ColorB, ColorB the old ColorA | The waves are round in composition heights: the old Scale was per composition width in x, so the crystal stretched on a wide composition. The fold takes the floor, so a negative sum folds too: the old `%` kept the sign and gave negative values. The old `+ i` of each wave is gone: it inverted the picture when the sum of 0 to N - 1 was odd, for example at N 3. Waves is a whole number, so the loop count is fixed |
+
+### Neurons
+
+Neurons sends a ray from 0 along `((0.5 - cuv) * aspect, 0.5)`, so the composition center is on the axis of the view.
+Each of Iterations steps, 1 to 128, moves the point by the field times the direction. The field is
+`0.1 - Length * length(cos(q.xy) + sin(q.yz))`, with q the point moved by Time along z, turned by a tenth of its z and
+multiplied by Scale in x and y. The value is the Rec.709 luma of `(sin(p) + (2, 5, 9)) / length(p)` at the end point p.
+Contrast, Bias and the colors are as in Noise. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Neurons | Time, Scale, Length and Iterations (Iteration) of the old node | The view is centered on the composition center and has the composition aspect: the old view took `ViewSize`, so the center was at half the height from the left edge and each tile showed its own view. The ray starts at 0: the old start point was not set. The value is clamped to 0 to 1 and the colors lerp on encoded values: the old value had no limit, so the colors extrapolated. The old defaults Scale 0, Length 0 and Iteration 0 gave no strands or a division by 0; the new defaults show the strands |
 
 ## Removed shaders
 
