@@ -38,8 +38,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             foreach (var window in windows)
             {
-                foreach (var toolbar in window.GetVisualDescendants().OfType<ToolbarProjectTree>())
-                    toolbar.Panel.Close();
+                foreach (var view in window.GetVisualDescendants().OfType<PanelProjectTree>())
+                    view.MenuAddPanel.Close();
 
                 foreach (var button in window.GetVisualDescendants().OfType<Button>())
                     button.ContextMenu?.Close();
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public Button ButtonOf(string name) => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == name);
 
             public ToolbarProjectTree Toolbar => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First();
-            public AddPanel Panel => Toolbar.Panel;
+            public AddPanel Panel => View.MenuAddPanel;
 
             // The headers of the groups in the panel of the Add button.
             public string[] GroupHeaders() => Panel.List.Groups!.Select(group => group.Header).ToArray();
@@ -94,11 +94,11 @@ namespace CMiX.Studio.Avalonia.Tests
             public void Click(Control control) => Window.Click(control);
         }
 
-        private Screen Show(double leftRoom = 0)
+        private Screen Show(double leftRoom = 0, double topRoom = 0, double height = 900)
         {
             var scene = CreateScene();
-            var view = new PanelProjectTree { DataContext = scene.Tree, Margin = new Thickness(leftRoom, 0, 0, 0) };
-            var window = new Window { Content = view, Width = 400, Height = 900 };
+            var view = new PanelProjectTree { DataContext = scene.Tree, Margin = new Thickness(leftRoom, topRoom, 0, 0) };
+            var window = new Window { Content = view, Width = 400, Height = height };
             window.Show();
             windows.Add(window);
             Dispatcher.UIThread.RunJobs();
@@ -148,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(screen.Panel.IsOpen);
             Assert.Equal(new[] { "Layer", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
-            Assert.Equal("Add to " + screen.Scene.B.PrefabService.Name.Value, screen.Panel.Title);
+            Assert.Equal(AddPanel.Title, screen.Panel.ShownTitle);
             Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
 
@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.True(screen.Panel.IsOpen);
             Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
-            Assert.Equal("Add to " + layer.Header, screen.Panel.Title);
+            Assert.Equal(AddPanel.Title, screen.Panel.ShownTitle);
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
             Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         }
@@ -233,53 +233,63 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Null(screen.Scene.Tree.AddHeader);
         }
 
-        // A click with the pointer: the middle of the search field is on the pointer, so the user can type at once.
+        private const double ScreenHeight = 1280;
+
+        private static double Stitched => Convert.ToDouble(Application.Current!.FindResource("SpacingStitched"));
+
+        private static void ClickAdd(Screen screen, bool fromTheKeyboard)
+        {
+            var button = screen.ButtonOf("addButton");
+            screen.Window.UpdateLayout();
+            if (fromTheKeyboard)
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            else
+                screen.Click(button);
+
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // A click with the pointer or from the keyboard opens the one Add panel of the tree, joined under the button, with no tip.
         [AvaloniaTheory]
         [InlineData(false)]
         [InlineData(true)]
-        public void Click_Add_OpensThePanelWithItsSearchFieldUnderThePointer(bool group)
+        public void Click_Add_OpensTheAddPanelOfTheTreeUnderTheButton(bool fromTheKeyboard)
         {
             var screen = Show(leftRoom: 150);
-            // Room above the toolbar, so the card can reach above the pointer.
-            screen.View.Margin = new Thickness(150, 200, 0, 0);
-            screen.Scene.Tree.SelectedNode = group ? screen.Scene.Group<EntitiesGroup>(0) : screen.Scene.LayerNodeOfA(0);
-            var button = screen.ButtonOf("addButton");
-            screen.Window.UpdateLayout();
-            var pointer = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), screen.Window)!.Value;
-            screen.Window.MouseMove(pointer);
-            Dispatcher.UIThread.RunJobs();
-
-            screen.Click(button);
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
-
-            var search = screen.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(text => text.Name == "PART_Search");
-            var middle = search.TranslatePoint(new Point(search.Bounds.Width / 2, search.Bounds.Height / 2), screen.Window)!.Value;
-            Assert.True(screen.Panel.IsOpen);
-            Assert.Equal(pointer.X, middle.X, 1.5);
-            Assert.Equal(pointer.Y, middle.Y, 1.5);
-        }
-
-        // A click from the keyboard has no pointer on the button: the panel opens under the button, with its tip on it.
-        [AvaloniaFact]
-        public void Click_AddFromTheKeyboard_OpensThePanelEightPixelsUnderTheButtonWithTheTipOnIt()
-        {
-            var screen = Show();
             screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
             var button = screen.ButtonOf("addButton");
-            screen.Window.MouseMove(new Point(390, 880));
-            Dispatcher.UIThread.RunJobs();
-            Assert.False(button.IsPointerOver);
 
-            button.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
+            ClickAdd(screen, fromTheKeyboard);
 
             var origin = button.TranslatePoint(new Point(0, 0), screen.Window)!.Value;
             var box = screen.CardBox();
-            Assert.Equal(origin.Y + button.Bounds.Height + 8, box.Y, 0.51);
-            Assert.Equal(PopupSide.Top, screen.Panel.Card.TipEdge);
-            Assert.Equal(origin.X + button.Bounds.Width / 2 - box.X, screen.Panel.Card.TipOffset, 0.51);
+            Assert.Same(screen.View.Context.AddPanel, screen.Toolbar.Panel);
+            Assert.True(screen.Panel.IsOpen);
+            Assert.True(screen.View.Context.IsMenuOpen);
+            Assert.Equal(AddPanel.Title, screen.Panel.ShownTitle);
+            Assert.Equal(origin.X, box.X, 0.51);
+            Assert.Equal(origin.Y + button.Bounds.Height + Stitched, box.Y, 0.51);
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(screen.Panel.Card));
+            Assert.False(screen.Panel.Card.ShowsTip);
+        }
+
+        [AvaloniaFact]
+        public void Click_AddWithNoRoomBelow_OpensThePanelAboveTheButton()
+        {
+            var screen = Show(leftRoom: 150, topRoom: ScreenHeight - 60, height: ScreenHeight);
+            screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
+            var button = screen.ButtonOf("addButton");
+
+            ClickAdd(screen, fromTheKeyboard: false);
+
+            var origin = button.TranslatePoint(new Point(0, 0), screen.Window)!.Value;
+            var box = screen.CardBox();
+            Assert.True(screen.Panel.IsOpen);
+            Assert.Equal(origin.X, box.X, 0.51);
+            Assert.Equal(origin.Y - Stitched, box.Bottom, 0.51);
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(screen.Panel.Card));
+            Assert.Contains(TogglePopup.DropdownUpClass, button.Classes);
         }
 
         [AvaloniaFact]

@@ -25,6 +25,9 @@ namespace CMiX.UI.Popups
         // The row of the popup that goes on the point (UnderCursor). When it is null, the row of MenuAnchor is used.
         public Control? AnchorRow { get; }
 
+        // The button or the row that the popup opens at. It is null for a point.
+        public Control? Target => control;
+
         // A point in the coordinates of the window of the placement target, such as the pointer of a right press.
         public static PopupAnchor Point(Point point, Control? anchorRow) => new(point, null, null, anchorRow);
 

@@ -23,6 +23,9 @@ namespace CMiX.Studio.Avalonia.Views
     // Beside the anchor, the search field lines up with the middle of the anchor, so the pointer moves only a little.
     public sealed class AddPanel
     {
+        // The title of the panel in the tree.
+        public const string Title = "Add";
+
         // Under the anchor, the card starts this far before the anchor.
         private const double BelowOverhang = 8;
 
@@ -47,6 +50,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             anchoring = PopupAnchoring.Use(flyout);
             anchoring.Placed += result => card.Place(result);
+            PopupClose.SetClosesOnPointerAway(flyout, false);
 
             flyout.Closed += OnFlyoutClosed;
             list.Picked += OnPicked;
@@ -77,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Views
         internal PopupAnchoring Anchoring => anchoring;
         internal ListGroupedSearch List => list;
         internal PopupCard Card => card;
-        internal string? Title => PopupTitle.GetText(card);
+        internal string? ShownTitle => PopupTitle.GetText(card);
 
         // The row that goes under the pointer: the row of the add picked last, else the search field (D1).
         // The list builds its rows each time it shows, so the row is known only while the panel is open.
@@ -100,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Views
         // The rows are new each time the list shows, so the anchor is marked again then.
         private void MarkAnchor()
         {
-            var anchor = AnchorRow;
+            var anchor = hasAnchorRow ? AnchorRow : null;
             foreach (var row in list.RowVisuals)
                 MenuAnchor.SetIsAnchor(row, row == anchor);
 
@@ -117,6 +121,20 @@ namespace CMiX.Studio.Avalonia.Views
 
             showsTip = false;
             ShowBeside(anchor, side, anchorRect, passThrough);
+        }
+
+        // Opens the panel at a place of PopupAnchoring. The place and the anchor hold while the panel is open.
+        // Only UnderCursor has an anchor row: under a button, no row goes on the button.
+        public void Open(PopupPlace place, PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, AddPanelOptions options)
+        {
+            if (anchor.Target is not { } target || !Prepare(target, groups, options.Title))
+                return;
+
+            showsTip = false;
+            card.ShowsTip = false;
+            hasAnchorRow = place == PopupPlace.UnderCursor;
+            PopupAnchoring.Use(flyout, place, anchor);
+            ShowAt(target, null);
         }
 
         public void OpenWithTip(Control anchor, PopupSide side, IReadOnlyList<TreeAddGroup> groups, string? header, Rect? anchorRect)
@@ -182,9 +200,20 @@ namespace CMiX.Studio.Avalonia.Views
 
         private bool showsTip;
 
+        // True when the panel marks a row to go on the point (see AnchorRow).
+        private bool hasAnchorRow = true;
+
+        // The old openers take back the rule of the anchoring, after an open at a place.
         private void Show(Control anchor, IInputElement? passThrough)
         {
             card.ShowsTip = showsTip;
+            hasAnchorRow = true;
+            PopupAnchoring.Use(flyout, anchoring);
+            ShowAt(anchor, passThrough);
+        }
+
+        private void ShowAt(Control anchor, IInputElement? passThrough)
+        {
             if (anchor.TryFindResource("FlyoutPresenterCard", out var theme) && theme is ControlTheme presenterTheme)
                 flyout.FlyoutPresenterTheme = presenterTheme;
 
@@ -217,7 +246,7 @@ namespace CMiX.Studio.Avalonia.Views
         {
             var padding = PaddingOf(scope);
             var outline = TreeResources.Read(scope, "OutlineThickness", new Thickness(1));
-            var header = string.IsNullOrEmpty(Title) ? 0 : PopupTitle.HeightOf(scope);
+            var header = string.IsNullOrEmpty(ShownTitle) ? 0 : PopupTitle.HeightOf(scope);
             return outline.Top + padding.Top + header + rowHeight / 2;
         }
 

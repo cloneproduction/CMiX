@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.InRange(point.X, search.Left, search.Right);
             Assert.Equal(point.Y, search.Center.Y, 1.5);
             Assert.Equal(point.X, search.Center.X, 1.5);
-            Assert.Equal("Add", setup.Panel.Title);
+            Assert.Equal("Add", setup.Panel.ShownTitle);
             Assert.True(TitleRowOf(setup).IsVisible);
         }
 
@@ -148,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Open(setup, PopupSide.Right, "Add to Layer 02");
 
             Assert.True(TitleRowOf(setup).IsVisible);
-            Assert.Equal("Add to Layer 02", setup.Panel.Title);
+            Assert.Equal("Add to Layer 02", setup.Panel.ShownTitle);
             Assert.Equal(112, SearchOf(setup).Center.Y, 0.51);
         }
 

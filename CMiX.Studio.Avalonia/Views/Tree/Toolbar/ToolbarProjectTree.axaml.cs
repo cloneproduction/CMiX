@@ -1,44 +1,31 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // A click opens the Add panel under the pointer, as List.Add does. A keyboard click opens it under the button.
+    // A click opens the Add panel of the tree under the + button.
     public partial class ToolbarProjectTree : UserControl
     {
-        private readonly AddPanel panel = new();
-
-        private Point lastPointer;
-
         public ToolbarProjectTree()
         {
             InitializeComponent();
-            AddHandler(PointerMovedEvent, (_, e) => lastPointer = e.GetPosition(this), RoutingStrategies.Tunnel, handledEventsToo: true);
-            AddHandler(PointerPressedEvent, (_, e) => lastPointer = e.GetPosition(this), RoutingStrategies.Tunnel, handledEventsToo: true);
         }
 
-        // For the tests.
-        internal AddPanel Panel => panel;
+        // The one Add panel of the tree that holds the toolbar, so the key hints of the tree see it.
+        internal AddPanel? Panel => this.FindAncestorOfType<PanelProjectTree>()?.Context.AddPanel;
 
-        // The header names the node, because the button is not on a row.
         private void OnAddClick(object? sender, RoutedEventArgs e)
         {
-            if (DataContext is not ProjectTree tree)
+            if (DataContext is not ProjectTree tree || Panel is not { } panel)
                 return;
 
-            var node = tree.TargetNode;
-            var header = tree.AddHeader;
-            if (addButton.IsPointerOver)
-                panel.OpenAtPoint(this, lastPointer, tree.GetAddGroups(node), header);
-            else
-                panel.Open(addButton, PopupSide.Bottom, tree.GetAddGroups(node), header);
+            panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new AddPanelOptions(AddPanel.Title));
         }
     }
 }

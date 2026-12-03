@@ -14,8 +14,6 @@ namespace CMiX.Studio.Avalonia.Views
     // The menus of the tree: a right click, the Menu key, W and Shift+A.
     internal sealed class TreeMenus : TreeBehavior
     {
-        private const string AddTitle = "Add";
-
         private ProjectTree? tree;
 
         private Control Host => Context.Scroller;
@@ -44,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void OpenAddAtTarget(ProjectTree target)
         {
             var point = target.TargetNode is { } node && Reveal.ShownRowOf(node) is { } row ? TreeRowAnchor.CenterOf(row, Host) : null;
-            AddPanel.OpenAtPoint(Host, point ?? Part<TreeLastPointer>().Last, target.GetAddGroups(target.TargetNode), AddTitle);
+            AddPanel.OpenAtPoint(Host, point ?? Part<TreeLastPointer>().Last, target.GetAddGroups(target.TargetNode), AddPanel.Title);
         }
 
         // A target row that is not shown opens no menu.

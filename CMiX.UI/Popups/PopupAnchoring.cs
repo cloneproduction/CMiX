@@ -416,6 +416,12 @@ namespace CMiX.UI.Popups
 
             SetSide(child, result.Side);
             SetJoinedSide(child, joined);
+            if (CardOf(child) is { } card)
+            {
+                SetSide(card, result.Side);
+                SetJoinedSide(card, joined);
+            }
+
             var maxHeight = result.MaxHeight + Shadow.Top + Shadow.Bottom;
             if (!child.MaxHeight.Equals(maxHeight))
                 child.MaxHeight = maxHeight;
@@ -430,6 +436,9 @@ namespace CMiX.UI.Popups
                 child.LayoutUpdated += OnLayoutUpdated;
             }
         }
+
+        // The content of a flyout is a card inside the presenter of the flyout. It reads the side itself, as a PopupCard does.
+        private static Control? CardOf(Control child) => (child as FlyoutPresenter)?.Content as Control;
 
         // Gives the card the width of its place (see PopupWidth). The child holds the room of the shadow around the card.
         private void ApplyWidth(Control child)
@@ -481,6 +490,11 @@ namespace CMiX.UI.Popups
                 followedChild.ClearValue(Layoutable.MaxHeightProperty);
                 followedChild.ClearValue(Layoutable.MinWidthProperty);
                 followedChild.ClearValue(Layoutable.MaxWidthProperty);
+                if (CardOf(followedChild) is { } card)
+                {
+                    card.ClearValue(SideProperty);
+                    card.ClearValue(JoinedSideProperty);
+                }
             }
 
             if (joinedButton != null)

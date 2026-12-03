@@ -13,8 +13,6 @@ namespace CMiX.Studio.Avalonia.Views
     // The one Add panel of the tree. Open puts it beside the cursor row.
     internal sealed class TreeAddBeside : TreeBehavior
     {
-        private const string AddTitle = "Add";
-
         private ProjectTree? tree;
 
         private bool openedBesideTheCursor;
@@ -40,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             var anchor = row.Box.TranslatePoint(default, window) is { } topLeft ? new Rect(topLeft, row.Box.Bounds.Size) : (Rect?)null;
-            addPanel.OpenWithTip(row, PopupSide.Right, tree.GetAddGroups(node), AddTitle, anchor);
+            addPanel.OpenWithTip(row, PopupSide.Right, tree.GetAddGroups(node), AddPanel.Title, anchor);
             openedBesideTheCursor = addPanel.IsOpen;
         }
 
