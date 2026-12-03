@@ -418,7 +418,7 @@ namespace CMiX.UI.Popups
         }
 
         // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideRow.
-        // The first row of a BesideRow card is a menu row, a list row or a search field.
+        // The first row of a BesideRow card is a control with PopupPressDrag.IsRow or a search field.
         private double RowOffset(Control? content, Size card)
         {
             if (content == null || place == PopupPlace.UnderButton)
@@ -426,7 +426,7 @@ namespace CMiX.UI.Popups
 
             if (place == PopupPlace.BesideRow)
             {
-                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && row is MenuItem or ListBoxItem or TextBox);
+                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && (PopupPressDrag.GetIsRow(row) || row is TextBox));
                 if (first?.TranslatePoint(default, content) is { } top)
                     return top.Y - Shadow.Top;
 

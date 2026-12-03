@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
+using CMiX.UI.Popups;
 using CMiX.UI.Rows;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -32,6 +33,22 @@ namespace CMiX.UI.Tests
             while (theme is not null && theme != rowItem)
                 theme = theme.BasedOn;
             Assert.Same(rowItem, theme);
+        }
+
+        // A setter of a theme also reaches the parts of the template that have its target type. Only the row itself is a row.
+        [AvaloniaTheory]
+        [InlineData("MenuItemContext")]
+        [InlineData("ButtonItem")]
+        [InlineData("ContentControlRow")]
+        [InlineData("ComboBoxItemCMiX")]
+        [InlineData("ListBoxItemCMiX")]
+        public void Show_EveryRow_IsARowAndItsPartsAreNot(string theme)
+        {
+            var row = Row(theme);
+            TestWindow.Show(row, 300, 100);
+
+            Assert.True(PopupPressDrag.GetIsRow(row));
+            Assert.DoesNotContain(row.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsRow);
         }
 
         // ButtonItem, ComboBoxItemCMiX and ContentControlRow use the one template of RowItemContent.

@@ -263,13 +263,25 @@ namespace CMiX.UI.Controls.Collection
             };
             row.Visual.PointerReleased += (_, e) =>
             {
-                var index = rows.IndexOf(row);
-                if (e.InitialPressMouseButton == MouseButton.Left && IsUsable(index))
-                {
-                    Activate(index);
+                if (e.InitialPressMouseButton == MouseButton.Left && TryActivateRow(row))
                     e.Handled = true;
-                }
             };
+            row.Visual.AddHandler(PopupPressDrag.PickEvent, (_, e) =>
+            {
+                if (TryActivateRow(row))
+                    e.Handled = true;
+            });
+        }
+
+        // A click and the release of a press and drag run a row that is usable.
+        private bool TryActivateRow(RowRef row)
+        {
+            var index = rows.IndexOf(row);
+            if (!IsUsable(index))
+                return false;
+
+            Activate(index);
+            return true;
         }
 
         private RowRef HeaderRow(PickerGroup group, RowLook look)

@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core;
@@ -338,12 +339,13 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Shown { Window = window, Opener = selector.FindControl<ToggleButton>("popupToggle")!, IsOpen = () => popup.IsOpen };
         }
 
-        // A ButtonPopup with two buttons in its popup.
+        // A ButtonPopup with two rows in its popup. A row of a popup is a ButtonItem, as in PanelAddTypes.
         private Shown ShowButtonPopup()
         {
             var runs = 0;
-            var other = new Button { Content = "Other" };
-            var run = new Button { Content = "Run", Command = new RelayCommand(() => runs++) };
+            var rowTheme = (ControlTheme)Application.Current!.FindResource("ButtonItem")!;
+            var other = new Button { Content = "Other", Theme = rowTheme };
+            var run = new Button { Content = "Run", Command = new RelayCommand(() => runs++), Theme = rowTheme };
             var buttonPopup = new ButtonPopup
             {
                 Caption = "Add",

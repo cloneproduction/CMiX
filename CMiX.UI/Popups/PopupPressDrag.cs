@@ -26,6 +26,18 @@ namespace CMiX.UI.Popups
     {
         public const double PickDistance = 4;
 
+        // True on a row of a popup. The row themes set it: RowItemContent, ListBoxItemCMiX and MenuItemContext.
+        public static readonly AttachedProperty<bool> IsRowProperty =
+            AvaloniaProperty.RegisterAttached<Control, bool>("IsRow", typeof(PopupPressDrag));
+
+        public static bool GetIsRow(Control control) => control.GetValue(IsRowProperty);
+
+        public static void SetIsRow(Control control, bool value) => control.SetValue(IsRowProperty, value);
+
+        // The release picks a row that is not a ComboBoxItem, a ListBoxItem, a MenuItem or a Button with this event. The list of the row picks it.
+        public static readonly RoutedEvent<RoutedEventArgs> PickEvent =
+            RoutedEvent.Register<RoutedEventArgs>("Pick", RoutingStrategies.Bubble, typeof(PopupPressDrag));
+
         // The popups that opened during the press, in the order that they opened.
         private static readonly List<Popup> opened = new();
         private static bool installed;
@@ -228,7 +240,7 @@ namespace CMiX.UI.Popups
             return null;
         }
 
-        // A row is a ComboBoxItem, a ListBoxItem, a MenuItem or a Button. A text box of the popup is no row.
+        // A row has IsRow. A text box of the popup and a disabled row are no row.
         private static Control? RowOf(Visual hit, Control popupContent)
         {
             foreach (var visual in hit.GetSelfAndVisualAncestors())
@@ -236,9 +248,8 @@ namespace CMiX.UI.Popups
                 if (visual is TextBox)
                     return null;
 
-                if (visual is ListBoxItem or MenuItem or Button)
+                if (visual is Control row && GetIsRow(row))
                 {
-                    var row = (Control)visual;
                     if (row.IsEffectivelyEnabled)
                         return row;
                     return null;
@@ -318,6 +329,10 @@ namespace CMiX.UI.Popups
 
                 case Button button:
                     PickButton(button);
+                    break;
+
+                default:
+                    row.RaiseEvent(new RoutedEventArgs(PickEvent, row));
                     break;
             }
         }

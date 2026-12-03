@@ -9,6 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
@@ -141,9 +142,10 @@ namespace CMiX.UI.Tests
 
         private static (Window, ToggleButton, Popup, Button) ShowTogglePopup(Action run)
         {
-            var row = new Button { Content = "Run", Command = new RelayCommand(run) };
+            var row = new Button { Content = "Run", Command = new RelayCommand(run), Theme = Tokens.Theme("ButtonItem") };
+            var other = new Button { Content = "Other", Theme = Tokens.Theme("ButtonItem") };
             var toggle = new ToggleButton { Width = 100, Height = 24, Content = "Add" };
-            var popup = new Popup { Placement = PlacementMode.Bottom, Child = new StackPanel { Children = { new Button { Content = "Other" }, row } } };
+            var popup = new Popup { Placement = PlacementMode.Bottom, Child = new StackPanel { Children = { other, row } } };
             TogglePopup.SetToggle(popup, toggle);
             var window = TestWindow.Show(new Panel { Children = { toggle, popup } }, 400, 300);
             return (window, toggle, popup, row);
@@ -192,6 +194,36 @@ namespace CMiX.UI.Tests
             Assert.Equal(1, runs);
             Assert.False(popup.IsOpen);
             Assert.False(toggle.IsChecked);
+        }
+
+        // The rows of ListGroupedSearch are ContentControlRow. The release raises PickEvent on the row, and the list picks its item.
+        [AvaloniaFact]
+        public void ListGroupedSearch_PressDragRelease_PicksTheItem()
+        {
+            var items = new[] { new PickerItem("Blur", "Blur"), new PickerItem("Tint", "Tint"), new PickerItem("Wave", "Wave") };
+            var list = new ListGroupedSearch { Width = 200, Groups = new[] { new PickerGroup("Filter", items) } };
+            var picks = new List<PickerItem>();
+            list.Picked += (_, e) => picks.Add(e.Item);
+            var toggle = new ToggleButton { Width = 100, Height = 24, Content = "Add" };
+            var popup = new Popup { Placement = PlacementMode.Bottom, Child = list };
+            TogglePopup.SetToggle(popup, toggle);
+            var window = TestWindow.Show(new Panel { Children = { toggle, popup } }, 400, 400);
+            var start = Center(window, toggle);
+
+            window.MouseMove(start);
+            window.MouseDown(start, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            TestWindow.Render();
+            Assert.True(popup.IsOpen);
+
+            var row = list.RowOf(items[2])!;
+            Assert.True(PopupPressDrag.GetIsRow(row));
+            var target = Center(window, row);
+            Drag(window, target);
+            window.MouseUp(target, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(new[] { items[2] }, picks);
         }
 
         [AvaloniaFact]
