@@ -172,6 +172,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXTransformColorChannel_TextureFX.sdsl` | G5 bounded | New. The own file of TransformColorChannel. Four reads, each at a position that its own matrix moves around the composition center, as the Transform of the base: the three components of Space and the alpha, or the black in CMYK. HSV, HSL and CMYK work on the encoded color. The identity matrices give the exact input | the largest translation of the four matrices times R, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. A rotation or a scale in a matrix is single machine, as the Transform rotation and scale |
 | `Filters/CMiXAnaglyph_TextureFX.sdsl` | G5 bounded, Mip | New. The own file of Anaglyph. The depth is a value of the input itself at the mip level Mip. Red reads at the offset `-Shift * (depth - Neutral)` along x, green and blue at the opposite offset, in composition heights: three reads. Shift 0 gives the exact input | `abs(Shift) * max(Neutral, 1 - Neutral) * R.y`, plus `2 ^ Mip`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXMuffy_TextureFX.sdsl` | G5 bounded | New. The own file of Muffy. The read moves along x by a sine of x and along y by a sine of y, in composition heights from the composition center, one read. A read past the edge mirrors back into the input in the position math, so the read clamps. Amount 0 gives the exact input | `abs(Amount) * R.y`, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
+| `Filters/CMiXBlurGlow_TextureFX.sdsl` | G3, Mip | New. The own file of BlurGlow. The weighted sum of the mip levels 1 to Mip at the pixel, one read per level, at most 14. Brightness multiplies the light of the glow. Amount 0 gives the exact input. Mip is a level, not a fraction of the size, so every machine reads the same levels | `2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1239,6 +1240,19 @@ it sets. The other pins keep their defaults. a is R.x / R.y.
 |---|---|---|
 | Droste | Amount 1. Center `(a * Center.x, -Center.y)` of the old node. Scale `exp(1 / Twirl)` of the old node. Strands: Iteration.x of the old node. Periodicity: Iteration.y of the old node. Phase: Time of the old node. Sample Mode CubicBSpline | The spiral is round in composition heights: the old node measured in texture units, so it was an ellipse on a wide composition. The old defaults, Twirl 0 and Iteration (0, 0), divided by zero: the new defaults give a spiral. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
 
+### BlurGlow
+
+BlurGlow reads the input at the pixel on each mip level l from 1 to Mip, with the weight `2 ^ ((l - 1) * Shape)`. A
+fraction of Mip gives that part of the weight to the last level. The glow is the weighted mean of the levels times
+Brightness. GlowAlpha 0 keeps the alpha of the input, 1 takes the alpha of the glow. A glow is light, so it runs on
+linear values. Amount lerps from the input to the glow. At the default, Amount 0, the node gives the exact input. A glow
+over the input is Blend Mode Screen or Add. A row names only the pins that it sets. The other pins keep their defaults.
+L is `log2(max R)`.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| BlurGlow | Amount 1. Mip `1 + Radius * L` of the old node (`1 + 0.5 * L` at its default). Shape and Brightness: the values of the old node. GlowAlpha 1 when Alpha of the old node is on | The levels come from the Mip pin, not from the size of the tile, so every machine reads the same levels |
+
 ## Removed shaders
 
 These files were in the repository before this work. The project uses the package originals.
@@ -1280,7 +1294,7 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
    * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, and `CMiXKuwahara` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, `CMiXKuwahara` with a Mip above 0, and `CMiXBlurGlow` with an Amount above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 

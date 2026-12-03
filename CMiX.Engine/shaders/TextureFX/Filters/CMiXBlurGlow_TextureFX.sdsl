@@ -1,0 +1,56 @@
+﻿[Category("Filter.Blur")]
+[Summary("Glows the input: the weighted sum of the mip levels 1 to Mip at the pixel, times Brightness")]
+[Tags("glow, bloom, blur, mip")]
+[WantsMips("Texture0")]
+shader CMiXBlurGlow_TextureFX : CMiXFilterBase
+{
+    // 0 gives the exact input, 1 the full glow.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The highest mip level of the glow, 1 to 14. A fraction gives a part of the weight to the last level.
+    [Default(4.0f)]
+    compose ComputeFloat Mip;
+
+    // The weight of level l is 2 ^ ((l - 1) * Shape). 0 gives equal weights, a positive value favours the coarse levels.
+    [Default(0.5f)]
+    compose ComputeFloat Shape;
+
+    // Multiplies the light of the glow.
+    [Default(2.0f)]
+    compose ComputeFloat Brightness;
+
+    // 0 keeps the alpha of the input, 1 takes the alpha of the glow.
+    [Default(0.0f)]
+    compose ComputeFloat GlowAlpha;
+
+    static const int MaxLevel = 14;
+
+    // A glow is light, so it runs on linear values. The mip chain belongs to the tile.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = saturate(Amount.Compute());
+        if (amount == 0)
+            return src;
+
+        float top = clamp(Mip.Compute(), 1, MaxLevel);
+        float shape = Shape.Compute();
+        float2 uv = CompositionToTileUV(cuv);
+        float4 sum = 0;
+        float weights = 0;
+        for (int level = 1; level <= MaxLevel; level++)
+        {
+            float w = exp2((level - 1) * shape) * saturate(top - level + 1);
+            if (w <= 0)
+                break;
+
+            sum += Texture0.SampleLevel(LinearClamp, uv, level) * w;
+            weights += w;
+        }
+
+        float4 glow = sum / max(weights, 1e-5);
+        glow.rgb *= Brightness.Compute();
+        glow.a = lerp(src.a, glow.a, saturate(GlowAlpha.Compute()));
+        return lerp(src, glow, amount);
+    }
+};
