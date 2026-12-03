@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
@@ -59,6 +60,7 @@ namespace CMiX.UI.Controls.Collection
             SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
             CollapseFromProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
             CollapsibleProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
+            ShowsSearchProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.Focusable = !list.ShowsSearch);
         }
 
         public ListGroupedSearch()
@@ -66,6 +68,7 @@ namespace CMiX.UI.Controls.Collection
             keys = new PickerKeys(this);
             InitializeComponent();
             PART_Search.KeyDown += OnSearchKeyDown;
+            KeyDown += OnListKeyDown;
         }
 
         public static readonly StyledProperty<IEnumerable<PickerGroup>?> GroupsProperty =
@@ -104,6 +107,16 @@ namespace CMiX.UI.Controls.Collection
         {
             get => GetValue(CollapsibleProperty);
             set => SetValue(CollapsibleProperty, value);
+        }
+
+        // False hides the search field. Then the list takes the focus and the keys of the rows, and a typed letter does nothing.
+        public static readonly StyledProperty<bool> ShowsSearchProperty =
+            AvaloniaProperty.Register<ListGroupedSearch, bool>(nameof(ShowsSearch), true);
+
+        public bool ShowsSearch
+        {
+            get => GetValue(ShowsSearchProperty);
+            set => SetValue(ShowsSearchProperty, value);
         }
 
         // The number of rows that show before the list scrolls. A header counts as a row.
@@ -154,7 +167,10 @@ namespace CMiX.UI.Controls.Collection
             SearchText = string.Empty;
             flipped.Clear();
             Rebuild();
-            PART_Search.FocusWhenShown();
+            if (ShowsSearch)
+                PART_Search.FocusWhenShown();
+            else
+                Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
         }
 
         private void RebuildIfAttached()
@@ -424,6 +440,13 @@ namespace CMiX.UI.Controls.Collection
         {
             if (!Searching && IsOpen(group))
                 Toggle(group);
+        }
+
+        // With no search field, the list has the focus and gets the keys of the rows.
+        private void OnListKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (!ShowsSearch)
+                OnSearchKeyDown(sender, e);
         }
 
         private void OnSearchKeyDown(object? sender, KeyEventArgs e)

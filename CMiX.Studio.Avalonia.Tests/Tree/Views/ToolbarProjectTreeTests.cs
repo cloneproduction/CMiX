@@ -255,6 +255,70 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(screen.Panel.Card.ShowsTip);
         }
 
+        private static Control PartOf(AddPanel panel, string name) =>
+            panel.List.GetVisualDescendants().OfType<Control>().First(control => control.Name == name);
+
+        // A key goes to the focused element of the panel, as the keyboard sends it.
+        private static void KeyOnPanelFocus(AddPanel panel, RoutedEventArgs e)
+        {
+            var focused = TopLevel.GetTopLevel(panel.List)!.FocusManager!.GetFocusedElement() as Interactive;
+            Assert.NotNull(focused);
+            focused!.RaiseEvent(e);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void PressOnPanelFocus(AddPanel panel, Key key) =>
+            KeyOnPanelFocus(panel, new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
+
+        // The + opens the panel with no search field, as the Add menu in the header of the Blender 3D view. The rows start under the title.
+        [AvaloniaFact]
+        public void Click_Add_ShowsNoSearchFieldAndTheRowsUnderTheTitle()
+        {
+            var screen = Show();
+            screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
+
+            ClickAdd(screen, fromTheKeyboard: false);
+
+            var list = screen.Panel.List;
+            var listTop = list.TranslatePoint(default, screen.Window)!.Value.Y;
+            Assert.True(screen.Panel.IsOpen);
+            Assert.False(list.FindControl<Control>("PART_Search")!.IsVisible);
+            Assert.Equal(listTop, PartOf(screen.Panel, "PART_Scroll").TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
+            Assert.True(list.IsFocused);
+        }
+
+        [AvaloniaFact]
+        public void Type_ALetterInThePanelOfTheAdd_FiltersNothing()
+        {
+            var screen = Show();
+            screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
+            ClickAdd(screen, fromTheKeyboard: false);
+            var before = screen.Panel.List.VisibleTexts;
+
+            KeyOnPanelFocus(screen.Panel, new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "c" });
+
+            Assert.Equal(string.Empty, screen.Panel.List.SearchText);
+            Assert.Equal(before, screen.Panel.List.VisibleTexts);
+        }
+
+        [AvaloniaFact]
+        public void Press_DownAndEnterInThePanelOfTheAdd_AddsTheRowOfTheHighlight()
+        {
+            var screen = Show();
+            screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
+            ClickAdd(screen, fromTheKeyboard: false);
+
+            // Entity is highlighted first. Camera is the fourth row of Content.
+            PressOnPanelFocus(screen.Panel, Key.Down);
+            PressOnPanelFocus(screen.Panel, Key.Down);
+            PressOnPanelFocus(screen.Panel, Key.Down);
+            PressOnPanelFocus(screen.Panel, Key.Enter);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(screen.Panel.IsOpen);
+            Assert.IsType<Camera>(Assert.Single(screen.Scene.LayerOfA(0).CameraManager.ManagerData.Items));
+        }
+
         // The + opens the panel on the press. The release on the + itself keeps the panel open.
         [AvaloniaFact]
         public void Press_Add_OpensThePanelAndTheReleaseOnTheButtonKeepsItOpen()

@@ -152,6 +152,54 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(pointer.Y, field.Y, 1.5);
         }
 
+        // The + of the toolbar opens the panel with no search field, then closes it.
+        private static void OpenAndCloseThePanelOfThePlus(Screen screen)
+        {
+            var plus = screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
+            screen.Window.Click(plus);
+            Settle(screen.Window);
+            Assert.False(screen.View.MenuAddPanel.List.ShowsSearch);
+
+            screen.View.MenuAddPanel.Close();
+            Settle(screen.Window);
+            screen.RowOf(screen.LayerNode(0)).Focus();
+            Settle(screen.Window);
+        }
+
+        // The search field shows and is the first part of the list.
+        private static void AssertSearchFieldAtTheTop(Screen screen)
+        {
+            var list = screen.View.MenuAddPanel.List;
+            var search = list.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+            Assert.True(search.IsEffectivelyVisible);
+            Assert.Equal(list.TranslatePoint(default, screen.Window)!.Value.Y, search.TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
+        }
+
+        [AvaloniaFact]
+        public void ShiftA_AfterThePanelOfThePlus_ShowsTheSearchFieldAtTheTop()
+        {
+            var screen = Show();
+            OpenAndCloseThePanelOfThePlus(screen);
+            PointOnTree(screen);
+
+            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+            Settle(screen.Window);
+
+            AssertSearchFieldAtTheTop(screen);
+        }
+
+        [AvaloniaFact]
+        public void Click_TheAddRowOfTheMenuAfterThePanelOfThePlus_ShowsTheSearchFieldAtTheTop()
+        {
+            var screen = Show();
+            OpenAndCloseThePanelOfThePlus(screen);
+
+            OpenAddPanelOfMenu(screen);
+
+            AssertSearchFieldAtTheTop(screen);
+        }
+
         [AvaloniaFact]
         public void ShiftA_AfterAPick_PutsThePickedRowOnThePointer()
         {

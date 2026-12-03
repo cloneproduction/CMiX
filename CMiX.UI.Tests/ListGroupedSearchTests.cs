@@ -29,10 +29,26 @@ namespace CMiX.UI.Tests
         private static PickerGroup Group(string header, string[] names, string kind) =>
             new(header, names.Select(name => new PickerItem(name, name)).ToList(), kind);
 
-        private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) Show()
+        private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) Show() => Show(NewList());
+
+        private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) ShowWithNoSearch()
+        {
+            var list = NewList();
+            list.ShowsSearch = false;
+            var shown = Show(list);
+            Dispatcher.UIThread.RunJobs();
+            return shown;
+        }
+
+        private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) Show(ListGroupedSearch list)
         {
             var picks = new List<PickerPickedEventArgs>();
-            var list = new ListGroupedSearch
+            list.Picked += (_, e) => picks.Add(e);
+            return (TestWindow.Show(list, 400, 600), list, picks);
+        }
+
+        private static ListGroupedSearch NewList() =>
+            new()
             {
                 Groups = new[] { Group("Content", Content, "content"), Group("Filter", Filters, "filter"), Group("Modifier", Modifiers, "modifier") },
                 KindBrush = kind => kind switch
@@ -44,9 +60,6 @@ namespace CMiX.UI.Tests
                 KindIconKey = _ => "Add",
                 Width = 240,
             };
-            list.Picked += (_, e) => picks.Add(e);
-            return (TestWindow.Show(list, 400, 600), list, picks);
-        }
 
         private static TextBox Search(ListGroupedSearch list) =>
             list.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
@@ -129,6 +142,40 @@ namespace CMiX.UI.Tests
             Assert.Equal(1, list.HighlightedIndex);
             Assert.True(list.RowVisuals[1].Classes.Contains("highlighted"));
             Assert.False(list.RowVisuals[0].Classes.Contains("highlighted"));
+        }
+
+        // The field and its gap go together: the rows start at the top of the list, and the list has the focus.
+        [AvaloniaFact]
+        public void Show_WithNoSearch_HidesTheFieldAndPutsTheRowsAtTheTop()
+        {
+            var (window, list, _) = ShowWithNoSearch();
+            var scroll = list.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "PART_Scroll");
+
+            Assert.False(list.FindControl<Control>("PART_Search")!.IsVisible);
+            Assert.Equal(list.TranslatePoint(default, window)!.Value.Y, scroll.TranslatePoint(default, window)!.Value.Y, 0.01);
+            Assert.Same(list, window.FocusManager!.GetFocusedElement());
+        }
+
+        [AvaloniaFact]
+        public void TypeOnFocus_WithNoSearch_FiltersNothing()
+        {
+            var (_, list, _) = ShowWithNoSearch();
+
+            KeyInput.TypeOnFocus(list, "c");
+
+            Assert.Equal(string.Empty, list.SearchText);
+            Assert.Equal(Opening, list.VisibleTexts);
+        }
+
+        [AvaloniaFact]
+        public void PressOnFocus_DownAndEnterWithNoSearch_PicksTheSecondRow()
+        {
+            var (_, list, picks) = ShowWithNoSearch();
+
+            KeyInput.PressOnFocus(list, Key.Down);
+            KeyInput.PressOnFocus(list, Key.Enter);
+
+            Assert.Equal("Fullscreen quad", Assert.Single(picks).Item.Text);
         }
 
         [AvaloniaFact]

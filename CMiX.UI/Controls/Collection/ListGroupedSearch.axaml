@@ -19,11 +19,12 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- The search field, then the groups. The rows scroll when there are more than VisibleRows. -->
+    <!-- The search field, then the groups. The rows scroll when there are more than VisibleRows. A hidden field takes its gap with it. -->
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <ui:TextBoxSearch
             x:Name="PART_Search"
+            IsVisible="{Binding ShowsSearch, ElementName=listGroupedSearch}"
             ui:SearchScope.Of="{Binding ElementName=PART_Scroll}"
             Text="{Binding SearchText, ElementName=listGroupedSearch, Mode=TwoWay}" />
 

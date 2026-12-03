@@ -105,6 +105,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             card.ShowsTip = false;
+            list.ShowsSearch = options.ShowsSearch;
             hasAnchorRow = place == PopupPlace.UnderCursor;
             PopupTip.SetShows(flyout, options.ShowsTip);
             anchoring = PopupAnchoring.Use(flyout, place, anchor);

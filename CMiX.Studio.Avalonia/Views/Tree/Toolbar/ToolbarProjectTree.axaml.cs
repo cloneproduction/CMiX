@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (DataContext is not ProjectTree tree || Panel is not { } panel)
                 return;
 
-            panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new AddPanelOptions(AddPanel.Title));
+            panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new AddPanelOptions(AddPanel.Title) { ShowsSearch = false });
         }
     }
 }
