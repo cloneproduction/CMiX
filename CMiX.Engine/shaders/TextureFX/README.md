@@ -184,6 +184,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXBlurNoise_TextureFX.sdsl` | G5 bounded, G9 (Time and a value noise) | New. The own file of Blur_Noise. Samples taps follow the flow of a value noise field in composition heights for Length composition heights; each tap is tinted by its direction. The same path from the next composition texel on x and on y gives the relief in place of `ddx` and `ddy`. A shade by the flow at the end of the path and a vignette of the composition follow. `3 * Samples` reads, 96 at the default. Amount 0 gives the exact input | `abs(Length) * R.y + 1`, plus the Transform reach | Yes, while the reach is inside the pad. The noise takes a float position, so a pixel on a cell edge can differ by one pixel: the documented limit of G9. Transform rotation and scale are single machine |
 | `Sources/CMiXVoronoise_TextureFX.sdsl` | G1, G9 | New. The own file of Voronoise. Each cell has a point and a value from the integer hash of the cell and Seed, as in `CMiXVoronoi`. The value of a pixel is the mean of the values of the 5 by 5 cells around it, weighted by the distance to their points: Blur 0 gives flat cells, Blur 1 a smooth noise. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPlasma_TextureFX.sdsl` | G1, G9 | New. The own file of Plasma. The position in composition heights from the composition center goes through three sine warps and three ring steps, then a sine of the rings per channel; the luma of the three channels lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The plasma is smooth, so a float position that differs by a bit gives the same color |
+| `Sources/CMiXQuasiCrystal_TextureFX.sdsl` | G1, G9 | New. The own file of QuasiCrystal. The sum of Waves plane waves at equal angles, Scale crests per composition height, around the composition center, folded into 0 to 1 by a triangle wave, lerps two colors. The position is the composition position, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. The waves are smooth, so a float position that differs by a bit gives the same color, except on the fold where the value is 0 or 1 |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1423,6 +1424,18 @@ Noise. A row names only the pins that it sets. The other pins keep their default
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Plasma | Time, Frequency (FrequencyA, FrequencyB) of the old node. ColorA (0, 0, 0, 0) | The position is in composition heights, so the plasma does not stretch on a wide composition: the old position was the UV of the texture. The colors lerp on encoded values in place of linear values |
+
+### QuasiCrystal
+
+QuasiCrystal reads the position `(cuv - 0.5) * aspect * Scale + Offset`: Scale crests per composition height, from the
+composition center. Waves plane waves, 1 to 16, run at the angles `i / Waves` of a turn; each one is `cos(2 pi (d + Time)) / 2`,
+with d the position along its angle. The sum goes through a triangle wave of period 2, so the value goes from 0 to 1 and
+back. Time 1 moves each wave by one crest. Contrast, Bias and the colors are as in Noise. A row names only the pins that
+it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| QuasiCrystal | Scale `Scale.y * 100 / 6.283` of the old node (56 at the old default). Time: Time / 6.283 of the old node. Waves: N of the old node. ColorA the old ColorB, ColorB the old ColorA | The waves are round in composition heights: the old Scale was per composition width in x, so the crystal stretched on a wide composition. The fold takes the floor, so a negative sum folds too: the old `%` kept the sign and gave negative values. The old `+ i` of each wave is gone: it inverted the picture when the sum of 0 to N - 1 was odd, for example at N 3. Waves is a whole number, so the loop count is fixed |
 
 ## Removed shaders
 
