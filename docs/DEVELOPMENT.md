@@ -227,7 +227,8 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
 - `PanelItem` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
   button. The header has no drag handle. A press on it follows `RowPressRules`
   (`CMiX.UI/Rows`), the same table as a row of the tree (`RowTree`, through `TreeRowPressRule`):
-  a press has a `RowPart` and the table says what it does.
+  a press has a `RowPart` and the table says what it does. One difference: a click anywhere on the header
+  of a `PanelItem` opens and closes it, as a panel header in Blender.
 
   | Part | Click | Double click | Drag past the threshold |
   |---|---|---|---|
