@@ -133,7 +133,7 @@ An application uses the library in two steps:
 The folders and namespaces follow each other. Each folder has the name of one job. The top folders are
 `Controls`, `Panels`, `Popups`, `Menus`, `Interaction`, `Drag`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
 `Scroll`, `Converters`, `Mathematics`, `Themes` and `VisualTree`. An attached property or a behavior is in
-the folder of the types it serves, for example `ClosePopupBehavior` in `Popups`. `Popups` holds the popup
+the folder of the types it serves, for example `PopupClose` in `Popups`. `Popups` holds the popup
 logic and the popup frames: `OutsideClick`, `PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and
 `TipContent`. `Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.
 
@@ -157,7 +157,7 @@ come from the value editors of vvvv:
 ### Attached properties and behaviors
 
 - An attached property carries a value or a switch. It is a static class with a `Changed` handler.
-- An attached property holds no object of its own. When it needs one, it installs a behavior, as `TogglePopup` installs `ClosePopupBehavior`.
+- An attached property holds no object of its own. When it needs one, it installs a behavior.
 - A `Behavior<T>` is an object with a lifetime (`OnAttached`, `OnDetached`). It has state for each instance and its own events.
 - A view declares a behavior in `Interaction.Behaviors`. A style or a control theme sets it with a `BehaviorCollectionTemplate`.
 - An attached property, a behavior and a converter go into the folder of their job, next to the
@@ -474,7 +474,7 @@ A `Popup` that a `ToggleButton` opens uses the attached property `TogglePopup.To
 <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}" Placement="Bottom">
 ```
 
-The popup is open while the toggle is checked. The property sets the placement target, switches the light dismiss off and adds `ClosePopupBehavior`. Do not set these by hand. `ButtonPopup` is a ready-made toggle with a popup. `PopupWiringGuardTests` fails when a `Popup` outside the Themes folder does not use the property.
+The popup is open while the toggle is checked. The property sets the placement target, switches the light dismiss off and sets the place `UnderButton`, so `PopupClose` closes the popup. Do not set these by hand. `ButtonPopup` is a ready-made toggle with a popup. `PopupWiringGuardTests` fails when a `Popup` outside the Themes folder does not use the property.
 
 ### A click outside only closes
 
@@ -484,15 +484,11 @@ The popup is open while the toggle is checked. The property sets the placement t
 
 ### Close when the pointer goes away
 
-A popup, a flyout or a context menu can close when the pointer moves away from it:
+A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlace` closes when the pointer moves away from it. `PopupClose` holds this rule. Set `PopupClose.ClosesOnPointerAway` to false to switch the rule off. A `TogglePopup` sets it with `TogglePopup.ClosesOnPointerAway`. A click on a button in the popup also closes it. `OutsideClick` owns the press outside the popup.
 
-- A `Popup` uses the behavior `ClosePopupBehavior`, set by the attached property `TogglePopup.ClosesOnPointerAway`. It also closes the popup on a click on a button in it. `OutsideClick` owns the press outside the popup.
-- A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlace` uses `PopupClose`. The old rules of this list skip it. Set `PopupClose.ClosesOnPointerAway` to false to switch the rule off.
-- A `ContextMenu` with the theme `ContextMenuDefault` has it already, for example the Reset menu of a value editor. The theme sets the attached property `ContextMenuPointerAway.ClosesOnPointerAway`. Set it to false on a menu to switch the rule off.
+`PopupClose` uses the class `PointerAwayCloser`. A popup that `PopupClose` watches is a child of the popup that holds its target, so the pointer on the child is near the parent, and a pick in the child closes both.
 
-All three use the class `PointerAwayCloser`. A new kind of popup needs only a small wrapper around it. A popup that `PopupClose` watches is a child of the popup that holds its target, so the pointer on the child is near the parent, and a pick in the child closes both.
-
-The pointer is away when it is farther than `PointerAwayDistance` (the same name on `TogglePopup` and on `ContextMenuPointerAway`) from the content and from the control that opened it. The default is 64. The pointer on the control that opened the popup is never away, also when the control is much wider than the popup. After the user types in a text box of the popup, the popup stays open, because a close would lose the text. The behaviors only check the distance when the pointer moves.
+The pointer is away when it is farther than `PointerAwayDistance` (the same name on `TogglePopup` and on `PopupClose`) from the content and from the control that opened it. The default is 64. The pointer on the control that opened the popup is never away, also when the control is much wider than the popup. After the user types in a text box of the popup, the popup stays open, because a close would lose the text. The rule only checks the distance when the pointer moves.
 
 ### The card, the tip and the place of a popup
 

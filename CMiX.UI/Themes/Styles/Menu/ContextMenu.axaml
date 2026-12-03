@@ -160,9 +160,7 @@
         </Setter>
     </ControlTheme>
 
-    <ControlTheme x:Key="ContextMenuDefault" TargetType="ContextMenu" BasedOn="{StaticResource MenuPanel}">
-        <Setter Property="ui:ContextMenuPointerAway.ClosesOnPointerAway" Value="True" />
-    </ControlTheme>
+    <ControlTheme x:Key="ContextMenuDefault" TargetType="ContextMenu" BasedOn="{StaticResource MenuPanel}" />
 
     <ControlTheme x:Key="MenuFlyoutPresenterDefault" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource MenuPanel}" />
 

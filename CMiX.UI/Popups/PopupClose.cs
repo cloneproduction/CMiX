@@ -26,7 +26,6 @@ namespace CMiX.UI.Popups
     //     A pick is a click of a Button or of a menu row, or the routed event Picked of the content.
     //     The window of the popup is deactivated: the popup closes.
     //     The popup closes: the focus goes back to the control that opened it, or to the main window when that control is gone.
-    // The old adapters (ClosePopupBehavior, CloseFlyoutOnPointerAwayBehavior, ContextMenuPointerAway) do nothing on a host that has this rule.
     public static class PopupClose
     {
         // True (the default): the popup closes when the pointer is farther than PointerAwayDistance from it and from its opener.

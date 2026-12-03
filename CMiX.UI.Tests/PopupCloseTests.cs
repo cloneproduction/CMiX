@@ -266,9 +266,8 @@ namespace CMiX.UI.Tests
             Assert.False(popup.IsOpen);
         }
 
-        // A TogglePopup adds ClosePopupBehavior. With a place, PopupClose decides, and the behavior does nothing.
         [AvaloniaFact]
-        public void PointerAway_ATogglePopupWithAPlace_FollowsPopupCloseAndNotTheOldBehavior()
+        public void PointerAway_ATogglePopupWithoutClosesOnPointerAway_StaysOpen()
         {
             var toggle = new ToggleButton { Content = "Open", Width = 120, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             var popup = new Popup { Child = Card(new TextBlock { Text = "Panel" }, 200) };

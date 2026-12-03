@@ -17,7 +17,6 @@ using CMiX.UI.Interaction;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
-using AvaloniaInteraction = Avalonia.Xaml.Interactivity.Interaction;
 
 namespace CMiX.UI.Tests
 {
@@ -135,7 +134,6 @@ namespace CMiX.UI.Tests
             Assert.False(popup.IsLightDismissEnabled);
             Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
             Assert.True(PopupClose.Governs(popup));
-            Assert.Empty(AvaloniaInteraction.GetBehaviors(popup).OfType<ClosePopupBehavior>());
         }
 
         [AvaloniaFact]
@@ -161,7 +159,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void SetToggle_TheSameToggleAgain_KeepsThePlaceAndAddsNoBehavior()
+        public void SetToggle_TheSameToggleAgain_KeepsThePlace()
         {
             var (_, toggle, popup) = Show();
 
@@ -170,7 +168,6 @@ namespace CMiX.UI.Tests
 
             Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
             Assert.True(PopupClose.Governs(popup));
-            Assert.Empty(AvaloniaInteraction.GetBehaviors(popup).OfType<ClosePopupBehavior>());
         }
 
         [AvaloniaFact]
