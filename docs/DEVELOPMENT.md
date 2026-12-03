@@ -231,9 +231,10 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
 
   | Part | Click | Double click | Drag past the threshold |
   |---|---|---|---|
-  | `Disclosure`, `KindIcon` | opens and closes | nothing more | nothing |
+  | `Disclosure` | opens and closes | nothing more | nothing |
+  | `KindIcon` | nothing | opens and closes | nothing |
   | `Name` | selects | renames | moves the item |
-  | `Empty` (after the name or the badges) | selects, opens and closes | nothing more | moves the item |
+  | `Empty` (after the name or the badges) | selects | opens and closes | moves the item |
   | `Toggle` (eye, mask, close) | its action | | nothing |
 
   `ListPanelItem` is a list of them with an add button. It has a `SelectedItem`, as a `ListBox`.
