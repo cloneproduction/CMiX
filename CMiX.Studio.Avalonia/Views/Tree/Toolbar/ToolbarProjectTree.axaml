@@ -10,10 +10,11 @@
 
         <ui:ButtonIcon
             x:Name="addButton"
-Click="OnAddClick"
+            Click="OnAddClick"
             IconKey="Add"
             Tip="Add"
-            TipShortcut="{Binding Shortcuts[List.Add], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.Add], Converter={StaticResource KeyGestureText}}"
+            ui:PopupPressDrag.Opens="True" />
 
         <ui:ButtonIcon
             x:Name="duplicateButton"

@@ -47,7 +47,6 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static readonly Dictionary<string, string> Known = new()
         {
-            [$"TreeAdd: {PressDragRelease}"] = "ToolbarProjectTree.OnAddClick opens the Add panel in a Click handler, so it opens on the release",
         };
 
         private readonly TestWindows windows = new();

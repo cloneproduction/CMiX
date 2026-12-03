@@ -51,7 +51,6 @@ namespace CMiX.Studio.Avalonia.Tests
         // uses the shared parts. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("Views/Tree/Toolbar/ToolbarProjectTree.axaml.cs", "PopupAnchor.Button(addButton)", "Step 2.3 of the press and release plan sets Opens on the +."),
         };
 
         // The number of the places that a scan looked at, and the findings of the scan before the Allowed list.

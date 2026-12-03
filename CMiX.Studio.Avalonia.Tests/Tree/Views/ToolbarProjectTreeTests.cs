@@ -255,6 +255,53 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(screen.Panel.Card.ShowsTip);
         }
 
+        // The + opens the panel on the press. The release on the + itself keeps the panel open.
+        [AvaloniaFact]
+        public void Press_Add_OpensThePanelAndTheReleaseOnTheButtonKeepsItOpen()
+        {
+            var screen = Show();
+            screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
+            var button = screen.ButtonOf("addButton");
+            screen.Window.UpdateLayout();
+            var point = screen.Window.CenterOf(button);
+
+            screen.Window.MouseMove(point);
+            screen.Window.MouseDown(point, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(screen.Panel.IsOpen);
+
+            screen.Window.MouseUp(point, MouseButton.Left);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(screen.Panel.IsOpen);
+        }
+
+        // Space on the focused + opens the panel under the button.
+        [AvaloniaFact]
+        public void Space_OnTheFocusedAdd_OpensThePanelUnderTheButton()
+        {
+            const PhysicalKey key = PhysicalKey.Space;
+            var screen = Show(leftRoom: 150);
+            screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
+            var button = screen.ButtonOf("addButton");
+            screen.Window.UpdateLayout();
+            button.Focus();
+
+            screen.Window.KeyPressQwerty(key, RawInputModifiers.None);
+            screen.Window.KeyReleaseQwerty(key, RawInputModifiers.None);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+
+            var origin = button.TranslatePoint(new Point(0, 0), screen.Window)!.Value;
+            var box = screen.CardBox();
+            Assert.True(screen.Panel.IsOpen);
+            Assert.Equal(origin.X, box.X, 0.51);
+            Assert.Equal(origin.Y + button.Bounds.Height + Stitched, box.Y, 0.51);
+            Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(screen.Panel.Card));
+        }
+
         [AvaloniaFact]
         public void Click_AddWithNoRoomBelow_OpensThePanelAboveTheButton()
         {
