@@ -1,0 +1,64 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Maps a high range of light into the display range with the logarithmic curve of Drago on the luminance")]
+[Tags("tonemap hdr drago logarithmic exposure")]
+shader CMiXToneMappingDrago_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // In stops, on linear values.
+    [Default(0.0f)]
+    compose ComputeFloat Exposure;
+
+    // The luminance that the average of the picture maps to. The exposure is multiplied by Key Value / Average Luminance.
+    [Default(1.0f)]
+    compose ComputeFloat KeyValue;
+
+    // The average luminance of the whole composition, a global statistic that the patch supplies.
+    [Default(1.0f)]
+    compose ComputeFloat AverageLuminance;
+
+    // The luminance that maps to white.
+    [Default(1.0f)]
+    compose ComputeFloat WhiteLevel;
+
+    // The bias of Drago, from 0 to 1. A lower value gives more contrast. 0.85 is the value of the paper.
+    [Default(0.85f)]
+    compose ComputeFloat Bias;
+
+    // The power of the color ratio. 1 keeps the saturation, 0 gives grey.
+    [Default(1.0f)]
+    compose ComputeFloat Saturation;
+
+    // Clamps each channel of the result to 0 to Max Value.
+    [Default(1.25f)]
+    compose ComputeFloat MaxValue;
+
+    // 0 gives the exact input. The preset sets Amount 1.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The curve runs on the luminance of the linear color. The result is a display value, kept linear.
+    // log10(1 + l) / log10(1 + white) / log10(2 + 8 * (l / white) ^ (log10(bias) / log10(0.5))).
+    float MapLuminance(float l)
+    {
+        float white = max(WhiteLevel.Compute(), 1e-3);
+        float bias = clamp(Bias.Compute(), 1e-3, 1);
+        float exponent = log10(bias) / log10(0.5);
+        float shape = log10(2 + 8 * pow(l / white, exponent));
+        return log10(1 + l) / log10(1 + white) / shape;
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float exposure = exp2(Exposure.Compute()) * max(KeyValue.Compute(), 0) / max(AverageLuminance.Compute(), 1e-3);
+        float3 c = max(src.rgb, 0) * exposure;
+
+        // The color keeps its hue: it is scaled by the ratio of the two luminances.
+        float l = max(Luma(c), 1e-4);
+        float3 ratio = c / l;
+        float saturation = Saturation.Compute();
+        if (saturation != 1)
+            ratio = pow(max(ratio, 1e-5), saturation);
+
+        float3 mapped = clamp(MapLuminance(l) * ratio, 0, max(MaxValue.Compute(), 0));
+        return float4(lerp(src.rgb, mapped, Amount.Compute()), src.a);
+    }
+};

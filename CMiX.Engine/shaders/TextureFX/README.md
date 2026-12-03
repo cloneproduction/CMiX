@@ -157,6 +157,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXColorEncoderLUTZ_TextureFX.sdsl` | G2 | New. The own file of ColorEncoder_LUTZ. The encoded color is the index into the 3D lookup table on Input 2, a strip of Size slices, with two reads and a lerp along blue. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The table is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
 | `Filters/CMiXScanline_TextureFX.sdsl` | G2, G4 | New. The own file of Scanline. The positive half of a cosine along x and along y, Frequency lines per composition height, with a shift per color channel, multiplies the linear color by Amount. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. The lines read the composition position, so they continue across the seam of two tiles. Transform rotation and scale are single machine |
 | `Filters/CMiXHatchFromTexture_TextureFX.sdsl` | G2, G4 | New. The own file of Hatch_FromTexture. The encoded luma times Brightness picks the strokes of the hatch texture on Input 2, a pattern that repeats every Size composition texels from the composition origin, and the paper takes Color, by Amount. Amount 0 or nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The hatch is the same texture on every machine, not a tile, and it repeats on the composition position. Transform rotation and scale are single machine |
+| `Filters/CMiXToneMappingDrago_TextureFX.sdsl` | G2, G7 (the Average Luminance is a pin, a global statistic the patch supplies) | New. The own file of ToneMapping_Logarithmic_Drago. The logarithmic curve of Drago with Bias on the luminance of the linear color, as ToneMapping. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1008,6 +1009,19 @@ defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Hatch_FromTexture | The hatch texture on Input 2. Amount 1. Color and Brightness of the old node. Size `2 / Scale` of the old node (8) | The tone is the Rec.709 luma of the encoded color: the old tone was `dot(col, 0.33)` with the alpha in it. The light tones stop at the paper color: the old band extrapolated past it up to 4.5 times the color. The input is read with a clamp sampler, and the hatch repeats on the composition position in place of a Repeat sampler on the tile. The alpha passes through: the old node multiplied it by the alpha of Color |
+
+### ToneMappingDrago
+
+ToneMappingDrago maps the Rec.709 luminance l of the linear color with
+`log10(1 + l) / log10(1 + w) / log10(2 + 8 * (l / w) ^ (log10(b) / log10(0.5)))`, with w the White Level and b the Bias,
+and scales the color by the ratio of the two luminances, so it keeps its hue. Exposure, Key Value, Average Luminance,
+Saturation and Max Value are as in ToneMapping, and the old pins map to them as there. The result is a display value,
+kept linear. Amount 0 gives the exact input. The alpha of the input passes through. A row names only the pins that it
+sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ToneMapping_Logarithmic_Drago | Amount 1. White Level 1 and Bias 0.85, the defaults | The bias term is the power of Drago: the old code multiplied by `log10(b) / log10(0.5)` in place of the power. The luminance uses the Rec.709 weights of the linear color in place of the Rec.601 weights. The old defaults White Level 0 and Bias 0 divided by zero and took the log of 0, and Luminance Saturation 0 gave grey. The average luminance is a pin |
 
 ## Removed shaders
 
