@@ -192,6 +192,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXSolidColor_TextureFX.sdsl` | G1 | New. The own file of AddonColor. Every pixel takes Color, its alpha too | 0 | Yes |
 | `Sources/CMiXTexCoord_TextureFX.sdsl` | G1 | New. The own file of TexCoord. Red and green hold x and y of the composition position after Transform, 0 to 1, y down; blue is 0 and alpha 1. The output is data, not a color, in a 32 bit float texture. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The value is the float composition position of the pixel center, so two machines can differ by a bit |
 | `Sources/CMiXLava_TextureFX.sdsl` | G1, G9 | New. The own file of Lava. The sum of Octaves octaves of the absolute value of a gradient noise, between two colors. The noise is the classic noise of the old node, with its gradients near an octahedron, its scale `2.2` and the gradient scale `1.79 - 4.27 * Phi * g . g` that Phi changes; the integer hash of the cell corners of `CMiXNoiseHash` replaces its permutation polynomial. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
+| `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors in linear light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1529,6 +1530,18 @@ and the colors are as in Noise. A row names only the pins that it sets. The othe
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Lava | Time `0.4 * Time` of the old node. Phi of the old node | The cells are square in composition heights: the old node had 4 cells per composition width and per composition height. The integer hash replaces the permutation polynomial, so Seed gives another noise. The value is clamped to 0 to 1 and the colors lerp on encoded values: the old lerp ran on linear colors with a value up to about 2, so the colors extrapolated past ColorB. Each octave moves its cell corners away from the corners of the octave before |
+
+### Pillow
+
+Pillow takes on each axis `e = 1 - 2 * abs(cuv - 0.5)`: 1 on the center line, 0 at the edges of the composition, in parts
+of the composition, so the shape fills the frame on any aspect. Each axis gives `smoothstep(0, 1 - Size, e) ^ Falloff`,
+and the coverage is the product of the two axes. Size is the width and the height of the full middle, as parts of the
+composition. The coverage is light, so it mixes ColorA (at the edges) and ColorB (in the middle) in linear light, the
+alpha too. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Pillow | Size: Amount of the old node. Falloff `2 ^ Gamma` of the old node. ColorA BackgroundColor, ColorB VignetteColor | The Transform of the base is the identity by default: the old tTex was all zeros by default, so the old default showed only VignetteColor. Size is clamped to 0 to 1, so the smoothstep never turns around. The Transform turns around the composition center with the composition aspect |
 
 ## Removed shaders
 
