@@ -180,6 +180,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXRemoveGrain_TextureFX.sdsl` | G3, Mip | New. The own file of RemoveGrain. The change of the color length to the next composition texel on x and on y, on the mip levels 2 to 5, finds the edges; a flat area reads the input at the level Mip, an edge at the level EdgeMip. Two taps per level replace `fwidth`. 13 reads. With Mip 0 and EdgeMip 0, the node gives the exact input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `max(32, 2 ^ Mip, 2 ^ EdgeMip) + 1`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `max(32, 2 ^ Mip, 2 ^ EdgeMip)`: the edge test reads the level 5 (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXFrost_TextureFX.sdsl` | G3, G9 (a hash of the composition texel), the NoiseMap on Input 2 is a whole picture | New. The own file of Frost. A random number per pixel picks a point on the path through the 3 by 3 taps at Radius composition texels, row by row; the two taps next to that point are lerped. The number comes from the map on Input 2, or from a hash of the integer composition texel when Input 2 is not connected. Two reads, three with the map. Radius 0 gives the exact input | `abs(Radius)` on each axis, plus the Transform reach | Yes. The hash takes the integer composition texel, so it is the same on every machine. Transform rotation and scale are single machine |
 | `Filters/CMiXKuwaharaSquare_TextureFX.sdsl` | G3, Mip | New. The own file of the square Kuwahara; the sector form is `CMiXKuwahara`. Four square boxes of Radius composition texels toward the four corners share the row and the column of the pixel; each has Samples by Samples taps at one mip level, and the box with the lowest variance gives its mean. The node reads `4 * Samples ^ 2` taps: 100 at the default, 1024 at most. The alpha is reduced with the color | `1.42 * Radius + 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
+| `Filters/CMiXBarrelBlurChroma_TextureFX.sdsl` | G5 bounded | New. The own file of BarrelBlurChroma. Samples taps along a barrel distortion around the composition center, in composition heights, from no distortion to the full Distort; each tap has a spectral weight per channel, red at the start, green in the middle, blue at the end. Samples reads, 12 at the default. Distort 0 gives the exact input | `abs(Distort) * D ^ 3 / R.y ^ 2`, with D the distance of the pixel to the composition center in composition texels, plus the Transform reach | Yes, while the reach is inside the pad. The reach grows toward the corners of the composition. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1360,6 +1361,20 @@ defaults. K is the KernelSize of the old node, 8 at its default.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Kuwahara | Radius K. Samples `K + 1`, at most 16 | The boxes share the row and the column of the pixel: the old boxes on the left and above the pixel left it out, so the window was half a texel off toward the top left. The taps are composition texels in place of tile texels. The alpha is reduced with the color: the old alpha was 1. The variance is the Rec.709 luma in place of Rec.601 |
+
+### BarrelBlurChroma
+
+BarrelBlurChroma reads Samples taps; tap i has the place `t = i / Samples` and reads at `p + d * |d| ^ 2 * (-Distort * t)`,
+with d the position of the pixel from the composition center in composition heights. So a positive Distort pulls the
+reads toward the center. The weight of tap i is `(lo * (1 - w), w, (1 - lo) * (1 - w)) ^ (1 / 2.2)` for red, green and
+blue, with lo 1 for t up to 0.5, else 0, and w a tent that is 1 at t 0.5 and 0 at t 1/6 and 5/6. Each channel is the
+weighted mean of its taps. The alpha is the mean of the tap alphas, weighted by the mean of the three weights. A blur is
+light, so it runs on linear values. At the default, Distort 0, the node gives the exact input. A row names only the pins
+that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| BarrelBlurChroma | Distort 0.15, the value the old file meant. Samples: Iterations of the old node, at least 3 | Below 3 taps, the blue or the green had no weight. The barrel is round in composition heights around the composition center: the old one was in tile units, an ellipse around the center of each tile. The alpha is reduced with the color: the old alpha was 1. The sums of the weights start at 0: the old ones were not set. The old attribute `[Dafault]` has a typo, so the old node started at Distort 0 |
 
 ## Removed shaders
 

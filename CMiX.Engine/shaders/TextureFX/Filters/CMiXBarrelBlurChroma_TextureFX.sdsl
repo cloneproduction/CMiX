@@ -1,0 +1,62 @@
+﻿[Category("Filter.Blur")]
+[Summary("Blurs the input along a barrel distortion around the composition center, with a spectral weight per channel: a chromatic aberration")]
+[Tags("chromatic aberration, barrel, lens, blur, chroma")]
+shader CMiXBarrelBlurChroma_TextureFX : CMiXFilterBase
+{
+    // The strength of the barrel at the last tap. A positive value pulls the reads toward the center. 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Distort;
+
+    // The number of taps from no distortion to the full Distort, 3 to 64.
+    int Samples = 12;
+
+    // The read of a barrel around the composition center, in composition heights. amount 0 reads at cuv.
+    float2 Barrel(float2 cuv, float amount)
+    {
+        float2 d = (cuv - 0.5) * Aspect();
+        return cuv + d * dot(d, d) * amount / Aspect();
+    }
+
+    // 1 at 0.5, 0 at 0 and at 1.
+    float Tent(float t)
+    {
+        return saturate(1 - abs(2 * t - 1));
+    }
+
+    // The weight of red, green and blue at the place t of the tap: red at the start, green in the middle, blue at the end.
+    float3 SpectrumWeight(float t)
+    {
+        float lo = step(t, 0.5);
+        float w = Tent(saturate((t - 1.0 / 6.0) / (4.0 / 6.0)));
+        float3 weight = float3(lo, 1, 1 - lo) * float3(1 - w, w, 1 - w);
+        return pow(weight, 1 / 2.2);
+    }
+
+    // A blur is light, so it runs on linear values. The alpha is reduced with the mean weight of the three channels.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float distort = Distort.Compute();
+        if (distort == 0)
+            return src;
+
+        int samples = clamp(Samples, 3, 64);
+        float3 colorSum = 0;
+        float3 weights = 0;
+        float alphaSum = 0;
+        float alphaWeights = 0;
+        for (int i = 0; i < samples; i++)
+        {
+            float t = float(i) / float(samples);
+            float3 w = SpectrumWeight(t);
+            float4 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(Barrel(cuv, -distort * t)), 0);
+            colorSum += c.rgb * w;
+            weights += w;
+
+            float wa = (w.r + w.g + w.b) / 3;
+            alphaSum += c.a * wa;
+            alphaWeights += wa;
+        }
+
+        return float4(colorSum / max(weights, 1e-5), alphaSum / max(alphaWeights, 1e-5));
+    }
+};
