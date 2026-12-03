@@ -37,6 +37,7 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * `RgbToHsv(c)`, `HsvToRgb(c)`, `RgbToHsl(c)`, `HslToRgb(c)`: on the encoded color.
 * `RgbToCmyk(c)` gives cyan, magenta and yellow in xyz and black in w. `CmykToRgb(c)` takes the same `float4`. On the encoded color.
 * `RgbToOklab(c)` and `OklabToRgb(c)`: on the linear color.
+* `OklabDistance(a, b)`: the distance of two linear colors in Oklab, with the difference of the alpha. Black to white is 1. ColorDistance uses it.
 * `FromRgb(rgb, space)` and `ToRgb(c, space)`: a switch on the enum `CMiX.Shaders.ColorSpace`. The fourth component is the black of CMYK, and 0 for the other spaces. The caller gives the encoded color for RGB, HSV, HSL and CMYK, and the linear color for Oklab.
 
 `Common/CMiXLatticeCells.sdsl` holds `Cell(ctex, compositionResolution, size, stagger, rowHeight, gridRotation)`. It gives a `LatticeHit`:
@@ -193,6 +194,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXTexCoord_TextureFX.sdsl` | G1 | New. The own file of TexCoord. Red and green hold x and y of the composition position after Transform, 0 to 1, y down; blue is 0 and alpha 1. The output is data, not a color, in a 32 bit float texture. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The value is the float composition position of the pixel center, so two machines can differ by a bit |
 | `Sources/CMiXLava_TextureFX.sdsl` | G1, G9 | New. The own file of Lava. The sum of Octaves octaves of the absolute value of a gradient noise, between two colors. The noise is the classic noise of the old node, with its gradients near an octahedron, its scale `2.2` and the gradient scale `1.79 - 4.27 * Phi * g . g` that Phi changes; the integer hash of the cell corners of `CMiXNoiseHash` replaces its permutation polynomial. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 | `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors in linear light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
+| `Mixer/CMiXColorDistance_TextureFX.sdsl` | G8 | New. The own file of ColorDistance. The edge of Wipe travels over the Oklab distance of A and B with Softness and Invert, so the pixels where A and B are alike change to B first, and a fade by `Fader ^ FadePower` covers the rest. The alpha is mixed with the color. Fader 0 gives the exact input A, Fader 1 gives B | 0, plus the Transform reach | Yes. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1542,6 +1544,18 @@ alpha too. A row names only the pins that it sets. The other pins keep their def
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Pillow | Size: Amount of the old node. Falloff `2 ^ Gamma` of the old node. ColorA BackgroundColor, ColorB VignetteColor | The Transform of the base is the identity by default: the old tTex was all zeros by default, so the old default showed only VignetteColor. Size is clamped to 0 to 1, so the smoothstep never turns around. The Transform turns around the composition center with the composition aspect |
+
+### ColorDistance
+
+ColorDistance measures the distance d of A and B at each pixel in Oklab, with the difference of the alpha: black to
+white is 1. The edge of Wipe travels over d from 0 to 1 as Fader goes from 0 to 1, so the pixels where A and B are alike
+change to B first. Softness is the width of the edge in Oklab distance, and Invert turns the travel end to end. Then B
+covers every pixel by `Fader ^ FadePower`. Fader 0 gives the exact A, Fader 1 the exact B. A row names only the pins
+that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ColorDistance | FadePower: InterpolationPower of the old node. Softness 0 | The distance is perceptual: the old node took the length of the linear RGBA difference, so the dark pixels changed first. The inputs are read with a clamp in place of a repeat, and B is the same tile as A |
 
 ## Removed shaders
 

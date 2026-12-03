@@ -66,6 +66,14 @@ shader CMiXColorSpaceMath : AddonColorUtility
         return mul(toRgb, lms * lms * lms);
     }
 
+    // The distance of two linear colors in Oklab, with the difference of the alpha. Black to white is 1.
+    float OklabDistance(float4 a, float4 b)
+    {
+        float3 d = RgbToOklab(a.rgb) - RgbToOklab(b.rgb);
+        float alpha = a.a - b.a;
+        return sqrt(dot(d, d) + alpha * alpha);
+    }
+
     float3 RgbToHsl(float3 c)
     {
         float hi = max(c.r, max(c.g, c.b));

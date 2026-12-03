@@ -1,0 +1,27 @@
+﻿[Category("Mixer")]
+[Summary("Mixes input A and input B by the color distance of the two inputs: the pixels where A and B are alike change to B first")]
+[Tags("wipe, transition, color, distance, difference, oklab")]
+shader CMiXColorDistance_TextureFX : CMiXMixerBase, CMiXColorSpaceMath, CMiXWipeSweep
+{
+    // The exponent of the fade of the whole picture: B covers every pixel by Fader ^ FadePower.
+    [Default(1.0f)]
+    compose ComputeFloat FadePower;
+
+    // The width of the edge, in Oklab distance.
+    [Default(0.05f)]
+    compose ComputeFloat Softness;
+
+    // 1 turns the travel end to end: the pixels where A and B differ most change first. A value between is a lerp.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // The edge travels over the Oklab distance of A and B, from 0 to 1, and a fade by Fader ^ FadePower covers the rest.
+    // The distance is a level, so it is perceptual. The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        fader = saturate(fader);
+        float share = Sweep(OklabDistance(a, b), 1, fader, Softness.Compute(), Invert.Compute());
+        float fade = pow(fader, max(FadePower.Compute(), 1e-5));
+        return lerp(lerp(a, b, share), b, fade);
+    }
+};
