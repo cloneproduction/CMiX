@@ -9,6 +9,55 @@ This folder contains tile aware TextureFX shaders for CMiX. They are based on sh
 
 The shaders inherit `AddonShaderUtils`, `BlurUtils`, `NoiseFunctions` and `Spectral` from VL.Addons.Stride, and `HappyNoise` from VL.Stride. This repository does not contain copies of these shaders.
 
+## Layers
+
+The uber shaders have three layers: the enum package, the bases and the mixins.
+
+### The enum package
+
+`CMiX.Engine/csharp/CMiX.Shaders` is a C# project. It holds the enums that the pins show as drop downs. A pin binds one with `[EnumType("CMiX.Shaders.Read, CMiX.Shaders")]` on an `int`. To build it, run `dotnet build src` in that folder. The DLL lands in `lib/net10.0`. A vvvv document references `src\CMiX.Shaders.csproj` as a project dependency.
+
+| Enum | What it is for |
+|---|---|
+| `Read` | The 17 values that a file reads from a color: Luma, a channel, Hue, Saturation, Value, Lightness, Cyan, Magenta, Yellow, Black, OklabL, Max, Average and Length. |
+| `AlphaBlend` | The 8 modes that combine two alpha values. |
+| `SampleMode` | How a tile read samples: NearestNeighbor, Linear, CubicBSpline and CubicCatmullRom. |
+| `Orientation` | Horizontal or Vertical. |
+| `TextureSpace` | Where a second input is read: Tile (as Input) or Composition (a whole picture). |
+| `BlendMode` | The 41 blend modes of `CMiX.Core.Texturing.BlendMode`, in the same order. |
+| `ColorSpace` | The five spaces: RGB, HSV, HSL, CMYK and Oklab. |
+
+### The bases
+
+The bases are in `Common`. A file inherits one base and writes `Core`.
+
+| Base | Pins | Core | Notes |
+|---|---|---|---|
+| `CMiXFilterBase` | Input, Transform, SampleMode, BlendMode, ComputeAlpha, Mix | `Core(cuv, src)` | The core color composites at full coverage. The alpha of the result is the alpha of the core. y points up. A unit is one composition height. |
+| `CMiXSourceBase` | Transform. No Input, no Mix, no Blend. | `Core(cuv)` | A file carries `[TextureSource]`. A pattern over a picture is a Blend node after the source. |
+| `CMiXMixerBase` | The pins of the filter base, Input B and Fader | `CoreMix` | Input B must be the same tile. |
+
+### The mixins
+
+The mixins are in `Common` and carry the prefix `CMiX`. The section Shared mixins lists them.
+
+A file follows these rules:
+
+* A file has no `override` on `Core`. `Core` is abstract in the base.
+* No `ViewSize` outside `CompositionTexelIndex`.
+* A tile read has no wrapping sampler.
+* A mode pin is an `int` with named cases, until the enum decision.
+* A level encodes at the start and decodes at the end. Light stays linear.
+* At the default pins, a filter gives the exact input.
+
+## Counts
+
+* `Filters` holds 60 `CMiX` files, `Sources` 21, `Mixer` 17 and `Common` 17 (the bases and the mixins). `Common` also holds `TileParams` and `ScreenTile`.
+* The 35 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
+* Wave 4 added 63 own files.
+* The old copies are the `_CMiX` files in the folders: 17 in `Filters` and 9 in `Sources`.
+* The old nodes come from VL.Addons.Stride (221 `_TextureFX` files) and from the VL.Stride TextureFX pack.
+
 ## Naming
 
 * A tile aware shader carries `CMiX` as the vvvv version segment. The file name is `<Name>_CMiX_TextureFX.sdsl`, for example `Edge_CMiX_TextureFX.sdsl`. vvvv reads this as the node "<Name> (CMiX)", for example "Edge (CMiX)". The old prefix form gave the node "CMiX (Edge)". A hyphen is not allowed in an SDSL identifier, so `CMiX-Edge` is not possible.
@@ -69,7 +118,7 @@ A source adds `ScreenTile` as the last entry of its inheritance list. `ScreenTil
 * **Pin meaning.** A pin that is a fraction of the texture stays a fraction of the composition. At the full tile, the output is identical to the original. A preview at a lower resolution with the same aspect keeps the same pin values.
 * **Mip maps.** The tile computation aligns the tiles to multiples of 2^L (64 or 128). The shaders take their LOD from `CompositionResolution`. The alignment step is patch work in the tile computation, outside this repository. Section 2.5 of the documentation specifies it.
 * **Integer texel helper.** `TileParams` has `CompositionTexelIndex`. Hashes and grid snapping use it. The HeightShadows jitter patterns are different from the original files.
-* **Unbounded gathers.** `Kaleidoscope` and `Transform` are not compliant. They are removed, because VL.Addons.Stride has them. `Texturize_CMiX` is a CMiX original. It is kept and renamed, with no code change.
+* **Unbounded gathers.** `Kaleidoscope` and `Transform` have own files now: `CMiXKaleidoscope` and `CMiXTransform`. A rotation or a scale reaches beyond the pad, so they are single machine beyond the pad, as the Shaders rows say. `Texturize_CMiX` is a CMiX original. It is kept and renamed, with no code change.
 * **Removal.** A shader that needs no change and exists in VL.Addons.Stride or VL.Stride is removed from this repository. The project uses the package originals. The external includes `BlurUtils`, `ThresholdOperations` and `TextureUtils` need no change, so this repository has no copies.
 * **Rename.** Every shader that stays has a new name: no `_Internal`, and `CMiX` as the vvvv version segment. The blur files also drop `Addon`.
 
@@ -1734,8 +1783,8 @@ These files were in the repository before this work. The project uses the packag
 | `Filters/Kuwahara_Papari_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `Radius` | VL.Addons.Stride, `shaders/TextureFX/Filters` |
 | `Filters/Kuwahara_PolynomalWeighting_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `Radius` | VL.Addons.Stride, `shaders/TextureFX/Filters` |
 | `Filters/Kuwahara_Anisotropic_Internal_TextureFX.sdsl` | Texel unit neighbourhood. `Texture1` must be the same tile. | `1.04 * Radius` | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Kaleidoscope_Internal_TextureFX.sdsl` | Not compliant, unbounded gather. It reaches the whole texture. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Transform_Internal_TextureFX.sdsl` | Not compliant, unbounded gather. A rotation or a scale reaches across the composition. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
+| `Filters/Kaleidoscope_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXKaleidoscope`: single machine beyond the pad. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
+| `Filters/Transform_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXTransform`: single machine beyond the pad. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
 
 The folder `HappyLibs/` is gone. `Utils/` holds `SetAlpha_CMiX`. `Common/` contains only the two shared mixins.
 

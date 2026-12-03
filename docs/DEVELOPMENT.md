@@ -932,3 +932,8 @@ Studio reads.
 ## Tiled Rendering
 
 See `Tiled-Rendering-Documentation.md`
+
+## Shader library
+
+The shader library is described in `CMiX.Engine/shaders/TextureFX/README.md`.
+The enum package of the shader pins is described in `CMiX.Engine/csharp/CMiX.Shaders/README.md`.
