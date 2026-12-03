@@ -1,0 +1,16 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates one color over the whole composition")]
+[Tags("color, solid, constant, fill, background")]
+shader CMiXSolidColor_TextureFX : CMiXSourceBase
+{
+    // The color of every pixel, its alpha too. The pin arrives linear.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor Color;
+
+    float4 Core(float2 cuv)
+    {
+        return Color.Compute();
+    }
+};
