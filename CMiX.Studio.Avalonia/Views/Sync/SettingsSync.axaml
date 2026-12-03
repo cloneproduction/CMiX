@@ -68,13 +68,11 @@
                             Command="{Binding Peer.PushCommand}"
                             Header="Push"
                             IsEnabled="{Binding Peer.IsConnected}"
-                            ToolTip.Tip="Push: send the loaded project to Redis and all engines"
                             ui:MenuAnchor.IsAnchor="True" />
                         <MenuItem
                             Command="{Binding Peer.PullCommand}"
                             Header="Pull"
                             IsEnabled="{Binding !Peer.IsJoined}"
-                            ToolTip.Tip="Pull: replace the loaded project with the Redis state. Available while not in sync."
                             ui:MenuAnchor.ReplacesData="True" />
                     </MenuFlyout>
                 </Button.Flyout>
