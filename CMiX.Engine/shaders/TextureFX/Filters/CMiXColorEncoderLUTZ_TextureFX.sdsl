@@ -1,0 +1,36 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Maps each color through the 3D color lookup table on Input 2, a strip of Size slices of Size by Size texels")]
+[Tags("lut, lookup, grading, color")]
+shader CMiXColorEncoderLUTZ_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+{
+    // The lookup table: Size slices of blue side by side, red along x and green along y in each slice. The node shows it as Input 2.
+    // The table starts at the top left corner of the texture. A picture texture: an sRGB or a float texture gives the colors it stores.
+    stage Texture2D Lut;
+
+    // The number of steps of each channel in the table, a whole number.
+    [Default(32.0f)]
+    compose ComputeFloat Size;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        // An unconnected texture has the size 0. Then the node gives the exact input.
+        uint width, height;
+        Lut.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return src;
+
+        float size = max(round(Size.Compute()), 2);
+
+        // A lookup table is a level: its index is the encoded color.
+        float3 index = saturate(ToPerceptual(src.rgb)) * (size - 1);
+
+        // The lower blue slice stops one slice before the last, so blue 1 reads the last slice at the full weight.
+        float slice = min(floor(index.b), size - 2);
+        float2 texel = index.rg + 0.5 + float2(slice * size, 0);
+
+        float2 toUV = 1 / float2(width, height);
+        float3 lower = Lut.SampleLevel(LinearClamp, texel * toUV, 0).rgb;
+        float3 upper = Lut.SampleLevel(LinearClamp, (texel + float2(size, 0)) * toUV, 0).rgb;
+        return float4(lerp(lower, upper, index.b - slice), src.a);
+    }
+};

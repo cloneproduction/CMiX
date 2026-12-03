@@ -154,6 +154,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXBackgroundSubtraction_TextureFX.sdsl` | G2 | New. The own file of BackgroundSubtraction. The distance of the encoded color to the encoded Background on Input 2 gives a matte in the alpha, as Keying. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. Background in Tile space must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Filters/CMiXColorWaveShaper_TextureFX.sdsl` | G2 | New. The own file of ColorWaveShaper. Each encoded channel goes through a curve: Linear, Inverse, Triangle, Sine, Square or Sawtooth, with a Frequency and a Phase per channel. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXLomograph_TextureFX.sdsl` | G2, G4 | New. The own file of Lomograph. A color shift, a vignette, a contrast and a level curve run Iterations times on the encoded color, then a film curve per channel by Kind. The vignette reads the distance to the composition center in composition widths. The defaults give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXColorEncoderLUTZ_TextureFX.sdsl` | G2 | New. The own file of ColorEncoder_LUTZ. The encoded color is the index into the 3D lookup table on Input 2, a strip of Size slices, with two reads and a lerp along blue. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The table is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -964,6 +965,20 @@ the pins that it sets. The other pins keep their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Lomograph | Kind: the Type of the old node. Effect 0.5. Color 0.6. Contrast 0.5. Level 0.5. Vignette Start 0.1. Vignette Amount 0.25. Vignette Dodge 0.1. Iterations 4 | The values are the defaults that the old file meant: its attribute `[Defaul]` has a typo, so the old node started at 0 on every pin. The vignette is centered on the composition in place of the tile. BlackWhite and the pre mix of E6C41 follow Effect: the old node applied them at full strength. A negative channel decodes as 0, and tanh takes a clamped value, so no pixel gives NaN |
+
+### ColorEncoderLUTZ
+
+ColorEncoderLUTZ reads the lookup table on Input 2: Size slices side by side, Size by Size texels each, from the top
+left corner of the texture. Red runs along x and green along y in a slice, blue from slice to slice. The index is the
+encoded color, clamped to 0 to 1, because a table maps a level. Two reads at the texel centers of two neighbour slices
+lerp by the blue between them. The table is a picture: load it as an sRGB texture, or as a float texture with linear
+values, so the read gives linear colors. The table is not a tile, so it has no space pin. Nothing on Input 2 gives the
+exact input. The alpha of the input passes through. A row names only the pins that it sets. The other pins keep their
+defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| ColorEncoder_LUTZ | The table on Input 2. Size: the Size of the old node (32) | The texel positions come from the size of the table texture in place of the size of the output, so the table works at any output size and on a tile. The index is the encoded color: the old index was the linear color on a float input. Blue 1 reads the last slice at the full weight in place of a lerp toward a slice outside the table |
 
 ## Removed shaders
 
