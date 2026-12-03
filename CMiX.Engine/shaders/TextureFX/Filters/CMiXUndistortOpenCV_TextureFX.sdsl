@@ -1,0 +1,49 @@
+﻿[Category("Filter.Distortion")]
+[Summary("Undistorts the input with the camera calibration of OpenCV: the focal length, the optical center and the radial and tangential coefficients")]
+[Tags("undistort, lens, camera, intrinsics, distortion, opencv, calibration")]
+shader CMiXUndistortOpenCV_TextureFX : CMiXFilterBase
+{
+    // fx and fy of the camera matrix, in composition texels. Set them from the calibration of an image of the composition size.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 FocalLength;
+
+    // cx and cy of the camera matrix, the principal point, in composition texels from the top left corner, y down as OpenCV.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 OpticalCenter;
+
+    // k1, k2 and k3. 0 gives no radial distortion.
+    [Default(0.0f, 0.0f, 0.0f)]
+    compose ComputeFloat3 RadialCoefficients;
+
+    // p1 and p2. 0 gives no tangential distortion.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 TangentialCoefficients;
+
+    // Where the center of a texel is in the calibration. 0 Integer: at an integer, as OpenCV. 1 Half: at an integer + 0.5.
+    int PixelCenter;
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float3 k = RadialCoefficients.Compute();
+        float2 t = TangentialCoefficients.Compute();
+        if (all(k == 0) && all(t == 0))
+            return src;
+
+        float shift = 0;
+        if (PixelCenter == 0) // Integer
+            shift = 0.5;
+
+        // The position in texels of the calibration, then in the normalized camera plane.
+        float2 focal = max(FocalLength.Compute(), 1e-3);
+        float2 center = OpticalCenter.Compute();
+        float2 n = (cuv * CompositionResolution - shift - center) / focal;
+
+        float r2 = dot(n, n);
+        float radial = 1 + k.x * r2 + k.y * r2 * r2 + k.z * r2 * r2 * r2;
+        float2 distorted = n * radial;
+        distorted.x += 2 * t.x * n.x * n.y + t.y * (r2 + 2 * n.x * n.x);
+        distorted.y += t.x * (r2 + 2 * n.y * n.y) + 2 * t.y * n.x * n.y;
+
+        return SampleComposition(Texture0, (distorted * focal + center + shift) / CompositionResolution);
+    }
+};
