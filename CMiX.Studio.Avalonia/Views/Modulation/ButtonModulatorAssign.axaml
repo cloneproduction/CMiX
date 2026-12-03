@@ -51,6 +51,7 @@
             <MenuFlyout
                 FlyoutPresenterTheme="{StaticResource MenuFlyoutPresenterDefault}"
                 ItemContainerTheme="{StaticResource MenuItemModulatorOutput}"
+                ui:PopupAnchoring.Place="UnderCursor"
                 ui:PopupTitle.Text="Assign Modulator" />
         </Button.Flyout>
     </Button>

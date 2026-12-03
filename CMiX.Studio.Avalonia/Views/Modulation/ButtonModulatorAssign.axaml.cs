@@ -5,10 +5,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using CMiX.Core.Modulation;
-using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {
@@ -23,31 +20,14 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             ModulatorManagerProperty.Changed.AddClassHandler<ButtonModulatorAssign>((c, e) => c.OnModulatorManagerChanged());
         }
 
-        // The point of the press that opens the menu, in the coordinates of the window. It is null without a press.
-        private Point? _pressedAt;
-
         public ButtonModulatorAssign()
         {
             InitializeComponent();
             Flyout.ItemsSource = _choices;
-            Flyout.Opening += (s, e) => OnOpening();
-            assignButton.AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-            assignButton.AddHandler(PointerReleasedEvent, (s, e) => _pressedAt = null, RoutingStrategies.Tunnel, handledEventsToo: true);
+            Flyout.Opening += (s, e) => RebuildChoices();
         }
 
         private MenuFlyout Flyout => (MenuFlyout)assignButton.Flyout!;
-
-        private void OnPressed(object? sender, PointerPressedEventArgs e) =>
-            _pressedAt = CursorPoint.OfPointer(e.GetPosition(assignButton), assignButton);
-
-        // The menu opens under the cursor on the dot, with the assigned row under the pointer (see MenuAnchor.IsCurrent).
-        // A key gives no press, so the menu opens on the middle of the dot.
-        private void OnOpening()
-        {
-            RebuildChoices();
-            var point = _pressedAt ?? CursorPoint.OfFocus(assignButton, assignButton);
-            PopupAnchoring.Use(Flyout, PopupPlace.UnderCursor, PopupAnchor.Point(point, null, assignButton));
-        }
 
         private void OnModulatorManagerChanged()
         {

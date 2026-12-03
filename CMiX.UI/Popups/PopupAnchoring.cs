@@ -9,6 +9,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Diagnostics;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
@@ -161,12 +163,17 @@ namespace CMiX.UI.Popups
         public static void SetJoinedSide(Control control, PopupSide? value) => control.SetValue(JoinedSideProperty, value);
         public static PopupSide? GetJoinedSide(Control control) => control.GetValue(JoinedSideProperty);
 
-        // The place of a popup, for a style setter. The anchor is the placement target of the popup, as a button.
+        // The place of a popup or of a flyout, for a style setter or the XAML of a view. The anchor is the placement target, as a button.
+        // A flyout UnderCursor opens on the point of the press on its button. A key gives no press, so it opens on the middle of the focused control.
         public static readonly AttachedProperty<PopupPlace?> PlaceProperty =
-            AvaloniaProperty.RegisterAttached<Popup, PopupPlace?>("Place", typeof(PopupAnchoring));
+            AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupPlace?>("Place", typeof(PopupAnchoring));
 
-        public static void SetPlace(Popup popup, PopupPlace? value) => popup.SetValue(PlaceProperty, value);
-        public static PopupPlace? GetPlace(Popup popup) => popup.GetValue(PlaceProperty);
+        public static void SetPlace(AvaloniaObject host, PopupPlace? value) => host.SetValue(PlaceProperty, value);
+        public static PopupPlace? GetPlace(AvaloniaObject host) => host.GetValue(PlaceProperty);
+
+        // The point of the press on a button whose flyout has a place, in the coordinates of the window. It is null without a press.
+        private static readonly AttachedProperty<Point?> PressPointProperty =
+            AvaloniaProperty.RegisterAttached<Button, Point?>("PressPoint", typeof(PopupAnchoring));
 
         // The edge of the button that an UnderButton card lines up with. Set it on the popup, the flyout or the context menu.
         public static readonly AttachedProperty<PopupAlignment> AlignmentProperty =
@@ -198,6 +205,10 @@ namespace CMiX.UI.Popups
         static PopupAnchoring()
         {
             PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
+            PlaceProperty.Changed.AddClassHandler<PopupFlyoutBase>((flyout, _) => FollowPlace(flyout));
+            InputElement.PointerPressedEvent.AddClassHandler<Button>(OnButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+            InputElement.PointerReleasedEvent.AddClassHandler<Button>((button, _) => button.ClearValue(PressPointProperty),
+                RoutingStrategies.Tunnel, handledEventsToo: true);
         }
 
         public PopupAnchoring()
@@ -268,6 +279,45 @@ namespace CMiX.UI.Popups
 
             if (GetPlace(popup) is { } place)
                 Attach(popup, place, null);
+        }
+
+        // A flyout gets its button only when it opens, so the place is used on each open.
+        private static void FollowPlace(PopupFlyoutBase flyout)
+        {
+            flyout.Opening -= OnPlacedFlyoutOpening;
+            if (Release(flyout))
+            {
+                flyout.ClearValue(PopupFlyoutBase.PlacementProperty);
+                flyout.ClearValue(PopupFlyoutBase.CustomPopupPlacementCallbackProperty);
+            }
+
+            if (GetPlace(flyout) != null)
+                flyout.Opening += OnPlacedFlyoutOpening;
+        }
+
+        private static void OnPlacedFlyoutOpening(object? sender, EventArgs e)
+        {
+            if (sender is not PopupFlyoutBase flyout || flyout.Target is not { } target || GetPlace(flyout) is not { } place)
+                return;
+
+            Use(flyout, place, AnchorOnOpen(place, target));
+        }
+
+        // UnderCursor opens on the press, else on the middle of the focused control. The other places open at the button.
+        private static PopupAnchor AnchorOnOpen(PopupPlace place, Control target)
+        {
+            if (place != PopupPlace.UnderCursor)
+                return PopupAnchor.Button(target);
+
+            var point = target.GetValue(PressPointProperty) ?? CursorPoint.OfFocus(target, target);
+            target.ClearValue(PressPointProperty);
+            return PopupAnchor.Point(point, null, target);
+        }
+
+        private static void OnButtonPressed(Button button, PointerPressedEventArgs e)
+        {
+            if (button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) != null)
+                button.SetValue(PressPointProperty, CursorPoint.OfPointer(e.GetPosition(button), button));
         }
 
         // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns false when the host has no such rule.

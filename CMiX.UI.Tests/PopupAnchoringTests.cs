@@ -459,6 +459,67 @@ namespace CMiX.UI.Tests
             Assert.Null(popup.CustomPopupPlacementCallback);
         }
 
+        // A flyout with three rows. The middle row is the anchor row.
+        private static (Flyout Flyout, Control Row) FlyoutWithAnAnchorRow(Button button)
+        {
+            var row = new Border { Height = 30 };
+            MenuAnchor.SetIsAnchor(row, true);
+            var flyout = new Flyout { Content = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, row, new Border { Height = 20 } } } };
+            PopupAnchoring.SetPlace(flyout, PopupPlace.UnderCursor);
+            button.Flyout = flyout;
+            return (flyout, row);
+        }
+
+        [AvaloniaFact]
+        public void Place_UnderCursorOnTheFlyoutOfAButton_OpensItWithTheAnchorRowOnThePress()
+        {
+            var (window, button) = Show(top: 100, height: 300);
+            var (flyout, row) = FlyoutWithAnAnchorRow(button);
+            var press = new Point(50, 105);
+
+            PointerInput.Press(window, button, Avalonia.Input.MouseButton.Left, press);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(flyout.IsOpen);
+            Assert.Equal(PlacementMode.Custom, flyout.Placement);
+            Assert.Equal(press.Y, RectIn(window, row).Center.Y, 0.51);
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Place_UnderCursorOnTheFlyoutOfAButtonWithNoPress_OpensItWithTheAnchorRowOnTheMiddleOfTheButton()
+        {
+            var (window, button) = Show(top: 100, height: 300);
+            var (flyout, row) = FlyoutWithAnAnchorRow(button);
+            button.Focus();
+
+            flyout.ShowAt(button);
+            Dispatcher.UIThread.RunJobs();
+
+            var middle = PointerInput.CenterOf(window, button);
+            Assert.Equal(middle.Y, RectIn(window, row).Center.Y, 0.51);
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Place_ClearedOnAFlyout_GivesTheFlyoutItsOwnPlacementBack()
+        {
+            var (_, button) = Show(top: 100, height: 300);
+            var (flyout, _) = FlyoutWithAnAnchorRow(button);
+            flyout.ShowAt(button);
+            Dispatcher.UIThread.RunJobs();
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+
+            PopupAnchoring.SetPlace(flyout, null);
+
+            Assert.NotEqual(PlacementMode.Custom, flyout.Placement);
+            Assert.Null(flyout.CustomPopupPlacementCallback);
+            Assert.False(PopupClose.Governs(flyout));
+        }
+
         // The default ComboBox gets its place from a style setter of its theme on its template popup. Near the bottom of the screen its list opens above.
         [AvaloniaFact]
         public void Place_FromAStyleOnTheComboBoxPopupWithNoRoomBelow_OpensTheListAboveTheBox()
