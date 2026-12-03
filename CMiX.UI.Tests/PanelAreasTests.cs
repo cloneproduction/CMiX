@@ -470,6 +470,24 @@ namespace CMiX.UI.Tests
                 rows.Select(MenuAnchor.GetId).OfType<string>());
         }
 
+        [AvaloniaFact]
+        public void RightClick_AnAreaWithNoMenu_OpensTheAreaMenuWithItsAnchorRowOnThePointer()
+        {
+            using var shown = ShowWithPointer();
+            var host = shown.HostOf(shown.Inspector);
+            var point = PointerInput.CenterOf(shown.Window, host) + new Point(30, 20);
+
+            PointerInput.Click(shown.Window, point, MouseButton.Right);
+
+            var menu = Assert.IsType<ContextMenu>(shown.Panel.OpenMenuOf(host));
+            var anchor = menu.Items.OfType<MenuItem>().Single(MenuAnchor.GetIsAnchor);
+            var middle = anchor.TranslatePoint(new Point(anchor.Bounds.Width / 2, anchor.Bounds.Height / 2), shown.Window)!.Value;
+            Assert.True(menu.IsOpen);
+            Assert.Equal(point.Y, middle.Y, Tolerance);
+            Assert.Equal(PlacementMode.Custom, menu.Placement);
+            menu.Close();
+        }
+
         private static Border TitledContent()
         {
             var content = new Border { Background = Brushes.Transparent };

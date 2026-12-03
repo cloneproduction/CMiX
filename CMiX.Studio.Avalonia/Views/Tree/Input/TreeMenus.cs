@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views
@@ -49,9 +51,9 @@ namespace CMiX.Studio.Avalonia.Views
         public void OpenMenuAtTarget(ProjectTree target)
         {
             if (target.TargetNode is not { } node)
-                OpenMenuAtPointer(null);
+                OpenMenu(null, CursorPoint.OfPointer(Part<TreeLastPointer>().Last, Host));
             else if (Reveal.ShownRowOf(node) is { } row)
-                OpenMenuUnderRow(row);
+                OpenMenu(row, PointWithoutPointer(row));
         }
 
         // A menu set during the event does not open on that event, so it opens here.
@@ -68,43 +70,33 @@ namespace CMiX.Studio.Avalonia.Views
                 if (RowTree.Of(e.Source)?.DataContext is TreeNode node && tree != null)
                     tree.CursorNode = node;
 
-                if (OpenMenuAtPointer(RowTree.Of(e.Source)))
+                if (OpenMenu(RowTree.Of(e.Source), CursorPoint.Of(e, Host, null)))
                     e.Handled = true;
                 return;
             }
 
             var row = RowTree.Of(e.Source) ?? (tree?.TargetNode is { } target ? Reveal.ShownRowOf(target) : null);
-            if (OpenMenuUnderRow(row))
+            if (OpenMenu(row, PointWithoutPointer(row)))
                 e.Handled = true;
         }
 
-        private bool OpenMenuAtPointer(RowTree? row)
+        // No row opens the menu of the project.
+        private bool OpenMenu(RowTree? row, Point point)
         {
             if (PrepareMenu(row) is not { } menu)
                 return false;
 
-            menu.Open(Host);
+            ContextMenuTitled.OpenUnderCursor(menu, Host, point);
             return true;
         }
 
-        // No row opens the menu of the project at the pointer.
-        private bool OpenMenuUnderRow(RowTree? row)
+        // A key opens the menu on the middle of the row, else on the focused control.
+        private Point PointWithoutPointer(RowTree? row)
         {
-            if (PrepareMenu(row) is not { } menu)
-                return false;
+            if (row != null && TopLevel.GetTopLevel(Host) is { } window && TreeRowAnchor.CenterOf(row, window) is { } middle)
+                return middle;
 
-            if (row != null && TreeRowAnchor.FromNameOf(row, Host) is { } name)
-            {
-                // The popup is larger than the panel by the margin of the shadow.
-                menu.PlacementTarget = Host;
-                menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
-                menu.PlacementRect = name;
-                menu.HorizontalOffset = -PopupFrame.ShadowMargin.Left;
-                menu.VerticalOffset = -PopupFrame.ShadowMargin.Top;
-            }
-
-            menu.Open(Host);
-            return true;
+            return CursorPoint.OfFocus(Host, null);
         }
 
         private ContextMenu? PrepareMenu(RowTree? row)

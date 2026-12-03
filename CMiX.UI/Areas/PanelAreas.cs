@@ -15,6 +15,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
 using CMiX.UI.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 
@@ -624,12 +625,12 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            OpenMenu(owner, buildMenu());
+            OpenMenu(owner, buildMenu(), CursorPoint.Of(e, owner, owner));
             e.Handled = true;
         }
 
         // The menu replaces the menu that the owner showed before. The owner does not keep the menu, so each right click builds a new one.
-        private void OpenMenu(Control owner, ContextMenu menu)
+        private void OpenMenu(Control owner, ContextMenu menu, Point point)
         {
             OpenMenuOf(owner)?.Close();
             openMenus[owner] = menu;
@@ -640,7 +641,7 @@ namespace CMiX.UI.Areas
                     openMenus.Remove(owner);
                 }
             };
-            menu.Open(owner);
+            ContextMenuTitled.OpenUnderCursor(menu, owner, point);
         }
 
         // A right click in a text box is the cancel of its edit, so the text box keeps it.

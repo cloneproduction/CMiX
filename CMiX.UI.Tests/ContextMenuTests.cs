@@ -205,7 +205,7 @@ namespace CMiX.UI.Tests
             var drag = NewDragValueAtTheTop(200);
             var window = TestWindow.Show(drag, 800, 500);
             ContextMenuInput.Request(drag);
-            ContextMenuPointerAway.SetPointerAwayDistance(drag.ContextMenu!, 2000);
+            PopupClose.SetPointerAwayDistance(drag.ContextMenu!, 2000);
 
             PointerInput.Move(window, new Point(790, 490));
 
@@ -217,7 +217,7 @@ namespace CMiX.UI.Tests
         {
             var drag = NewDragValueAtTheTop(200);
             var window = TestWindow.Show(drag, 800, 500);
-            ContextMenuPointerAway.SetClosesOnPointerAway(drag.ContextMenu!, false);
+            PopupClose.SetClosesOnPointerAway(drag.ContextMenu!, false);
             ContextMenuInput.Request(drag);
             Assert.True(drag.ContextMenu.IsOpen);
 

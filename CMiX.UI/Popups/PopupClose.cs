@@ -81,8 +81,9 @@ namespace CMiX.UI.Popups
         internal static void Attach(ContextMenu menu)
         {
             Detach(menu);
+            // The companion of ContextMenuPointerAway is near the menu. This bridge goes in step 5.2.
             var watch = new Watch(menu, () => menu, () => menu.PlacementTarget ?? (menu.Parent as Popup)?.PlacementTarget, () => menu.Parent as Popup,
-                () => menu.IsOpen, menu.Close, () => null);
+                () => menu.IsOpen, menu.Close, () => ContextMenuPointerAway.GetCompanion(menu));
             watches.Add(menu, watch);
             menu.Opened += watch.OnOpened;
             menu.Closed += watch.OnClosed;

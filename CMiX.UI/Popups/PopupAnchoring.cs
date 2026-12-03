@@ -531,6 +531,10 @@ namespace CMiX.UI.Popups
 
         private void OnOpened(object? sender, EventArgs e)
         {
+            // Avalonia opens the ContextMenu of a key request with the placement Bottom, so the place is set again.
+            if (options is ContextMenu && popupOf() is { } keyed && keyed.Placement != PlacementMode.Custom)
+                keyed.Placement = PlacementMode.Custom;
+
             if (Last is { } result)
                 Publish(popupOf(), result);
 

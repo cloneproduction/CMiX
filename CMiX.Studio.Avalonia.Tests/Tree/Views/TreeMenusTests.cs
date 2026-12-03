@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Managers;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
@@ -70,14 +70,6 @@ namespace CMiX.Studio.Avalonia.Tests
             return cursor;
         }
 
-        // The left edge of the name and the bottom of the box of the row, in the window.
-        private static Point BelowNameOf(Screen screen, TreeNode node)
-        {
-            var row = screen.RowOf(node);
-            var name = row.GetVisualDescendants().OfType<TextBoxEditable>().First();
-            return new Point(name.TranslatePoint(default, screen.Window)!.Value.X, row.Box.TranslatePoint(new Point(0, row.Box.Bounds.Height), screen.Window)!.Value.Y);
-        }
-
         // The visible panel of the menu, without the margin of the shadow.
         private static Rect MenuBox(Screen screen)
         {
@@ -90,14 +82,16 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static string? MenuTitle(Screen screen) => PopupTitle.GetText(screen.Menu!);
 
-        private static void AssertMenuUnderRow(Screen screen, TreeNode node)
+        // A key opens the menu under the cursor: the anchor row of the menu is on the middle of the tree row.
+        private static void AssertMenuOnRow(Screen screen, TreeNode node)
         {
             Assert.True(screen.Menu?.IsOpen);
             Assert.Equal(node.Header, MenuTitle(screen));
-            var box = MenuBox(screen);
-            var below = BelowNameOf(screen, node);
-            Assert.Equal(below.X, box.X, 0.51);
-            Assert.Equal(below.Y, box.Y, 0.51);
+            var middle = TreeRowAnchor.CenterOf(screen.RowOf(node), screen.Window)!.Value;
+            var anchor = screen.Menu!.Items.OfType<MenuItem>().Single(MenuAnchor.GetIsAnchor);
+            var anchorMiddle = anchor.TranslatePoint(new Point(anchor.Bounds.Width / 2, anchor.Bounds.Height / 2), screen.Window)!.Value;
+            Assert.Equal(middle.Y, anchorMiddle.Y, 0.51);
+            Assert.True(MenuBox(screen).Contains(middle));
         }
 
         [AvaloniaFact]
@@ -118,18 +112,18 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void W_AfterDown_OpensTheMenuUnderTheCursorRowAtTheName()
+        public void W_AfterDown_OpensTheMenuOnTheCursorRow()
         {
             var screen = Show();
             var cursor = MoveCursorDown(screen);
 
             screen.Window.Press(PhysicalKey.W);
 
-            AssertMenuUnderRow(screen, cursor);
+            AssertMenuOnRow(screen, cursor);
         }
 
         [AvaloniaFact]
-        public void ContextMenuKey_AfterDown_OpensTheMenuUnderTheFocusedRow()
+        public void ContextMenuKey_AfterDown_OpensTheMenuOnTheFocusedRow()
         {
             var screen = Show();
             var cursor = MoveCursorDown(screen);
@@ -137,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             screen.Window.Press(PhysicalKey.ContextMenu);
 
-            AssertMenuUnderRow(screen, cursor);
+            AssertMenuOnRow(screen, cursor);
         }
 
         [AvaloniaFact]

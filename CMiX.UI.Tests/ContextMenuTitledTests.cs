@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -260,6 +261,117 @@ namespace CMiX.UI.Tests
             Assert.True(MenuAnchor.GetIsAnchor(two));
             Assert.False(MenuAnchor.GetIsAnchor(one));
             menu.Close();
+            window.Close();
+        }
+
+        // The headless screen is 1920 wide. The owner fills a window of that width.
+        private const double ScreenWidth = 1920;
+
+        private static (Window Window, Border Owner) ShowWideOwner()
+        {
+            var owner = new Border { Background = Brushes.Transparent, Focusable = true };
+            return (TestWindow.Show(owner, ScreenWidth, 400), owner);
+        }
+
+        // A right press at the point, in the coordinates of the window.
+        private static void RequestAt(Window window, Control owner, Point point)
+        {
+            window.MouseMove(point);
+            var press = new PointerPressedEventArgs(owner, PointerInput.NewPointer(), window, point, 1,
+                new PointerPointProperties(RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed), KeyModifiers.None);
+            owner.RaiseEvent(new ContextRequestedEventArgs(press));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static Rect RectIn(Window window, Control control) =>
+            new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
+
+        private static Rect CardOf(Window window, ContextMenu menu) => RectIn(window, menu).Deflate(PopupFrame.ShadowMargin);
+
+        private static void Close(ContextMenu menu)
+        {
+            menu.Close();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void ContextRequest_AMenu600WideNearTheRightEdgeOfTheScreen_HasThePointerInsideItsCard()
+        {
+            var (window, owner) = ShowWideOwner();
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
+            builder.Action("test.wide", new MenuItem { Header = "Wide", Width = 600 });
+            var menu = builder.Build();
+            owner.ContextMenu = menu;
+            var point = new Point(PopupAnchoring.WorkingAreaOf(owner).Right - 20, 200);
+
+            RequestAt(window, owner, point);
+
+            Assert.True(menu.IsOpen);
+            Assert.True(CardOf(window, menu).Contains(point));
+            Close(menu);
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void ContextRequest_AfterAPick_PutsTheRowUsedLastAtTheHeightOfThePointer()
+        {
+            var (window, owner) = ShowWideOwner();
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
+            builder.Action("test.one", "One", () => { });
+            var two = builder.Action("test.two", "Two", () => { });
+            var menu = builder.Build();
+            owner.ContextMenu = menu;
+            RequestAt(window, owner, new Point(300, 150));
+            two.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Close(menu);
+            var point = new Point(600, 250);
+
+            RequestAt(window, owner, point);
+
+            Assert.Equal(point.Y, RectIn(window, two).Center.Y, 0.51);
+            Assert.True(CardOf(window, menu).Contains(point));
+            Close(menu);
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void ContextRequest_ADefaultRowThatReplacesData_PutsTheNextRowUnderThePointer()
+        {
+            var (window, owner) = ShowWideOwner();
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner", "test.replace");
+            var replace = builder.Action("test.replace", "Replace", () => { });
+            MenuAnchor.SetReplacesData(replace, true);
+            var keep = builder.Action("test.keep", "Keep", () => { });
+            var menu = builder.Build();
+            owner.ContextMenu = menu;
+            var point = new Point(600, 200);
+
+            RequestAt(window, owner, point);
+
+            Assert.Equal(point.Y, RectIn(window, keep).Center.Y, 0.51);
+            Assert.False(RectIn(window, replace).Contains(point));
+            Close(menu);
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void ContextRequest_FromAKey_PutsTheAnchorRowOnTheMiddleOfTheFocusedControl()
+        {
+            var (window, owner) = ShowWideOwner();
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
+            var one = builder.Action("test.one", "One", () => { });
+            var menu = builder.Build();
+            owner.ContextMenu = menu;
+            owner.Focus();
+            Dispatcher.UIThread.RunJobs();
+            var point = CursorPoint.OfFocus(owner, owner);
+
+            ContextMenuInput.Request(owner);
+
+            Assert.True(menu.IsOpen);
+            Assert.Equal(point.Y, RectIn(window, one).Center.Y, 0.51);
+            Assert.True(CardOf(window, menu).Contains(point));
+            Close(menu);
             window.Close();
         }
     }
