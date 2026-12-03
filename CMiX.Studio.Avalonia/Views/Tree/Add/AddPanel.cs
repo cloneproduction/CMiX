@@ -160,26 +160,6 @@ namespace CMiX.Studio.Avalonia.Views
             Show(anchor, passThrough);
         }
 
-        // The middle of the search field goes under the point, so the user can type at once.
-        public void OpenAtPoint(Control reference, Point point, IReadOnlyList<TreeAddGroup> groups, string? header = null)
-        {
-            showsTip = false;
-            if (!Prepare(reference, groups, header) || TopLevel.GetTopLevel(reference) is not { } top || reference.TranslatePoint(point, top) is not { } inWindow)
-                return;
-
-            var rowHeight = TreeResources.Read<double>(reference, "ControlHeightMD", FallbackRowHeight);
-            var padding = PaddingOf(reference);
-
-            // A negative gap lifts the card, so the middle of the field is at the point.
-            anchoring.Side = PopupSide.Bottom;
-            anchoring.Gap = -SearchCenter(reference, rowHeight);
-            anchoring.Anchor = new Rect(inWindow, new Size(0, 0));
-            anchoring.Along = inWindow.X;
-            anchoring.AlignOffset = padding.Left + list.Width / 2;
-
-            Show(reference, null);
-        }
-
         private const double DefaultGap = 8;
 
         private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)

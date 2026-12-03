@@ -40,20 +40,34 @@ namespace CMiX.Studio.Avalonia.Views
             tree = null;
         }
 
-        // With no target, or a target row that is not shown, the panel opens under the pointer.
+        // The panel puts its anchor row on the point: the add picked last, else the search field.
         public void OpenAddAtTarget(ProjectTree target)
         {
-            var point = target.TargetNode is { } node && Reveal.ShownRowOf(node) is { } row ? TreeRowAnchor.CenterOf(row, Host) : null;
-            AddPanel.OpenAtPoint(Host, point ?? Part<TreeLastPointer>().Last, target.GetAddGroups(target.TargetNode), AddPanel.Title);
+            RowTree? row = null;
+            if (target.TargetNode is { } node)
+                row = Reveal.ShownRowOf(node);
+
+            var anchor = PopupAnchor.Point(ShortcutPoint(row), null, Host);
+            AddPanel.Open(PopupPlace.UnderCursor, anchor, target.GetAddGroups(target.TargetNode), new AddPanelOptions(AddPanel.Title));
         }
 
         // A target row that is not shown opens no menu.
         public void OpenMenuAtTarget(ProjectTree target)
         {
             if (target.TargetNode is not { } node)
-                OpenMenu(null, CursorPoint.OfPointer(Part<TreeLastPointer>().Last, Host));
+                OpenMenu(null, ShortcutPoint(null));
             else if (Reveal.ShownRowOf(node) is { } row)
-                OpenMenu(row, PointWithoutPointer(row));
+                OpenMenu(row, ShortcutPoint(row));
+        }
+
+        // A shortcut opens at the pointer while the pointer is over the tree, else on the target row.
+        private Point ShortcutPoint(RowTree? targetRow)
+        {
+            var pointer = Part<TreeLastPointer>();
+            if (pointer.IsOverTree)
+                return CursorPoint.OfPointer(pointer.Last, Host);
+
+            return PointWithoutPointer(targetRow);
         }
 
         // A menu set during the event does not open on that event, so it opens here.

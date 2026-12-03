@@ -94,32 +94,126 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(MenuBox(screen).Contains(middle));
         }
 
-        [AvaloniaFact]
-        public void ShiftA_AfterDown_OpensTheAddPanelAtTheCursorRow()
+        // The pointer on the middle of the tree, under the rows.
+        private static Point PointOnTree(Screen screen)
         {
-            var screen = Show();
-            var cursor = MoveCursorDown(screen);
+            var view = screen.View;
+            var point = view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), screen.Window)!.Value;
+            screen.Window.MouseMove(point);
+            Settle(screen.Window);
+            Assert.True(view.IsPointerOver);
+            return point;
+        }
 
-            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        private static void PointBesideTree(Screen screen)
+        {
+            var view = screen.View;
+            var right = view.TranslatePoint(new Point(view.Bounds.Width, 0), screen.Window)!.Value.X;
+            screen.Window.MouseMove(new Point(right + 10, 10));
+            Settle(screen.Window);
+            Assert.False(view.IsPointerOver);
+        }
 
-            var panel = screen.View.MenuAddPanel;
-            Assert.True(panel.IsOpen);
-            var search = panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
-            var row = screen.Window.CenterOf(screen.RowOf(cursor).IndentedContent);
-            var field = screen.Window.CenterOf(search);
-            Assert.Equal(row.X, field.X, 1.5);
-            Assert.Equal(row.Y, field.Y, 1.5);
+        private static Control AddRow(Screen screen, string text)
+        {
+            var list = screen.View.MenuAddPanel.List;
+            return list.RowVisuals[list.VisibleTexts.ToList().IndexOf(text)];
+        }
+
+        private static Point SearchFieldMiddle(Screen screen)
+        {
+            var search = screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
+            return screen.Window.CenterOf(search);
+        }
+
+        // The anchor row of the menu is on the point, and the point is inside the menu.
+        private static void AssertMenuOnPoint(Screen screen, TreeNode node, Point point)
+        {
+            Assert.True(screen.Menu?.IsOpen);
+            Assert.Equal(node.Header, MenuTitle(screen));
+            var anchor = screen.Menu!.Items.OfType<MenuItem>().Single(MenuAnchor.GetIsAnchor);
+            var anchorMiddle = anchor.TranslatePoint(new Point(anchor.Bounds.Width / 2, anchor.Bounds.Height / 2), screen.Window)!.Value;
+            Assert.Equal(point.Y, anchorMiddle.Y, 0.51);
+            Assert.True(MenuBox(screen).Contains(point));
         }
 
         [AvaloniaFact]
-        public void W_AfterDown_OpensTheMenuOnTheCursorRow()
+        public void ShiftA_PointerOverTheTree_PutsTheSearchFieldOnThePointer()
         {
             var screen = Show();
-            var cursor = MoveCursorDown(screen);
+            var pointer = PointOnTree(screen);
+
+            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+            Settle(screen.Window);
+
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+            var field = SearchFieldMiddle(screen);
+            Assert.Equal(pointer.X, field.X, 1.5);
+            Assert.Equal(pointer.Y, field.Y, 1.5);
+        }
+
+        [AvaloniaFact]
+        public void ShiftA_AfterAPick_PutsThePickedRowOnThePointer()
+        {
+            var screen = Show();
+            PointOnTree(screen);
+            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+            Settle(screen.Window);
+            screen.Window.Click(AddRow(screen, "Camera"));
+            Settle(screen.Window);
+            Assert.False(screen.View.MenuAddPanel.IsOpen);
+            screen.Tree.SelectedNode = screen.LayerNode(0);
+            Settle(screen.Window);
+            var pointer = PointOnTree(screen);
+
+            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+            Settle(screen.Window);
+
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+            var camera = AddRow(screen, "Camera");
+            Assert.Same(camera, screen.View.MenuAddPanel.AnchorRow);
+            var middle = screen.Window.CenterOf(camera);
+            Assert.Equal(pointer.Y, middle.Y, 1.5);
+        }
+
+        [AvaloniaFact]
+        public void ShiftA_PointerOutsideTheTree_PutsTheSearchFieldOnTheMiddleOfTheTargetRow()
+        {
+            var screen = Show();
+            MoveCursorDown(screen);
+            PointBesideTree(screen);
+
+            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+            Settle(screen.Window);
+
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+            var middle = TreeRowAnchor.CenterOf(screen.RowOf(screen.Tree.TargetNode!), screen.Window)!.Value;
+            var field = SearchFieldMiddle(screen);
+            Assert.Equal(middle.X, field.X, 1.5);
+            Assert.Equal(middle.Y, field.Y, 1.5);
+        }
+
+        [AvaloniaFact]
+        public void W_PointerOverTheTree_OpensTheMenuOfTheTargetOnThePointer()
+        {
+            var screen = Show();
+            var pointer = PointOnTree(screen);
 
             screen.Window.Press(PhysicalKey.W);
 
-            AssertMenuOnRow(screen, cursor);
+            AssertMenuOnPoint(screen, screen.Tree.TargetNode!, pointer);
+        }
+
+        [AvaloniaFact]
+        public void W_PointerOutsideTheTree_OpensTheMenuOnTheTargetRow()
+        {
+            var screen = Show();
+            MoveCursorDown(screen);
+            PointBesideTree(screen);
+
+            screen.Window.Press(PhysicalKey.W);
+
+            AssertMenuOnRow(screen, screen.Tree.TargetNode!);
         }
 
         [AvaloniaFact]
