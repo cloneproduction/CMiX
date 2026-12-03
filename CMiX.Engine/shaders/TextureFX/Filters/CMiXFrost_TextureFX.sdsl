@@ -1,0 +1,58 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Frosts the input: each pixel takes a random point on the path through the 3 by 3 taps around it")]
+[Tags("frost, frosted glass, scatter, noise, stylize")]
+shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The distance of the taps on x and on y in composition texels. 0 gives the exact input.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Radius;
+
+    // The seed of the random number of each pixel, 0 to 65535. The node uses it when Input 2 is not connected.
+    int Seed;
+
+    // The noise map. The node shows it as Input 2. When it is not connected, a hash of the composition texel gives the random number.
+    stage Texture2D NoiseMap;
+
+    // The noise map repeats Frequency times over the composition, mirrored at each edge.
+    [Default(3.0f)]
+    compose ComputeFloat Frequency;
+
+    static const int TapCount = 9;
+
+    // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps.
+    float2 MirrorInside(float2 uv)
+    {
+        return 1 - abs(1 - 2 * frac(uv * 0.5));
+    }
+
+    // A number from 0 to 1 for this pixel. The luma of the map is a level, so it is encoded. Nine bands of it each give the full range.
+    float Random(float2 cuv)
+    {
+        uint width, height;
+        NoiseMap.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return Hash(CompositionTexel(), float(clamp(Seed, 0, 65535)));
+
+        float3 c = NoiseMap.SampleLevel(LinearClamp, MirrorInside(cuv * Frequency.Compute()), 0).rgb;
+        return frac(9 * Luma(ToPerceptual(c)));
+    }
+
+    // Tap j of the 3 by 3 grid, row by row from the top left.
+    float4 Tap(float2 cuv, int j, float2 radius)
+    {
+        float2 offset = float2(j % 3 - 1, j / 3 - 1) * radius;
+        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + offset / max(CompositionResolution, 1)), 0);
+    }
+
+    // The lerp of two taps next to each other on the path is light, so it runs on linear values. The alpha is lerped with the color.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float2 radius = Radius.Compute();
+        if (all(radius == 0))
+            return src;
+
+        float t = Random(cuv) * (TapCount - 1);
+        int k = min(int(t), TapCount - 2);
+        return lerp(Tap(cuv, k, radius), Tap(cuv, k + 1, radius), saturate(t - k));
+    }
+};

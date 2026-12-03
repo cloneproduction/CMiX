@@ -178,6 +178,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXEmboss_TextureFX.sdsl` | G3, Mip, the HeightMap on Input 2 reads the same tile or a whole picture | New. The own file of Emboss. Four height taps at Radius composition texels on both axes, at one mip level, give the slope; its light along Direction is a level added to the encoded color of the input or to a mid grey. The height comes from Input 2, or from the input itself when Input 2 is not connected. Five reads. With Colored 1, Amount 0 gives the exact input | `Radius + 2 ^ Mip` on each axis, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 | `Filters/CMiXMetallica_TextureFX.sdsl` | G3, Mip | New. The own file of Metallica. On each mip level i from 0 to Mip, four taps `2 ^ (i - 1)` composition texels away give the slope of the brightest encoded channel; the weighted slope lights ColorA and ColorB along two axes. Four reads per level, 24 at the default, 56 at most. Amount 0 gives the exact input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `1.5 * 2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXRemoveGrain_TextureFX.sdsl` | G3, Mip | New. The own file of RemoveGrain. The change of the color length to the next composition texel on x and on y, on the mip levels 2 to 5, finds the edges; a flat area reads the input at the level Mip, an edge at the level EdgeMip. Two taps per level replace `fwidth`. 13 reads. With Mip 0 and EdgeMip 0, the node gives the exact input. The levels are mip levels, not a fraction of the size, so every machine reads the same levels | `max(32, 2 ^ Mip, 2 ^ EdgeMip) + 1`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `max(32, 2 ^ Mip, 2 ^ EdgeMip)`: the edge test reads the level 5 (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
+| `Filters/CMiXFrost_TextureFX.sdsl` | G3, G9 (a hash of the composition texel), the NoiseMap on Input 2 is a whole picture | New. The own file of Frost. A random number per pixel picks a point on the path through the 3 by 3 taps at Radius composition texels, row by row; the two taps next to that point are lerped. The number comes from the map on Input 2, or from a hash of the integer composition texel when Input 2 is not connected. Two reads, three with the map. Radius 0 gives the exact input | `abs(Radius)` on each axis, plus the Transform reach | Yes. The hash takes the integer composition texel, so it is the same on every machine. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1331,6 +1332,19 @@ pins that it sets. The other pins keep their defaults. L is `log2(max R)` and W 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | RemoveGrain | EdgeMip 1. Mip `1 + 0.6 * saturate(W) * L`. Falloff `1 / (1 + max(W - 1, 0))`. SharpEdges and Balance: the values of the old node | Two taps per level measure the change in place of `fwidth`, which takes its difference across a block of 2 by 2 pixels, so a pixel at the edge of a tile can measure another change than its neighbour on the next machine. The levels come from the pins, not from the size of the tile. The old node read at least the level 1; EdgeMip 0 keeps the full detail at an edge |
+
+### Frost
+
+Frost lays the 3 by 3 taps around the pixel, Radius.x composition texels apart on x and Radius.y on y, on one path row by
+row from the top left. A number n from 0 to 1 picks the point `8 * n` on the path, and the node lerps the two taps next
+to that point, color and alpha. When Input 2 is not connected, n is a hash of the integer composition texel and Seed.
+Else n is `frac(9 * luma)` of the encoded map, read as one picture that repeats Frequency times over the composition,
+mirrored at each edge. The lerp is light, so it runs on linear values. At the default, Radius 0, the node gives the exact
+input. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Frost | Radius: Pixel of the old node. Frequency: the value of the old node, with the same noise map on Input 2. Without the map: Seed 0 | Two taps in place of nine: the old spline gave a weight of 0 to seven of them. The taps are composition texels in place of tile texels. The map repeats over the composition, mirrored in the position math: the old mirror sampler repeated it over each tile. Without a map, a hash of the composition texel gives the same frost on every machine |
 
 ## Removed shaders
 
