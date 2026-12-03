@@ -1,0 +1,68 @@
+﻿[Category("Mixer")]
+[Summary("Mixes input A and input B with a circle that grows from Center: B is squeezed into the circle and A into the ring outside it")]
+[Tags("wipe, transition, circle, stretch, squeeze, distortion")]
+shader CMiXCircleStretch_TextureFX : CMiXMixerBase, CMiXWipeSweep
+{
+    // The center of the circle in composition heights. 0 is the composition center, and y points up.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The width of the edge, in composition heights.
+    [Default(0.02f)]
+    compose ComputeFloat Softness;
+
+    // 1 turns the travel of the edge end to end: the circle closes on Center, A is squeezed into it and B into the ring.
+    // A value between is a lerp.
+    [Default(0.0f)]
+    compose ComputeFloat Invert;
+
+    // The distance from center to the edge of the composition along the unit vector n, in composition heights.
+    float EdgeDistance(float2 center, float2 n)
+    {
+        float2 halfSize = 0.5 * Aspect();
+        float2 toEdge = (halfSize - center * sign(n)) / max(abs(n), 1e-5);
+        return max(min(toEdge.x, toEdge.y), 0);
+    }
+
+    // Each pixel sees the ray from Center through it. The disk inside the edge shows the whole ray of the input that comes in,
+    // the ring outside shows the whole ray of the input that goes. The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        fader = saturate(fader);
+        if (fader <= 0)
+            return a;
+        if (fader >= 1)
+            return b;
+
+        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
+        float2 center = Center.Compute();
+        float2 d = p - center;
+        float r = length(d);
+        float2 n = float2(1, 0);
+        if (r > 1e-6)
+            n = d / r;
+
+        float edge = EdgeDistance(center, n);
+        float travel = length(abs(center) + 0.5 * Aspect());
+        float softness = max(Softness.Compute(), 1e-5);
+        float invert = Invert.Compute();
+        float share = Sweep(r, travel, fader, softness, invert);
+
+        // The radius of the middle of the edge. Invert 1 measures it from the far end of the travel.
+        float grown = clamp(fader * (travel + softness) - softness * 0.5, 0, travel);
+        float radius = lerp(grown, travel - grown, invert);
+
+        // The disk from 0 to radius reads the ray from 0 to edge. The ring from radius to edge reads the ray from 0 to edge.
+        float inner = min(r * edge / max(min(radius, edge), 1e-5), edge);
+        float outer = 0;
+        float ring = edge - radius;
+        if (ring > 1e-5)
+            outer = max(r - radius, 0) * edge / ring;
+
+        float readA = lerp(outer, inner, invert);
+        float readB = lerp(inner, outer, invert);
+        float4 stretchedA = SampleComposition(Texture0, cuv + HeightsToUV(n * (readA - r)));
+        float4 stretchedB = ReadB(cuv + HeightsToUV(n * (readB - r)));
+        return lerp(stretchedA, stretchedB, share);
+    }
+};

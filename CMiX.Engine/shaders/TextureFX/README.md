@@ -196,6 +196,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors in linear light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
 | `Mixer/CMiXColorDistance_TextureFX.sdsl` | G8 | New. The own file of ColorDistance. The edge of Wipe travels over the Oklab distance of A and B with Softness and Invert, so the pixels where A and B are alike change to B first, and a fade by `Fader ^ FadePower` covers the rest. The alpha is mixed with the color. Fader 0 gives the exact input A, Fader 1 gives B | 0, plus the Transform reach | Yes. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXWaveWipe_TextureFX.sdsl` | G8, G5 | New. The own file of the mixer Wave; the name `CMiXWave` belongs to the warp. A sine wave across Angle moves the read along Angle. A takes the move with the weight Fader, B with the weight Fader - 1; the weight scales the move and the number of waves. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amplitude) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
+| `Mixer/CMiXCircleStretch_TextureFX.sdsl` | G8, G5 unbounded | New. The own file of Circle_Stretch. A circle grows from Center until it covers the farthest corner, with the edge of Wipe Circle, Softness and Invert. Each pixel reads along the ray from Center through it: the disk squeezes the whole ray of B, the ring outside squeezes the whole ray of A. The mask lerps A and B, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | the pad: a read moves along the ray from Center up to the edge of the composition | Single machine. A tile reads the ray across the composition |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1570,6 +1571,20 @@ a is R.x / R.y.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Wave | Angle -0.25, Amplitude: Deform of the old node, Frequency `Frequency / (2 pi * a)`. Horizontal: Angle 0, Amplitude `-Deform`, Frequency `Frequency / (2 pi)` | Close, not the same: the wave starts at the composition center, not at the left or the top edge of the tile, so it continues over the tiles. B takes the wave on its way in: the old B stayed in place. The read clamps at the edge in place of the sampler of the old node |
+
+### CircleStretch
+
+CircleStretch grows a circle from Center, in composition heights with y up, as Wipe Circle: at Fader 1 it covers the
+farthest corner. Softness is the width of the edge and Invert turns the travel end to end, so the circle closes on
+Center. Each pixel reads along the ray from Center through it, and E is the distance from Center to the edge of the
+composition on that ray. Inside the circle of radius r, a pixel at the distance d reads B at `d * E / min(r, E)`: the
+whole ray of B squeezed into the disk. Outside, it reads A at `(d - r) * E / (E - r)`: the whole ray of A squeezed into
+the ring. Fader 0 gives the exact A, Fader 1 the exact B. A row names only the pins that it sets. The other pins keep
+their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Circle_Stretch | Input A: Input 2 of the old node. Input B: Input of the old node. Softness 0 | The old node showed its second input at Fader 0, so the inputs swap. The circle grows to the farthest corner, so Fader 1 gives the exact B: the old radius was `Fader * Radius`, and Radius 0, its default, never showed the first input. The circle is round on any composition, and the disk reads B along the ray from Center: the old disk read on the far side of the center, a sign error |
 
 ## Removed shaders
 
