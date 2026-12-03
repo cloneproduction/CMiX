@@ -287,17 +287,22 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Click_TheAddRowOfTheMenu_OpensThePanelRightOfTheMenuWithTheSearchFieldOnTheRow()
+        public void Click_TheAddRowOfTheMenu_OpensThePanelRightOfTheMenuWithTheSearchFieldAndTheTipOnTheRow()
         {
             var screen = Show();
 
             OpenAddPanelOfMenu(screen);
 
             var search = screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
-            var rowTop = AddRowOfMenu(screen).TranslatePoint(default, screen.Window)!.Value.Y;
-            Assert.Equal(MenuBox(screen).Right, PanelBox(screen).X, 0.51);
+            var row = AddRowOfMenu(screen);
+            var rowTop = row.TranslatePoint(default, screen.Window)!.Value.Y;
+            var panel = PanelBox(screen);
+            var card = screen.View.MenuAddPanel.Card;
+            Assert.Equal(MenuBox(screen).Right + PopupTip.Depth, panel.X, 0.51);
             Assert.Equal(rowTop, search.TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
-            Assert.False(screen.View.MenuAddPanel.Card.ShowsTip);
+            Assert.True(card.ShowsTip);
+            Assert.Equal(PopupSide.Left, card.TipEdge);
+            Assert.Equal(rowTop + row.Bounds.Height / 2 - panel.Y, card.TipOffset, 0.51);
         }
 
         [AvaloniaFact]

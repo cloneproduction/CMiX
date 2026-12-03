@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Views
         public void Open(IReadOnlyList<TreeAddGroup> groups)
         {
             var anchor = PopupAnchor.Row(_item, PopupAnchoring.CardAround(_item) ?? _item);
-            _panel.Open(PopupPlace.BesideRow, anchor, groups, new AddPanelOptions(null) { PassThrough = _item.FindAncestorOfType<PopupFrame>() });
+            _panel.Open(PopupPlace.BesideRow, anchor, groups, new AddPanelOptions(null) { ShowsTip = true, PassThrough = _item.FindAncestorOfType<PopupFrame>() });
         }
 
         public void Close()
