@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structure Synth editor</title>
+<!-- Mockup: the inspector of a Structure Synth entity. Before: the script in a text box. After: one card per rule that writes the
+     script, with the text under the cards. It links the kit and copies nothing. The card and group styles follow inspector.html. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--Grey100Brush); }
+    main { display: flex; flex-wrap: wrap; gap: 40px; padding: 24px; align-items: flex-start; }
+    .col h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--ActiveText); }
+    .frame { width: 360px; background: var(--Grey100); border: 1px solid var(--Grey200); }
+    .AppIcon { width: var(--IconSize); height: var(--IconSize); }
+
+    .title { height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: color-mix(in srgb, var(--k) 18%, var(--Grey100)); box-shadow: inset var(--SpacingSM) 0 0 var(--k); color: var(--ActiveText); font-size: var(--FontSizeMD); margin-bottom: var(--SpacingItem); }
+    .title > .AppIcon { margin: 0 var(--SpacingSM); color: var(--k); fill: var(--k); }
+    .title .nm { padding: var(--RowNamePadding); }
+    .section { background: var(--Grey200); padding: 8px; display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--SpacingItem); }
+
+    .group { margin-bottom: var(--SpacingItem); border-radius: var(--CornerRadiusAll); }
+    .gh { height: var(--ControlHeightMD); display: flex; align-items: center; padding-left: var(--RowContentMargin); background: var(--Grey200); color: var(--TreeTextRest); font-size: var(--FontSizeMD); border-radius: 2px 2px 0 0; }
+    .gh > .Chevron { margin-left: calc((var(--ControlHeightMD) - var(--IconSize)) / 2); transform: rotate(0deg); }
+    .gh > .AppIcon { margin: 0 var(--SpacingSM); color: var(--k); fill: var(--k); }
+    .gh .nm { padding: var(--RowNamePadding); }
+    .gh .sum { margin-left: auto; padding-right: 12px; font-size: 11px; color: var(--TreeTextRest); }
+    .body { background: var(--Grey200); padding: 0 8px 8px; display: flex; flex-direction: column; gap: var(--SpacingItem); }
+
+    /* A rule card: the header holds the name, the weight and the depth. The body holds one row per action. */
+    .card { background: var(--Grey300); border-radius: var(--CornerRadiusAll); }
+    .ch { height: var(--ControlHeightMD); display: flex; align-items: center; gap: 4px; padding-left: 8px; font-size: var(--FontSizeMD); color: var(--TreeTextRest); }
+    .ch > .AppIcon { color: var(--k); fill: var(--k); margin-right: 2px; }
+    .ch .nm { color: var(--ActiveText); min-width: 56px; }
+    .ch .ButtonIcon { width: var(--ControlHeightMD); flex: none; opacity: 1; }
+    .ch .more { margin-left: auto; }
+    .ch button .AppIcon { color: var(--Grey800); fill: var(--Grey800); }
+    .cb { padding: 4px 8px 8px; display: flex; flex-direction: column; gap: var(--SpacingItem); }
+
+    /* A field of the header: a caption and a value box, mono. */
+    .fld { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--TreeTextRest); }
+    .fld b { font-weight: normal; font-family: var(--FontFamilyMono); height: var(--ControlHeightXS); line-height: var(--ControlHeightXS); padding: 0 6px; background: var(--Grey400); border-radius: var(--CornerRadiusAll); color: var(--ActiveText); min-width: 22px; text-align: right; }
+
+    /* An action row: the repeat, the chain of transform chips, the target. */
+    .act { display: flex; align-items: center; gap: 4px; min-height: var(--ControlHeightMD); padding: 2px 4px; background: var(--RowRestBand); border-radius: var(--CornerRadiusAll); }
+    .act:hover { background: rgba(255, 255, 255, .05); }
+    .chip { font-family: var(--FontFamilyMono); font-size: 11px; height: var(--ControlHeightXS); line-height: var(--ControlHeightXS); padding: 0 6px; background: var(--Grey400); border-radius: var(--CornerRadiusAll); color: var(--TreeTextRest); white-space: nowrap; }
+    .chip em { font-style: normal; color: var(--ActiveText); }
+    .chip.rep { color: var(--ActiveText); }
+    .chip.add { background: transparent; color: var(--TextMutedBrush); padding: 0 4px; }
+    .act .to { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+    .act .to .Chevron { transform: rotate(0deg); }
+    .tgt { font-size: 11px; height: var(--ControlHeightXS); line-height: var(--ControlHeightXS); padding: 0 8px; border-radius: var(--CornerRadiusAll); color: var(--ActiveText); background: color-mix(in srgb, var(--k) 35%, var(--Grey400)); box-shadow: inset 0 -2px 0 var(--k); }
+
+    /* The script under the cards: the text the cards write, with the error line. */
+    .script { font-family: var(--FontFamilyMono); font-size: 11px; line-height: 16px; color: var(--TreeTextRest); background: var(--Grey300); border-radius: var(--CornerRadiusAll); padding: 8px; white-space: pre; margin: 0; overflow: hidden; }
+    .script .k { color: var(--CategoryModifier); }
+    .script .p { color: var(--CategoryEntity); }
+    .err { font-size: 11px; color: var(--TextMutedBrush); padding: 0 8px; min-height: 16px; }
+    .before .TextBoxCode { width: 100%; height: 232px; font-family: var(--FontFamilyMono); font-size: 11px; line-height: 16px; color: var(--Text); background: var(--Grey300); border: 1px solid var(--Grey400); border-radius: var(--CornerRadiusAll); padding: 8px; white-space: pre; margin: 0; overflow: hidden; }
+</style>
+</head>
+<body class="cmix">
+<main>
+
+<section class="col before">
+  <h2>Before</h2>
+  <div class="frame">
+    <div class="title" style="--k:var(--CategoryEntity)"><i class="AppIcon" data-icon-key="Geometry"></i><span class="nm">Spiral</span></div>
+    <div class="section">
+      <div class="DragValueInteger" data-caption="Seed" data-value="0"></div>
+      <div class="DragValueInteger" data-caption="Max Objects" data-value="10000"></div>
+      <pre class="TextBoxCode">set maxdepth 400
+{ color white } spiral
+12 * { ry 30 } 1 * { x 4 } arm
+
+rule spiral w 10 {
+  { x 1 rz 10 ry 5 s 0.99 hue 2 } spiral
+  { s 0.5 } box
+}
+rule spiral w 1 {
+  { s 1 0.5 1 fx } spiral
+  3 * { rx 120 } 2 * { y 0.5 } arm
+}
+rule arm md 20 &gt; leaf {
+  { z 0.6 s 0.95 b 0.98 } arm
+  { s 0.3 } sphere
+}</pre>
+      <div class="err"></div>
+    </div>
+  </div>
+</section>
+
+<section class="col after">
+  <h2>After</h2>
+  <div class="frame">
+    <div class="title" style="--k:var(--CategoryEntity)"><i class="AppIcon" data-icon-key="Geometry"></i><span class="nm">Spiral</span></div>
+
+    <div class="section">
+      <div class="DragValueInteger" data-caption="Seed" data-value="0"></div>
+      <div class="DragValueInteger" data-caption="Max Depth" data-value="400"></div>
+      <div class="DragValueInteger" data-caption="Max Objects" data-value="10000"></div>
+      <div class="DragValue" data-caption="Min Size" data-value="0.01"></div>
+    </div>
+
+    <div class="group" style="--k:var(--CategoryModifier)">
+      <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">Start</span><span class="sum"></span></div>
+      <div class="body">
+        <div class="act"><span class="chip">color <em>white</em></span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryModifier)">spiral</span></span></div>
+        <div class="act"><span class="chip rep">12 ×</span><span class="chip">ry <em>30</em></span><span class="chip rep">1 ×</span><span class="chip">x <em>4</em></span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryModifier)">arm</span></span></div>
+        <div class="ListPanelItem ModifierManager" data-add-caption="Add Action"></div>
+      </div>
+    </div>
+
+    <div class="group" style="--k:var(--CategoryModifier)">
+      <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">Rules</span><span class="sum">3</span></div>
+      <div class="body">
+
+        <div class="card" style="--k:var(--CategoryModifier)">
+          <div class="ch"><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">spiral</span><span class="fld">w <b>10</b></span><span class="fld">md <b>∞</b></span><button class="ButtonIcon more" data-icon-key="Menu"></button></div>
+          <div class="cb">
+            <div class="act"><span class="chip">x <em>1</em></span><span class="chip">rz <em>10</em></span><span class="chip">ry <em>5</em></span><span class="chip">s <em>0.99</em></span><span class="chip">hue <em>2</em></span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryModifier)">spiral</span></span></div>
+            <div class="act"><span class="chip">s <em>0.5</em></span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryEntity)">box</span></span></div>
+            <div class="ListPanelItem ModifierManager" data-add-caption="Add Action"></div>
+          </div>
+        </div>
+
+        <div class="card" style="--k:var(--CategoryModifier)">
+          <div class="ch"><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">spiral</span><span class="fld">w <b>1</b></span><span class="fld">md <b>∞</b></span><button class="ButtonIcon more" data-icon-key="Menu"></button></div>
+          <div class="cb">
+            <div class="act"><span class="chip">s <em>1 0.5 1</em></span><span class="chip">fx</span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryModifier)">spiral</span></span></div>
+            <div class="act"><span class="chip rep">3 ×</span><span class="chip">rx <em>120</em></span><span class="chip rep">2 ×</span><span class="chip">y <em>0.5</em></span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryModifier)">arm</span></span></div>
+            <div class="ListPanelItem ModifierManager" data-add-caption="Add Action"></div>
+          </div>
+        </div>
+
+        <div class="card" style="--k:var(--CategoryModifier)">
+          <div class="ch"><i class="AppIcon" data-icon-key="Modifier"></i><span class="nm">arm</span><span class="fld">w <b>1</b></span><span class="fld">md <b>20</b></span><span class="fld"><i class="Chevron" style="transform:rotate(0deg)"></i><span class="tgt" style="--k:var(--CategoryModifier)">leaf</span></span><button class="ButtonIcon more" data-icon-key="Menu"></button></div>
+          <div class="cb">
+            <div class="act"><span class="chip">z <em>0.6</em></span><span class="chip">s <em>0.95</em></span><span class="chip">b <em>0.98</em></span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryModifier)">arm</span></span></div>
+            <div class="act"><span class="chip">s <em>0.3</em></span><span class="chip add">+</span><span class="to"><span class="tgt" style="--k:var(--CategoryEntity)">sphere</span></span></div>
+            <div class="ListPanelItem ModifierManager" data-add-caption="Add Action"></div>
+          </div>
+        </div>
+
+        <div class="ListPanelItem ModifierManager" data-add-caption="Add Rule"></div>
+      </div>
+    </div>
+
+    <div class="group" style="--k:var(--TreeTextRest)">
+      <div class="gh"><i class="Chevron"></i><i class="AppIcon" data-icon-key="Texture"></i><span class="nm">Script</span><span class="sum">4668</span></div>
+      <div class="body">
+<pre class="script"><span class="k">set</span> maxdepth 400
+{ color white } spiral
+12 * { ry 30 } 1 * { x 4 } arm
+<span class="k">rule</span> spiral w 10 { { x 1 rz 10 ry 5 s 0.99 hue 2 } spiral { s 0.5 } <span class="p">box</span> }
+<span class="k">rule</span> spiral w 1 { { s 1 0.5 1 fx } spiral 3 * { rx 120 } 2 * { y 0.5 } arm }
+<span class="k">rule</span> arm md 20 &gt; leaf { { z 0.6 s 0.95 b 0.98 } arm { s 0.3 } <span class="p">sphere</span> }</pre>
+        <div class="err"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
