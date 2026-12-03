@@ -48,16 +48,26 @@ namespace CMiX.UI.Tests
         {
             var dropdown = Tokens.Theme("ScrollViewerDropdown");
             var maxHeight = Tokens.Get<int>("ComboBoxVisibleItems") * Tokens.RowPitch - Tokens.SpacingItem;
-            var scrolls = new[] { OpenCombo(null), OpenCombo(Tokens.Theme("ComboBoxWithButton")), ShowPicker() };
+            var combos = new[] { OpenCombo(null), OpenCombo(Tokens.Theme("ComboBoxWithButton")) };
+            var scrolls = combos.Append(ShowPicker()).ToArray();
 
             Assert.All(scrolls, scroll =>
             {
                 Assert.Same(dropdown, scroll.Theme);
                 Assert.Equal(maxHeight, scroll.MaxHeight);
-                Assert.Equal(ScrollBarVisibility.Hidden, scroll.HorizontalScrollBarVisibility);
                 Assert.Equal(ScrollBarVisibility.Hidden, scroll.VerticalScrollBarVisibility);
                 Assert.Single(scroll.GetVisualDescendants().OfType<ScrollContentPresenter>());
             });
+        }
+
+        // The rows of a ComboBox list get the width of the list, so a long row ends with an ellipsis.
+        [AvaloniaFact]
+        public void Show_TheListOfAComboBox_HasNoSideScroll()
+        {
+            var combos = new[] { OpenCombo(null), OpenCombo(Tokens.Theme("ComboBoxWithButton")) };
+
+            Assert.All(combos, scroll => Assert.Equal(ScrollBarVisibility.Disabled, scroll.HorizontalScrollBarVisibility));
+            Assert.Equal(ScrollBarVisibility.Hidden, ShowPicker().HorizontalScrollBarVisibility);
         }
     }
 }
