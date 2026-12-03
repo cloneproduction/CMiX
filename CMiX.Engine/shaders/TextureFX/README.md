@@ -204,6 +204,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Mixer/CMiXAngularFlow_TextureFX.sdsl` | G8, G4, G5 | New. The own file of AngularFlow, a filter with two inputs that is now a mixer. The composition is cut into square cells of Size composition texels, centered on the composition center. The map on Input 3 is read once per cell, at its center; the sign of its red and its green gives a diagonal step of Amount, and Direction adds a move. A stays in place, B reads at the move times 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | B: `(1.42 * abs(Amount) + length(Direction)) * R.y`. The map: `0.71 * Size`. Plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` and the map must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXVerticalFlow_TextureFX.sdsl` | G8, G5 | New. The own file of VerticalFlow, a filter with two inputs that is now a mixer. The value of A by Read, on the encoded color, times Amount moves the read of B along Angle. A stays in place, B reads at the move times 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Amount) * v * R.y`, v the largest value of the Read (1, or 1.73 for Length, more for a value above 1), plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 | `Mixer/CMiXDisplaceEcho_TextureFX.sdsl` | G8, G5 | New. The own file of Displace_Echo, the Echo of the shader audit (B2), a filter with three inputs that is now a mixer. Input B is the last frame: the engine feeds the output of the node back. The map on Input 3 holds a composition position in red and green, as the output of TexCoord, read as data at the texel center. A stays in place, B reads at `lerp(pixel, map position, Speed * (1 - Fader))`. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `abs(Speed) * D`, D the largest distance in composition texels from a pixel to its map position, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` and the map must be the same tile as `Texture0`, and the map holds composition positions, not tile positions. Transform rotation and scale are single machine |
+| `Mixer/CMiXWaveScrawler_TextureFX.sdsl` | G8, G5 | New. The own file of Wave_Scrawler. The butterfly curve of Temple Fay at the angle from Center times Waves, times Amplitude, moves the read along Angle. A takes the move with the weight Fader, its red at `1 - Chromatic` and its blue at `1 + Chromatic` times the move; B takes the move with the weight 1 - Fader. A and B mix by Fader, the alpha too. Fader 0 gives the exact input A, Fader 1 gives B | `5.72 * abs(Amplitude) * (1 + abs(Chromatic)) * R.y`, plus 1 texel for BSpline and CatmullRom on A, plus the Transform reach | Yes, while the reach is inside the pad. `Texture1` must be the same tile as `Texture0`. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1679,6 +1680,20 @@ exact B. A row names only the pins that it sets. The other pins keep their defau
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Displace_Echo | Input B: the output one frame before, Input 3 of the old node. Input 3: the map, Input 2 of the old node, as a composition position. Fader: Fade of the old node. Speed `Speed / (1 - Fade)` | The map is read at the texel center: the old node read it half a texel off, at the corner of four texels, so the trails slid 0.25 pixel to the bottom right each frame and blurred (audit B2). A stays in place: the old node moved A too. The map holds composition positions, so the trails continue over the tiles. Fader 1 gives the exact B |
+
+### WaveScrawler
+
+WaveScrawler takes the angle t of the pixel seen from Center, in composition heights with y up: 0 on +x, a half turn on
+-x, the same above and below. The butterfly curve of Temple Fay, `exp(cos u) - 2 cos(4u) + sin((2u - pi) / 24) ^ 5` at
+`u = t * Waves`, from -2.7 to 5.7, times Amplitude gives the move of the read in composition heights along Angle, in
+cycles counterclockwise. A takes the move with the weight Fader: red at `1 - Chromatic` and blue at `1 + Chromatic`
+times the move, green and the alpha at the move. B takes the move with the weight `1 - Fader`, so each input is in place
+at its own end. A and B mix by Fader. Fader 0 gives the exact A, Fader 1 the exact B. The read clamps at the edge of the
+input. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Wave_Scrawler | Amplitude 0.1. Waves: Waves of the old node. Chromatic: ColorSeparation of the old node | Close, not the same: the curve takes the angle from Center. The old node took the arc cosine of x of a vector that it did not normalize, with a pole that moved with Fader and Amplitude, so the old Amplitude has no pin. The move is in composition heights along Angle: the old move was the same number on both axes of the tile texture. The fifth power gives no NaN on a negative base. The alpha of A is kept: the old node set it to 1 |
 
 ## Removed shaders
 

@@ -1,0 +1,59 @@
+﻿[Category("Mixer")]
+[Summary("Mixes input A and input B through a move from the butterfly curve around Center, with a split of the color channels of A")]
+[Tags("wipe, transition, wave, butterfly, polar, chromatic, distortion")]
+shader CMiXWaveScrawler_TextureFX : CMiXMixerBase
+{
+    // The center of the curve in composition heights. 0 is the composition center, and y points up.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Center;
+
+    // The direction of the move of the read, in cycles counterclockwise from +x. y points up, as the Transform.
+    [Default(-0.125f)]
+    compose ComputeFloat Angle;
+
+    // The move of the read per unit of the curve at the weight 1, in composition heights. The curve goes from -2.7 to 5.7.
+    [Default(0.1f)]
+    compose ComputeFloat Amplitude;
+
+    // The number of turns of the curve over the angle from Center, 0 to a half turn.
+    [Default(30.0f)]
+    compose ComputeFloat Waves;
+
+    // The move of the red of A is 1 - Chromatic and the move of the blue 1 + Chromatic times the move of the green.
+    [Default(0.3f)]
+    compose ComputeFloat Chromatic;
+
+    // The butterfly curve of Temple Fay at the angle t. The fifth power is a product, so a negative base gives no NaN.
+    float Butterfly(float t)
+    {
+        float q = sin((2 * t - 3.1415927) / 24);
+        return exp(cos(t)) - 2 * cos(4 * t) + q * q * q * q * q;
+    }
+
+    // A moves with the weight Fader and B with the weight 1 - Fader, so each input reads in place at its own end.
+    // Red and blue of A read at their own move, green and the alpha at the move. The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        fader = saturate(fader);
+        if (fader <= 0)
+            return a;
+        if (fader >= 1)
+            return b;
+
+        // The angle of the pixel seen from Center, from 0 on +x to a half turn on -x, the same above and below.
+        float2 d = (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
+        float angle = acos(clamp(d.x / max(length(d), 1e-5), -1, 1));
+
+        float s, c;
+        sincos(Angle.Compute() * 6.2831853, s, c);
+        float2 move = HeightsToUV(float2(c, s) * Amplitude.Compute() * Butterfly(angle * Waves.Compute()));
+        float chromatic = Chromatic.Compute();
+
+        float4 greenA = SampleComposition(Texture0, cuv + move * fader);
+        float redA = SampleComposition(Texture0, cuv + move * fader * (1 - chromatic)).r;
+        float blueA = SampleComposition(Texture0, cuv + move * fader * (1 + chromatic)).b;
+        float4 movedB = ReadB(cuv + move * (1 - fader));
+
+        return lerp(float4(redA, greenA.g, blueA, greenA.a), movedB, fader);
+    }
+};
