@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -49,13 +50,11 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>("editConnectionButton")!;
-            button.Flyout!.ShowAt(button);
+            view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
             TestServiceProviderFactory.Pump();
             var content = view.FindControl<Button>("connectButton")!.Content;
 
             Assert.Equal("Connect", content);
-            button.Flyout.Hide();
             peer.Dispose();
             window.Close();
         }

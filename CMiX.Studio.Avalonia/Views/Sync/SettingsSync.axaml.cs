@@ -5,7 +5,6 @@ using System;
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.ViewModels;
 
@@ -50,20 +49,16 @@ namespace CMiX.Studio.Avalonia.Views
         {
             if (sender is not SyncPeer peer) return;
 
-            // The sync Flyout acts on the store, so it must not outlive the connection.
+            // The menu Resolve Sync acts on the store, so it must not outlive the connection.
             if (e.PropertyName == nameof(SyncPeer.IsConnected) && !peer.IsConnected)
                 syncButton.Flyout?.Hide();
         }
 
-        private void ViewModel_ConnectionApplied(object? sender, EventArgs e) => editConnectionButton.Flyout!.Hide();
+        // The Connection section closes after a connect and after Cancel. It loads the fields of the peer each time it opens.
+        private void ViewModel_ConnectionApplied(object? sender, EventArgs e) => connectionExpander.IsExpanded = false;
 
-        private void EditConnectionFlyout_Opened(object? sender, EventArgs e) => _viewModel?.LoadConnectionCommand.Execute(null);
+        private void ConnectionExpander_Expanded(object? sender, RoutedEventArgs e) => _viewModel?.LoadConnectionCommand.Execute(null);
 
-        private void CancelEditConnection_Click(object sender, RoutedEventArgs e) => editConnectionButton.Flyout!.Hide();
-
-        // The Flyout closes after the click, so the bound command still finds its content attached.
-        private void HideSyncFlyout_Click(object sender, RoutedEventArgs e) => Dispatcher.UIThread.Post(() => syncButton.Flyout?.Hide());
-
-        private void CancelSync_Click(object sender, RoutedEventArgs e) => syncButton.Flyout!.Hide();
+        private void CancelConnection_Click(object sender, RoutedEventArgs e) => connectionExpander.IsExpanded = false;
     }
 }

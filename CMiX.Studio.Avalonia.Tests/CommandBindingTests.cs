@@ -13,6 +13,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ViewBeatStepModulator = CMiX.Studio.Avalonia.Views.BeatStepModulator;
@@ -175,14 +176,28 @@ namespace CMiX.Studio.Avalonia.Tests
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
             var view = new Views.SettingsSync { DataContext = viewModel };
             Show(view);
-            var editButton = view.FindControl<Button>("editConnectionButton")!;
-            editButton.Flyout!.ShowAt(editButton);
+            view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
 
             var button = view.FindControl<Button>("connectButton")!;
 
             Assert.Same(viewModel.ConnectCommand, button.Command);
-            editButton.Flyout.Hide();
+        }
+
+        [AvaloniaFact]
+        public void SettingsSync_ResolveSyncRows_HoldThePushAndPullCommands()
+        {
+            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
+            var view = new Views.SettingsSync { DataContext = viewModel };
+            Show(view);
+            var syncButton = view.FindControl<Button>("syncButton")!;
+            syncButton.Flyout!.ShowAt(syncButton);
+            Dispatcher.UIThread.RunJobs();
+
+            var rows = ((MenuFlyout)syncButton.Flyout).Items.OfType<MenuItem>().ToList();
+
+            Assert.Equal(new ICommand?[] { viewModel.Peer.PushCommand, viewModel.Peer.PullCommand }, rows.Select(row => row.Command));
+            syncButton.Flyout.Hide();
         }
 
         [AvaloniaFact]

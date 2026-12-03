@@ -2,8 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.SettingsSync"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+        xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
@@ -29,8 +28,8 @@
             </Border>
         </ui:ContentCaptioned>
 
-        <!-- Shows the reason of a failed connection. Stays outside the flyouts so the text is
-             visible right away, and stays visible until the peer clears ErrorMessage. -->
+        <!-- Shows the reason of a failed connection. It stays outside the Connection section, so the text is
+             visible right away. It stays visible until the peer clears ErrorMessage. -->
         <TextBlock
 
             Foreground="{DynamicResource StatusDangerBrush}"
@@ -38,8 +37,8 @@
             Text="{Binding Peer.ErrorMessage}"
             IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
 
-        <!-- The single entry point for resolving an out-of-sync state: plain and inert while in
-             sync, becomes clickable once not - clicking opens the Push/Pull/Cancel Flyout below. -->
+        <!-- The one entry point to resolve a state that is not in sync. It is disabled while in sync.
+             A press opens the menu Resolve Sync under the cursor. -->
         <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Sync">
             <Button
                 x:Name="syncButton"
@@ -58,44 +57,26 @@
                         Text="Not in sync" />
                 </StackPanel>
 
+                <!-- Push is the row under the pointer. Pull replaces the loaded project, so a release on the spot never runs it. -->
                 <Button.Flyout>
-                    <Flyout
-                        Placement="Pointer"
-                        FlyoutPresenterTheme="{StaticResource FlyoutPresenterPanel}">
-                        <i:Interaction.Behaviors>
-                            <ui:CloseFlyoutOnPointerAwayBehavior />
-                        </i:Interaction.Behaviors>
-                        <StackPanel Spacing="{DynamicResource SpacingLG}">
-                            <TextBlock
-                                Text="The loaded project and the Redis state are different. Choose how to resolve it."
-                                TextWrapping="Wrap" />
-                            <Grid Height="{DynamicResource ControlHeightMD}" ColumnSpacing="{DynamicResource SpacingMD}" ui:MenuAnchor.IsAnchor="True">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition />
-                                    <ColumnDefinition />
-                                    <ColumnDefinition />
-                                </Grid.ColumnDefinitions>
-                                <Button
-                                    Grid.Column="0"
-                                    Click="HideSyncFlyout_Click"
-                                    Command="{Binding Peer.PushCommand}"
-                                    Content="Push"
-                                    IsEnabled="{Binding Peer.IsConnected}"
-                                    ToolTip.Tip="Push: send the loaded project to Redis and all engines" />
-                                <Button
-                                    Grid.Column="1"
-                                    Click="HideSyncFlyout_Click"
-                                    Command="{Binding Peer.PullCommand}"
-                                    Content="Pull"
-                                    IsEnabled="{Binding !Peer.IsJoined}"
-                                    ToolTip.Tip="Pull: replace the loaded project with the Redis state. Available while not in sync." />
-                                <Button
-                                    Grid.Column="2"
-                                    Click="CancelSync_Click"
-                                    Content="Cancel" />
-                            </Grid>
-                        </StackPanel>
-                    </Flyout>
+                    <MenuFlyout
+                        FlyoutPresenterTheme="{StaticResource MenuFlyoutPresenterDefault}"
+                        ItemContainerTheme="{StaticResource MenuItemContext}"
+                        ui:PopupAnchoring.Place="UnderCursor"
+                        ui:PopupTitle.Text="Resolve Sync">
+                        <MenuItem
+                            Command="{Binding Peer.PushCommand}"
+                            Header="Push"
+                            IsEnabled="{Binding Peer.IsConnected}"
+                            ToolTip.Tip="Push: send the loaded project to Redis and all engines"
+                            ui:MenuAnchor.IsAnchor="True" />
+                        <MenuItem
+                            Command="{Binding Peer.PullCommand}"
+                            Header="Pull"
+                            IsEnabled="{Binding !Peer.IsJoined}"
+                            ToolTip.Tip="Pull: replace the loaded project with the Redis state. Available while not in sync."
+                            ui:MenuAnchor.ReplacesData="True" />
+                    </MenuFlyout>
                 </Button.Flyout>
             </Button>
         </ui:ContentCaptioned>
@@ -107,76 +88,63 @@
                 Text="{Binding EndpointText}" />
         </ui:ContentCaptioned>
 
-        <Button
-            x:Name="editConnectionButton"
-            Height="{DynamicResource ControlHeightMD}"
-            Content="Connection">
-            <Button.Flyout>
-                <Flyout
-                    Opened="EditConnectionFlyout_Opened"
-                    Placement="Pointer"
-                    FlyoutPresenterTheme="{StaticResource FlyoutPresenterPanel}">
-                    <i:Interaction.Behaviors>
-                        <ui:CloseFlyoutOnPointerAwayBehavior />
-                    </i:Interaction.Behaviors>
+        <ui:ExpanderIndented
+            x:Name="connectionExpander"
+            Expanded="ConnectionExpander_Expanded"
+            Header="Connection">
+            <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-                    <StackPanel Spacing="{DynamicResource SpacingMD}">
+                <ui:TextBoxIP x:Name="ipBox" IPAddress="{Binding Ip, Mode=TwoWay}"/>
 
-                        <TextBlock Text="Connection Settings" />
+                <ui:ContentCaptioned Caption="Port">
+                    <TextBox x:Name="portBox" Text="{Binding Port}" />
+                </ui:ContentCaptioned>
 
-                        <ui:TextBoxIP x:Name="ipBox" IPAddress="{Binding Ip, Mode=TwoWay}"/>
+                <ui:ContentCaptioned Caption="Database">
+                    <TextBox x:Name="databaseBox" Text="{Binding Database}" />
+                </ui:ContentCaptioned>
 
-                        <ui:ContentCaptioned Caption="Port">
-                            <TextBox x:Name="portBox" Text="{Binding Port}" />
-                        </ui:ContentCaptioned>
+                <ui:ToggleButtonCaptioned x:Name="useCredentialManagerBox" Caption="Use Credential Manager" IsChecked="{Binding UseCredentialManager}" />
 
-                        <ui:ContentCaptioned Caption="Database">
-                            <TextBox x:Name="databaseBox" Text="{Binding Database}" />
-                        </ui:ContentCaptioned>
+                <ui:ContentCaptioned Caption="Credential Name">
+                    <TextBox x:Name="credentialNameBox" Text="{Binding CredentialName}" />
+                </ui:ContentCaptioned>
 
-                        <ui:ToggleButtonCaptioned x:Name="useCredentialManagerBox" Caption="Use Credential Manager" IsChecked="{Binding UseCredentialManager}" />
+                <ui:ContentCaptioned Caption="User">
+                    <TextBox Grid.Column="1" x:Name="userBox" Text="{Binding User}" IsEnabled="{Binding IsUserEditable}" />
+                </ui:ContentCaptioned>
 
-                        <ui:ContentCaptioned Caption="Credential Name">
-                            <TextBox x:Name="credentialNameBox" Text="{Binding CredentialName}" />
-                        </ui:ContentCaptioned>
+                <ui:ContentCaptioned Caption="Password">
+                    <TextBox Grid.Column="1" x:Name="passwordBox" PasswordChar="*" Text="{Binding Password}" IsEnabled="{Binding IsUserEditable}" />
+                </ui:ContentCaptioned>
 
-                        <ui:ContentCaptioned Caption="User">
-                            <TextBox Grid.Column="1" x:Name="userBox" Text="{Binding User}" IsEnabled="{Binding IsUserEditable}" />
-                        </ui:ContentCaptioned>
+                <ui:ContentCaptioned Caption="Key Prefix">
+                    <TextBox Grid.Column="1" x:Name="keyPrefixBox" Text="{Binding KeyPrefix}" />
+                </ui:ContentCaptioned>
 
-                        <ui:ContentCaptioned Caption="Password">
-                            <TextBox Grid.Column="1" x:Name="passwordBox" PasswordChar="*" Text="{Binding Password}" IsEnabled="{Binding IsUserEditable}" />
-                        </ui:ContentCaptioned>
+                <ui:ContentCaptioned Caption="Peer Name">
+                    <TextBox Grid.Column="1" x:Name="peerNameBox" Text="{Binding PeerName}" />
+                </ui:ContentCaptioned>
 
-                        <ui:ContentCaptioned Caption="Key Prefix">
-                            <TextBox Grid.Column="1" x:Name="keyPrefixBox" Text="{Binding KeyPrefix}" />
-                        </ui:ContentCaptioned>
+                <!-- Reserves space so the section does not resize when a message appears. -->
+                <TextBlock
+                    x:Name="errorText"
+                    MinHeight="{DynamicResource SettingsSyncErrorMinHeight}"
+                    Text="{Binding ErrorText}"
+                    Foreground="{DynamicResource StatusDangerBrush}"
+                    TextWrapping="Wrap" />
 
-                        <ui:ContentCaptioned Caption="Peer Name">
-                            <TextBox Grid.Column="1" x:Name="peerNameBox" Text="{Binding PeerName}" />
-                        </ui:ContentCaptioned>
-
-                        <!-- Reserves space so the popup does not resize when a message appears. -->
-                        <TextBlock
-                            x:Name="errorText"
-                            MinHeight="{DynamicResource SettingsSyncErrorMinHeight}"
-                            Text="{Binding ErrorText}"
-                            Foreground="{DynamicResource StatusDangerBrush}"
-                            TextWrapping="Wrap" />
-
-                        <UniformGrid ColumnSpacing="{DynamicResource SpacingMD}" Columns="2">
-                            <Button
-                                x:Name="connectButton"
-                                Command="{Binding ConnectCommand}"
-                                Content="{Binding Peer.Status, Converter={StaticResource SyncStatusConnectText}}" />
-                            <Button
-                                Click="CancelEditConnection_Click"
-                                Content="Cancel" />
-                        </UniformGrid>
-                    </StackPanel>
-                </Flyout>
-            </Button.Flyout>
-        </Button>
+                <UniformGrid ColumnSpacing="{DynamicResource SpacingMD}" Columns="2">
+                    <Button
+                        x:Name="connectButton"
+                        Command="{Binding ConnectCommand}"
+                        Content="{Binding Peer.Status, Converter={StaticResource SyncStatusConnectText}}" />
+                    <Button
+                        Click="CancelConnection_Click"
+                        Content="Cancel" />
+                </UniformGrid>
+            </StackPanel>
+        </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
 </UserControl>

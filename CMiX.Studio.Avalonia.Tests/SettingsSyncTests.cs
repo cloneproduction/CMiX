@@ -1,12 +1,17 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Panels;
+using CMiX.UI.Popups;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -24,8 +29,8 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>("editConnectionButton")!;
-            button.Flyout!.ShowAt(button);
+            var connection = view.FindControl<ExpanderIndented>("connectionExpander")!;
+            connection.IsExpanded = true;
             TestServiceProviderFactory.Pump();
 
             var toggle = view.FindControl<ToggleButtonCaptioned>("useCredentialManagerBox");
@@ -54,15 +59,44 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(userBox.IsEnabled);
             Assert.True(passwordBox.IsEnabled);
 
+            peer.Dispose();
+            window.Close();
+        }
+
+        // The peer is not connected, so the button reads Not in sync. Push is disabled then, and it is still the row under the pointer.
+        [AvaloniaFact]
+        public void Press_TheSyncButton_OpensResolveSyncWithPushUnderThePointer()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var peer = provider.GetRequiredService<SyncPeer>();
+            var view = new SettingsSync { DataContext = provider.GetRequiredService<SettingsSyncViewModel>() };
+            var window = new Window { Content = view, Width = 400, Height = 600 };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var button = view.FindControl<Button>("syncButton")!;
+            var press = PointerInput.CenterOf(window, button);
+
+            PointerInput.Press(window, button, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(button.Flyout!.IsOpen);
+            var presenter = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single();
+            var rows = presenter.GetVisualDescendants().OfType<MenuItem>().ToList();
+            Assert.Equal("Resolve Sync", PopupTitle.GetText(presenter));
+            Assert.Equal(new object[] { "Push", "Pull" }, rows.Select(row => row.Header));
+            var push = rows[0];
+            var pushTop = push.PointToScreen(default).Y;
+            var pushBottom = push.PointToScreen(new Point(0, push.Bounds.Height)).Y;
+            var pointer = window.PointToScreen(press).Y;
+            Assert.True(pointer >= pushTop && pointer < pushBottom, $"The pointer {pointer} is not on the row Push {pushTop} to {pushBottom}.");
+
             button.Flyout.Hide();
             peer.Dispose();
             window.Close();
         }
 
-        [AvaloniaTheory]
-        [InlineData("syncButton")]
-        [InlineData("editConnectionButton")]
-        public void Press_EscapeInAFlyout_ClosesTheFlyout(string buttonName)
+        [AvaloniaFact]
+        public void Press_EscapeInResolveSync_ClosesTheMenu()
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
@@ -71,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>(buttonName)!;
+            var button = view.FindControl<Button>("syncButton")!;
             button.Flyout!.ShowAt(button);
             TestServiceProviderFactory.Pump();
             Assert.True(button.Flyout.IsOpen);
@@ -96,8 +130,8 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>("editConnectionButton")!;
-            button.Flyout!.ShowAt(button);
+            var connection = view.FindControl<ExpanderIndented>("connectionExpander")!;
+            connection.IsExpanded = true;
             TestServiceProviderFactory.Pump();
             var errorText = view.FindControl<TextBlock>("errorText")!;
 
@@ -108,7 +142,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(errorText.IsEffectivelyVisible);
             Assert.Equal("The port must be a whole number above zero.", errorText.Text);
 
-            button.Flyout.Hide();
             peer.Dispose();
             window.Close();
         }
@@ -124,8 +157,8 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>("editConnectionButton")!;
-            button.Flyout!.ShowAt(button);
+            var connection = view.FindControl<ExpanderIndented>("connectionExpander")!;
+            connection.IsExpanded = true;
             TestServiceProviderFactory.Pump();
             var errorText = view.FindControl<TextBlock>("errorText")!;
             var errorPanel = (StackPanel)errorText.Parent!;
@@ -140,7 +173,6 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Empty(errorText.Text!);
             Assert.True(errorPanel.Bounds.Height >= 40);
 
-            button.Flyout.Hide();
             peer.Dispose();
             window.Close();
         }

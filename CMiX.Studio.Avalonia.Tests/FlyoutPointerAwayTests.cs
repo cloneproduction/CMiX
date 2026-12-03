@@ -14,7 +14,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The flyouts of the sync settings close when the pointer goes far away from them.
+    // The menu Resolve Sync of the sync settings closes when the pointer goes far away from it.
     public class FlyoutPointerAwayTests
     {
         private static void MoveFarAway(Window window)
@@ -23,10 +23,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        [AvaloniaTheory]
-        [InlineData("syncButton")]
-        [InlineData("editConnectionButton")]
-        public void MouseMove_FarFromAFlyoutOfTheSyncSettings_ClosesTheFlyout(string buttonName)
+        [AvaloniaFact]
+        public void MouseMove_FarFromResolveSync_ClosesTheMenu()
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
@@ -35,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>(buttonName)!;
+            var button = view.FindControl<Button>("syncButton")!;
             button.Flyout!.ShowAt(button);
             TestServiceProviderFactory.Pump();
             Assert.True(button.Flyout.IsOpen);
