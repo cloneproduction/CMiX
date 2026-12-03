@@ -19,7 +19,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Collection
 {
-    // A list of groups under a search field. A header shows its row count. A group over CollapseFrom rows starts closed.
+    // A list of groups, with a search field above it when ShowsSearch is true. A header shows its row count. A group over CollapseFrom rows starts closed.
     // Right and Left open and close a header, Escape raises Cancelled. PickerKeys holds Down, Up, Home, End, Enter and Escape.
     public partial class ListGroupedSearch : UserControl, IPickerRows
     {

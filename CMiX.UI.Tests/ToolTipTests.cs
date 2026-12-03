@@ -259,6 +259,18 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void MouseMove_OffTheControl_ClosesItsTooltip()
+        {
+            var over = ShowOverAButton();
+            PointerInput.Move(over.Window, new Point(80, 112));
+            Assert.True(ToolTip.GetIsOpen(over.Owner));
+
+            PointerInput.Move(over.Window, new Point(360, 20));
+
+            Assert.False(ToolTip.GetIsOpen(over.Owner));
+        }
+
+        [AvaloniaFact]
         public void Press_OnTheTooltip_ClosesIt()
         {
             var over = ShowOverAButton();

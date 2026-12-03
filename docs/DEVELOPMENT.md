@@ -482,6 +482,16 @@ The popup is open while the toggle is checked. The property sets the placement t
 
 `PopupPressDrag` holds the rule of the press, the drag and the release, as in Blender. A press opens a ComboBox, a toggle popup, a flyout of a button, a menu of the menu bar or a context menu (on the right press). Drag to a row and release to pick it: a ComboBoxItem or a ListBoxItem is selected, a MenuItem or a Button is clicked, and the popup closes. A release before the pointer moved `PickDistance` (4) keeps the popup open, so a click opens it and a second click picks. The rows under the dragged pointer get the class `highlighted` (a MenuItem is selected). A right press that opened a menu opens no second menu on its release. Install it after `OutsideClick` (`PopupPressDrag.Install`).
 
+### Press and release
+
+A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. The property sets `ClickMode.Press`. The hook of `Button.Flyout`, `TogglePopup` and the style of the ComboBox use it. A press opens the popup. A release after a move of `PickDistance` (4) picks the row under the pointer. A release before that keeps the popup open.
+
+A row of a popup has `PopupPressDrag.IsRow` (the theme `RowItem` sets it). A release on a row raises `PopupPressDrag.PickEvent` on it, and the owner of the row handles the pick.
+
+`PressReleaseTests` keeps the contract. It opens every opener of the Studio, presses it, drags to a row and releases, and clicks it twice. A new opener goes into `OpenerNames` of the test.
+
+A tooltip never blocks the pointer. `ToolTipDefaults` closes a tooltip on `PointerEntered` of the tooltip and on a press on it.
+
 ### Close when the pointer goes away
 
 A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlace` closes when the pointer moves away from it. `PopupClose` holds this rule. Set `PopupClose.ClosesOnPointerAway` to false to switch the rule off. A `TogglePopup` sets it with `TogglePopup.ClosesOnPointerAway`. A click on a button in the popup also closes it. `OutsideClick` owns the press outside the popup.
@@ -503,7 +513,8 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
 `PopupMaxWidth`), `PopupTip.Shows` (a tip that points at the anchor; the gap grows by `PopupTip.Depth`) and the close
-rule of `PopupClose`. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
+rule of `PopupClose`. An `UnderButton` popup has the width of its content, from `LeastWidth` (`PopupMinWidth` when not set) to
+`PopupMaxWidth`. `PopupWidth.MatchesButton` is for lists: the popup is then as wide as its button. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
 on a `new Popup`, `new Flyout` or `new ContextMenu` outside `CMiX.UI/Popups`, `CMiX.UI/Menus` and `AddPanel`, and on a
 `Placement` or an offset on a popup.
 
@@ -553,6 +564,7 @@ The Add panel adds something under a node of the tree. One `AddPanel` serves eac
 - The key `Tree.Menu` (W) is bound in the main window to `ProjectTree.OpenMenuAtTargetCommand`. It runs on the same condition. The view opens the menu of the target row, or the menu of the project when there is no target, `UnderCursor` on the same point as `List.Add`. The row used last is on the point. The Menu key raises `ContextRequested` with no pointer place, and the menu of the focused row opens on the middle of the row. A right click opens the menu with the row used last on the pointer and puts the cursor on the clicked row. The key `Tree.Expand` (E) runs `ProjectTree.ToggleExpandTargetCommand` on the same condition.
 - `ListGroupedSearch` shows a search field and the groups with their number of rows. A group with more than 8 rows starts closed. The search opens every group that has a match. It knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked row back. The keys of the search field and the cursor over the rows are in `PickerKeys`, the part that `ListGroupedSearch` and `ListSearchableItemPicker` share.
 - `AddPanel.Open(PopupPlace, PopupAnchor, groups, AddPanelOptions)` opens the panel at a place of `PopupAnchoring`. `BesideRow` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `AddPanelOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
+- `AddPanelOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add row and Ctrl+Right show the search field at the top.
 - Three places open it: the Add row of the menu of a row (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
 - The Add row of a menu is made by `PrefabRowMenu` from an `AddMenuRow`. The pointer on the row for a short time, a click, Enter and the Right key open the panel. The pointer on another row closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
 

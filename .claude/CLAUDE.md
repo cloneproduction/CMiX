@@ -170,6 +170,9 @@ A control never sets the space around itself. Its parent sets it.
 - A new place is a question for the owner.
 - The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
   and the close rule (`PopupClose`). Never a `Placement` or an offset on a popup.
+- A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. A press opens, a release after a move
+  picks, a click keeps the popup open. A row of a popup uses `RowItem` (it sets `PopupPressDrag.IsRow`). A tooltip closes
+  when the pointer enters it. `PressReleaseTests` keeps it so.
 - `PopupWiringGuardTests` keeps it so. The rules and the design are in docs/DEVELOPMENT.md.
 
 ## Folders and names of the Studio
