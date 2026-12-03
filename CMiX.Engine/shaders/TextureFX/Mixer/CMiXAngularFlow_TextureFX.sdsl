@@ -1,0 +1,54 @@
+﻿[Category("Mixer")]
+[Summary("Mixes input A and input B while B flows in by cells: each cell of the map on Input 3 moves B by a diagonal step")]
+[Tags("wipe, transition, flow, cells, blocks, offset, distortion")]
+shader CMiXAngularFlow_TextureFX : CMiXMixerBase, CMiXLatticeCells, CMiXColorSpaceMath
+{
+    // The map. The node shows it as Input 3. It is read in linear and then encoded, as the map of Displace.
+    // It must be the same tile as the input.
+    stage Texture2D Map;
+
+    // The map value that gives no step. An 8 bit map stores 128/255. A float map sets 0.5.
+    [Default(0.50196f)]
+    compose ComputeFloat Neutral;
+
+    // The width of a square cell in composition texels. The map is read once per cell, at its center.
+    [Default(32.0f)]
+    compose ComputeFloat Size;
+
+    // The step of B on each axis at Fader 0, in composition heights. Red above Neutral steps right, green above Neutral steps down.
+    [Default(0.02f)]
+    compose ComputeFloat Amount;
+
+    // A move of B that every cell adds at Fader 0, in composition heights. y points up, as the Transform.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Direction;
+
+    // The step of this cell in composition heights, y up. 0 when no map is connected.
+    float2 CellStep(float2 cuv)
+    {
+        uint width, height;
+        Map.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return 0;
+
+        LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, max(Size.Compute(), 1), 0, 1, 0);
+        float2 uv = CompositionToTileUV(hit.Center / CompositionResolution);
+        float2 v = ToPerceptual(Map.SampleLevel(LinearClamp, uv, 0).rgb).rg - Neutral.Compute();
+        return sign(v) * float2(1, -1);
+    }
+
+    // A stays in place. B reads at the step of its cell times 1 - Fader, so it flows into place at Fader 1.
+    // The alpha is mixed with the color.
+    float4 CoreMix(float2 cuv, float4 a, float4 b, float fader)
+    {
+        fader = saturate(fader);
+        if (fader <= 0)
+            return a;
+        if (fader >= 1)
+            return b;
+
+        float2 move = CellStep(cuv) * Amount.Compute() + Direction.Compute();
+        float4 movedB = ReadB(cuv + HeightsToUV(move * (1 - fader)));
+        return lerp(a, movedB, fader);
+    }
+};
