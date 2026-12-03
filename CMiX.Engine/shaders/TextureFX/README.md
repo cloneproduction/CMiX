@@ -175,6 +175,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXBlurGlow_TextureFX.sdsl` | G3, Mip | New. The own file of BlurGlow. The weighted sum of the mip levels 1 to Mip at the pixel, one read per level, at most 14. Brightness multiplies the light of the glow. Amount 0 gives the exact input. Mip is a level, not a fraction of the size, so every machine reads the same levels | `2 ^ Mip`, plus the Transform reach | Yes, exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
 | `Filters/CMiXCartoon_TextureFX.sdsl` | G3 | New. The own file of Cartoon. Samples taps on a circle of Radius composition texels give the brightest value; the value of the pixel is divided by it, the saturation goes up and the value goes through shade steps, on the encoded color. Samples reads, 16 at the default. Amount 0 gives the exact input | `Radius`, plus the Transform reach | Yes, while the reach is inside the pad. Transform rotation and scale are single machine |
 | `Filters/CMiXDropShadow_TextureFX.sdsl` | G3, G5 bounded, Mip | New. The own file of DropShadow. The alpha of the input, moved by Offset along Angle and blurred on a disk of Samples taps of Radius composition texels through `CMiXKernelReduce` at one mip level, gives the cover of the shadow. The input goes over the shadow with a straight alpha. Samples reads, 16 at the default. Opacity 0 gives the exact input. The old node is one pass of 9 taps; a longer blur is more Samples, or a Blur node on the alpha before this node | `Offset * R.y + Radius + 2 ^ Mip`, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Above Lmax a seam shows: finding B7 of the shader audit. Transform rotation and scale are single machine |
+| `Filters/CMiXEmboss_TextureFX.sdsl` | G3, Mip, the HeightMap on Input 2 reads the same tile or a whole picture | New. The own file of Emboss. Four height taps at Radius composition texels on both axes, at one mip level, give the slope; its light along Direction is a level added to the encoded color of the input or to a mid grey. The height comes from Input 2, or from the input itself when Input 2 is not connected. Five reads. With Colored 1, Amount 0 gives the exact input | `Radius + 2 ^ Mip` on each axis, plus the Transform reach | Yes, while the reach is inside the pad, and exact up to Lmax when the tile origins are multiples of `2 ^ Mip`: the mip chain belongs to the tile (the mip alignment test). Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1283,6 +1284,21 @@ the pins that it sets. The other pins keep their defaults. L is `log2(max R)`.
 |---|---|---|
 | DropShadow | Opacity: Alpha of the old node (1). Color, Extension: the values of the old node. Offset `1.41 * Offset` of the old node. Angle `0.75 - Angle` of the old node (0.85 at its default). Radius `0.93 * 2 ^ (Blur * L)`. Mip `Blur * L`. Samples 32 | The input goes over the shadow: the old node took the input color in proportion to its alpha and the larger of the two alphas, so a half transparent input lost its color into the shadow. The offset is in composition heights on both axes, and the blur level comes from the Mip pin, not from the size of the tile |
 
+### Emboss
+
+Emboss reads the height HeightRead on the encoded color of four taps at Radius composition texels left, right, above and
+below the pixel, at the mip level Mip. The height comes from the map on Input 2, read in the space HeightSpace, or from
+the input itself when Input 2 is not connected. The slope `(left - right, below - above)` points down the height, with y
+up; its z is minus the larger of the two. The slope keeps its direction and its length goes to the power `2 ^ Sharpness`.
+The light is the dot of the slope with Direction times Amount. It is a level, so it is added to the encoded color: to
+the input at Colored 1, to a mid grey at Colored 0. The alpha of the input passes through. With Colored 1, Amount 0 gives
+the exact input, the default. A row names only the pins that it sets. The other pins keep their defaults. L is
+`log2(max R)` and lod is `1 + MapSmooth * L` of the old node.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Emboss | Amount: BumpAmount of the old node. Colored 1 when Colored of the old node is on, else 0. Direction `(x, -y, z)` of the old node. Sharpness: MapSharp of the old node. HeightRead Length. Radius `1 + 0.25 * 2 ^ lod`. Mip lod | The taps read the mip level lod: the old node put the level into the texture coordinate, so every tap read level 0. With Input 2 not connected, the input gives the height: the old wrapper did not connect Input 2. Direction has y up, as the Transform. The length is on the encoded color, as a level |
+
 ## Removed shaders
 
 These files were in the repository before this work. The project uses the package originals.
@@ -1324,7 +1340,7 @@ Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md
    * Displace and Halftone: the sampler changed from Wrap to Clamp, so a band along the composition border is different.
 3. **Compliance test.** Render two instances with overlapping tiles. Align the tiles to multiples of 2^L. Crop the overlap from each and subtract. The difference must be zero for every changed shader when the pad is larger than the reach.
 4. **Pad test.** For each G3 and G5 shader, set the pad to 0. A seam must appear at the tile edge. Set the production pad. The seam must disappear.
-5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, `CMiXKuwahara` with a Mip above 0, `CMiXBlurGlow` with an Amount above 0, and `CMiXDropShadow` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
+5. **Mip alignment test.** For `BlurPass1_CMiX`, `BlurPass2_CMiX`, `BlurPass3_CMiX`, `Edge_CMiX`, `HeightShadows_Pass1_CMiX`, and `CMiXBlur`, `CMiXEdge` and `CMiXConvolution` with a Mip above 0, `CMiXSharpen` with an Amount above 0, `CMiXNormalMap` with a Mip or a Shape above 0, `CMiXKuwahara` with a Mip above 0, `CMiXBlurGlow` with an Amount above 0, `CMiXDropShadow` with a Mip above 0, and `CMiXEmboss` with a Mip above 0, repeat test 3 with tile origins that are not multiples of 2^L. A mismatch must appear. Align the tiles. The mismatch must disappear.
 
 `LinearSampler` and `Sampler0` declare no address mode. The shaders use the Stride default, which is expected to be Clamp. Verify this default once.
 

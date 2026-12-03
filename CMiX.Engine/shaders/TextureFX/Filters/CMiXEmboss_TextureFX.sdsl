@@ -1,0 +1,88 @@
+﻿[Category("Filter.Rendering")]
+[Summary("Lights the input with the slope of a height: the height map on Input 2, or the input itself when Input 2 is not connected")]
+[Tags("emboss, bump, relief, height, light")]
+[WantsMips("Texture0")]
+shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
+{
+    // The strength of the light of the slope. With Colored 1, 0 gives the exact input.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // 0 lights a mid grey, 1 lights the color of the input.
+    [Default(1.0f)]
+    compose ComputeFloat Colored;
+
+    // The direction of the light: x right, y up, z out of the screen.
+    [Default(0.0f, 1.0f, 0.0f)]
+    compose ComputeFloat3 Direction;
+
+    // The distance of the height taps in composition texels, the same on both axes.
+    [Default(1.0f)]
+    compose ComputeFloat Radius;
+
+    // The mip level of every height tap. The level is the same on every machine. The mip chain belongs to the tile.
+    // Input 2 gives a mip level only when the patch gives it mips.
+    [Default(0.0f)]
+    compose ComputeFloat Mip;
+
+    // The slope is raised to the power 2 ^ Sharpness. A higher value keeps only the steep slopes.
+    [Default(1.0f)]
+    compose ComputeFloat Sharpness;
+
+    // The height map. The node shows it as Input 2. When it is not connected, the input gives the height.
+    stage Texture2D HeightMap;
+
+    // Tile reads the same tile as the input. Composition reads a whole picture once over the composition.
+    [EnumType("CMiX.Shaders.TextureSpace, CMiX.Shaders")]
+    int HeightSpace;
+
+    // The value of a tap that gives the height, on the encoded color.
+    [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
+    int HeightRead;
+
+    // The height at an offset in composition texels. An unconnected texture has the size 0.
+    float Height(float2 cuv, float2 offset, float mip)
+    {
+        float2 position = cuv + offset / max(CompositionResolution, 1);
+        uint width, height;
+        HeightMap.GetDimensions(width, height);
+        if (width == 0 || height == 0)
+            return ReadValue(Texture0.SampleLevel(LinearClamp, CompositionToTileUV(position), mip), HeightRead);
+
+        float2 uv = position;
+        if (HeightSpace == 0)
+            uv = CompositionToTileUV(position);
+
+        return ReadValue(HeightMap.SampleLevel(LinearClamp, uv, mip), HeightRead);
+    }
+
+    // The light is a level added to the encoded color: 0.5 is mid grey. The alpha of the result is the alpha of the input.
+    float4 Core(float2 cuv, float4 src)
+    {
+        float amount = Amount.Compute();
+        float colored = saturate(Colored.Compute());
+        if (amount == 0 && colored == 1)
+            return src;
+
+        float r = max(Radius.Compute(), 0);
+        float mip = max(Mip.Compute(), 0);
+
+        // The slope points down the height, y up. Its z points into the screen by the steeper of the two axes.
+        float3 n = float3(Height(cuv, float2(-r, 0), mip) - Height(cuv, float2(r, 0), mip),
+                          Height(cuv, float2(0, r), mip) - Height(cuv, float2(0, -r), mip),
+                          0);
+        n.z = -max(abs(n.x), abs(n.y));
+
+        float light = 0;
+        float slope = length(n);
+        if (slope > 1e-6)
+        {
+            float3 direction = Direction.Compute();
+            float3 shaped = n / slope * pow(slope, exp2(Sharpness.Compute()));
+            light = dot(shaped, direction / max(length(direction), 1e-5)) * amount;
+        }
+
+        float3 base = lerp(float3(0.5, 0.5, 0.5), ToPerceptual(src.rgb), colored);
+        return float4(ToLinear(max(base + light, 0)), src.a);
+    }
+};
