@@ -1,0 +1,115 @@
+﻿[Category("Filter.Stylize")]
+[Summary("Shows the input as a CRT screen: large pixels with a soft spread, dark gaps between the scan lines, a shadow mask and a curved screen")]
+[Tags("crt, scanline, shadow mask, retro, screen")]
+shader CMiXCRT_TextureFX : CMiXFilterBase
+{
+    // The width and the height of an emulated pixel in composition texels. 1 and below reads the input once, with no spread and no scan lines.
+    [Default(1.0f)]
+    compose ComputeFloat Size;
+
+    // The spread of a pixel along x: a tap at the distance d, in emulated pixels, weighs exp2(-PixelSharpness * d * d). 0 averages the taps.
+    [Default(3.0f)]
+    compose ComputeFloat PixelSharpness;
+
+    // The weight of a scan line at the distance d from its center, in emulated pixels: exp2(-LineSharpness * d * d).
+    // A larger value gives darker gaps between the lines. 0 gives no gaps.
+    [Default(8.0f)]
+    compose ComputeFloat LineSharpness;
+
+    // The shadow mask: the lit channel of each stripe takes MaskLight, the two other channels MaskDark. 1 and 1 give no mask.
+    [Default(1.0f)]
+    compose ComputeFloat MaskDark;
+
+    [Default(1.0f)]
+    compose ComputeFloat MaskLight;
+
+    // The curve of the screen along x and y. 0 is a flat screen.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Warp;
+
+    // The largest sharpness. Above it, a weight can be 0 on every tap.
+    static const float MaxSharpness = 100;
+
+    // Reads the emulated pixel at the texel center of its center.
+    float4 Fetch(float2 pixel, float size, float2 middle)
+    {
+        float2 center = (pixel + 0.5) * size + middle;
+        return SampleComposition(Texture0, (floor(center) + 0.5) / CompositionResolution);
+    }
+
+    float Gauss(float d, float sharpness)
+    {
+        return exp2(-sharpness * d * d);
+    }
+
+    // The weighted mean of the taps from -reach to reach on the line row. dx is the distance from the pixel to the center of its emulated pixel.
+    float4 Line(float2 pixel, float dx, float row, int reach, float sharpness, float size, float2 middle)
+    {
+        float4 sum = 0;
+        float weights = 0;
+        for (int i = -reach; i <= reach; i++)
+        {
+            float w = Gauss(dx + i, sharpness);
+            sum += Fetch(pixel + float2(i, row), size, middle) * w;
+            weights += w;
+        }
+
+        return sum / weights;
+    }
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float2 warp = Warp.Compute();
+        float2 position = cuv;
+        if (any(warp != 0))
+        {
+            float2 q = cuv * 2 - 1;
+            q *= float2(1 + q.y * q.y * warp.x, 1 + q.x * q.x * warp.y);
+            position = q * 0.5 + 0.5;
+        }
+
+        float4 color;
+        float size = Size.Compute();
+        if (size <= 1)
+        {
+            color = SampleComposition(Texture0, position);
+        }
+        else
+        {
+            // The position in emulated pixels. The grid starts at a composition texel corner next to the composition center.
+            float2 middle = floor(CompositionResolution * 0.5);
+            float2 p = (position * CompositionResolution - middle) / size;
+            float2 pixel = floor(p);
+            float2 dst = pixel + 0.5 - p;
+
+            float pixelSharpness = clamp(PixelSharpness.Compute(), 0, MaxSharpness);
+            float lineSharpness = clamp(LineSharpness.Compute(), 0, MaxSharpness);
+            float4 above = Line(pixel, dst.x, -1, 1, pixelSharpness, size, middle);
+            float4 current = Line(pixel, dst.x, 0, 2, pixelSharpness, size, middle);
+            float4 below = Line(pixel, dst.x, 1, 1, pixelSharpness, size, middle);
+            float wa = Gauss(dst.y - 1, lineSharpness);
+            float wb = Gauss(dst.y, lineSharpness);
+            float wc = Gauss(dst.y + 1, lineSharpness);
+            float total = wa + wb + wc;
+
+            // The spread is light. Between two lines the weights sum to less than 1, so the gap is dark. The sum never brightens.
+            color.rgb = (above.rgb * wa + current.rgb * wb + below.rgb * wc) / max(total, 1);
+            color.a = (above.a * wa + current.a * wb + below.a * wc) / total;
+        }
+
+        // The mask is a stripe of two composition texels per channel. Each row moves the stripes by three texels.
+        float2 texel = float2(CompositionTexel()) + 0.5;
+        float stripe = frac((texel.x + texel.y * 3) / 6);
+        float3 mask = MaskDark.Compute();
+        float lit = MaskLight.Compute();
+        if (stripe < 0.333)
+            mask.r = lit;
+        else if (stripe < 0.666)
+            mask.g = lit;
+        else
+            mask.b = lit;
+
+        // The mask is light: it multiplies the linear color, never below 0. The alpha stays.
+        return float4(color.rgb * max(mask, 0), color.a);
+    }
+};

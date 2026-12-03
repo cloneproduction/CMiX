@@ -162,6 +162,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXMapColor2D_TextureFX.sdsl` | G2 | New. The own file of the 2D lookups of MapColor; its 1D modes are presets of GradientMap. Two values of the encoded color give a place between Start and End on the 2D map on Input 2, at a mip level from Soften. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The map is the same texture on every machine, not a tile. Transform rotation and scale are single machine |
 | `Filters/CMiXConvertColorSpace_TextureFX.sdsl` | G2 | New. The own file of ConvertColorSpace. Mode Decode or Encode, with the exact sRGB curve or a Gamma, on the RGB of the input. The defaults, Curve Gamma and Gamma 1, give the exact input | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXLego_TextureFX.sdsl` | G4, G5, G9 (the hue jitter hashes the integer brick index) | New. The own file of Lego. Square bricks of Size composition texels, with a grid from a texel corner next to the composition center, so it continues across the seam of two tiles. Each brick reads the input once, at the texel center of its center, quantizes and turns the hue on the encoded color, and a lit stud and a dark border multiply the linear color. The defaults, Size 1, Levels 256 and HueJitter 0, give the exact input | `0.5 * Size + 1` on each axis, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The hue jitter hashes the integer brick index, so it is the same on every machine. Transform rotation and scale are single machine |
+| `Filters/CMiXCRT_TextureFX.sdsl` | G4, G5 bounded | New. The own file of CRT. Emulated pixels of Size composition texels, with a grid from a texel corner next to the composition center. Each pixel reads 11 taps at the texel centers of the emulated pixels: five on its line and three on each neighbour line, with Gaussian weights along x and y, so the gaps between the scan lines are dark. A shadow mask in composition texels multiplies the linear color. Warp curves the screen. The defaults, Size 1, MaskDark 1, MaskLight 1 and Warp 0, give the exact input | `2.5 * Size + 1` on x and `1.5 * Size + 1` on y, plus Warp `0.5 * abs(Warp.x) * R.x` on x and `0.5 * abs(Warp.y) * R.y` on y, plus 1 texel for BSpline and CatmullRom, plus the Transform reach | Yes. The mask reads the integer composition texel, so it continues across the seam of two tiles. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1082,6 +1083,22 @@ their defaults.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | Lego | Size: PixelSize of the old node (24). Levels: ColorNum of the old node (16). Light (LightPosition.x, -LightPosition.y) of the old node, for the same lit side. MaskBorder: MaskBorder of the old node (1.5). HueJitter 0.02 | The read is at the texel center of the brick center: the old read was at the brick corner with a linear sampler, so the picture moved half a brick. The levels and the hue turn run on the encoded color. The center of the brick keeps its color: the old border darkened the whole brick to 0.9. The hue jitter comes from the integer hash of the brick, so it is the same on every machine. The grid starts next to the composition center in place of the tile origin |
+
+### CRT
+
+CRT shows the input as emulated pixels of Size composition texels, from a texel corner next to the composition center.
+Each pixel mixes five taps on its line and three taps on the line above and below. A tap at the distance d along x, in
+emulated pixels, weighs `exp2(-PixelSharpness * d * d)`, and a line at the distance d weighs
+`exp2(-LineSharpness * d * d)`. Between two lines the line weights sum to less than 1, so the gap is dark; the sum never
+brightens. The shadow mask is a stripe of two composition texels per channel: the lit channel takes MaskLight, the other
+two MaskDark. Warp curves the screen: x reads `x * (1 + y * y * Warp.x)` and y reads `y * (1 + x * x * Warp.y)`, with x
+and y from -1 to 1 across the composition. The read clamps at the edge of the input. The spread and the mask are light
+and multiply the linear color. Size 1 and below reads the input once. At the defaults, Size 1, MaskDark 1, MaskLight 1
+and Warp 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| CRT | Size `R.y / Resolution.y` of the old node (one Resolution for both axes). PixelSharpness 3 and LineSharpness 8, the values of the original shader by Timothy Lottes (`-HardPix` and `-HardScan` of the old node). MaskDark 0.5 and MaskLight 1.5, as the old defaults. Warp: Warp of the old node (0.1, 0.1) | The emulated pixel is square in composition texels and read at its texel center: the old read was at the corner of the pixel. The old defaults HardPix 0 and HardScan 0 gave a flat box and three times the light: the line weights no longer brighten. The mask is in composition texels: the old mask divided the position by the size of the view, so it gave one red tint over the whole picture. The alpha is the mean of the lines, not darkened by the gaps |
 
 ## Removed shaders
 
