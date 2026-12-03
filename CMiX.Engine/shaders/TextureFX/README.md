@@ -191,6 +191,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXGrain_TextureFX.sdsl` | G2, G9 (a hash of the grain and of Time) | New. The own file of Grain. A film grain: one value per grain of Size composition texels from the integer hash of the grain, the whole unit of Time and Seed, one per channel or one for the three channels by GreyScale, added to the encoded color by Amount. The old file returned a random pattern of four channels, warped by a read of the input at another place; its unused code meant a random threshold of the input. The read at another place and the random alpha are gone. Amount 0 gives the exact input | 0, plus the Transform reach | Yes. At Size 1 with no Transform, the grain is the integer composition texel, so it is exact. A larger Size or a Transform: a grain edge can move by one pixel between two machines. Transform rotation and scale are single machine |
 | `Sources/CMiXSolidColor_TextureFX.sdsl` | G1 | New. The own file of AddonColor. Every pixel takes Color, its alpha too | 0 | Yes |
 | `Sources/CMiXTexCoord_TextureFX.sdsl` | G1 | New. The own file of TexCoord. Red and green hold x and y of the composition position after Transform, 0 to 1, y down; blue is 0 and alpha 1. The output is data, not a color, in a 32 bit float texture. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The value is the float composition position of the pixel center, so two machines can differ by a bit |
+| `Sources/CMiXLava_TextureFX.sdsl` | G1, G9 | New. The own file of Lava. The sum of Octaves octaves of the absolute value of a gradient noise, between two colors. The noise is the classic noise of the old node, with its gradients near an octahedron, its scale `2.2` and the gradient scale `1.79 - 4.27 * Phi * g . g` that Phi changes; the integer hash of the cell corners of `CMiXNoiseHash` replaces its permutation polynomial. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
 
@@ -1515,6 +1516,19 @@ position of a texel at 4K. The file has no pin of its own.
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | TexCoord | None | The position is the composition position in place of the UV of the tile, so two tiles continue each other. The 32 bit float replaces the 16 bit float of the old node, so the position of each texel is exact at 4K |
+
+### Lava
+
+Lava reads the position `(cuv * aspect * Scale + Offset, Time)`, as Fbm. Each cell corner takes a gradient from the
+integer hash of the corner and Seed, mapped as the permutation of the old classic noise maps its value: a point near an
+octahedron. Each gradient is scaled by `1.79 - 4.27 * Phi * g . g`, so Phi 0 keeps the lengths and a higher Phi weakens
+the long gradients. The noise is `2.2` times the quintic lerp of the corner dots. Octaves octaves, 1 to 8, each at twice
+the frequency and half the amplitude, add their absolute values. The sum is not divided, so it can pass 1. Contrast, Bias
+and the colors are as in Noise. A row names only the pins that it sets. The other pins keep their defaults.
+
+| Preset | Pins | What the preset corrects |
+|---|---|---|
+| Lava | Time `0.4 * Time` of the old node. Phi of the old node | The cells are square in composition heights: the old node had 4 cells per composition width and per composition height. The integer hash replaces the permutation polynomial, so Seed gives another noise. The value is clamped to 0 to 1 and the colors lerp on encoded values: the old lerp ran on linear colors with a value up to about 2, so the colors extrapolated past ColorB. Each octave moves its cell corners away from the corners of the octave before |
 
 ## Removed shaders
 

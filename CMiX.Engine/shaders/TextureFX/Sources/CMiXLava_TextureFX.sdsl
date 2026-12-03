@@ -1,0 +1,117 @@
+﻿[TextureSource]
+[Category("Source")]
+[Summary("Generates a lava noise between two colors: a turbulence of a gradient noise whose gradients Phi distorts")]
+[Tags("lava, turbulence, noise, fbm, fire")]
+shader CMiXLava_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+{
+    // The number of cells of the first octave per composition height. The cells are square on any composition.
+    [Default(4.0f)]
+    compose ComputeFloat Scale;
+
+    // Moves the noise, in cells of the first octave.
+    [Default(0.0f, 0.0f)]
+    compose ComputeFloat2 Offset;
+
+    // The shared time pin, the third axis of the noise: 1 is one cell of the first octave.
+    [Default(0.0f)]
+    compose ComputeFloat Time;
+
+    // Another seed gives another noise, 0 to 65535.
+    [Default(0.0f)]
+    compose ComputeFloat Seed;
+
+    // The number of octaves, 1 to 8.
+    int Octaves = 6;
+
+    // Scales each gradient by 1.79 - 4.27 * Phi * its squared length, so Phi weakens the long gradients more than the short ones.
+    [Default(0.0f)]
+    compose ComputeFloat Phi;
+
+    // Scales the noise around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the noise after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the noise 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the noise 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The gradient of the corner i: a point near an octahedron, from the integer hash as from the permutation of the old noise.
+    float3 CornerGradient(int3 i, float seed)
+    {
+        float g = floor(Hash3(i, seed) * 289) / 7;
+        float gx = frac(g);
+        float gy = frac(floor(g) / 7) - 0.5;
+        float gz = 0.5 - abs(gx) - abs(gy);
+        if (gz <= 0)
+        {
+            gx -= step(0, gx) - 0.5;
+            gy -= step(0, gy) - 0.5;
+        }
+
+        return float3(gx, gy, gz);
+    }
+
+    // The dot of the scaled gradient of the corner i with the offset f from that corner.
+    float CornerDot(int3 i, float3 f, float seed, float phi)
+    {
+        float3 g = CornerGradient(i, seed);
+        return dot(g, f) * (1.79284291 - 0.85373472 * 5 * phi * dot(g, g));
+    }
+
+    // A gradient noise around 0, from the cell corners of p.
+    float LavaNoise(float3 p, float seed, float phi)
+    {
+        int3 i = int3(floor(p));
+        float3 f = p - floor(p);
+        float3 u = f * f * f * (f * (f * 6 - 15) + 10);
+        float slice0 = lerp(lerp(CornerDot(i, f, seed, phi), CornerDot(i + int3(1, 0, 0), f - float3(1, 0, 0), seed, phi), u.x),
+                            lerp(CornerDot(i + int3(0, 1, 0), f - float3(0, 1, 0), seed, phi), CornerDot(i + int3(1, 1, 0), f - float3(1, 1, 0), seed, phi), u.x), u.y);
+        float slice1 = lerp(lerp(CornerDot(i + int3(0, 0, 1), f - float3(0, 0, 1), seed, phi), CornerDot(i + int3(1, 0, 1), f - float3(1, 0, 1), seed, phi), u.x),
+                            lerp(CornerDot(i + int3(0, 1, 1), f - float3(0, 1, 1), seed, phi), CornerDot(i + 1, f - 1, seed, phi), u.x), u.y);
+        return 2.2 * lerp(slice0, slice1, u.z);
+    }
+
+    // The sum of the absolute noise of the octaves. Each octave doubles the frequency and halves the amplitude.
+    float Turbulence(float3 p, float seed, float phi)
+    {
+        int octaves = clamp(Octaves, 1, MaxOctaves);
+        float sum = 0;
+        float amplitude = 1;
+        for (int octave = 0; octave < MaxOctaves; octave++)
+        {
+            if (octave >= octaves)
+                break;
+
+            sum += amplitude * abs(LavaNoise(p, seed, phi));
+            amplitude *= 0.5;
+            // The shift keeps the cell corners of two octaves apart.
+            p = p * 2 + float3(17.31, 31.17, 7.13);
+        }
+
+        return sum;
+    }
+
+    // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float seed = clamp(Seed.Compute(), 0, 65535);
+        float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), Time.Compute());
+        float n = Turbulence(p, seed, Phi.Compute());
+        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
+
+        float4 a = ColorA.Compute();
+        float4 b = ColorB.Compute();
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+};
