@@ -296,6 +296,14 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Open_AToggleWiderThanTheContent_GivesThePopupTheMinimumWidth()
+        {
+            var (_, _, popup) = ShowOpen(new TextBlock { Text = "Short" }, toggleWidth: 500);
+
+            Assert.Equal(Tokens.Get<double>("PopupMinWidth"), PanelWidth(popup));
+        }
+
+        [AvaloniaFact]
         public void Open_WideContent_MakesThePopupWiderThanTheMinimum()
         {
             var (_, _, popup) = ShowOpen(new Border { Width = 350, Height = 20 });

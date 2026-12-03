@@ -490,7 +490,6 @@ namespace CMiX.UI.Popups
                 if (!double.IsNaN(leastWidth))
                     least = leastWidth;
 
-                least = Math.Max(least, button.Width);
                 most = Math.Max(most, least);
                 if (PopupWidth.GetMatchesButton(options))
                 {

@@ -597,13 +597,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_UnderButtonUnderAWideButton_GivesTheCardTheButtonWidth()
+        public void Use_UnderButtonUnderAWideButton_GivesTheCardThePopupMinWidth()
         {
             var (window, _, popup, card) = NewUnderButton(300);
 
             Open(popup);
 
-            Assert.Equal(300, RectIn(window, card).Width, 0.51);
+            Assert.Equal(Token("PopupMinWidth"), RectIn(window, card).Width, 0.51);
         }
 
         [AvaloniaFact]

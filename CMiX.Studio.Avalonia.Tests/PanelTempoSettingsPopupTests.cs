@@ -60,6 +60,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Open_TheSettings_HaveTheLeastWidthOfAPopup()
+        {
+            var (_, _, surface) = ShowOpen(20);
+
+            Assert.Equal((double)Application.Current!.FindResource("PopupMinWidth")!, CardOf(surface).Bounds.Width);
+        }
+
+        [AvaloniaFact]
         public void Open_WithNoRoomBelow_JoinsTheSettingsAboveTheToggle()
         {
             var (toggle, _, surface) = ShowOpen(1250);

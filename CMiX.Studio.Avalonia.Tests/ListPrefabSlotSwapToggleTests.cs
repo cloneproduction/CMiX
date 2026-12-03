@@ -105,6 +105,21 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Open_ThePanelOfTheToggle_HasTheLeastWidthOfAPopup()
+        {
+            var (view, repository, provider) = Show();
+            repository.Add(provider.GetRequiredService<ControlFactory>().Create(typeof(Entity)));
+            Dispatcher.UIThread.RunJobs();
+
+            SwapToggle(view).IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
+            var panel = popup.Child!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Surface");
+            Assert.Equal((double)Application.Current!.FindResource("PopupMinWidth")!, panel.Bounds.Width);
+        }
+
+        [AvaloniaFact]
         public void Show_TheSwapToggle_HasThePositionOfTheFirstPartOfTheBar()
         {
             var (view, _, _) = Show();

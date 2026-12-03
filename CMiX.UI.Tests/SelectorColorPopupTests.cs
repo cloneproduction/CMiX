@@ -65,13 +65,16 @@ namespace CMiX.UI.Tests
             Assert.Contains(TogglePopup.DropdownUpClass, swatch.Classes);
         }
 
-        // A swatch wider than the picker gives the panel its width.
-        [AvaloniaFact]
-        public void Open_AWideSwatch_MakesThePanelAsWideAsTheSwatch()
+        // The panel has the width of the picker, also under a swatch that is wider.
+        [AvaloniaTheory]
+        [InlineData(240)]
+        [InlineData(540)]
+        [InlineData(900)]
+        public void Open_ASwatchOfAnyWidth_GivesThePanelTheWidthOfThePicker(double width)
         {
-            var (swatch, popup) = ShowOpenAtTheTop(900);
+            var (_, popup) = ShowOpenAtTheTop(width);
 
-            Assert.Equal(swatch.Bounds.Width, PanelOf(popup).Bounds.Width);
+            Assert.Equal(226, PanelOf(popup).Bounds.Width);
         }
     }
 }

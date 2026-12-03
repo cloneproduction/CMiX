@@ -7,7 +7,7 @@ namespace CMiX.UI.Popups
 {
     // The width options of a popup at a place. Set them on the Popup, the ContextMenu or the flyout that PopupAnchoring.Use gets.
     // PopupAnchoring gives the visible card its width:
-    //     UnderButton: at least the larger of the button width and LeastWidth (PopupMinWidth when it is not set), at most PopupMaxWidth.
+    //     UnderButton: the content width, from LeastWidth (PopupMinWidth when it is not set) to PopupMaxWidth.
     //     UnderButton with MatchesButton: the button width.
     //     UnderCursor and BesideRow: PopupMinWidth to PopupMaxWidth.
     public static class PopupWidth
