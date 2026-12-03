@@ -140,6 +140,24 @@ namespace CMiX.UI.Tests
             }
         }
 
+        // The list of a combo box has the light dismiss of its popup and the close rule of its place. One press outside closes it once.
+        [AvaloniaFact]
+        public void Click_OutsideTheListOfAComboBox_ClosesTheListOnce()
+        {
+            var combo = new ComboBox { ItemsSource = new[] { "One", "Two", "Three" }, Width = 150, HorizontalAlignment = HorizontalAlignment.Left };
+            var window = TestWindow.Show(new StackPanel { Children = { combo } }, 800, 600);
+            var popup = combo.GetVisualDescendants().OfType<Popup>().First(part => part.Name == "PART_Popup");
+            var closed = 0;
+            popup.Closed += (_, _) => closed++;
+            PointerInput.Click(window, Middle(window, combo));
+            Assert.True(popup.IsOpen);
+
+            PointerInput.Click(window, new Point(600, 500));
+
+            Assert.False(combo.IsDropDownOpen);
+            Assert.Equal(1, closed);
+        }
+
         [AvaloniaFact]
         public void Click_WhileATooltipIsOpen_ReachesTheButton()
         {

@@ -6,7 +6,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Layout;
 using CMiX.UI.Controls.Enum;
+using CMiX.UI.Popups;
 using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -64,6 +66,35 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(new[] { "Multiply", "Soft Light" }, VisibleRows(combo));
+        }
+
+        // The card of the open list, on the screen.
+        private static Rect CardOnScreen(ComboBox combo)
+        {
+            var card = ((Visual)combo.GetVisualDescendants().OfType<Popup>().Single().Child!).GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
+            return new Rect(card.PointToScreen(default).ToPoint(1), card.Bounds.Size);
+        }
+
+        // The headless screen is 1280 high. The box is near its bottom, so the list opens above it.
+        [AvaloniaFact]
+        public void Type_InAListThatOpenedAbove_KeepsTheListAboveTheBox()
+        {
+            var combo = new ComboBox { ItemsSource = Modes, Width = 200, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(40, 1220, 0, 0) };
+            ComboBoxSearch.SetIsSearchable(combo, true);
+            TestWindow.Show(combo, 400, 1280);
+            combo.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
+            var before = CardOnScreen(combo);
+
+            BoxOf(combo).Text = "I";
+            Dispatcher.UIThread.RunJobs();
+
+            var after = CardOnScreen(combo);
+            var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
+            Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(popup));
+            Assert.True(after.Height < before.Height, $"The list is {after.Height} high, it was {before.Height}.");
+            Assert.Equal(before.Bottom, after.Bottom);
+            Assert.Equal(combo.PointToScreen(default).Y - Tokens.Get<double>("SpacingStitched"), after.Bottom);
         }
 
         [AvaloniaFact]

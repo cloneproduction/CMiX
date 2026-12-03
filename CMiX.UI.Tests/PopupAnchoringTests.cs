@@ -459,25 +459,12 @@ namespace CMiX.UI.Tests
             Assert.Null(popup.CustomPopupPlacementCallback);
         }
 
-        // The default ComboBox gets its place from a style setter on its template popup. Near the bottom of the screen its list opens above.
+        // The default ComboBox gets its place from a style setter of its theme on its template popup. Near the bottom of the screen its list opens above.
         [AvaloniaFact]
         public void Place_FromAStyleOnTheComboBoxPopupWithNoRoomBelow_OpensTheListAboveTheBox()
         {
-            var baseTheme = (ControlTheme)Application.Current!.FindResource(typeof(ComboBox))!;
-            var theme = new ControlTheme(typeof(ComboBox))
-            {
-                BasedOn = baseTheme,
-                Children =
-                {
-                    new Style(x => x.Nesting().Template().OfType<Popup>().Name("PART_Popup"))
-                    {
-                        Setters = { new Setter(PopupAnchoring.PlaceProperty, PopupPlace.UnderButton) },
-                    },
-                },
-            };
             var combo = new ComboBox
             {
-                Theme = theme,
                 ItemsSource = Enumerable.Range(1, 10).Select(i => "Item " + i).ToArray(),
                 Width = 200,
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -500,6 +487,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(PopupSide.Top, PopupAnchoring.GetSide(frame));
             Assert.Equal(box.Top - Stitched, list.Bottom, 0.51);
             Assert.Equal(box.Left, list.Left, 0.51);
+            Assert.Equal(box.Width, list.Width, 0.51);
         }
 
         private static double Token(string key) => (double)Application.Current!.FindResource(key)!;

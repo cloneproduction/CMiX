@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
@@ -85,18 +87,23 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData("ComboBox")]
         [InlineData("ComboBoxWithButton")]
-        public void Check_AComboBoxWithTheDropdownUpClass_GivesItsToggleOnlyTheBottomCorners(string themeKey)
+        public void Open_AComboBoxWithNoRoomBelow_GivesItsToggleTheDropdownUpClassAndOnlyTheBottomCorners(string themeKey)
         {
-            var combo = new ComboBox { ItemsSource = new[] { "A", "B" }, Width = 120 };
+            // The headless screen is 1280 high. The box is near its bottom, so the list opens above it.
+            var combo = new ComboBox
+            {
+                ItemsSource = new[] { "A", "B" }, Width = 120,
+                VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(40, 1220, 0, 0),
+            };
             if (themeKey != "ComboBox")
                 combo.Theme = Tokens.Theme(themeKey);
-            combo.Classes.Add(TogglePopup.DropdownUpClass);
-            TestWindow.Show(combo);
+            TestWindow.Show(combo, 400, 1280);
 
             var toggle = Parts.Find<ToggleButton>(combo, "toggle");
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
+            Assert.Contains(TogglePopup.DropdownUpClass, combo.Classes);
             Assert.Equal(CornerSide.Bottom, Border(toggle).Corners);
         }
 

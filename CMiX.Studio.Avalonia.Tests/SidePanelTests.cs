@@ -198,7 +198,20 @@ namespace CMiX.Studio.Avalonia.Tests
             var popup = Screen.PopupOf(screen.Left);
 
             Assert.IsType<DropdownFrame>(popup.Child);
-            Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, popup.Placement);
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
+        }
+
+        [AvaloniaFact]
+        public void Open_TheList_ShowsTheTitlePanelAndIsAtLeastThePopupMinWidth()
+        {
+            var screen = Show();
+            Screen.PickerOf(screen.Left).IsDropDownOpen = true;
+            TestServiceProviderFactory.Pump();
+
+            var surface = Screen.PopupOf(screen.Left).Child!.GetVisualDescendants().OfType<PopupSurface>().Single();
+            var card = surface.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
+            Assert.Equal("Panel", surface.Title);
+            Assert.True(card.Bounds.Width >= (double)Application.Current!.FindResource("PopupMinWidth")!, $"The list is {card.Bounds.Width} wide.");
         }
 
         [AvaloniaFact]

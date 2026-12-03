@@ -79,9 +79,8 @@
                         InheritsTransform="True"
                         IsLightDismissEnabled="True"
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        PlacementTarget="{TemplateBinding}"
-                        VerticalOffset="{DynamicResource SpacingStitched}">
-                        <ui:DropdownFrame Name="DropDownBorder">
+                        PlacementTarget="{TemplateBinding}">
+                        <ui:DropdownFrame Name="DropDownBorder" ui:PopupTitle.Text="{TemplateBinding (ui:PopupTitle.Text)}">
                             <DockPanel VerticalSpacing="{DynamicResource SpacingSM}">
                                 <!-- The search field shows when the ComboBox is searchable (see ComboBoxSearch). -->
                                 <ui:TextBoxSearch
@@ -105,12 +104,11 @@
         </Setter>
 
         <Style Selector="^ /template/ Popup#PART_Popup">
-            <Setter Property="Placement" Value="Bottom" />
+            <Setter Property="ui:PopupAnchoring.Place" Value="UnderButton" />
         </Style>
-        <!-- The list is as wide as the box plus the shadow room. A theme with ComboBoxList.FollowsBoxWidth false sizes it by its rows. -->
+        <!-- The list is as wide as the box. A theme with ComboBoxList.FollowsBoxWidth false sizes it by its rows (see PopupWidth). -->
         <Style Selector="^[(ui|ComboBoxList.FollowsBoxWidth)=True] /template/ Popup#PART_Popup">
-            <Setter Property="MinWidth" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}" />
-            <Setter Property="MaxWidth" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleAdd}, ConverterParameter=16}" />
+            <Setter Property="ui:PopupWidth.MatchesButton" Value="True" />
         </Style>
         <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
             <Setter Property="IsVisible" Value="False" />
@@ -152,10 +150,8 @@
                         InheritsTransform="True"
                         IsLightDismissEnabled="True"
                         IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
-                        PlacementTarget="{TemplateBinding}"
-                        VerticalOffset="{DynamicResource SpacingStitched}"
-                        Width="{DynamicResource ComboBoxDropDownWidth}">
-                        <ui:DropdownFrame Name="DropDownBorder">
+                        PlacementTarget="{TemplateBinding}">
+                        <ui:DropdownFrame Name="DropDownBorder" ui:PopupTitle.Text="{TemplateBinding (ui:PopupTitle.Text)}">
                             <Grid>
                                 <ScrollViewer Name="DropDownScrollViewer" Theme="{DynamicResource ScrollViewerDropdown}">
                                     <ItemsPresenter
@@ -170,14 +166,14 @@
         </Setter>
 
         <Style Selector="^ /template/ Popup#PART_Popup">
-            <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
+            <Setter Property="ui:PopupWidth.LeastWidth" Value="{DynamicResource ComboBoxDropDownWidth}" />
         </Style>
         <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
             <Setter Property="IsVisible" Value="False" />
         </Style>
     </ControlTheme>
 
-    <!-- The picker of a panel: the box shows the icon of the choice, the list opens at the left edge and is as wide as its widest row. -->
+    <!-- The picker of a panel: the box shows the icon of the choice, the list opens at the left edge and is as wide as a popup. -->
     <ControlTheme x:Key="ComboBoxIcon" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="ui:ComboBoxList.FollowsBoxWidth" Value="False" />
         <Setter Property="Padding" Value="{DynamicResource IconCellMargin}" />
@@ -186,9 +182,6 @@
 
         <Style Selector="^ /template/ DockPanel#selectionBox">
             <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingSM}" />
-        </Style>
-        <Style Selector="^ /template/ Popup#PART_Popup">
-            <Setter Property="Placement" Value="BottomEdgeAlignedLeft" />
         </Style>
     </ControlTheme>
 

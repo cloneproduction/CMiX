@@ -71,7 +71,8 @@ namespace CMiX.UI.Tests
         {
             var items = Enumerable.Range(0, 30).Select(i => $"Item {i}").ToArray();
             var combo = new ComboBox { Width = 200, Height = 24, ItemsSource = items, SelectedIndex = 0, MaxDropDownHeight = 80 };
-            var window = TestWindow.Show(combo, 400, 300);
+            // The list opens under the box. The headless window gets the release only inside its own area, so it holds the list.
+            var window = TestWindow.Show(combo, 400, 600);
             var start = Center(window, combo);
 
             window.MouseMove(start);

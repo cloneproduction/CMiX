@@ -64,7 +64,7 @@
     <x:Int32 x:Key="ListEditableVisibleItems">4</x:Int32>
     <Thickness x:Key="ListEditablePadding">4</Thickness>
     <x:Int32 x:Key="ComboBoxVisibleItems">7</x:Int32>
-    <!-- The width of the toggle with the chevron, and the width of the drop down of a ComboBox. -->
+    <!-- The width of the toggle with the chevron, and the least width of the list of ComboBoxWithButton. -->
     <x:Double x:Key="ComboBoxToggleWidth">22</x:Double>
     <x:Double x:Key="ComboBoxDropDownWidth">266</x:Double>
 

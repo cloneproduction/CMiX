@@ -711,33 +711,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private sealed record OpenedList(Measured Box, Measured List);
 
-        // A ComboBox whose list opens at the place UnderButton, as wide as the box. A style gives the place and the width to its popup.
-        private static ComboBox ComboBoxUnderButton() => new()
-        {
-            Theme = new ControlTheme(typeof(ComboBox))
-            {
-                BasedOn = (ControlTheme)Application.Current!.FindResource(typeof(ComboBox))!,
-                Children =
-                {
-                    new Style(x => x.Nesting().Template().OfType<Popup>().Name("PART_Popup"))
-                    {
-                        Setters =
-                        {
-                            new Setter(PopupAnchoring.PlaceProperty, PopupPlace.UnderButton),
-                            new Setter(PopupWidth.MatchesButtonProperty, true),
-                        },
-                    },
-                },
-            },
-            Width = Wide,
-            ItemsSource = Items,
-            SelectedIndex = 0,
-        };
-
         // Opens the list of a ComboBox that is top from the top of the window. The list is in the root of its popup.
         private static OpenedList MeasureOpenedComboBox(double top, PopupSide expectedSide)
         {
-            var combo = ComboBoxUnderButton();
+            var combo = new ComboBox { Width = Wide, ItemsSource = Items, SelectedIndex = 0 };
             Canvas.SetLeft(combo, Inset);
             Canvas.SetTop(combo, top);
             var window = new Window { Width = 320, Height = ScreenHeight, Content = new Canvas { Children = { combo } } };

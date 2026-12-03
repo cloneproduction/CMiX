@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -59,6 +60,27 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static Thickness Line => (Thickness)Application.Current!.FindResource("OutlineThickness")!;
+
+        [AvaloniaFact]
+        public void Open_TheList_JoinsItUnderTheRowAtItsLeftEdgeAndAtLeastTheDropDownWidth()
+        {
+            var compositions = CompositionsWithOne();
+            var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items, Margin = new Thickness(100, 100, 0, 0) };
+            windows.Add(new Window { Content = outliner, Width = 600, Height = 600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
+
+            comboBox.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var popup = comboBox.GetVisualDescendants().OfType<Popup>().Single();
+            var card = popup.Child!.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
+            var box = comboBox.PointToScreen(default);
+            var at = card.PointToScreen(default);
+            Assert.Equal(box.X, at.X);
+            Assert.Equal(box.Y + comboBox.Bounds.Height + (double)Application.Current!.FindResource("SpacingStitched")!, at.Y);
+            Assert.True(card.Bounds.Width >= (double)Application.Current!.FindResource("ComboBoxDropDownWidth")!, $"The list is {card.Bounds.Width} wide.");
+        }
 
         private static PrefabManager CompositionsWithOne()
         {

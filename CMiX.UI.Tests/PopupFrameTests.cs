@@ -115,13 +115,11 @@ namespace CMiX.UI.Tests
 
         // The dropdown panels share one frame: the same color and the same position.
 
-        private const double ShadowRoom = 8;
-
         private static Border PanelOf(Popup popup) =>
             popup.Child!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Surface");
 
         [AvaloniaFact]
-        public void Open_AnEdgeAlignedComboBox_StartsThePanelAtItsLeftEdge()
+        public void Open_AComboBoxWithButton_StartsThePanelAtItsLeftEdgeAtTheLeastWidth()
         {
             var theme = Tokens.Theme("ComboBoxWithButton");
             var combo = new ComboBox { Theme = theme, ItemsSource = new[] { "One", "Two" }, SelectedIndex = 0, Width = 120, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(100, 40, 0, 0) };
@@ -132,7 +130,7 @@ namespace CMiX.UI.Tests
 
             var panel = OnScreen(PanelOf(combo.GetVisualDescendants().OfType<Popup>().Single()));
             Assert.Equal(OnScreen(combo).Left, panel.Left);
-            Assert.Equal(250, panel.Width);
+            Assert.Equal(Tokens.Get<double>("ComboBoxDropDownWidth"), panel.Width);
         }
 
         // Where the panel is on the screen, against the control that it hangs under.
@@ -155,7 +153,7 @@ namespace CMiX.UI.Tests
             Assert.IsType<DropdownFrame>(popup.Child);
             Assert.Equal(220, PanelOf(popup).Bounds.Width);
             Assert.Equal(OnScreen(combo).Left, OnScreen(PanelOf(popup)).Left);
-            Assert.Equal((double)Application.Current!.FindResource("SpacingStitched")! - ShadowRoom, popup.VerticalOffset);
+            Assert.Equal(OnScreen(combo).Top + combo.Bounds.Height + Tokens.Get<double>("SpacingStitched"), OnScreen(PanelOf(popup)).Top);
         }
 
         // Every menu has the same least width. The frame adds a margin of 8 on each side for the shadow.

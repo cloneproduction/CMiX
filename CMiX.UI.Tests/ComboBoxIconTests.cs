@@ -96,29 +96,43 @@ namespace CMiX.UI.Tests
             Assert.Equal(new CornerRadius(corner.TopLeft, corner.TopRight, 0, 0), border.CornerRadius);
         }
 
-        [AvaloniaFact]
-        public void Open_TheDropDown_OpensAtTheLeftEdgeAtTheOffsetOfAnAttachedDropdown()
+        // The card of the open list, on the screen.
+        private static Rect OpenCard(ComboBox combo)
         {
-            var combo = Show();
-
-            var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
-
-            Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, popup.Placement);
-            Assert.Equal((double)Application.Current!.FindResource("SpacingStitched")!, popup.VerticalOffset);
-        }
-
-        [AvaloniaFact]
-        public void Open_TheDropDown_IsAsWideAsItsWidestRow()
-        {
-            var combo = Show();
-
             combo.IsDropDownOpen = true;
             Dispatcher.UIThread.RunJobs();
 
             var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
-            var frame = Assert.IsType<DropdownFrame>(popup.Child);
+            var card = popup.Child!.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
+            return new Rect(card.PointToScreen(default).ToPoint(1), card.Bounds.Size);
+        }
+
+        [AvaloniaFact]
+        public void Open_TheDropDown_JoinsTheListUnderTheBoxAtItsLeftEdge()
+        {
+            var combo = Create();
+            combo.VerticalAlignment = VerticalAlignment.Top;
+            combo.Margin = new Thickness(40, 20, 0, 0);
+            TestWindow.Show(combo, 400, 300);
+
+            var card = OpenCard(combo);
+
+            var box = combo.PointToScreen(default);
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(combo.GetVisualDescendants().OfType<Popup>().Single()));
+            Assert.Equal(box.X, card.X);
+            Assert.Equal(box.Y + combo.Bounds.Height + Tokens.Get<double>("SpacingStitched"), card.Y);
+        }
+
+        [AvaloniaFact]
+        public void Open_TheDropDown_IsFromThePopupMinWidthToThePopupMaxWidth()
+        {
+            var combo = Show();
+
+            var card = OpenCard(combo);
+
+            var frame = Assert.IsType<DropdownFrame>(combo.GetVisualDescendants().OfType<Popup>().Single().Child);
             Assert.Equal("DropDownBorder", frame.Name);
-            Assert.True(frame.Bounds.Width > combo.Bounds.Width, $"The list is {frame.Bounds.Width} wide, the box {combo.Bounds.Width}.");
+            Assert.InRange(card.Width, Tokens.Get<double>("PopupMinWidth"), Tokens.Get<double>("PopupMaxWidth"));
         }
 
         [AvaloniaFact]

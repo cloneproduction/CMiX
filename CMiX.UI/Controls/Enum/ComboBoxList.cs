@@ -6,7 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Controls.Enum
 {
-    // The list of a ComboBox is as wide as the box. A theme sets FollowsBoxWidth to false to size the list by its rows.
+    // The list of a ComboBox is as wide as the box. A theme sets FollowsBoxWidth to false to give the list the width of a popup under a button (see PopupWidth).
     public static class ComboBoxList
     {
         public static readonly AttachedProperty<bool> FollowsBoxWidthProperty =

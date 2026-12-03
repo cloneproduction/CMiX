@@ -28,6 +28,7 @@
 
                     <ui:ComboBoxCMiX
                         Name="picker"
+                        ui:PopupTitle.Text="Panel"
                         Theme="{StaticResource ComboBoxIcon}"
                         DockPanel.Dock="Left"
                         ItemsSource="{Binding Choices, ElementName=panelSide}"
