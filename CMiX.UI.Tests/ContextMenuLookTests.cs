@@ -22,7 +22,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The look of a menu with ContextMenuDefault: the card, the separator row, the middle on the click,
+    // The look of a menu with ContextMenuDefault: the card, the separator row,
     // the rows (shortcut, arrow, title, danger, disabled), the row of the arrow keys, the submenu and the inset.
     public class ContextMenuLookTests
     {
@@ -67,26 +67,6 @@ namespace CMiX.UI.Tests
             return (menu, rows);
         }
 
-        // A menu on a big owner, for the tests of the position.
-        private static (Window Window, Border Owner) ShowOwner(ContextMenu menu)
-        {
-            var owner = new Border { Width = 600, Height = 400, Background = Brushes.Gray, ContextMenu = menu };
-            return (TestWindow.Show(owner, 800, 600), owner);
-        }
-
-        // The middle of the open menu, in window coordinates.
-        private static Point MiddleOf(Window window, ContextMenu menu)
-        {
-            var frame = menu.GetVisualDescendants().OfType<PopupFrame>().First();
-            return frame.TranslatePoint(new Point(frame.Bounds.Width / 2, frame.Bounds.Height / 2), window)!.Value;
-        }
-
-        private static void AssertMiddleOn(Point expected, Point actual)
-        {
-            Assert.InRange(actual.X, expected.X - 1, expected.X + 1);
-            Assert.InRange(actual.Y, expected.Y - 1, expected.Y + 1);
-        }
-
         private static IBrush? FillOf(MenuItem row) => Parts.Find<Border>(row, "root").Background;
 
         // The hover band of a row is white with alpha: the eye sees it over the card of the popup.
@@ -100,7 +80,7 @@ namespace CMiX.UI.Tests
 
         private static Color ShortcutOf(MenuItem row) => ((ISolidColorBrush)GestureOf(row).Foreground!).Color;
 
-        // The card, the separator and the position.
+        // The card and the separator.
 
         [AvaloniaFact]
         public void Open_TheResetMenuOfASlider_ShowsItsRowInAPopupFrame()
@@ -137,36 +117,6 @@ namespace CMiX.UI.Tests
             var line = row.GetVisualDescendants().OfType<Separator>().Single();
             Assert.Equal(0.5, line.Height);
             Assert.True(row.Bounds.Height < 12, $"The separator row is {row.Bounds.Height} px high.");
-        }
-
-        [AvaloniaTheory]
-        [InlineData("Reset")]
-        [InlineData("New Folder", "Rename this very long item", "Delete")]
-        public void RightClick_AnyRows_PutsTheMiddleOfTheMenuOnTheClick(params string[] headers)
-        {
-            var menu = NewMenu(headers.Select(h => new MenuItem { Header = h }).ToArray());
-            var (window, owner) = ShowOwner(menu);
-            var click = new Point(300, 100);
-
-            PointerInput.Click(window, owner, MouseButton.Right, click);
-
-            Assert.True(menu.IsOpen);
-            AssertMiddleOn(click, MiddleOf(window, menu));
-        }
-
-        [AvaloniaFact]
-        public void RightClick_ASecondTime_CentersTheMenuAgain()
-        {
-            var menu = NewMenu(new MenuItem { Header = "Reset" });
-            var (window, owner) = ShowOwner(menu);
-
-            PointerInput.Click(window, owner, MouseButton.Right, new Point(300, 100));
-            menu.Close();
-            Dispatcher.UIThread.RunJobs();
-            PointerInput.Click(window, owner, MouseButton.Right, new Point(200, 150));
-
-            Assert.True(menu.IsOpen);
-            AssertMiddleOn(new Point(200, 150), MiddleOf(window, menu));
         }
 
         // The rows.

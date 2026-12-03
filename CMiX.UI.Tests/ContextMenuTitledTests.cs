@@ -186,8 +186,7 @@ namespace CMiX.UI.Tests
             Assert.True(MenuAnchor.GetIsAnchor(two));
             Assert.False(MenuAnchor.GetIsAnchor(one));
             var frame = menu.GetVisualDescendants().OfType<PopupFrame>().Single();
-            var middle = two.TranslatePoint(new Point(two.Bounds.Width / 2, two.Bounds.Height / 2), frame)!.Value;
-            Assert.Equal(-middle.Y, frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Same(two, MenuAnchor.RowIn(frame));
             menu.Close();
             window.Close();
         }

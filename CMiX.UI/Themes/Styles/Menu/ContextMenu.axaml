@@ -147,7 +147,6 @@
             <ControlTemplate>
                 <!-- The menu gives its title to the frame. See PopupTitle. -->
                 <ui:PopupFrame
-                    CentersOnPointer="True"
                     PanelMinWidth="{DynamicResource PopupMinWidth}"
                     ui:PopupTitle.Text="{TemplateBinding (ui:PopupTitle.Text)}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

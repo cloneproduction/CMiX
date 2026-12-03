@@ -57,14 +57,6 @@ namespace CMiX.UI.Tests
         private static MenuItem RowOf(Control editor, string header) =>
             editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
-        // The vertical offset that puts the middle of the row under the pointer.
-        private static double OffsetOf(Control editor, PopupFrame frame, string header)
-        {
-            var row = editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
-            var middle = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), frame)!.Value;
-            return -middle.Y;
-        }
-
         [AvaloniaFact]
         public void Open_TheFirstTime_PutsCopyUnderThePointer()
         {
@@ -73,8 +65,7 @@ namespace CMiX.UI.Tests
 
             var frame = Open(box);
 
-            Assert.Equal(OffsetOf(box, frame, "Copy"), frame.PointerOffset(frame.Bounds.Size).Y);
-            Assert.Equal(-frame.Bounds.Width / 2, frame.PointerOffset(frame.Bounds.Size).X);
+            Assert.Same(RowOf(box, "Copy"), MenuAnchor.RowIn(frame));
         }
 
         [AvaloniaFact]
@@ -88,7 +79,7 @@ namespace CMiX.UI.Tests
             Use(first, "Reset");
             var frame = Open(second);
 
-            Assert.Equal(OffsetOf(second, frame, "Reset"), frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Same(RowOf(second, "Reset"), MenuAnchor.RowIn(frame));
         }
 
         [AvaloniaFact]
@@ -103,14 +94,14 @@ namespace CMiX.UI.Tests
 
             Assert.Null(MenuAnchor.GetLastUsed(window, "value"));
             Assert.False(MenuAnchor.GetIsAnchor(RowOf(withAll, "Reset All")));
-            Assert.Equal(OffsetOf(withAll, frame, "Copy"), frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Same(RowOf(withAll, "Copy"), MenuAnchor.RowIn(frame));
         }
 
         private sealed record Choice(string Label, bool IsAssigned);
 
         // The rows of a flyout of data items: a style binds IsCurrent to the value of the row.
         [AvaloniaFact]
-        public void PointerOffset_ADataRowThatIsCurrent_PutsThatRowUnderThePointerOverTheAnchorRow()
+        public void RowIn_ADataRowThatIsCurrent_IsThatRowOverTheAnchorRow()
         {
             var rows = new ItemsControl
             {
@@ -131,9 +122,8 @@ namespace CMiX.UI.Tests
             frame.UpdateLayout();
 
             var current = containers[1];
-            var middle = current.TranslatePoint(new Point(current.Bounds.Width / 2, current.Bounds.Height / 2), frame)!.Value;
             Assert.True(MenuAnchor.GetIsCurrent(current));
-            Assert.Equal(-middle.Y, frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Same(current, MenuAnchor.RowIn(frame));
         }
 
         [AvaloniaFact]
@@ -150,7 +140,7 @@ namespace CMiX.UI.Tests
 
             var frame = Open(second);
 
-            Assert.Equal(OffsetOf(second, frame, "Copy"), frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Same(RowOf(second, "Copy"), MenuAnchor.RowIn(frame));
         }
 
         [AvaloniaFact]
@@ -166,7 +156,7 @@ namespace CMiX.UI.Tests
             RowOf(second, "Reset").Header = "Réinitialiser";
             var frame = Open(second);
 
-            Assert.Equal(OffsetOf(second, frame, "Réinitialiser"), frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Same(RowOf(second, "Réinitialiser"), MenuAnchor.RowIn(frame));
         }
 
         [AvaloniaFact]
@@ -184,12 +174,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_WithoutAnAnchor_PutsTheMiddleOfTheFrameUnderThePointer()
+        public void RowIn_WithoutAnAnchor_IsNull()
         {
             var frame = new PopupFrame { Content = new TextBlock { Text = "Item" } };
             TestWindow.Show(frame, 300, 200);
 
-            Assert.Equal(-frame.Bounds.Height / 2, frame.PointerOffset(frame.Bounds.Size).Y);
+            Assert.Null(MenuAnchor.RowIn(frame));
         }
     }
 }
