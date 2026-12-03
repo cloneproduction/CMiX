@@ -362,7 +362,7 @@ namespace CMiX.UI.Popups
 
             if (frozenAnchor == null)
             {
-                var opened = anchor ?? PopupAnchor.Button(target);
+                var opened = anchor ?? AnchorAtTarget(target);
                 frozenAnchor = opened.RectFor(target);
                 frozenBounds = WorkingAreaOf(opened.ScreenOf(target));
                 frozenGap = GapOf(target);
@@ -391,6 +391,19 @@ namespace CMiX.UI.Popups
             Publish(popup, result);
             Placed?.Invoke(result);
         }
+
+        // A popup with no anchor opens at its placement target. A target row in a popup card gives a BesideRow anchor the width of that card.
+        private PopupAnchor AnchorAtTarget(Control target)
+        {
+            if (place == PopupPlace.BesideRow && CardAround(target) is { } card)
+                return PopupAnchor.Row(target, card);
+
+            return PopupAnchor.Button(target);
+        }
+
+        // The visible card of the popup that holds the control: the fill of its PopupSurface, without the room of the shadow.
+        private static Control? CardAround(Control control) =>
+            control.GetVisualAncestors().OfType<Control>().FirstOrDefault(part => part.Name == "PART_Surface" && part.TemplatedParent is PopupSurface);
 
         // Only UnderButton is joined to its button.
         private PopupSide? JoinedSideOf(PlacementResult result)

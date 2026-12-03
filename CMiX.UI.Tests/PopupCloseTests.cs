@@ -480,6 +480,28 @@ namespace CMiX.UI.Tests
             Assert.False(screen.Bar.IsOpen);
         }
 
+        // A move over the submenu itself does not reach the window, so the point is on the window just under the submenu card.
+        [AvaloniaFact]
+        public void PointerAway_IntoTheSubmenuOfARowOfTheMenuBar_KeepsTheBarAndTheSubmenuOpen()
+        {
+            var screen = ShowBarWithFileOpen();
+            // Many rows put the point under the submenu far from the bar too.
+            foreach (var index in Enumerable.Range(0, 10))
+                screen.FileRow.Items.Add(new MenuItem { Header = $"Recent {index}" });
+            screen.FileRow.IsSubMenuOpen = true;
+            Dispatcher.UIThread.RunJobs();
+            var submenu = (Control)DropdownOf(screen.FileRow).Child!;
+            var dropdown = (Control)DropdownOf(screen.File).Child!;
+            var underTheSubmenu = submenu.TranslatePoint(new Point(submenu.Bounds.Width - 10, submenu.Bounds.Height + 20), screen.Window)!.Value;
+            Assert.True(underTheSubmenu.X - dropdown.TranslatePoint(new Point(dropdown.Bounds.Width, 0), screen.Window)!.Value.X > PointerAwayCloser.DefaultDistance);
+
+            PointerInput.Move(screen.Window, underTheSubmenu);
+
+            Assert.True(screen.FileRow.IsSubMenuOpen);
+            Assert.True(screen.File.IsSubMenuOpen);
+            Assert.True(screen.Bar.IsOpen);
+        }
+
         // Light dismiss and the close rule both see the press. The dropdown closes once.
         [AvaloniaFact]
         public void PressOutside_TheDropdownOfTheMenuBar_ClosesTheBarOnce()

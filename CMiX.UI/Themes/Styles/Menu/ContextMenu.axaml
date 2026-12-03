@@ -66,11 +66,13 @@
                             Margin="{DynamicResource GapStartMD}"
                             VerticalAlignment="Center" />
 
+                        <!-- The submenu opens beside the card of the menu, with its first row at the height of this row. -->
                         <Popup
                             Name="PART_Popup"
+                            ui:PopupAnchoring.Place="BesideRow"
                             IsLightDismissEnabled="False"
                             IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
-                            Placement="RightEdgeAlignedTop">
+                            PlacementTarget="{TemplateBinding}">
                             <ui:PopupFrame PanelMinWidth="{DynamicResource PopupMinWidth}">
                                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                     <ItemsPresenter

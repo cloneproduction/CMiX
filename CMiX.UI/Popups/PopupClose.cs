@@ -14,6 +14,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace CMiX.UI.Popups
 {
@@ -256,13 +257,14 @@ namespace CMiX.UI.Popups
                     hide();
             }
 
-            private void CloseChain()
+            // The root is read now: a menu closes itself on a click before the posted close runs, and then it has no parent.
+            private void PostCloseChain()
             {
                 var root = this;
                 while (root.parent != null)
                     root = root.parent;
 
-                root.Close();
+                Dispatcher.UIThread.Post(root.Close);
             }
 
             // The nearest open popup with this rule that holds the opener.
@@ -276,6 +278,19 @@ namespace CMiX.UI.Popups
                     if (openPopups.TryGetValue(popup, out var found) && found != this)
                         return found;
                 }
+
+                // A row of the dropdown of a menu bar has the bar item as its logical parent. The popup that shows the row is the parent.
+                if (ShownBy(control) is { } shown && openPopups.TryGetValue(shown, out var host) && host != this)
+                    return host;
+
+                return null;
+            }
+
+            // The popup whose host holds the control, or null when the control is not in a popup.
+            private static Popup? ShownBy(Control control)
+            {
+                if (control.GetVisualAncestors().OfType<IPopupHost>().FirstOrDefault() is StyledElement { Parent: Popup popup })
+                    return popup;
 
                 return null;
             }
@@ -316,16 +331,16 @@ namespace CMiX.UI.Popups
             private void OnClick(object? sender, RoutedEventArgs e)
             {
                 if (e.Source is Button and not ToggleButton and not RepeatButton)
-                    Dispatcher.UIThread.Post(CloseChain);
+                    PostCloseChain();
             }
 
             private void OnMenuItemClick(object? sender, RoutedEventArgs e)
             {
                 if (e.Source is MenuItem { HasSubMenu: false, StaysOpenOnClick: false })
-                    Dispatcher.UIThread.Post(CloseChain);
+                    PostCloseChain();
             }
 
-            private void OnPicked(object? sender, RoutedEventArgs e) => Dispatcher.UIThread.Post(CloseChain);
+            private void OnPicked(object? sender, RoutedEventArgs e) => PostCloseChain();
 
             private void OnKeyDown(object? sender, KeyEventArgs e)
             {
