@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Distortion")]
 [Summary("Maps the input onto the wall of a square or round tunnel, or onto a floor and a ceiling, around Center, with a fog toward the far end")]
 [Tags("tunnel, cylinder, fly, depth, fog")]
-shader CMiXTunnels_TextureFX : CMiXFilterBase
+shader CMiXTunnels_TextureFX : CMiXFilterBase, CMiXTurn
 {
     // 0 Square, 1 Cylinder, 2 Fly. The branches of TunnelPosition say what each kind reads.
     int Kind = 0;
@@ -38,14 +38,6 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
     [Color]
     [Default(0.0f, 0.0f, 0.0f, 0.0f)]
     compose ComputeColor FogColor;
-
-    // Counterclockwise with y up.
-    float2 Turn(float2 v, float cycles)
-    {
-        float s, c;
-        sincos(cycles * TwoPi, s, c);
-        return float2(c * v.x - s * v.y, s * v.x + c * v.y);
-    }
 
     // xy is the read position before the repeat, z is the depth that the fog reads. p is the position from Center, 1 is half a composition height.
     float3 TunnelPosition(float2 p, float distance)

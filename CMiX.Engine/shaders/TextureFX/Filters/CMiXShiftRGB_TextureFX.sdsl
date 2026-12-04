@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Distortion")]
 [Summary("Moves the red, green and blue channels of the input apart along one direction, with a hue turn around the split")]
 [Tags("rgb, split, shift, chromatic, aberration")]
-shader CMiXShiftRGB_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXShiftRGB_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
 {
     // The offset of a channel in composition heights, times its factor in Channel Factors. 0 gives the exact input.
     [Default(0.0f)]
@@ -37,9 +37,7 @@ shader CMiXShiftRGB_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         if (shift == 0)
             return src;
 
-        float s, c;
-        sincos(Angle.Compute() * TwoPi, s, c);
-        float2 offset = HeightsToUV(float2(c, s) * shift);
+        float2 offset = HeightsToUV(AngleToDirection(Angle.Compute()) * shift);
         float3 factors = ChannelFactors.Compute();
 
         float hue = Hue.Compute();

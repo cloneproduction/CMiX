@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Pattern")]
 [Summary("Folds the input into mirrored wedges around Center, with a recursive fold and a map that turns, zooms and moves the picture per pixel")]
 [Tags("kaleidoscope, mirror, symmetry, wedge, fold")]
-shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
 {
     // The center of the mirrors in composition heights. 0 is the composition center, and y points up, as the Transform.
     [Default(0.0f, 0.0f)]
@@ -58,14 +58,6 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // z and w: the move of CellOffset per unit of red and green, in composition heights. 0 gives no change.
     [Default(0.0f, 0.0f, 0.0f, 0.0f)]
     compose ComputeFloat4 MapFactors;
-
-    // Counterclockwise with y up.
-    float2 Turn(float2 v, float cycles)
-    {
-        float s, c;
-        sincos(cycles * TwoPi, s, c);
-        return float2(c * v.x - s * v.y, s * v.x + c * v.y);
-    }
 
     // Turns v into the wedge that points down from Center, as the old node, and mirrors it across the middle of the wedge.
     float2 Fold(float2 v, float count)

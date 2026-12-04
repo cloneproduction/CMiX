@@ -2,7 +2,7 @@
 [Summary("Puts a soft shadow of the alpha of the input under the input: the alpha, moved and blurred on a disk of taps")]
 [Tags("shadow, drop shadow, blur, alpha")]
 [WantsMips("Texture0")]
-shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce
+shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
 {
     // The opacity of the shadow. 0 gives the exact input.
     [Default(0.0f)]
@@ -67,8 +67,7 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce
         if (radius == 0)
             samples = 1;
 
-        float turn = Angle.Compute() * TwoPi;
-        float2 shift = HeightsToUV(Offset.Compute() * float2(cos(turn), sin(turn)));
+        float2 shift = HeightsToUV(Offset.Compute() * AngleToDirection(Angle.Compute()));
         float blurred = ReduceKernel(Texture0, LinearClamp, cuv - shift, radius, samples, 0, max(Mip.Compute(), 0)).a;
         float cover = saturate(exp2(Extension.Compute()) * blurred) * opacity;
 

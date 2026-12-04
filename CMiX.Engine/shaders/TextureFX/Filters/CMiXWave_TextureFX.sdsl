@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Distortion")]
 [Summary("Moves the input by a wave across the picture: a sine, a triangle, a square or a saw, with octaves and noise")]
 [Tags("wave, sine, square, saw, warp, distort")]
-shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
+shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
 {
     // The read offset at the peak of the wave, in composition heights. 0 gives the exact input.
     [Default(0.0f)]
@@ -97,10 +97,8 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
         float noiseScale = NoiseScale.Compute();
 
         // along is the direction the wave runs. across is along turned a quarter turn counterclockwise.
-        float s, c;
-        sincos(Angle.Compute() * TwoPi, s, c);
-        float2 along = float2(c, s);
-        float2 across = float2(-s, c);
+        float2 along = AngleToDirection(Angle.Compute());
+        float2 across = float2(-along.y, along.x);
         float2 move = lerp(across, along, direction);
         float2 moveCross = lerp(-along, across, direction);
 

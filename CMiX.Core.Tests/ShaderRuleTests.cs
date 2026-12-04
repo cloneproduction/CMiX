@@ -118,6 +118,17 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Turn_OutsideCommon_IsNotFound()
+        {
+            var hits = UberShadersOutsideCommon()
+                .Where(file => Code(file).Contains("float2 Turn(", StringComparison.Ordinal))
+                .Select(Relative)
+                .ToList();
+
+            Assert.True(hits.Count == 0, "Use Turn of CMiXTurn:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
         public void UberShader_WithThePrefix_InheritsItsBase()
         {
             var wrong = new List<string>();

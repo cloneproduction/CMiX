@@ -2,7 +2,7 @@
 [Summary("Draws the input as embossed metal: the slope of the brightest channel over the mip levels 0 to Mip lights two colors")]
 [Tags("metal, emboss, bump, relief, chrome, gold")]
 [WantsMips("Texture0")]
-shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
 {
     // 0 gives the exact input, 1 the full metal.
     [Default(0.0f)]
@@ -97,11 +97,11 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float2 bend = exp2(BumpGamma.Compute() * sqrt(smoothstep(0, 1, abs(dir))));
         dir = sign(dir) * pow(abs(dir), bend) / 2;
 
-        float2 angle = Angle.Compute() * TwoPi;
+        float2 angle = Angle.Compute();
         float2 bump = BumpAmount.Compute();
         float2 brightness = exp2(Brightness.Compute());
-        float alongA = dot(dir, float2(cos(angle.x), sin(angle.x)));
-        float alongB = dot(dir, float2(cos(angle.y - (Pi * 0.5)), sin(angle.y - (Pi * 0.5))));
+        float alongA = dot(dir, AngleToDirection(angle.x));
+        float alongB = dot(dir, AngleToDirection(angle.y - 0.25));
 
         float3 a = lerp(ColorA.Compute().rgb * brightness.x, 0, saturate(alongA * bump.x + 0.5));
         float3 b = lerp(ColorB.Compute().rgb * brightness.y, 0, saturate(alongB * bump.y + 0.5)) * saturate(1 - abs(alongA));

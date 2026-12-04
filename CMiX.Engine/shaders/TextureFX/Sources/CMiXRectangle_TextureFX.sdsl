@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a soft rectangle, polygon or ellipse with a glow between two colors")]
 [Tags("rectangle, glow, shape, polygon, circle, ellipse, rounded")]
-shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpaceMath
+shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpaceMath, CMiXTurn
 {
     // The center of the shape in composition heights. 0 is the composition center, and y points up.
     [Default(0.0f, 0.0f)]
@@ -70,8 +70,7 @@ shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpa
     float4 Core(float2 cuv)
     {
         float2 p = UVToPosition(cuv) - Center.Compute();
-        float a = Rotation.Compute() * TwoPi;
-        p = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));
+        p = Turn(p, -Rotation.Compute());
 
         float2 halfSize = max(Size.Compute(), 1e-3) * 0.5;
         float d = EdgeDistance(p, halfSize, round(Sides.Compute()), saturate(Roundness.Compute()));

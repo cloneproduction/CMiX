@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a square or hex grid between two colors: lines on the cell borders, a dot in each cell or a flat value per cell")]
 [Tags("grid, square, hex, lines, dots, cells, lattice")]
-shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMiXColorSpaceMath
+shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMiXColorSpaceMath, CMiXTurn
 {
     // The distance between two cell centers, in composition texels.
     [Default(64.0f)]
@@ -78,8 +78,7 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
     // Turns Local of the lattice back into the grid.
     float2 GridLocal(float2 local, float gridRotation)
     {
-        float a = gridRotation * TwoPi;
-        return float2(local.x * cos(a) + local.y * sin(a), -local.x * sin(a) + local.y * cos(a));
+        return Turn(local, -gridRotation);
     }
 
     // A line on the cell borders. The coverage is light: the soft edge mixes in linear light.

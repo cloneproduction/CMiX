@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Distortion")]
 [Summary("Moves the input by an offset that the map on Input 2 gives: a vector, the slope of a height, a normal, a direction or a push from the center")]
 [Tags("uv, offset, distort, displace")]
-shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead
+shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
 {
     // The map. The node shows it as Input 2. It is read in linear and then encoded, as Alpha From of SetAlpha.
     // So an 8 bit sRGB map gives the values it stores, and a float picture gives the values the user sees.
@@ -77,14 +77,6 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead
         }
     }
 
-    // Counterclockwise on the screen, with y down.
-    float2 Turn(float2 v, float cycles)
-    {
-        float s, c;
-        sincos(cycles * TwoPi, s, c);
-        return float2(c * v.x + s * v.y, c * v.y - s * v.x);
-    }
-
     float4 Core(float2 cuv, float4 src)
     {
         float amount = Amount.Compute();
@@ -101,7 +93,8 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead
             uv = CompositionToTileUV(cuv);
 
         float2 texel = 1 / float2(width, height);
-        float2 offset = Turn(MapOffset(cuv, uv, texel, Neutral.Compute()), Angle.Compute()) * amount;
+        // MapOffset points y down: the negative angle turns it counterclockwise on the screen.
+        float2 offset = Turn(MapOffset(cuv, uv, texel, Neutral.Compute()), -Angle.Compute()) * amount;
         float2 shift = offset / Aspect();
         float4 color = SampleComposition(Texture0, cuv + shift);
 

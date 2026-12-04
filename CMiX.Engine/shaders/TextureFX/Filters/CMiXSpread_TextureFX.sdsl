@@ -2,7 +2,7 @@
 [Summary("Folds copies of the input onto each other with a blend mode: the copies lie on a line, on a circle or at random places around each pixel")]
 [Tags("spread, copies, echo, circle, linear, random, blur")]
 [WantsMips("Texture0")]
-shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
+shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
 {
     // The reach of the copies in composition heights. With Width 0 and Mip 0, the node gives the exact input.
     [Default(0.0f)]
@@ -60,9 +60,7 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
         float jitter = saturate(Jitter.Compute());
         float fade = saturate(Fade.Compute());
         float angle = Angle.Compute();
-        float s, c;
-        sincos(angle * TwoPi, s, c);
-        float2 direction = float2(c, s);
+        float2 direction = AngleToDirection(angle);
 
         float4 fold = 0;
         for (int i = 0; i < count; i++)

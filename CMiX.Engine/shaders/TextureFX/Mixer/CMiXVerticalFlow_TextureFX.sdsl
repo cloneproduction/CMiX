@@ -1,7 +1,7 @@
 ﻿[Category("Mixer")]
 [Summary("Mixes input A and input B while B flows in along Angle by a value of A: the bright parts of A pull B the most")]
 [Tags("wipe, transition, flow, offset, displace, distortion")]
-shader CMiXVerticalFlow_TextureFX : CMiXMixerBase, CMiXValueRead
+shader CMiXVerticalFlow_TextureFX : CMiXMixerBase, CMiXValueRead, CMiXTurn
 {
     // The value of A that moves B.
     [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
@@ -25,9 +25,7 @@ shader CMiXVerticalFlow_TextureFX : CMiXMixerBase, CMiXValueRead
         if (fader >= 1)
             return b;
 
-        float s, c;
-        sincos(Angle.Compute() * TwoPi, s, c);
-        float2 move = float2(c, s) * ReadValue(a, Read) * Amount.Compute();
+        float2 move = AngleToDirection(Angle.Compute()) * ReadValue(a, Read) * Amount.Compute();
         float4 movedB = ReadB(cuv + HeightsToUV(move * (1 - fader)));
         return lerp(a, movedB, fader);
     }

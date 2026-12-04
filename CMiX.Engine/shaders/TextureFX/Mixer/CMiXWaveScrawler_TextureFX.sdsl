@@ -1,7 +1,7 @@
 ﻿[Category("Mixer")]
 [Summary("Mixes input A and input B through a move from the butterfly curve around Center, with a split of the color channels of A")]
 [Tags("wipe, transition, wave, butterfly, polar, chromatic, distortion")]
-shader CMiXWaveScrawler_TextureFX : CMiXMixerBase
+shader CMiXWaveScrawler_TextureFX : CMiXMixerBase, CMiXTurn
 {
     // The center of the curve in composition heights. 0 is the composition center, and y points up.
     [Default(0.0f, 0.0f)]
@@ -44,9 +44,7 @@ shader CMiXWaveScrawler_TextureFX : CMiXMixerBase
         float2 d = UVToPosition(cuv) - Center.Compute();
         float angle = acos(clamp(d.x / max(length(d), 1e-5), -1, 1));
 
-        float s, c;
-        sincos(Angle.Compute() * TwoPi, s, c);
-        float2 move = HeightsToUV(float2(c, s) * Amplitude.Compute() * Butterfly(angle * Waves.Compute()));
+        float2 move = HeightsToUV(AngleToDirection(Angle.Compute()) * Amplitude.Compute() * Butterfly(angle * Waves.Compute()));
         float chromatic = Chromatic.Compute();
 
         float4 greenA = SampleComposition(Texture0, cuv + move * fader);

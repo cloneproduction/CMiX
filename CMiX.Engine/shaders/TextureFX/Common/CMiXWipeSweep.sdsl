@@ -1,5 +1,17 @@
-﻿shader CMiXWipeSweep
+﻿shader CMiXWipeSweep : CMiXCompositionSpace
 {
+    // The width of the composition along direction, in composition heights.
+    float SweepExtent(float2 direction)
+    {
+        return abs(direction.x) * Aspect().x + abs(direction.y);
+    }
+
+    // The place of the point p on the travel along direction: 0 at the start edge, extent at the end edge.
+    float SweepPlace(float2 p, float2 direction, float extent)
+    {
+        return dot(p, direction) + extent * 0.5;
+    }
+
     // The share of B, 0 to 1, at the place t of a travel of the given length. The edge moves from 0 to length + softness.
     // Fader 0 gives 0 at every place, Fader 1 gives 1.
     float Sweep(float t, float length, float fader, float softness, float invert)

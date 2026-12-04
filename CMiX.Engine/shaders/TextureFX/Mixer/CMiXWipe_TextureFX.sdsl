@@ -1,7 +1,7 @@
 ﻿[Category("Mixer")]
 [Summary("Wipes from input A to input B with a mask: a line, blinds, a circle, a dissolve or any value on Mask")]
 [Tags("wipe, transition, blind, circle, reveal, dissolve, mask")]
-shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
+shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep, CMiXShapeDistance, CMiXTurn
 {
     // 0 Linear, 1 Blind, 2 Circle, 3 Dissolve, 4 Mask.
     int Kind = 0;
@@ -35,13 +35,9 @@ shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
     float Share(float2 cuv, float fader)
     {
         float2 p = UVToPosition(cuv);
-        float s, c;
-        sincos(Angle.Compute() * TwoPi, s, c);
-        float2 direction = float2(c, s);
-
-        // The width of the composition along direction, in composition heights, and the place of the pixel on it.
-        float extent = abs(c) * Aspect().x + abs(s);
-        float along = dot(p, direction) + extent * 0.5;
+        float2 direction = AngleToDirection(Angle.Compute());
+        float extent = SweepExtent(direction);
+        float along = SweepPlace(p, direction, extent);
         float stripe = max(extent / max(Count, 1), 1e-5);
         float2 center = Center.Compute();
         float softness = Softness.Compute();
@@ -49,7 +45,7 @@ shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
 
         switch (Kind)
         {
-            case 1:  return Sweep(along - stripe * floor(along / stripe), stripe, fader, softness, invert);                   // Blind
+            case 1:  return Sweep(Wrap(along, stripe), stripe, fader, softness, invert);                                     // Blind
             case 2:  return Sweep(length(p - center), length(abs(center) + 0.5 * Aspect()), fader, softness, invert);        // Circle
             case 3:  return Sweep(Hash(CompositionTexel(), Seed), 1, fader, softness, invert);       // Dissolve
             case 4:  return Sweep(saturate(Mask.Compute()), 1, fader, softness, invert);                                     // Mask

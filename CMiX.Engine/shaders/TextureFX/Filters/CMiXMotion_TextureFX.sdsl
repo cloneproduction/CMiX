@@ -2,7 +2,7 @@
 [Summary("Blurs the input along a path from each pixel: a straight line, a zoom and a spin around Center, and a flow from the map on Input 2")]
 [Tags("blur, motion, directional, radial, zoom, spin, flow")]
 [WantsMips("Texture0")]
-shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMath
+shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMath, CMiXTurn
 {
     // The length of the straight path in composition heights. 0 gives no straight path.
     [Default(0.0f)]
@@ -83,8 +83,7 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             samples = 1;
 
         // The straight part of the path at s = 1, in composition UV.
-        float turn = Angle.Compute() * TwoPi;
-        float2 straight = HeightsToUV(pathLength * float2(cos(turn), sin(turn)));
+        float2 straight = HeightsToUV(pathLength * AngleToDirection(Angle.Compute()));
         if (flow != 0)
             straight += HeightsToUV(flow * FlowVector(cuv));
 
