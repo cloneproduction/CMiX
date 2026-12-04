@@ -55,7 +55,7 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
         float2 uv = CompositionToTileUV(cuv);
         switch (SampleMode)
         {
-            case 0: return t.Sample(PointSampler, uv);
+            case 0: return t.SampleLevel(PointSampler, uv, 0);
             case 2: return SampleCubicBSpline(t, LinearClamp, uv);
             case 3: return SampleCubicCatmullRom(t, LinearClamp, uv);
             default: return t.SampleLevel(LinearClamp, uv, 0);
