@@ -1,7 +1,7 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Reads one value of each pixel, maps the range from Low to High onto the ramp on Input 2, and gives the ramp color")]
-// The form of the list is the form of GlowMain_Internal in VL.Stride.TextureFX. The compile in vvvv checks the name Ramp.
-[WantsMips("Texture0, Ramp")]
+// The mips of the input for Blur. The strip on Input 2 comes with its own mips from the patch, so Soften can read them.
+[WantsMips("Texture0")]
 shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLookup
 {
     [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
