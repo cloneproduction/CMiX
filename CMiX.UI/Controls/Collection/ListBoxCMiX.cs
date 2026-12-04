@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Modes;
+using CMiX.UI.Themes;
 using CMiX.UI.Wheel;
 
 namespace CMiX.UI.Controls.Collection
@@ -51,13 +52,13 @@ namespace CMiX.UI.Controls.Collection
             spacing = 0;
             verticalMargin = 0;
 
-            if (!this.TryFindResource("ControlHeightMD", ActualThemeVariant, out var row) || row is not double height)
+            if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var height))
                 return false;
 
-            if (!this.TryFindResource("ListScrollMargin", ActualThemeVariant, out var margin) || margin is not Thickness thickness)
+            if (!ThemeResource.TryGet<Thickness>(this, "ListScrollMargin", out var thickness))
                 return false;
 
-            if (!this.TryFindResource("SpacingItem", ActualThemeVariant, out var space) || space is not double gap)
+            if (!ThemeResource.TryGet<double>(this, "SpacingItem", out var gap))
                 return false;
 
             rowHeight = height;

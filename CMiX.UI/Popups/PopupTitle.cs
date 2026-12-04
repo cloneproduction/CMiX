@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups
 {
@@ -20,17 +21,9 @@ namespace CMiX.UI.Popups
         // The height of the title row, its line and the gap to the content, from the tokens that PopupSurface.axaml uses.
         public static double HeightOf(Control scope)
         {
-            var rule = Resource<Thickness>(scope, "PaddingRule");
-            var gap = Resource<double>(scope, "SpacingItem");
-            return Resource<double>(scope, "ControlHeightMD") + gap + rule.Top + Resource<double>(scope, "SeparatorSize") + rule.Bottom + gap;
-        }
-
-        private static T Resource<T>(Control scope, string key)
-        {
-            if (scope.TryFindResource(key, scope.ActualThemeVariant, out var value) && value is T typed)
-                return typed;
-
-            return default!;
+            var rule = ThemeResource.Get<Thickness>(scope, "PaddingRule", default);
+            var gap = ThemeResource.Get(scope, "SpacingItem", 0d);
+            return ThemeResource.Get(scope, "ControlHeightMD", 0d) + gap + rule.Top + ThemeResource.Get(scope, "SeparatorSize", 0d) + rule.Bottom + gap;
         }
     }
 }

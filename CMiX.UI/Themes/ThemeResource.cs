@@ -13,5 +13,18 @@ namespace CMiX.UI.Themes
 
         public static T Get<T>(Control control, string key, T fallback) where T : struct =>
             control.TryFindResource(key, control.ActualThemeVariant, out var value) && value is T found ? found : fallback;
+
+        // False when the token is missing, for example before the control is in a window.
+        public static bool TryGet<T>(Control control, string key, out T value) where T : struct
+        {
+            if (control.TryFindResource(key, control.ActualThemeVariant, out var resource) && resource is T found)
+            {
+                value = found;
+                return true;
+            }
+
+            value = default;
+            return false;
+        }
     }
 }

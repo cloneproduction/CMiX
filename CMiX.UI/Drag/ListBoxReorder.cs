@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Modes;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Drag
 {
@@ -338,9 +339,7 @@ namespace CMiX.UI.Drag
 
             public override void Render(DrawingContext context)
             {
-                var brush = this.TryFindResource("AccentBrush", out var resource) && resource is IBrush accentBrush
-                    ? accentBrush
-                    : Brushes.Gray;
+                var brush = ThemeResource.Find<IBrush>(this, "AccentBrush") ?? Brushes.Gray;
                 var pen = new Pen(brush, 2);
                 context.DrawLine(pen, new Point(0, LineY), new Point(Bounds.Width, LineY));
             }

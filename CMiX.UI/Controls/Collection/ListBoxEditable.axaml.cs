@@ -10,6 +10,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using CMiX.UI.Drag;
 using CMiX.UI.Positioning;
+using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Collection
 {
@@ -45,10 +46,10 @@ namespace CMiX.UI.Controls.Collection
         // is in a window they are not found, and the list calls this again when it is attached.
         private void UpdateMinHeight()
         {
-            if (!this.TryFindResource("ControlHeightMD", ActualThemeVariant, out var row) || row is not double rowHeight
-                || !this.TryFindResource("ListEditableVisibleItems", ActualThemeVariant, out var count) || count is not int tokenRows
-                || !this.TryFindResource("SpacingItem", ActualThemeVariant, out var spacing) || spacing is not double space
-                || !this.TryFindResource("ListEditablePadding", ActualThemeVariant, out var padding) || padding is not Thickness margin)
+            if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var rowHeight)
+                || !ThemeResource.TryGet<int>(this, "ListEditableVisibleItems", out var tokenRows)
+                || !ThemeResource.TryGet<double>(this, "SpacingItem", out var space)
+                || !ThemeResource.TryGet<Thickness>(this, "ListEditablePadding", out var margin))
                 return;
 
             var rows = MinItemCount > 0 ? MinItemCount : tokenRows;
