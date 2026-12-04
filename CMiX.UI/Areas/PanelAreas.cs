@@ -47,6 +47,8 @@ namespace CMiX.UI.Areas
         private const string SplitterRowOverlapKey = "SplitterRowOverlap";
         private const string SplitterIndicatorSizeKey = "SplitterIndicatorSize";
         private const string SplitLineBrushKey = "OutlineWidgetHoverBrush";
+        internal const string SplitHighlightBrushKey = "RowHoverBrush";
+        private const string SplitHighlightCornerRadiusKey = "CornerRadiusAll";
 
         private static readonly StyledProperty<double> SplitterIndicatorSizeTokenProperty =
             AvaloniaProperty.Register<PanelAreas, double>("SplitterIndicatorSizeToken");
@@ -66,6 +68,7 @@ namespace CMiX.UI.Areas
         private readonly Panel gridLayer = new();
         private readonly Dictionary<Control, ContextMenu> openMenus = new();
         private readonly Border splitLine = new();
+        private readonly Border splitHighlight = new();
         private bool prepared;
         private Point? lastPointer;
         private AreaSplitMode? splitMode;
@@ -141,6 +144,9 @@ namespace CMiX.UI.Areas
         // The line that shows where a split goes while the split mode runs.
         internal Border SplitLine => splitLine;
 
+        // The surface over the area that the split mode splits, while the mode runs.
+        internal Border SplitHighlight => splitHighlight;
+
         // The split mode that runs, or null.
         internal AreaSplitMode? SplitMode => splitMode;
 
@@ -164,6 +170,7 @@ namespace CMiX.UI.Areas
             splitPress = press;
             mode.MoveTo(lastPointer ?? host.Bounds.Center);
             splitLine.IsVisible = true;
+            splitHighlight.IsVisible = true;
             InvalidateArrange();
         }
 
@@ -179,6 +186,7 @@ namespace CMiX.UI.Areas
             splitMode = null;
             splitPress = null;
             splitLine.IsVisible = false;
+            splitHighlight.IsVisible = false;
             InvalidateArrange();
         }
 
@@ -192,7 +200,25 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            splitMode.MoveTo(point);
+            MoveSplitTo(splitMode, point);
+        }
+
+        // The split mode takes the area under the pointer. Over an edge or a gap, the mode keeps its last area and line.
+        private void MoveSplitTo(AreaSplitMode mode, Point point)
+        {
+            var area = AreaUnderPointer;
+            if (area == null)
+            {
+                return;
+            }
+
+            var hostBounds = HostBoundsOf(area, new Rect(Bounds.Size));
+            if (!hostBounds.Contains(point))
+            {
+                return;
+            }
+
+            mode.MoveTo(area, hostBounds, point);
             InvalidateArrange();
         }
 
@@ -288,6 +314,8 @@ namespace CMiX.UI.Areas
 
             if (splitMode != null)
             {
+                splitHighlight.Measure(splitMode.Bounds.Size);
+                splitHighlight.Arrange(splitMode.Bounds);
                 var line = SplitLineBounds(splitMode);
                 splitLine.Measure(line.Size);
                 splitLine.Arrange(line);
@@ -334,8 +362,8 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // The grid layer, the split line and the tokens come at the first attach, because a constructor only assigns fields.
-        // The split line is the last child, so it lies over the grid layer.
+        // The grid layer, the split highlight, the split line and the tokens come at the first attach, because a constructor only assigns fields.
+        // The highlight lies over the grid layer, and the split line is the last child over the highlight.
         private void Prepare()
         {
             if (prepared)
@@ -345,6 +373,9 @@ namespace CMiX.UI.Areas
 
             prepared = true;
             Children.Add(gridLayer);
+            splitHighlight.IsVisible = false;
+            splitHighlight.IsHitTestVisible = false;
+            Children.Add(splitHighlight);
             splitLine.IsVisible = false;
             splitLine.IsHitTestVisible = false;
             Children.Add(splitLine);
@@ -353,6 +384,8 @@ namespace CMiX.UI.Areas
             this.Bind(SplitterRowOverlapTokenProperty, this.GetResourceObservable(SplitterRowOverlapKey));
             this.Bind(SplitterIndicatorSizeTokenProperty, this.GetResourceObservable(SplitterIndicatorSizeKey));
             splitLine.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitLineBrushKey));
+            splitHighlight.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitHighlightBrushKey));
+            splitHighlight.Bind(Border.CornerRadiusProperty, this.GetResourceObservable(SplitHighlightCornerRadiusKey));
             AddHandler(PointerMovedEvent, OnPointerMovedInPanel, RoutingStrategies.Tunnel, handledEventsToo: true);
         }
 

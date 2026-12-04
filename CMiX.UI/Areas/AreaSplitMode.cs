@@ -7,7 +7,7 @@ using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Areas
 {
-    // The placement of a split, as in Blender: a line follows the pointer in the area. A commit splits the area at the line.
+    // The placement of a split, as in Blender: a line follows the pointer in the area under it. A commit splits that area at the line.
     public sealed class AreaSplitMode : IModeTemporary
     {
         private const double Half = 0.5;
@@ -24,12 +24,13 @@ namespace CMiX.UI.Areas
             Least = least;
         }
 
-        public AreaLeaf Area { get; }
+        // The area that a commit splits. It follows the pointer across the areas.
+        public AreaLeaf Area { get; private set; }
 
         public SplitDirection Direction { get; }
 
         // The bounds of the host of the area, in the panel.
-        public Rect Bounds { get; }
+        public Rect Bounds { get; private set; }
 
         // The least size of each of the two new areas.
         public double Least { get; }
@@ -97,6 +98,14 @@ namespace CMiX.UI.Areas
             }
 
             Position = Math.Clamp(position, low, high);
+        }
+
+        // Makes the area the target of the split and puts the line at the point in its host.
+        public void MoveTo(AreaLeaf area, Rect hostBounds, Point pointInPanel)
+        {
+            Area = area;
+            Bounds = hostBounds;
+            MoveTo(pointInPanel);
         }
 
         public void CommitMode()

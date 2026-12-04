@@ -853,12 +853,17 @@ not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. `PanelAr
 the menu and opens it.
 
 A split row does not split at once. It calls `PanelAreas.StartSplit`, and the split mode starts, as in Blender: a line
-follows the pointer inside the area. `AreaSplitMode` (an `IModeTemporary`) holds the position of the line and keeps
-`AreaMinSize` on both sides. The line starts at the last pointer position that the panel saw, or in the middle of the
-area. `PressEndsMode.StartTakingClick` ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` with the ratio
-of the line, and the content under the pointer does not get the click. A right press or Escape cancels, and no menu
-opens. The line is a `Border` of `PanelAreas`, the last child, over the grid layer. Its size is `SplitterIndicatorSize`
-and its brush is `OutlineWidgetHoverBrush`, the brush of an edge under the pointer.
+follows the pointer. The mode starts on the area of the row. The pointer can then move into any area: the area under the
+pointer becomes the target, it gets lighter, and the line goes into it. Over an edge or a gap, the mode keeps its last
+area and line. `AreaSplitMode` (an `IModeTemporary`) holds the target area, the bounds of its host and the position of
+the line, and keeps `AreaMinSize` on both sides. An area too small for two parts gets the line in its middle. The line
+starts at the last pointer position that the panel saw, or in the middle of the area. `PressEndsMode.StartTakingClick`
+ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` on the target area with the ratio of the line, and the
+content under the pointer does not get the click. A right press or Escape cancels, and no menu opens. The highlight and
+the line are two `Border` children of `PanelAreas` over the grid layer, the line last. They take no pointer. The
+highlight covers the host of the target area. Its brush is `RowHoverBrush`, the hover band of a row, and its corners
+are `CornerRadiusAll`. The size of the line is `SplitterIndicatorSize` and its brush is `OutlineWidgetHoverBrush`, the
+brush of an edge under the pointer.
 
 #### The Area entry of every area
 

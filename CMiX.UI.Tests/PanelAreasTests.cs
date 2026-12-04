@@ -660,8 +660,9 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var children = areas.Panel.Children;
-            Assert.Equal(areas.Areas.Leaves(), children.Take(children.Count - 2).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
-            Assert.IsNotType<Border>(children[^2]);
+            Assert.Equal(areas.Areas.Leaves(), children.Take(children.Count - 3).Select(child => Assert.IsType<AreaLeaf>(child.DataContext)));
+            Assert.IsNotType<Border>(children[^3]);
+            Assert.Same(areas.Panel.SplitHighlight, children[^2]);
             Assert.Same(areas.Panel.SplitLine, children.Last());
         }
 
@@ -742,7 +743,62 @@ namespace CMiX.UI.Tests
             Assert.Same(areas.Inspector, areas.Inner.First);
             Assert.Null(areas.Panel.OpenMenuOf(areas.HostOf(areas.Inspector)));
             Assert.False(areas.Panel.SplitLine.IsVisible);
+            Assert.False(areas.Panel.SplitHighlight.IsVisible);
             Assert.Null(areas.Panel.SplitMode);
+        }
+
+        [AvaloniaFact]
+        public void StartSplit_AnArea_ShowsTheHighlightOverItsHostWithTheTokenBrush()
+        {
+            using var areas = ShowWithPointer();
+            var highlight = areas.Panel.SplitHighlight;
+
+            StartSplitOfInspector(areas);
+
+            Assert.True(highlight.IsVisible);
+            Assert.False(highlight.IsHitTestVisible);
+            Assert.Equal(areas.HostOf(areas.Inspector).Bounds, highlight.Bounds);
+            Assert.Same(Tokens.Get<IBrush>(PanelAreas.SplitHighlightBrushKey), highlight.Background);
+            Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
+        }
+
+        [AvaloniaFact]
+        public void PointerMove_IntoAnotherAreaInTheSplitMode_MovesTheLineAndTheHighlightThere()
+        {
+            using var areas = ShowWithPointer();
+            var inspector = areas.HostOf(areas.Inspector);
+            var line = areas.Panel.SplitLine;
+            areas.MoveOver(areas.Tree);
+            areas.Panel.StartSplit(areas.Tree, SplitDirection.Horizontal);
+            Dispatcher.UIThread.RunJobs();
+
+            PointerInput.Move(areas.Window, InInspector(areas, LineOffset));
+
+            Assert.Same(areas.Inspector, Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).Area);
+            Assert.Equal(inspector.Bounds, areas.Panel.SplitHighlight.Bounds);
+            Assert.Equal(InInspector(areas, LineOffset).X, PointerInput.CenterOf(areas.Window, line).X, Tolerance);
+            Assert.Equal(inspector.Bounds.Y, line.Bounds.Y, Tolerance);
+            Assert.Equal(inspector.Bounds.Height, line.Bounds.Height, Tolerance);
+            areas.Panel.SplitMode!.CancelMode();
+        }
+
+        [AvaloniaFact]
+        public void LeftPress_AfterAMoveIntoAnotherArea_SplitsThatAreaAndHidesTheHighlight()
+        {
+            using var areas = ShowWithPointer();
+            areas.MoveOver(areas.Tree);
+            areas.Panel.StartSplit(areas.Tree, SplitDirection.Horizontal);
+            Dispatcher.UIThread.RunJobs();
+            var at = InInspector(areas, LineOffset);
+            PointerInput.Move(areas.Window, at);
+
+            PointerInput.Click(areas.Window, at);
+
+            var split = Assert.IsType<AreaSplit>(areas.Inner.First);
+            Assert.Same(areas.Inspector, split.First);
+            Assert.Same(areas.Tree, areas.Root.First);
+            Assert.False(areas.Panel.SplitHighlight.IsVisible);
+            Assert.False(areas.Panel.SplitLine.IsVisible);
         }
 
         [AvaloniaFact]

@@ -77,6 +77,33 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void MoveTo_AnotherArea_PutsTheLineInItsBoundsAndMakesItTheTarget()
+        {
+            var mode = new Scene().Start(SplitDirection.Horizontal);
+            var other = new AreaLeaf("Tabs");
+            var otherBounds = new Rect(700, 50, 400, 400);
+
+            mode.MoveTo(other, otherBounds, new Point(1000, 999));
+
+            Assert.Same(other, mode.Area);
+            Assert.Equal(otherBounds, mode.Bounds);
+            Assert.Equal(1000, mode.Position);
+            Assert.Equal(0.75, mode.Ratio, 0.0001);
+        }
+
+        [AvaloniaFact]
+        public void MoveTo_AnotherAreaAtAPointOutsideTheLeastSize_ClampsInItsBounds()
+        {
+            var mode = new Scene().Start(SplitDirection.Vertical);
+            var other = new AreaLeaf("Tabs");
+            var otherBounds = new Rect(100, 500, 600, 300);
+
+            mode.MoveTo(other, otherBounds, new Point(0, 0));
+
+            Assert.Equal(otherBounds.Y + Least, mode.Position);
+        }
+
+        [AvaloniaFact]
         public void CommitMode_AfterAMove_SplitsTheTreeAtTheRatioAndEnds()
         {
             var scene = new Scene();
