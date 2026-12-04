@@ -24,6 +24,9 @@ namespace CMiX.Studio.Avalonia.Settings
         // The default values come from InterfaceSettings.
         private static readonly InterfaceSettings Defaults = new();
 
+        // The part of the height that the Tempo area takes in the default tree, from 0 to 1.
+        private const double TempoRowShare = 0.12;
+
         // The hint strip of the keys under the tree. On by default.
         [ObservableProperty]
         private bool showKeyHints = Defaults.ShowKeyHints;
@@ -47,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Settings
                 Areas = TreeOfSidePanels(settings);
         }
 
-        // The tree of the keys of the two side panels: the left panel side by side with the right panel.
+        // The tree of the keys of the two side panels under the Tempo area: the left panel side by side with the right panel.
         private static AreaTree TreeOfSidePanels(InterfaceSettings settings)
         {
             var ratio = Defaults.LeftColumnShare;
@@ -56,7 +59,9 @@ namespace CMiX.Studio.Avalonia.Settings
 
             var left = new AreaLeaf(PanelChoice.OfAreaKey(settings.LeftPanel).Name);
             var right = new AreaLeaf(PanelChoice.NamedOr(settings.RightPanel, PanelChoice.Inspector).Name);
-            return new AreaTree(new AreaSplit(SplitDirection.Horizontal, ratio, left, right));
+            var sidePanels = new AreaSplit(SplitDirection.Horizontal, ratio, left, right);
+            var tempo = new AreaLeaf(PanelChoice.Tempo.Name);
+            return new AreaTree(new AreaSplit(SplitDirection.Vertical, TempoRowShare, tempo, sidePanels));
         }
 
         partial void OnAreasChanged(AreaTree? oldValue, AreaTree newValue)

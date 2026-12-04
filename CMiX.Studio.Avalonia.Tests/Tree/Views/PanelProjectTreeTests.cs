@@ -238,7 +238,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
             TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
-            var hosts = mainWindow.GetVisualDescendants().OfType<PanelSide>().ToList();
+            var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(mainWindow);
             Assert.Equal(2, hosts.Count);
             var view = hosts[active].GetVisualDescendants().OfType<PanelProjectTree>().Single();
             Assert.True(view.Rows.RowOf(viewModel.ProjectTree.Roots[0])!.Focus(NavigationMethod.Tab));
@@ -261,7 +261,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
             TestServiceProviderFactory.ShowChoice(viewModel, PanelChoice.Tree, PanelSidePosition.Right);
             TestServiceProviderFactory.Pump();
-            var hosts = mainWindow.GetVisualDescendants().OfType<PanelSide>().ToList();
+            var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(mainWindow);
             Assert.Equal(2, hosts.Count);
             var firstView = ViewOf(hosts[0]);
             var row = firstView.Rows.RowOf(viewModel.ProjectTree.Roots[0])!;

@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheTreeAndTheTabs_HaveTheSameWidth()
         {
             var (_, window, _) = windows.ShowMainWindow();
-            var columns = RootGridOf(window).ColumnDefinitions;
+            var columns = SidePanelsGridOf(window).ColumnDefinitions;
 
             Assert.True(columns[0].ActualWidth > 0);
             Assert.Equal(columns[0].ActualWidth, columns[2].ActualWidth);
@@ -107,23 +107,25 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, _) = windows.ShowMainWindow();
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var grid = RootGridOf(window);
+            var grid = SidePanelsGridOf(window);
             var splitter = grid.Children.OfType<GridSplitter>().Single();
             return (window, splitter, grid, tree, TestServiceProviderFactory.MainTabControl(window));
         }
 
         private static double Left(Visual control, Visual root) => control.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
-        // The Grid of the split at the root of the areas.
-        private static Grid RootGridOf(Window window)
+        // The Grid of the split of the two side panels, under the Tempo area of the default tree.
+        private static Grid SidePanelsGridOf(Window window)
         {
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
-            return Assert.IsType<Grid>(areas.EdgeOf((AreaSplit)areas.Tree!.Root)!.Parent);
+            var sidePanels = (AreaSplit)((AreaSplit)areas.Tree!.Root).Second;
+            return Assert.IsType<Grid>(areas.EdgeOf(sidePanels)!.Parent);
         }
 
-        // The PanelSide of each area of the split, from left to right.
+        // The PanelSide of each area of the split of the side panels, from left to right.
         private static List<PanelSide> PanelsOf(Grid grid) =>
-            grid.FindAncestorOfType<PanelAreas>()!.GetVisualDescendants().OfType<PanelSide>().OrderBy(panel => Left(panel, grid)).ToList();
+            grid.FindAncestorOfType<PanelAreas>()!.GetVisualDescendants().OfType<PanelSide>()
+                .Where(panel => panel.Choice != ViewModels.PanelChoice.Tempo).OrderBy(panel => Left(panel, grid)).ToList();
 
         private static double Size(string key) => Convert.ToDouble(Application.Current!.FindResource(key));
 
@@ -135,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var leaves = viewModel.Areas.Leaves();
 
             Assert.Same(viewModel.Areas, areas.Tree);
-            Assert.Equal(2, leaves.Count);
+            Assert.Equal(3, leaves.Count);
             Assert.All(leaves, leaf =>
             {
                 var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
@@ -162,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
-            var first = viewModel.Areas.Leaves()[0];
+            var first = viewModel.Areas.Leaves()[1];
             Assert.Equal(ViewModels.PanelChoice.Tree.Name, first.Key);
 
             var split = viewModel.Areas.SplitArea(first, SplitDirection.Horizontal);
@@ -177,7 +179,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
-            var first = viewModel.Areas.Leaves()[0];
+            var first = viewModel.Areas.Leaves()[1];
             var split = viewModel.Areas.SplitArea(first, SplitDirection.Horizontal);
             TestServiceProviderFactory.Pump();
 
@@ -274,7 +276,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 return state;
             }));
             shown.UpdateLayout();
-            return (shown, RootGridOf(shown), file);
+            return (shown, SidePanelsGridOf(shown), file);
         }
 
         private static double LeftShare(Grid grid) =>
@@ -297,7 +299,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var saved = file.Load().Interface;
             Assert.True(LeftShare(grid) > 0.5, "The drag did not move the edge.");
-            Assert.Equal(LeftShare(grid), saved.Areas!.Ratio, 3);
+            Assert.Equal(LeftShare(grid), saved.Areas!.Second!.Ratio, 3);
             Assert.Equal(0.5, saved.LeftColumnShare);
         }
 
@@ -491,8 +493,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var layerNode = viewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
             viewModel.ProjectTree.SelectedNode = layerNode;
             Settle(window);
-            var sides = window.GetVisualDescendants().OfType<PanelSide>()
-                .OrderBy(side => side.TranslatePoint(default, window)!.Value.X).ToList();
+            var sides = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);
             var layerItem = sides[0].GetVisualDescendants().OfType<PanelProjectTree>().Single().Rows.RowOf(layerNode)!;
             layerItem.Focus();
             Settle(window);

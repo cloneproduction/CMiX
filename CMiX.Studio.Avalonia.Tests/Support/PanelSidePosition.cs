@@ -4,9 +4,10 @@
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // The side of the window that a test opens a choice on. The value is the index of its area in AreaTree.Leaves.
+    // The first leaf of the default tree is the Tempo area.
     public enum PanelSidePosition
     {
-        Left,
-        Right,
+        Left = 1,
+        Right = 2,
     }
 }

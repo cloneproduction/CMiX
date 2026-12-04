@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public MainWindow Window { get; init; } = null!;
             public MainViewModel ViewModel { get; init; } = null!;
 
-            public List<PanelSide> Hosts => Window.GetVisualDescendants().OfType<PanelSide>().OrderBy(host => host.TranslatePoint(new Point(0, 0), Window)!.Value.X).ToList();
+            public List<PanelSide> Hosts => Window.GetVisualDescendants().OfType<PanelSide>().Where(host => host.Choice != PanelChoice.Tempo).OrderBy(host => host.TranslatePoint(new Point(0, 0), Window)!.Value.X).ToList();
             public PanelSide Left => Hosts[0];
             public PanelSide Right => Hosts[1];
             public PanelChoice LeftChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Left);
@@ -186,9 +186,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var rows = Screen.RowsOf(screen.Left);
 
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings" }, rows.Select(row => ((PanelChoice)row.DataContext!).Name));
-            Assert.Equal(new[] { "Tree", "Tabs", "Resources", "Inspector", "Settings" }, rows.Select(row => row.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings" }, rows.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, rows.Select(row => ((PanelChoice)row.DataContext!).Name));
+            Assert.Equal(new[] { "Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat" }, rows.Select(row => row.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+            Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, rows.Select(row => row.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         }
 
         [AvaloniaFact]
@@ -400,7 +400,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var host = new PanelSide { Choices = PanelChoice.All, Choice = PanelChoice.Tabs };
 
             Assert.Same(PanelChoice.Tabs, host.Choice);
-            Assert.Equal(5, host.Choices!.Cast<object>().Count());
+            Assert.Equal(6, host.Choices!.Cast<object>().Count());
             host.Choice = PanelChoice.Assets;
             Assert.Same(PanelChoice.Assets, host.Choice);
         }

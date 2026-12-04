@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             var areas = window.FindControl<PanelAreas>("panelAreas")!;
-            var right = viewModel.Areas.Leaves()[1];
+            var right = viewModel.Areas.Leaves()[(int)PanelSidePosition.Right];
             var panel = TestServiceProviderFactory.PanelSideAt(window, PanelSidePosition.Right);
             window.MouseMove(panel.TranslatePoint(new Point(panel.Bounds.Width / 2, panel.Bounds.Height / 2), window)!.Value);
             TestServiceProviderFactory.Pump();

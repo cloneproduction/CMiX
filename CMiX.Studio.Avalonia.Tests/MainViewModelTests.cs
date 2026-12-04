@@ -119,21 +119,21 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.ShowSettingsCommand.Execute(null);
             file.SaveCurrent();
 
-            var areas = file.Load().Interface.Areas!;
-            Assert.Equal("Tree", areas.First!.Choice);
-            Assert.Equal("Settings", areas.Second!.Choice);
+            var sidePanels = file.Load().Interface.Areas!.Second!;
+            Assert.Equal("Tree", sidePanels.First!.Choice);
+            Assert.Equal("Settings", sidePanels.Second!.Choice);
         }
 
         [AvaloniaFact]
-        public void ShowSettingsCommand_ThreeAreas_ShowsTheSettingsInTheLastArea()
+        public void ShowSettingsCommand_FourAreas_ShowsTheSettingsInTheLastArea()
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
             var leaves = viewModel.Areas.Leaves();
-            viewModel.Areas.SplitArea(leaves[0], SplitDirection.Vertical);
+            viewModel.Areas.SplitArea(leaves[1], SplitDirection.Vertical);
 
             viewModel.ShowSettingsCommand.Execute(null);
 
-            Assert.Equal(new[] { "Tree", "Tree", "Settings" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
+            Assert.Equal(new[] { "Tempo", "Tree", "Tree", "Settings" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
         }
 
         [AvaloniaFact]
@@ -141,12 +141,12 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
             var leaves = viewModel.Areas.Leaves();
-            var split = viewModel.Areas.SplitArea(leaves[0], SplitDirection.Vertical);
+            var split = viewModel.Areas.SplitArea(leaves[1], SplitDirection.Vertical);
             ((AreaLeaf)split.Second).Key = PanelChoice.Settings.Name;
 
             viewModel.ShowSettingsCommand.Execute(null);
 
-            Assert.Equal(new[] { "Tree", "Settings", "Inspector" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
+            Assert.Equal(new[] { "Tempo", "Tree", "Settings", "Inspector" }, viewModel.Areas.Leaves().Select(leaf => leaf.Key));
         }
 
         [AvaloniaTheory]

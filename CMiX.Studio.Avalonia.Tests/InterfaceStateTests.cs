@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var settings = new InterfaceSettings();
 
             Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
-            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+            var split = SidePanelsOf(state);
             Assert.Equal(settings.LeftColumnShare, split.Ratio);
             AssertLeaf(settings.LeftPanel, split.First);
             AssertLeaf(settings.RightPanel, split.Second);
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             state.Load();
 
-            Assert.Equal(0.5, Assert.IsType<AreaSplit>(state.Areas.Root).Ratio);
+            Assert.Equal(0.5, SidePanelsOf(state).Ratio);
         }
 
         private InterfaceState LoadFrom(string json)
@@ -151,12 +151,15 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static void AssertLeaf(string key, AreaNode node) => Assert.Equal(key, Assert.IsType<AreaLeaf>(node).Key);
 
+        // The split of the two side panels, under the Tempo area of the default tree.
+        private static AreaSplit SidePanelsOf(InterfaceState state) => Assert.IsType<AreaSplit>(((AreaSplit)state.Areas.Root).Second);
+
         [Fact]
         public void Load_AFileWithNoAreas_GivesTheTreeOfTheSidePanels()
         {
             var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
 
-            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+            var split = SidePanelsOf(state);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
             Assert.Equal(0.3, split.Ratio);
             AssertLeaf("Assets", split.First);
@@ -164,11 +167,14 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void Load_AFileWithNothing_GivesTheTreeAndTheInspectorAtHalf()
+        public void Load_AFileWithNothing_GivesTheTempoOnTopAndTheTreeAndTheInspectorBelow()
         {
             var state = LoadFrom("{ }");
 
-            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+            var root = Assert.IsType<AreaSplit>(state.Areas.Root);
+            Assert.Equal(SplitDirection.Vertical, root.Direction);
+            AssertLeaf("Tempo", root.First);
+            var split = SidePanelsOf(state);
             Assert.Equal(SplitDirection.Horizontal, split.Direction);
             Assert.Equal(0.5, split.Ratio);
             AssertLeaf("Tree", split.First);
@@ -207,14 +213,14 @@ namespace CMiX.Studio.Avalonia.Tests
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             var state = new InterfaceState(file);
             state.Load();
-            var right = (AreaLeaf)((AreaSplit)state.Areas.Root).Second;
+            var right = (AreaLeaf)SidePanelsOf(state).Second;
 
             state.Areas.SplitArea(right, SplitDirection.Vertical);
             file.SaveCurrent();
 
             var loaded = new InterfaceState(file);
             loaded.Load();
-            var nested = Assert.IsType<AreaSplit>(((AreaSplit)loaded.Areas.Root).Second);
+            var nested = Assert.IsType<AreaSplit>(SidePanelsOf(loaded).Second);
             Assert.Equal(SplitDirection.Vertical, nested.Direction);
             AssertLeaf("Inspector", nested.First);
             AssertLeaf("Inspector", nested.Second);
@@ -242,13 +248,13 @@ namespace CMiX.Studio.Avalonia.Tests
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             var state = new InterfaceState(file);
             state.Load();
-            var split = (AreaSplit)state.Areas.Root;
+            var split = SidePanelsOf(state);
             state.Areas.SplitArea((AreaLeaf)split.First, SplitDirection.Vertical);
             var nested = (AreaSplit)split.First;
 
             ((AreaLeaf)nested.Second).Key = "Assets";
 
-            Assert.Equal("Assets", file.Current.Interface.Areas!.First!.Second!.Choice);
+            Assert.Equal("Assets", file.Current.Interface.Areas!.Second!.First!.Second!.Choice);
         }
 
         [Fact]
@@ -297,7 +303,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             var state = new InterfaceState(file);
             state.Load();
-            var split = (AreaSplit)state.Areas.Root;
+            var split = SidePanelsOf(state);
             var right = (AreaLeaf)split.Second;
             state.Areas.JoinArea(split, AreaSide.First);
             file.Current.Interface.Areas = null;

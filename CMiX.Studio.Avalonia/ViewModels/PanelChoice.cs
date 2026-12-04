@@ -27,8 +27,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public static PanelChoice Assets { get; } = new AssetsPanelChoice();
         public static PanelChoice Inspector { get; } = new InspectorPanelChoice();
         public static PanelChoice Settings { get; } = new SettingsPanelChoice();
+        public static PanelChoice Tempo { get; } = new TempoPanelChoice();
 
-        public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings };
+        public static IReadOnlyList<PanelChoice> All { get; } = new[] { Tree, Tabs, Assets, Inspector, Settings, Tempo };
 
         // The choice with this Name. A name that no choice has gives the fallback.
         public static PanelChoice NamedOr(string? name, PanelChoice fallback)

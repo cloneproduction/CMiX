@@ -123,6 +123,15 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Choice_Tempo_ShowsThePanelTempoOfTheContext()
+        {
+            var screen = Show(PanelChoice.Tempo);
+
+            var tempo = Assert.Single(screen.Left.GetVisualDescendants().OfType<PanelTempo>());
+            Assert.Same(screen.ViewModel.Tempo, tempo.DataContext);
+        }
+
+        [AvaloniaFact]
         public void Wheel_PlainOverThePicker_KeepsTheChoice()
         {
             var screen = Show(PanelChoice.Tabs);

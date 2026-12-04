@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CommunityToolkit.Mvvm.Input;
 
@@ -92,14 +93,14 @@ namespace CMiX.Studio.Avalonia.Views
                 && focused is not PanelProjectTree && focused.FindAncestorOfType<PanelProjectTree>() == null;
         }
 
-        // The visible side panels, from left to right.
+        // The visible side panels, from left to right. A Tempo panel is not in the cycle.
         public IReadOnlyList<PanelSide> Panels()
         {
             if (window is not { } top)
                 return new List<PanelSide>();
 
             return top.GetVisualDescendants().OfType<PanelSide>()
-                .Where(panel => panel.IsEffectivelyVisible)
+                .Where(panel => panel.IsEffectivelyVisible && panel.Choice != PanelChoice.Tempo)
                 .OrderBy(panel => panel.TranslatePoint(default, top)?.X ?? 0)
                 .ToList();
         }

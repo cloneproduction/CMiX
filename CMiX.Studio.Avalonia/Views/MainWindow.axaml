@@ -99,17 +99,6 @@
             <Menus:MenuMain DataContext="{Binding MainMenu}" />
         </DockPanel>
 
-        <!-- The tempo strip, under the menu. -->
-        <Border Padding="{DynamicResource PaddingPanels}" DockPanel.Dock="Top">
-            <ui:BorderPositioned
-                MaxWidth="{DynamicResource TempoStripMaxWidth}"
-                Padding="{DynamicResource PaddingPanel}"
-                Background="{DynamicResource SurfaceCardBrush}"
-                BorderBrush="{DynamicResource OutlinePanelBrush}">
-                <Views:PanelTempo DataContext="{Binding Tempo}" />
-            </ui:BorderPositioned>
-        </Border>
-
         <!-- The tree of areas (InterfaceState.Areas). Each area shows the PanelChoice that the user picks with the icon button at its top.
              The leaf is the data context of the area. The MainViewModel is the data context of the window. -->
         <Border Padding="{DynamicResource PaddingPanels}" DockPanel.Dock="Top">

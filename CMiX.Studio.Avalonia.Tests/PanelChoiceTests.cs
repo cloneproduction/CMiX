@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.IsType<TreePanelChoice>(PanelChoice.Tree);
             Assert.Equal(0, all.IndexOf(PanelChoice.Tree));
             Assert.Equal("Tree", PanelChoice.Tree.Name);
-            Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings }, all);
+            Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo }, all);
         }
     }
 }

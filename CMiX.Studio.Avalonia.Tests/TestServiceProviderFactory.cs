@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.DependencyInjection;
@@ -129,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public static void ShowChoice(Views.MainWindow window, PanelChoice choice, PanelSidePosition position) =>
             ShowChoice((MainViewModel)window.DataContext!, choice, position);
 
-        // The area of the side is the leaf at the index of the side, in reading order: Left is the first leaf, Right the second.
+        // The area of the side is the leaf at the index of the side, in reading order: Left is the second leaf, Right the third.
         public static void ShowChoice(MainViewModel viewModel, PanelChoice choice, PanelSidePosition position)
         {
             viewModel.Areas.Leaves()[(int)position].Key = choice.Name;
@@ -147,5 +148,11 @@ namespace CMiX.Studio.Avalonia.Tests
             var areas = window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;
             return (Views.PanelSide)areas.HostOf(viewModel.Areas.Leaves()[(int)position])!.Child!;
         }
+
+        // The side panels of the window from left to right. The Tempo area is not a side panel.
+        public static List<Views.PanelSide> SidePanelsFromLeftToRight(Visual window) =>
+            window.GetVisualDescendants().OfType<Views.PanelSide>()
+                .Where(side => side.Choice != PanelChoice.Tempo)
+                .OrderBy(side => side.TranslatePoint(default, window)!.Value.X).ToList();
     }
 }

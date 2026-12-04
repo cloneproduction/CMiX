@@ -46,8 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = TreeMainScreen.Show(windows, layers: 1);
 
-            var hosts = window.GetVisualDescendants().OfType<PanelSide>()
-                .OrderBy(host => host.TranslatePoint(default, window)!.Value.X).ToList();
+            var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);
             screen = new Screen(window, viewModel, hosts[0], hosts[1]);
             screen.Tree.SelectedNode = screen.LayerNode;
             Settle(window);
