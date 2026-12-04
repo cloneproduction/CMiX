@@ -185,6 +185,25 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void RightPress_DuringAStroke_LeavesNoUndoStep()
+        {
+            var screen = Show();
+            var before = screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList();
+            screen.Undo.Clear();
+
+            screen.Down(screen.ButtonOf(screen.LayerNode(0), "visibility"));
+            screen.MoveTo(screen.ButtonOf(screen.LayerNode(3), "visibility"));
+            Assert.NotEqual(before, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            var at = screen.CenterOf(screen.ButtonOf(screen.LayerNode(3), "visibility"));
+            screen.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            screen.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            screen.Up(screen.ButtonOf(screen.LayerNode(3), "visibility"));
+
+            Assert.Equal(before, screen.Layers.Select(layer => layer.PrefabService.Visibility.Value).ToList());
+            Assert.False(screen.Undo.CanUndo);
+        }
+
+        [AvaloniaFact]
         public void Click_AToggle_TogglesOnceInOneUndoStep()
         {
             var screen = Show();

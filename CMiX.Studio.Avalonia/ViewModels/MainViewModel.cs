@@ -108,6 +108,8 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public IDisposable BeginUndoCapture() => _undoManager.Capture();
 
+        public StrokeUndoScope BeginStrokeCapture() => new(_undoManager.Capture());
+
         // The tree of areas of the window, from InterfaceState. A change is saved there.
         public CMiX.UI.Areas.AreaTree Areas => Interface.Areas;
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -9,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
+using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Drag
 {
@@ -17,6 +19,7 @@ namespace CMiX.UI.Drag
     // toggles the button (the group puts the button in ClickMode.Press). The state of the button after the press is
     // the state that the stroke paints on every button of the same group that the pointer passes over.
     // The stroke ends when the mouse button is released or the first button loses the pointer.
+    // A right press or Escape cancels the stroke: every changed button gets back its old state.
     // BeginStroke opens a scope before the first button toggles; the scope is disposed after the last button changed.
     public class ToggleDragBehavior : Behavior<Control>
     {
@@ -27,11 +30,11 @@ namespace CMiX.UI.Drag
         private string? group;
         private bool paintValue;
         private Point last;
-        private IDisposable? strokeScope;
+        private Stroke? stroke;
 
-        public Func<IDisposable?>? BeginStroke { get; set; }
+        public Func<IStrokeScope?>? BeginStroke { get; set; }
 
-        public bool IsStroking => first != null;
+        public bool IsStroking => stroke != null;
 
         protected override void OnAttached()
         {
@@ -46,7 +49,7 @@ namespace CMiX.UI.Drag
 
         protected override void OnDetaching()
         {
-            EndStroke();
+            stroke?.CommitMode();
             if (AssociatedObject != null)
             {
                 AssociatedObject.RemoveHandler(InputElement.PointerPressedEvent, OnPressed);
@@ -58,12 +61,13 @@ namespace CMiX.UI.Drag
         }
 
         // The press is not handled here: the button toggles on it, and the other handlers of the window see it as before.
+        // A right press is left to the PressEndsMode of the stroke, which cancels it.
         private void OnPressed(object? sender, PointerPressedEventArgs e)
         {
-            EndStroke();
-
-            if (AssociatedObject == null || !e.GetCurrentPoint(AssociatedObject).Properties.IsLeftButtonPressed)
+            if (AssociatedObject == null || e.GetCurrentPoint(AssociatedObject).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
                 return;
+
+            stroke?.CommitMode();
 
             if (GroupButtonAt(e.Source as Visual, null) is not { } button)
                 return;
@@ -73,17 +77,18 @@ namespace CMiX.UI.Drag
             paintValue = !(button.IsChecked ?? false);
             last = e.GetPosition(AssociatedObject);
             button.PointerCaptureLost += OnFirstCaptureLost;
-            strokeScope = BeginStroke?.Invoke();
+            stroke = Stroke.Start(this, AssociatedObject, BeginStroke?.Invoke());
+            stroke.Keep(button, !paintValue);
         }
 
         private void OnMoved(object? sender, PointerEventArgs e)
         {
-            if (first == null || AssociatedObject == null)
+            if (stroke == null || AssociatedObject == null)
                 return;
 
             if (!e.GetCurrentPoint(AssociatedObject).Properties.IsLeftButtonPressed)
             {
-                EndStroke();
+                stroke.CommitMode();
                 return;
             }
 
@@ -99,21 +104,24 @@ namespace CMiX.UI.Drag
         private void OnReleased(object? sender, PointerReleasedEventArgs e)
         {
             if (e.InitialPressMouseButton == MouseButton.Left)
-                EndStroke();
+                stroke?.CommitMode();
         }
 
-        private void OnFirstCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndStroke();
+        private void OnFirstCaptureLost(object? sender, PointerCaptureLostEventArgs e) => stroke?.CommitMode();
 
         // Sets the button at the point to the painted state. The first button is not touched: the press did it.
         private void Paint(Point point)
         {
-            if (AssociatedObject is not IInputElement root)
+            if (AssociatedObject is not IInputElement root || stroke == null)
                 return;
 
             if (GroupButtonAt(root.InputHitTest(point) as Visual, group) is { } button
                 && !ReferenceEquals(button, first)
                 && button.IsChecked != paintValue)
+            {
+                stroke.Keep(button, button.IsChecked);
                 button.IsChecked = paintValue;
+            }
         }
 
         // The toggle button with a group that holds the visual. With a group name, only a button of that group counts.
@@ -134,17 +142,68 @@ namespace CMiX.UI.Drag
             return null;
         }
 
-        private void EndStroke()
+        private void ClearStroke()
         {
-            if (first == null)
-                return;
-
-            first.PointerCaptureLost -= OnFirstCaptureLost;
+            if (first != null)
+                first.PointerCaptureLost -= OnFirstCaptureLost;
             first = null;
             group = null;
-            var scope = strokeScope;
-            strokeScope = null;
-            scope?.Dispose();
+            stroke = null;
+        }
+
+        // One stroke. It keeps the old state of each button it changed. A commit disposes the scope. A cancel puts back the old states and reverts the scope.
+        private sealed class Stroke : IModeTemporary
+        {
+            private readonly ToggleDragBehavior behavior;
+            private readonly IStrokeScope? scope;
+            private readonly Dictionary<ToggleButton, bool?> oldStates = new();
+            private PressEndsMode? pressEnds;
+            private bool ended;
+
+            private Stroke(ToggleDragBehavior behavior, IStrokeScope? scope)
+            {
+                this.behavior = behavior;
+                this.scope = scope;
+            }
+
+            public static Stroke Start(ToggleDragBehavior behavior, Control owner, IStrokeScope? scope)
+            {
+                var stroke = new Stroke(behavior, scope);
+                stroke.pressEnds = PressEndsMode.StartTakingClick(owner, stroke);
+                return stroke;
+            }
+
+            public bool IsInMode => !ended;
+
+            public void Keep(ToggleButton button, bool? oldState) => oldStates.TryAdd(button, oldState);
+
+            public void CommitMode()
+            {
+                if (ended)
+                    return;
+
+                End();
+                scope?.Dispose();
+            }
+
+            public void CancelMode()
+            {
+                if (ended)
+                    return;
+
+                foreach (var (button, oldState) in oldStates)
+                    button.IsChecked = oldState;
+                End();
+                scope?.Revert();
+            }
+
+            private void End()
+            {
+                ended = true;
+                pressEnds?.Dispose();
+                pressEnds = null;
+                behavior.ClearStroke();
+            }
         }
     }
 }

@@ -306,13 +306,63 @@ namespace CMiX.UI.Tests
             Assert.False(rows.Visibility[3].IsChecked);
         }
 
-        private sealed class LoggedScope : IDisposable
+        [AvaloniaFact]
+        public void RightPress_DuringAStroke_GivesBackTheToggles()
+        {
+            var rows = Show();
+            rows.Visibility[2].IsChecked = true;
+            var log = new List<string>();
+            rows.Behavior.BeginStroke = () => new LoggedScope(() => log.Add("disposed"), () => log.Add("reverted"));
+
+            rows.Down(rows.Visibility[0]);
+            rows.MoveTo(rows.Visibility[3]);
+            rows.Window.MouseDown(rows.CenterOf(rows.Visibility[3]), MouseButton.Right, RawInputModifiers.LeftMouseButton);
+
+            Assert.False(rows.Behavior.IsStroking);
+            Assert.Equal(new bool?[] { false, false, true, false, false }, rows.Visibility.Select(button => button.IsChecked));
+            Assert.Equal(new[] { "reverted" }, log);
+
+            rows.Window.MouseUp(rows.CenterOf(rows.Visibility[3]), MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            rows.MoveTo(rows.Visibility[4]);
+            rows.Up(rows.Visibility[4]);
+            Assert.False(rows.Visibility[4].IsChecked);
+            Assert.Equal(new[] { "reverted" }, log);
+        }
+
+        [AvaloniaFact]
+        public void Escape_DuringAStroke_GivesBackTheToggles()
+        {
+            var rows = Show();
+            var log = new List<string>();
+            rows.Behavior.BeginStroke = () => new LoggedScope(() => log.Add("disposed"), () => log.Add("reverted"));
+
+            rows.Down(rows.Visibility[0]);
+            rows.MoveTo(rows.Visibility[2]);
+            rows.Window.KeyPress(Key.Escape, RawInputModifiers.LeftMouseButton, PhysicalKey.Escape, null);
+
+            Assert.False(rows.Behavior.IsStroking);
+            Assert.All(rows.Visibility, button => Assert.False(button.IsChecked));
+            Assert.Equal(new[] { "reverted" }, log);
+        }
+
+        private sealed class LoggedScope : IStrokeScope
         {
             private readonly Action onDispose;
+            private readonly Action onRevert;
 
-            public LoggedScope(Action onDispose) => this.onDispose = onDispose;
+            public LoggedScope(Action onDispose) : this(onDispose, () => { })
+            {
+            }
+
+            public LoggedScope(Action onDispose, Action onRevert)
+            {
+                this.onDispose = onDispose;
+                this.onRevert = onRevert;
+            }
 
             public void Dispose() => onDispose();
+
+            public void Revert() => onRevert();
         }
     }
 }
