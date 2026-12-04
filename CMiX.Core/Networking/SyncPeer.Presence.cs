@@ -27,10 +27,10 @@ namespace CMiX.Core.Networking
                 if (tick.Tail > TailId || behindTail) TailId = tick.Tail;
                 if (tick.Peers != null) ReplacePeers(tick.Peers);
                 // The recovery sees the same gap, so the check skips while it runs.
-                gap = IsJoined && !Volatile.Read(ref _recovering) && (behindTail || HasGap(tick.SnapshotId, tick.Oldest));
+                gap = IsJoined && !Volatile.Read(ref _recovering) && (behindTail || HasGap(tick.SnapshotID, tick.Oldest));
 
                 // The store lost the snapshot, for example after a restart. The writer makes a new one.
-                if (IsJoined && _compactor != null && tick.SnapshotId == StreamPosition.Zero)
+                if (IsJoined && _compactor != null && tick.SnapshotID == StreamPosition.Zero)
                     _compactor.Request();
             }).ConfigureAwait(false);
 

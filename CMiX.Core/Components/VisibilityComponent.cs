@@ -11,12 +11,12 @@ namespace CMiX.Core.Components
     {
         public VisibilityComponent(Guid controlId, GenericValue<bool> visible, GenericValue<bool> solo)
         {
-            ControlId = controlId;
+            ControlID = controlId;
             Visible = visible;
             Solo = solo;
         }
 
-        public Guid ControlId { get; }
+        public Guid ControlID { get; }
         public GenericValue<bool> Visible { get; }
         public GenericValue<bool> Solo { get; }
         public bool IsVisible => !Visible.Value;

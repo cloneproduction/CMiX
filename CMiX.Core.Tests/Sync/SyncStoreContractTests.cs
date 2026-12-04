@@ -277,7 +277,7 @@ namespace CMiX.Core.Tests.Sync
             var peers = await store.ListPeersAsync();
 
             var peer = Assert.Single(peers);
-            Assert.Equal("peer-1", peer.PeerId);
+            Assert.Equal("peer-1", peer.PeerID);
             Assert.Equal("Studio", peer.Name);
             Assert.Equal("studio", peer.Role);
             Assert.Equal("desk", peer.Host);

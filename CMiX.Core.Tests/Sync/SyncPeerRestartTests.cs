@@ -488,7 +488,7 @@ namespace CMiX.Core.Tests.Sync
         }
 
         // The presence tick replaces Peers on its own thread. Copy it again when the copy fails.
-        private static string[] PeerIds(SyncPeer peer) => PeersOf(peer).Select(info => info.PeerId).ToArray();
+        private static string[] PeerIds(SyncPeer peer) => PeersOf(peer).Select(info => info.PeerID).ToArray();
 
         // Stop cancels the follower source that a join can stop at the same time. A disposed source
         // would throw on the thread of the user.

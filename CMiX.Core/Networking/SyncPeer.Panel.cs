@@ -9,7 +9,7 @@ namespace CMiX.Core.Networking
 {
     public partial class SyncPeer
     {
-        public Guid PeerId { get; } = Guid.NewGuid();
+        public Guid PeerID { get; } = Guid.NewGuid();
         public SyncOptions Options { get; private set; }
         public string Name => Options?.PeerName ?? string.Empty;
         public string Role => Options?.Role ?? string.Empty;

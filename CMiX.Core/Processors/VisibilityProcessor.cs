@@ -74,12 +74,12 @@ namespace CMiX.Core.Processors
         {
             var soloedItems = components.Values
                 .Where(component => component.IsSoloed)
-                .Select(component => repository.GetControl(component.ControlId))
+                .Select(component => repository.GetControl(component.ControlID))
                 .Where(control => control != null)
                 .ToList();
             ListenTo(ListsOf(soloedItems));
             mutedBySolo = SiblingsOf(soloedItems);
-            VisibleIds = components.Values.Where(component => component.IsVisible && !mutedBySolo.Contains(component.ControlId)).Select(component => component.ControlId).ToArray();
+            VisibleIds = components.Values.Where(component => component.IsVisible && !mutedBySolo.Contains(component.ControlID)).Select(component => component.ControlID).ToArray();
             Changed?.Invoke();
         }
 
