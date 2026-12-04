@@ -8,12 +8,14 @@ Source: [docs/pattern-audit.md](../pattern-audit.md). Date: 2026-12-03. Status: 
 |---|---|---|
 | 1. Bugs: done | 1.1 (2), 1.2 (2), 1.3 (1) | 6: keep `LocalReflection` unsaved |
 | 2. Cheap guards: done | 2.1 (1), 2.2 (2), 2.3 (3), 2.4 (4), 2.5 (3), 2.5b (2), 2.6a (3), 2.6b (2) | 7: rename the converters. 3: Escape as in Blender |
-| 3. Core before the node graph | 3.1 (1), 3.2 (3), 3.3 (3), 3.5 (2), 3.6 (1), 3.7a to d (3, 2, 2, 1), 3.8 (2), 3.9 (2), 3.10 (3) | 3.1: question 1. 3.7: question 4. 3.8: question 8 |
+| 3. Core | 3.1 (1), 3.2 (3), 3.5 (2), 3.6 (1), 3.8 (2), 3.9 (2), 3.10 (3). 3.3, 3.4 and 3.7 are dropped | 3.1: question 1. 3.8: question 8 |
 | 4. Sync | 4.1 (1), 4.2 (2), 4.3 (3), 4.4 (2), 4.5 (2), 4.6 (2) | none |
 | 5. Studio | 5.1 (3), 5.2 (2), 5.3 (1), 5.4 (3), 5.5 (3) | 5.1: question 2 |
 | 6. Rule breaks | 6.1 (2), 6.2 (2), 6.3 (1) | 6.1: question 5 |
 
-Order inside a phase: 2.4 after 2.3, 2.6 after 2.5, 3.2 after 1.1 and 3.1, 3.9 after 3.6, 4.1 then 4.2 then 4.3 then 4.5, 5.3 after 5.1, 6.2 with 3.7.
+Order inside a phase: 2.4 after 2.3, 2.6 after 2.5, 3.2 after 1.1 and 3.1, 3.9 after 3.6, 4.1 then 4.2 then 4.3 then 4.5, 5.3 after 5.1.
+
+The owner decided on 2026-12-04: CMiX gets no node graph. The steps that only served the graph are dropped.
 
 ## Rules for every step
 
@@ -35,7 +37,7 @@ Each question blocks only the step that names it.
 1. Step 3.1: the verb pair of the base model helpers. Candidates: `PopulateBaseModel` and `LoadBaseModel` (3 classes use it), or `FillBaseModel` and `ReadBaseModel` (2 classes).
 2. Step 5.1: the name of the shared list actions now in `TreeEdit`. Candidates: `ListEdit`, `ListActions`, keep `TreeEdit`.
 3. Step 2.5: Blender cancels every modal operator with Escape and with a right press, and a cancelled value drag restores the value. Does a value drag in CMiX do the same?
-4. Step 3.7: are the modulatable inputs typed (float, int, bool) now, or float only until the node graph?
+4. Step 3.7: dropped with the node graph.
 5. Step 6.1: the names of the two start methods of the engine, for example `StartAsEngineInline` and `StartAsEngineOnQueue`.
 6. Step 1.1: `LocalReflection` has a name, a visibility and a solo that are never saved. Save them (a new JSON key), or keep them unsaved?
 7. Step 2.3: the two sync converters take a `SyncPhase`. Rename them (`SyncPhaseToIsConnectingConverter`) or keep the names?
@@ -242,7 +244,7 @@ pressEnds = PressEndsMode.StartTakingClick(owner, stroke);
 - The resize (`ListBoxCMiX.cs:158-190`) keeps `Bd.Height` at the press. Cancel sets it back. A lost capture commits, as today.
 - Tests: a new `ListBoxCMiXTests.RightPress_DuringAResize_GivesBackTheHeight`.
 
-## Phase 3: Core before the node graph
+## Phase 3: Core
 
 ### 3.1 One verb pair for the base model helpers (cx 1, question 1)
 
@@ -268,7 +270,10 @@ protected void PopulateBeatModel(IBeatTimedModulatorModel model) { PopulateBaseM
   `ModulatorBase` pair for `ID` and `PrefabService`, so all 13 modulators share one helper.
 - Tests: `ControlRoundTripTests`, `ModulatorTests`, `ProjectFileCompatibilityTests`.
 
-### 3.3 A prefab lists its parts once (cx 3)
+### 3.3 A prefab lists its parts once: dropped
+
+Its main use was a walk of the project for the node graph. Without the graph, 7 setters get shorter, and that is too small for a step.
+The text below stays for a later need.
 
 ```csharp
 // Layer.cs, before
@@ -316,7 +321,10 @@ public Guid ID { get => _id; set => SetId(ref _id, value, _registry); }
   The engine patch reads `MasterBeat` only as a property.
 - Tests: `ControlRegistryTests`, `ControlRoundTripTests`, `ResetTests`, `UndoManagerTests`, `ProjectSnapshotTests`, `MasterBeatTempoTests`.
 
-### 3.7 One way to declare modulatable inputs (cx 4, question 4)
+### 3.7 One way to declare modulatable inputs: dropped
+
+The node graph needed a typed list of the inputs of each prefab. Without the graph, the cost (36 files, 4 commits) is higher than the gain.
+The text below stays for a later need.
 
 ```csharp
 // TranslateModifier, before
@@ -566,20 +574,22 @@ private void AddAtTarget() => Views.ActiveView()?.AddAtTarget();
 | Step | Cx | Change |
 |---|---|---|
 | 6.1 | 2 | `SyncPeerStartup.StartAsEngine(options, queue = null, readBatch = 256)` becomes two named methods: one applies inline (the Console), one takes the queue and the read batch (`EngineHost`). `EngineHost.Start(options, readBatch = 256)` changes the same way. The names are a question for the owner. No VL patch calls them. Tests: `EngineHostTests` |
-| 6.2 | 2 | `PrefabManager(reorderFactory = null)`: `AddCMiXCore` registers a `ManagerReorderFactory` that returns null, and `AddCMiXStudio` replaces it. The engine resolves `PrefabManager` through DI, so the default null is what it needs today (`EngineHostTests.Start_OfAHost_ResolvesPrefabManagerWithoutAManagerReorder`). `Modifier(nestedBindables = null)` goes with 3.7: 8 subclasses pass none, 10 pass one. Tests: `EngineHostTests`, `ModifierTests` |
+| 6.2 | 2 | `PrefabManager(reorderFactory = null)`: `AddCMiXCore` registers a `ManagerReorderFactory` that returns null, and `AddCMiXStudio` replaces it. The engine resolves `PrefabManager` through DI, so the default null is what it needs today (`EngineHostTests.Start_OfAHost_ResolvesPrefabManagerWithoutAManagerReorder`). `Modifier(nestedBindables = null)`: 8 subclasses pass none, 10 pass one. The 8 pass an empty list. Tests: `EngineHostTests`, `ModifierTests` |
 | 6.3 | 1 | `CMiX.Console/Program.cs` loses its mutable static field `_pendingLine`, shared by the timer and `PropertyChanged`. `PrintInterval` is a static readonly constant and stays |
 
 The static state of the popups (`PopupPressDrag`, `OutsideClick`) is part of `popup-places-plan.md`, not of this plan.
 "Constructors only assign fields" breaks in 9 classes. It needs one design decision for two-phase init, so it is held.
 
-## Held until the node graph starts
+## Held
+
+The node graph is dropped. Each item waits for its own trigger.
 
 | Item | Trigger |
 |---|---|
-| Command registry with one keymap route | The graph editor needs its own key scope |
+| Command registry with one keymap route | A second editor with its own key scope |
 | `ControlReference<T>` for links by Guid | The modulator pool |
 | `PrefabCatalog` (kinds, models, labels) | The pool lists the modulator kinds |
-| `MessageMoveItem` by item id (wire change) | Engine input or many graph messages |
+| `MessageMoveItem` by item id (wire change) | Engine input |
 | `ModelWatch` base behavior, input parts base | The second view of that shape |
 | View state out of Core (`IsExpanded` is saved) | Owner decision |
 | A joined old peer can compact a newer snapshot back to protocol 1. The update flag stays until `Stop` | The first protocol 2 |
