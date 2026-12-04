@@ -13,6 +13,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Managers;
 using Microsoft.Extensions.DependencyInjection;

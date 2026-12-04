@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
+using CMiX.Studio.Avalonia.Views.Controls;
 
 namespace CMiX.Studio.Avalonia.Views
 {

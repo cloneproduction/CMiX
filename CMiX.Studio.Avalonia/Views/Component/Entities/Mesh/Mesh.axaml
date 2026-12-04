@@ -33,37 +33,37 @@
                 <Views:Text3D DataContext="{Binding Text3DSettings}" />
             </Border>
 
-            <Views:MeshBox 
+            <Controls:MeshBox 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Box}}"/>
 
-            <Views:MeshSphere 
+            <Controls:MeshSphere 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Sphere}}"/>
 
-            <Views:MeshTorus 
+            <Controls:MeshTorus 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Torus}}"/>
 
-            <Views:MeshCone 
+            <Controls:MeshCone 
                 IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Cone}}"/>
 
-             <Views:MeshCylinder 
+             <Controls:MeshCylinder 
                  IsVisible="{Binding MeshTypeSelector.Value, 
                  Converter={x:Static ui:EnumMatchConverter.Instance}, 
                  ConverterParameter={x:Static ViewModels:MeshType.Cylinder}}"/>
 
-             <Views:MeshPlane 
+             <Controls:MeshPlane 
                  IsVisible="{Binding MeshTypeSelector.Value, 
                  Converter={x:Static ui:EnumMatchConverter.Instance}, 
                  ConverterParameter={x:Static ViewModels:MeshType.Plane}}"/>
 
-             <Views:MeshFile 
+             <Controls:MeshFile 
                  IsVisible="{Binding MeshTypeSelector.Value, 
                  Converter={x:Static ui:EnumMatchConverter.Instance}, 
                  ConverterParameter={x:Static ViewModels:MeshType.FromFile}}"/>

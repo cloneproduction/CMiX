@@ -1,0 +1,40 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.ListComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    d:DesignHeight="450">
+
+    <Border >
+        <DockPanel >
+
+            <Controls:ToolbarComposable 
+                Background="{DynamicResource SurfaceCardBrush}"
+                DockPanel.Dock="Bottom" 
+                Padding="{DynamicResource PaddingTight}"/>
+
+            <Border DockPanel.Dock="Bottom"
+                    Background="{DynamicResource SurfacePanelBrush}"
+                    Padding="{DynamicResource PaddingSection}"
+                    IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}">
+                <Controls:SettingsComposable DataContext="{Binding SelectedItem}" />
+            </Border>
+
+            <ListBox
+                DockPanel.Dock="Top"
+                ui:ListBoxReorder.Target="{Binding ManagerReorder}"
+                ItemsSource="{Binding ManagerData.Items}"
+                SelectedItem="{Binding SelectedItem}"
+                Theme="{StaticResource ListBoxComposable}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Controls:RowComposable DragHandleIsPressed="{Binding $parent[ListBox].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Border>
+</UserControl>

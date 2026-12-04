@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Collection;

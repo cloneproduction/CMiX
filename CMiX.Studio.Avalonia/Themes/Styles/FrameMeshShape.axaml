@@ -1,15 +1,15 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ControlTheme x:Key="{x:Type Views:FrameMeshShape}" TargetType="Views:FrameMeshShape">
+    <ControlTheme x:Key="{x:Type Controls:FrameMeshShape}" TargetType="Controls:FrameMeshShape">
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-                    <Views:ScaleOffset />
+                    <Controls:ScaleOffset />
 
                     <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
 

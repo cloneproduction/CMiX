@@ -1,11 +1,11 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ControlTheme x:Key="{x:Type Views:SectionEntityModifiers}" TargetType="Views:SectionEntityModifiers">
+    <ControlTheme x:Key="{x:Type Controls:SectionEntityModifiers}" TargetType="Controls:SectionEntityModifiers">
         <Setter Property="IconBrush" Value="{DynamicResource CategoryModifierBrush}" />
         <Setter Property="Manager" Value="{Binding ModifierManager}" />
         <Setter Property="IsExpanded" Value="{Binding ModifierManagerIsExpanded, Mode=TwoWay}" />
@@ -18,16 +18,16 @@
                     Count="{Binding Manager.ManagerData.Items.Count, RelativeSource={RelativeSource TemplatedParent}}"
                     IsExpanded="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                     <ui:ExpanderIndented.Toggles>
-                        <Views:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <Controls:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
                     </ui:ExpanderIndented.Toggles>
-                    <Views:ModifierManager Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
-                        <Views:ModifierManager.AddContent>
+                    <Controls:ModifierManager Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
+                        <Controls:ModifierManager.AddContent>
                             <StackPanel>
                                 <Managers:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" Interface="{TemplateBinding Interface}" />
                                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </StackPanel>
-                        </Views:ModifierManager.AddContent>
-                    </Views:ModifierManager>
+                        </Controls:ModifierManager.AddContent>
+                    </Controls:ModifierManager>
                 </ui:ExpanderIndented>
             </ControlTemplate>
         </Setter>

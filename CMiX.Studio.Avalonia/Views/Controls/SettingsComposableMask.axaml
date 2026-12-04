@@ -1,0 +1,30 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.SettingsComposableMask"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+    <ui:StackPanelSections>
+
+        <ui:ListBoxCaptioned
+            Caption="Mask Mode"
+            ItemsSource="{x:Static StudioViewModels:EnumProviders.MaskMode}"
+            ResetCommand="{Binding Mask.MaskMode.ResetCommand}"
+            SelectedItem="{Binding Mask.MaskMode.Value}" />
+
+        <ui:ComboBoxCaptioned
+            Caption="Channel"
+            ItemsSource="{x:Static StudioViewModels:EnumProviders.MaskChannel}"
+            ResetCommand="{Binding Mask.MaskChannel.ResetCommand}"
+            SelectedItem="{Binding Mask.MaskChannel.Value}" />
+
+        <ui:ToggleButtonCaptioned 
+            Caption="Invert" 
+            IsChecked="{Binding Mask.Invert.Value}"
+            ResetCommand="{Binding Mask.Invert.ResetCommand}" />
+
+    </ui:StackPanelSections>
+</UserControl>

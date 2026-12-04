@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, view) = Open();
 
-            Assert.Contains(view.GetVisualDescendants().OfType<Views.ModifierManager>(), m => m.Caption == "Add Modulator");
+            Assert.Contains(view.GetVisualDescendants().OfType<Views.Controls.ModifierManager>(), m => m.Caption == "Add Modulator");
         }
 
         [AvaloniaTheory]

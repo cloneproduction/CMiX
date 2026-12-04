@@ -1,0 +1,85 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.BadgesKindCount"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree.Nodes"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    ClipToBounds="False">
+
+    <!-- What a collapsed row holds: the icon of each kind, in the colour of the kind, with how many at its bottom right in white; the
+         tooltip, in the colour of the kind, names the kind.
+         At most TreeNode.MaxShownKindCounts kinds show. A grey square "+n" counts the other kinds.
+         The DataContext is the tree node. The badges keep their colour under the pointer and when the row is selected. -->
+    <UserControl.Styles>
+        <Style Selector="Panel.kindcount">
+            <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=Kind}" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}">
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingXS}" IsVisible="{Binding ShowsKindCounts}">
+        <!-- The clip is off: the count sticks out of the icon. -->
+        <ItemsControl ClipToBounds="False" ItemsSource="{Binding ShownKindCounts}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingMD}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type TreeNodes:KindCount}">
+                    <Panel
+                        Classes="kindcount"
+                        Width="{DynamicResource IconSize}"
+                        Height="{DynamicResource IconSize}"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        ToolTip.Tip="{Binding Description}">
+                        <ui:AppIcon
+                            IconKey="{Binding IconKey}"
+                            CategoryBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
+                        <ui:TextOutlined Theme="{StaticResource TextOutlinedCount}" OutlineBrush="{DynamicResource SurfaceSideBrush}" Text="{Binding Count}" />
+                    </Panel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border
+            Name="MoreKinds"
+            Height="{DynamicResource TreeKindSquareSize}"
+            MinWidth="{DynamicResource TreeKindSquareSize}"
+            VerticalAlignment="Center"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            CornerRadius="{DynamicResource CornerRadiusAll}"
+            Padding="{DynamicResource PaddingControlTight}"
+            IsVisible="{Binding HasMoreKinds}"
+            ToolTip.Tip="{Binding MoreKindsDescription}">
+            <TextBlock
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource ActiveForegroundBrush}"
+                Text="{Binding MoreKindsCount, StringFormat='+{0}'}" />
+        </Border>
+        </StackPanel>
+
+        <!-- The sign of a missing asset on this row or under it (TreeNode.MissingCount), after the kinds: the orange Warning icon. Like the
+             kind badges it shows on a collapsed row, for what is under it; an open row leaves it to the rows below. The missing row
+             itself always shows it. -->
+        <Border
+            Name="MissingSign"
+            ui:ToolTipCard.Fill="{DynamicResource StatusWarningBrush}"
+            Width="{DynamicResource TreeKindSquareSize}"
+            Height="{DynamicResource TreeKindSquareSize}"
+            VerticalAlignment="Center"
+            Background="Transparent"
+            IsVisible="{Binding ShowsMissingSign}"
+            ToolTip.Tip="{Binding MissingCount, StringFormat='{}{0} missing asset(s)'}">
+            <ui:AppIcon
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource StatusWarningBrush}"
+                IconKey="Warning" />
+        </Border>
+
+    </StackPanel>
+
+</UserControl>

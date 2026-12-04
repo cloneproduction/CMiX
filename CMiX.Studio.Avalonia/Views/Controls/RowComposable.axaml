@@ -1,0 +1,23 @@
+﻿<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.RowComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls">
+
+    <!-- The row of a composable: the kind icon when IconKey is set, the name, then the mask toggle and the visibility toggle at the right end.
+         The Background takes the press on the empty area. -->
+    <ui:RowContent
+        x:Name="content"
+        Background="Transparent"
+        IconKey="{Binding $parent[Controls:RowComposable].IconKey}"
+        IconBrush="{Binding $parent[Controls:RowComposable].IconBrush}"
+        PointerPressed="Content_PointerPressed"
+        PointerReleased="Content_PointerReleased"
+        ui:RowState.IsHidden="{Binding PrefabService.Visibility.Value}"
+        Text="{Binding PrefabService.Name.Value, Mode=TwoWay}">
+        <ui:RowContent.Toggles>
+            <Controls:TogglesComposable />
+        </ui:RowContent.Toggles>
+    </ui:RowContent>
+</UserControl>

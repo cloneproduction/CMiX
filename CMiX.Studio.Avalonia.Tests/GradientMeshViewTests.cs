@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(4, colors.Count);
             Assert.Equal(new object[] { source.Color1, source.Color2, source.Color3, source.Color4 }, colors.Select(c => c.DataContext));
-            Assert.Single(view.GetVisualDescendants().OfType<Views.TextureResolution>());
+            Assert.Single(view.GetVisualDescendants().OfType<Views.Controls.TextureResolution>());
         }
 
         [AvaloniaFact]

@@ -115,11 +115,11 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static Control RealView(RealSlot kind, ControlFactory factory) => kind switch
         {
-            RealSlot.Cameras => new Views.TabLayerCamera { DataContext = factory.Create(typeof(Layer)) },
-            RealSlot.Lights => new Views.TabLayerLight { DataContext = factory.Create(typeof(Layer)) },
-            RealSlot.Entities => new Views.TabLayerEntity { DataContext = factory.Create(typeof(Layer)) },
+            RealSlot.Cameras => new Views.Controls.TabLayerCamera { DataContext = factory.Create(typeof(Layer)) },
+            RealSlot.Lights => new Views.Controls.TabLayerLight { DataContext = factory.Create(typeof(Layer)) },
+            RealSlot.Entities => new Views.Controls.TabLayerEntity { DataContext = factory.Create(typeof(Layer)) },
             RealSlot.Colors => new Views.ColorPaletteModifier { DataContext = factory.Create(typeof(ColorPaletteModifier)) },
-            _ => new Views.TextureSlot { DataContext = factory.Create(typeof(MaskTexture)) }
+            _ => new Views.Controls.TextureSlot { DataContext = factory.Create(typeof(MaskTexture)) }
         };
 
         [AvaloniaTheory]

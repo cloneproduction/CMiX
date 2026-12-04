@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests
             source.Style.Value = TextStyle.Bold;
             Dispatcher.UIThread.RunJobs();
 
-            var control = view.GetVisualDescendants().OfType<Views.TogglesTextStyle>().Single();
+            var control = view.GetVisualDescendants().OfType<Views.Controls.TogglesTextStyle>().Single();
             var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
             Assert.True(bold.IsChecked);
         }

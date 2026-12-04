@@ -75,7 +75,7 @@ A row, `TreeNode`, with its small types: `RowCounts` (the kind counts, the hidde
 
 ## The shared parts, folder `Views/Tree`
 
-The view and its rows are in `Views/Tree`. Its behaviors are in `Views/Tree/Input` (see `../../Views/Tree/README.md`). These parts of `Views/Tree` serve the rows and the panels around them:
+The view is in `Views/Panels` and its rows and toolbar are in `Views/Controls`. Its behaviors are in `Views/Tree/Input` (see `../../Views/Tree/README.md`). These parts of `Views/Tree` and `Views/Controls` serve the rows and the panels around them:
 
 | Group | Part | One job |
 |---|---|---|
@@ -85,7 +85,7 @@ The view and its rows are in `Views/Tree`. Its behaviors are in `Views/Tree/Inpu
 | Panel | `ToolbarProjectTree`, `TextBoxSearchTree` | The toolbar over the rows and the search field of the side panel. |
 | Lifetime | `TreeViewLifetime` | Runs a posted action only while the view is attached. |
 
-The look of a row is in `Views/Tree/RowTree.axaml`. The tokens of the tree are the `Tree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
+The look of a row is in `Views/Controls/RowTree.axaml`. The tokens of the tree are the `Tree...` tokens in `CMiX.UI/Themes/Tokens`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/StudioConverters.axaml`.
 
 ## Where to go
 

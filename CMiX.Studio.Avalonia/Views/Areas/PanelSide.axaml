@@ -5,6 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     x:Name="panelSide"
@@ -56,7 +57,7 @@
                         Content="{Binding Choice, ElementName=panelSide}">
                         <ContentControl.DataTemplates>
                             <DataTemplate DataType="{x:Type StudioViewModels:TreePanelChoice}">
-                                <Views:TextBoxSearchTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                                <Controls:TextBoxSearchTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
                             </DataTemplate>
                             <DataTemplate DataType="{x:Type StudioViewModels:PanelChoice}">
                                 <Panel />

@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     x:Name="gradientMesh">
 
     <ui:StackPanelSections>
@@ -50,7 +50,7 @@
             ResetCommand="{Binding GradientType.ResetCommand}"
             SelectedItem="{Binding GradientType.Value}" />
 
-        <Views:TextureResolution />
+        <Controls:TextureResolution />
 
     </ui:StackPanelSections>
 

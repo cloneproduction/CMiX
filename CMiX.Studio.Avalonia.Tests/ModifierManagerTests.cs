@@ -41,15 +41,15 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private (PrefabManager manager, Window window, Views.ModifierManager view) Show(int modulators = 2) => Show(TestServiceProviderFactory.Create(), modulators);
+        private (PrefabManager manager, Window window, Views.Controls.ModifierManager view) Show(int modulators = 2) => Show(TestServiceProviderFactory.Create(), modulators);
 
-        private (PrefabManager manager, Window window, Views.ModifierManager view) Show(IServiceProvider provider, int modulators)
+        private (PrefabManager manager, Window window, Views.Controls.ModifierManager view) Show(IServiceProvider provider, int modulators)
         {
             var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
             for (var i = 0; i < modulators; i++)
                 blur.ModulatorManager.AddItem(typeof(FFTModulator));
 
-            var view = new Views.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
+            var view = new Views.Controls.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -150,7 +150,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Point EmptyAreaOf(Window window, Card item)
         {
             var header = HeaderOf(item);
-            var toggles = item.GetVisualDescendants().OfType<Views.TogglesComposable>().Single().TranslatePoint(new Point(0, 0), header)!.Value.X;
+            var toggles = item.GetVisualDescendants().OfType<Views.Controls.TogglesComposable>().Single().TranslatePoint(new Point(0, 0), header)!.Value.X;
             return header.TranslatePoint(new Point(toggles - 10, header.Bounds.Height / 2), window)!.Value;
         }
 
@@ -199,7 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             var manager = blur.ModulatorManager;
-            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add Modulator" };
+            var view = new Views.Controls.ModifierManager { DataContext = manager, Caption = "Add Modulator" };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -359,7 +359,7 @@ namespace CMiX.Studio.Avalonia.Tests
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             var manager = blur.ModulatorManager;
-            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add Modulator" };
+            var view = new Views.Controls.ModifierManager { DataContext = manager, Caption = "Add Modulator" };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -430,7 +430,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var composition = (Composition)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Composition));
             composition.TextureModifierManager.AddItem(typeof(Blur));
-            var view = new Views.ModifierManager { DataContext = composition.TextureModifierManager, Caption = "Add Filter" };
+            var view = new Views.Controls.ModifierManager { DataContext = composition.TextureModifierManager, Caption = "Add Filter" };
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
             var filter = (Blur)composition.TextureModifierManager.ManagerData.Items.Single();
@@ -466,7 +466,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private Card ShowOne(PrefabManager manager, Type type)
         {
             manager.AddItem(type);
-            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add" };
+            var view = new Views.Controls.ModifierManager { DataContext = manager, Caption = "Add" };
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
             return Items(view).Single();
@@ -513,7 +513,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             var panel = new Button();
             panel.Bind(Button.CommandProperty, new Binding("AddItemCommand"));
-            var view = new Views.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator", AddContent = panel };
+            var view = new Views.Controls.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator", AddContent = panel };
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
 
@@ -525,7 +525,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             var panel = new Button { Content = "the panel" };
-            var view = new Views.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator", AddContent = panel };
+            var view = new Views.Controls.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator", AddContent = panel };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -543,7 +543,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public static TheoryData<string> Kinds => new() { "modifier", "modulator", "filter" };
 
         // Two items of the kind in a shown list, and the undo cleared.
-        private (PrefabManager Manager, Views.ModifierManager View, UndoManager Undo) ShowTwoOf(string kind)
+        private (PrefabManager Manager, Views.Controls.ModifierManager View, UndoManager Undo) ShowTwoOf(string kind)
         {
             var provider = TestServiceProviderFactory.Create();
             var factory = provider.GetRequiredService<ControlFactory>();
@@ -555,7 +555,7 @@ namespace CMiX.Studio.Avalonia.Tests
             };
             manager.AddItem(type);
             manager.AddItem(type);
-            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add" };
+            var view = new Views.Controls.ModifierManager { DataContext = manager, Caption = "Add" };
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
             var undo = provider.GetRequiredService<UndoManager>();
@@ -609,7 +609,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // Modifiers of a layer in a window with the shortcuts of the Studio.
-        private sealed record KeyScreen(PrefabManager Manager, Views.ModifierManager View, Window Window, UndoManager Undo, ShortcutMap Shortcuts)
+        private sealed record KeyScreen(PrefabManager Manager, Views.Controls.ModifierManager View, Window Window, UndoManager Undo, ShortcutMap Shortcuts)
         {
             public Card Card(int index) => Items(View)[index];
 
@@ -630,7 +630,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var manager = ((Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer))).ModifierManager;
             for (var i = 0; i < count; i++)
                 manager.AddItem(typeof(ScaleModifier));
-            var view = new Views.ModifierManager { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
+            var view = new Views.Controls.ModifierManager { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600, DataContext = provider.GetRequiredService<MainViewModel>() });
             var screen = new KeyScreen(manager, view, window, provider.GetRequiredService<UndoManager>(), provider.GetRequiredService<ShortcutMap>());
             window.Show();
@@ -676,7 +676,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
             screen.Select(screen.Group<ModifiersGroup>());
             screen.Tree.CursorNode = screen.LayerNode;
-            var view = screen.Find<Views.ModifierManager>()!;
+            var view = screen.Find<Views.Controls.ModifierManager>()!;
             var item = screen.Layer.ModifierManager.ManagerData.Items[0];
             var point = TitleOf(screen.Window, Items(view)[0]);
             screen.Window.MouseMove(point);

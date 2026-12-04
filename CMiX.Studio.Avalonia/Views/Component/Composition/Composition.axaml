@@ -5,13 +5,13 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <StackPanel Spacing="{DynamicResource SpacingItem}">
 
-        <Views:SectionEntityModifiers
+        <Controls:SectionEntityModifiers
             Header="Filters"
             IconKey="Filter"
             IconBrush="{DynamicResource CategoryFilterBrush}"
@@ -20,14 +20,14 @@
             IsExpanded="{Binding TextureModifierIsExpanded}"
             Interface="{x:Type Filters:ITextureFilter}" />
 
-        <Views:SectionEntityModifiers
+        <Controls:SectionEntityModifiers
             IsExpanded="{Binding ModifierIsExpanded}"
             PanelOwner="{x:Type Compositing:Composition}" />
 
         <ui:ExpanderIndented
             Header="Settings"
             IsExpanded="{Binding OutputSettingsIsExpanded}">
-            <Views:SettingsComposition DataContext="{Binding}" />
+            <Controls:SettingsComposition DataContext="{Binding}" />
         </ui:ExpanderIndented>
 
     </StackPanel>

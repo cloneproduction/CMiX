@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheComposableToolbar_HoldsTheAddMoveAndRemoveCommands()
         {
             var manager = LayerManagerWithItems(2);
-            var view = new Views.ToolbarComposable { DataContext = manager };
+            var view = new Views.Controls.ToolbarComposable { DataContext = manager };
             Show(view);
             var reorder = (ManagerReorder)manager.ManagerReorder;
 
@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ToolbarProjectTree_ClearSoloButton_HoldsTheClearSoloCommand()
         {
             var tree = TreeFixtures.CreateScene().Tree;
-            var view = new Views.ToolbarProjectTree { DataContext = tree };
+            var view = new Views.Controls.ToolbarProjectTree { DataContext = tree };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "clearSoloButton");
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ListCardComposable_AddButton_HoldsTheAddCommandWithTheItemType()
         {
             var manager = LayerManagerWithItems(1);
-            var view = new Views.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
+            var view = new Views.Controls.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
-            var view = new Views.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
+            var view = new Views.Controls.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             Show(view);
 
             var rows = view.GetVisualDescendants().OfType<Card>().ToList();

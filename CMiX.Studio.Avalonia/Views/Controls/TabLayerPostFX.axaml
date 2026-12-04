@@ -1,0 +1,32 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.TabLayerPostFX"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
+    xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
+        <Controls:SectionEntityModifiers
+            Header="Texture Filters"
+            IconKey="Filter"
+            IconBrush="{DynamicResource CategoryFilterBrush}"
+            Caption="Add Filter"
+            Category="Filter"
+            Manager="{Binding TextureModifierManager}"
+            IsExpanded="True"
+            Interface="{x:Type Filters:ITextureFilter}" />
+
+        <Controls:SectionEntityModifiers
+            IsExpanded="True"
+            PanelOwner="{x:Type Compositing:Layer}" />
+
+        <Views:AmbientOcclusion DataContext="{Binding AmbientOcclusion}" />
+
+        <Views:LocalReflection DataContext="{Binding LocalReflection}" IsVisible="False" />
+
+    </StackPanel>
+
+</UserControl>

@@ -91,9 +91,10 @@ folder. A view can move to another folder without a change to its namespace or i
 - `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
 - `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
   and the project tree view `PanelProjectTree`.
-- `Views/Tree`: the parts of the project tree view, its rows and the shared parts. The subfolders `Input` (the behaviors), `Toolbar` and `Add` follow the job. The model half is in `ViewModels/Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
+- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolders `Input` (the behaviors), `Toolbar` and `Add` follow the job. The model half is in `ViewModels/Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
 - `Views/Controls`: the Studio controls that are not views, for example the
-  SelectorPrefab. The generic controls are in CMiX.UI.
+  SelectorPrefab, the row of the tree `RowTree` and the parts of a view (`MeshBox`, `TabLayerCamera`).
+  The generic controls are in CMiX.UI.
 
 The names of the views and the controls follow the order rule in `.claude/CLAUDE.md`, section Names: the kind first, then the thing.
 

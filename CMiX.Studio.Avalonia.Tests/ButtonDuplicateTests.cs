@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ToolbarDuplicateButton_ShowsTheDuplicateIcon_AndIsDisabledWithoutItems()
         {
             var manager = CreateManager();
-            var view = new Views.ToolbarComposable { DataContext = manager };
+            var view = new Views.Controls.ToolbarComposable { DataContext = manager };
             Show(view);
             var button = ButtonIn(view, "duplicateButton");
 
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var manager = CreateManager();
             manager.AddItem(typeof(Layer));
-            var view = new Views.ToolbarComposable { DataContext = manager };
+            var view = new Views.Controls.ToolbarComposable { DataContext = manager };
             Show(view);
 
             var add = view.GetVisualDescendants().OfType<Button>().First(button => IconOf(button) == "Add");
@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var manager = CreateManager();
             manager.AddItem(typeof(Layer));
-            var view = new Views.ToolbarComposable { DataContext = manager };
+            var view = new Views.Controls.ToolbarComposable { DataContext = manager };
             Show(view);
             var button = ButtonIn(view, "duplicateButton");
 

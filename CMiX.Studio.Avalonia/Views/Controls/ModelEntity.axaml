@@ -1,0 +1,54 @@
+﻿<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.ModelEntity"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
+    xmlns:Materials="clr-namespace:CMiX.Core.Materials;assembly=CMiX.Core"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="modelEntity"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    d:DesignHeight="600">
+
+  <StackPanel>
+
+        <Border Padding="{DynamicResource PaddingSection}">
+            <ui:SelectorColor
+                Caption="Color"
+                DataContext="{Binding Color}" />
+        </Border>
+
+    <StackPanel Spacing="{DynamicResource SpacingItem}">
+      
+      <ui:ExpanderIndented
+          Header="Transform" IsExpanded="{Binding TransformSRTIsExpanded}">
+        <Views:TransformSRT DataContext="{Binding TransformSRT}" />
+      </ui:ExpanderIndented>
+
+      <Controls:SectionEntityModifiers
+          PanelOwner="{x:Type Compositing:Entity}" />
+
+      <Controls:SectionEntityTexture />
+
+      <ui:ExpanderIndented
+        Header="Material"
+        Summary="{Binding Material.MaterialSettings.Pipeline.Value}"
+        IsExpanded="{Binding MaterialIsExpanded}">
+
+        <Border IsVisible="{Binding Material, Converter={StaticResource NullToBool}}">
+          <Views:Material DataContext="{Binding Material}" />
+        </Border>
+
+      </ui:ExpanderIndented>
+
+      <ui:ExpanderIndented Header="Geometry" Summary="{Binding Mesh.MeshTypeSelector.Value}" IsExpanded="{Binding MeshIsExpanded}">
+        <Views:Mesh DataContext="{Binding Mesh}" />
+      </ui:ExpanderIndented>
+
+    </StackPanel>
+
+    </StackPanel>
+
+</UserControl>

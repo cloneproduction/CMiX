@@ -1,10 +1,11 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ControlTheme x:Key="{x:Type Views:SectionEntityTexture}" TargetType="Views:SectionEntityTexture">
+    <ControlTheme x:Key="{x:Type Controls:SectionEntityTexture}" TargetType="Controls:SectionEntityTexture">
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel Spacing="{DynamicResource SpacingItem}">
@@ -17,7 +18,7 @@
                         IsExpanded="{Binding TextureIsExpanded}">
 
                       <ui:ExpanderIndented.Toggles>
-                        <Views:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
+                        <Controls:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
                       </ui:ExpanderIndented.Toggles>
 
                       <StackPanel>

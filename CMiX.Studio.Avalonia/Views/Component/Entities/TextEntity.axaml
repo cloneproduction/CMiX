@@ -2,6 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.TextEntity"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -14,9 +15,9 @@
         <ui:ExpanderIndented Header="Transform" IsExpanded="{Binding TransformSRTIsExpanded}">
             <Views:TransformSRT DataContext="{Binding TransformSRT}" />
         </ui:ExpanderIndented>
-        <Views:SectionEntityModifiers PanelOwner="{x:Type Compositing:TextEntity}">
+        <Controls:SectionEntityModifiers PanelOwner="{x:Type Compositing:TextEntity}">
             <Managers:PanelAddTypes PanelOwner="{x:Type Compositing:Entity}" />
-        </Views:SectionEntityModifiers>
+        </Controls:SectionEntityModifiers>
 
         <ui:ExpanderIndented Header="Settings" IsExpanded="{Binding SettingsIsExpanded}">
             <StackPanel Spacing="{DynamicResource SpacingMD}">
@@ -49,7 +50,7 @@
                         ItemsSource="{x:Static StudioViewModels:EnumProviders.SortedFontsCollection}"
                         ResetCommand="{Binding FontFamily.ResetCommand}"
                         SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
-                    <Views:TogglesTextStyle
+                    <Controls:TogglesTextStyle
                         Caption="Style"
                         Value="{Binding Style.Value}"
                         ResetCommand="{Binding Style.ResetCommand}" />

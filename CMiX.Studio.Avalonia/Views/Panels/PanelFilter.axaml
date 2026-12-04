@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -51,17 +51,17 @@
             
             </ui:ExpanderIndented>
 
-          <Views:ModifierManager
+          <Controls:ModifierManager
             Caption="Add Modulator"
             Category="Modulator"
             PanelBackground="{DynamicResource SurfaceCardBrush}"
             DataContext="{Binding ModulatorManager}">
-            <Views:ModifierManager.AddContent>
+            <Controls:ModifierManager.AddContent>
 
               <Managers:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
 
-            </Views:ModifierManager.AddContent>
-          </Views:ModifierManager>
+            </Controls:ModifierManager.AddContent>
+          </Controls:ModifierManager>
 
         </StackPanel>
       

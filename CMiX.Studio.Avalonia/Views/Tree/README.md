@@ -9,7 +9,7 @@ The modulators are not in the tree. The inspector of their owner shows and adds 
 ## The two hubs
 
 - `ProjectTree` (folder `ViewModels/Tree`) is the model hub. The view uses its commands, the gate `CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no model of its own.
-- `PanelProjectTree` (folder `Views/Tree`) is the screen hub. It builds one `TreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its behaviors do the work.
+- `PanelProjectTree` (folder `Views/Panels`) is the screen hub. It builds one `TreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its behaviors do the work.
 - `TreeViewState` holds what the view knows: the pointer is over the tree, the tree has the focus, a text box has the focus, the focus is in another panel, the panel has the focus. The view pushes these values. The hooks of `TreeViewSet` read them.
 
 ## The pure core, folders `ViewModels/Tree/Layout`, `Move` and `Rows`
@@ -40,7 +40,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - `TreeRowControls` holds the row controls by key. A row slides with a render offset (`TreeRowSlide`): the row gets its new top in the layout at once, and only its render moves for 160 ms, so a frame of the slide needs no layout.
 - `TreeSurfaces` holds the card areas (`FrameTreeCard`) in the row window, in tree order. The ZIndex of an area is `TreeLayers.CardArea` plus its depth, so an inner area draws over its outer area. It keeps the area of a card across the looks of a drag. An area whose card leaves the window waits hidden in `TreeSpareControls` for the next card. A card area shows only the drop target state: the hover and the selection mark the row only. `FrameTreeOutline` is the one outline of the drop target, full width, in the kind colour.
 - `TreeLayers` gives the ZIndex of each layer, from the bottom: card areas, rows, the cursor row, the drop outline, the dragged row. The rows take it from the styles of `RowTree`.
-- The row uses the shared parts of `Views/Tree`: `TogglesRow`, `BadgesKindCount` (the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeRowBrush`.
+- The row uses the shared parts `TogglesRow`, `BadgesKindCount` (in `Views/Controls`, the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeRowBrush` (in `Views/Tree`).
 
 The states of a row, from the tokens `Row...` and `Tree...` in `CMiX.UI/Themes/Tokens`. The `Row...` tokens are shared with the lists and the menus. A row is ControlHeightMD (24) high. Each icon is in a square cell of the row height. A row with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the rows are reused.
 

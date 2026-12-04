@@ -1,0 +1,195 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
+using CMiX.UI.Controls.Texts;
+using CMiX.UI.Rows;
+using CMiX.UI.Themes;
+
+namespace CMiX.Studio.Avalonia.Views.Controls
+{
+    public partial class RowTree : UserControl
+    {
+        public const string CardClass = ":card";
+        public const string SelectedClass = ":selected";
+        public const string DropTargetClass = ":droptarget";
+        public const string DimmedClass = ":dimmed";
+        public const string DraggedClass = ":dragged";
+        public const string FlashClass = ":flash";
+
+        public static RowTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<RowTree>(includeSelf: true);
+
+        public static readonly StyledProperty<TreePlace?> PlaceProperty =
+            AvaloniaProperty.Register<RowTree, TreePlace?>(nameof(Place));
+
+        public static readonly StyledProperty<string?> IconKeyProperty =
+            AvaloniaProperty.Register<RowTree, string?>(nameof(IconKey));
+
+        // TreeRowBrush reads IsSelected and ItemCount.
+        public static readonly StyledProperty<bool> IsSelectedProperty =
+            AvaloniaProperty.Register<RowTree, bool>(nameof(IsSelected));
+
+        public static readonly StyledProperty<int> ItemCountProperty =
+            AvaloniaProperty.Register<RowTree, int>(nameof(ItemCount));
+
+        public static readonly StyledProperty<Thickness> IndentPaddingProperty =
+            AvaloniaProperty.Register<RowTree, Thickness>(nameof(IndentPadding));
+
+        public static readonly StyledProperty<IBrush?> IconForegroundProperty =
+            AvaloniaProperty.Register<RowTree, IBrush?>(nameof(IconForeground));
+
+        public RowTree()
+        {
+            InitializeComponent();
+            Tapped += OnRowTapped;
+            DoubleTapped += OnRowDoubleTapped;
+        }
+
+        public TreePlace? Place
+        {
+            get => GetValue(PlaceProperty);
+            set => SetValue(PlaceProperty, value);
+        }
+
+        public string? IconKey
+        {
+            get => GetValue(IconKeyProperty);
+            set => SetValue(IconKeyProperty, value);
+        }
+
+        public bool IsSelected
+        {
+            get => GetValue(IsSelectedProperty);
+            set => SetValue(IsSelectedProperty, value);
+        }
+
+        public int ItemCount
+        {
+            get => GetValue(ItemCountProperty);
+            set => SetValue(ItemCountProperty, value);
+        }
+
+        public Thickness IndentPadding
+        {
+            get => GetValue(IndentPaddingProperty);
+            private set => SetValue(IndentPaddingProperty, value);
+        }
+
+        public IBrush? IconForeground
+        {
+            get => GetValue(IconForegroundProperty);
+            set => SetValue(IconForegroundProperty, value);
+        }
+
+        // The parts of the content exist after the first layout.
+        internal Control IconHit => content.KindIcon!;
+
+        internal Control ChevronHit => content.DisclosureCell!;
+
+        internal TogglesRow Toggles => toggles;
+
+        internal Border Band => band;
+
+        // The box of the row, inside the half gaps above and below it.
+        internal Panel Box => box;
+
+        internal Control IndentedContent => content;
+
+        internal Border FlashSurface => flash;
+
+        internal TextBoxEditable NameText => content.NameBox!;
+
+        internal void StartRename() => content.StartRename();
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+
+            if (change.Property == PlaceProperty)
+            {
+                ShowPlace(Place);
+                if (change.GetOldValue<TreePlace?>()?.Key != Place?.Key)
+                    ShowOpenStateAtOnce();
+            }
+            else if (change.Property == IsSelectedProperty)
+                PseudoClasses.Set(SelectedClass, IsSelected);
+        }
+
+        private void ShowPlace(TreePlace? place)
+        {
+            IndentPadding = new Thickness(place?.Indent ?? 0, 0, 0, 0);
+            PseudoClasses.Set(CardClass, place?.CanToggle == true);
+        }
+
+        private void ShowOpenStateAtOnce() => content.ShowOpenStateAtOnce();
+
+        public void ShowMarks(TreeMarks marks)
+        {
+            var node = DataContext as TreeNode;
+            IsSelected = marks.IsSelected(node);
+            PseudoClasses.Set(DropTargetClass, marks.IsDropTarget(node));
+            RowState.SetIsHidden(content, marks.IsHidden(node));
+        }
+
+        public void ShowLight(TreeRowLight light)
+        {
+            PseudoClasses.Set(DimmedClass, light == TreeRowLight.Dimmed);
+            PseudoClasses.Set(DraggedClass, light == TreeRowLight.Dragged);
+        }
+
+        // A dropped row flashes once in the accent colour.
+        public void Flash()
+        {
+            PseudoClasses.Set(FlashClass, true);
+            DispatcherTimer.RunOnce(StopFlash, Motion.FlashDuration);
+        }
+
+        public void StopFlash() => PseudoClasses.Set(FlashClass, false);
+
+        internal RowPart PressPartOf(object? source) => content.PartOf(source);
+
+        // A click on the disclosure opens or closes the row.
+        // Avalonia sends the second click of a double click as a double tap and not as a tap, so a double click on the disclosure opens or closes the row once.
+        private void OnRowTapped(object? sender, TappedEventArgs e)
+        {
+            if (!RowPressRules.ClickOpensAndCloses(PressPartOf(e.Source)))
+                return;
+
+            ToggleCard();
+            e.Handled = true;
+        }
+
+        // A double click on the kind icon or on the empty area opens or closes the row.
+        // A Ctrl or Shift double click on the empty area only changes the selection.
+        private void OnRowDoubleTapped(object? sender, TappedEventArgs e)
+        {
+            var part = PressPartOf(e.Source);
+            if (!RowPressRules.DoubleClickOpensAndCloses(part))
+                return;
+
+            if (part == RowPart.Empty && TreeRowDrag.ChangesTheSelection(e.KeyModifiers))
+                return;
+
+            ToggleCard();
+            e.Handled = true;
+        }
+
+        internal void ToggleCard()
+        {
+            if (Place is not { CanToggle: true } || DataContext is not TreeNode node)
+                return;
+
+            node.ToggleExpand();
+        }
+    }
+}

@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests
                         else
                             compositions.Receive(new MessageAddItem(compositions.ManagerData.ID, sender.Compositions.SelectedItem.ToModel(), 0));
                         manager = ((Composition)compositions.ManagerData.Items.Single()).LayerManager;
-                        view = new CMiX.Studio.Avalonia.Views.ListComposable { ItemType = typeof(Layer), DataContext = manager };
+                        view = new CMiX.Studio.Avalonia.Views.Controls.ListComposable { ItemType = typeof(Layer), DataContext = manager };
                         itemType = typeof(Layer);
                         break;
                     case ListKind.PrefabSlot:

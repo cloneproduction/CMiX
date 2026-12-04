@@ -2,11 +2,11 @@
     x:Class="CMiX.Studio.Avalonia.Views.DiffuseTexture"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls">
 
     <StackPanel>
-        <Views:TextureSlot />
-        <Views:SelectedTexture />
+        <Controls:TextureSlot />
+        <Controls:SelectedTexture />
     </StackPanel>
 
 </UserControl>

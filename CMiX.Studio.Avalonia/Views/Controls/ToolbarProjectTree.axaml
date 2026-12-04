@@ -1,0 +1,64 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.ToolbarProjectTree"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The buttons of the toolbar of the lists of compositions and layers (ToolbarComposable), for the selected node
+         of the tree. A button is disabled when the selected node has nothing to do for it. -->
+    <DockPanel Height="{DynamicResource ControlHeightMD}" LastChildFill="False">
+
+        <ui:ButtonIcon
+            x:Name="addButton"
+            Click="OnAddClick"
+            IconKey="Add"
+            Tip="Add"
+            TipShortcut="{Binding Shortcuts[List.Add], Converter={StaticResource KeyGestureToText}}"
+            ui:PopupPressDrag.Opens="True" />
+
+        <ui:ButtonIcon
+            x:Name="duplicateButton"
+Command="{Binding DuplicateItemCommand}"
+            IconKey="Duplicate"
+            DisabledReason="Select a row to duplicate."
+            Tip="Duplicate"
+            TipShortcut="{Binding Shortcuts[List.Duplicate], Converter={StaticResource KeyGestureToText}}" />
+
+        <ui:ButtonIcon
+            x:Name="moveUpButton"
+Command="{Binding MoveItemUpCommand}"
+            IconKey="ArrowUp"
+            DisabledReason="Select a row that can move up."
+            Tip="Move up"
+            TipShortcut="{Binding Shortcuts[List.MoveUp], Converter={StaticResource KeyGestureToText}}" />
+
+        <ui:ButtonIcon
+            x:Name="moveDownButton"
+Command="{Binding MoveItemDownCommand}"
+            IconKey="ArrowDown"
+            DisabledReason="Select a row that can move down."
+            Tip="Move down"
+            TipShortcut="{Binding Shortcuts[List.MoveDown], Converter={StaticResource KeyGestureToText}}" />
+
+        <ui:ButtonIcon
+            x:Name="removeButton"
+Command="{Binding RemoveItemCommand}"
+            DockPanel.Dock="Right"
+            IconKey="Remove"
+            DisabledReason="Select a row to remove."
+            Tip="Remove"
+            TipShortcut="{Binding Shortcuts[List.Remove], Converter={StaticResource KeyGestureToText}}" />
+
+        <!-- The lit S shows while a solo is on anywhere in the project. A click clears every solo. -->
+        <ToggleButton
+            x:Name="clearSoloButton"
+            Command="{Binding ClearSoloCommand}"
+            DockPanel.Dock="Right"
+            IsChecked="{Binding IsAnySoloOn, Mode=OneWay}"
+            IsVisible="{Binding IsAnySoloOn}"
+            Theme="{DynamicResource ToggleButtonSolo}"
+            ToolTip.Tip="Clear solo"
+            ui:ToggleButtonWheel.IsSteppable="False" />
+
+    </DockPanel>
+</UserControl>

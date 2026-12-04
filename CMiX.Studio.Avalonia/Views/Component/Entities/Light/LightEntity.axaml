@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
+    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -19,7 +20,7 @@
           
         </ui:ExpanderIndented>
 
-        <Views:SectionEntityModifiers PanelOwner="{x:Type Lights:LightEntity}" />
+        <Controls:SectionEntityModifiers PanelOwner="{x:Type Lights:LightEntity}" />
 
         <ui:ExpanderIndented
           Header="Settings"
