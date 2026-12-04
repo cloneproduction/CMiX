@@ -104,6 +104,24 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Click_AboutInTheEditMenu_OpensTheAboutAndClosesTheMenu()
+        {
+            var (window, _) = ShowWithViewModel();
+            var edit = MenuMainRows.TopItem(window, "Edit");
+            Click(window, edit);
+            var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "About CMiX");
+
+            ClickRow(row);
+
+            var menu = window.GetVisualDescendants().OfType<Views.Menus.MenuMain>().Single();
+            var about = Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu));
+            Assert.True(about.IsOpen);
+            Assert.IsType<Views.Dialogs.DialogAbout>(about.Content);
+            Assert.False(PopupOf(edit).IsOpen);
+            about.Hide();
+        }
+
+        [AvaloniaFact]
         public void Enter_OnShortcutsInTheEditMenu_ShowsTheShortcutsAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();

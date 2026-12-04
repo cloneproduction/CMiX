@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Layout;
 
 namespace CMiX.Studio.Avalonia.Views.Dialogs
 {
@@ -25,23 +24,16 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
             this.options = options;
             InitializeComponent();
 
-            messageIcon.IconKey = options.IconKey;
+            frame.IconKey = options.IconKey;
             titleText.Text = options.Title;
             titleText.IsVisible = !string.IsNullOrEmpty(options.Title);
             messageText.Text = options.Text;
 
             foreach (var item in options.Buttons)
             {
-                var button = new Button
-                {
-                    Name = $"{item.Result}Button",
-                    Content = item.Caption,
-                    MinWidth = 100,
-                    HorizontalContentAlignment = HorizontalAlignment.Center
-                };
+                var button = frame.AddButton($"{item.Result}Button", item.Caption);
                 var result = item.Result;
                 button.Click += (_, _) => Close(result);
-                buttonRow.Children.Add(button);
             }
         }
 

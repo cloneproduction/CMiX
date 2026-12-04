@@ -38,6 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
             ("Edit", "Redo") => viewModel.RedoCommand,
             ("Edit", "Settings") => viewModel.ShowSettingsCommand,
             ("Edit", "Shortcuts") => viewModel.ShowShortcutsCommand,
+            ("Edit", "About CMiX") => viewModel.MainMenu.ShowAboutCommand,
             _ => throw new ArgumentOutOfRangeException(nameof(row), $"{top} > {row}")
         };
 
@@ -54,6 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData("Edit", "Redo")]
         [InlineData("Edit", "Settings")]
         [InlineData("Edit", "Shortcuts")]
+        [InlineData("Edit", "About CMiX")]
         public void Open_AMenuMainRow_HoldsTheCommandOfItsSource(string top, string row)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
@@ -75,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         [AvaloniaTheory]
         [InlineData("File", "New,Open,-,Save,Save As,-,Quit")]
-        [InlineData("Edit", "Undo,Redo,-,Settings,Shortcuts")]
+        [InlineData("Edit", "Undo,Redo,-,Settings,Shortcuts,-,About CMiX")]
         public void Open_ATopItem_ShowsItsRowsInOrder(string top, string rows)
         {
             var (_, window, _) = windows.ShowMainWindow();
@@ -95,6 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData("Edit", "Redo", "Redo")]
         [InlineData("Edit", "Settings", "Settings")]
         [InlineData("Edit", "Shortcuts", "Shortcuts")]
+        [InlineData("Edit", "About CMiX", "Info")]
         public void Open_AMenuMainRow_ShowsItsIcon(string top, string row, string iconKey)
         {
             var (_, window, _) = windows.ShowMainWindow();

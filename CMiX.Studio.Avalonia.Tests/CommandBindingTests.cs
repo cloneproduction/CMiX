@@ -49,6 +49,19 @@ namespace CMiX.Studio.Avalonia.Tests
             view.GetVisualDescendants().OfType<ICommandSource>().Select(source => source.Command).ToList();
 
         [AvaloniaFact]
+        public void MenuMain_AboutRow_HoldsTheShowAboutCommand()
+        {
+            var menu = new MainMenuViewModel();
+            var view = new Views.Menus.MenuMain { DataContext = menu };
+            Show(view);
+
+            var edit = view.GetVisualDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Edit");
+            var about = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "About CMiX");
+
+            Assert.Same(menu.ShowAboutCommand, about.Command);
+        }
+
+        [AvaloniaFact]
         public void TheSelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
         {
             var manager = LayerManagerWithItems(2);

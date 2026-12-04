@@ -1,0 +1,23 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Dialogs.DialogAbout"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs">
+
+    <Dialogs:FrameDialog x:Name="frame" IconKey="Info">
+        <Dialogs:FrameDialog.Lines>
+            <TextBlock x:Name="titleText" FontWeight="SemiBold">
+                <Run Text="CMiX" />
+                <Run
+                    x:Name="versionRun"
+                    FontWeight="Normal"
+                    Foreground="{DynamicResource TextMutedBrush}" />
+            </TextBlock>
+            <TextBlock Text="Created by CloneProduction" />
+            <TextBlock Text="Additional development: bjorn" />
+            <TextBlock Text="Sponsored by Refik Anadol Studio" />
+            <TextBlock Foreground="{DynamicResource TextMutedBrush}" Text="© 2026 CloneProduction Shanghai Company Limited" />
+        </Dialogs:FrameDialog.Lines>
+    </Dialogs:FrameDialog>
+
+</UserControl>

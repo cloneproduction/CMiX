@@ -2,7 +2,18 @@
     x:Class="CMiX.Studio.Avalonia.Views.Menus.MenuMain"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs">
+
+    <!-- The About screen. A press outside or Escape closes it. -->
+    <FlyoutBase.AttachedFlyout>
+        <Flyout
+            FlyoutPresenterTheme="{StaticResource FlyoutPresenterCard}"
+            ui:PopupAnchoring.Place="CenterOfWindow"
+            ui:PopupClose.ClosesOnPointerAway="False">
+            <Dialogs:DialogAbout />
+        </Flyout>
+    </FlyoutBase.AttachedFlyout>
 
     <Border
         Padding="{DynamicResource MenuBarPadding}"
@@ -106,6 +117,16 @@
                     Header="Shortcuts">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Shortcuts" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="-" />
+
+                <MenuItem
+                    Command="{Binding ShowAboutCommand}"
+                    Header="About CMiX">
+                    <MenuItem.Icon>
+                        <ui:AppIcon IconKey="Info" />
                     </MenuItem.Icon>
                 </MenuItem>
 

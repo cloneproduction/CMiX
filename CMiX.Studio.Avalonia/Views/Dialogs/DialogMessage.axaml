@@ -2,7 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.Dialogs.DialogMessage"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs"
     Background="Transparent"
     CanResize="False"
     ShowInTaskbar="False"
@@ -11,33 +11,18 @@
     TransparencyLevelHint="Transparent"
     WindowStartupLocation="CenterOwner">
 
-    <!-- The frame of the menus and the flyouts: the same panel color and the same window shadow. -->
-    <ui:PopupFrame PanelMinWidth="{DynamicResource DialogMinWidth}">
-
-        <StackPanel Spacing="{DynamicResource SpacingMD}">
-
-            <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
-                <ui:AppIcon
-                    x:Name="messageIcon"
-                    VerticalAlignment="Top"
-                    DockPanel.Dock="Left" />
-                <StackPanel VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}">
-                    <TextBlock
-                        x:Name="titleText"
-                        MaxWidth="{DynamicResource DialogTextMaxWidth}"
-                        FontWeight="SemiBold"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        x:Name="messageText"
-                        MaxWidth="{DynamicResource DialogTextMaxWidth}"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </DockPanel>
-
-            <UniformGrid x:Name="buttonRow" ColumnSpacing="{DynamicResource SpacingMD}" HorizontalAlignment="Right" Rows="1" />
-
-        </StackPanel>
-
-    </ui:PopupFrame>
+    <Dialogs:FrameDialog x:Name="frame">
+        <Dialogs:FrameDialog.Lines>
+            <TextBlock
+                x:Name="titleText"
+                MaxWidth="{DynamicResource DialogTextMaxWidth}"
+                FontWeight="SemiBold"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="messageText"
+                MaxWidth="{DynamicResource DialogTextMaxWidth}"
+                TextWrapping="Wrap" />
+        </Dialogs:FrameDialog.Lines>
+    </Dialogs:FrameDialog>
 
 </Window>

@@ -11,7 +11,13 @@ namespace CMiX.Studio.Avalonia.ViewModels
     {
         public event EventHandler? QuitRequested;
 
+        // The menu view opens the About screen.
+        public event EventHandler? AboutRequested;
+
         [RelayCommand]
         private void Quit() => QuitRequested?.Invoke(this, EventArgs.Empty);
+
+        [RelayCommand]
+        private void ShowAbout() => AboutRequested?.Invoke(this, EventArgs.Empty);
     }
 }

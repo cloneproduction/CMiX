@@ -1,0 +1,26 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Dialogs.FrameDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The frame of the menus and the flyouts: the same panel color and the same window shadow. -->
+    <ui:PopupFrame PanelMinWidth="{DynamicResource DialogMinWidth}">
+
+        <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+                <ui:AppIcon
+                    x:Name="icon"
+                    VerticalAlignment="Top"
+                    DockPanel.Dock="Left" />
+                <StackPanel x:Name="linePanel" VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}" />
+            </DockPanel>
+
+            <UniformGrid x:Name="buttonRow" ColumnSpacing="{DynamicResource SpacingMD}" HorizontalAlignment="Right" Rows="1" />
+
+        </StackPanel>
+
+    </ui:PopupFrame>
+
+</UserControl>
