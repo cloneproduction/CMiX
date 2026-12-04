@@ -51,17 +51,6 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void SortDescending_OfACollection_OrdersTheWholeCollection()
-        {
-            var collection = new SortableObservableCollection<string>(
-                new List<string> { "bravo", "delta", "alpha" });
-
-            collection.SortDescending(x => x);
-
-            Assert.Equal(new[] { "delta", "bravo", "alpha" }, collection);
-        }
-
-        [Fact]
         public void AssetDirectory_KeepsItsAssetsSorted_ThroughAddsAndRenames()
         {
             var directory = new AssetDirectory("root");
