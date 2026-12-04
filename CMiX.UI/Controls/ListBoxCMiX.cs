@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Wheel;
+using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Controls
 {
@@ -91,7 +92,7 @@ namespace CMiX.UI.Controls
         Border? Border { get; set; }
         Border? Bd { get; set; }
 
-        private bool _resizing;
+        private ResizeDrag? _resize;
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {
@@ -154,38 +155,93 @@ namespace CMiX.UI.Controls
             }
         }
 
-        Point initPoint = new();
-        double currentHeight;
-
         private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (Bd == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             e.Pointer.Capture(Border);
-            _resizing = true;
-            initPoint = e.GetPosition(this);
-            currentHeight = Bd?.Bounds.Height ?? 0;
+            _resize = ResizeDrag.Start(this, Bd, e.Pointer, e.GetPosition(this));
         }
 
-        private void Border_PointerMoved(object? sender, PointerEventArgs e)
-        {
-            if (!_resizing || Bd == null)
-                return;
-
-            var current = e.GetPosition(this);
-            var pos = current.Y - initPoint.Y + currentHeight;
-
-            Bd.Height = SnapHeight(pos, Bd.MinHeight);
-        }
+        private void Border_PointerMoved(object? sender, PointerEventArgs e) => _resize?.Track(e.GetPosition(this));
 
         // The resize ends when the pointer is taken away without a release.
-        private void Border_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => _resizing = false;
+        private void Border_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => _resize?.CommitMode();
 
         private void Border_PointerReleased(object? sender, PointerReleasedEventArgs e)
         {
-            _resizing = false;
+            _resize?.CommitMode();
             e.Pointer.Capture(null);
+        }
+
+        // One resize of the list. A release or a lost capture commits it. Escape or a right press gives back the height of the press.
+        private sealed class ResizeDrag : IModeTemporary
+        {
+            private readonly ListBoxCMiX list;
+            private readonly Border bd;
+            private readonly IPointer pointer;
+            private readonly Point startPoint;
+            private readonly double startBoundsHeight;
+            private readonly double startHeight;
+            private PressEndsMode? pressEnds;
+            private bool ended;
+
+            private ResizeDrag(ListBoxCMiX list, Border bd, IPointer pointer, Point startPoint, double startBoundsHeight, double startHeight)
+            {
+                this.list = list;
+                this.bd = bd;
+                this.pointer = pointer;
+                this.startPoint = startPoint;
+                this.startBoundsHeight = startBoundsHeight;
+                this.startHeight = startHeight;
+            }
+
+            public static ResizeDrag Start(ListBoxCMiX list, Border bd, IPointer pointer, Point startPoint)
+            {
+                var resize = new ResizeDrag(list, bd, pointer, startPoint, bd.Bounds.Height, bd.Height);
+                resize.pressEnds = PressEndsMode.StartTakingClick(list, resize);
+                return resize;
+            }
+
+            public bool IsInMode => !ended;
+
+            // The position is in the units of the list.
+            public void Track(Point at)
+            {
+                if (ended)
+                    return;
+
+                bd.Height = list.SnapHeight(at.Y - startPoint.Y + startBoundsHeight, bd.MinHeight);
+            }
+
+            public void CommitMode()
+            {
+                if (ended)
+                    return;
+
+                End();
+            }
+
+            public void CancelMode()
+            {
+                if (ended)
+                    return;
+
+                bd.Height = startHeight;
+                End();
+            }
+
+            // The release of the capture comes back as a capture lost, which then does nothing.
+            private void End()
+            {
+                ended = true;
+                list._resize = null;
+                pressEnds?.Dispose();
+                pressEnds = null;
+                if (ReferenceEquals(pointer.Captured, list.Border))
+                    pointer.Capture(null);
+            }
         }
     }
 }
