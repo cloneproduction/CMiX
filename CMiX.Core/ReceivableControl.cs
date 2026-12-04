@@ -18,6 +18,13 @@ namespace CMiX.Core
         // Called by ControlFactory after a default model loads. Most controls have no default.
         public virtual void SetDefaults() { }
 
+        protected void SetId(ref Guid field, Guid value, ControlRegistry registry)
+        {
+            var old = field;
+            field = value;
+            registry.Rekey(this, old, value);
+        }
+
         private int _suppressionDepth;
 
         public bool IsSendingSuppressed => _suppressionDepth > 0;

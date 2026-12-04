@@ -25,12 +25,7 @@ namespace CMiX.Core.BaseControls
         public Guid ID
         {
             get => _id;
-            set
-            {
-                var old = _id;
-                _id = value;
-                _registry.Rekey(this, old, value);
-            }
+            set => SetId(ref _id, value, _registry);
         }
 
         private T _value;
