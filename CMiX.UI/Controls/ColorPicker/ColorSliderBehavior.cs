@@ -69,10 +69,10 @@ namespace CMiX.UI.Controls.ColorPicker
 
             var newValue = args.GetNewValue<Color>();
             sender.ignoreColorChange = true;
-            sender.Color.Alpha = newValue.A;
-            sender.Color.Red = newValue.R;
-            sender.Color.Green = newValue.G;
-            sender.Color.Blue = newValue.B;
+            sender.Color.Alpha = newValue.A / 255d;
+            sender.Color.Red = newValue.R / 255d;
+            sender.Color.Green = newValue.G / 255d;
+            sender.Color.Blue = newValue.B / 255d;
             sender.ignoreColorChange = false;
         }
 
@@ -101,10 +101,10 @@ namespace CMiX.UI.Controls.ColorPicker
                 return;
 
             var newColor = global::Avalonia.Media.Color.FromArgb(
-                (byte)Math.Round(Color.Alpha),
-                (byte)Math.Round(Color.Red),
-                (byte)Math.Round(Color.Green),
-                (byte)Math.Round(Color.Blue));
+                (byte)Math.Round(Color.Alpha * 255),
+                (byte)Math.Round(Color.Red * 255),
+                (byte)Math.Round(Color.Green * 255),
+                (byte)Math.Round(Color.Blue * 255));
             if (newColor != previousColor)
             {
                 AssociatedObject?.RaiseEvent(new ColorRoutedEventArgs(ColorChangedEvent, newColor));

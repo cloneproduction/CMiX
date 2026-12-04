@@ -41,48 +41,48 @@ namespace CMiX.UI.Controls.ColorPicker
 
         public double Alpha
         {
-            get => storage.ColorState.Alpha * 255;
+            get => storage.ColorState.Alpha;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.Alpha = value / 255;
+                state.Alpha = value;
                 storage.ColorState = state;
             }
         }
 
         public double Red
         {
-            get => storage.ColorState.Red * 255;
+            get => storage.ColorState.Red;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.Red = value / 255;
+                state.Red = value;
                 storage.ColorState = state;
             }
         }
 
         public double Green
         {
-            get => storage.ColorState.Green * 255;
+            get => storage.ColorState.Green;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.Green = value / 255;
+                state.Green = value;
                 storage.ColorState = state;
             }
         }
 
         public double Blue
         {
-            get => storage.ColorState.Blue * 255;
+            get => storage.ColorState.Blue;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.Blue = value / 255;
+                state.Blue = value;
                 storage.ColorState = state;
             }
         }
@@ -113,12 +113,12 @@ namespace CMiX.UI.Controls.ColorPicker
 
         public double HsvValue
         {
-            get => storage.ColorState.HsvValue * 100;
+            get => storage.ColorState.HsvValue;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HsvValue = value / 100;
+                state.HsvValue = value;
                 storage.ColorState = state;
             }
         }
@@ -136,24 +136,24 @@ namespace CMiX.UI.Controls.ColorPicker
 
         public double HslSaturation
         {
-            get => storage.ColorState.HslSaturation * 100;
+            get => storage.ColorState.HslSaturation;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HslSaturation = value / 100;
+                state.HslSaturation = value;
                 storage.ColorState = state;
             }
         }
 
         public double HslLightness
         {
-            get => storage.ColorState.HslLightness * 100;
+            get => storage.ColorState.HslLightness;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HslLightness = value / 100;
+                state.HslLightness = value;
                 storage.ColorState = state;
             }
         }
