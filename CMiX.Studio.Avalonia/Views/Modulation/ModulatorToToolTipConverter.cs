@@ -11,10 +11,8 @@ using CMiX.Core.Modulation.Modulators;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {
-    // Gives the tooltip of the assign button: the modulator and the output that are assigned, as the menu names them
-    // ("Random Value"). With nothing assigned it gives the title of the menu.
-    // The binding values are the bound modulator, the name of the bound output, and the name of the modulator.
-    // The last one is only there to refresh the tooltip when the modulator is renamed.
+    // Gives the tooltip of the assign button: the modulator and the output as the menu names them ("Random Value"), or the title of the menu.
+    // The values are the bound modulator, the name of the bound output and the name of the modulator, which refreshes the tooltip on a rename.
     public sealed class ModulatorToToolTipConverter : IMultiValueConverter
     {
         public const string Unassigned = "Assign Modulator";

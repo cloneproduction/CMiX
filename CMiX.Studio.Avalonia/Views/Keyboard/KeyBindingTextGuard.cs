@@ -11,10 +11,9 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Keyboard
 {
-    // Avalonia runs the key bindings of the focused element and its parents before the text box sees the key. So a text box under the
-    // owner would lose Delete, Enter or Ctrl+Z to a key binding. While a text box under the owner has the focus, the owner has no key
-    // bindings. They come back when the focus leaves the text box.
-    // An owner can call RunPausedBinding for a key that the text box does not handle, when the key comes up to the owner.
+    // Avalonia runs the key bindings of the parents before a text box gets the key, so a text box under the owner loses Delete, Enter or Ctrl+Z.
+    // While a text box under the owner has the focus, the owner has no key bindings. They come back when the focus leaves the text box.
+    // RunPausedBinding runs a paused binding for a key that the text box does not handle.
     internal sealed class KeyBindingTextGuard
     {
         private readonly InputElement owner;

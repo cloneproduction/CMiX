@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Marker type used to resolve the views assembly for the reflection based view locator.
+    // The view locator finds the assembly of the views with this type.
     public sealed class ViewsAssemblyMarker
     {
     }

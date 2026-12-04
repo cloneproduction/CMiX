@@ -9,9 +9,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // The Add row of a menu. It opens the Add panel beside the menu, with the groups that Groups gives when the row opens it.
-    // One panel can serve many menus, because only one menu is open at a time.
-    // Primary is true when the Add row is the main use of the menu, so the menu opens on it (see MenuAnchor). It is false for a row that is
-    // more often duplicated or renamed than filled.
+    // The Add row of a menu. It opens the Add panel beside the menu with the groups of Groups. One panel serves many menus.
+    // Primary is true when the menu opens on the Add row (see MenuAnchor), false when the row is more often duplicated or renamed.
     public sealed record AddMenuRow(PanelAdd Panel, Func<IReadOnlyList<TreeAddGroup>> Groups, bool Primary);
 }

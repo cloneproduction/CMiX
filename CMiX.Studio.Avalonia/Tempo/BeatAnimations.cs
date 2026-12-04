@@ -30,10 +30,6 @@ namespace CMiX.Studio.Avalonia.Tempo
         // The host calls this once, before a view model reads MasterBeat.AnimatedDouble.
         public void Attach()
         {
-            // Only the period notification is listened for. The second clause used to also test for
-            // BeatIndex, which the master beat never raises for itself: its BeatIndex is a
-            // GenericValue that raises on its own instance. Nothing is lost by dropping it, since
-            // every path that moves the index raises the period change on the way through.
             _masterBeat.PropertyChanged += OnMasterBeatChanged;
 
             MakeStoryBoard(_masterBeat.Periods);
@@ -46,10 +42,7 @@ namespace CMiX.Studio.Avalonia.Tempo
             if (e.PropertyName != nameof(MasterBeat.Periods))
                 return;
 
-            // Raised by a tap, a BPM entry and a load, which change the period table, and by a
-            // multiply or a divide, which only move the index into it. MakeStoryBoard leaves a
-            // matching table standing, so a tempo click ends up only repointing the master beat
-            // at another slot of the storyboard it already has.
+            // A multiply or a divide moves only the index, and MakeStoryBoard keeps a storyboard with the same periods.
             MakeStoryBoard(_masterBeat.Periods);
             UpdateAnimatedDouble();
         }

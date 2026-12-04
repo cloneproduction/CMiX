@@ -46,8 +46,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls
             set => SetValue(CategoryProperty, value);
         }
 
-        // Forwarded onto each item's Card; see Card.PanelBackground for why a
-        // null value here is safe (it simply leaves the item's default theme color untouched).
+        // The background of the Card of each item. Null keeps the theme color of the card.
         public static readonly StyledProperty<IBrush> PanelBackgroundProperty =
             AvaloniaProperty.Register<ListCardModifier, IBrush>(nameof(PanelBackground));
         public IBrush PanelBackground

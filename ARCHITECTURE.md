@@ -222,8 +222,10 @@ Core has no Avalonia reference.
 
 | Static | Where | Note |
 |---|---|---|
-| `App.MessageNotice`, `App._crashSaveProject` | Studio | A comment in `App.axaml.cs` gives the reason for each. |
-| `ValueDragSource.BeginDragHandler`, `Icons.Register`, `OutsideClick.Install` | CMiX.UI | The library has no container. |
+| `CrashSave.Install` | Studio | `CrashSave` is a singleton. `Install` adds its handlers to the static events of `AppDomain` and `TaskScheduler`, once per process. |
+| `ValueDragSource.BeginDragHandler`, `Icons.Register`, `StudioIcons.Register` | CMiX.UI, Studio | The library has no container. `App` sets them once. |
+| `GlobalInput.Install`, the `installed` flags of `OutsideClick`, `PopupPressDrag` and `PopupMove`, `PopupMove.moveCursor`, `ToolTipDefaults.applied` | CMiX.UI | One set of input handlers and one cursor per process. |
+| `CursorWin32` | CMiX.UI | The platform seam: one system cursor per process. A test replaces user32 by its statics. |
 | `Application.Current` | 2 converters, `CategoryPalette`, 3 notice services, `WindowCommands` | To find a resource or the main window. |
 
 ### Optional and hidden dependencies

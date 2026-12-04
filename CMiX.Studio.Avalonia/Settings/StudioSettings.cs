@@ -10,21 +10,7 @@ using CMiX.Core.Networking;
 
 namespace CMiX.Studio.Avalonia.Settings
 {
-    // The settings of the Studio in studio-settings.json: the Redis connection and the interface. Example file content:
-    //
-    // {
-    //   "Redis": {
-    //     "Ip": "127.0.0.1",
-    //     "Port": 6379,
-    //     "Database": 0,
-    //     "UseCredentialManager": false,
-    //     "CredentialName": "",
-    //     "User": "default",
-    //     "Password": "",
-    //     "KeyPrefix": "cmix:default",
-    //     "PeerName": "Studio"
-    //   }
-    // }
+    // The settings of the Studio in studio-settings.json: the Redis connection and the interface. docs/DEVELOPMENT.md shows the file.
     public class StudioSettings
     {
         public const string FileName = "studio-settings.json";

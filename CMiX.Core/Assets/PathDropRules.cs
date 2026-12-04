@@ -11,15 +11,9 @@ using CMiX.Core.Texturing.Sources;
 
 namespace CMiX.Core.Assets
 {
-    // Turns a dropped file or folder into an item of a list. The entity slot, the texture slot and the project tree
-    // use these rules.
-    // An entity list:
-    // a folder with images gives a FullscreenQuad with an image sequence.
-    // An image or a video gives an Entity with that texture.
-    // A geometry file gives an Entity with that mesh.
-    // A text file gives a TextEntity with the text of the file.
-    // A texture list:
-    // a folder with images gives a SequencePlayer, a video a VideoPlayer, an image an Image.
+    // Turns a dropped file or folder into an item of a list, for the entity slot, the texture slot and the project tree.
+    // An entity list: a folder of images gives a FullscreenQuad with a sequence, an image or a video an Entity with that texture,
+    // a geometry file an Entity with that mesh, a text file a TextEntity. A texture list: a SequencePlayer, a VideoPlayer or an Image.
     public sealed class PathDropRules
     {
         // A larger text file is ignored: the text goes into a text field and over the wire.

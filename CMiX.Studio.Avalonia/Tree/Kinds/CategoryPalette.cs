@@ -15,10 +15,9 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
     // It takes a function for the colors, so a test can give its own colors without an application.
     public sealed class CategoryPalette
     {
-        // The strength of the fill behind a row over the background, from 0 (the background) to 1 (the color of the kind). A row deeper in
-        // the tree by a change of kind has the strength of the level above times LevelFactor, down to a floor for each state, so a deep
-        // row is still a color. A hovered row is a step stronger than a row at rest. A selected row is the color of its kind at 0.55 (at
-        // every depth), with white text and a white icon: the coloured row is the chosen one.
+        // The strength of the fill of a row over the background, from 0 (the background) to 1 (the color of the kind). Each change of kind
+        // deeper in the tree multiplies it by LevelFactor, down to the floor of the state. A hovered row is a step stronger.
+        // A selected row is the color of its kind at 0.55 at every depth, with white text and a white icon.
         public const double FillStrength = 0.18;
         public const double FillHoverStrength = 0.32;
         public const double FillSelectedStrength = 0.55;

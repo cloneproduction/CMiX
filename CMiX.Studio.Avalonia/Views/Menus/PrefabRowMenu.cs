@@ -23,9 +23,8 @@ using CMiX.UI.Popups;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
-    // The menu of a row of a list of prefabs, in the look of the other menus (see ContextMenuTitled). It starts
-    // with the name of the item and acts on the item of the row, not on the selected item.
-    // The items control that holds the row has the manager of the list as its data context.
+    // The menu of a row of a list of prefabs, in the look of ContextMenuTitled. It starts with the name of the item and acts on the item
+    // of the row, not on the selected item. The data context of the items control of the row is the manager of the list.
     // The caller picks the rows and the lines between them.
     public sealed class PrefabRowMenu
     {

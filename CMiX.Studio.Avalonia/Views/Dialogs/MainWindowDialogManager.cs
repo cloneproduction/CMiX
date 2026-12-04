@@ -7,8 +7,7 @@ using HanumanInstitute.MvvmDialogs.Avalonia;
 
 namespace CMiX.Studio.Avalonia.Views.Dialogs
 {
-    // Falls back to the main window when the owner view model isn't a window's own
-    // DataContext, instead of throwing.
+    // Uses the main window when the view model is not the DataContext of a window.
     public class MainWindowDialogManager : DialogManager
     {
         public MainWindowDialogManager(IViewLocator viewLocator, IDialogFactory dialogFactory)

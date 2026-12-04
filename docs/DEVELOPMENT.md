@@ -394,13 +394,13 @@ control in every state, and its four lists of greys change the tokens while it r
 ### The theme file
 
 The Studio reads `theme.json` from the directory of its executable, next to `studio-settings.json`. The shape is
-`ThemeSettings` and the reader is `ThemeSettingsFile`, both in `CMiX.Studio.Avalonia/Settings`. Each value is a color as
+`ThemeSettings` and the reader is `ThemeSettingsFile`, both in `CMiX.Studio.Avalonia/Settings/Theme`. Each value is a color as
 Avalonia parses it, `#RRGGBB` or `#AARRGGBB`. Each key is one role of `Themes/Tokens/Colors.axaml`:
 
 ```json
 {
-  "Surface": { "Window": "#161616", "Side": "#1E1E1E", "Panel": "#1E1E1E", "Card": "#282828", "Toolbar": "#282828", "Raised": "#303030", "Input": "#1D1D1D", "Popup": "#181818", "SubBand": "#18000000" },
-  "Outline": { "Widget": "#3D3D3D", "Input": "#353535", "Popup": "#3A3A3A", "Tooltip": "#242424", "Panel": "#11FFFFFF" },
+  "Surface": { "Window": "#161616", "Side": "#1E1E1E", "Panel": "#1E1E1E", "Card": "#282828", "Toolbar": "#282828", "Raised": "#303030", "Input": "#1D1D1D", "Popup": "#181818", "SubBand": "#18000000", "On": "#555555", "Open": "#555555", "Selected": "#1FFFFFFF" },
+  "Outline": { "Widget": "#3D3D3D", "Input": "#353535", "Popup": "#3A3A3A", "Tooltip": "#242424", "Panel": "#11FFFFFF", "Separator": "#414141" },
   "Text": { "Normal": "#E6E6E6", "Quiet": "#CCCCCC", "Muted": "#989898", "On": "#FFFFFF" },
   "Accent": { "On": "#5680C2", "Muted": "#4D6490" },
   "Slider": { "Fill": "#555555" }
