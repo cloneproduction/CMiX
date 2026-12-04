@@ -1,5 +1,5 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.PanelInspector"
+    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelInspector"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -8,6 +8,7 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree.Nodes"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -30,7 +31,7 @@
 
         <!-- The icon of a card of a structure group has the tone of the inspected row. -->
         <Style Selector="Views|ListCardComposable">
-            <Setter Property="IconBrush" Value="{Binding $parent[Views:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
+            <Setter Property="IconBrush" Value="{Binding $parent[Panels:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
         </Style>
     </UserControl.Styles>
 

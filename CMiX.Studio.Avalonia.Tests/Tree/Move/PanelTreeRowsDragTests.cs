@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
+using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Texts;
 using Xunit;

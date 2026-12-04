@@ -3,6 +3,7 @@
 
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Views.Panels;
 
 namespace CMiX.Studio.Avalonia.Views
 {

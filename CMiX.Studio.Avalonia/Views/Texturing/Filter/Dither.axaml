@@ -1,9 +1,9 @@
-<Views:PanelFilter
+<Panels:PanelFilter
     x:Class="CMiX.Studio.Avalonia.Views.Dither"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     x:Name="dither">
 
 
@@ -15,4 +15,4 @@
             ModulatorManager="{Binding DataContext.ModulatorManager, ElementName=dither}" />
 
 
-</Views:PanelFilter>
+</Panels:PanelFilter>

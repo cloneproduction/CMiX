@@ -1,10 +1,10 @@
-<Views:PanelFilter
+<Panels:PanelFilter
     x:Class="CMiX.Studio.Avalonia.Views.HSCB"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     x:Name="hscb"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -34,4 +34,4 @@
 
   </ui:StackPanelPositioned>
 
-</Views:PanelFilter>
+</Panels:PanelFilter>

@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public static TheoryData<string> EveryFilterView()
         {
             var names = new TheoryData<string>();
-            foreach (var type in typeof(Views.PanelFilter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Views.PanelFilter))))
+            foreach (var type in typeof(Views.Panels.PanelFilter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Views.Panels.PanelFilter))))
                 names.Add(type.Name);
             return names;
         }
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_EveryFilter_PutsTheGapOfTheSectionsAboveTheBlend(string filter)
         {
             var provider = TestServiceProviderFactory.Create();
-            var view = (Control)Activator.CreateInstance(typeof(Views.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
+            var view = (Control)Activator.CreateInstance(typeof(Views.Panels.PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter)!)!;
             view.DataContext = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Filters.Blur).Assembly.GetType("CMiX.Core.Texturing.Filters." + filter)!);
             windows.Add(new Window { Content = view, Width = 500, Height = 2000 }).Show();
             Dispatcher.UIThread.RunJobs();
@@ -197,7 +197,7 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
             TestServiceProviderFactory.Pump();
             TestServiceProviderFactory.ShowChoice(window, CMiX.Studio.Avalonia.ViewModels.PanelChoice.Inspector, PanelSidePosition.Right);
-            var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.PanelInspector>().Single();
+            var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Panels.PanelInspector>().Single();
 
             foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())
             {
@@ -205,7 +205,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 TestServiceProviderFactory.Pump();
 
                 var closed = inspector.GetVisualDescendants().OfType<Expander>()
-                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<Views.PanelFilter>() == null)
+                    .Where(expander => expander.IsEffectivelyVisible && !expander.IsExpanded && expander.FindAncestorOfType<Views.Panels.PanelFilter>() == null)
                     .ToList();
                 Assert.True(closed.Count == 0, node.Header + " has a closed expander.");
             }
@@ -217,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             "AmbientOcclusion" => new Views.AmbientOcclusion(),
             "LocalReflection" => new Views.LocalReflection(),
-            _ => new Views.PanelFilter()
+            _ => new Views.Panels.PanelFilter()
         };
 
         [AvaloniaTheory]

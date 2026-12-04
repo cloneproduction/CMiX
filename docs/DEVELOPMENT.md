@@ -74,7 +74,7 @@ its Reset menu then has a Reset All row. `ValueBindingTests` fails when a
 `ViewModelToViewTemplate` finds the view of a model by name. The view has the type
 name of the model, for example `Blur` for the model `Blur`. It looks at the
 controls in the namespace `CMiX.Studio.Avalonia.Views` and in its child
-namespaces. The child namespaces `Areas`, `Controls`, `Dialogs`, `Managers`, `Menus`, `Modulation` and
+namespaces. The child namespaces `Areas`, `Controls`, `Dialogs`, `Managers`, `Menus`, `Modulation`, `Panels` and
 `Windows` hold support controls, so the locator skips them. Two views with the same name
 make the locator throw, and the message names both types.
 
@@ -88,7 +88,10 @@ folder. A view can move to another folder without a change to its namespace or i
   `CMiX.Studio.Avalonia.Views.Modulation`, which the locator skips.
 - `Views/Modifiers`: the modifier views. The subfolders `Camera`, `Color`, `Layer`,
   `Material`, `Text` and `Transform` follow `CMiX.Core/Modulation/Modifiers`.
-- `Views/Tree`: the project tree view `PanelProjectTree`, its rows and the shared parts. The subfolders `Input` (the behaviors), `Toolbar` and `Add` follow the job. The model half is in `ViewModels/Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
+- `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
+- `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
+  and the project tree view `PanelProjectTree`.
+- `Views/Tree`: the parts of the project tree view, its rows and the shared parts. The subfolders `Input` (the behaviors), `Toolbar` and `Add` follow the job. The model half is in `ViewModels/Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
 - `Views/Controls`: the Studio controls that are not views, for example the
   SelectorPrefab. The generic controls are in CMiX.UI.
 

@@ -1,11 +1,11 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.PanelTempo"
+    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelTempo"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="600"
     x:DataType="tempo:ITempoStrip"
@@ -74,7 +74,7 @@
                         ui:PopupAnchoring.Alignment="End"
                         ui:TogglePopup.Toggle="{Binding ElementName=sourceSettingsToggle}">
                         <ui:PopupFrame>
-                            <Views:PanelClockSourceSettings />
+                            <Panels:PanelClockSourceSettings />
                         </ui:PopupFrame>
                     </Popup>
                 </Panel>
@@ -116,7 +116,7 @@
                         Width="{DynamicResource ControlHeightMD}"
                         Command="{Binding ResyncCommand}"
                         ToolTip.Tip="Resync: start the bar now">
-                        <Views:PanelBeatPhase />
+                        <Panels:PanelBeatPhase />
                     </Button>
                     <!-- The flash of a new bar: it lights the outline of the button. -->
                     <ui:BorderPositioned

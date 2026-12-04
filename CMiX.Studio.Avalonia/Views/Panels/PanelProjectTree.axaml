@@ -1,8 +1,9 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.PanelProjectTree"
+    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelProjectTree"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity">
 
@@ -37,7 +38,7 @@
         <Style Selector="Border#grabFrame">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Views|PanelProjectTree.grabbing Border#grabFrame">
+        <Style Selector="Panels|PanelProjectTree.grabbing Border#grabFrame">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </UserControl.Styles>

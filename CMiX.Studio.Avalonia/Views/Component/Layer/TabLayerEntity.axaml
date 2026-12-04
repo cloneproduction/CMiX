@@ -8,6 +8,7 @@
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -31,7 +32,7 @@
                 <Managers:ListPrefabSlot.AddContent>
                     <ui:ToggleButtonPopup Caption="Add Entity">
                         <ui:ToggleButtonPopup.PopupContent>
-                            <Views:PanelAddEntity />
+                            <Panels:PanelAddEntity />
                         </ui:ToggleButtonPopup.PopupContent>
                     </ui:ToggleButtonPopup>
                 </Managers:ListPrefabSlot.AddContent>

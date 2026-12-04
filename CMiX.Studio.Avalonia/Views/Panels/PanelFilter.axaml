@@ -1,9 +1,10 @@
 ﻿<HeaderedContentControl
-    x:Class="CMiX.Studio.Avalonia.Views.PanelFilter"
+    x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelFilter"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
@@ -67,7 +68,7 @@
     </HeaderedContentControl.Header>
 
     <HeaderedContentControl.Template>
-        <ControlTemplate TargetType="Views:PanelFilter">
+        <ControlTemplate TargetType="Panels:PanelFilter">
 
             <ui:StackPanelSections>
 
