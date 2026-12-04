@@ -728,6 +728,8 @@ namespace CMiX.UI.Tests
             Assert.Same(areas.Inspector, split.First);
             Assert.Equal(expected, split.Ratio, 0.01);
             Assert.False(areas.Panel.SplitLine.IsVisible);
+            Assert.False(areas.Panel.SplitHighlight.IsHitTestVisible);
+            Assert.Null(areas.Panel.SplitHighlight.Cursor);
         }
 
         [AvaloniaFact]
@@ -744,6 +746,8 @@ namespace CMiX.UI.Tests
             Assert.Null(areas.Panel.OpenMenuOf(areas.HostOf(areas.Inspector)));
             Assert.False(areas.Panel.SplitLine.IsVisible);
             Assert.False(areas.Panel.SplitHighlight.IsVisible);
+            Assert.False(areas.Panel.SplitHighlight.IsHitTestVisible);
+            Assert.Null(areas.Panel.SplitHighlight.Cursor);
             Assert.Null(areas.Panel.SplitMode);
         }
 
@@ -756,9 +760,37 @@ namespace CMiX.UI.Tests
             StartSplitOfInspector(areas);
 
             Assert.True(highlight.IsVisible);
-            Assert.False(highlight.IsHitTestVisible);
             Assert.Equal(areas.HostOf(areas.Inspector).Bounds, highlight.Bounds);
             Assert.Same(Tokens.Get<IBrush>(PanelAreas.SplitHighlightBrushKey), highlight.Background);
+            Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
+        }
+
+        [AvaloniaFact]
+        public void StartSplit_SideBySide_TheHighlightTakesThePointerWithTheCursorOfAVerticalEdge()
+        {
+            using var areas = ShowWithPointer();
+            var highlight = areas.Panel.SplitHighlight;
+
+            StartSplitOfInspector(areas);
+            TestWindow.Render();
+
+            Assert.True(highlight.IsHitTestVisible);
+            Assert.Equal(StandardCursorType.SizeWestEast.ToString(), highlight.Cursor?.ToString());
+            Assert.Same(highlight, areas.Window.InputHitTest(InInspector(areas, 0)));
+            Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
+        }
+
+        [AvaloniaFact]
+        public void StartSplit_TopToBottom_TheHighlightTakesThePointerWithTheCursorOfAHorizontalEdge()
+        {
+            using var areas = ShowWithPointer();
+            var highlight = areas.Panel.SplitHighlight;
+
+            areas.Panel.StartSplit(areas.Inspector, SplitDirection.Vertical);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(highlight.IsHitTestVisible);
+            Assert.Equal(StandardCursorType.SizeNorthSouth.ToString(), highlight.Cursor?.ToString());
             Assert.IsType<AreaSplitMode>(areas.Panel.SplitMode).CancelMode();
         }
 

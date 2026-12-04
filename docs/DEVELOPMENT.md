@@ -860,8 +860,9 @@ the line, and keeps `AreaMinSize` on both sides. An area too small for two parts
 starts at the last pointer position that the panel saw, or in the middle of the area. `PressEndsMode.StartTakingClick`
 ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` on the target area with the ratio of the line, and the
 content under the pointer does not get the click. A right press or Escape cancels, and no menu opens. The highlight and
-the line are two `Border` children of `PanelAreas` over the grid layer, the line last. They take no pointer. The
-highlight covers the host of the target area. Its brush is `RowHoverBrush`, the hover band of a row, and its corners
+the line are two `Border` children of `PanelAreas` over the grid layer, the line last. The line takes no pointer.
+While the mode runs, the highlight takes the pointer and shows the resize cursor of the edge that the click creates
+(`AreaSplitMode.CursorType`). The highlight covers the host of the target area. Its brush is `RowHoverBrush`, the hover band of a row, and its corners
 are `CornerRadiusAll`. The size of the line is `SplitterIndicatorSize` and its brush is `OutlineWidgetHoverBrush`, the
 brush of an edge under the pointer.
 
