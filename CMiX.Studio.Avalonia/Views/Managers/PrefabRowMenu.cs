@@ -331,7 +331,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
                 // Posted so the popup closes before the bound list changes. The place of the item is read again then.
                 Dispatcher.UIThread.Post(() =>
                 {
-                    if (TargetPlace.Of(target.List, target.Item) is { } place)
+                    if (TargetPlace.Reached(target.List, target.Item) is { } place)
                         action(place);
                 });
             };
@@ -351,7 +351,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
         // The item of a row of a list, and the manager of the list.
         private static TargetPlace? ListTarget(Control row) =>
-            TargetPlace.Of(row.FindAncestorOfType<ItemsControl>()?.DataContext as PrefabManager, row.DataContext as IControl);
+            TargetPlace.Reached(row.FindAncestorOfType<ItemsControl>()?.DataContext as PrefabManager, row.DataContext as IControl);
 
         private TargetPlace? Target() => _target();
 

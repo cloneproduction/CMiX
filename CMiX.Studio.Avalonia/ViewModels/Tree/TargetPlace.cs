@@ -20,5 +20,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
             return new TargetPlace(list, item, index);
         }
+
+        // The item and the list that acts on it. The Index is -1 when the list reaches the item in another list, as the Repository does.
+        public static TargetPlace? Reached(PrefabManager? list, IControl? item)
+        {
+            if (list == null || item == null)
+                return null;
+
+            return new TargetPlace(list, item, list.ManagerData.Items.IndexOf(item));
+        }
     }
 }

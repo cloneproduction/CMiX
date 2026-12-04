@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Views
             return PrefabRowMenu.Create(
                 row,
                 TreeMenuKind.Of(node),
-                () => TargetPlace.Of(node.Owner, node.Item),
+                () => TargetPlace.Reached(node.Owner, node.Item),
                 Array.Empty<RowMenuAdd>(),
                 () => node.Header,
                 addRow: new AddMenuRow(AddPanel, () => project.GetAddGroups(node)),

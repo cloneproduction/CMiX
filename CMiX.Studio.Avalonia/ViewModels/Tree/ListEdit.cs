@@ -8,7 +8,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
     {
         public static bool CanMoveItemUp(TargetPlace place) => place.Index > 0;
 
-        public static bool CanMoveItemDown(TargetPlace place) => place.Index < place.List.ManagerData.Items.Count - 1;
+        public static bool CanMoveItemDown(TargetPlace place) => place.Index >= 0 && place.Index < place.List.ManagerData.Items.Count - 1;
 
         public static void MoveItemUp(TargetPlace place) => place.List.MoveItemTo(place.Item, place.Index - 1);
 

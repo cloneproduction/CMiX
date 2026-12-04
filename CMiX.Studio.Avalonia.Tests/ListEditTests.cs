@@ -39,6 +39,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
+        public void CanMoveItem_AnItemOfAnotherList_CannotMove()
+        {
+            var (list, _, _) = Create(2);
+            var (_, _, others) = Create(1);
+
+            var place = Assert.IsType<TargetPlace>(TargetPlace.Reached(list, others[0]));
+
+            Assert.Equal(-1, place.Index);
+            Assert.False(ListEdit.CanMoveItemUp(place));
+            Assert.False(ListEdit.CanMoveItemDown(place));
+        }
+
+        [Fact]
         public void MoveItemUpAndDown_TheMiddleItem_MoveItOnePlace()
         {
             var (list, _, items) = Create(3);
