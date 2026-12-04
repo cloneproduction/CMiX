@@ -460,6 +460,123 @@ the Brush of each role into `Application.Resources`, which shadows the theme. A 
 value of the theme. The hover and pressed keys of a changed role follow by `HoverRules`. A value that is not a color is
 skipped. A missing file changes nothing.
 
+### The roles of the theme
+
+A role is a token that has the name of what a value is for, not of the value. A style and a view read a role. They never
+read a primitive, such as `#FF414144`. Two roles can have the same value: `SurfaceOn` and `SurfaceOpen` are both
+`#555555`. A theme can make them different. CMiX uses roles, as Material 3 does, with the values of Blender Dark Pro.
+
+A role is **Family + Place + State**, in this order. Each word comes from a closed list below.
+
+- The family says what the value paints: a fill, a line, a text, an icon.
+- The place says where: a card, a row, a popup. A role that is the same in every place has no place: `Text`.
+- The state says when: on, hover, selected. A role at rest has no state: `SurfaceCard`.
+- A brush has the name of its color and the suffix `Brush`: `SurfaceCard` and `SurfaceCardBrush`.
+- A new word goes into a list first, with one line that says what it means. A word means one thing in every family.
+
+```
+Surface  Card            the fill of a card at rest
+Surface  Row     Hover   the fill of a row under the pointer
+Outline  Popup           the line around a popup
+Icon     Category Muted  the icon of a category in a muted row
+```
+
+| Family | What it paints |
+|---|---|
+| `Surface` | A fill: the background of an area, a control or a row. |
+| `Outline` | A line: the border of a control, an area, or the line between two areas. |
+| `Text` | The foreground of a text. |
+| `Icon` | The foreground of an icon. |
+| `Accent` | The one hue of the UI: the focus line, the drop line, a checked check box. |
+| `Status` | The color of a status: good, needs attention, bad. |
+| `Category` | The hue of a kind of item of the project, one for each `TreeCategory`. |
+
+`Category` is a palette, not a role with places: `CategoryTexture`, `CategoryFilter`, `CategoryComposable0` to `5`.
+
+| Place | What it is |
+|---|---|
+| `Window` | The back of the main window, behind the panels. |
+| `Side` | A side panel and the project tree. |
+| `Panel` | An area of the window that holds other controls. |
+| `Card` | One item of a list on its own surface: a layer, a modulator, a filter. |
+| `Row` | One row of a list, a tree or a menu. |
+| `Control` | A button, a toggle, a drop down, a slider. Blender says widget. |
+| `Input` | A text box and a number field. |
+| `Section` | The body of an expander and the fill of a list inside a panel. Blender says panel_sub_back. |
+| `Fill` | The filled part of a control: the fill of a slider, the accent as the fill of a checked box. |
+| `Hint` | A text that helps and is not content: a shortcut, a key hint, a menu title, the empty line of a list. |
+| `Toolbar` | A strip of controls or hints at the edge of a panel: the toolbar of the tree, the key hint strip. Blender says header. |
+| `Popup` | A menu, a flyout, a drop down list, the Add panel. |
+| `Tooltip` | The card of a tooltip. |
+| `Separator` | The line between two areas. |
+| `Category` | The icon of a category (icon roles). |
+| `Label` | An icon next to a text: a tab, a menu row, a section. |
+| `Button` | The icon of an icon button. |
+
+The states have the names of the pseudo classes of Avalonia, in the words of CMiX.
+
+| State | Pseudo class | What it is |
+|---|---|---|
+| (none) | | At rest. |
+| `Hover` | `:pointerover` | Under the pointer. |
+| `Pressed` | `:pressed` | Held down. |
+| `On` | `:checked` | A toggle, a checked button or a selected joined choice. |
+| `Open` | `:open` | An open drop down or an open menu title. |
+| `Selected` | `:selected` | A selected row. |
+| `SelectedHover` | `:selected:pointerover` | A selected row under the pointer. |
+| `Dragged` | | A row that the user drags. |
+| `Muted` | `:muted` | An item that the user hid or turned off. Its icon and its text go grey. |
+| `Disabled` | `:disabled` | A control that does not take input. |
+
+- A role has no word for a strength, such as Quiet, Raised, Secondary or Faint. `Muted` is only a state. A weaker or a
+  stronger step is a place or a state: `TextRow` in place of `TextQuiet`, `SurfaceControl` in place of `SurfaceRaised`,
+  `TextHint` in place of `TextMuted`.
+- The word is `Control`, the word of CMiX, not `Widget`.
+- The size tokens follow the same grammar, with no state: `PaddingControl`, `PaddingSection`, `SpacingItem`, `SpacingIcons`.
+- The four icon roles (Label, Button, Category, Status) are the places of the family `Icon`. Only Category has a color
+  token of its own. Label and Button take the Foreground of their parent.
+
+A rename of a role follows these rules:
+
+- A role name is a key of `theme.json` (`ThemeSettings`): the family is the section, the place and the state are the key.
+  A rename keeps the old key as a fallback, so that a saved theme keeps loading.
+- A rename changes the UI kit: run `docs/ui-kit/tools/Update-Tokens.ps1` again.
+- One family is one step and one commit. The tests that name a token get the new name.
+
+These names do not follow the grammar yet. The new names are a proposal: no rename before the owner says go.
+
+| Name | Proposal |
+|---|---|
+| `SurfaceRaised` | `SurfaceControl`: the fill of a button, a combo box, a radio |
+| `SurfaceOn` | `SurfaceControlOn` |
+| `SurfaceOpen` | `SurfaceControlOpen` |
+| `SurfaceSelected` | `SurfaceRowSelected` |
+| `SurfaceSubBand` | `SurfaceSection` |
+| `RowRestBand` | `SurfaceRow` |
+| `RowHover` | `SurfaceRowHover` |
+| `RowSelected` | `SurfaceRowSelected` |
+| `RowSelectedHover` | `SurfaceRowSelectedHover` |
+| `TreeRowDragged` | `SurfaceRowDragged` |
+| `TreeRowDimmedBand` | `SurfaceRowMuted` |
+| `SliderFill` | `SurfaceFill` |
+| `OutlineWidget` | `OutlineControl` |
+| `Separator` | `OutlineSeparator` |
+| `TreeRowCursorFrame` | `OutlineRowCursor` (open: Cursor is not in a list yet) |
+| `TextQuiet` | `TextRow`: the text of a row at rest (tree, list, Expander header) |
+| (new) | `TextRowSelected`: the text of the selected row and of the cursor row, now `TextOn` |
+| `TextMuted` on a hidden row (`RowTree`, `RowIcon`) | `TextRowMuted` |
+| `TextMuted` on a shortcut, a tooltip, a key hint, a menu title | `TextHint` |
+| `TextQuiet` on the footer and the no-match line of `PanelProjectTree` | `TextHint` |
+| `ShortcutTextHoverBrush` | `TextHintHover` |
+| `ActiveText` | remove, `TextOn` reads it |
+| `IconMutedBrush` | `IconCategoryMutedBrush` |
+| `AccentMuted` | `AccentFill`: the checked box of a toggle, the hover of `ButtonCaptioned` |
+| `AccentMuted` on the caret of `TextBoxEditable` | `Accent`: a caret is a line |
+| `WarningMuted` | `StatusRefused`: a target that refuses a drop, the mark of a conflict (open: a new status word) |
+| `StatusConnectedBrush`, `StatusSyncedBrush` | point to `StatusSuccess` |
+| `StatusDisconnectedBrush`, `StatusUnsyncedBrush` | point to `StatusDanger` |
+| `StatusPendingBrush` | `StatusPending`, a new status word with a neutral value |
+
 ### Corners
 
 A control draws its surface and its outline with one `BorderPositioned` (`CMiX.UI/Controls/Parts`). The part reads the place of the control (`PositionedControl.Position`, `Stitched` and `ColumnPosition`) and keeps round only the outer corners of a joined block. `CornerRadiusAll` in `Geometry.axaml` is the one radius, and `CornerRadiusNone` is the square corner. `theme.json` does not hold the radius. A fill that covers a part of a shape is a `BorderPositioned` with the place of the shape and `Corners="Start"` or `End`. `CornerPixelTests` measures the corners of every positioned control in a render. `CornerRuleTests` fails on another corner key, a corner number or a removed corner part in the AXAML. An exception is a line in its `Allowed` list, with its reason.
@@ -1372,13 +1489,9 @@ Today an engine does not write. To let an engine send values, do this:
 3. Make `MessageMoveItem` safe to apply twice, or make the compactor wait for
    the own entries on the engine too.
 
-Until then, engine values reach the Studio through another path. One way is
-Redis keys that the patch writes with the vvvv Redis package, and that the
-Studio reads.
-
 ## Tiled Rendering
 
-See `Tiled-Rendering-Documentation.md`
+The design of tiled rendering is in `docs/tiled-rendering.md`.
 
 ## Shader library
 

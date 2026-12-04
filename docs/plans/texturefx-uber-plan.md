@@ -11,7 +11,7 @@ Path keys in the evidence columns:
 - `F`, `S`, `M`, `U` = `D:\GitHub\VL.Addons\VL.Addons.Stride\shaders\TextureFX\{Filters, Sources, Mixer, Utils}`, the suffix `_Internal_TextureFX.sdsl` left out
 - `VLS` = `C:\Program Files\vvvv\vvvv_gamma_7.1-0164-g42ad9555c3-win-x64\packs\VL.Stride.Runtime\stride\Assets\Effects` (the same files in 7.2-0022)
 - `TFX` = `C:\Program Files\vvvv\vvvv_gamma_7.2-0022-g7b889ed43d-win-x64\packs\VL.Stride.TextureFX\shaders`
-- `T` = `Tiled-Rendering-Documentation.md`, `RM` = `CMiX.Engine/shaders/TextureFX/README.md`
+- `T` = `docs/tiled-rendering.md`, `RM` = `CMiX.Engine/shaders/TextureFX/README.md`
 
 ## Summary
 

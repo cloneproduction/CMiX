@@ -1,6 +1,6 @@
 ﻿# CMiXShaders
 
-This folder contains tile aware TextureFX shaders for CMiX. They are based on shaders copied from VL.Addons. They are for a multi machine projection. Every machine renders one tile of a shared composition, and overlapping projectors show identical texels. The design is in `tiled-rendering-documentation.md`.
+This folder contains tile aware TextureFX shaders for CMiX. They are based on shaders copied from VL.Addons. They are for a multi machine projection. Every machine renders one tile of a shared composition, and overlapping projectors show identical texels. The design is in `docs/tiled-rendering.md`.
 
 ## Requirements
 
@@ -1817,7 +1817,7 @@ The folder `HappyLibs/` is gone. `Utils/` holds `SetAlpha_CMiX`. `Common/` holds
 
 ## Verification
 
-Verification runs in vvvv. Follow section 4 of `tiled-rendering-documentation.md`.
+Verification runs in vvvv. Follow section 4 of `docs/tiled-rendering.md`.
 
 1. **Compilation.** vvvv gamma compiles every shader. Check the node browser and the shader error window. The project must reference VL.Addons.Stride 0.5.5 or newer.
 2. **Identity test.** Set `TileOffset = (0, 0)`, `TileSize = (1, 1)` and `CompositionResolution` to the output size. The output must be identical to the original shader. There are two exceptions:
