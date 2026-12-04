@@ -10,11 +10,11 @@ namespace CMiX.Studio.Avalonia.Views.Windows
     // A close while the prompt is open does not ask again. After a discard the window closes without a new question.
     public sealed class WindowCloseRules
     {
-        private readonly ProjectFileViewModel _projectFile;
+        private readonly ProjectFile _projectFile;
         private bool _asking;
         private bool _discarded;
 
-        public WindowCloseRules(ProjectFileViewModel projectFile)
+        public WindowCloseRules(ProjectFile projectFile)
         {
             _projectFile = projectFile;
         }

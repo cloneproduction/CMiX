@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SettingsSyncViewModel>() };
+            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = new Window { Content = view, Width = 1200, Height = 1000 };
             window.Show();
             Dispatcher.UIThread.RunJobs();

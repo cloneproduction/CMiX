@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SettingsSyncViewModel>() };
+            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SettingsSyncViewModel>() };
+            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SettingsSyncViewModel>() };
+            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var view = new SettingsSync { DataContext = viewModel };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         {
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var view = new SettingsSync { DataContext = viewModel };
             var window = new Window { Content = view, Width = 400, Height = 600 };
             window.Show();

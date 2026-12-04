@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views.Settings
             InitializeComponent();
         }
 
-        private SettingsSyncViewModel? _viewModel;
+        private SyncSetup? _viewModel;
 
         protected override void OnDataContextChanged(EventArgs e)
         {
@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Views.Settings
 
             if (_viewModel != null)
                 Unhook(_viewModel);
-            _viewModel = DataContext as SettingsSyncViewModel;
+            _viewModel = DataContext as SyncSetup;
 
             if (_viewModel == null) return;
 
@@ -32,12 +32,12 @@ namespace CMiX.Studio.Avalonia.Views.Settings
             _viewModel.ShowEndpointCommand.Execute(null);
         }
 
-        private void Hook(SettingsSyncViewModel viewModel)
+        private void Hook(SyncSetup viewModel)
         {
             viewModel.Peer.PropertyChanged += Peer_PropertyChanged;
         }
 
-        private void Unhook(SettingsSyncViewModel viewModel)
+        private void Unhook(SyncSetup viewModel)
         {
             viewModel.Peer.PropertyChanged -= Peer_PropertyChanged;
         }

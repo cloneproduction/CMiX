@@ -400,7 +400,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Render_PanelSide_MatchesTheCornersOfABorder(string choiceName)
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<MainViewModel>();
+            var viewModel = provider.GetRequiredService<Main>();
             provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             ((Composition)viewModel.Project.CompositionManager.SelectedItem).LayerManager.AddItem(typeof(Layer));
@@ -429,7 +429,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static PanelSide LongPanelSide(PanelChoice choice)
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<MainViewModel>();
+            var viewModel = provider.GetRequiredService<Main>();
             provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;

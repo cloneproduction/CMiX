@@ -266,7 +266,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
             closes.Add(peer.Dispose);
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SettingsSyncViewModel>() };
+            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
             var window = ShowWindow(view, 400, 600);
             var button = view.FindControl<Button>("syncButton")!;
             var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(row => (string?)row.Header == "Pull");

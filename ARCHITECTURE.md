@@ -86,7 +86,7 @@ Classes that are several shapes at once, or none:
 | Shape | Main classes |
 |---|---|
 | View | Everything in `Views/`: one view for each Core control with the same name (`Blur`, `Layer`, `ModelEntity`, ...), `MainWindow`, `PanelProjectTree`, `PanelInspector`, `PanelSync`, `AssetManager`, `MainMenu` (the view), `PanelFocusCycle` (moves the focus between the panels), `WindowCommands` (the window buttons), the tree parts (`AddPanel`, `PrefabRowMenu`, `TogglesRow`, ...), the converters and the behaviors, among them the behaviors of the tree in `Views/Tree/Input`. |
-| ViewModel | `MainViewModel`, `MainMenuViewModel`, `ProjectFileViewModel`, `SettingsShortcutViewModel`, `PanelChoice`, and the tree: `ProjectTree`, `TreeNode`, `TreeGroup`, `TreeAdd`, `TreeViewHooks`. |
+| ViewModel | `Main`, `MainMenu`, `ProjectFile`, `ShortcutTable`, `PanelChoice`, and the tree: `ProjectTree`, `TreeNode`, `TreeGroup`, `TreeAdd`, `TreeViewHooks`. |
 | Service | `ShortcutMap`, `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `PathDropRules`, `UnsavedChanges`, `UnsavedChangesPrompt`, `MessageNotice`, `MoveBlockedNotice`, `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Notices`, `Prompts`, `Settings`, `Session`, `FileDrop`, `Tree/Drop` and `Views/Dialogs`, named for their job. |
 | Model, Message | None. |
 
@@ -94,7 +94,7 @@ Several at once, or none:
 
 | Class | What it is |
 |---|---|
-| `MainViewModel` | ViewModels that also implement `IControl`. `ToModel` and `FromModel` throw. `MainMenuViewModel` dropped it on 2026-11-19. |
+| `Main` | ViewModels that also implement `IControl`. `ToModel` and `FromModel` throw. `MainMenu` dropped it on 2026-11-19. |
 | `ViewModelToViewTemplate` | The view locator. It finds the view by the type name of the control. |
 | `TreeViewHooks` | A set of callbacks, one per tree view. `TreeViewSet` in `ProjectTree` holds them and picks the active view. See `docs/DEVELOPMENT.md`, section The project tree. |
 | `AnimatedDouble`, `BeatAnimations` | Animation helpers. I did not read them in detail. |
@@ -133,7 +133,7 @@ The engine does not write to the stream. Three things come back to the Studio:
 
 ### Undo and redo
 
-`UndoManager` is one singleton with two stacks and a limit of `MaxSteps` (128). `StepCount` and `RedoStepCount` give the sizes. `Changed` fires once after every operation that changes a stack. `MainViewModel.UndoCommand` and `RedoCommand` call it and follow `CanUndo` and `CanRedo`, so the Edit menu greys out when a stack is empty.
+`UndoManager` is one singleton with two stacks and a limit of `MaxSteps` (128). `StepCount` and `RedoStepCount` give the sizes. `Changed` fires once after every operation that changes a stack. `Main.UndoCommand` and `RedoCommand` call it and follow `CanUndo` and `CanRedo`, so the Edit menu greys out when a stack is empty.
 A step undoes itself through the same code as a normal edit, so the undo also sends messages to the engine. `Push` records nothing while `IsApplying` is true.
 `using (undoManager.Capture())` groups the steps inside it into one `CompositeUndoCommand`. Captures nest; only the outermost one pushes. `CaptureScope.Revert()` undoes what the capture recorded and pushes nothing. `using (undoManager.Suspend())` records nothing inside it. `RecordAsOneStep(control, action)` runs the action with the recording suspended and pushes one `ValueChangedUndoCommand` of the whole control; `MasterBeat` and the beat modulators use it. The toggle drag of the window holds one scope per stroke: `ToggleDragBehavior.BeginStroke` opens it and the end of the stroke disposes it.
 Two value steps of one control within 500 ms merge into one step. The window runs from the last push and reads the `TimeProvider`. A step that `RecordAsOneStep` pushes merges too, so two taps or two Multiply clicks within 500 ms are one step.
@@ -194,12 +194,12 @@ Names that collide:
 | **Manager** means five things | A list (`PrefabManager`), its inner part (`CollectionManager`), a singleton (`AssetManager`, `OutputMappingManager`, `UndoManager`), a view (`ModifierManager`), a dialog helper. |
 | **Service** | `PrefabService` is the name and the visibility of a prefab. It is the one Service. |
 | **Entity** | `Entity` is the mesh object. The view is `ModelEntity`. `ControlRepository.ModelEntities` is `Entity`, `TextEntity` and `FullscreenQuad`. `LightEntity` is a light. |
-| **Texture** | `Texture` is the pair of diffuse and mask. `ControlRepository.Textures` and `MainViewModel.TextureManager` hold texture sources. |
+| **Texture** | `Texture` is the pair of diffuse and mask. `ControlRepository.Textures` and `Main.TextureManager` hold texture sources. |
 | **Filter = texture modifier** | The classes are filters (`ITextureFilter`, folder `Filters`). The list is `TextureModifierManager` and the interface is `ITextureModifiable`. A texture modifier is not a `Modifier`. |
 | **Message** | A wire message (`IMessage`) and a notice to the user (`MessageNotice`, `DialogMessage`). The sync views are in `Views/Sync`, the code is in `Networking`, the classes say `Sync`. |
 | **Command** | `...Command` is for XAML and `...UndoCommand` is an undo step. |
 | **Visible, Visibility, Hidden** | `PrefabService.Visibility`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
-| **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `MainViewModel` owns. |
+| **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `Main` owns. |
 | **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Lists/SelectorPrefab` is another control, used in the `Mesh` view. |
 | **Delete** | The rule says no `Delete` in code. The tree has `RemoveItemCommand`. Only a menu header or a button says Delete. |
 
@@ -209,9 +209,9 @@ Names that collide:
 
 | Class | What it uses |
 |---|---|
-| `MainMenuViewModel` | Clean since 2026-11-19: no Avalonia type. It holds only `QuitCommand`. |
+| `MainMenu` | Clean since 2026-11-19: no Avalonia type. It holds only `QuitCommand`. |
 | `WindowCommands` | Takes an Avalonia `Window` as the command parameter and changes its state. |
-| `SettingsShortcutViewModel`, `ShortcutMap` | Avalonia input types. |
+| `ShortcutTable`, `ShortcutMap` | Avalonia input types. |
 | `PanelFocusCycle` | Uses `CMiX.Studio.Avalonia.Views` and Avalonia. |
 | `MessageNotice`, `MoveBlockedNotice`, `UnsavedChangesPrompt` | Open windows from `Views.Dialogs`. They sit behind interfaces, so their users stay clean. |
 | `ProjectTree`, `TreeNode` | No Avalonia type. The tree reaches the view through `TreeViewHooks` (one set per view) and 8 request events. Since 2026-11-19 the tree is a hub with parts, see `docs/DEVELOPMENT.md`, section The project tree. |
@@ -232,8 +232,8 @@ Core has no Avalonia reference.
 - `PrefabManager(..., reorderFactory = null)` and `Modifier(..., nestedBindables = null)`.
 - `GenericValue<T>` has an empty public constructor that leaves the sync null.
 - `ControlFactory` takes `IServiceProvider` and resolves types by name. A control from the container and a control from the factory are not the same.
-- `ProjectSession` owns the six repository lists since 2026-11-19; `MainViewModel` and `ProjectFileViewModel` take it. The settable `MainMenu.RepositoryManagers` is gone.
-- `MainViewModel` sets the fixed ids of six lists and activates them by hand, then clears `ControlRegistry`.
+- `ProjectSession` owns the six repository lists since 2026-11-19; `Main` and `ProjectFile` take it. The settable `MainMenu.RepositoryManagers` is gone.
+- `Main` sets the fixed ids of six lists and activates them by hand, then clears `ControlRegistry`.
 
 ### Models and Core that hold editor concerns
 
@@ -247,7 +247,7 @@ Core has no Avalonia reference.
 
 - 62 Core files have a namespace that differs from their folder, for example `Project.cs` is in the folder `Project` and the namespace `CMiX.Core.Compositing`.
 - `CMiX_ENGINE.vl` holds the name `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` 8 times. No such namespace exists in Core now. I do not know if vvvv still resolves it.
-- The six lists of `MainViewModel` (textures, entities, cameras, lights, beats, color palettes) are not part of `ProjectModel`. A snapshot apply empties them.
+- The six lists of `Main` (textures, entities, cameras, lights, beats, color palettes) are not part of `ProjectModel`. A snapshot apply empties them.
 
 ## 6. The ten worst classes
 
@@ -258,8 +258,8 @@ Core has no Avalonia reference.
 | 3 | `TreeViewProject` code-behind (Studio) | 233 | 0 | 0 | Done on 2026-11-19: the hub builds the parts (`TreeKeyInput`, `TreePointerInput`, `TreeFocusKeeper`, `TreeScreenRequests`, `TreeMenus`, `TreeRowReveal`, `TreeFileDropInput`, `TreeHints`). The view and these parts were removed on 2026-11-24. `PanelProjectTree` replaces them. |
 | 4 | `PrefabManager` (Core) | 350 | 9, 1 optional | 7 | List ViewModel, undo, send, receive, model converter. Every domain object has several. VL uses its names. |
 | 5 | `GenericValue<T>` (Core) | 190 | 2 or 0 | 1 | Value, undo, send and receive. The drag and the send go through `IValueSync`. |
-| 6 | `MainViewModel` (Studio) | 160 | 18 | 2 | A bag of everything for the bindings. It also sets ids and activates lists. A false `IControl`. |
-| 7 | `MainMenu` (Studio) | 68, as `MainMenuViewModel`, plus `ProjectFileViewModel` 148 and `ProjectSession` 130 | 1 | 7 | Done on 2026-11-19: the project file is a ViewModel of its own, the session and the six lists are one service, the dispatcher and `Application.Current` are gone, Quit is a request event. |
+| 6 | `Main` (Studio) | 160 | 18 | 2 | A bag of everything for the bindings. It also sets ids and activates lists. A false `IControl`. |
+| 7 | `MainMenu` (Studio) | 68, as `MainMenu`, plus `ProjectFile` 148 and `ProjectSession` 130 | 1 | 7 | Done on 2026-11-19: the project file is a ViewModel of its own, the session and the six lists are one service, the dispatcher and `Application.Current` are gone, Quit is a request event. |
 | 8 | `TreeNode` (Studio) | 430 | 7 | 0 | Done in part on 2026-11-19: the counts are in `RowCounts`, the drag look in `DragLook`, the search look computed by the row itself, and the row reports to the tree through `TreeNodeHost`. It still knows many Core types by name. |
 | 9 | `ControlFactory` (Core) | 222 | 3 | 0 | Creation by name convention, defaults, activation, and the naming of prefabs with its own cache. |
 | 10 | `Layer` (Core) | 137 | 10 | 0 | Stands for the pattern of all controls: five lists, view state, and `ToModel` and `FromModel` written by hand. |
@@ -338,8 +338,8 @@ The order goes from low risk to high risk. First the classes that only the Studi
 
 | Step | Class | First action | Why here | Complexity |
 |---|---|---|---|---|
-| 1 | `MainViewModel` | Half done on 2026-11-19: the six lists are in `ProjectSession`. Left: remove `IControl`. | Small, Studio only, and it shows the true dependencies of the window. | 2 |
-| 2 | `MainMenu` | Done on 2026-11-19 on the branch `refactor/tree-structure`: `ProjectSession` (Service), `ProjectFileViewModel`, `MainMenuViewModel`, the attached property `RunCommandAfterClose`. | Studio only. | 3 |
+| 1 | `Main` | Half done on 2026-11-19: the six lists are in `ProjectSession`. Left: remove `IControl`. | Small, Studio only, and it shows the true dependencies of the window. | 2 |
+| 2 | `MainMenu` | Done on 2026-11-19 on the branch `refactor/tree-structure`: `ProjectSession` (Service), `ProjectFile`, `MainMenu`, the attached property `RunCommandAfterClose`. | Studio only. | 3 |
 | 3 | `ProjectTree` | Done on 2026-11-19 on the branch `refactor/tree-structure`. | The bound state stayed on the hub in partial files, the logic went into parts. | 4 |
 | 4 | `TreeNode` | Done on 2026-11-19: `DragLook`, `RowCounts`, `TreeNodeHost`, and the row computes its own search look. | The row keeps its identity and its list mirroring. | 3 |
 | 5 | `TreeViewProject` | Done on 2026-11-19, with one deviation: `TreeViewHooks` stays, one set per view, because two views can show one tree and the tree must know which view answers. The next step is a per-view state object that `TreeViewSet` reads. Done with `TreeViewState`. The old view was removed on 2026-11-24. | After steps 3 and 4. | 4 |

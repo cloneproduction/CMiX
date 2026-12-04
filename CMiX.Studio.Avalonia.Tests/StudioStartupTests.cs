@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = Start();
 
             Assert.Same(provider.GetRequiredService<MainWindow>(), window);
-            Assert.Same(provider.GetRequiredService<MainViewModel>(), window.DataContext);
+            Assert.Same(provider.GetRequiredService<Main>(), window.DataContext);
         }
 
         [AvaloniaFact]

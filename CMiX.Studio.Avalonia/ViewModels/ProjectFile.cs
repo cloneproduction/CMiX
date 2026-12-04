@@ -17,9 +17,9 @@ using HanumanInstitute.MvvmDialogs.FrameworkDialogs;
 namespace CMiX.Studio.Avalonia.ViewModels
 {
     // The project file of the session: its path, the title bar text and the four file commands with their dialogs.
-    public sealed partial class ProjectFileViewModel : ObservableObject
+    public sealed partial class ProjectFile : ObservableObject
     {
-        public ProjectFileViewModel(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
+        public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
                                     IUnsavedChangesPrompt unsavedChangesPrompt, IMessageNotice messageNotice)
         {
             _session = session;

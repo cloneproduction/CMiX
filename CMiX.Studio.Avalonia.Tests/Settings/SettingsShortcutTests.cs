@@ -33,10 +33,10 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
             temp.Dispose();
         }
 
-        private (ShortcutMap Map, SettingsShortcutViewModel Settings, SettingsShortcut View) Show()
+        private (ShortcutMap Map, ShortcutTable Settings, SettingsShortcut View) Show()
         {
             var map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
-            var settings = new SettingsShortcutViewModel(map);
+            var settings = new ShortcutTable(map);
             var view = new SettingsShortcut { DataContext = settings };
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();

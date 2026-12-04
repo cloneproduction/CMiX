@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static Views.Windows.MainWindow CreateMainWindow(IServiceProvider provider)
         {
             var mainWindow = provider.GetRequiredService<Views.Windows.MainWindow>();
-            mainWindow.DataContext = provider.GetRequiredService<MainViewModel>();
+            mainWindow.DataContext = provider.GetRequiredService<Main>();
             provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
             provider.GetRequiredService<UnsavedChanges>().MarkSaved();
             return mainWindow;
@@ -63,10 +63,10 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         // The common starting point for a test that exercises the app through its real window:
         // build a provider, resolve and show MainWindow, and pump once so the initial layout and
         // binding pass settles before the test starts driving it.
-        public static (IServiceProvider Provider, Views.Windows.MainWindow Window, MainViewModel ViewModel) ShowMainWindow() =>
+        public static (IServiceProvider Provider, Views.Windows.MainWindow Window, Main ViewModel) ShowMainWindow() =>
             ShowMainWindow(_ => { });
 
-        public static (IServiceProvider Provider, Views.Windows.MainWindow Window, MainViewModel ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
+        public static (IServiceProvider Provider, Views.Windows.MainWindow Window, Main ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
         {
             var provider = Create(replace);
             var window = CreateMainWindow(provider);
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             window.Closed += (_, _) => RemoveSettingsFolderOf(settingsFile);
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            return (provider, window, provider.GetRequiredService<MainViewModel>());
+            return (provider, window, provider.GetRequiredService<Main>());
         }
 
         // Removes the folder of the settings file and all that it holds.
@@ -130,23 +130,23 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         // Makes this side of the main window show this choice, as the user does with a pick in the list of the side.
         public static void ShowChoice(Views.Windows.MainWindow window, PanelChoice choice, PanelSidePosition position) =>
-            ShowChoice((MainViewModel)window.DataContext!, choice, position);
+            ShowChoice((Main)window.DataContext!, choice, position);
 
         // The area of the side is the leaf at the index of the side, in reading order: Left is the second leaf, Right the third.
-        public static void ShowChoice(MainViewModel viewModel, PanelChoice choice, PanelSidePosition position)
+        public static void ShowChoice(Main viewModel, PanelChoice choice, PanelSidePosition position)
         {
             viewModel.Areas.Leaves()[(int)position].Key = choice.Name;
             Pump();
         }
 
         // What the area of the side shows.
-        public static PanelChoice ChoiceAt(MainViewModel viewModel, PanelSidePosition position) =>
+        public static PanelChoice ChoiceAt(Main viewModel, PanelSidePosition position) =>
             PanelChoice.OfAreaKey(viewModel.Areas.Leaves()[(int)position].Key);
 
         // The PanelSide of the area of the side.
         public static Views.Areas.PanelSide PanelSideAt(Views.Windows.MainWindow window, PanelSidePosition position)
         {
-            var viewModel = (MainViewModel)window.DataContext!;
+            var viewModel = (Main)window.DataContext!;
             var areas = window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;
             return (Views.Areas.PanelSide)areas.HostOf(viewModel.Areas.Leaves()[(int)position])!.Child!;
         }

@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             Get<BeatAnimations>().Attach();
 
             var mainWindow = Get<MainWindow>();
-            mainWindow.DataContext = Get<MainViewModel>();
+            mainWindow.DataContext = Get<Main>();
             Get<ControlRegistry>().ActivateAll();
             // The window asks about unsaved changes against this state.
             Get<UnsavedChanges>().MarkSaved();

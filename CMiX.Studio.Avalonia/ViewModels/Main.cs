@@ -19,21 +19,21 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    public class MainViewModel : ObservableObject
+    public class Main : ObservableObject
     {
-        public MainViewModel(Project project,
+        public Main(Project project,
                              ProjectSession session,
                              SyncPeer sync,
                              ControlRepository controlRepository,
                              AssetManager assetManager,
                              Views.Windows.WindowCommands windowCommands,
-                             MainMenuViewModel mainMenu,
-                             ProjectFileViewModel projectFile,
-                             SettingsSyncViewModel settingsSync,
+                             MainMenu mainMenu,
+                             ProjectFile projectFile,
+                             SyncSetup settingsSync,
                              ControlRegistry registry,
                              UndoManager undoManager,
                              ShortcutMap shortcuts,
-                             SettingsShortcutViewModel settingsShortcut,
+                             ShortcutTable settingsShortcut,
                              InterfaceState interfaceState,
                              ProjectTree projectTree,
                              ITempoStrip tempo)
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public ShortcutMap Shortcuts { get; }
 
         // The settings panel edits the shortcuts with this.
-        public SettingsShortcutViewModel SettingsShortcut { get; }
+        public ShortcutTable SettingsShortcut { get; }
 
         // The settings panel edits the interface settings with this. The tree uses the same object.
         public InterfaceState Interface { get; }
@@ -138,9 +138,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
         }
 
         public AssetManager AssetManager { get; }
-        public MainMenuViewModel MainMenu { get; }
-        public ProjectFileViewModel ProjectFile { get; }
-        public SettingsSyncViewModel SettingsSync { get; }
+        public MainMenu MainMenu { get; }
+        public ProjectFile ProjectFile { get; }
+        public SyncSetup SettingsSync { get; }
         public Views.Windows.WindowCommands WindowCommands { get; }
     }
 }

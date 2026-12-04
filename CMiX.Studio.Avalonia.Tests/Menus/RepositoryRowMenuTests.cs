@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             public Window Window { get; init; } = null!;
             public IServiceProvider Provider { get; init; } = null!;
-            public MainViewModel ViewModel { get; init; } = null!;
+            public Main ViewModel { get; init; } = null!;
             public Type Kind { get; init; } = null!;
             public PrefabManager Manager { get; init; } = null!;
             public ListBoxCMiX List { get; init; } = null!;

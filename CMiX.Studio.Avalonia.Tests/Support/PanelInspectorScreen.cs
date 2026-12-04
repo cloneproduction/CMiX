@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     internal sealed class PanelInspectorScreen
     {
         public MainWindow Window { get; init; } = null!;
-        public MainViewModel ViewModel { get; init; } = null!;
+        public Main ViewModel { get; init; } = null!;
         public PanelInspector Inspector => Window.GetVisualDescendants().OfType<PanelInspector>().Single();
         public Layer Layer { get; init; } = null!;
         public UndoManager UndoManager { get; init; } = null!;

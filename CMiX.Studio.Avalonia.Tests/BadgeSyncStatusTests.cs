@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var provider = TestServiceProviderFactory.Create();
             var peer = provider.GetRequiredService<SyncPeer>();
             var indicator = new BadgeSyncStatus { DataContext = peer };
-            var network = new SettingsSync { DataContext = provider.GetRequiredService<SettingsSyncViewModel>() };
+            var network = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
             windows.Add(new Window { Content = new StackPanel { Children = { indicator, network } }, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
 

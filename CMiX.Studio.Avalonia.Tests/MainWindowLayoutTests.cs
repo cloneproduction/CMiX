@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The area shows the Tree with the context of the window, and the tree view has the tree of the project.
-        private static void AssertShowsTheTree(PanelAreas areas, AreaLeaf leaf, ViewModels.MainViewModel viewModel)
+        private static void AssertShowsTheTree(PanelAreas areas, AreaLeaf leaf, ViewModels.Main viewModel)
         {
             var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
             Assert.Same(viewModel, panel.Context);

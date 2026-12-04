@@ -15,7 +15,7 @@
     <!-- A panel of the window with a ComboBox at the top. The ComboBox shows the icon of what the panel shows. A click opens the list
          of the choices (a PanelChoice), with the icon and the name of each choice.
          Use it for every panel that can show different things: the Choice is the choice of the user, the Choices are the options.
-         The views of the choices get their data from the Context (the MainViewModel). The window sets it. -->
+         The views of the choices get their data from the Context (the Main). The window sets it. -->
     <ui:BorderPositioned
         Name="surface"
         Background="{DynamicResource SurfaceSideBrush}"

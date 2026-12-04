@@ -13,10 +13,10 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Sync
 {
-    public class SettingsSyncViewModelTests
+    public class SyncSetupTests
     {
         // Port 1 fails at once, so no test reaches a Redis server or the cmix:default keys.
-        private static void FillGoodValues(SettingsSyncViewModel viewModel)
+        private static void FillGoodValues(SyncSetup viewModel)
         {
             viewModel.Ip = "127.0.0.1";
             viewModel.Port = "1";
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         public void Connect_APortOfZero_ShowsThePortMessageAndSavesNothing()
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var file = provider.GetRequiredService<StudioSettingsFile>();
             FillGoodValues(viewModel);
             viewModel.Port = "0";
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         public void Connect_ANegativeDatabase_ShowsTheDatabaseMessage()
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var file = provider.GetRequiredService<StudioSettingsFile>();
             FillGoodValues(viewModel);
             viewModel.Database = "-1";
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
             File.WriteAllText(blocker.Path, string.Empty);
             var provider = TestServiceProviderFactory.Create(services =>
                 services.AddSingleton(_ => new StudioSettingsFile(blocker.PathOf(StudioSettings.FileName))));
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var applied = false;
             viewModel.ConnectionApplied += (_, _) => applied = true;
             FillGoodValues(viewModel);
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         public void Connect_GoodValues_SavesTheFileAndKeepsTheInterfacePart()
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var file = provider.GetRequiredService<StudioSettingsFile>();
             var peer = provider.GetRequiredService<SyncPeer>();
             file.Save(new StudioSettings { Interface = new InterfaceSettings { ShowKeyHints = false } });
@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         public void Connect_AfterAChangeOfTheInterface_KeepsTheChange()
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var file = provider.GetRequiredService<StudioSettingsFile>();
             var peer = provider.GetRequiredService<SyncPeer>();
             file.Current.Interface.ShowKeyHints = false;
@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         public void LoadConnection_AFile_FillsTheBoxesAndClearsTheError()
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var file = provider.GetRequiredService<StudioSettingsFile>();
             file.Save(new StudioSettings
             {
@@ -162,7 +162,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         [Fact]
         public void IsUserEditable_ACredentialNameAndTheToggle_IsFalse()
         {
-            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
 
             viewModel.UseCredentialManager = true;
             viewModel.CredentialName = "MyRedis";
@@ -174,7 +174,7 @@ namespace CMiX.Studio.Avalonia.Tests.Sync
         public void ShowEndpoint_ACredential_NamesTheUserSource()
         {
             var provider = TestServiceProviderFactory.Create();
-            var viewModel = provider.GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = provider.GetRequiredService<SyncSetup>();
             var file = provider.GetRequiredService<StudioSettingsFile>();
             var peer = provider.GetRequiredService<SyncPeer>();
             ((FakeCredentialStore)provider.GetRequiredService<ICredentialStore>()).Add("MyRedis", "vault-user", "secret");

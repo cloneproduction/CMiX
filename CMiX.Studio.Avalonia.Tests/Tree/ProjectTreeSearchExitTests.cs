@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             view?.Grab.Detach();
         }
 
-        private sealed record Scene(MainWindow Window, MainViewModel ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
+        private sealed record Scene(MainWindow Window, Main ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public TreeNode LayerNode(int index) => Tree.CompositionNodes()[0].Children[0].Children[index];

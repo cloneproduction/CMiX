@@ -29,14 +29,14 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
         public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath)
         {
             services.AddSingleton<Views.Windows.MainWindow>();
-            services.AddSingleton<MainViewModel>();
+            services.AddSingleton<Main>();
             services.AddSingleton<ITempoStrip, MasterBeatTempo>();
             services.AddSingleton<BeatAnimations>();
             services.AddSingleton<Views.Windows.WindowCommands>();
             services.AddSingleton<Views.Windows.WindowCloseRules>();
-            services.AddSingleton<MainMenuViewModel>();
-            services.AddSingleton<ProjectFileViewModel>();
-            services.AddSingleton<SettingsSyncViewModel>();
+            services.AddSingleton<MainMenu>();
+            services.AddSingleton<ProjectFile>();
+            services.AddSingleton<SyncSetup>();
             services.AddSingleton(ProjectSession.Create);
             services.AddSingleton<UnsavedChanges>();
             services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
                 shortcuts.Load();
                 return shortcuts;
             });
-            services.AddSingleton<SettingsShortcutViewModel>();
+            services.AddSingleton<ShortcutTable>();
             services.AddSingleton<IDialogService>(provider => new DialogService(
                 new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory()),
                 viewModelFactory: type => provider.GetService(type)));

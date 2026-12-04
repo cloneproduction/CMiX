@@ -13,7 +13,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
 
-    <!-- The tabs of the app. The DataContext is the MainViewModel.
+    <!-- The tabs of the app. The DataContext is the Main.
          A side panel can show this (see PanelSide). -->
     <Grid>
 

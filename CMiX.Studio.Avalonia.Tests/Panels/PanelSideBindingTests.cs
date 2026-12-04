@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         [Fact]
         public void Bind_EveryContextPathOfTheSidePanels_NamesAMemberOfMainViewModel()
         {
-            var members = typeof(MainViewModel).GetProperties().Select(property => property.Name).ToHashSet();
+            var members = typeof(Main).GetProperties().Select(property => property.Name).ToHashSet();
             var file = SourceTree.AxamlFiles().Single(f => System.IO.Path.GetFileName(f) == "PanelSide.axaml");
             var text = Comment.Replace(File.ReadAllText(file), "");
             var violations = new List<string>();
@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             foreach (Match match in matches)
             {
                 if (!members.Contains(match.Groups[1].Value))
-                    violations.Add($"Context.{match.Groups[1].Value} is not a public property of MainViewModel");
+                    violations.Add($"Context.{match.Groups[1].Value} is not a public property of Main");
             }
 
             Assert.True(matches.Count >= 2, $"The scan found only {matches.Count} paths. The scan is broken.");

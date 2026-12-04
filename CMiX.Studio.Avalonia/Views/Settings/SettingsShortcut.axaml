@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base">
 
-    <!-- The DataContext is a SettingsShortcutViewModel. -->
+    <!-- The DataContext is a ShortcutTable. -->
     <ui:StackPanelSections>
 
         <Button

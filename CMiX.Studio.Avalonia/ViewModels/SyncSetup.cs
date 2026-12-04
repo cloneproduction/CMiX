@@ -12,9 +12,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.ViewModels
 {
     // The connection settings of the sync peer: the edit boxes, the checks, the save to the file and the restart of the peer.
-    public sealed partial class SettingsSyncViewModel : ObservableObject
+    public sealed partial class SyncSetup : ObservableObject
     {
-        public SettingsSyncViewModel(SyncPeer peer, ICredentialStore store, StudioSettingsFile file)
+        public SyncSetup(SyncPeer peer, ICredentialStore store, StudioSettingsFile file)
         {
             Peer = peer;
             _store = store;

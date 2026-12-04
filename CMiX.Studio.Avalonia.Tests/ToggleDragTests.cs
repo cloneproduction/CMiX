@@ -34,7 +34,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private sealed class Scene
         {
             public MainWindow Window { get; init; } = null!;
-            public MainViewModel ViewModel { get; init; } = null!;
+            public Main ViewModel { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
             public PanelProjectTree View { get; init; } = null!;
             public List<Layer> Layers { get; } = new();

@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void MenuMain_AboutRow_HoldsTheShowAboutCommand()
         {
-            var menu = new MainMenuViewModel();
+            var menu = new MainMenu();
             var view = new Views.Menus.MenuMain { DataContext = menu };
             Show(view);
 
@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void SettingsSync_ConnectButton_HoldsTheConnectCommand()
         {
-            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
             var view = new Views.Settings.SettingsSync { DataContext = viewModel };
             Show(view);
             view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
@@ -201,7 +201,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void SettingsSync_CancelButton_HoldsTheCancelConnectionCommand()
         {
-            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
             var view = new Views.Settings.SettingsSync { DataContext = viewModel };
             Show(view);
             view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
@@ -215,7 +215,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void SettingsSync_ResolveSyncRows_HoldThePushAndPullCommands()
         {
-            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
+            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
             var view = new Views.Settings.SettingsSync { DataContext = viewModel };
             Show(view);
             var syncButton = view.FindControl<Button>("syncButton")!;

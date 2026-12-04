@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
         public void Dispose() => windows.Dispose();
 
-        private (TextBlock Gesture, ViewModels.MainViewModel ViewModel) OpenAndFindGesture(string top, string row)
+        private (TextBlock Gesture, ViewModels.Main ViewModel) OpenAndFindGesture(string top, string row)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             TestServiceProviderFactory.Pump();

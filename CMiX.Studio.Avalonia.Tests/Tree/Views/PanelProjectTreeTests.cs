@@ -256,7 +256,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         // Both side panels of the main window show the tree. The pointer is over the tree of the first panel, and the search box of
         // the second panel has the focus.
-        private (Window Window, List<PanelSide> Hosts, MainViewModel ViewModel) ShowFocusInSecondTextBoxSearchTree()
+        private (Window Window, List<PanelSide> Hosts, Main ViewModel) ShowFocusInSecondTextBoxSearchTree()
         {
             var (_, mainWindow, viewModel) = windows.ShowMainWindow();
             window = mainWindow;

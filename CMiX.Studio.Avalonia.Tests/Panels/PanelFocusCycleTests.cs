@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
     // focused control. The accent line of the panel follows the focus.
     public class PanelFocusCycleTests : IDisposable
     {
-        private sealed record Scene(Views.Windows.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
+        private sealed record Scene(Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();

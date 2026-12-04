@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.ViewModels
 {
-    public sealed partial class MainMenuViewModel : ObservableObject
+    public sealed partial class MainMenu : ObservableObject
     {
         public event EventHandler? QuitRequested;
 

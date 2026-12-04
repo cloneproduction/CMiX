@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
         public void Dispose() => windows.Dispose();
 
-        private static ICommand ExpectedCommand(MainViewModel viewModel, string top, string row) => (top, row) switch
+        private static ICommand ExpectedCommand(Main viewModel, string top, string row) => (top, row) switch
         {
             ("File", "New") => viewModel.ProjectFile.NewProjectCommand,
             ("File", "Open") => viewModel.ProjectFile.OpenProjectCommand,
@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         [AvaloniaFact]
         public void QuitCommand_Execute_RaisesQuitRequested()
         {
-            var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenuViewModel>();
+            var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
             var raised = 0;
             menu.QuitRequested += (_, _) => raised++;
 

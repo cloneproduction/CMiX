@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         private void InstallToggleDrag()
         {
             var toggleDrag = new ToggleDragBehavior();
-            toggleDrag.BeginStroke = () => (DataContext as MainViewModel)?.BeginStrokeCapture();
+            toggleDrag.BeginStroke = () => (DataContext as Main)?.BeginStrokeCapture();
             Interaction.GetBehaviors(this).Add(toggleDrag);
         }
 
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
                 Close();
         }
 
-        private MainMenuViewModel? _menu;
+        private MainMenu? _menu;
 
         // The Quit row of the menu closes the window through OnClosing, so unsaved changes are asked about first.
         protected override void OnDataContextChanged(EventArgs e)
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
             base.OnDataContextChanged(e);
             if (_menu != null)
                 _menu.QuitRequested -= OnQuitRequested;
-            _menu = (DataContext as MainViewModel)?.MainMenu;
+            _menu = (DataContext as Main)?.MainMenu;
             if (_menu != null)
                 _menu.QuitRequested += OnQuitRequested;
         }

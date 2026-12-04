@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         private sealed class Scene
         {
             public MainWindow Window { get; init; } = null!;
-            public MainViewModel ViewModel { get; init; } = null!;
+            public Main ViewModel { get; init; } = null!;
 
             public List<PanelSide> Hosts => Window.GetVisualDescendants().OfType<PanelSide>().Where(host => host.Choice != PanelChoice.Tempo).OrderBy(host => host.TranslatePoint(new Point(0, 0), Window)!.Value.X).ToList();
             public PanelSide Left => Hosts[0];

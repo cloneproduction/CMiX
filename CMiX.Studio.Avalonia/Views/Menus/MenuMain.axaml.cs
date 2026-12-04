@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 {
     public partial class MenuMain : UserControl
     {
-        private MainMenuViewModel? menu;
+        private MainMenu? menu;
 
         public MenuMain()
         {
@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             base.OnDataContextChanged(e);
             if (menu != null)
                 menu.AboutRequested -= OnAboutRequested;
-            menu = DataContext as MainMenuViewModel;
+            menu = DataContext as MainMenu;
             if (menu != null)
                 menu.AboutRequested += OnAboutRequested;
         }

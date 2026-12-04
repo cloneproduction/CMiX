@@ -31,11 +31,11 @@ namespace CMiX.Studio.Avalonia.Views.Areas
             set => SetValue(ChoicesProperty, value);
         }
 
-        public static readonly StyledProperty<MainViewModel?> ContextProperty =
-            AvaloniaProperty.Register<PanelSide, MainViewModel?>(nameof(Context));
+        public static readonly StyledProperty<Main?> ContextProperty =
+            AvaloniaProperty.Register<PanelSide, Main?>(nameof(Context));
 
         // The view model that the views of the choices show.
-        public MainViewModel? Context
+        public Main? Context
         {
             get => GetValue(ContextProperty);
             set => SetValue(ContextProperty, value);

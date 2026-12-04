@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         public void Dispose() => windows.Dispose();
 
-        private sealed record HideScreen(IServiceProvider Provider, MainWindow Window, MainViewModel ViewModel, PanelProjectTree View)
+        private sealed record HideScreen(IServiceProvider Provider, MainWindow Window, Main ViewModel, PanelProjectTree View)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public UndoManager Undo => Provider.GetRequiredService<UndoManager>();
@@ -253,7 +253,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Contains(tree.CursorNode!, tree.VisibleNodes());
 
         // One composition with three layers, each with an Echo filter. Every row is open. The composition is selected.
-        private (MainWindow Window, MainViewModel ViewModel, PanelProjectTree View) ShowLevels()
+        private (MainWindow Window, Main ViewModel, PanelProjectTree View) ShowLevels()
         {
             var (_, mainWindow, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));

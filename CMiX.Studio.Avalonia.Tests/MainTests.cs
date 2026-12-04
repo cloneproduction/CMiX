@@ -13,7 +13,7 @@ using CMiX.Core.Tests.Support;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The settings show in an area: an area that shows them keeps them, else the last area shows them.
-    public class MainViewModelTests : IDisposable
+    public class MainTests : IDisposable
     {
         private readonly TestWindows windows = new();
         private readonly TempFolder temp = TempFolder.Create("mainviewmodel");
@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The interface settings read from and saved to a file in the temp folder.
-        private (MainViewModel ViewModel, StudioSettingsFile File) ShowWithSettingsFile(InterfaceSettings saved)
+        private (Main ViewModel, StudioSettingsFile File) ShowWithSettingsFile(InterfaceSettings saved)
         {
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             file.Save(new StudioSettings { Interface = saved });
@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return (viewModel, file);
         }
 
-        private MainViewModel Show(PanelChoice left, PanelChoice right)
+        private Main Show(PanelChoice left, PanelChoice right)
         {
             var (_, _, viewModel) = windows.ShowMainWindow();
             TestServiceProviderFactory.ShowChoice(viewModel, left, PanelSidePosition.Left);
@@ -46,9 +46,9 @@ namespace CMiX.Studio.Avalonia.Tests
             return viewModel;
         }
 
-        private static PanelChoice LeftOf(MainViewModel viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left);
+        private static PanelChoice LeftOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left);
 
-        private static PanelChoice RightOf(MainViewModel viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right);
+        private static PanelChoice RightOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right);
 
         private static PanelChoice ChoiceOf(string name) => PanelChoice.All.Single(choice => choice.Name == name);
 
@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (provider, _, viewModel) = windows.ShowMainWindow();
 
-            Assert.Same(provider.GetRequiredService<SettingsShortcutViewModel>(), viewModel.SettingsShortcut);
+            Assert.Same(provider.GetRequiredService<ShortcutTable>(), viewModel.SettingsShortcut);
         }
 
         [AvaloniaFact]
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             viewModel.Interface.Areas = areas;
 
-            Assert.Contains(nameof(MainViewModel.Areas), raised);
+            Assert.Contains(nameof(Main.Areas), raised);
             Assert.Same(areas, viewModel.Areas);
         }
 

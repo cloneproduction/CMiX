@@ -9,7 +9,7 @@ using CMiX.Core.Tests.Support;
 namespace CMiX.Studio.Avalonia.Tests.Settings
 {
     // The view model of the Shortcuts section, against files in a temp folder only.
-    public class SettingsShortcutViewModelTests : IDisposable
+    public class ShortcutTableTests : IDisposable
     {
         private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
 
@@ -17,13 +17,13 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
 
         public void Dispose() => temp.Dispose();
 
-        private (ShortcutMap Map, SettingsShortcutViewModel Settings) Create()
+        private (ShortcutMap Map, ShortcutTable Settings) Create()
         {
             var map = new ShortcutMap(FilePath);
-            return (map, new SettingsShortcutViewModel(map));
+            return (map, new ShortcutTable(map));
         }
 
-        private static ViewModels.ShortcutRow Row(SettingsShortcutViewModel settings, string name) =>
+        private static ViewModels.ShortcutRow Row(ShortcutTable settings, string name) =>
             settings.Scopes.SelectMany(scope => scope.Rows).Single(row => row.Name == name);
 
         [Fact]
@@ -105,8 +105,8 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
 
             Assert.True(rename.IsConflict);
             Assert.True(undo.IsConflict);
-            Assert.Contains(SettingsShortcutViewModel.LabelOf("Edit.Undo"), rename.ConflictText);
-            Assert.Contains(SettingsShortcutViewModel.LabelOf("List.Rename"), undo.ConflictText);
+            Assert.Contains(ShortcutTable.LabelOf("Edit.Undo"), rename.ConflictText);
+            Assert.Contains(ShortcutTable.LabelOf("List.Rename"), undo.ConflictText);
         }
 
         [Fact]
@@ -176,7 +176,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
             var path = temp.PathOf("bad\0name.json");
             Assert.Throws<ArgumentException>(() => File.WriteAllText(path, string.Empty));
             var map = new ShortcutMap(path);
-            var settings = new SettingsShortcutViewModel(map);
+            var settings = new ShortcutTable(map);
             var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Alt);
 
             Row(settings, "List.Rename").Gesture = gesture;
