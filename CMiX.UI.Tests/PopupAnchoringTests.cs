@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -720,6 +721,50 @@ namespace CMiX.UI.Tests
 
             Assert.True(area.Contains(PopupAnchoring.RectOf(button).TopLeft));
             Assert.True(area.Width > 0 && area.Height > 0);
+        }
+
+        [AvaloniaFact]
+        public void Use_CenterOfWindow_PutsTheMiddleOfTheCardOnTheMiddleOfTheWindow()
+        {
+            var (window, button) = Show();
+            var card = new Border { Width = 100, Height = 60 };
+
+            OpenAt(window, button, card, PopupPlace.CenterOfWindow, PopupAnchor.Button(button));
+
+            Assert.Equal(new Point(150, 100), RectIn(window, card).Center);
+        }
+
+        [AvaloniaFact]
+        public void Click_OutsideACenterOfWindowPopup_ClosesItAndClicksNothingElse()
+        {
+            var below = new Button
+            {
+                Width = 80, Height = 30,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(200, 160, 0, 0),
+            };
+            var clicks = 0;
+            below.Click += (_, _) => clicks++;
+            var (window, button) = Show(extra: below);
+            var popup = OpenAt(window, button, new Border { Width = 100, Height = 60 }, PopupPlace.CenterOfWindow, PopupAnchor.Button(button));
+
+            PointerInput.Click(window, PointerInput.CenterOf(window, below));
+
+            Assert.False(popup.IsOpen);
+            Assert.Equal(0, clicks);
+        }
+
+        [AvaloniaFact]
+        public void Escape_InACenterOfWindowPopup_ClosesIt()
+        {
+            var (window, button) = Show();
+            var inside = new Button { Width = 100, Height = 60 };
+            var popup = OpenAt(window, button, inside, PopupPlace.CenterOfWindow, PopupAnchor.Button(button));
+
+            KeyInput.Press(inside, Key.Escape);
+
+            Assert.False(popup.IsOpen);
         }
     }
 }

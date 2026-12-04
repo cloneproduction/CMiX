@@ -55,13 +55,19 @@ namespace CMiX.UI.Popups
             return new PlacementResult(position, side, tip, flipped);
         }
 
-        // Places the card of a popup at one of the three places. The tooltips use the rule above.
+        // Places the card of a popup at one of the places. The tooltips use the rule above.
         public static PlacementResult Place(PopupPlace place, PlacementRequest request) => place switch
         {
             PopupPlace.UnderButton => PlaceUnderButton(request),
             PopupPlace.BesideRow => PlaceBesideRow(request),
+            PopupPlace.CenterOfWindow => PlaceCenterOfWindow(request),
             _ => PlaceUnderCursor(request),
         };
+
+        // The anchor is the window. The middle of the card goes on the middle of the window, as UnderCursor with the middle of the card
+        // as the anchor row.
+        private static PlacementResult PlaceCenterOfWindow(PlacementRequest request) =>
+            PlaceUnderCursor(request with { AnchorRowOffset = Math.Min(request.Card.Height, InnerHeight(request)) / 2 });
 
         // The middle of the anchor row goes on the point, the card is centered on it, then slides into the bounds. It never flips.
         // A point in the margin keeps the card on the point, so the cursor stays inside the card.

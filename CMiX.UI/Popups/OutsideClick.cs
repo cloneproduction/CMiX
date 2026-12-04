@@ -128,7 +128,7 @@ namespace CMiX.UI.Popups
 
         // The window under a top level: the top level itself, or the window that opened a popup, through every popup of the chain.
         // Only the popups of the window that got the press count, so a popup of a window that closed does not.
-        private static TopLevel? WindowOf(TopLevel? topLevel)
+        internal static TopLevel? WindowOf(TopLevel? topLevel)
         {
             while (topLevel is PopupRoot { ParentTopLevel: { } parent })
                 topLevel = parent;

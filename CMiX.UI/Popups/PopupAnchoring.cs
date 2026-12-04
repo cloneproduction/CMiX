@@ -333,7 +333,7 @@ namespace CMiX.UI.Popups
             if (frozenAnchor == null)
             {
                 var opened = anchor ?? AnchorAtTarget(target);
-                frozenAnchor = opened.RectFor(target);
+                frozenAnchor = AnchorRectOf(opened, target);
                 frozenBounds = WorkingAreaOf(opened.ScreenOf(target));
                 frozenGap = GapOf(target);
             }
@@ -369,6 +369,30 @@ namespace CMiX.UI.Popups
                 return PopupAnchor.Row(target, card);
 
             return PopupAnchor.Button(target);
+        }
+
+        // CenterOfWindow opens in the middle of the window of the anchor. The other places open at the anchor.
+        private Rect AnchorRectOf(PopupAnchor opened, Control target)
+        {
+            if (place == PopupPlace.CenterOfWindow)
+                return WindowAreaOf(opened.ScreenOf(target));
+
+            return opened.RectFor(target);
+        }
+
+        // The client area of the window under a control, in the coordinates of the top level of the control. For a control in a popup,
+        // it is the window that opened the popup.
+        private static Rect WindowAreaOf(Visual visual)
+        {
+            var top = TopLevel.GetTopLevel(visual);
+            var window = OutsideClick.WindowOf(top);
+            if (top == null || window == null)
+                return default;
+
+            if (window == top)
+                return new Rect(top.ClientSize);
+
+            return new Rect(top.PointToClient(window.PointToScreen(default)), window.ClientSize);
         }
 
         // The visible card of the popup that holds the control: the fill of its PopupSurface, without the room of the shadow.
@@ -420,10 +444,10 @@ namespace CMiX.UI.Popups
         }
 
         // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideRow.
-        // The first row of a BesideRow card is a control with PopupPressDrag.IsRow or a search field.
+        // The first row of a BesideRow card is a control with PopupPressDrag.IsRow or a search field. The other places have no anchor row.
         private double RowOffset(Control? content, Size card)
         {
-            if (content == null || place == PopupPlace.UnderButton)
+            if (content == null || place is PopupPlace.UnderButton or PopupPlace.CenterOfWindow)
                 return 0;
 
             if (place == PopupPlace.BesideRow)

@@ -3,11 +3,12 @@
 
 namespace CMiX.UI.Popups
 {
-    // Where a popup opens: on the pointer, joined under a button, or beside a row of a card.
+    // Where a popup opens: on the pointer, joined under a button, beside a row of a card, or in the middle of the window.
     public enum PopupPlace
     {
         UnderCursor,
         UnderButton,
         BesideRow,
+        CenterOfWindow,
     }
 }
