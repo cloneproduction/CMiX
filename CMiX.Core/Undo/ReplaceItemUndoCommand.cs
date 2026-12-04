@@ -1,6 +1,8 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Prefabs.Managers;
+
 namespace CMiX.Core.Undo
 {
     // Swaps a fresh instance in for an item of the list, and owns both while the step is on a stack.

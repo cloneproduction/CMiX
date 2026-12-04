@@ -3,7 +3,7 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Components
+namespace CMiX.Core.Processors
 {
     // Says if a control takes part in the update and the render. It holds data only.
     // The value of Visible is true when the control is hidden: the eye of the UI is crossed when it is checked.

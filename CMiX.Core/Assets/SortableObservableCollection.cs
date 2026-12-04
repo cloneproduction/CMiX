@@ -3,7 +3,7 @@
 
 using System.Collections.ObjectModel;
 
-namespace CMiX.Core
+namespace CMiX.Core.Assets
 {
     public class SortableObservableCollection<T> : ObservableCollection<T>
     {

@@ -3,7 +3,7 @@
 
 using CMiX.Core.Colors;
 using CMiX.Core.Compositing;
-using CMiX.Core.Layering.Modifiers;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Materials;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modulators;

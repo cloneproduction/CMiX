@@ -45,8 +45,8 @@ namespace CMiX.Studio.Avalonia.Views
                 CMiX.Core.Assets.Mesh.ParagraphAlignment.Justified,
             };
 
-        public static CMiX.Core.Layering.Modifiers.EntityType[] EntityType { get; } =
-            Enum.GetValues<CMiX.Core.Layering.Modifiers.EntityType>();
+        public static CMiX.Core.Modulation.Modifiers.EntityType[] EntityType { get; } =
+            Enum.GetValues<CMiX.Core.Modulation.Modifiers.EntityType>();
 
         public static CMiX.Core.Rendering.Lights.LightType[] LightType { get; } =
             Enum.GetValues<CMiX.Core.Rendering.Lights.LightType>();

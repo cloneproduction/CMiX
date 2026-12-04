@@ -4,7 +4,6 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
-using CMiX.Core.Components;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
