@@ -6,6 +6,8 @@ namespace CMiX.Core.Networking
     // The resources of one Start. The follower starts after the join, so its trio is set later.
     internal sealed class SyncRun
     {
+        private volatile bool _ended;
+
         public SyncRun(ISyncStore store, SyncTimings timings, CancellationTokenSource cts, bool autoJoin)
         {
             Store = store;
@@ -22,5 +24,27 @@ namespace CMiX.Core.Networking
         public StreamFollower Follower { get; set; }
         public CancellationTokenSource FollowerCts { get; set; }
         public Task FollowerTask { get; set; }
+
+        // Stop calls it before it cancels Cts.
+        public void End() => _ended = true;
+
+        public void ThrowIfEnded()
+        {
+            if (_ended) throw new OperationCanceledException(Cts.Token);
+        }
+
+        // Awaits the task, then throws OperationCanceledException when the run has ended.
+        public async Task Step(Task task)
+        {
+            await task.ConfigureAwait(false);
+            ThrowIfEnded();
+        }
+
+        public async Task<T> Step<T>(Task<T> task)
+        {
+            var result = await task.ConfigureAwait(false);
+            ThrowIfEnded();
+            return result;
+        }
     }
 }

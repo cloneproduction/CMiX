@@ -117,6 +117,7 @@ namespace CMiX.Core.Networking
             var store = run.Store;
             var stopTimeout = run.Timings.StopTimeout;
             Volatile.Write(ref _run, null);
+            run.End();
             _runTask = null;
 
             // The follower trio is read after the null write, so a follower started on the dispatcher is seen.
@@ -180,8 +181,7 @@ namespace CMiX.Core.Networking
             try
             {
                 store.ConnectionChanged += OnConnectionChanged;
-                await WaitForConnectionAsync(store, timings, ct).ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                await run.Step(WaitForConnectionAsync(store, timings, ct)).ConfigureAwait(false);
 
                 _afterFirstConnect = true;
                 await DispatchCurrentAsync(run, () =>

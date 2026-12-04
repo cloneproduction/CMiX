@@ -50,8 +50,7 @@ namespace CMiX.Core.Networking
             if (IsJoined) return;
 
             await SetActivityAsync(SyncPhase.Checking).ConfigureAwait(false);
-            var result = await EvaluateStartAsync(run.Store).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            var result = await run.Step(EvaluateStartAsync(run.Store)).ConfigureAwait(false);
 
             // The activity clears before the check acts, and again in the finally of the lock.
             await SetActivityAsync(null).ConfigureAwait(false);

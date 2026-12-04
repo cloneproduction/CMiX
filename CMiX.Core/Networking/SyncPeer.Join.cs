@@ -37,12 +37,11 @@ namespace CMiX.Core.Networking
             var backoff = new Backoff(run.Timings);
             while (!ct.IsCancellationRequested && !IsJoined)
             {
-                if (!IsCurrent(run)) return;
+                run.ThrowIfEnded();
 
                 if (store.IsConnected)
                 {
-                    await AutoJoinAsync(run).ConfigureAwait(false);
-                    if (!IsCurrent(run)) return;
+                    await run.Step(AutoJoinAsync(run)).ConfigureAwait(false);
                     if (IsJoined) return;
 
                     await backoff.WaitAsync(ct).ConfigureAwait(false);
@@ -72,14 +71,12 @@ namespace CMiX.Core.Networking
             await StopFollowerAsync(run).ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Joining).ConfigureAwait(false);
 
-            var snapshotId = await run.Store.ReadSnapshotIdAsync().ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            var snapshotId = await run.Step(run.Store.ReadSnapshotIdAsync()).ConfigureAwait(false);
 
             // The follower recovery applied the snapshot already, so only replay from the position.
             if (snapshotId != StreamPosition.Zero && snapshotId <= LastAppliedId)
             {
-                await ReplayAsync(run, LastAppliedId).ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                await run.Step(ReplayAsync(run, LastAppliedId)).ConfigureAwait(false);
 
                 await FinishJoinAsync(run).ConfigureAwait(false);
                 return;
@@ -104,12 +101,10 @@ namespace CMiX.Core.Networking
 
             // The store state replaces the local one: discard the queue and wait for an append in flight.
             _outgoing.Discard();
-            await _outgoing.IdleAsync(ct).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            await run.Step(_outgoing.IdleAsync(ct)).ConfigureAwait(false);
 
             // Read the snapshot, then the tail.
-            var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
 
             if (snapshot != null && snapshot.Protocol > SyncProtocol.Version)
             {
@@ -117,8 +112,7 @@ namespace CMiX.Core.Networking
                 return;
             }
 
-            var tail = await store.ReadTailAsync().ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            var tail = await run.Step(store.ReadTailAsync()).ConfigureAwait(false);
 
             // Nothing to adopt: a writer pushes its state, a non-writer follows the stream from the start.
             if (snapshot == null && tail == StreamPosition.Zero)
@@ -126,15 +120,13 @@ namespace CMiX.Core.Networking
                 if (IsWriter && UpdateNeeded) return;
 
                 if (IsWriter)
-                    await PushCoreAsync(run).ConfigureAwait(false);
+                    await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
                 else
-                    await DispatchCurrentAsync(run, () =>
+                    await run.Step(DispatchCurrentAsync(run, () =>
                     {
                         LastAppliedId = StreamPosition.Zero;
                         TailId = StreamPosition.Zero;
-                    }).ConfigureAwait(false);
-
-                if (!IsCurrent(run)) return;
+                    })).ConfigureAwait(false);
             }
             else
             {
@@ -143,17 +135,14 @@ namespace CMiX.Core.Networking
                 {
                     var model = DecodeModel(snapshot);
                     position = snapshot.StreamId;
-                    await DispatchCurrentAsync(run, () => ApplySnapshotOnDispatcher(model, position)).ConfigureAwait(false);
+                    await run.Step(DispatchCurrentAsync(run, () => ApplySnapshotOnDispatcher(model, position))).ConfigureAwait(false);
                 }
                 else
                 {
-                    await DispatchCurrentAsync(run, () => LastAppliedId = StreamPosition.Zero).ConfigureAwait(false);
+                    await run.Step(DispatchCurrentAsync(run, () => LastAppliedId = StreamPosition.Zero)).ConfigureAwait(false);
                 }
 
-                if (!IsCurrent(run)) return;
-
-                await ReplayAsync(run, position).ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                await run.Step(ReplayAsync(run, position)).ConfigureAwait(false);
             }
 
             await FinishJoinAsync(run).ConfigureAwait(false);
@@ -178,7 +167,7 @@ namespace CMiX.Core.Networking
             if (!await WaitJoinLockAsync(run.Cts.Token).ConfigureAwait(false)) return;
             try
             {
-                if (!IsCurrent(run)) return;
+                run.ThrowIfEnded();
 
                 await body().ConfigureAwait(false);
             }
@@ -206,8 +195,7 @@ namespace CMiX.Core.Networking
 
             await StopFollowerAsync(run).ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
-            await PushCoreAsync(run).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            await run.Step(PushCoreAsync(run)).ConfigureAwait(false);
 
             await FinishJoinAsync(run).ConfigureAwait(false);
         }
@@ -229,23 +217,18 @@ namespace CMiX.Core.Networking
 
             // The model holds every queued edit. An append in flight must land before the snapshot entry.
             _outgoing.Discard();
-            await _outgoing.IdleAsync(run.Cts.Token).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            await run.Step(_outgoing.IdleAsync(run.Cts.Token)).ConfigureAwait(false);
 
-            var model = await DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            var model = await run.Step(DispatchAsync(() => _target.Capture())).ConfigureAwait(false);
 
             var envelope = NewEnvelope(new MessageProjectSnapshot(Guid.NewGuid(), model));
-            var id = await store.AppendAsync(MessagePackSerialization.Serialize(envelope)).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            var id = await run.Step(store.AppendAsync(MessagePackSerialization.Serialize(envelope))).ConfigureAwait(false);
 
             var snapshot = new Snapshot(MessagePackSerialization.Serialize(model), id, _peerId, DateTime.UtcNow, SyncProtocol.Version);
-            await store.WriteSnapshotAsync(snapshot).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            await run.Step(store.WriteSnapshotAsync(snapshot)).ConfigureAwait(false);
 
             // The trim comes after the snapshot, so a late engine finds it.
-            await store.TrimAsync(id).ConfigureAwait(false);
-            if (!IsCurrent(run)) return;
+            await run.Step(store.TrimAsync(id)).ConfigureAwait(false);
 
             // The four state values change in one dispatched write.
             await DispatchCurrentAsync(run, () =>

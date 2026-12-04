@@ -21,12 +21,10 @@ namespace CMiX.Core.Networking
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
-                var entries = await run.Store.ReadRangeAsync(position, run.Timings.ReadBatch).ConfigureAwait(false);
+                var entries = await run.Step(run.Store.ReadRangeAsync(position, run.Timings.ReadBatch)).ConfigureAwait(false);
                 if (entries.Count == 0) return;
-                if (!IsCurrent(run)) return;
 
-                await ApplyEntriesAsync(run, entries).ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                await run.Step(ApplyEntriesAsync(run, entries)).ConfigureAwait(false);
 
                 position = entries[entries.Count - 1].Id;
             }

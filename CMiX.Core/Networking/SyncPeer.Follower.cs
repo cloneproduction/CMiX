@@ -46,24 +46,20 @@ namespace CMiX.Core.Networking
             Volatile.Write(ref _recovering, true);
             try
             {
-                await DispatchCurrentAsync(run, () =>
+                await run.Step(DispatchCurrentAsync(run, () =>
                 {
                     IsConnected = store.IsConnected;
                     OnPropertyChanged(nameof(Phase));
                     OnPropertyChanged(nameof(Status));
-                }).ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                })).ConfigureAwait(false);
 
-                var snapshotId = await store.ReadSnapshotIdAsync().ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                var snapshotId = await run.Step(store.ReadSnapshotIdAsync()).ConfigureAwait(false);
                 if (snapshotId <= LastAppliedId) return;
 
-                var first = await store.ReadRangeAsync(StreamPosition.Zero, 1).ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                var first = await run.Step(store.ReadRangeAsync(StreamPosition.Zero, 1)).ConfigureAwait(false);
                 if (!HasGap(snapshotId, first.Count > 0 ? first[0].Id : null)) return;
 
-                var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
-                if (!IsCurrent(run)) return;
+                var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
                 if (snapshot == null || snapshot.StreamId <= LastAppliedId) return;
 
                 if (snapshot.Protocol > SyncProtocol.Version)
