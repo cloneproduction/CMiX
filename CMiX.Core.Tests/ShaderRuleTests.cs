@@ -13,6 +13,7 @@ namespace CMiX.Core.Tests
         private const string UberPrefix = "CMiX";
         private const string TexelIndexCall = "CompositionTexelIndex(";
         private const string CommonFolder = EngineFolder + "/Common";
+        private const string ComputeCall = ".Compute()";
         private static readonly string[] TileParamsFiles = { "TileParams.sdsl", "CMiXTileParams.sdsl" };
         // The step from composition UV to heights and back, written by hand. CMiXCompositionSpace holds it.
         private static readonly string[] HandWrittenPositionSteps = { "* Aspect() * float2(1, -1)", "float2(1, -1) / Aspect()" };
@@ -22,7 +23,11 @@ namespace CMiX.Core.Tests
         private static readonly Regex WrappedTileRead = new(@"\bTexture[01]\s*\.\s*\w+\s*\(\s*(LinearRepeatSampler|RepeatSampler|AnisotropicRepeatSampler|LinearMirrorSampler)\b", RegexOptions.Compiled);
         private static readonly Regex OverrideCore = new(@"\boverride\b[^;{}()]*\bCore\s*\(", RegexOptions.Compiled);
         private static readonly Regex ShaderBases = new(@"\bshader\s+\w+[^:{]*:([^{]*)\{", RegexOptions.Compiled);
-        private static readonly Regex TextureSource = new(@"\[\s*TextureSource\s*\]", RegexOptions.Compiled);
+        // A read without a level. SampleLevel is a read with a level.
+        private static readonly Regex SampleWithoutLevel = new(@"\.\s*Sample\s*\(", RegexOptions.Compiled);
+        // A line that starts a for loop, after an optional attribute such as [unroll].
+        private static readonly Regex ForHeader = new(@"^\s*(\[\w+(\(\d+\))?\]\s*)?for\s*\(", RegexOptions.Compiled);
+        private static readonly Regex TextureSource =new(@"\[\s*TextureSource\s*\]", RegexOptions.Compiled);
         private static readonly Regex ReadCase = new(@"case\s+(\d+)\s*:[^\n]*//\s*(\w+)", RegexOptions.Compiled);
         // The methods carry the prefix Blend, so a pin of a filter can take the name of a mode (Hue, Saturation, Color).
         private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*Blend(\w+)\s*\(", RegexOptions.Compiled);
@@ -137,6 +142,81 @@ namespace CMiX.Core.Tests
                 .ToList();
 
             Assert.True(hits.Count == 0, "Use VogelOffset of CMiXKernelReduce:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
+        public void Sample_WithoutALevel_IsNotFound()
+        {
+            var hits = UberShaders()
+                .Where(file => SampleWithoutLevel.IsMatch(Code(file)))
+                .Select(Relative)
+                .ToList();
+
+            Assert.True(hits.Count == 0, "Read with SampleLevel:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
+        public void Compute_InsideAForLoop_IsNotFound()
+        {
+            var hits = new List<string>();
+
+            foreach (var file in UberShaders())
+            {
+                var lines = File.ReadAllLines(file);
+                var depth = 0;
+                var loopDepths = new Stack<int>();
+                var loopOpens = false;
+
+                for (var i = 0; i < lines.Length; i++)
+                {
+                    var code = Comment.Replace(lines[i], " ");
+                    var isForLine = ForHeader.IsMatch(code);
+                    if (isForLine)
+                        loopOpens = true;
+
+                    if ((isForLine || loopDepths.Count > 0) && code.Contains(ComputeCall, StringComparison.Ordinal))
+                        hits.Add($"{Relative(file)}:{i + 1}: {lines[i].Trim()}");
+
+                    foreach (var character in code)
+                    {
+                        if (character == '{')
+                        {
+                            depth++;
+                            if (loopOpens)
+                                loopDepths.Push(depth);
+                            loopOpens = false;
+                        }
+                        else if (character == '}')
+                        {
+                            if (loopDepths.Count > 0 && loopDepths.Peek() == depth)
+                                loopDepths.Pop();
+                            depth--;
+                        }
+                    }
+
+                    // A for line that ends with a semicolon holds its whole body.
+                    if (isForLine && code.TrimEnd().EndsWith(';'))
+                        loopOpens = false;
+                }
+            }
+
+            Assert.True(hits.Count == 0, "Compute the pin once before the loop and keep it in a local:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
+        public void TextureFX_WithThePrefix_HasACategoryAndASummary()
+        {
+            var hits = UberShaders()
+                .Where(file => file.EndsWith("_TextureFX.sdsl", StringComparison.Ordinal))
+                .Where(file =>
+                {
+                    var code = Code(file);
+                    return !code.Contains("[Category(", StringComparison.Ordinal) || !code.Contains("[Summary(", StringComparison.Ordinal);
+                })
+                .Select(Relative)
+                .ToList();
+
+            Assert.True(hits.Count == 0, "Add [Category(...)] and [Summary(...)]:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
         }
 
         [Fact]
