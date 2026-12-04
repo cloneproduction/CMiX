@@ -7,37 +7,24 @@ namespace CMiX.Studio.Avalonia.Tree.Rows
 {
     public static class TreeRowPressRule
     {
-        // The keys that are down when a row is pressed.
-        public sealed record Keys(bool IsControlDown, bool IsShiftDown);
-
-        // What a left press on a row does. AddOrRemove adds the row to the selection or takes it out. Stop ends the press with no action, PassOn lets the row control have it.
-        public enum Action
-        {
-            Select,
-            AddOrRemove,
-            SelectRange,
-            PassOn,
-            Stop
-        }
-
         // The icon and the chevron of a card never change the selection. Ctrl wins over Shift.
-        public static Action ActionOf(Keys keys, RowPart part)
+        public static TreeRowPressAction ActionOf(TreeRowPressKeys keys, RowPart part)
         {
             if (!RowPressRules.ClickSelects(part))
             {
                 if (keys.IsControlDown)
-                    return Action.Stop;
+                    return TreeRowPressAction.Stop;
 
-                return Action.PassOn;
+                return TreeRowPressAction.PassOn;
             }
 
             if (keys.IsControlDown)
-                return Action.AddOrRemove;
+                return TreeRowPressAction.AddOrRemove;
 
             if (keys.IsShiftDown)
-                return Action.SelectRange;
+                return TreeRowPressAction.SelectRange;
 
-            return Action.Select;
+            return TreeRowPressAction.Select;
         }
     }
 }

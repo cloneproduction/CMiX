@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views
     // The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each row.
     internal sealed class TreeDroppedRows : TreeBehavior
     {
-        public Dropping Start(ProjectTree project, TreeDragNodes nodes, TreeSlot slot, IReadOnlyList<TreeCardOpenState> openBefore)
+        public TreeDropping Start(ProjectTree project, TreeDragNodes nodes, TreeSlot slot, IReadOnlyList<TreeCardOpenState> openBefore)
         {
             var items = nodes.Nodes.Select(node => node.Item).ToArray();
             var drop = nodes.IsBlock
@@ -25,11 +25,11 @@ namespace CMiX.Studio.Avalonia.Views
             var dropped = project.SelectedNodesOf(items);
             foreach (var node in dropped)
                 OpenStateOf(openBefore, node)?.RestoreOn(node);
-            return new Dropping(drop, dropped);
+            return new TreeDropping(drop, dropped);
         }
 
         // The session ends between the start and the show, so the flash shows on the rows of the live tree. The selection reveals the row.
-        public void Show(Dropping dropping)
+        public void Show(TreeDropping dropping)
         {
             Context.Rows.ApplyTreeChanges();
             foreach (var dropped in dropping.Dropped)
@@ -51,7 +51,5 @@ namespace CMiX.Studio.Avalonia.Views
                 Debug.WriteLine($"PanelProjectTree: the drop failed. {exception}");
             }
         }
-
-        public sealed record Dropping(Task Drop, IReadOnlyList<TreeNode> Dropped);
     }
 }
