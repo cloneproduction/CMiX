@@ -672,9 +672,10 @@ Ed in encoded space, as every ramp; the old lerp was linear.
 
 Row0, Row1 and Row2 are the top, the middle and the bottom row of the kernel, each from left to right. Each weight
 multiplies one tap, Radius composition texels away on each axis, at the mip level Mip. The kernel is light, so it runs
-on linear values. Normalize 1 divides the sum of the taps by the sum of the kernel when that sum is not 0; Normalize 0
-keeps the raw sum. Bias is a level added after: it is encoded, so 0.5 is mid grey. The result is clamped at 0 and not
-at 1. The alpha of the result is the alpha of the input: a convolution of the alpha gives dark fringes. A row names
+on linear values. With a Bias other than 0, the kernel runs on encoded values, as the Overlay of the Blend stage.
+Normalize 1 divides the sum of the taps by the sum of the kernel when that sum is not 0; Normalize 0 keeps the raw sum.
+Bias is a level added after: it is encoded, so 0.5 is mid grey. The result is clamped at 0 and not at 1. The clamp
+comes before the Blend stage, because the encode of a value below 0 gives NaN. The alpha of the result is the alpha of the input: a convolution of the alpha gives dark fringes. A row names
 only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). C is the
 Contrast of the old HighPass node.
 

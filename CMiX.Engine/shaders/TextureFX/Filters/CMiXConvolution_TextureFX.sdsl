@@ -44,15 +44,8 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         return all(row0 == 0) && all(row2 == 0) && all(row1 == float3(0, 1, 0));
     }
 
-    // The level as a linear value. The sign stays, so a negative Bias darkens.
-    float LevelToLinear(float level)
-    {
-        float a = abs(level);
-        return sign(level) * ToLinear(float3(a, a, a)).x;
-    }
-
-    // The kernel is light, so it runs on linear values. The alpha of the result is the alpha of the input:
-    // a convolution of the alpha gives dark fringes at the edges of a shape.
+    // The kernel is light, so it runs on linear values. With a Bias other than 0 it runs on encoded values, as the Overlay of the Blend stage.
+    // The alpha of the result is the alpha of the input: a convolution of the alpha gives dark fringes at the edges of a shape.
     float4 Core(float2 cuv, float4 src)
     {
         float3 row0 = Row0.Compute();
@@ -69,15 +62,26 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
             center = Tap(cuv, float2(0, 0), mip).rgb;
 
         // Row0 is at -r on y, the top of the composition.
-        float3 c = row0.x * Tap(cuv, float2(-r, -r), mip).rgb
-                 + row0.y * Tap(cuv, float2( 0, -r), mip).rgb
-                 + row0.z * Tap(cuv, float2( r, -r), mip).rgb
-                 + row1.x * Tap(cuv, float2(-r,  0), mip).rgb
-                 + row1.y * center
-                 + row1.z * Tap(cuv, float2( r,  0), mip).rgb
-                 + row2.x * Tap(cuv, float2(-r,  r), mip).rgb
-                 + row2.y * Tap(cuv, float2( 0,  r), mip).rgb
-                 + row2.z * Tap(cuv, float2( r,  r), mip).rgb;
+        float3 taps[9];
+        taps[0] = Tap(cuv, float2(-r, -r), mip).rgb;
+        taps[1] = Tap(cuv, float2( 0, -r), mip).rgb;
+        taps[2] = Tap(cuv, float2( r, -r), mip).rgb;
+        taps[3] = Tap(cuv, float2(-r,  0), mip).rgb;
+        taps[4] = center;
+        taps[5] = Tap(cuv, float2( r,  0), mip).rgb;
+        taps[6] = Tap(cuv, float2(-r,  r), mip).rgb;
+        taps[7] = Tap(cuv, float2( 0,  r), mip).rgb;
+        taps[8] = Tap(cuv, float2( r,  r), mip).rgb;
+
+        if (bias != 0)
+        {
+            for (int i = 0; i < 9; i++)
+                taps[i] = ToPerceptual(taps[i]);
+        }
+
+        float3 c = row0.x * taps[0] + row0.y * taps[1] + row0.z * taps[2]
+                 + row1.x * taps[3] + row1.y * taps[4] + row1.z * taps[5]
+                 + row2.x * taps[6] + row2.y * taps[7] + row2.z * taps[8];
 
         float sum = dot(row0 + row1 + row2, float3(1, 1, 1));
         float3 normalized = c;
@@ -87,6 +91,10 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         c = lerp(c, normalized, saturate(Normalize.Compute()));
 
         // Light is not negative. The result is not clamped at 1, so a float chain keeps its range.
-        return float4(max(c + LevelToLinear(bias), 0), src.a);
+        if (bias == 0)
+            return float4(max(c, 0), src.a);
+
+        // The Bias is added to the encoded value, so the dark half of the detail stays above 0. The encode of the Blend stage gives NaN below 0.
+        return float4(ToLinear(max(c + bias, 0)), src.a);
     }
 };
