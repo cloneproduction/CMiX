@@ -5,7 +5,7 @@ namespace CMiX.Core.Assets
 {
     public interface IAsset
     {
-        bool FileExist { get; }
+        bool FileExists { get; }
         string Name { get; }
         bool IsSelected { get; set; }
         string FilePath { get; set; }

@@ -3,30 +3,28 @@
 
 namespace CMiX.Core.Assets
 {
-    public class ImageSequence : IAsset
+    // An image, a video or a geometry file. The kind tells which one.
+    public class FileAsset : IAsset
     {
-        public ImageSequence()
-        {
-
-        }
-        public ImageSequence(string path)
+        public FileAsset(string path, AssetKind kind)
         {
             FilePath = path;
+            Kind = kind;
         }
 
-        public bool FileExist
+        public AssetKind Kind { get; }
+
+        public bool FileExists
         {
-            get => Directory.Exists(FilePath);
+            get => File.Exists(FilePath);
         }
 
         public string Name
         {
-            get => Path.GetFileName(Path.TrimEndingDirectorySeparator(FilePath));
+            get => Path.GetFileNameWithoutExtension(FilePath);
         }
 
         public bool IsSelected { get; set; }
-
-        // The folder path.
         public string FilePath { get; set; }
     }
 }

@@ -118,7 +118,7 @@ namespace CMiX.Core.Tests
 
             selector.FromModel(model);
 
-            Assert.IsType<ImageSequence>(selector.Asset);
+            Assert.IsType<FolderAsset>(selector.Asset);
             Assert.Single(selector.AssetRepository.ImageSequences);
         }
 
@@ -134,12 +134,12 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Name_OfAnImageSequence_IsTheLastFolderName()
+        public void Name_OfAFolderAsset_IsTheLastFolderName()
         {
             var path = Path.Combine(Path.GetTempPath(), "frames");
 
-            Assert.Equal("frames", new ImageSequence(path).Name);
-            Assert.Equal("frames", new ImageSequence(path + Path.DirectorySeparatorChar).Name);
+            Assert.Equal("frames", new FolderAsset(path).Name);
+            Assert.Equal("frames", new FolderAsset(path + Path.DirectorySeparatorChar).Name);
         }
     }
 }

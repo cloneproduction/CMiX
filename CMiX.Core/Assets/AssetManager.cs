@@ -41,15 +41,7 @@ namespace CMiX.Core.Assets
             if (!File.Exists(path)) return;
             if (!AssetTypes.TryResolve(path, out var kind)) return;
 
-            IAsset asset = kind switch
-            {
-                AssetKind.Image => new ImageAsset(path),
-                AssetKind.Geometry => new Geometry(path),
-                AssetKind.Video => new Video(path),
-                _ => null
-            };
-            if (asset != null)
-                AssetRepository.Add(asset);
+            AssetRepository.Add(new FileAsset(path, kind));
         }
 
         public IControlModel ToModel() => new AssetManagerModel { ID = ID };

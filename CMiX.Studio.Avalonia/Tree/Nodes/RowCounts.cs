@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         // A path with no asset counts as missing too.
         public bool IsMissingAsset =>
             row.Item is IAssetTextureSource { AssetSelector: { } selector }
-            && (selector.Asset is { FileExist: false } || (selector.Asset == null && !string.IsNullOrEmpty(selector.FilePath?.Value)));
+            && (selector.Asset is { FileExists: false } || (selector.Asset == null && !string.IsNullOrEmpty(selector.FilePath?.Value)));
 
         public int MissingCount => missingCount;
         public bool HasMissingAssets => missingCount > 0;

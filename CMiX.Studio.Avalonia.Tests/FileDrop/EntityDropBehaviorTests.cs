@@ -146,7 +146,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var entity = Assert.IsType<Entity>(Assert.Single(entities.ManagerData.Items));
             Assert.Equal(MeshType.FromFile, entity.Mesh.MeshTypeSelector.Value);
             Assert.Equal(path, entity.Mesh.Geometry.Asset.FilePath);
-            Assert.IsType<Geometry>(entity.Mesh.Geometry.Asset);
+            Assert.Equal(AssetKind.Geometry, Assert.IsType<FileAsset>(entity.Mesh.Geometry.Asset).Kind);
         }
 
         [AvaloniaFact]

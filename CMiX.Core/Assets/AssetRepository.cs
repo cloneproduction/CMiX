@@ -8,29 +8,30 @@ namespace CMiX.Core.Assets
 {
     public class AssetRepository : ObservableObject
     {
-        public SortableObservableCollection<Video> Videos { get; } = new();
-        public SortableObservableCollection<ImageAsset> Images { get; } = new();
-        public SortableObservableCollection<Geometry> Geometries { get; } = new();
-        public SortableObservableCollection<ImageSequence> ImageSequences { get; } = new();
-
-        private readonly Dictionary<Type, Action<IAsset>> typeToAddAction;
-
-        public AssetRepository()
-        {
-            typeToAddAction = new Dictionary<Type, Action<IAsset>>
-            {
-                { typeof(Video), asset => Videos.Add((Video)asset) },
-                { typeof(ImageAsset), asset => Images.Add((ImageAsset)asset) },
-                { typeof(Geometry), asset => Geometries.Add((Geometry)asset) },
-                { typeof(ImageSequence), asset => ImageSequences.Add((ImageSequence)asset) }
-            };
-        }
+        public SortableObservableCollection<FileAsset> Videos { get; } = new();
+        public SortableObservableCollection<FileAsset> Images { get; } = new();
+        public SortableObservableCollection<FileAsset> Geometries { get; } = new();
+        public SortableObservableCollection<FolderAsset> ImageSequences { get; } = new();
 
         public void Add(IAsset asset)
         {
-            typeToAddAction.FirstOrDefault(kvp => kvp.Key.IsInstanceOfType(asset))
-                           .Value?.Invoke(asset);
+            if (asset is FolderAsset folder)
+            {
+                ImageSequences.Add(folder);
+                return;
+            }
+
+            if (asset is FileAsset file)
+                ListOf(file.Kind).Add(file);
         }
+
+        private SortableObservableCollection<FileAsset> ListOf(AssetKind kind) => kind switch
+        {
+            AssetKind.Image => Images,
+            AssetKind.Geometry => Geometries,
+            AssetKind.Video => Videos,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
 
         public IAsset FindByPath(string path)
         {

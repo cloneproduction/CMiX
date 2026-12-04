@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
 
             var player = Assert.IsType<SequencePlayer>(Assert.Single(textures.ManagerData.Items));
             Assert.Equal(folder, player.AssetSelector.Asset.FilePath);
-            Assert.IsType<ImageSequence>(player.AssetSelector.Asset);
+            Assert.IsType<FolderAsset>(player.AssetSelector.Asset);
         }
 
         [AvaloniaFact]

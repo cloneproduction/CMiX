@@ -1,32 +1,29 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Assets;
-
 namespace CMiX.Core.Assets
 {
-    public class Video : IAsset
+    // A folder of images, played as an image sequence.
+    public class FolderAsset : IAsset
     {
-        public Video()
-        {
-            
-        }
-        public Video(string path)
+        public FolderAsset(string path)
         {
             FilePath = path;
         }
 
-        public bool FileExist
+        public bool FileExists
         {
-            get => File.Exists(FilePath);
+            get => Directory.Exists(FilePath);
         }
 
         public string Name
         {
-            get => Path.GetFileNameWithoutExtension(FilePath);
+            get => Path.GetFileName(Path.TrimEndingDirectorySeparator(FilePath));
         }
 
         public bool IsSelected { get; set; }
+
+        // The folder path.
         public string FilePath { get; set; }
     }
 }

@@ -24,11 +24,11 @@ namespace CMiX.Core.Assets
 
         public SortableObservableCollection<IAsset> Assets { get; set; }
 
-        private bool _fileExist;
-        public bool FileExist
+        private bool _fileExists;
+        public bool FileExists
         {
-            get => _fileExist;
-            set => SetProperty(ref _fileExist, value);
+            get => _fileExists;
+            set => SetProperty(ref _fileExists, value);
         }
 
         private string _name;

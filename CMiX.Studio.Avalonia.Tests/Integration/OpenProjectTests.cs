@@ -368,7 +368,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var entity = (Entity)Assert.Single(layer.ModelEntityManager.ManagerData.Items);
             var image = (Image)Assert.Single(entity.Material.DiffuseTexture.TextureManager.ManagerData.Items);
             Assert.Equal(Path.Combine(rootB, "VJ", "textures", "foo.png"), image.AssetSelector.FilePath.Value);
-            Assert.IsType<ImageAsset>(image.AssetSelector.Asset);
+            Assert.Equal(AssetKind.Image, Assert.IsType<FileAsset>(image.AssetSelector.Asset).Kind);
         }
 
         // SelectedOutputMappingID is a pointer into the project's fixed output slots, not an

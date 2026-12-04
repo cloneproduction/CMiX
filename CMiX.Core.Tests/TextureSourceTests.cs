@@ -234,7 +234,7 @@ namespace CMiX.Core.Tests
             var loaded = (SequencePlayer)factory.Create(typeof(SequencePlayer));
             loaded.FromModel(model);
 
-            var sequence = Assert.IsType<ImageSequence>(loaded.AssetSelector.Asset);
+            var sequence = Assert.IsType<FolderAsset>(loaded.AssetSelector.Asset);
             Assert.Equal(temp.Path, sequence.FilePath);
         }
 

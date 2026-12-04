@@ -42,17 +42,11 @@ namespace CMiX.Core.BaseControls
         public IAsset CreateAssetFromPath(string path)
         {
             // A folder is an image sequence.
-            if (Directory.Exists(path)) return new ImageSequence(path);
+            if (Directory.Exists(path)) return new FolderAsset(path);
             if (!File.Exists(path)) return null;
             if (!AssetTypes.TryResolve(path, out var kind)) return null;
 
-            return kind switch
-            {
-                AssetKind.Image => new ImageAsset(path),
-                AssetKind.Geometry => new Geometry(path),
-                AssetKind.Video => new Video(path),
-                _ => null
-            };
+            return new FileAsset(path, kind);
         }
 
         public void SetAssetFromPath(string filePath)
