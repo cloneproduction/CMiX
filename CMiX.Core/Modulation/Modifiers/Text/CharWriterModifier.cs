@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modifiers
     public partial class CharWriterModifier : Modifier
     {
         public CharWriterModifier(PrefabService prefabService, ModulatorHost modulators, ControlRepository controlRepository)
-            : base(prefabService, modulators, controlRepository)
+            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
         }
 

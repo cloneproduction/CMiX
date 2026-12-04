@@ -14,7 +14,7 @@ namespace CMiX.Core.Modulation.Modifiers
                              ControlRepository controlRepository,
                              ModulatableValue<float> bindableYaw,
                              ModulatableValue<float> bindablePitch)
-            : base(prefabService, modulators, controlRepository)
+            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableYaw, bindablePitch };
         }

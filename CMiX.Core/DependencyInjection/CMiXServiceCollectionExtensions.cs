@@ -52,6 +52,7 @@ namespace CMiX.Core.DependencyInjection
             services.AddTransient<ModulatorHost>();
             services.AddSingleton<ItemListFactory>(sp => collection =>
                 new CollectionSync(collection, sp.GetRequiredService<ControlMessenger>()));
+            services.AddSingleton<ManagerReorderFactory>(_ => (data, move) => null);
             services.AddTransient<IValueSync, ValueSync>();
             services.AddSingleton<ValueSyncFactory>(sp => () => sp.GetRequiredService<IValueSync>());
 

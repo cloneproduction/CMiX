@@ -17,7 +17,7 @@ namespace CMiX.Core.Modulation.Modifiers
                                           ControlRepository controlRepository,
                                           GenericValue<EntityType> entityType,
                                           ModulatableValue<float> control)
-            : base(prefabService, modulators, controlRepository)
+            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             EntityType = entityType;
             Bindables = new List<ModulatableValue<float>> { control };

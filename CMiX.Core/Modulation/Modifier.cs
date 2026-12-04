@@ -12,12 +12,12 @@ namespace CMiX.Core.Modulation
 {
     public abstract partial class Modifier : ObservableObject, IPrefab, IModifier, IModulatable, IHasCompositionID, IDisposable
     {
-        protected Modifier(PrefabService prefabService, ModulatorHost modulators, ControlRepository controlRepository, IEnumerable<IModulatorBindable> nestedBindables = null)
+        protected Modifier(PrefabService prefabService, ModulatorHost modulators, ControlRepository controlRepository, IEnumerable<IModulatorBindable> nestedBindables)
         {
             PrefabService = prefabService;
             Modulators = modulators;
             ControlRepository = controlRepository;
-            Modulators.Add(nestedBindables ?? Enumerable.Empty<IModulatorBindable>());
+            Modulators.Add(nestedBindables);
         }
 
         public void Dispose() => Modulators.Dispose();

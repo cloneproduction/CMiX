@@ -22,7 +22,7 @@ namespace CMiX.Core.Prefabs.Managers
                              ControlRegistry registry,
                              GenericValue<bool> hidden,
                              UndoManager undoManager,
-                             ManagerReorderFactory reorderFactory = null)
+                             ManagerReorderFactory reorderFactory)
             : base(collection.ControlRepository, registry, undoManager)
         {
             ID = collection.ManagerData.ID;

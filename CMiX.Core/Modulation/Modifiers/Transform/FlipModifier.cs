@@ -14,7 +14,7 @@ namespace CMiX.Core.Modulation.Modifiers
                             ModulatorHost modulators,
                             ControlRepository controlRepository,
                             DirectionXYZ directionXYZ)
-            : base(prefabService, modulators, controlRepository)
+            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             DirectionXYZ = directionXYZ;
         }

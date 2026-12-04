@@ -15,7 +15,7 @@ namespace CMiX.Core.Modulation.Modifiers
                               ModulatableValue<float> bindableX,
                               ModulatableValue<float> bindableY,
                               ModulatableValue<float> bindableZ)
-            : base(prefabService, modulators, controlRepository)
+            : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())
         {
             Bindables = new List<ModulatableValue<float>> { bindableX, bindableY, bindableZ };
         }
