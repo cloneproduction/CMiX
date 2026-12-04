@@ -8,7 +8,7 @@ Source: [docs/pattern-audit.md](../pattern-audit.md). Date: 2026-12-03. Status: 
 |---|---|---|
 | 1. Bugs: done | 1.1 (2), 1.2 (2), 1.3 (1) | 6: keep `LocalReflection` unsaved |
 | 2. Cheap guards: done | 2.1 (1), 2.2 (2), 2.3 (3), 2.4 (4), 2.5 (3), 2.5b (2), 2.6a (3), 2.6b (2) | 7: rename the converters. 3: Escape as in Blender |
-| 3. Core | 3.1 (1), 3.2 (3), 3.5 (2), 3.6 (1), 3.8 (2), 3.9 (2), 3.10 (3). 3.3, 3.4 and 3.7 are dropped | 3.1: question 1. 3.8: question 8 |
+| 3. Core: done | 3.1 (1), 3.2 (3), 3.5 (2), 3.6 (1), 3.8 (2), 3.9 (2), 3.10 (3). 3.3, 3.4 and 3.7 are dropped | 1: Populate and Load. 8: `UniqueNameRules` |
 | 4. Sync | 4.1 (1), 4.2 (2), 4.3 (3), 4.4 (2), 4.5 (2), 4.6 (2) | none |
 | 5. Studio | 5.1 (3), 5.2 (2), 5.3 (1), 5.4 (3), 5.5 (3) | 5.1: question 2 |
 | 6. Rule breaks | 6.1 (2), 6.2 (2), 6.3 (1) | 6.1: question 5 |
