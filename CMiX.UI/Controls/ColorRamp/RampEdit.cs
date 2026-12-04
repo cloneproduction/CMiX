@@ -12,17 +12,17 @@ using CMiX.UI.Values;
 namespace CMiX.UI.Controls.ColorRamp
 {
     // The color stops of a gradient, in the order of the position, two at least, and the active stop.
-    public sealed class Ramp
+    public sealed class RampEdit
     {
         private const string Black = "#FF000000";
         private const string White = "#FFFFFFFF";
-        private const int MinimumCount = 2;
+        internal const int MinimumCount = 2;
 
         private readonly List<RampStop> _stops;
         private readonly ReadOnlyCollection<RampStop> _stopsReadOnly;
         private int _activeIndex;
 
-        private Ramp(List<RampStop> stops, int activeIndex)
+        private RampEdit(List<RampStop> stops, int activeIndex)
         {
             _stops = stops;
             _stopsReadOnly = stops.AsReadOnly();
@@ -37,7 +37,7 @@ namespace CMiX.UI.Controls.ColorRamp
 
         public RampStop Active => _stops[_activeIndex];
 
-        public static Ramp Default() => new Ramp(DefaultStops(), 1);
+        public static RampEdit Default() => new RampEdit(DefaultStops(), 1);
 
         public void Add(float position)
         {

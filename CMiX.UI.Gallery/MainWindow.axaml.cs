@@ -20,7 +20,6 @@ using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups;
 using CMiX.UI.Rows;
-using Ramp = CMiX.UI.Controls.ColorRamp.Ramp;
 
 namespace CMiX.UI.Gallery
 {
@@ -445,7 +444,7 @@ namespace CMiX.UI.Gallery
         // The gradient editor (EditorRamp) on the default stops, black to white.
         private Control RampEditor()
         {
-            var editor = new EditorRamp { Caption = "Ramp", Stops = Ramp.Default(), Width = 260 };
+            var editor = new EditorRamp { Caption = "Ramp", Ramp = RampEdit.Default(), Width = 260 };
             var holder = new StackPanel { Spacing = 4, Margin = new Thickness(8) };
             holder.Children.Add(editor);
             return Frame("Ramp editor", "ramp", holder);

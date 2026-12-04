@@ -20,7 +20,6 @@ using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
-using Ramp = CMiX.UI.Controls.ColorRamp.Ramp;
 
 namespace CMiX.UI.Tests
 {
@@ -30,12 +29,12 @@ namespace CMiX.UI.Tests
     {
         private sealed record Shown(Window Window, EditorRamp Editor);
 
-        private static Shown Show() => Show(Ramp.Default());
+        private static Shown Show() => Show(RampEdit.Default());
 
         // The window has room around the editor, so the mouse reaches the handles at both ends.
-        private static Shown Show(Ramp stops)
+        private static Shown Show(RampEdit ramp)
         {
-            var editor = new EditorRamp { Stops = stops, ResetCommand = new RelayCommand(() => { }) };
+            var editor = new EditorRamp { Ramp = ramp, ResetCommand = new RelayCommand(() => { }) };
             var window = TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 300);
             TestWindow.Render();
             return new Shown(window, editor);
@@ -87,7 +86,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static float[] Positions(EditorRamp editor) => editor.Stops!.Stops.Select(stop => stop.Position).ToArray();
+        private static float[] Positions(EditorRamp editor) => editor.Ramp!.Stops.Select(stop => stop.Position).ToArray();
 
         [AvaloniaFact]
         public void Template_Applied_HasTheParts()
@@ -105,13 +104,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Stops_TwoEditors_HaveTheirOwnDefault()
+        public void Ramp_TwoEditors_HaveTheirOwnDefault()
         {
             var first = new EditorRamp();
             var second = new EditorRamp();
 
-            Assert.NotNull(first.Stops);
-            Assert.NotSame(first.Stops, second.Stops);
+            Assert.NotNull(first.Ramp);
+            Assert.NotSame(first.Ramp, second.Ramp);
         }
 
         [AvaloniaFact]
@@ -169,7 +168,7 @@ namespace CMiX.UI.Tests
 
             Click(shown, Handles(shown.Editor)[0]);
 
-            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.Equal(0, shown.Editor.Ramp!.ActiveIndex);
             Assert.True(Handles(shown.Editor)[0].IsChecked);
             Assert.False(Handles(shown.Editor)[1].IsChecked);
             Assert.Equal(0, Part<DragValueInteger>(shown.Editor, "PART_Index").Value);
@@ -180,7 +179,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_TheFirstHandleToTheMiddle_MovesItToHalfAndKeepsTheOrder()
         {
-            var shown = Show(Ramp.Default());
+            var shown = Show(RampEdit.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -188,16 +187,16 @@ namespace CMiX.UI.Tests
             Release(shown, OnHandles(shown, 0.5));
 
             Assert.Equal(new[] { 0.5f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
-            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.Equal(0, shown.Editor.Ramp!.ActiveIndex);
             Assert.True(Handles(shown.Editor)[0].IsChecked);
         }
 
         [AvaloniaFact]
         public void Drag_PastTheNextHandle_ChangesTheIndexOfTheStopAndKeepsItActive()
         {
-            var stops = Ramp.Default();
-            stops.Add(0.25f);
-            var shown = Show(stops);
+            var ramp = RampEdit.Default();
+            ramp.Add(0.25f);
+            var shown = Show(ramp);
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.5));
@@ -205,20 +204,20 @@ namespace CMiX.UI.Tests
             Release(shown, OnHandles(shown, 0.75));
 
             Assert.Equal(new[] { 0.25f, 0.75f, 1f }, Positions(shown.Editor), (a, b) => System.Math.Abs(a - b) < 0.01f);
-            Assert.Equal(1, stops.ActiveIndex);
-            Assert.Equal("#FF000000", stops.Active.Color);
+            Assert.Equal(1, ramp.ActiveIndex);
+            Assert.Equal("#FF000000", ramp.Active.Color);
             Assert.True(Handles(shown.Editor)[1].IsChecked);
         }
 
         [AvaloniaFact]
         public void Drag_RightPress_GivesTheStartPositionBackAndOpensNoMenu()
         {
-            var shown = Show(Ramp.Default());
+            var shown = Show(RampEdit.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
             MoveTo(shown, OnHandles(shown, 0.5));
-            Assert.Equal(0.5f, shown.Editor.Stops!.Active.Position, 2);
+            Assert.Equal(0.5f, shown.Editor.Ramp!.Active.Position, 2);
             var at = OnHandles(shown, 0.5);
             shown.Window.MouseDown(at, MouseButton.Right);
             shown.Window.MouseUp(at, MouseButton.Right);
@@ -227,14 +226,14 @@ namespace CMiX.UI.Tests
             Release(shown, OnHandles(shown, 0.75));
 
             Assert.Equal(new[] { 0f, 1f }, Positions(shown.Editor));
-            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.Equal(0, shown.Editor.Ramp!.ActiveIndex);
             Assert.NotEqual(true, shown.Editor.ContextMenu?.IsOpen);
         }
 
         [AvaloniaFact]
         public void Drag_LeftPressOutside_KeepsThePositionAndEndsTheDrag()
         {
-            var shown = Show(Ramp.Default());
+            var shown = Show(RampEdit.Default());
 
             Hold(shown, OnHandle(shown, 0));
             MoveTo(shown, OnHandles(shown, 0.25));
@@ -250,9 +249,9 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void DeleteKey_AfterAPressOnAHandle_RemovesTheActiveStop()
         {
-            var stops = Ramp.Default();
-            stops.Add(0.25f);
-            var shown = Show(stops);
+            var ramp = RampEdit.Default();
+            ramp.Add(0.25f);
+            var shown = Show(ramp);
 
             Click(shown, Handles(shown.Editor)[1]);
             KeyInput.PressOnFocus(shown.Editor, Key.Delete);
@@ -264,13 +263,13 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void DeleteKey_InAField_RemovesNoStop()
         {
-            var stops = Ramp.Default();
-            stops.Add(0.25f);
-            var shown = Show(stops);
+            var ramp = RampEdit.Default();
+            ramp.Add(0.25f);
+            var shown = Show(ramp);
 
             KeyInput.Press(Part<DragValue>(shown.Editor, "PART_Position"), Key.Delete);
 
-            Assert.Equal(3, stops.Stops.Count);
+            Assert.Equal(3, ramp.Stops.Count);
         }
 
         [AvaloniaFact]
@@ -282,16 +281,16 @@ namespace CMiX.UI.Tests
 
             PointerInput.Click(shown.Window, bar, MouseButton.Left, quarter);
 
-            Assert.Equal(2, shown.Editor.Stops!.Stops.Count);
+            Assert.Equal(2, shown.Editor.Ramp!.Stops.Count);
             Assert.Equal(2, Handles(shown.Editor).Length);
         }
 
         [AvaloniaFact]
         public void Handles_AStopWithAlpha_ShowTheColorOfTheStopWithoutTheAlpha()
         {
-            var stops = Ramp.Default();
-            stops.SetColor("#80FF0000");
-            var shown = Show(stops);
+            var ramp = RampEdit.Default();
+            ramp.SetColor("#80FF0000");
+            var shown = Show(ramp);
 
             var handle = Handles(shown.Editor)[1];
             Assert.Equal(Color.Parse("#80FF0000"), ((SolidColorBrush)handle.Background!).Color);
@@ -316,9 +315,9 @@ namespace CMiX.UI.Tests
 
             Click(shown, Part<Button>(shown.Editor, "PART_Add"));
 
-            var stops = shown.Editor.Stops!;
-            Assert.Equal(new[] { 0f, 0.5f, 1f }, stops.Stops.Select(stop => stop.Position).ToArray());
-            Assert.Equal(1, stops.ActiveIndex);
+            var ramp = shown.Editor.Ramp!;
+            Assert.Equal(new[] { 0f, 0.5f, 1f }, ramp.Stops.Select(stop => stop.Position).ToArray());
+            Assert.Equal(1, ramp.ActiveIndex);
             Assert.Equal(3, Handles(shown.Editor).Length);
         }
 
@@ -329,7 +328,7 @@ namespace CMiX.UI.Tests
 
             Click(shown, Part<Button>(shown.Editor, "PART_Remove"));
 
-            Assert.Equal(2, shown.Editor.Stops!.Stops.Count);
+            Assert.Equal(2, shown.Editor.Ramp!.Stops.Count);
             Assert.Equal(2, Handles(shown.Editor).Length);
         }
 
@@ -341,7 +340,7 @@ namespace CMiX.UI.Tests
 
             Click(shown, Part<Button>(shown.Editor, "PART_Remove"));
 
-            Assert.Equal(new[] { 0f, 1f }, shown.Editor.Stops!.Stops.Select(stop => stop.Position).ToArray());
+            Assert.Equal(new[] { 0f, 1f }, shown.Editor.Ramp!.Stops.Select(stop => stop.Position).ToArray());
         }
 
         [AvaloniaFact]
@@ -352,8 +351,8 @@ namespace CMiX.UI.Tests
             Part<DragValue>(shown.Editor, "PART_Position").Value = 0.75;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(0.75f, shown.Editor.Stops!.Active.Position);
-            Assert.Equal(1, shown.Editor.Stops.ActiveIndex);
+            Assert.Equal(0.75f, shown.Editor.Ramp!.Active.Position);
+            Assert.Equal(1, shown.Editor.Ramp.ActiveIndex);
         }
 
         [AvaloniaFact]
@@ -376,7 +375,7 @@ namespace CMiX.UI.Tests
             var position = Part<DragValue>(shown.Editor, "PART_Position");
             position.GetVisualDescendants().OfType<NumericInput>().First().Value = 0.75;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(0.75f, shown.Editor.Stops!.Active.Position);
+            Assert.Equal(0.75f, shown.Editor.Ramp!.Active.Position);
 
             Click(shown, Handles(shown.Editor)[0]);
 
@@ -391,7 +390,7 @@ namespace CMiX.UI.Tests
             Part<DragValueInteger>(shown.Editor, "PART_Index").Value = 0;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.Equal(0, shown.Editor.Ramp!.ActiveIndex);
             Assert.True(Handles(shown.Editor)[0].IsChecked);
         }
 
@@ -403,7 +402,7 @@ namespace CMiX.UI.Tests
             shown.Editor.ActiveIndex = 0;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(0, shown.Editor.Stops!.ActiveIndex);
+            Assert.Equal(0, shown.Editor.Ramp!.ActiveIndex);
             Assert.True(Handles(shown.Editor)[0].IsChecked);
             Assert.Equal(0, Part<DragValueInteger>(shown.Editor, "PART_Index").Value);
         }
@@ -416,8 +415,8 @@ namespace CMiX.UI.Tests
             shown.Editor.ActivePosition = 0.75;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(0.75f, shown.Editor.Stops!.Active.Position);
-            Assert.Equal(1, shown.Editor.Stops.ActiveIndex);
+            Assert.Equal(0.75f, shown.Editor.Ramp!.Active.Position);
+            Assert.Equal(1, shown.Editor.Ramp.ActiveIndex);
             Assert.Equal(0.75, Part<DragValue>(shown.Editor, "PART_Position").Value, 3);
         }
 
@@ -429,24 +428,24 @@ namespace CMiX.UI.Tests
             Picker(shown.Editor).SelectedColor = Color.FromArgb(0x80, 0x10, 0x20, 0x30);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal("#80102030", shown.Editor.Stops!.Active.Color);
-            Assert.Equal("#FF000000", shown.Editor.Stops.Stops[0].Color);
+            Assert.Equal("#80102030", shown.Editor.Ramp!.Active.Color);
+            Assert.Equal("#FF000000", shown.Editor.Ramp.Stops[0].Color);
         }
 
         [AvaloniaFact]
         public void ColorButton_AnotherActiveStop_ShowsItsColor()
         {
-            var stops = Ramp.Default();
-            var shown = Show(stops);
+            var ramp = RampEdit.Default();
+            var shown = Show(ramp);
             var button = Part<ToggleButton>(shown.Editor, "PART_Color");
             Assert.Equal(Colors.White, ((ISolidColorBrush)button.Background!).Color);
 
-            stops.Select(0);
+            ramp.Select(0);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(Colors.Black, ((ISolidColorBrush)button.Background!).Color);
-            Assert.Equal("#FF000000", stops.Stops[0].Color);
-            Assert.Equal("#FFFFFFFF", stops.Stops[1].Color);
+            Assert.Equal("#FF000000", ramp.Stops[0].Color);
+            Assert.Equal("#FFFFFFFF", ramp.Stops[1].Color);
         }
 
         // The picker of the color button opens under the button, joined to it and with the width of the picker, and above it when there is no room below.
@@ -471,7 +470,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void ColorButton_OpenInAWideEditor_KeepsTheWidthOfThePicker()
         {
-            var editor = new EditorRamp { Stops = Ramp.Default(), ResetCommand = new RelayCommand(() => { }) };
+            var editor = new EditorRamp { Ramp = RampEdit.Default(), ResetCommand = new RelayCommand(() => { }) };
             TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 800, 1000);
             var button = Part<ToggleButton>(editor, "PART_Color");
             var popup = Part<Popup>(editor, "PART_Popup");
@@ -486,7 +485,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void ColorButton_OpenWithNoRoomBelow_JoinsThePickerAboveTheButton()
         {
-            var editor = new EditorRamp { Stops = Ramp.Default(), ResetCommand = new RelayCommand(() => { }), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
+            var editor = new EditorRamp { Ramp = RampEdit.Default(), ResetCommand = new RelayCommand(() => { }), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
             TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 1280);
             var button = Part<ToggleButton>(editor, "PART_Color");
             var popup = Part<Popup>(editor, "PART_Popup");
@@ -501,11 +500,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Stops_AnotherInstance_StopsFollowingTheOldOne()
+        public void Ramp_AnotherInstance_StopsFollowingTheOldOne()
         {
-            var old = Ramp.Default();
+            var old = RampEdit.Default();
             var shown = Show(old);
-            shown.Editor.Stops = Ramp.Default();
+            shown.Editor.Ramp = RampEdit.Default();
 
             old.AddBetween();
             Dispatcher.UIThread.RunJobs();
@@ -516,10 +515,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void ValueText_CopyThenPaste_GivesTheSameStops()
         {
-            var stops = Ramp.Default();
-            stops.Add(0.25f);
-            stops.SetColor("#80102030");
-            var shown = Show(stops);
+            var ramp = RampEdit.Default();
+            ramp.Add(0.25f);
+            ramp.SetColor("#80102030");
+            var shown = Show(ramp);
             var valueText = (IValueText)shown.Editor;
 
             var text = valueText.CopyValueText();
@@ -528,19 +527,30 @@ namespace CMiX.UI.Tests
             ((IValueText)other).PasteValueText(text);
 
             Assert.Equal("#FF000000@0,#80102030@0.25,#FFFFFFFF@1", text);
-            Assert.Equal(text, RampText.Format(other.Stops!));
+            Assert.Equal(text, RampText.Format(other.Ramp!));
         }
 
         [AvaloniaFact]
         public void ValueText_Paste_KeepsTheSameRampAndLoadsThePastedStops()
         {
             var shown = Show();
-            var stops = shown.Editor.Stops;
+            var ramp = shown.Editor.Ramp;
 
             ((IValueText)shown.Editor).PasteValueText("#FF102030@0,#FF405060@0.5,#FF708090@1");
 
-            Assert.Same(stops, shown.Editor.Stops);
-            Assert.Equal("#FF102030@0,#FF405060@0.5,#FF708090@1", RampText.Format(shown.Editor.Stops!));
+            Assert.Same(ramp, shown.Editor.Ramp);
+            Assert.Equal("#FF102030@0,#FF405060@0.5,#FF708090@1", RampText.Format(shown.Editor.Ramp!));
+        }
+
+        [AvaloniaFact]
+        public void ValueText_PasteOutOfOrder_GivesTheStopsInTheOrderOfThePosition()
+        {
+            var shown = Show();
+
+            ((IValueText)shown.Editor).PasteValueText("#FF708090@1,#FF102030@0,#FF405060@0.5");
+
+            Assert.Equal("#FF102030@0,#FF405060@0.5,#FF708090@1", RampText.Format(shown.Editor.Ramp!));
+            Assert.Equal(2, shown.Editor.Ramp!.ActiveIndex);
         }
 
         [AvaloniaFact]

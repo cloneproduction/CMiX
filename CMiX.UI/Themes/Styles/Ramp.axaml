@@ -47,7 +47,7 @@
                     <Grid RowDefinitions="Auto,Auto">
                         <Panel Height="{DynamicResource ControlHeightMD}">
                             <ui:BorderPositioned Name="PART_Bar" Background="{DynamicResource CheckerboardBrush}">
-                                <ui:BorderPositioned Name="PART_Fill" Background="{Binding Stops, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource RampToBrush}}" />
+                                <ui:BorderPositioned Name="PART_Fill" Background="{Binding Ramp, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource RampToBrush}}" />
                             </ui:BorderPositioned>
                             <ui:BorderPositioned BorderBrush="{DynamicResource OutlineWidgetBrush}" IsHitTestVisible="False" />
                         </Panel>

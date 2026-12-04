@@ -7,11 +7,10 @@ using System.Linq;
 using System.Windows.Input;
 using CMiX.Core;
 using CMiX.Core.BaseControls;
+using CMiX.UI.Controls.ColorRamp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CoreRamp = CMiX.Core.Colors.Ramp;
 using CoreRampStop = CMiX.Core.Colors.RampStop;
-using UiRamp = CMiX.UI.Controls.ColorRamp.Ramp;
-using UiRampStop = CMiX.UI.Controls.ColorRamp.RampStop;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Texturing
 {
@@ -24,13 +23,13 @@ namespace CMiX.Studio.Avalonia.ViewModels.Texturing
         public RampViewModel(GenericValue<CoreRamp> value)
         {
             this.value = value;
-            Editor = UiRamp.Default();
+            Editor = RampEdit.Default();
             LoadEditor();
             Editor.Changed += OnEditorChanged;
             value.PropertyChanged += OnValueChanged;
         }
 
-        public UiRamp Editor { get; }
+        public RampEdit Editor { get; }
 
         public ICommand ResetCommand => value.ResetCommand;
 
@@ -49,7 +48,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Texturing
         private void LoadEditor()
         {
             if (value.Value != null)
-                Editor.Load(value.Value.Stops.Select(stop => new UiRampStop(stop.Position, stop.Color)).ToList());
+                Editor.Load(value.Value.Stops.Select(stop => new RampStop(stop.Position, stop.Color)).ToList());
         }
 
         public void Dispose()

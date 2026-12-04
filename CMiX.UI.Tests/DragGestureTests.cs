@@ -246,7 +246,7 @@ namespace CMiX.UI.Tests
         // The window has room around the editor, so the mouse goes far past the ends of the handles.
         private static (EditorRamp Editor, Window Window, Canvas Handles) ShowRamp()
         {
-            var editor = new EditorRamp { Stops = Ramp.Default(), ResetCommand = new RelayCommand(() => { }) };
+            var editor = new EditorRamp { Ramp = RampEdit.Default(), ResetCommand = new RelayCommand(() => { }) };
             var window = TestWindow.Show(new Border { Padding = new Thickness(100), Child = editor }, 540, 400);
             TestWindow.Render();
             return (editor, window, Parts.Find<Canvas>(editor, "PART_Handles"));
@@ -275,7 +275,7 @@ namespace CMiX.UI.Tests
                 window.MouseMove(OnHandles(window, handles, 0.75));
                 window.MouseMove(OnHandles(window, handles, 0.5));
                 Dispatcher.UIThread.RunJobs();
-                Assert.Equal(0.5f, editor.Stops!.Active.Position, 2);
+                Assert.Equal(0.5f, editor.Ramp!.Active.Position, 2);
 
                 var at = OnHandles(window, handles, 0.5);
                 window.MouseDown(at, MouseButton.Right);
@@ -284,8 +284,8 @@ namespace CMiX.UI.Tests
                 window.MouseUp(OnHandles(window, handles, 0.25), MouseButton.Left);
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.Equal(new[] { 0f, 1f }, editor.Stops!.Stops.Select(stop => stop.Position).ToArray());
-                Assert.Equal(1, editor.Stops.ActiveIndex);
+                Assert.Equal(new[] { 0f, 1f }, editor.Ramp!.Stops.Select(stop => stop.Position).ToArray());
+                Assert.Equal(1, editor.Ramp.ActiveIndex);
             }
             finally
             {
@@ -307,11 +307,11 @@ namespace CMiX.UI.Tests
             window.MouseDown(press, MouseButton.Left);
             window.MouseMove(new Point(start.X - 80, press.Y));
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(0f, editor.Stops!.Active.Position);
+            Assert.Equal(0f, editor.Ramp!.Active.Position);
 
             window.MouseMove(new Point(start.X - 70, press.Y));
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(10 / width, editor.Stops!.Active.Position, 3);
+            Assert.Equal(10 / width, editor.Ramp!.Active.Position, 3);
 
             window.MouseUp(new Point(start.X - 70, press.Y), MouseButton.Left);
             Dispatcher.UIThread.RunJobs();

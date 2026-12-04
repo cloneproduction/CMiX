@@ -9,6 +9,6 @@
         x:Name="editor"
         Caption="{Binding Caption, ElementName=editorRampValue}"
         ResetCommand="{Binding ResetCommand}"
-        Stops="{Binding Editor, Mode=OneWay}" />
+        Ramp="{Binding Editor, Mode=OneWay}" />
 
 </UserControl>

@@ -15,7 +15,7 @@ namespace CMiX.UI.Controls.ColorRamp
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (value is not Ramp stops)
+            if (value is not RampEdit ramp)
                 return null;
 
             var brush = new LinearGradientBrush
@@ -23,7 +23,7 @@ namespace CMiX.UI.Controls.ColorRamp
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
             };
-            foreach (var stop in stops.Stops)
+            foreach (var stop in ramp.Stops)
                 brush.GradientStops.Add(new Avalonia.Media.GradientStop(Color.Parse(stop.Color), stop.Position));
 
             return brush;

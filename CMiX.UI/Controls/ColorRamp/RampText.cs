@@ -15,13 +15,12 @@ namespace CMiX.UI.Controls.ColorRamp
     {
         private const char StopSeparator = ',';
         private const char PositionSeparator = '@';
-        private const int MinimumCount = 2;
 
-        public static string Format(Ramp stops) =>
-            string.Join(StopSeparator, stops.Stops.Select(stop =>
+        public static string Format(RampEdit ramp) =>
+            string.Join(StopSeparator, ramp.Stops.Select(stop =>
                 stop.Color + PositionSeparator + stop.Position.ToString("R", CultureInfo.InvariantCulture)));
 
-        // A color is #AARRGGBB, #RRGGBB or the name of a color. A position is from 0 to 1. The stops come in the order of the position.
+        // A color is #AARRGGBB, #RRGGBB or the name of a color. A position is from 0 to 1. The stops come in the order of the text: RampEdit.Load puts them in the order of the position.
         public static bool TryParse(string? text, out IReadOnlyList<RampStop> stops)
         {
             var parsed = new List<RampStop>();
@@ -36,10 +35,9 @@ namespace CMiX.UI.Controls.ColorRamp
                 parsed.Add(stop);
             }
 
-            if (parsed.Count < MinimumCount)
+            if (parsed.Count < RampEdit.MinimumCount)
                 return false;
 
-            parsed.Sort((a, b) => a.Position.CompareTo(b.Position));
             return true;
         }
 
