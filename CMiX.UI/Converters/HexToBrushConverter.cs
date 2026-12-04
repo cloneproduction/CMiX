@@ -6,6 +6,7 @@ using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Converters
 {
@@ -30,7 +31,7 @@ namespace CMiX.UI.Converters
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is ISolidColorBrush brush)
-                return brush.Color.ToString();
+                return ValueText.Format(brush.Color);
             return BindingOperations.DoNothing;
         }
     }
