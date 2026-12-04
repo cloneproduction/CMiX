@@ -157,9 +157,6 @@ namespace CMiX.UI.Tests
             Assert.True(shown.Box.IsFocused);
         }
 
-        private static Point Middle(Window window, Control control) =>
-            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-
         [AvaloniaFact]
         public void LeftPress_OutsideWhileRecording_EndsTheRecordingAndKeepsTheGesture()
         {
@@ -167,7 +164,7 @@ namespace CMiX.UI.Tests
             StartRecording(shown);
             Press(shown.Window, Key.Back);
 
-            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Other));
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Other));
 
             Assert.False(shown.Box.IsFocused);
             Assert.False(shown.Box.Classes.Contains(":recording"));
@@ -182,7 +179,7 @@ namespace CMiX.UI.Tests
             StartRecording(shown);
             Press(shown.Window, Key.Back);
 
-            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Box), MouseButton.Right);
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Box), MouseButton.Right);
 
             Assert.False(shown.Box.IsFocused);
             Assert.Equal(old, shown.Box.Gesture);
@@ -194,7 +191,7 @@ namespace CMiX.UI.Tests
         {
             var shown = ShowWithOther(new KeyGesture(Key.S, KeyModifiers.Control));
 
-            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Box), MouseButton.Right);
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Box), MouseButton.Right);
 
             Assert.True(shown.Box.ContextMenu!.IsOpen);
         }

@@ -434,9 +434,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var rows = scene.Tree.CompositionNodes()[0].Children[0].Children;
             var before = rows.Select(node => node.Item).ToList();
             RowTree RowOf(TreeNode node) => screen.View.Rows.RowOf(node)!;
-            Point Middle(RowTree row) => row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), screen.Window)!.Value;
 
-            TreeDragMouse.Over(screen.Window, Middle(RowOf(rows[0])), Middle(RowOf(rows[2])));
+            TreeDragMouse.Over(screen.Window, screen.Window.CenterOf(RowOf(rows[0])), screen.Window.CenterOf(RowOf(rows[2])));
             Assert.True(screen.View.RowDrag.IsDragging);
             screen.Input.Focus();
             screen.Window.Settle();

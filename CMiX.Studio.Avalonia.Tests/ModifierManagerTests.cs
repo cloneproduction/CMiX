@@ -189,10 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return title.TranslatePoint(new Point(2, title.Bounds.Height / 2), window)!.Value;
         }
 
-        private static Point TriangleOf(Window window, PanelItem item) => CenterOf(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
-
-        private static Point CenterOf(Window window, Control control) =>
-            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+        private static Point TriangleOf(Window window, PanelItem item) => PointerInput.CenterOf(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
 
         [AvaloniaFact]
         public void Click_TheCloseButton_RemovesTheItemAsOneUndoStep()
@@ -230,8 +227,8 @@ namespace CMiX.Studio.Avalonia.Tests
             "title" => TitleOf(window, item),
             "empty" => EmptyAreaOf(window, item),
             "triangle" => TriangleOf(window, item),
-            "eye" => CenterOf(window, EyeOf(item)),
-            _ => CenterOf(window, ButtonWithIcon(item, "Close")),
+            "eye" => PointerInput.CenterOf(window, EyeOf(item)),
+            _ => PointerInput.CenterOf(window, ButtonWithIcon(item, "Close")),
         };
 
         [AvaloniaTheory]

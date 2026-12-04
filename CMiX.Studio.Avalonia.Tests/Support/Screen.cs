@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
+using CMiX.UI.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
@@ -23,8 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         }
 
         // The middle of the control, in the window.
-        public static Point CenterOf(this Window window, Control control) =>
-            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+        public static Point CenterOf(this Window window, Control control) => PointerInput.CenterOf(window, control);
 
         public static void Hover(this Window window, Point point)
         {

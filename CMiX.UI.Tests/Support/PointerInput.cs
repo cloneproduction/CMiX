@@ -106,6 +106,13 @@ namespace CMiX.UI.Tests.Support
         public static Point CenterOf(Window window, Control control) =>
             control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
 
+        // A point to the right of the control, "away" pixels from its right edge.
+        public static Point Away(Window window, Control control, double away)
+        {
+            var left = control.TranslatePoint(new Point(0, 0), window)!.Value;
+            return new Point(left.X + control.Bounds.Width + away, left.Y + 5);
+        }
+
         private static Point Position(Window window, Control target, Point? at) => at ?? CenterOf(window, target);
     }
 }

@@ -45,7 +45,7 @@ namespace CMiX.UI.Tests
         {
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            PointerInput.Move(window, Middle(window, toggle));
+            PointerInput.Move(window, PointerInput.CenterOf(window, toggle));
         }
 
         private static (Window Window, ToggleButton Toggle, Popup Popup) ShowOpen(Control? content = null, Action<Popup>? configure = null, double toggleWidth = 120)
@@ -64,16 +64,6 @@ namespace CMiX.UI.Tests
             slider.IsEditing = true;
             Dispatcher.UIThread.RunJobs();
             return (window, toggle, popup, slider);
-        }
-
-        private static Point Middle(Window window, Control control) =>
-            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-
-        // A point to the right of the toggle, "away" pixels from its right edge.
-        private static Point Away(Window window, Control toggle, double away)
-        {
-            var left = toggle.TranslatePoint(new Point(0, 0), window)!.Value;
-            return new Point(left.X + toggle.Bounds.Width + away, left.Y + 5);
         }
 
         // The pointer comes back into the content of the popup: the content gets PointerEntered.
@@ -215,7 +205,7 @@ namespace CMiX.UI.Tests
         {
             var (window, toggle, popup) = ShowOpen();
 
-            PointerInput.Move(window, Away(window, toggle, 200));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 200));
 
             Assert.False(popup.IsOpen);
         }
@@ -225,7 +215,7 @@ namespace CMiX.UI.Tests
         {
             var (window, toggle, popup) = ShowOpen(configure: p => TogglePopup.SetClosesOnPointerAway(p, false));
 
-            PointerInput.Move(window, Away(window, toggle, 600));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 600));
 
             Assert.True(popup.IsOpen);
         }
@@ -235,7 +225,7 @@ namespace CMiX.UI.Tests
         {
             var (window, toggle, popup) = ShowOpen(configure: p => TogglePopup.SetClosesOnPointerAway(p, false));
 
-            PointerInput.Click(window, Away(window, toggle, 600));
+            PointerInput.Click(window, PointerInput.Away(window, toggle, 600));
 
             Assert.False(popup.IsOpen);
         }
@@ -245,10 +235,10 @@ namespace CMiX.UI.Tests
         {
             var (window, toggle, popup) = ShowOpen(configure: p => TogglePopup.SetPointerAwayDistance(p, 400));
 
-            PointerInput.Move(window, Away(window, toggle, 300));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 300));
             Assert.True(popup.IsOpen);
 
-            PointerInput.Move(window, Away(window, toggle, 700));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 700));
             Assert.False(popup.IsOpen);
         }
 
@@ -258,7 +248,7 @@ namespace CMiX.UI.Tests
             var (window, toggle, popup) = ShowOpen();
 
             TogglePopup.SetClosesOnPointerAway(popup, false);
-            PointerInput.Move(window, Away(window, toggle, 600));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 600));
 
             Assert.True(popup.IsOpen);
         }
@@ -280,7 +270,7 @@ namespace CMiX.UI.Tests
             var toggle = list.FindControl<ButtonPopup>("addToggle")!.FindControl<ToggleButton>("popupToggle")!;
             Open(window, toggle);
 
-            PointerInput.Move(window, Away(window, toggle, 600));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 600));
 
             Assert.Equal(expectedOpen, list.GetLogicalDescendants().OfType<Popup>().Single().IsOpen);
         }
@@ -387,7 +377,7 @@ namespace CMiX.UI.Tests
         {
             var (window, toggle, popup, slider) = ShowEditing();
 
-            PointerInput.Move(window, Away(window, toggle, 400));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 400));
 
             Assert.True(popup.IsOpen);
             Assert.True(slider.IsEditing);
@@ -403,7 +393,7 @@ namespace CMiX.UI.Tests
             // editor. The pointer in the text box takes the click handler of the editor away, as the window does.
             Enter(window, box);
 
-            PointerInput.Click(window, Away(window, toggle, 400));
+            PointerInput.Click(window, PointerInput.Away(window, toggle, 400));
 
             Assert.False(slider.IsEditing);
             Assert.Equal(0.75, slider.Value, 3);
@@ -443,12 +433,12 @@ namespace CMiX.UI.Tests
         public void PointerAway_AfterAnEdit_ClosesOnlyOnAPressOutside()
         {
             var (window, toggle, popup, _) = ShowEditing();
-            PointerInput.Click(window, Away(window, toggle, 400));
+            PointerInput.Click(window, PointerInput.Away(window, toggle, 400));
 
-            PointerInput.Move(window, Away(window, toggle, 500));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 500));
             Assert.True(popup.IsOpen);
 
-            PointerInput.Click(window, Away(window, toggle, 600));
+            PointerInput.Click(window, PointerInput.Away(window, toggle, 600));
             Assert.False(popup.IsOpen);
         }
 
@@ -456,10 +446,10 @@ namespace CMiX.UI.Tests
         public void PointerAway_AfterThePointerCameBack_ClosesThePopup()
         {
             var (window, toggle, popup, _) = ShowEditing();
-            PointerInput.Click(window, Away(window, toggle, 400));
+            PointerInput.Click(window, PointerInput.Away(window, toggle, 400));
 
             Enter(window, popup.Child!);
-            PointerInput.Move(window, Away(window, toggle, 500));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 500));
 
             Assert.False(popup.IsOpen);
         }
@@ -471,7 +461,7 @@ namespace CMiX.UI.Tests
             slider.IsEditing = false;
             Dispatcher.UIThread.RunJobs();
 
-            PointerInput.Move(window, Away(window, toggle, 400));
+            PointerInput.Move(window, PointerInput.Away(window, toggle, 400));
 
             Assert.False(popup.IsOpen);
         }

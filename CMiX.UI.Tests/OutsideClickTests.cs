@@ -49,23 +49,20 @@ namespace CMiX.UI.Tests
             return screen;
         }
 
-        private static Point Middle(Window window, Control control) =>
-            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-
         [AvaloniaFact]
         public void Click_OutsideAnOpenPopup_ClosesItAndClicksNothingElse()
         {
             var screen = Show();
             Assert.True(screen.Popup.IsOpen);
 
-            PointerInput.Click(screen.Window, Middle(screen.Window, screen.Below));
+            PointerInput.Click(screen.Window, PointerInput.CenterOf(screen.Window, screen.Below));
 
             Assert.False(screen.Popup.IsOpen);
             Assert.False(screen.Toggle.IsChecked);
             Assert.Equal(0, screen.BelowClicks);
 
             // The popup is closed: the next click reaches the button.
-            PointerInput.Click(screen.Window, Middle(screen.Window, screen.Below));
+            PointerInput.Click(screen.Window, PointerInput.CenterOf(screen.Window, screen.Below));
             Assert.Equal(1, screen.BelowClicks);
         }
 
@@ -74,7 +71,7 @@ namespace CMiX.UI.Tests
         {
             var screen = Show();
 
-            PointerInput.Click(screen.Window, Middle(screen.Window, screen.Below), MouseButton.Right);
+            PointerInput.Click(screen.Window, PointerInput.CenterOf(screen.Window, screen.Below), MouseButton.Right);
 
             Assert.False(screen.Popup.IsOpen);
             Assert.Equal(0, screen.MenuRequests);
@@ -85,7 +82,7 @@ namespace CMiX.UI.Tests
         {
             var screen = Show();
 
-            PointerInput.Click(screen.Window, Middle(screen.Window, screen.Inside));
+            PointerInput.Click(screen.Window, PointerInput.CenterOf(screen.Window, screen.Inside));
 
             Assert.Equal(1, screen.InsideClicks);
         }
@@ -95,7 +92,7 @@ namespace CMiX.UI.Tests
         {
             var screen = Show();
 
-            PointerInput.Click(screen.Window, Middle(screen.Window, screen.Toggle));
+            PointerInput.Click(screen.Window, PointerInput.CenterOf(screen.Window, screen.Toggle));
 
             Assert.False(screen.Popup.IsOpen);
             Assert.False(screen.Toggle.IsChecked);
@@ -113,7 +110,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
             Assert.True(menu.IsOpen);
 
-            PointerInput.Click(screen.Window, Middle(screen.Window, screen.Below));
+            PointerInput.Click(screen.Window, PointerInput.CenterOf(screen.Window, screen.Below));
 
             Assert.False(menu.IsOpen);
             Assert.Equal(0, screen.BelowClicks);
@@ -131,7 +128,7 @@ namespace CMiX.UI.Tests
 
             for (var round = 1; round <= 3; round++)
             {
-                PointerInput.Click(window, Middle(window, combo));
+                PointerInput.Click(window, PointerInput.CenterOf(window, combo));
                 Assert.True(DropDown().IsOpen, "open, round " + round);
 
                 PointerInput.Click(window, outside);
@@ -149,7 +146,7 @@ namespace CMiX.UI.Tests
             var popup = combo.GetVisualDescendants().OfType<Popup>().First(part => part.Name == "PART_Popup");
             var closed = 0;
             popup.Closed += (_, _) => closed++;
-            PointerInput.Click(window, Middle(window, combo));
+            PointerInput.Click(window, PointerInput.CenterOf(window, combo));
             Assert.True(popup.IsOpen);
 
             PointerInput.Click(window, new Point(600, 500));
@@ -168,7 +165,7 @@ namespace CMiX.UI.Tests
             ToolTip.SetIsOpen(screen.Toggle, true);
             Dispatcher.UIThread.RunJobs();
 
-            PointerInput.Click(screen.Window, Middle(screen.Window, screen.Below));
+            PointerInput.Click(screen.Window, PointerInput.CenterOf(screen.Window, screen.Below));
 
             Assert.Equal(1, screen.BelowClicks);
             ToolTip.SetIsOpen(screen.Toggle, false);
@@ -211,7 +208,7 @@ namespace CMiX.UI.Tests
         private static void PressOnTheWindow(Window window, Control row)
         {
             var pointer = PointerInput.NewPointer();
-            var at = Middle(window, row);
+            var at = PointerInput.CenterOf(window, row);
             PointerInput.Press(window, pointer, at, window);
             PointerInput.Release(window, pointer, at, window);
         }
@@ -275,14 +272,14 @@ namespace CMiX.UI.Tests
             var (window, name, other, menuRequests) = ShowName();
             InputOf(name).Text = "Typed";
 
-            PointerInput.Click(window, Middle(window, other), MouseButton.Right);
+            PointerInput.Click(window, PointerInput.CenterOf(window, other), MouseButton.Right);
 
             Assert.False(name.IsEditing);
             Assert.Equal("Layer", name.Text);
             Assert.Equal(0, menuRequests());
 
             // The edit is over: the next right click opens the menu.
-            PointerInput.Click(window, Middle(window, other), MouseButton.Right);
+            PointerInput.Click(window, PointerInput.CenterOf(window, other), MouseButton.Right);
             Assert.Equal(1, menuRequests());
         }
 
@@ -292,7 +289,7 @@ namespace CMiX.UI.Tests
             var (window, name, other, _) = ShowName();
             InputOf(name).Text = "Typed";
 
-            PointerInput.Click(window, Middle(window, other));
+            PointerInput.Click(window, PointerInput.CenterOf(window, other));
 
             Assert.False(name.IsEditing);
             Assert.Equal("Typed", name.Text);

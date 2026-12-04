@@ -26,7 +26,7 @@ namespace CMiX.UI.Tests
             public Point CenterOf(ToggleButton button)
             {
                 Window.UpdateLayout();
-                return button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), Window)!.Value;
+                return PointerInput.CenterOf(Window, button);
             }
 
             public void Down(ToggleButton button) => Window.MouseDown(CenterOf(button), MouseButton.Left);

@@ -63,16 +63,6 @@ namespace CMiX.UI.Tests
             return (point.X, control.Bounds.Width, point.Y);
         }
 
-        private static Point Middle(Window window, Control control) =>
-            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-
-        // A point to the right of the toggle, "away" pixels from its right edge.
-        private static Point Away(Window window, Control toggle, double away)
-        {
-            var left = toggle.TranslatePoint(new Point(0, 0), window)!.Value;
-            return new Point(left.X + toggle.Bounds.Width + away, left.Y + 5);
-        }
-
         [AvaloniaFact]
         public void Show_ACaptionAndAContent_ShowsTheCaptionAndKeepsTheContentInTheLogicalTree()
         {
@@ -115,9 +105,9 @@ namespace CMiX.UI.Tests
         public void ClosesOnPointerAway_EachValue_GoesToThePopup(bool closesOnPointerAway, bool expectedOpen)
         {
             var shown = ShowOpen(configure: button => button.ClosesOnPointerAway = closesOnPointerAway);
-            PointerInput.Move(shown.Window, Middle(shown.Window, shown.Toggle));
+            PointerInput.Move(shown.Window, PointerInput.CenterOf(shown.Window, shown.Toggle));
 
-            PointerInput.Move(shown.Window, Away(shown.Window, shown.Toggle, 600));
+            PointerInput.Move(shown.Window, PointerInput.Away(shown.Window, shown.Toggle, 600));
 
             Assert.Equal(expectedOpen, shown.Popup.IsOpen);
         }

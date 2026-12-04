@@ -399,9 +399,6 @@ namespace CMiX.UI.Tests
 
         // A press ends the edit as PressEndsMode says: a right press cancels and is taken, a left press outside the input commits.
 
-        private static Point Middle(Window window, Control control) =>
-            control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-
         [AvaloniaFact]
         public void RightPress_OutsideWhileEditing_CancelsAndOpensNoMenuOnTheControlUnderIt()
         {
@@ -410,7 +407,7 @@ namespace CMiX.UI.Tests
             shown.Other.ContextRequested += (_, e) => { requests++; e.Handled = true; };
             StartEdit(shown, "Floor");
 
-            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Other), MouseButton.Right);
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Other), MouseButton.Right);
 
             Assert.Equal("Layer.001", shown.Box.Text);
             Assert.False(shown.Input.IsVisible);
@@ -425,7 +422,7 @@ namespace CMiX.UI.Tests
             shown.Other.Click += (_, _) => clicks++;
             StartEdit(shown, "Floor");
 
-            PointerInput.Click(shown.Window, Middle(shown.Window, shown.Other));
+            PointerInput.Click(shown.Window, PointerInput.CenterOf(shown.Window, shown.Other));
 
             Assert.Equal("Floor", shown.Box.Text);
             Assert.False(shown.Input.IsVisible);
@@ -461,7 +458,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
             box.FindControl<TextBox>("inputValue")!.Text = "Floor";
 
-            PointerInput.Click(window, Middle(window, below));
+            PointerInput.Click(window, PointerInput.CenterOf(window, below));
 
             Assert.Equal("Floor", box.Text);
             Assert.False(box.IsEditing);
