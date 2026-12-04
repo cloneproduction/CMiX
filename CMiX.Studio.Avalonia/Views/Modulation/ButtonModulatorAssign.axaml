@@ -50,6 +50,7 @@
             <MenuFlyout
                 FlyoutPresenterTheme="{StaticResource MenuFlyoutPresenterDefault}"
                 ItemContainerTheme="{StaticResource MenuItemModulatorOutput}"
+                ItemsSource="{Binding #buttonModulatorAssign.Rows.Items}"
                 ui:PopupAnchoring.Place="UnderButton"
                 ui:PopupTip.Shows="True"
                 ui:PopupTitle.Text="Assign Modulator" />
