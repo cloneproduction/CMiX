@@ -592,12 +592,12 @@ input. A row names only the pins that it sets. The other pins keep their default
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| AddonBlur | Radius `0.93 * 2 ^ (S * L)`. Mip `S * L - 2`. Samples 48 | One node replaces the chain of AddonBlurPass1, 2 and 3: 48 taps at the mip of pass 1 fill the disk, and the level comes from the composition, not from the size of the tile |
-| BlurNoMips | Radius `1.86 * 2 ^ (S * L)`. Samples 64 | The taps fill a disk with a smooth weight in place of 9 taps at two distances, and the offset comes from the composition, not from the size of the tile |
+| AddonBlur | Radius `2.6 * 2 ^ (S * L)`. Mip `S * L - 1`. Samples 48 | One node replaces the chain of AddonBlurPass1, 2 and 3: 48 taps fill a disk as wide as the whole chain, and the level comes from the composition, not from the size of the tile |
+| BlurNoMips | Radius `3.1 * 2 ^ (S * L)`. Softness 1. Samples 64 | The taps fill a disk with a smooth weight in place of 9 taps at two distances, and the offset comes from the composition, not from the size of the tile |
 | BlurMips | Mip `S * L` | The level comes from the composition, so every machine reads the same level |
-| BlurMax | Reduce 1. Reduce By Channel. Radius `0.93 * 2 ^ (W * L)`. Mip `W * L - 2`. Samples 32 | One node replaces the three passes, and the max starts at the first tap, not at 0, so a negative value of a float input stays |
-| Dilate | Reduce 1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | The taps fill a disk, the luma is Rec.709 on the encoded color in place of Rec.601 on the linear color, the picked tap gives its alpha too, and MinThreshold and MaxThreshold have no pin: every pixel takes the picked tap |
-| Erode | Reduce -1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | As Dilate, with the tap of the lowest luma |
+| BlurMax | Reduce 1. Reduce By Channel. Radius `0.93 * (2 * 2 ^ (W * L) + 2 ^ (0.75 * W * L))`. Mip `W * L - 2`. Samples 32 | One node replaces the three passes, and Radius is the reach of the three passes together, and the max starts at the first tap, not at 0, so a negative value of a float input stays |
+| Dilate | Reduce 1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | The taps fill a disk, the luma is Rec.709 on the encoded color in place of Rec.601 on the linear color, the picked tap gives its alpha too, and MinThreshold and MaxThreshold have no pin: every pixel takes the picked tap. The old Shape pin, Box by default, has no pin |
+| Erode | Reduce -1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | As Dilate, with the tap of the lowest luma. The old Shape pin, Box by default, has no pin |
 
 ### Motion
 
@@ -614,15 +614,16 @@ mean of the taps with the weight `lerp(1, (1 - d * d) ^ 2, Softness)`, with d th
 the path as a fraction of half the path: 0 is flat, 1 falls smoothly to 0 at the ends. The alpha is reduced with the
 color, as Blur. A blur is an amount of light, so it runs on linear values. With Length, Zoom, Spin and Flow at 0 and Mip
 0, the node gives the exact input. The read clamps at the edge of the input. A row names only the pins that it sets. The
-other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y.
+other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). a is R.x / R.y. A row that names no Samples
+keeps the default, 16 taps. The Aspect pin of the old nodes has no pin: the path keeps the composition aspect.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
 | BlurDirectional | Length `a * Strength * length(Direction)` (0.125 a at the old defaults). Angle `atan2(Direction.y, Direction.x) / (2 pi)`. Spread `0.46875 - SampleCenter.x / 2` (0.22 at the old default). Softness 0 | The taps of the old 16 at the same places. One Spread replaces the SampleCenter of two values, which bent the path when x and y differed. Pass0 and Pass1 were the same node: BlurPass was never called. The read clamps at the edge of the tile |
-| BlurRadialPass | Center `(0.5 * a * Center.x, 0.5 * Center.y)` of the old node. Zoom `-0.69 * Zoom` of the old node. Spin `Rotate / (2 pi)`. Spread 0.71875. Softness 0 | The spin taps at the same places as the old 16. The zoom is linear in the distance in place of a power of 2: close up to a Zoom of 1 of the old node |
+| BlurRadialPass | Center `(0.5 * a * Center.x, 0.5 * Center.y)` of the old node. Zoom `-0.69 * Zoom` of the old node. Spin `Rotate / (2 pi)`. Spread `0.75 - 0.5 / Samples` (0.71875 at 16 taps). Softness 0 | The spin taps at the same places as the old 16. The zoom is linear in the distance in place of a power of 2: close up to a Zoom of 1 of the old node |
 | BlurFlow | Flow: set by eye. Spread 0.96875. Softness 0. A vector map on Input 2 | The flow is the vector of the map in red and green, in place of the turned slope of the green of a height map: make the vector map in the patch. The path keeps the aspect: the old node measured it in texture units. MapSmooth and Direction have no pin: put a Blur on the map. Flow replaces Width. Strength had no effect |
-| Blur_Radial_3D | Center `(a * x / 2, y / 2)` from the point that the patch projects, x and y divided by w. Zoom: the Zoom of the old node. Spread 0. Samples `min(Iteration, 64)`. Softness 0 | The patch projects the point and divides by w: the old node divided by z. The taps keep an equal weight: Fade has no pin. 64 taps in place of 80 at most |
-| Glow_Radial | Center `(a * Direction.x, -Direction.y)` of the old node. Zoom: the Density of the old node. Spread 0. Samples 32. Softness 0. Blend Mode Add. Mix `(0.4 * Weight * Decay / (1 - Decay) * Color.rgb, 0)` (1.36 at the old defaults) | The 32 taps run: the old loop ran its body once. The taps keep an equal weight in place of the decay per tap. Exposure has no pin: put a ColorGrading after the node. Mix alpha 0 keeps the alpha of the input |
+| Blur_Radial_3D | Center `(a * x / 2, y / 2)` from the point that the patch projects, x and y divided by w. Zoom: the Zoom of the old node. Spread `0.5 / Samples`. Samples `min(Iteration, 64)`. Softness 0 | The patch projects the point and divides by w: the old node divided by z. The taps keep an equal weight: Fade has no pin. 64 taps in place of 80 at most |
+| Glow_Radial | Center `(a * Direction.x, -Direction.y)` of the old node. Zoom: the Density of the old node. Spread 0. Samples 32. Softness 0. Blend Mode Add. Mix `(0.4 * Weight * (1 - Decay ^ 32) / (1 - Decay) * Color.rgb, 0)` | The 32 taps run: the old loop ran its body once. The taps keep an equal weight in place of the decay per tap. Exposure has no pin: put a ColorGrading after the node. Mix alpha 0 keeps the alpha of the input |
 
 ### Spread
 
@@ -702,8 +703,8 @@ Amount of the old node.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| UnsharpMask | Combine Add. Levels 7. Shape 0.5. Amount `2 * A`, 0.5 at the old default | The levels are whole mip levels from the composition in place of a fraction of the size of the tile, so every machine reads the same levels. The old Gamma curve and Saturation have no pin: the detail is linear and keeps its color |
-| Sharpen | Combine Multiply. Levels 1. Amount `60 * A`, 6 at the old default | The detail of the first blur multiplies the input in place of a power of 2 of a grey detail. The factor 60 is close to the old `128 * ln 2 / (1 + src)` on a mid tone. Radius is a mip offset in place of a fraction of the size of the tile |
+| UnsharpMask | Combine Add. Levels 7. Shape: the Shape of the old node. Amount `2 * A`, 0.5 at the old default | The levels are whole mip levels from the composition in place of a fraction of the size of the tile, so every machine reads the same levels. The old Gamma curve and Saturation have no pin: the detail is linear and keeps its color. The old node divided the detail by `1 + c`, with c the input color: the division is gone. MinRadius and MaxRadius have no pin: Levels and Radius set the levels |
+| Sharpen | Combine Multiply. Levels 1. Amount `60 * A`, 6 at the old default | The detail of the first blur multiplies the input in place of a power of 2 of a grey detail. The factor 60 is close to the old `128 * ln 2 / (1 + src)` on a mid tone. Radius is a mip offset in place of a fraction of the size of the tile. The Gamma pin of the old node has no pin |
 
 ### NormalMap
 
@@ -722,7 +723,7 @@ r, D and S are the Radius, the Depth and the Shape of the old node.
 | Preset | Pins | What differs |
 |---|---|---|
 | NormalMap | Read Luma. Strength `2 ^ D`, 2 at the old default. Radius r. Mip `max(log2(r), 0)`. FlipY 1 | The old node wrote the slope in place of the normal: its green points y up, so FlipY 1 keeps it, and its red pointed toward the higher side, which no normal map does, so red is corrected. The slope is a Sobel of the encoded luma in place of the difference of two means divided by the root of their sum. The old node wrote `n + 0.5`, so a strong slope clipped. The taps are composition texels in place of tile texels |
-| NormalGlow | Read Max. Radius 1. Mip 1. Shape `2 ^ -S`, 1 at the old default. Levels 7. Strength D, 1 at the old default | Strength scales the mean slope in place of a power curve of the summed slopes, so the relief far from an edge differs. The glow has up to 7 levels in place of up to 14; Levels takes the place of Max Radius. The levels are mip levels of the composition in place of a fraction of the size of the tile |
+| NormalGlow | Read Max. Radius 1. Mip 1. Shape `2 ^ -S`, 1 at the old default. Levels 7. Strength D, 1 at the old default | Strength scales the mean slope in place of a power curve of the summed slopes, so the relief far from an edge differs. The glow has up to 7 levels in place of up to 14; Levels takes the place of Max Radius. The levels are mip levels of the composition in place of a fraction of the size of the tile. The slope is a Sobel of eight taps in place of two taps per axis. The old y slope was multiplied by the square root of the aspect. The old node stored `slope * dd + 0.5`, not a normal |
 
 ### Kuwahara
 
@@ -1367,7 +1368,7 @@ the pins that it sets. The other pins keep their defaults. L is `log2(max R)`.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| DropShadow | Opacity: Alpha of the old node (1). Color, Extension: the values of the old node. Offset `1.41 * Offset` of the old node. Angle `0.75 - Angle` of the old node (0.85 at its default). Radius `0.93 * 2 ^ (Blur * L)`. Mip `Blur * L`. Samples 32 | The input goes over the shadow: the old node took the input color in proportion to its alpha and the larger of the two alphas, so a half transparent input lost its color into the shadow. The offset is in composition heights on both axes, and the blur level comes from the Mip pin, not from the size of the tile |
+| DropShadow | Opacity: Alpha of the old node (1). Color, Extension: the values of the old node. Offset `1.41 * Offset` of the old node. Angle `0.75 - Angle` of the old node (0.85 at its default). Radius `1.3 * 2 ^ (Blur * L)`. Mip `Blur * L`. Samples 32 | The disk of Softness 1 blurs to 0.75 of the width of the old blur, so Radius is 1.4 times larger. The input goes over the shadow: the old node took the input color in proportion to its alpha and the larger of the two alphas, so a half transparent input lost its color into the shadow. The offset is in composition heights on both axes, and the blur level comes from the Mip pin, not from the size of the tile |
 
 ### Emboss
 
@@ -1399,7 +1400,7 @@ pins keep their defaults. L is `log2(max R)`.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Metallica | Amount 1. Mip `MaxRadius * L` of the old node, at most 14. Angle `-Angle` of the old node. ColorA, ColorB, BumpAmount, BumpGamma, Brightness, Emboss and Shape: the values of the old node | The taps are composition texels on both axes: the old offsets were a part of the longer side on both axes, and the old x slope was scaled by the square root of the aspect. The darkening of each color stops at black and at the full color: the old lerp went past them, to negative light. The levels come from the Mip pin, not from the size of the tile |
+| Metallica | Amount 1. Mip `MaxRadius * L` of the old node, at most 14. Angle `-Angle` of the old node. ColorA, ColorB, BumpAmount, BumpGamma, Brightness, Emboss and Shape: the values of the old node | The taps are composition texels on both axes: the old offsets were a part of the longer side on both axes, and the old y slope was scaled by the square root of the aspect. The darkening of each color stops at black and at the full color: the old lerp went past them, to negative light. The levels come from the Mip pin, not from the size of the tile |
 
 ### RemoveGrain
 
@@ -1454,7 +1455,7 @@ that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| BarrelBlurChroma | Distort 0.15, the value the old file meant. Samples: Iterations of the old node, at least 3 | Below 3 taps, the blue or the green had no weight. The barrel is round in composition heights around the composition center: the old one was in tile units, an ellipse around the center of each tile. The alpha is reduced with the color: the old alpha was 1. The sums of the weights start at 0: the old ones were not set. The old attribute `[Dafault]` has a typo, so the old node started at Distort 0 |
+| BarrelBlurChroma | Distort: the Distort of the old node. Samples: Iterations of the old node, at least 3 | Below 3 taps, the blue or the green had no weight. The barrel is round in composition heights around the composition center: the old one was in tile units, an ellipse around the center of each tile. The alpha is reduced with the color: the old alpha was 1. The sums of the weights start at 0: the old ones were not set. The old attribute `[Dafault]` has a typo, so the default of the old file did not reach the node |
 
 ### BlurNoise
 
@@ -1473,7 +1474,7 @@ defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Blur_Noise | Amount 1. Samples 32. Length 0.256. Size and Time: the values of the old node. Gain 1.36 | The relief takes two more paths in place of `ddx` and `ddy`, which take their difference across a block of 2 by 2 pixels. The mean is normalized: the old node weighted each tap twice and divided once, then multiplied by 1.7; Gain 1.36 gives the old brightness. The noise is the shared value noise of `CMiXNoiseHash`, in composition heights, in place of a sine hash on tile UV. The vignette darkens the four edges of the composition: the old one darkened the left and the right edge of each tile. The old Iterations started at 0, which gave no picture, and the old weight was set for 32 taps. The alpha is reduced with the color: the old alpha was 1 |
+| Blur_Noise | Amount 1. Samples 32. Length 0.256. Size and Time: the values of the old node. Gain 1.36. Emboss 0.5 | The relief takes two more paths in place of `ddx` and `ddy`, which take their difference across a block of 2 by 2 pixels. The mean is normalized: the old node weighted each tap twice and divided once, then multiplied by 1.7; Gain 1.36 gives the old brightness. The old 1.7 also multiplied the relief: Emboss 0.5 gives it. The noise is the shared value noise of `CMiXNoiseHash`, in composition heights, in place of a sine hash on tile UV. The vignette darkens the four edges of the composition: the old one darkened the left and the right edge of each tile. The old Iterations started at 0, which gave no picture, and the old weight was set for 32 taps. The alpha is reduced with the color: the old alpha was 1 |
 
 ### Voronoise
 
