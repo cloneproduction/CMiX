@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ControlTheme x:Key="ExpanderDownHeader" TargetType="ToggleButton">
+    <ControlTheme x:Key="ToggleButtonExpanderDown" TargetType="ToggleButton">
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
@@ -49,7 +49,7 @@
                             Focusable="False"
                             HorizontalContentAlignment="Stretch"
                             IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
-                            Theme="{StaticResource ExpanderDownHeader}"
+                            Theme="{StaticResource ToggleButtonExpanderDown}"
                             VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                         <Border
                             Background="{DynamicResource SurfaceSubBandBrush}">
@@ -72,7 +72,7 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>    </ControlTheme>
 
-      <ControlTheme x:Key="ExpanderIndentedHeader" TargetType="ToggleButton">
+      <ControlTheme x:Key="ToggleButtonExpanderIndented" TargetType="ToggleButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
@@ -173,7 +173,7 @@
       </ControlTheme>
 
     <!-- The header shows the fill of the card, open or closed. Its content is a RowContent with the chevron cell, as a row of the tree. -->
-    <ControlTheme x:Key="ExpanderItemHeader" TargetType="ToggleButton" BasedOn="{StaticResource ExpanderIndentedHeader}">
+    <ControlTheme x:Key="ToggleButtonExpanderItem" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonExpanderIndented}">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
@@ -184,7 +184,7 @@
                         Name="hitArea"
                         Background="Transparent"
                         Margin="{DynamicResource MarginGapHalfOut}" />
-                    <!-- The band takes the place of the header: Top when open, from ExpanderIndentedHeader, and All when closed. -->
+                    <!-- The band takes the place of the header: Top when open, from ToggleButtonExpanderIndented, and All when closed. -->
                     <ui:BorderPositioned
                         Name="mainBorder"
                         Background="{TemplateBinding Background}"
@@ -248,7 +248,7 @@
                                 DockPanel.Dock="Top"
                                 HorizontalContentAlignment="Left"
                                 IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
-                                Theme="{StaticResource ExpanderItemHeader}"
+                                Theme="{StaticResource ToggleButtonExpanderItem}"
                                 VerticalContentAlignment="Center" />
                             <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}">
                                 <ContentPresenter
@@ -299,7 +299,7 @@
                   DockPanel.Dock="Top"
                   HorizontalContentAlignment="Stretch"
                   IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
-                  Theme="{StaticResource ExpanderIndentedHeader}"
+                  Theme="{StaticResource ToggleButtonExpanderIndented}"
                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
               <ui:BorderPositioned
                   Name="contentBackground"

@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ControlTheme x:Key="ComboBoxToggle" TargetType="ToggleButton">
+    <ControlTheme x:Key="ToggleButtonComboBox" TargetType="ToggleButton">
         <Setter Property="ui:PopupPressDrag.Opens" Value="True" />
         <Setter Property="Focusable" Value="True" />
         <Setter Property="IsTabStop" Value="False" />
@@ -55,7 +55,7 @@
                         Background="{TemplateBinding Background}"
                         IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), RelativeSource={RelativeSource TemplatedParent}}"
-                        Theme="{StaticResource ComboBoxToggle}" />
+                        Theme="{StaticResource ToggleButtonComboBox}" />
 
                     <!-- SelectionBoxItemStringFormat has no Avalonia equivalent and was dropped -->
                     <Border IsHitTestVisible="False" Padding="{TemplateBinding Padding}">

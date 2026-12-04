@@ -120,7 +120,7 @@
                             IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
                             Margin="-1,-5"
                             Orientation="Vertical">
-                            <Thumb Name="Part_Thumb" Theme="{DynamicResource SliderCMiXBrightnessThumb}" />
+                            <Thumb Name="Part_Thumb" Theme="{DynamicResource ThumbSliderBrightness}" />
                         </Track>
                     </Border>
                 </Panel>
@@ -136,7 +136,7 @@
 
     </ControlTheme>
 
-    <ControlTheme x:Key="SliderCMiXBrightnessThumb" TargetType="Thumb">
+    <ControlTheme x:Key="ThumbSliderBrightness" TargetType="Thumb">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>

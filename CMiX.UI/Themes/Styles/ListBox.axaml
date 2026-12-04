@@ -7,7 +7,7 @@
         <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Converters.axaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <ControlTheme x:Key="ListBoxResizeBorder" TargetType="Border">
+    <ControlTheme x:Key="BorderListBoxResize" TargetType="Border">
         <Style Selector="^:pointerover">
             <Setter Property="Cursor" Value="SizeNorthSouth" />
         </Style>
@@ -30,7 +30,7 @@
                             Background="{DynamicResource SurfaceSubBandBrush}"
                             DockPanel.Dock="Bottom"
                             Height="{DynamicResource ListResizeHandleHeight}"
-                            Theme="{StaticResource ListBoxResizeBorder}">
+                            Theme="{StaticResource BorderListBoxResize}">
                             <ui:AppIcon
                                 IsHitTestVisible="False"
                                 Opacity="{DynamicResource OpacityIconLow}"

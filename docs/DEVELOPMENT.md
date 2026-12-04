@@ -343,14 +343,14 @@ Studio is built on it.
 
 A style (a `ControlTheme` with an `x:Key`) is named like a control: the control it
 styles first, then what makes it different. `ButtonRounded`, `ToggleButtonInlineLeft`,
-`ExpanderIndentedHeader`.
+`ToggleButtonExpanderIndented`.
 
 - No `Style` ending. The key is already a style.
 - `...Default` is the default theme of a popup or menu type: `ContextMenuDefault`,
   `MenuFlyoutPresenterDefault`.
 - `...CMiX` is the default CMiX theme of a standard control whose bare name would be
   the Avalonia type name: `ListBoxItemCMiX`, `TabItemCMiX`, `GridSplitterCMiX`.
-- A part of a control ends with the part: `ExpanderItemHeader`, `SliderCMiXBrightnessThumb`.
+- A part of a control starts with the type of the part, then the control: `ToggleButtonExpanderItem`, `ThumbSliderBrightness`.
 - A style keeps no Studio word. The Studio concepts (layer, modifier, prefab) stay in
   the Studio styles.
 - `ResourceReferenceTests` fails when an AXAML file names a resource key that nothing
@@ -462,7 +462,7 @@ Every menu and popup has one look. The control `PopupFrame` holds it: the dark c
 
 The themes and `PopupFrame` are in CMiX.UI.
 
-`ContextMenuDefault` and `MenuFlyoutPresenterDefault` derive from the theme `MenuPanel`. A row is a `MenuItem` with the theme `MenuItemContext`. A row with the header `-` is a separator. A row with `IsChecked` has the accent background.
+`ContextMenuDefault` and `MenuFlyoutPresenterDefault` derive from the theme `MenuBasePanel`. A row is a `MenuItem` with the theme `MenuItemContext`. A row with the header `-` is a separator. A row with `IsChecked` has the accent background.
 
 A `MenuFlyout` whose rows come from a list needs one `ObservableCollection` that the code updates in place. A new `ItemsSource` does not refresh a menu that was shown before. `ButtonModulatorAssign` is an example.
 
