@@ -11,7 +11,8 @@ namespace CMiX.Studio.Avalonia.Tests
         // Opening tags only. The lookahead skips property elements such as ContextMenu.Items.
         private static readonly Regex Tag = new(@"<(ContextMenu|Flyout|MenuFlyout)(?![.\w])((?:""[^""]*""|[^>""])*)>");
 
-        private static readonly Regex FlyoutPresenterTheme = new(@"FlyoutPresenterTheme\s*=\s*""[^""]*MenuFlyoutPresenterDefault[^""]*""");
+        // A menu flyout uses MenuFlyoutPresenterDefault. A flyout whose content has its own frame uses FlyoutPresenterCard.
+        private static readonly Regex FlyoutPresenterTheme = new(@"FlyoutPresenterTheme\s*=\s*""[^""]*(MenuFlyoutPresenterDefault|FlyoutPresenterCard)[^""]*""");
 
         [Fact]
         public void Scan_EveryContextMenuAndFlyoutInTheAxaml_UsesASharedPopupTheme()
@@ -37,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 }
             }
 
-            // The AXAML has two menu flyouts: the modulator assign menu and Resolve Sync. The menus of the editors, the color selector too, are built in code (ValueMenu).
+            // The AXAML has two menu flyouts, the modulator assign menu and Resolve Sync, and the About card. The menus of the editors, the color selector too, are built in code (ValueMenu).
             Assert.True(tagCount >= 2, $"The scan found only {tagCount} tags. The scan is broken.");
             Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         }
