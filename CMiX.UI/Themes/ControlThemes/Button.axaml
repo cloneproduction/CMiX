@@ -3,10 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Converters.axaml" />
-    </ResourceDictionary.MergedDictionaries>
-
     <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />

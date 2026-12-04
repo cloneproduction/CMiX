@@ -12,6 +12,7 @@
 
     <ui:DoubleToStringConverter x:Key="DoubleToString" />
     <ui:KeyGestureToTextConverter x:Key="KeyGestureToText" />
+    <ui:TextToNotBlankConverter x:Key="TextToNotBlank" />
 
     <ui:NullToBoolConverter x:Key="NullToBool" />
     <ui:CountToBoolConverter x:Key="CountToBool" />

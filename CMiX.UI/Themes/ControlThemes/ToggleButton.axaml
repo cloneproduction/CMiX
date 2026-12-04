@@ -3,10 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Converters.axaml" />
-    </ResourceDictionary.MergedDictionaries>
-
     <ControlTheme x:Key="{x:Type ToggleButton}" BasedOn="{StaticResource {x:Type Button}}" TargetType="ToggleButton">
         <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />
         <!-- A toggle that is on keeps its outline under the pointer. -->

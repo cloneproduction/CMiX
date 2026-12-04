@@ -5,10 +5,10 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Colors.axaml" />
         <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Geometry.axaml" />
+        <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Opacity.axaml" />
         <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Typography.axaml" />
         <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Brushes.axaml" />
         <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Effects.axaml" />
-        <ResourceInclude Source="avares://CMiX.UI/Themes/Tokens/Converters.axaml" />
     </ResourceDictionary.MergedDictionaries>
 
 </ResourceDictionary>

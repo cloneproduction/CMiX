@@ -66,9 +66,6 @@
     <x:Double x:Key="ComboBoxToggleWidth">22</x:Double>
     <x:Double x:Key="ComboBoxDropDownWidth">266</x:Double>
 
-    <!-- The size of the text: about half a row of ControlHeightMD, rounded. -->
-    <x:Double x:Key="FontSizeMD">12</x:Double>
-
     <!-- Spacing scale for Margin/Padding -->
     <x:Double x:Key="SpacingXXS">1</x:Double>
     <x:Double x:Key="SpacingXS">2</x:Double>
@@ -162,8 +159,7 @@
     <!-- The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSize) sits in it with
          the same margin on every side, so every kind shows the same way. -->
     <x:Double x:Key="TreeKindSquareSize">14</x:Double>
-    <!-- The count on the icon of a badge or a group: its size, its outline in the background under it, and the margin that puts it at the bottom right. -->
-    <x:Double x:Key="BadgeCountFontSize">9</x:Double>
+    <!-- The count on the icon of a badge or a group: its outline in the background under it, and the margin that puts it at the bottom right. -->
     <x:Double x:Key="BadgeCountOutline">2.5</x:Double>
     <Thickness x:Key="BadgeCountOffset">0,0,-5,-4</Thickness>
     <!-- The width of the search field of the tree, in the bar of the panel, at the right. -->
@@ -174,9 +170,6 @@
     <Thickness x:Key="TreeSelectionThickness">1</Thickness>
     <!-- The gap before the first slot and the toggle column. A test keeps it in step. -->
     <x:Double x:Key="TreeToggleWidth">72</x:Double>
-    <!-- The cover of a row that can not take a drag, and the half cover of a collapsed row with a target deeper. -->
-    <x:Double x:Key="TreeDimOpacity">0.6</x:Double>
-    <x:Double x:Key="TreeHintCoverOpacity">0.3</x:Double>
 
     <!-- The rows of the tree, the lists, the menus and the cards. -->
     <!-- The last icon of a row ends SpacingIcons before the end of the row. -->
@@ -208,28 +201,6 @@
 
     <!-- The accent frame around the rows of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>
-
-    <!-- Opacities. A style file holds no opacity as a number. -->
-    <!-- A disabled control. -->
-    <x:Double x:Key="OpacityDisabled">0.5</x:Double>
-    <!-- The text that shows while a box or a panel is empty. -->
-    <x:Double x:Key="OpacityPlaceholder">0.5</x:Double>
-    <!-- The drop shadow of a window. -->
-    <x:Double x:Key="OpacityShadow">0.5</x:Double>
-    <!-- The shadow under the text of the UI (EffectTextShadow). -->
-    <x:Double x:Key="OpacityTextShadow">0.5</x:Double>
-    <!-- The header of a group in which no item is enabled. -->
-    <x:Double x:Key="OpacityHeaderDimmed">0.5</x:Double>
-    <!-- The accent colour over a row at the start of its flash after a drop. -->
-    <x:Double x:Key="OpacityFlash">0.55</x:Double>
-    <!-- An icon has one of two opacities.
-         OpacityIconIdle: a quiet icon. An icon only control that is not under the pointer and not on, a chevron, the arrow of a menu
-         row, the icon before a name.
-         OpacityIconAction: the icon of a raised button, of a button of a field and of a drag handle. A flat button rests at OpacityIconIdle. -->
-    <x:Double x:Key="OpacityIconIdle">0.6</x:Double>
-    <x:Double x:Key="OpacityIconAction">0.9</x:Double>
-    <!-- OpacityIconLow: a grip that shows only a hint, the resize grip of a list. -->
-    <x:Double x:Key="OpacityIconLow">0.25</x:Double>
 
     <!-- A key cap (ContentControlKeyCap): the line around the key text, and the space between the line and the text. -->
     <Thickness x:Key="KeyCapBorderThickness">1</Thickness>

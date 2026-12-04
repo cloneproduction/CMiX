@@ -215,6 +215,7 @@ them in step with it:
 To make the UI bigger or smaller, change `ControlHeightMD` and move the other tokens of the table by the same
 amount. The test tells you which one is not in step. Even numbers keep the text and the icons on whole pixels.
 The text size comes from `FontSizeMD`, which the style in `Styles/TopLevel.axaml` gives to every window and popup.
+The font sizes are in `Themes/Tokens/Typography.axaml`. The opacities are in `Themes/Tokens/Opacity.axaml`.
 The small parts that are not controls (`IndicatorSize`, `SplitterSize`, `ScrollBarSize` and the like) are separate
 tokens and do not move with the scale.
 

@@ -5,4 +5,10 @@
     <!-- The font of a shortcut and of a command name in a tooltip. -->
     <FontFamily x:Key="FontFamilyMono">Cascadia Mono,Consolas,Menlo,monospace</FontFamily>
 
+    <!-- The size of the text: about half a row of ControlHeightMD, rounded. -->
+    <x:Double x:Key="FontSizeMD">12</x:Double>
+
+    <!-- The size of the count on the icon of a badge or a group. -->
+    <x:Double x:Key="BadgeCountFontSize">9</x:Double>
+
 </ResourceDictionary>

@@ -6,10 +6,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="textBoxEditable">
 
-    <UserControl.Resources>
-        <local:TextToNotBlankConverter x:Key="TextToNotBlank" />
-    </UserControl.Resources>
-
     <Grid
         Height="{DynamicResource ControlHeightMD}"
         Background="Transparent">
