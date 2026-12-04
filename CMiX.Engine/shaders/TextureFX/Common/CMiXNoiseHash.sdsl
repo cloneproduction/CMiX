@@ -82,13 +82,15 @@ shader CMiXNoiseHash : ShaderUtils
         return saturate(lerp(slice0, slice1, u.z) * GradientRange * 0.5 + 0.5);
     }
 
-    // kind 0 is ValueNoise3, 1 is GradientNoise3.
+    // kind is a NoiseKind. White has no case: Noise handles it before this call, Fbm renders Value.
     float SmoothNoise(float3 p, float seed, int kind)
     {
-        if (kind == 1)
-            return GradientNoise3(p, seed);
-
-        return ValueNoise3(p, seed);
+        switch (kind)
+        {
+            case 0:  return ValueNoise3(p, seed);                 // Value
+            case 1:  return GradientNoise3(p, seed);              // Gradient
+            default: return ValueNoise3(p, seed);
+        }
     }
 
     // The sum of octaves of SmoothNoise, from 0 to 1. Each octave multiplies the frequency by lacunarity and the amplitude by gain.

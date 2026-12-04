@@ -20,7 +20,8 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CM
     [Default(0.0f)]
     compose ComputeFloat Seed;
 
-    // 0 Value. 1 Gradient.
+    // The noise of each octave. White renders Value.
+    [EnumType("CMiX.Shaders.NoiseKind, CMiX.Shaders")]
     int Kind = 1;
 
     // Scales the noise around 0.5.

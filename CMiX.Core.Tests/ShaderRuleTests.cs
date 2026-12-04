@@ -190,6 +190,19 @@ namespace CMiX.Core.Tests
             Assert.Equal(enumCases, shaderCases);
         }
 
+        // White has no case: Noise handles it before SmoothNoise, and Fbm renders Value through the default.
+        [Fact]
+        public void KindSwitch_OfCMiXNoiseHash_MatchesTheNoiseKindEnum()
+        {
+            var shaderCases = ReadCase.Matches(File.ReadAllText(CommonFile("CMiXNoiseHash.sdsl")))
+                .Select(match => $"{match.Groups[1].Value} {match.Groups[2].Value}");
+            var enumCases = Enum.GetValues<CMiX.Shaders.NoiseKind>()
+                .Where(kind => kind != CMiX.Shaders.NoiseKind.White)
+                .Select(kind => $"{(int)kind} {kind}");
+
+            Assert.Equal(enumCases, shaderCases);
+        }
+
         // The two switches of the mixin, FromRgb and ToRgb, each list every space once.
         [Fact]
         public void SpaceSwitches_OfCMiXColorSpaceMath_MatchTheColorSpaceEnum()
