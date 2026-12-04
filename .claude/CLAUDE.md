@@ -80,7 +80,7 @@ and they win over the first rule of Answers.
   `AddCMiXCore` with constructor injection. No static state. The one exception is the
   platform seam `CursorWin32`: one system cursor per process, and its settable statics let a
   test replace user32. Each host starts its peer
-  with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngine`).
+  with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngineInline`, `StartAsEngineOnQueue`).
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
   files and hashes use System.Text.Json with ProjectSerializer.Options.
 - Namespaces follow the folder. The views of CMiX.Studio.Avalonia keep the one namespace

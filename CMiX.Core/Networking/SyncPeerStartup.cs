@@ -18,17 +18,19 @@ namespace CMiX.Core.Networking
         }
 
         // Engines read and apply. Only the Studio writes, so the engine peer is not a sender.
-        // With a queue, the patch drains the queue once per frame, so every apply runs on the mainloop.
-        // The read batch is the size of one such apply. Without a queue, every apply runs inline.
-        public static void StartAsEngine(this SyncPeer peer, SyncOptions options, MainloopQueue queue = null, int readBatch = 256)
+        // Every apply runs inline.
+        public static void StartAsEngineInline(this SyncPeer peer, SyncOptions options)
         {
-            if (queue != null)
-            {
-                if (readBatch > 0)
-                    peer.ReadBatch = readBatch;
-                peer.SetDispatcher(queue.Post);
-            }
+            peer.StartAndJoin(options);
+        }
 
+        // The patch drains the queue once per frame, so every apply runs on the mainloop.
+        // The read batch is the size of one such apply.
+        public static void StartAsEngineOnQueue(this SyncPeer peer, SyncOptions options, MainloopQueue queue, int readBatch)
+        {
+            if (readBatch > 0)
+                peer.ReadBatch = readBatch;
+            peer.SetDispatcher(queue.Post);
             peer.StartAndJoin(options);
         }
     }

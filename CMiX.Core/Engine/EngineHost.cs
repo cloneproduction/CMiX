@@ -38,7 +38,7 @@ namespace CMiX.Core.Engine
 
             var provider = services.BuildServiceProvider();
             var queue = new MainloopQueue();
-            provider.GetRequiredService<SyncPeer>().StartAsEngine(options, queue, readBatch);
+            provider.GetRequiredService<SyncPeer>().StartAsEngineOnQueue(options, queue, readBatch);
             _running = new Running(provider, queue);
         }
 

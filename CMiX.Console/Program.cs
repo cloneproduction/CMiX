@@ -33,7 +33,7 @@ namespace CMiX.Console
             serviceProvider.GetRequiredService<Project>();
 
             var peer = serviceProvider.GetRequiredService<SyncPeer>();
-            peer.StartAsEngine(options);
+            peer.StartAsEngineInline(options);
             peer.PropertyChanged += (sender, e) => ReportChange(peer, e);
             var printer = new Timer(_ => PrintPending(), null, PrintInterval, PrintInterval);
 

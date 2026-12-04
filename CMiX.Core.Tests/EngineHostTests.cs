@@ -157,7 +157,7 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public async Task StartAsEngine_WithoutAQueue_AppliesInline()
+        public async Task StartAsEngineInline_ProjectInTheStore_AppliesInline()
         {
             var store = new InMemorySyncStore();
             await WriteProjectSnapshotAsync(store);
@@ -165,7 +165,7 @@ namespace CMiX.Core.Tests
             using var peer = provider.GetRequiredService<SyncPeer>();
             peer.Timings = Fast;
 
-            peer.StartAsEngine(EngineOptions);
+            peer.StartAsEngineInline(EngineOptions);
             await WaitUntilAsync(() => peer.IsJoined);
 
             Assert.Single(provider.GetRequiredService<Project>().CompositionManager.ManagerData.Items);
