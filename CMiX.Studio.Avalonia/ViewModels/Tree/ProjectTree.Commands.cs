@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void DuplicateItem()
         {
             if (PlaceOfTarget() is { } place)
-                edit.Duplicate(place);
+                ListEdit.DuplicateItem(place);
         }
 
         [RelayCommand(CanExecute = nameof(CanMoveItemUp))]
@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void RemoveItem()
         {
             if (PlaceOfTarget() is { } place)
-                edit.Remove(place);
+                ListEdit.RemoveItem(place);
         }
 
         private bool HasTargetPlace() => PlaceOfTarget() != null;

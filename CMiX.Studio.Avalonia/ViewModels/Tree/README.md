@@ -59,7 +59,7 @@ The parts, grouped by what the user does:
 | Navigate | `TreeOpenState` | Expand a branch, open or close a level, collapse all, collapse others, open the parents of a row. |
 | Navigate | `TreeSearch` | The matches in tree order, the search marks of the rows, the move to the next or previous match. |
 | Navigate | `TreeViewSet` | The attached views, the active view, the aggregate hook answers. |
-| Edit | `TreeEdit` | Duplicate, remove, hide, show all, with the notifications. |
+| Edit | `TreeEdit` | Hide, show all. `ListEdit` duplicates, removes and moves one item. |
 | Edit | `ListEdit` | Move up, move down, move to the top, move to the bottom. The row menu uses the same moves. |
 | Edit | `TreeAddCatalogue` | What can be added under a row: `GroupsFor` for the Add panel, `ChoicesFor` for the toolbar. |
 | Edit | `TreeAddIds`, `AddableTypes`, `TreeIcons`, `TreeCategory`, `TreeGroup` | The fixed tables: add ids, labels, icons, kinds, the groups of a row. |

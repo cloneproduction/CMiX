@@ -261,7 +261,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             foreach (var (row, command) in _shortcutRows)
                 row.InputGesture = _gestureOf(command);
         }
-        private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", place => place.List.DuplicateItem(place.Item)), "List.Duplicate");
+        private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), "List.Duplicate");
 
         private void Rename() => _renameRow = ShowShortcut(Row(RenameId, "Rename", "Rename", _ =>
         {
@@ -278,7 +278,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         }
 
         private void Remove(string header) =>
-            MenuAnchor.SetReplacesData(ShowShortcut(Row(RemoveId, header, "Remove", place => place.List.RemoveItem(place.Item)), "List.Remove"), true);
+            MenuAnchor.SetReplacesData(ShowShortcut(Row(RemoveId, header, "Remove", ListEdit.RemoveItem), "List.Remove"), true);
 
         private void RemoveEverywhere(string header) =>
             MenuAnchor.SetReplacesData(Row(RemoveEverywhereId, header, "Remove", place => place.List.RemoveEverywhere(place.Item)), true);

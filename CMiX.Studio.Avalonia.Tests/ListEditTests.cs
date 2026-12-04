@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The moves that the tree and the row menu share.
+    // The edits that the tree and the row menu share.
     public class ListEditTests
     {
         private static (PrefabManager List, UndoManager Undo, IControl[] Items) Create(int itemCount)
@@ -83,6 +83,31 @@ namespace CMiX.Studio.Avalonia.Tests
 
             ListEdit.MoveItemToBottom(PlaceOf(list, items[0]));
             Assert.Same(items[1], list.SelectedItem);
+
+            undo.Undo();
+            Assert.Equal(items, list.ManagerData.Items);
+        }
+
+        [Fact]
+        public void DuplicateItem_AnItem_PutsTheCopyAfterIt()
+        {
+            var (list, _, items) = Create(3);
+
+            ListEdit.DuplicateItem(PlaceOf(list, items[0]));
+
+            Assert.Equal(4, list.ManagerData.Items.Count);
+            Assert.Same(items[0], list.ManagerData.Items[0]);
+            Assert.DoesNotContain(list.ManagerData.Items[1], items);
+            Assert.Same(items[1], list.ManagerData.Items[2]);
+        }
+
+        [Fact]
+        public void RemoveItem_AnItem_TakesItOutAsOneUndoStep()
+        {
+            var (list, undo, items) = Create(3);
+
+            ListEdit.RemoveItem(PlaceOf(list, items[1]));
+            Assert.Equal(new[] { items[0], items[2] }, list.ManagerData.Items);
 
             undo.Undo();
             Assert.Equal(items, list.ManagerData.Items);

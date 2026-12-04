@@ -14,10 +14,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public TreeEdit(UndoManager undoManager) => this.undoManager = undoManager;
 
-        public void Duplicate(TargetPlace place) => place.List.DuplicateItem(place.Item);
-
-        public void Remove(TargetPlace place) => place.List.RemoveItem(place.Item);
-
         public void ToggleHide(TreeNode target)
         {
             if (target.HiddenValue is not { } value)
