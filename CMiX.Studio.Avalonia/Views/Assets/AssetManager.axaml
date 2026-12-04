@@ -2,11 +2,16 @@
     x:Class="CMiX.Studio.Avalonia.Views.AssetManager"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <Border
         x:Name="dropBorder"
         Background="Transparent">
+        <i:Interaction.Behaviors>
+            <Views:AssetDropBehavior />
+        </i:Interaction.Behaviors>
         <StackPanel Spacing="{DynamicResource SpacingItem}">
             <ui:ExpanderIndented
                 Header="Images">
@@ -15,6 +20,10 @@
                     Background="Transparent"
                     ItemsSource="{Binding AssetRepository.Images}"
                     SelectionMode="Multiple">
+
+                    <i:Interaction.Behaviors>
+                        <Views:AssetDropBehavior />
+                    </i:Interaction.Behaviors>
 
                     <ListBox.Styles>
                         <Style Selector="ListBoxItem">
@@ -42,6 +51,10 @@
                     ItemsSource="{Binding AssetRepository.Videos}"
                     SelectionMode="Multiple">
 
+                    <i:Interaction.Behaviors>
+                        <Views:AssetDropBehavior />
+                    </i:Interaction.Behaviors>
+
                     <ListBox.Styles>
                         <Style Selector="ListBoxItem">
                             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
@@ -68,6 +81,10 @@
                     ItemsSource="{Binding AssetRepository.Geometries}"
                     SelectionMode="Multiple">
 
+                    <i:Interaction.Behaviors>
+                        <Views:AssetDropBehavior />
+                    </i:Interaction.Behaviors>
+
                     <ListBox.Styles>
                         <Style Selector="ListBoxItem">
                             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
@@ -93,6 +110,10 @@
                     Background="Transparent"
                     ItemsSource="{Binding AssetRepository.ImageSequences}"
                     SelectionMode="Multiple">
+
+                    <i:Interaction.Behaviors>
+                        <Views:AssetDropBehavior />
+                    </i:Interaction.Behaviors>
 
                     <ListBox.Styles>
                         <Style Selector="ListBoxItem">

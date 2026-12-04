@@ -14,7 +14,6 @@ using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Beat;
 using CMiX.Studio.Avalonia.DependencyInjection;
-using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Themes;
@@ -27,18 +26,16 @@ namespace CMiX.Studio.Avalonia
 {
     public partial class App : Application
     {
-        // The rule for ambient statics in this app, so the three that exist do not become a
+        // The rule for ambient statics in this app, so the two that exist do not become a
         // habit. A static is acceptable only when the consumer has no injection point at all:
         // either XAML constructs it and its code behind cannot take constructor arguments
-        // (MessageNotice, reached from AssetManager, and InteractionHost, reached from the value
-        // editors), or it runs at process level after the
+        // (InteractionHost, reached from the value editors), or it runs at process level after the
         // container is gone (_crashSaveProject and _crashSaveSettings, read by the unhandled exception handler).
         // Anything a container builds takes a constructor dependency instead, which is why the
         // view models, the managers and the messenger are all injected rather than reachable
         // here.
         private static Project? _crashSaveProject;
         private static StudioSettingsFile? _crashSaveSettings;
-        public static IMessageNotice? MessageNotice { get; private set; }
 
         public override void Initialize()
         {
@@ -68,7 +65,6 @@ namespace CMiX.Studio.Avalonia
 
                 IServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
                 _crashSaveProject = serviceProvider.GetRequiredService<Project>();
-                MessageNotice = serviceProvider.GetRequiredService<IMessageNotice>();
                 var settingsFile = serviceProvider.GetRequiredService<StudioSettingsFile>();
                 _crashSaveSettings = settingsFile;
                 var credentialStore = serviceProvider.GetRequiredService<ICredentialStore>();
