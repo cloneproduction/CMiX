@@ -11,8 +11,8 @@
     TransparencyLevelHint="Transparent"
     WindowStartupLocation="CenterOwner">
 
-    <Dialogs:FrameDialog x:Name="frame">
-        <Dialogs:FrameDialog.Lines>
+    <Dialogs:DialogFrame x:Name="frame">
+        <Dialogs:DialogFrame.Lines>
             <TextBlock
                 x:Name="titleText"
                 MaxWidth="{DynamicResource DialogTextMaxWidth}"
@@ -22,7 +22,7 @@
                 x:Name="messageText"
                 MaxWidth="{DynamicResource DialogTextMaxWidth}"
                 TextWrapping="Wrap" />
-        </Dialogs:FrameDialog.Lines>
-    </Dialogs:FrameDialog>
+        </Dialogs:DialogFrame.Lines>
+    </Dialogs:DialogFrame>
 
 </Window>

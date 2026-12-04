@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, _, dialog) = ShowAbout();
 
-            var lines = dialog.GetVisualDescendants().OfType<FrameDialog>().Single().Lines.OfType<TextBlock>().Select(TextOf).ToList();
+            var lines = dialog.GetVisualDescendants().OfType<DialogFrame>().Single().Lines.OfType<TextBlock>().Select(TextOf).ToList();
 
             Assert.Equal(new[]
             {

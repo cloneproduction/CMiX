@@ -7,9 +7,9 @@ using Avalonia.Layout;
 namespace CMiX.Studio.Avalonia.Views.Dialogs
 {
     // The look of every dialog: the frame of the menus, an icon, lines of text and a row of buttons at the right.
-    public partial class FrameDialog : UserControl
+    public partial class DialogFrame : UserControl
     {
-        public FrameDialog()
+        public DialogFrame()
         {
             InitializeComponent();
         }

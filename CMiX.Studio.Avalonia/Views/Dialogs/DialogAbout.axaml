@@ -4,8 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs">
 
-    <Dialogs:FrameDialog x:Name="frame" IconKey="Info">
-        <Dialogs:FrameDialog.Lines>
+    <Dialogs:DialogFrame x:Name="frame" IconKey="Info">
+        <Dialogs:DialogFrame.Lines>
             <TextBlock x:Name="titleText" FontWeight="SemiBold">
                 <Run Text="CMiX" />
                 <Run
@@ -17,7 +17,7 @@
             <TextBlock Text="Additional development: bjorn" />
             <TextBlock Text="Sponsored by Refik Anadol Studio" />
             <TextBlock Foreground="{DynamicResource TextMutedBrush}" Text="© 2026 CloneProduction Shanghai Company Limited" />
-        </Dialogs:FrameDialog.Lines>
-    </Dialogs:FrameDialog>
+        </Dialogs:DialogFrame.Lines>
+    </Dialogs:DialogFrame>
 
 </UserControl>
