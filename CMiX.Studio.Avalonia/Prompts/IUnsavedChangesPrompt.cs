@@ -3,7 +3,7 @@
 
 using System.Threading.Tasks;
 
-namespace CMiX.Studio.Avalonia.Notices
+namespace CMiX.Studio.Avalonia.Prompts
 {
     // Asks the user what to do with the unsaved changes of the project before the window closes.
     public interface IUnsavedChangesPrompt

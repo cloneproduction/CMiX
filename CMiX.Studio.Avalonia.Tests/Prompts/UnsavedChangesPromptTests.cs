@@ -5,13 +5,14 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Dialogs
+namespace CMiX.Studio.Avalonia.Tests.Prompts
 {
     // The question about the unsaved changes: the frame of the menus, a warning, the text, and three buttons.
     public class UnsavedChangesPromptTests : IDisposable

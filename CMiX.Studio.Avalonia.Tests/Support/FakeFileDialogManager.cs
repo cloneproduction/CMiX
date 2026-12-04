@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Views.Dialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using HanumanInstitute.MvvmDialogs.FileSystem;
 using HanumanInstitute.MvvmDialogs.FrameworkDialogs;

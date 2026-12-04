@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 
-namespace CMiX.Studio.Avalonia.Notices
+namespace CMiX.Studio.Avalonia.Views.Dialogs
 {
     // The main window of the desktop, or null before it exists. A dialog uses it as its owner.
     public static class MainWindowOwner

@@ -3,9 +3,10 @@
 
 using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Views.Dialogs;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Dialogs
 {
     public class MainWindowOwnerTests
     {

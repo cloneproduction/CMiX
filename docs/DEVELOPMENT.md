@@ -107,7 +107,8 @@ The test `EditorDataContextTests` pins this rule. The one exception is the `BPM`
 The folders of CMiX.Studio.Avalonia have the name of a job. The rules for a new type
 are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
-- `Notices`: what the Studio tells or asks the user: the dialogs, the status message, the save prompt.
+- `Notices`: what the Studio tells the user: the status message and the move blocked notice.
+- `Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
 - `Settings`: the files of the user: `studio-settings.json` and the shortcut file. `Settings/Theme` reads `theme.json`.
 - `Session`: the running project: load, save, unsaved changes.
 - `FileDrop`: the files that the user drops from disk: the rules (`PathDropRules`, `TreeFileDropRules`) and the drop behaviors.
@@ -115,7 +116,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
   `ModulatorHoverBehavior` is in `Views/Modulation`. The file drop behaviors are in `FileDrop`.
-  The keys and the focus between the panels are in `Views/Keyboard`. The window dock is in `Views/Windows`.
+  The dialog window, its owner and its view locator are in `Views/Dialogs`. The keys and the focus between the panels are in `Views/Keyboard`. The window dock is in `Views/Windows`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
 - `Tree`: the rules, the layout math and the drag snapshots of the project tree, with the kind colours and icons in `Tree/Kinds`.

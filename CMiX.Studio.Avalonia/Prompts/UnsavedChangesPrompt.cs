@@ -4,7 +4,7 @@
 using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 
-namespace CMiX.Studio.Avalonia.Notices
+namespace CMiX.Studio.Avalonia.Prompts
 {
     // Shows the question in a dialog over the main window. Enter is Save. Escape is Cancel.
     public sealed class UnsavedChangesPrompt : IUnsavedChangesPrompt

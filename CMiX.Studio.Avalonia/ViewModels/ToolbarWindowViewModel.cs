@@ -4,6 +4,7 @@
 using System.Windows.Input;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Views.Dialogs;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 

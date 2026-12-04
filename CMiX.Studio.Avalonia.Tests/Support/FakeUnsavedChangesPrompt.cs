@@ -1,4 +1,5 @@
 using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Prompts;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
