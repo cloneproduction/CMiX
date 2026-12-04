@@ -159,12 +159,12 @@ namespace CMiX.UI.Tests
             var rows = menu.ItemsSource!.OfType<MenuItem>().ToList();
 
             Assert.Equal(AreaOptionsMenu.Title, PopupTitle.GetText(menu));
-            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Join Left", "Join Right", "Swap Areas" },
+            Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Join Right", "Join Left", "Swap Areas" },
                 rows.Select(row => row.Header));
             Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.join-first", "area.join-second", "area.swap" },
                 rows.Select(MenuAnchor.GetId).OfType<string>());
-            Assert.Equal("Join Left", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
-            Assert.Equal("Join Right", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
+            Assert.Equal("Join Right", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
+            Assert.Equal("Join Left", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
             Assert.True(MenuAnchor.GetIsAnchor(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId)));
         }
 
@@ -178,7 +178,7 @@ namespace CMiX.UI.Tests
 
             var menu = Open(areas, areas.Root);
 
-            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinLeft", "JoinRight", "Swap" }, IconKeysOf(menu.ItemsSource!));
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinRight", "JoinLeft", "Swap" }, IconKeysOf(menu.ItemsSource!));
         }
 
         [AvaloniaFact]
@@ -188,7 +188,7 @@ namespace CMiX.UI.Tests
 
             var menu = Open(areas, areas.Inner);
 
-            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinUp", "JoinDown", "Swap" }, IconKeysOf(menu.ItemsSource!));
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinDown", "JoinUp", "Swap" }, IconKeysOf(menu.ItemsSource!));
         }
 
         [AvaloniaFact]
@@ -208,8 +208,8 @@ namespace CMiX.UI.Tests
 
             var menu = Open(areas, areas.Inner);
 
-            Assert.Equal("Join Up", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
-            Assert.Equal("Join Down", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
+            Assert.Equal("Join Down", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
+            Assert.Equal("Join Up", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
             Assert.Equal("Swap Areas", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SwapId).Header);
         }
 
@@ -280,7 +280,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void JoinLeft_Clicked_KeepsTheFirstArea()
+        public void JoinRight_Clicked_KeepsTheFirstArea()
         {
             using var areas = Show();
 
@@ -290,7 +290,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void JoinRight_Clicked_KeepsTheSecondArea()
+        public void JoinLeft_Clicked_KeepsTheSecondArea()
         {
             using var areas = Show();
             var inner = areas.Inner;
@@ -301,7 +301,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void JoinDown_Clicked_KeepsTheLowerArea()
+        public void JoinUp_Clicked_KeepsTheLowerArea()
         {
             using var areas = Show();
 

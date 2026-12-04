@@ -841,8 +841,8 @@ A right click on an edge opens the Area Options (`AreaOptionsMenu.BuildForEdge`)
 Vertical Split          splits the area under the pointer, side by side
 Horizontal Split        splits the area under the pointer, top to bottom
 ----
-Join Left / Join Up     keeps the first child
-Join Right / Join Down  keeps the second child
+Join Right / Join Down  keeps the first child, which grows right or down
+Join Left / Join Up     keeps the second child, which grows left or up
 Swap Areas
 ```
 

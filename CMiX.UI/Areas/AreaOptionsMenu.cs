@@ -114,12 +114,12 @@ namespace CMiX.UI.Areas
             return Row(id, "Join " + side, "Join" + side, () => tree.JoinArea(split, keep));
         }
 
-        // The side that a join keeps grows over the other side.
+        // The direction in which the kept area grows, as in Blender: the second area grows left or up over the first.
         private static string JoinSide(AreaSplit split, AreaSide keep)
         {
             if (split.Direction == SplitDirection.Horizontal)
             {
-                if (keep == AreaSide.First)
+                if (keep == AreaSide.Second)
                 {
                     return "Left";
                 }
@@ -127,7 +127,7 @@ namespace CMiX.UI.Areas
                 return "Right";
             }
 
-            if (keep == AreaSide.First)
+            if (keep == AreaSide.Second)
             {
                 return "Up";
             }
