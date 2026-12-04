@@ -50,10 +50,7 @@ shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
             }
 
             if (hueJitter != 0)
-            {
-                float3 hsv = RgbToHsv(encoded);
-                encoded = HsvToRgb(float3(frac(hsv.x + Hash(int2(brick), 1) * hueJitter), hsv.yz));
-            }
+                encoded = TurnHue(encoded, Hash(int2(brick), 1) * hueJitter);
 
             rgb = ToLinear(encoded);
         }

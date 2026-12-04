@@ -19,13 +19,6 @@ shader CMiXShiftRGB_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
     [Default(0.0f)]
     compose ComputeFloat Hue;
 
-    // The hue turn is a level: it runs on the encoded color.
-    float3 TurnHue(float3 encoded, float cycles)
-    {
-        float3 hsv = RgbToHsv(encoded);
-        return HsvToRgb(float3(frac(hsv.x + cycles), hsv.yz));
-    }
-
     float3 ReadAt(float2 cuv, float2 shift)
     {
         return SampleComposition(Texture0, cuv + shift).rgb;

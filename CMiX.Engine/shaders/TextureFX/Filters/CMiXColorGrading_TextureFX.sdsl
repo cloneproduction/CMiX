@@ -101,10 +101,7 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
         float hue = Hue.Compute();
         if (hue != 0)
-        {
-            float3 hsv = RgbToHsv(max(p, 0));
-            p = HsvToRgb(float3(frac(hsv.x + hue), hsv.yz));
-        }
+            p = TurnHue(p, hue);
 
         p = lerp(p, 1 - p, Invert.Compute());
         p = lerp(p, saturate(p), Clip.Compute());

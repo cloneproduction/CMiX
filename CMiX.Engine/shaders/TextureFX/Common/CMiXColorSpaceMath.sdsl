@@ -34,6 +34,13 @@ shader CMiXColorSpaceMath : AddonColorUtility
         return c.z * lerp(1, saturate(p - 1), c.y);
     }
 
+    // The hue turn is a level: it runs on the encoded color.
+    float3 TurnHue(float3 encoded, float cycles)
+    {
+        float3 hsv = RgbToHsv(max(encoded, 0));
+        return HsvToRgb(float3(frac(hsv.x + cycles), hsv.yz));
+    }
+
     float3 CubeRoot(float3 x)
     {
         return sign(x) * pow(abs(x), 1.0 / 3.0);
