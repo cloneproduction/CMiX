@@ -25,25 +25,12 @@ namespace CMiX.Core
             registry.Rekey(this, old, value);
         }
 
-        private int _suppressionDepth;
+        private readonly DepthScope _suppression = new();
 
-        public bool IsSendingSuppressed => _suppressionDepth > 0;
+        public bool IsSendingSuppressed => _suppression.IsEntered;
 
         // Stops the network messages and the undo steps of this control until the scope ends.
         // Scopes can nest. Always use it in a using statement.
-        public SuppressionScope SuppressSending()
-        {
-            _suppressionDepth++;
-            return new SuppressionScope(this);
-        }
-
-        public readonly struct SuppressionScope : IDisposable
-        {
-            private readonly ReceivableControl _owner;
-
-            internal SuppressionScope(ReceivableControl owner) => _owner = owner;
-
-            public void Dispose() => _owner._suppressionDepth--;
-        }
+        public DepthScope SuppressSending() => _suppression.Enter();
     }
 }

@@ -16,7 +16,7 @@ namespace CMiX.Core.Undo
         // entry is the last node, so pushing, peeking and popping all stay at the tail.
         private readonly LinkedList<IUndoCommand> _undoStack = new();
         private readonly Stack<IUndoCommand> _redoStack = new();
-        private int _groupDepth;
+        private readonly DepthScope _suspension = new();
         private readonly List<IUndoCommand> _captured = new();
         private readonly Stack<int> _captureStarts = new();
 
@@ -35,14 +35,7 @@ namespace CMiX.Core.Undo
         // Fires once after each public operation that changes the undo or the redo stack.
         public event Action Changed;
 
-        private void SuppressUndo() => _groupDepth++;
-        private void ResumeUndo() => _groupDepth = Math.Max(0, _groupDepth - 1);
-
-        public SuspendScope Suspend()
-        {
-            SuppressUndo();
-            return new SuspendScope(this);
-        }
+        public DepthScope Suspend() => _suspension.Enter();
 
         public CaptureScope Capture()
         {
@@ -67,7 +60,7 @@ namespace CMiX.Core.Undo
             AddStep(command);
         }
 
-        private bool IsRecording => !IsApplying && _groupDepth == 0;
+        private bool IsRecording => !IsApplying && !_suspension.IsEntered;
 
         // Two value steps of one control inside the merge window are one step: the older step leaves the stack and gives its Before to the new one.
         private void MergeIntoTop(ValueChangedUndoCommand step)
@@ -220,15 +213,6 @@ namespace CMiX.Core.Undo
             public void Revert() => _owner.RevertCaptureAt(_depth);
 
             public void Dispose() => _owner.EndCaptureAt(_depth);
-        }
-
-        public readonly struct SuspendScope : IDisposable
-        {
-            private readonly UndoManager _owner;
-
-            internal SuspendScope(UndoManager owner) => _owner = owner;
-
-            public void Dispose() => _owner.ResumeUndo();
         }
     }
 }

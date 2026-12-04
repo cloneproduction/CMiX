@@ -8,19 +8,15 @@ namespace CMiX.Core.Networking
     public class ControlMessenger
     {
         private readonly List<IMessageSender> _senders = new();
-        private int _blockCount;
+        private readonly DepthScope _block = new();
 
         // True until the peer is joined. Only SyncPeer sets it.
         public bool IsPeerGateClosed { get; set; }
 
         // True while the peer gate is closed or a Block scope is open. A blocked messenger drops every message.
-        public bool IsSendingBlocked => IsPeerGateClosed || Volatile.Read(ref _blockCount) > 0;
+        public bool IsSendingBlocked => IsPeerGateClosed || _block.IsEntered;
 
-        public BlockScope Block()
-        {
-            Interlocked.Increment(ref _blockCount);
-            return new BlockScope(this);
-        }
+        public DepthScope Block() => _block.Enter();
 
         public void Register(IMessageSender sender) => _senders.Add(sender);
         public void Unregister(IMessageSender sender) => _senders.Remove(sender);
@@ -29,15 +25,6 @@ namespace CMiX.Core.Networking
         {
             if (IsSendingBlocked) return;
             _senders.ForEach(s => s.SendMessage(message));
-        }
-
-        public readonly struct BlockScope : IDisposable
-        {
-            private readonly ControlMessenger _owner;
-
-            internal BlockScope(ControlMessenger owner) => _owner = owner;
-
-            public void Dispose() => Interlocked.Decrement(ref _owner._blockCount);
         }
     }
 }
