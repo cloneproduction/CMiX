@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         {
             var screen = Show();
 
-            Assert.Equal(new[] { screen.Left, screen.Right }, screen.ViewModel.PanelFocus.Panels());
+            Assert.Equal(new[] { screen.Left, screen.Right }, screen.Window.PanelFocus!.Panels());
         }
 
         [AvaloniaFact]
@@ -178,7 +178,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             screen.RightPicker.Focus();
             Settle(screen.Window);
 
-            screen.ViewModel.PanelFocus.FocusTreeCommand.Execute(null);
+            screen.Window.PanelFocus!.FocusTreeCommand.Execute(null);
             Settle(screen.Window);
 
             Assert.Same(screen.LayerItem, screen.Focused);

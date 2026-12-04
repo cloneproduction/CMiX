@@ -13,6 +13,7 @@
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Windows"
+    x:Name="mainWindow"
 
     Title="CMiX"
     Width="908"
@@ -37,14 +38,14 @@
         <KeyBinding Command="{Binding ProjectFile.SaveProjectCommand}" Gesture="{Binding Shortcuts[File.Save]}" />
         <KeyBinding Command="{Binding ProjectFile.SaveAsProjectCommand}" Gesture="{Binding Shortcuts[File.SaveAs]}" />
         <!-- The panel keys move the focus between the side panels (see PanelFocusCycle). They also run with the focus in a text box. -->
-        <KeyBinding Command="{Binding PanelFocus.NextPanelCommand}" Gesture="{Binding Shortcuts[Window.NextPanel]}" />
-        <KeyBinding Command="{Binding PanelFocus.PreviousPanelCommand}" Gesture="{Binding Shortcuts[Window.PreviousPanel]}" />
-        <KeyBinding Command="{Binding PanelFocus.FocusPanel1Command}" Gesture="{Binding Shortcuts[Window.FocusPanel1]}" />
-        <KeyBinding Command="{Binding PanelFocus.FocusPanel2Command}" Gesture="{Binding Shortcuts[Window.FocusPanel2]}" />
-        <KeyBinding Command="{Binding PanelFocus.FocusPanel3Command}" Gesture="{Binding Shortcuts[Window.FocusPanel3]}" />
-        <KeyBinding Command="{Binding PanelFocus.FocusPanel4Command}" Gesture="{Binding Shortcuts[Window.FocusPanel4]}" />
+        <KeyBinding Command="{Binding #mainWindow.PanelFocus.NextPanelCommand}" Gesture="{Binding Shortcuts[Window.NextPanel]}" />
+        <KeyBinding Command="{Binding #mainWindow.PanelFocus.PreviousPanelCommand}" Gesture="{Binding Shortcuts[Window.PreviousPanel]}" />
+        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel1Command}" Gesture="{Binding Shortcuts[Window.FocusPanel1]}" />
+        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel2Command}" Gesture="{Binding Shortcuts[Window.FocusPanel2]}" />
+        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel3Command}" Gesture="{Binding Shortcuts[Window.FocusPanel3]}" />
+        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusPanel4Command}" Gesture="{Binding Shortcuts[Window.FocusPanel4]}" />
         <KeyBinding Command="{Binding #panelAreas.ToggleMaximizeCommand}" Gesture="{Binding Shortcuts[Window.MaximizeArea]}" />
-        <KeyBinding Command="{Binding PanelFocus.FocusTreeCommand}" Gesture="{Binding Shortcuts[Tree.Focus]}" />
+        <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusTreeCommand}" Gesture="{Binding Shortcuts[Tree.Focus]}" />
         <KeyBinding Command="{Binding ProjectTree.AddAtTargetCommand}" Gesture="{Binding Shortcuts[List.Add]}" />
         <KeyBinding Command="{Binding ProjectTree.OpenMenuAtTargetCommand}" Gesture="{Binding Shortcuts[Tree.Menu]}" />
         <KeyBinding Command="{Binding ProjectTree.ToggleExpandTargetCommand}" Gesture="{Binding Shortcuts[Tree.Expand]}" />

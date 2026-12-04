@@ -175,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             SearchOneLayer(screen);
             var other = screen.Window.GetVisualDescendants().OfType<PanelSide>()
                 .First(host => host.IsEffectivelyVisible && !host.GetVisualDescendants().OfType<PanelProjectTree>().Any());
-            screen.ViewModel.PanelFocus.FocusPanel(other);
+            screen.Window.PanelFocus!.FocusPanel(other);
             Settle(screen.Window);
             Assert.True(other.IsKeyboardFocusWithin);
 

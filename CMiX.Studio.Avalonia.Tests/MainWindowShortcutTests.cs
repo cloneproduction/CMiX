@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void KeyBindings_OfTheWindow_HoldThePanelCommands()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
-            var panelFocus = viewModel.PanelFocus;
+            var panelFocus = window.PanelFocus!;
 
             KeyBinding For(string name) => window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts[name]));
 

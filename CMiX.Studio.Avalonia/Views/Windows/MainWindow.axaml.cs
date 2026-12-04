@@ -36,22 +36,29 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         // A class handler runs before the Tab navigation, so Ctrl+Tab in a text box moves the focus to the next panel.
         private void OnKeyDownAfterTextBox(KeyEventArgs e) => textGuard.RunPausedBinding(e);
 
-        private readonly PanelFocusCycle? panelFocus;
+        // The panel keys of the window (Window.*, Tree.Focus) run its commands. The key bindings read it when the XAML loads.
+        public PanelFocusCycle? PanelFocus { get; }
 
-        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, StudioServices services) : this()
+        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, StudioServices services)
         {
-            this.panelFocus = panelFocus;
+            PanelFocus = panelFocus;
+            textGuard = Build();
             StudioServices.SetServices(this, services);
             Closed += (_, _) => settingsFile.SaveCurrent();
         }
 
         public MainWindow()
         {
+            textGuard = Build();
+        }
+
+        // A text box gets Ctrl+Z first. A key that it does not handle still undoes or redoes the project (see OnKeyDownAfterTextBox).
+        private KeyBindingTextGuard Build()
+        {
             InitializeComponent();
             Closing += OnClosing;
             InstallToggleDrag();
-            // A text box gets Ctrl+Z first. A key that it does not handle still undoes or redoes the project (see OnKeyDownAfterTextBox).
-            textGuard = KeyBindingTextGuard.Install(this);
+            return KeyBindingTextGuard.Install(this);
         }
 
         private readonly KeyBindingTextGuard textGuard;
@@ -61,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         protected override void OnOpened(EventArgs e)
         {
-            panelFocus?.Attach(this);
+            PanelFocus?.Attach(this);
             if (DockOnOpen)
                 WindowDock.DockRight(this);
             base.OnOpened(e);

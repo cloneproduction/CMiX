@@ -36,11 +36,9 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              SettingsShortcutViewModel settingsShortcut,
                              InterfaceState interfaceState,
                              ProjectTree projectTree,
-                             Views.Keyboard.PanelFocusCycle panelFocus,
                              ITempoStrip tempo)
         {
             Tempo = tempo;
-            PanelFocus = panelFocus;
             _session = session;
             _undoManager = undoManager;
             Project = project;
@@ -89,9 +87,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         // The keyboard shortcuts. The key bindings of the window and of the tree read their gestures here.
         public ShortcutMap Shortcuts { get; }
-
-        // The panel keys of the window (Window.*, Tree.Focus) run its commands.
-        public Views.Keyboard.PanelFocusCycle PanelFocus { get; }
 
         // The settings panel edits the shortcuts with this.
         public SettingsShortcutViewModel SettingsShortcut { get; }
@@ -142,11 +137,10 @@ namespace CMiX.Studio.Avalonia.ViewModels
             leaves[leaves.Count - 1].Key = choice.Name;
         }
 
-        public AssetManager AssetManager { get; set; }
+        public AssetManager AssetManager { get; }
         public MainMenuViewModel MainMenu { get; }
         public ProjectFileViewModel ProjectFile { get; }
         public SettingsSyncViewModel SettingsSync { get; }
-        public ToolbarWindowViewModel ToolbarWindow { get; set; }
-        public Guid ID { get; set; }
+        public ToolbarWindowViewModel ToolbarWindow { get; }
     }
 }
