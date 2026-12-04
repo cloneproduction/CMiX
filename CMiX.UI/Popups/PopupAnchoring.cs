@@ -172,6 +172,9 @@ namespace CMiX.UI.Popups
         private Control? followedChild;
         private Control? joinedButton;
 
+        // The distance from the place of the rule to the moved card, in the coordinates of the window of the target.
+        private Vector moved;
+
         static PopupAnchoring()
         {
             PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
@@ -348,6 +351,9 @@ namespace CMiX.UI.Popups
             if (lockedSide == null && card.Height > 0)
                 lockedSide = result.Side;
 
+            if (moved != default)
+                result = MovedResult(result, card);
+
             var corner = new Point(result.Position.X - Shadow.Left, result.Position.Y - Shadow.Top);
             placement.AnchorRectangle = new Rect(corner, new Size(1, 1));
             placement.Anchor = PositionerAnchor.TopLeft;
@@ -360,6 +366,38 @@ namespace CMiX.UI.Popups
             JoinButton(target, result);
             Publish(popup, result);
             Placed?.Invoke(result);
+        }
+
+        // The place of the rule, as UnderCursor.
+        internal PopupPlace PlaceUsed => place;
+
+        // The rule of a place that holds an open popup: the popup of a popup, a context menu or a flyout. It is null for another popup.
+        internal static PopupAnchoring? Of(Popup popup)
+        {
+            foreach (var pair in placed)
+            {
+                if (pair.Value.followed == popup)
+                    return pair.Value;
+            }
+
+            return null;
+        }
+
+        // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
+        internal void MoveBy(Vector distance)
+        {
+            moved += distance;
+            if (followed != null)
+                PlaceAgain(followed);
+        }
+
+        // The card moves by the distance and stays inside the bounds. The kept distance is the real move, so a move back starts at once.
+        private PlacementResult MovedResult(PlacementResult result, Size card)
+        {
+            var shown = new Size(card.Width, Math.Min(card.Height, result.MaxHeight));
+            var position = PopupPlacement.KeepInside(result.Position + moved, shown, frozenBounds, Margin);
+            moved = position - result.Position;
+            return result with { Position = position };
         }
 
         // A popup with no anchor opens at its placement target. A target row in a popup card gives a BesideRow anchor the width of that card.
@@ -610,6 +648,7 @@ namespace CMiX.UI.Popups
             frozenAnchor = null;
             lockedSide = null;
             used = null;
+            moved = default;
             Last = null;
         }
 

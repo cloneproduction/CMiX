@@ -651,6 +651,102 @@ namespace CMiX.UI.Tests
             Assert.Contains(text.TextLayout.TextLines, line => line.HasCollapsed);
         }
 
+        private static (Window Window, Border Owner, ContextMenu Menu, PopupAnchoring Anchoring) OpenMenuUnderCursor()
+        {
+            var menu = new ContextMenu
+            {
+                Theme = (ControlTheme)Application.Current!.FindResource("ContextMenuDefault")!,
+                ItemsSource = new[] { new MenuItem { Header = "One" }, new MenuItem { Header = "Two" } },
+            };
+            var owner = new Border { Width = 200, Height = 30, ContextMenu = menu };
+            var window = TestWindow.Show(owner, 800, 400);
+            var anchoring = PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(400, 100), null));
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+            return (window, owner, menu, anchoring);
+        }
+
+        private static void MoveBy(PopupAnchoring anchoring, Vector distance)
+        {
+            anchoring.MoveBy(distance);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void MoveBy_ADistance_MovesTheCardByThatDistance()
+        {
+            var (window, _, menu, anchoring) = OpenMenuUnderCursor();
+            var before = RectIn(window, menu).TopLeft;
+            var placed = anchoring.Last!.Value.Position;
+
+            MoveBy(anchoring, new Vector(30, -20));
+
+            Assert.Equal(placed + new Vector(30, -20), anchoring.Last!.Value.Position);
+            Assert.Equal(before + new Vector(30, -20), RectIn(window, menu).TopLeft);
+            Assert.True(menu.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void MoveBy_PastTheEdgeOfTheScreen_KeepsTheCardInside()
+        {
+            var (_, owner, _, anchoring) = OpenMenuUnderCursor();
+            var area = PopupAnchoring.WorkingAreaOf(owner);
+
+            MoveBy(anchoring, new Vector(-5000, -5000));
+
+            Assert.Equal(area.TopLeft + new Vector(anchoring.Margin, anchoring.Margin), anchoring.Last!.Value.Position);
+        }
+
+        [AvaloniaFact]
+        public void MoveBy_PastTheEdgeAndBack_MovesBackAtOnce()
+        {
+            var (_, owner, _, anchoring) = OpenMenuUnderCursor();
+            var area = PopupAnchoring.WorkingAreaOf(owner);
+            MoveBy(anchoring, new Vector(-5000, 0));
+
+            MoveBy(anchoring, new Vector(10, 0));
+
+            Assert.Equal(area.Left + anchoring.Margin + 10, anchoring.Last!.Value.Position.X, 0.01);
+        }
+
+        [AvaloniaFact]
+        public void Close_AfterAMove_OpensAtTheAnchorAgain()
+        {
+            var (_, owner, menu, anchoring) = OpenMenuUnderCursor();
+            var placed = anchoring.Last!.Value.Position;
+            MoveBy(anchoring, new Vector(30, -20));
+
+            menu.Close();
+            Dispatcher.UIThread.RunJobs();
+            menu.Open(owner);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(placed, anchoring.Last!.Value.Position);
+        }
+
+        [AvaloniaFact]
+        public void Of_ThePopupOfAnOpenMenu_IsTheRuleOfTheMenu()
+        {
+            var (_, _, menu, anchoring) = OpenMenuUnderCursor();
+
+            Assert.Same(anchoring, PopupAnchoring.Of((Popup)menu.Parent!));
+            Assert.Equal(PopupPlace.UnderCursor, PopupAnchoring.Of((Popup)menu.Parent!)!.PlaceUsed);
+        }
+
+        [AvaloniaFact]
+        public void Of_ThePopupOfAnOpenFlyout_IsTheRuleOfTheFlyout()
+        {
+            var (_, button) = Show();
+            var card = new Border { Width = 100, Height = 60 };
+            var flyout = new Flyout { Content = card };
+            var anchoring = PopupAnchoring.Use(flyout, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), null));
+            var presenter = ShowFlyout(flyout, button, card);
+
+            Assert.Same(anchoring, PopupAnchoring.Of((Popup)presenter.Parent!));
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+        }
+
         [AvaloniaFact]
         public void Close_APopupAtAPlace_ClearsTheWidth()
         {

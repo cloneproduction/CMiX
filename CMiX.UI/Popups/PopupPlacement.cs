@@ -86,6 +86,11 @@ namespace CMiX.UI.Popups
             return new PlacementResult(new Point(x, y), PopupSide.Bottom, 0, false, maxHeight);
         }
 
+        // Moves a card into the bounds, Margin away from each edge. When the card is larger than the bounds, its top left edge stays inside.
+        public static Point KeepInside(Point position, Size card, Rect bounds, double margin) => new(
+            Limit(position.X, bounds.Left + margin, bounds.Right - margin - card.Width),
+            Limit(position.Y, bounds.Top + margin, bounds.Bottom - margin - card.Height));
+
         // Moves the start of a card that fits in the bounds, so the point is on the card. The card stays in the bounds.
         private static double KeepOnPoint(double start, double length, double point, double least, double greatest)
         {
