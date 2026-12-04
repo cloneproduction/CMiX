@@ -20,6 +20,7 @@ using Avalonia.Metadata;
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Controls.Parts")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Controls.Wheel")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Controls.Collection")]
+[assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Controls.Pickers")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Rows")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Panels")]
 [assembly: XmlnsDefinition("https://github.com/cloneproduction/CMiX.UI", "CMiX.UI.Positioning")]

@@ -2,8 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Collection;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

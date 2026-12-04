@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Media;
+using CMiX.UI.ColorMath;
 
 namespace CMiX.UI.Themes
 {

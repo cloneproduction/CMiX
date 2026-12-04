@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Popups;
 
-namespace CMiX.UI.Controls.Collection
+namespace CMiX.UI.Controls.Pickers
 {
     // The input of the lists that offer items to pick. A click on an item runs ItemCommand with the item.
     // TextPath is the path of the text of an item, such as PrefabService.Name.Value. Empty gives the ToString of the item.

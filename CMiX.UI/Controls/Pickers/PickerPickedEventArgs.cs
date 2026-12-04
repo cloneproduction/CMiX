@@ -3,7 +3,7 @@
 
 using System;
 
-namespace CMiX.UI.Controls.Collection
+namespace CMiX.UI.Controls.Pickers
 {
     // The row that the user picked, and its group.
     public sealed class PickerPickedEventArgs : EventArgs

@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using CMiX.UI.ColorMath;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Tests.Support;
 using Xunit;

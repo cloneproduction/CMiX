@@ -17,7 +17,7 @@ using CMiX.UI.Scroll;
 using CMiX.UI.Search;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Controls.Collection
+namespace CMiX.UI.Controls.Pickers
 {
     // A list of groups, with a search field above it when ShowsSearch is true. A header shows its row count. A group over CollapseFrom rows starts closed.
     // Right and Left open and close a header, Escape raises Cancelled. PickerKeys holds Down, Up, Home, End, Enter and Escape.

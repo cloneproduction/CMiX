@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
-using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 

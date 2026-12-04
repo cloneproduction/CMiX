@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace CMiX.UI.Controls.Collection
+namespace CMiX.UI.Controls.Pickers
 {
     // A group of rows under one header. The list gives Kind to KindBrush and KindIconKey for the icon of the header.
     public sealed record PickerGroup(string Header, IReadOnlyList<PickerItem> Items, object? Kind = null)

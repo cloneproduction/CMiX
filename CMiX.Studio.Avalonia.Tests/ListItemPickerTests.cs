@@ -6,7 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Pickers;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 

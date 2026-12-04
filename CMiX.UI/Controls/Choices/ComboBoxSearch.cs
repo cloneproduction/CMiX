@@ -9,7 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
-using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Search;
 
 namespace CMiX.UI.Controls.Choices

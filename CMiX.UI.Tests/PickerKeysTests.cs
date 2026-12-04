@@ -4,7 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Pickers;
 using Xunit;
 
 namespace CMiX.UI.Tests

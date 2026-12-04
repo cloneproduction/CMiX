@@ -4,7 +4,7 @@
 using System;
 using Avalonia.Media;
 
-namespace CMiX.UI.Themes
+namespace CMiX.UI.ColorMath
 {
     public static class ColorMix
     {

@@ -3,7 +3,7 @@
 
 using System;
 using Avalonia.Media;
-using CMiX.UI.Themes;
+using CMiX.UI.ColorMath;
 using Xunit;
 
 namespace CMiX.UI.Tests

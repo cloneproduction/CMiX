@@ -4,8 +4,8 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using CMiX.UI.ColorMath;
 using CMiX.UI.Tests.Support;
-using CMiX.UI.Themes;
 using Xunit;
 
 namespace CMiX.UI.Tests

@@ -12,7 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Controls.Collection
+namespace CMiX.UI.Controls.Pickers
 {
     // Rows to pick from, at most ComboBoxVisibleItems at once. The owner moves HighlightedItem.
     public partial class ListItemPicker : ListItemPickerBase

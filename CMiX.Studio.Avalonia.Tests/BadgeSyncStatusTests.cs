@@ -195,7 +195,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var dot = ((ISolidColorBrush)Application.Current!.FindResource(brush)!).Color;
 
             foreach (var surface in new[] { "SurfaceWindow", "SurfaceSide", "SurfacePanel", "SurfaceCard", "SurfaceToolbar" })
-                Assert.True(CMiX.UI.Themes.ColorMix.Contrast(dot, Token(surface)) >= 3, $"{brush} on {surface}: {CMiX.UI.Themes.ColorMix.Contrast(dot, Token(surface)):0.00}");
+                Assert.True(CMiX.UI.ColorMath.ColorMix.Contrast(dot, Token(surface)) >= 3, $"{brush} on {surface}: {CMiX.UI.ColorMath.ColorMix.Contrast(dot, Token(surface)):0.00}");
         }
 
         [AvaloniaFact]

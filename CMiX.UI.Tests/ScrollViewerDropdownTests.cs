@@ -8,7 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

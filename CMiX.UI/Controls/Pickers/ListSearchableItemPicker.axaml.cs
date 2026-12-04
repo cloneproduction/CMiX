@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.UI.Search;
 
-namespace CMiX.UI.Controls.Collection
+namespace CMiX.UI.Controls.Pickers
 {
     // An ListItemPicker under a search field. The rows are the items whose text holds the search text, in any case.
     // The filter reads item names when the text changes. PickerKeys holds Down, Up, Home, End, Enter and Escape.

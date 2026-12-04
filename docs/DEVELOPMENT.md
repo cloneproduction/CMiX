@@ -132,7 +132,7 @@ An application uses the library in two steps:
 
 The folders and namespaces follow each other. Each folder has the name of one job. The top folders are
 `Controls`, `Panels`, `Popups`, `Menus`, `Interaction`, `Drag`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
-`Scroll`, `Converters`, `Values`, `Themes` and `VisualTree`. An attached property or a behavior is in
+`Scroll`, `Converters`, `Values`, `ColorMath`, `Themes` and `VisualTree`. An attached property or a behavior is in
 the folder of the types it serves, for example `PopupClose` in `Popups`. `Popups` holds the popup
 logic and the popup frames: `OutsideClick`, `PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and
 `TipContent`. `Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.

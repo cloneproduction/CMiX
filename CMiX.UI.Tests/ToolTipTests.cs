@@ -376,7 +376,7 @@ namespace CMiX.UI.Tests
             var card = Tokens.Color("SurfacePopupBrush");
 
             Assert.Equal(muted, ((ISolidColorBrush)footer.Foreground!).Color);
-            Assert.True(CMiX.UI.Themes.ColorMix.Contrast(muted, card) >= 4.5);
+            Assert.True(CMiX.UI.ColorMath.ColorMix.Contrast(muted, card) >= 4.5);
         }
 
         // The lines of a tooltip. Only the title is needed.
