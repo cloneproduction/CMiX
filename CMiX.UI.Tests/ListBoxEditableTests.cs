@@ -51,7 +51,7 @@ namespace CMiX.UI.Tests
             var list = new ListBoxEditable
             {
                 ItemsSource = new ObservableCollection<string>(new[] { "a", "b" }),
-                ItemTemplate = new FuncDataTemplate<string>((text, _) => new CMiX.UI.Controls.String.TextBoxEditable { Text = text }),
+                ItemTemplate = new FuncDataTemplate<string>((text, _) => new CMiX.UI.Controls.Texts.TextBoxEditable { Text = text }),
             };
             Show(list);
             return list;
@@ -60,7 +60,7 @@ namespace CMiX.UI.Tests
         private static ListBoxItem FirstRow(ListBoxEditable list) => list.GetVisualDescendants().OfType<ListBoxItem>().First();
 
         private static Color NameColorOf(ListBoxItem row) =>
-            ((ISolidColorBrush)row.GetVisualDescendants().OfType<CMiX.UI.Controls.String.TextBlockHighlighted>().Single().Foreground!).Color;
+            ((ISolidColorBrush)row.GetVisualDescendants().OfType<CMiX.UI.Controls.Texts.TextBlockHighlighted>().Single().Foreground!).Color;
 
         // A name in a row has the text colors of a row of the tree.
         [AvaloniaFact]
@@ -99,15 +99,15 @@ namespace CMiX.UI.Tests
 
         // The add button has the icon Add ("+"), the remove button has the icon Remove ("-").
         private static Button ButtonWith(ListBoxEditable list, string? content) =>
-            list.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ButtonIcon>().First(b => b.IconKey == (content == "+" ? "Add" : "Remove"));
+            list.GetVisualDescendants().OfType<CMiX.UI.Controls.Toggles.ButtonIcon>().First(b => b.IconKey == (content == "+" ? "Add" : "Remove"));
 
         private static IEnumerable<Button> ArrowButtons(ListBoxEditable list) =>
             list.GetVisualDescendants().OfType<Button>()
-                .Where(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "ArrowUp" or "ArrowDown" });
+                .Where(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "ArrowUp" or "ArrowDown" });
 
         private static IEnumerable<Button> DragHandles(ListBoxEditable list) =>
             list.GetVisualDescendants().OfType<Button>()
-                .Where(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "DragHandle" });
+                .Where(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "DragHandle" });
 
         private static Point Position(Visual visual, Visual relativeTo) =>
             visual.TranslatePoint(new Point(0, 0), relativeTo)!.Value;
@@ -212,8 +212,8 @@ namespace CMiX.UI.Tests
 
             var add = ButtonWith(list, "+");
             var remove = ButtonWith(list, "-");
-            var up = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "ArrowUp" });
-            var down = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Boolean.ButtonIcon { IconKey: "ArrowDown" });
+            var up = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "ArrowUp" });
+            var down = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "ArrowDown" });
 
             Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(add));
             Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(remove));

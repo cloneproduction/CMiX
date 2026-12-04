@@ -5,7 +5,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using Xunit;
 
@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
             // The buttons + and - are icon buttons: + has the icon Add, - has the icon Sub. The pause toggle has the icon Pause. The other buttons have a text.
             // The step buttons of a DragValue have a name. The buttons of the view have none.
             var button = content is "+" or "-"
-                ? view.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ButtonIcon>().First(candidate => candidate.Name is null && candidate.IconKey == (content == "+" ? "Add" : "Sub"))
+                ? view.GetVisualDescendants().OfType<CMiX.UI.Controls.Toggles.ButtonIcon>().First(candidate => candidate.Name is null && candidate.IconKey == (content == "+" ? "Add" : "Sub"))
                 : view.GetVisualDescendants().OfType<ContentControl>().First(candidate => candidate.Content as string == content || (candidate.Content as AppIcon)?.IconKey == content);
             return PositionedControl.GetPosition(button);
         }
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests
             {
                 windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
                 Dispatcher.UIThread.RunJobs();
-                var buttons = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ButtonIcon>().Where(button => button.Name is null).ToList();
+                var buttons = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Toggles.ButtonIcon>().Where(button => button.Name is null).ToList();
 
                 Assert.NotEmpty(buttons);
                 Assert.All(buttons, button => Assert.Equal(ButtonSurface.Raised, ButtonLook.GetSurface(button)));

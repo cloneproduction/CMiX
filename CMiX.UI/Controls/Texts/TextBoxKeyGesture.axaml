@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="CMiX.UI.Controls.Texts.TextBoxKeyGesture"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:CMiX.UI.Controls.Texts"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="textBoxKeyGesture"
+    Focusable="True">
+
+    <!-- The brush is in a style and not on the Border: a local value is stronger than a style. -->
+    <UserControl.Styles>
+        <Style Selector="local|TextBoxKeyGesture ui|BorderPositioned#frame">
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource OutlineInputBrush}" />
+        </Style>
+        <!-- While it records, the box has the darker fill of the edit mode of a TextBox. -->
+        <Style Selector="local|TextBoxKeyGesture:recording ui|BorderPositioned#frame">
+            <Setter Property="Background" Value="{DynamicResource SurfaceInputPressedBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ui:BorderPositioned
+        x:Name="frame"
+        Height="{DynamicResource ControlHeightMD}"
+        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxKeyGesture}">
+        <TextBlock
+            x:Name="gestureText"
+            Padding="{DynamicResource PaddingControlTight}" />
+    </ui:BorderPositioned>
+
+</UserControl>

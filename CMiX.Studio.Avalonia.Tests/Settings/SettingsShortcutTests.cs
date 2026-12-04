@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using Xunit;
 using CMiX.Core.Tests.Support;

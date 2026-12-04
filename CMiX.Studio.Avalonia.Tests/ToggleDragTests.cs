@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Drag;

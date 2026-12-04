@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;

@@ -10,7 +10,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
-using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

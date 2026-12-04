@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;

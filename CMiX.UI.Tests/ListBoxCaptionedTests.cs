@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;

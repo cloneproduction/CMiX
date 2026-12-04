@@ -13,7 +13,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

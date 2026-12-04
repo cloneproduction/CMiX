@@ -8,7 +8,7 @@ using Avalonia.Data;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Rows

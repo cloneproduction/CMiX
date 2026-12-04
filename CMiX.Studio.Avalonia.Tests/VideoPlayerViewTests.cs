@@ -29,8 +29,8 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var play = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ToggleButtonCMiX>().Single(t => (t.Content as string) == "Play");
-            var doSeek = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Boolean.ButtonMomentary>().Single();
+            var play = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Toggles.ToggleButtonCMiX>().Single(t => (t.Content as string) == "Play");
+            var doSeek = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Toggles.ButtonMomentary>().Single();
             var pathSelector = view.GetVisualDescendants().OfType<ComboBoxAssetPath>().Single();
 
             var playY = play.TranslatePoint(new Point(0, 0), view)!.Value.Y;

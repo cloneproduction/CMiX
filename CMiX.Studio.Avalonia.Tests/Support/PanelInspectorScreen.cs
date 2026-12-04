@@ -18,7 +18,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;

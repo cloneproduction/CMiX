@@ -3,7 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;

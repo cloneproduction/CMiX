@@ -7,7 +7,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Controls.Path;
+using CMiX.UI.Controls.Paths;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;

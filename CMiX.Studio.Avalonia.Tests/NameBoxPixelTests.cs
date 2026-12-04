@@ -5,7 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests

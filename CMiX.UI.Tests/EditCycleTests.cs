@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Vector;
+using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Panels;
 using Xunit;
 

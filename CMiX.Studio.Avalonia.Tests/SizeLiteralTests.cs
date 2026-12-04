@@ -40,8 +40,8 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "StrokeThickness=\"0.5\"", "The drawing of the color wheel, not a layout."),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
-            ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
-            ("CMiX.UI/Controls/String/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
+            ("CMiX.UI/Controls/Texts/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
+            ("CMiX.UI/Controls/Texts/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
             ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
         };

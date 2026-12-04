@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("CMiX.UI/Interaction/TextEdit.cs", "The shared edit of a text box that holds a value."),
             ("CMiX.UI/Interaction/CancelOnRightClick.cs", "The rule of every other text box, such as a search box."),
-            ("CMiX.UI/Controls/String/TextBoxKeyGesture.axaml.cs", "It records a key, not a typed text, so it has no text to commit."),
+            ("CMiX.UI/Controls/Texts/TextBoxKeyGesture.axaml.cs", "It records a key, not a typed text, so it has no text to commit."),
         };
 
         [Fact]

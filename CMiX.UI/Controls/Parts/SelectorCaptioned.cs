@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections;
 using System.Collections.Specialized;
 using System.Linq;
@@ -45,7 +46,7 @@ namespace CMiX.UI.Controls.Parts
         }
 
         // Copy and Paste work for items that are an enum, a string or a number. Other items have no text that names them.
-        private static bool HasText(object? item) => item is System.Enum or string || item?.GetType().IsPrimitive == true;
+        private static bool HasText(object? item) => item is Enum or string || item?.GetType().IsPrimitive == true;
 
         private object? ItemWithText(string? text) =>
             string.IsNullOrWhiteSpace(text) || ItemsSource == null

@@ -19,7 +19,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Drag;
 using CMiX.UI.Rows;
 using Microsoft.Extensions.DependencyInjection;

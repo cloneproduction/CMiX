@@ -10,7 +10,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

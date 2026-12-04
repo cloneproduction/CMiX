@@ -16,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Color = Avalonia.Media.Color;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.Studio.Avalonia.Tests

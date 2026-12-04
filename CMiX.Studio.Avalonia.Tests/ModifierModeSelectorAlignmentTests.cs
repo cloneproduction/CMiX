@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Modulation;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests

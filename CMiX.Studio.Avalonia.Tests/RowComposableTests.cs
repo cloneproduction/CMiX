@@ -19,7 +19,7 @@ using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Menus;

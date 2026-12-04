@@ -12,7 +12,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Themes;
 using Xunit;

@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Layout;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Popups;
 using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;

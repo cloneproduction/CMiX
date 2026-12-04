@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Assets;
 using CMiX.Core.BaseControls;
-using CMiX.UI.Controls.Path;
+using CMiX.UI.Controls.Paths;
 
 namespace CMiX.Studio.Avalonia.Views
 {

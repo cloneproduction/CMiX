@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;

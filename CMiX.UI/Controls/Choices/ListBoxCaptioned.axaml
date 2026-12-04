@@ -1,0 +1,26 @@
+﻿<ui:UserControlCaptioned
+    x:Class="CMiX.UI.Controls.Choices.ListBoxCaptioned"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="listBox">
+
+    <ui:ContentCaptioned Caption="{Binding Caption, ElementName=listBox}">
+
+        <ui:ContentControlSlots
+            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=listBox}"
+            TrailingContent="{Binding TrailingContent, ElementName=listBox}">
+
+            <ListBox
+                x:Name="innerListBox"
+                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=listBox}"
+                Theme="{StaticResource ListBoxInline}"
+                ItemsSource="{Binding ItemsSource, ElementName=listBox}"
+                ItemTemplate="{Binding ItemTemplate, ElementName=listBox}"
+                SelectedItem="{Binding SelectedItem, ElementName=listBox, Mode=OneWay}" />
+
+        </ui:ContentControlSlots>
+
+    </ui:ContentCaptioned>
+
+</ui:UserControlCaptioned>

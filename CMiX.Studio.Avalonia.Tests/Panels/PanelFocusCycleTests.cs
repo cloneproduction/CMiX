@@ -214,7 +214,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         public void Press_EscapeInATextBox_LeavesTheTextBoxOnly()
         {
             var screen = Show();
-            var editable = new CMiX.UI.Controls.String.TextBoxEditable { Text = "name" };
+            var editable = new CMiX.UI.Controls.Texts.TextBoxEditable { Text = "name" };
             AddControl(screen.Right, editable);
             editable.IsEditing = true;
             Settle(screen.Window);

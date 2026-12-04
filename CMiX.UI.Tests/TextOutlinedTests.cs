@@ -5,7 +5,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using Xunit;
 
 namespace CMiX.UI.Tests

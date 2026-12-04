@@ -6,7 +6,7 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
-using CMiX.UI.Controls.Boolean;
+using CMiX.UI.Controls.Toggles;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

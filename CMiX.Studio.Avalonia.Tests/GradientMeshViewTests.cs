@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Enum;
+using CMiX.UI.Controls.Choices;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Material.Icons.Avalonia;
 using CMiX.UI.Themes;
@@ -12,7 +13,7 @@ namespace CMiX.UI.Controls
     public partial class AppIcon : UserControl
     {
         private readonly MaterialIcon _materialIcon;
-        private Avalonia.Controls.Shapes.Path? _geometryPath;
+        private Path? _geometryPath;
         private Viewbox? _geometryBox;
 
         public AppIcon()
@@ -92,8 +93,8 @@ namespace CMiX.UI.Controls
 
         private void MakeGeometryBox()
         {
-            _geometryPath = new Avalonia.Controls.Shapes.Path { Width = Icons.GeometryBox, Height = Icons.GeometryBox };
-            _geometryPath[!Avalonia.Controls.Shapes.Shape.FillProperty] = this[!ForegroundProperty];
+            _geometryPath = new Path { Width = Icons.GeometryBox, Height = Icons.GeometryBox };
+            _geometryPath[!Shape.FillProperty] = this[!ForegroundProperty];
             _geometryBox = new Viewbox { Child = _geometryPath };
             _geometryBox[!WidthProperty] = this[!SizeProperty];
             _geometryBox[!HeightProperty] = this[!SizeProperty];

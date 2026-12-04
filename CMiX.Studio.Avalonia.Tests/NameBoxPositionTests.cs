@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 

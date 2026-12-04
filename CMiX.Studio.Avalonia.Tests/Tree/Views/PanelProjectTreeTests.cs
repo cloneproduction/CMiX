@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls.String;
+using CMiX.UI.Controls.Texts;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Echo = CMiX.Core.Texturing.Filters.Echo;
