@@ -3,8 +3,8 @@
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Drop
 {
-    public readonly record struct DragLook(bool IsSource, bool HasTargetBelow, string? BlockReason)
+    public readonly record struct DragLook(bool HasTargetBelow, string? BlockReason)
     {
-        public static readonly DragLook None = new(false, false, null);
+        public static readonly DragLook None = new(false, null);
     }
 }

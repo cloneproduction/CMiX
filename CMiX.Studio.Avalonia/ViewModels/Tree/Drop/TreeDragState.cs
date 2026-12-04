@@ -50,12 +50,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Drop
             foreach (var child in node.Children)
                 below |= MarkRow(root, child, sources);
 
-            var isSource = sources.Any(source => ReferenceEquals(node, source));
             var isTarget = node != root
                 && (sources.All(source => dropRules.IsInsideTarget(source, node)) || sources.All(source => dropRules.IsNeighbor(source, node)));
             var reason = node != root ? ReasonOf(node, sources, isTarget) : null;
 
-            node.ShowDragLook(new DragLook(isSource, below, reason));
+            node.ShowDragLook(new DragLook(below, reason));
             marked.Add(node);
             return below || (isTarget && reason == null);
         }

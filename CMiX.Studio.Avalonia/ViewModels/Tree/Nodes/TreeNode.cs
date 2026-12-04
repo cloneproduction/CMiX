@@ -200,11 +200,9 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
         }
 
         // A blocked row takes the kind but refuses the node by a rule. Its tooltip gives the reason.
-        private bool isDragSource;
         private bool hasDropTargetBelow;
         private string? dropBlockReason;
 
-        public bool IsDragSource { get => isDragSource; private set => SetProperty(ref isDragSource, value); }
         public bool HasDropTargetBelow { get => hasDropTargetBelow; private set => SetProperty(ref hasDropTargetBelow, value); }
 
         public string? DropBlockReason { get => dropBlockReason; private set => SetProperty(ref dropBlockReason, value); }
@@ -213,7 +211,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
         internal void ShowDragLook(DragLook look)
         {
             var wasBlocked = IsDropBlocked;
-            IsDragSource = look.IsSource;
             HasDropTargetBelow = look.HasTargetBelow;
             DropBlockReason = look.BlockReason;
             if (wasBlocked != IsDropBlocked)
