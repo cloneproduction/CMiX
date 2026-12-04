@@ -12,7 +12,8 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using static CMiX.Core.Tests.SyncTestHelpers;
+using CMiX.Core.Tests.Support;
+using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests
 {

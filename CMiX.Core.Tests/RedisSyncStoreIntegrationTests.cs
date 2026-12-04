@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using CMiX.Core.Networking;
 using StackExchange.Redis;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using StreamPosition = CMiX.Core.Networking.StreamPosition;
 
 namespace CMiX.Core.Tests
@@ -200,7 +201,7 @@ namespace CMiX.Core.Tests
             await connecting;
             Assert.False(store.IsConnected);
 
-            await SyncTestHelpers.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
+            await SyncWaits.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
 
             var disposing = Stopwatch.StartNew();
             await store.DisposeAsync();
@@ -261,7 +262,7 @@ namespace CMiX.Core.Tests
 
             await store.ConnectAsync(CancellationToken.None);
 
-            await SyncTestHelpers.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
+            await SyncWaits.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
             Assert.False(store.IsConnected);
             Assert.Contains("6399", store.LastError);
         }

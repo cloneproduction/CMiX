@@ -1,0 +1,110 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Diagnostics;
+using CMiX.Core.Compositing;
+using CMiX.Core.Networking;
+using CMiX.Core.Networking.Messages;
+using Microsoft.Extensions.DependencyInjection;
+using VL.Serialization.MessagePack;
+
+namespace CMiX.Core.Tests.Support
+{
+    public static class SyncWaits
+    {
+        // The unit tests drive an in-memory store, so they do not need the real waits. Retention and
+        // CompactionDelay keep their defaults: the compaction tests set their own delay, and the
+        // retention tests count on the sixty seconds. StalePause too, because one test sets its own.
+        public static readonly SyncTimings Fast = SyncTimings.Default with
+        {
+            ReadTimeout = TimeSpan.FromMilliseconds(50),
+            HeartbeatInterval = TimeSpan.FromMilliseconds(100),
+            HeartbeatTtl = TimeSpan.FromMilliseconds(300),
+            RetryDelay = TimeSpan.FromMilliseconds(50),
+            MinBackoff = TimeSpan.FromMilliseconds(50),
+            MaxBackoff = TimeSpan.FromMilliseconds(200),
+            StopTimeout = TimeSpan.FromMilliseconds(500)
+        };
+
+        // One heartbeat and one blocking read of Fast. A peer that reacts to an earlier event has done it after this tick.
+        public static Task SettleAsync() => Task.Delay(Fast.HeartbeatInterval + Fast.ReadTimeout);
+
+        public static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000, Func<string> detail = null)
+        {
+            var watch = Stopwatch.StartNew();
+            while (!condition())
+            {
+                if (watch.ElapsedMilliseconds > timeoutMs)
+                    throw new TimeoutException("The condition did not become true in time. " + detail?.Invoke());
+
+                await Task.Delay(10);
+            }
+        }
+
+        public static ProjectModel ModelWithOneComposition()
+        {
+            var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+            project.CompositionManager.AddItem(typeof(Composition));
+            return (ProjectModel)project.ToModel();
+        }
+
+        // A snapshot of the model at the stream position, as another peer writes it.
+        // The peer list changes on a background thread, because the tests set no dispatcher.
+        public static PeerInfo[] PeersOf(SyncPeer peer)
+        {
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    return peer.Peers.ToArray();
+                }
+                catch (Exception)
+                {
+                    Thread.Sleep(5);
+                }
+            }
+
+            return Array.Empty<PeerInfo>();
+        }
+
+        public static Snapshot SnapshotOf(ProjectModel model, StreamPosition id) =>
+            new Snapshot(MessagePackSerialization.Serialize(model), id, "other", DateTime.UtcNow, SyncProtocol.Version);
+
+        public static ProjectModel ModelOf(Snapshot snapshot) =>
+            MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
+
+        // Writes a project with one composition as the snapshot that an engine joins.
+        public static async Task WriteProjectSnapshotAsync(InMemorySyncStore store)
+        {
+            await store.ConnectAsync(default);
+            await store.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), StreamPosition.Zero));
+        }
+
+        // Drains the queue until the peer has joined.
+        public static async Task JoinAsync(SyncPeer peer, MainloopQueue queue)
+        {
+            var watch = Stopwatch.StartNew();
+            while (!peer.IsJoined)
+            {
+                if (watch.ElapsedMilliseconds > 5000)
+                    throw new TimeoutException("The peer did not join in time.");
+
+                queue.Drain();
+                await Task.Delay(10);
+            }
+        }
+
+        public static byte[] Envelope(string sender, IMessage message) =>
+            MessagePackSerialization.Serialize(new MessageEnvelope
+            {
+                SenderID = sender,
+                MessageID = Guid.NewGuid(),
+                Payload = message
+            });
+
+        public static SyncPeer CreatePeer(ISyncTarget target, ISyncStore store, ControlMessenger messenger = null, bool isWriter = true)
+            => new SyncPeer(target, messenger ?? new ControlMessenger(), _ => store) { IsWriter = isWriter, Timings = Fast };
+
+        public static SyncOptions Options(string name) => SyncOptions.Defaults with { PeerName = name, Role = "test" };
+    }
+}

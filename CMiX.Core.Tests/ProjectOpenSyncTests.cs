@@ -4,7 +4,7 @@ using CMiX.Core.Networking;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using static CMiX.Core.Tests.SyncTestHelpers;
+using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests
 {

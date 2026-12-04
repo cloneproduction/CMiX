@@ -308,7 +308,7 @@ The compiler does not check these names. Ask the owner before you change one.
 ## Tests
 
 - Unit tests use xUnit, TestServiceProviderFactory.Create() for a real object
-  graph, and the test doubles in CMiX.Core.Tests/SyncTestHelpers.cs.
+  graph, and the test doubles in CMiX.Core.Tests/Support.
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Step and phase: `--filter FullyQualifiedName~<Type>Tests` for every type that changed,
      plus SizeLiteralTests, ColorLiteralTests and the tests the brief names. Core: the Redis class the step touches.

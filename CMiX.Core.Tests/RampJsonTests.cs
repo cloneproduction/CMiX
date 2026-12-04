@@ -8,6 +8,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using VL.Serialization.MessagePack;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {
@@ -54,7 +55,7 @@ namespace CMiX.Core.Tests
         public void Deserialize_OfAValueMessageOnTheWire_KeepsTheStops()
         {
             var id = Guid.NewGuid();
-            var bytes = SyncTestHelpers.Envelope("peer", new MessageValueChanged(id, new GenericValueModel<Ramp>(ThreeStops())));
+            var bytes = SyncWaits.Envelope("peer", new MessageValueChanged(id, new GenericValueModel<Ramp>(ThreeStops())));
 
             var envelope = MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(bytes));
 

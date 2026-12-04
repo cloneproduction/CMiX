@@ -8,7 +8,8 @@ using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using Xunit;
 using Xunit.Abstractions;
-using static CMiX.Core.Tests.SyncTestHelpers;
+using CMiX.Core.Tests.Support;
+using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests
 {

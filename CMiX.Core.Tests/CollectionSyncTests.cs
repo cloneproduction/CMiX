@@ -9,6 +9,7 @@ using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {
@@ -157,7 +158,7 @@ namespace CMiX.Core.Tests
         }
 
         private static MessageEnvelope Roundtrip(IMessage message) =>
-            MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(SyncTestHelpers.Envelope("peer", message)));
+            MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(SyncWaits.Envelope("peer", message)));
 
         [Fact]
         public void Deserialize_OfASelectMessage_KeepsItsTypeAndValues()
