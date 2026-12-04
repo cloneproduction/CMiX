@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Move;
 
 namespace CMiX.Studio.Avalonia.Tree.Rows

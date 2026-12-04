@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using CMiX.Studio.Avalonia.Tree.Rows;
 
-namespace CMiX.Studio.Avalonia.Tree.Rows
+namespace CMiX.Studio.Avalonia.Tree.Drag
 {
     // The keys are rows of the live snapshot. Every row that is not bright is dimmed.
     public sealed class TreeLight

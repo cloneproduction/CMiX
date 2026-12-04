@@ -4,10 +4,11 @@
 using System;
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Layout;
+using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Rows;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Tree.Move
+namespace CMiX.Studio.Avalonia.Tree.Drag
 {
     // One drag of a row or of a block of the tree: the candidates of the live tree and the one that the pointer picks.
     public sealed class TreeDrag

@@ -91,7 +91,7 @@ folder. A view can move to another folder without a change to its namespace or i
 - `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
 - `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
   and the project tree view `PanelProjectTree`.
-- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolders `Input` (the behaviors) and `Add` follow the job. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
+- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolders `Input` (the behaviors) and `Add` follow the job. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Drag`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
 - `Views/Lists`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
 - `Views/Menus`: the main menu and the row menu `PrefabRowMenu`.
 - `Views/Settings`: the settings panels, for example `SettingsSync` and `PanelOutputMappings`.

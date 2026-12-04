@@ -3,9 +3,10 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
+namespace CMiX.Studio.Avalonia.Tree.Drag
 {
     // The rules of the drag look are the rules of the drop itself.
     public sealed class TreeDragState

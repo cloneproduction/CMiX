@@ -4,10 +4,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Layout;
+using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Rows;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Tree.Move
+namespace CMiX.Studio.Avalonia.Tree.Drag
 {
     // The tree during a drag: the rows and the layout of the current candidate, the light of each row and the drop target.
     public sealed class TreeDragLook
