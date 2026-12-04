@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CMiX.UI.Gallery", "CMiX.UI.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CMiX.Shaders", "CMiX.Engine\csharp\CMiX.Shaders\src\CMiX.Shaders.csproj", "{50B1FEEC-F835-4975-B5D8-070F5719A6F7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CMiX_ENGINEUtils", "CMiX.Engine\csharp\CMiX_ENGINEUtils\CMiX_ENGINEUtils.csproj", "{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -139,6 +141,18 @@ Global
 		{50B1FEEC-F835-4975-B5D8-070F5719A6F7}.Release|x64.Build.0 = Release|Any CPU
 		{50B1FEEC-F835-4975-B5D8-070F5719A6F7}.Release|x86.ActiveCfg = Release|Any CPU
 		{50B1FEEC-F835-4975-B5D8-070F5719A6F7}.Release|x86.Build.0 = Release|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Debug|x64.Build.0 = Debug|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Debug|x86.Build.0 = Debug|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Release|Any CPU.Build.0 = Release|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Release|x64.ActiveCfg = Release|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Release|x64.Build.0 = Release|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Release|x86.ActiveCfg = Release|Any CPU
+		{65EEB79B-7E63-4B3C-A430-0EB4BCD11773}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

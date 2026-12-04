@@ -5,9 +5,7 @@ using System.Reflection;
 
 namespace CMiX_ENGINEUtils
 {
-    /// <summary>
-    /// Registers an object as a service on the given registry, under the given interface type.
-    /// </summary>
+    // Registers an object as a service on the registry, under the interface type.
     [ProcessNode]
     public class RegisterServiceAs
     {

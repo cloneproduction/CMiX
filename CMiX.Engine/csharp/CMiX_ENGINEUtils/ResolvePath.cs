@@ -4,9 +4,7 @@
 
 namespace CMiX_ENGINEUtils
 {
-    /// <summary>
-    /// Maps a path from another machine onto one of several local root folders.
-    /// </summary>
+    // Maps a path of another machine onto one of several local root folders.
     [ProcessNode]
     public class ResolvePath
     {
@@ -21,10 +19,7 @@ namespace CMiX_ENGINEUtils
         private bool _isDirectory;
         private int _rootIndex = -1;
 
-        /// <summary>
-        /// Inputs:  Incoming Path, Local Roots (spread), Use Suffix Probing, Force
-        /// Outputs: Local Path (return), Found, Is Directory, Root Index
-        /// </summary>
+        // Returns the local path. Writes Found, Is Directory and Root Index.
         public string Update(
             string? incomingPath,
             Spread<string>? localRoots,

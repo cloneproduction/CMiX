@@ -9,10 +9,7 @@ namespace CMiX_ENGINEUtils
 {
     namespace CMiX_ENGINEUtils
     {
-        /// <summary>
-        /// Returns the name of the first interface of the object that starts with the prefix.
-        /// Returns an empty string when none matches.
-        /// </summary>
+        // Returns the name of the first interface of the object that starts with the prefix, or an empty string.
         [ProcessNode]
         public class InterfaceNameByPrefix
         {

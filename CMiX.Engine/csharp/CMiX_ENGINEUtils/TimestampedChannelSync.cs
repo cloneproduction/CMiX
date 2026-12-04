@@ -10,12 +10,7 @@ using VL.IO.Redis;
 
 namespace CMiX_ENGINEUtils
 {
-    /// <summary>
-    /// Synchronizes a channel across machines via Redis pub/sub.
-    /// Primary publishes (TimeStamp, Value) every frame, secondaries apply the
-    /// sample that belongs to TimeStamp - Delay, so all genlocked clients apply
-    /// the same sample in the same frame.
-    /// </summary>
+    // Syncs a channel between the peers through Redis pub/sub: the primary peer sends (TimeStamp, Value) each frame, and each other peer applies the sample of TimeStamp minus Delay.
     [ProcessNode]
     public sealed class TimestampedChannelSync : IDisposable
     {
@@ -36,13 +31,13 @@ namespace CMiX_ENGINEUtils
 
         /// <param name="client">Redis client</param>
         /// <param name="channel">The channel to synchronize (untyped pin, typed internally)</param>
-        /// <param name="isPrimary">True on the sender, false on all receivers</param>
+        /// <param name="isPrimary">True on the primary peer, false on the other peers</param>
         /// <param name="timeStamp">Shared clock, seconds (PTP)</param>
-        /// <param name="delay">Receiver delay in seconds, identical on all receivers</param>
+        /// <param name="delay">Delay of the other peers in seconds, the same on each of them</param>
         /// <param name="redisKey">Name of the Redis pub/sub channel. Not set or empty: the channel path is used</param>
         /// <param name="serializationFormat">Default MessagePack</param>
         /// <param name="enabled">Disables publishing and subscribing</param>
-        /// <param name="latency">Receiver only: TimeStamp minus timestamp of the applied sample</param>
+        /// <param name="latency">Other peers only: TimeStamp minus the timestamp of the applied sample</param>
         public void Update(
             RedisClient? client,
             IChannel? channel,
