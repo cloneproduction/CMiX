@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 
-namespace CMiX.UI.Panels
+namespace CMiX.UI.Positioning
 {
     public class UniformGridPositioned : UniformGrid, IPanelPositioned
     {

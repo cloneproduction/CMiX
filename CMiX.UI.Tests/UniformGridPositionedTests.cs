@@ -8,7 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

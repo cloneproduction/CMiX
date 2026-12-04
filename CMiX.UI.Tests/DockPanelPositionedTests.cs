@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

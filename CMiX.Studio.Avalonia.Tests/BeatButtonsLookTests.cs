@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Buttons;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -67,7 +67,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var value = view.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "mainBorder");
-            var flash = value.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.BorderPositioned>().Single();
+            var flash = value.GetVisualDescendants().OfType<CMiX.UI.Positioning.BorderPositioned>().Single();
 
             Assert.Same(global::Avalonia.Application.Current!.FindResource("SurfaceInputBrush"), value.Background);
             Assert.Same(global::Avalonia.Application.Current.FindResource("SurfaceOnBrush"), flash.Background);

@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Panels;
 using CMiX.UI.Rows;

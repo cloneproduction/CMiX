@@ -10,7 +10,7 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

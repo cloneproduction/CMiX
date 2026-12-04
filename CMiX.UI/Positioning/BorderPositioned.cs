@@ -4,10 +4,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using CMiX.UI.Converters;
-using CMiX.UI.Panels;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Positioning
 {
     // A border with the corners of its place and the full outline. The radius is CornerRadiusAll and the line is OutlineThickness, read live.
     public class BorderPositioned : Border

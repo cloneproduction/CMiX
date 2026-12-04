@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 
-namespace CMiX.UI.Panels
+namespace CMiX.UI.Positioning
 {
     // A horizontal DockPanel. The controls take their positions in the order that they show on screen:
     // left side, then the control that fills, then the right side. A Popup and a hidden control are not part of the row.

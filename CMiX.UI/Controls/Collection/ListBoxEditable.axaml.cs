@@ -9,7 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using CMiX.UI.Drag;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 
 namespace CMiX.UI.Controls.Collection
 {

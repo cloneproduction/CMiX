@@ -7,7 +7,7 @@ using CMiX.Core.Texturing.Sources;
 using PlayerTransport = CMiX.Studio.Avalonia.Views.PlayerTransport;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

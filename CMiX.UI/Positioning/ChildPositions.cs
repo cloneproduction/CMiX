@@ -8,9 +8,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using CMiX.UI.Converters;
 
-namespace CMiX.UI.Panels
+namespace CMiX.UI.Positioning
 {
     // Gives a row of controls their positions: the first and the last visible control take the outer corners.
     // A plain Panel or a plain ContentControl in a row is a slot: it draws nothing, so its content takes its position and its Stitched flag.

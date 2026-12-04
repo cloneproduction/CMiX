@@ -10,7 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;

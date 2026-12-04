@@ -5,7 +5,7 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Layout;
 
-namespace CMiX.UI.Panels
+namespace CMiX.UI.Positioning
 {
     // A StackPanel whose controls take their positions in their order. A hidden control is not part of the stack.
     public class StackPanelPositioned : StackPanel, IPanelPositioned

@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Panels
+namespace CMiX.UI.Positioning
 {
     public static class PositionedControl
     {

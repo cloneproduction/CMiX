@@ -8,8 +8,8 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
-using CMiX.UI.Panels;
 using CMiX.UI.Popups;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

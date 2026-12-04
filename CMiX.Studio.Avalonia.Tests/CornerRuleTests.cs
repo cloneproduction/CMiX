@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.UI.Positioning;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

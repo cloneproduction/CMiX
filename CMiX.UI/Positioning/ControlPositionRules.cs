@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
-using CMiX.UI.Panels;
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Positioning
 {
     // The place of a control in a block of joined controls: its place in its row and the place of its row in the column.
     internal static class ControlPositionRules

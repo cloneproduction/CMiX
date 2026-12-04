@@ -16,8 +16,7 @@ using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Vectors;
-using CMiX.UI.Converters;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

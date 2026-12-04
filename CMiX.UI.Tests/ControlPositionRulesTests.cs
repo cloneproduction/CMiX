@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
-using CMiX.UI.Converters;
-using CMiX.UI.Panels;
 using Xunit;
+using CMiX.UI.Positioning;
 
 namespace CMiX.UI.Tests
 {

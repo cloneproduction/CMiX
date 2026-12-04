@@ -12,11 +12,10 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
-using CMiX.UI.Converters;
 using CMiX.UI.Drag;
 using CMiX.UI.Mathematics;
 using CMiX.UI.Menus;
-using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 
 namespace CMiX.UI.Controls.Number
 {
