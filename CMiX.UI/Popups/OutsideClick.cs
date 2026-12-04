@@ -19,7 +19,7 @@ namespace CMiX.UI.Popups
     // When a popup that the press is outside of has a control in a mode, the press ends the mode and the popup stays open. Else
     // the press closes every popup that it is outside of. A popup that holds the point stays open, and so do the popups that were
     // open before it: a press in a menu closes the panel that opened beside the menu, not the menu. A press on the row that opened a
-    // submenu counts as a press in the submenu. A tooltip is not a popup here.
+    // submenu or a flyout counts as a press in that popup. That popup has no light dismiss. A tooltip is not a popup here.
     // Install it once for the application. It listens on every top level, the windows and the popups.
     public static class OutsideClick
     {
@@ -40,7 +40,11 @@ namespace CMiX.UI.Popups
             {
                 var wasOpen = open.Remove(popup);
                 if (popup.IsOpen)
+                {
                     open.Add(popup);
+                    if (RowOf(popup) != null)
+                        popup.IsLightDismissEnabled = false;
+                }
                 else if (wasOpen && Counts(popup, ignoreOpen: true))
                     ClosedNow(popup);
             });
@@ -164,8 +168,18 @@ namespace CMiX.UI.Popups
             return ScreenOf.Rect(child).Contains(point);
         }
 
-        // A top row of the menu bar is not a row of a menu: a press on it still closes its menu.
+        // The row of a submenu or the row that a flyout opens beside. A top row of the menu bar is not a row of a menu: a press on it
+        // still closes its menu, and its popup keeps its light dismiss.
+        private static MenuItem? RowOf(Popup popup)
+        {
+            var row = popup.TemplatedParent as MenuItem ?? popup.PlacementTarget as MenuItem;
+            if (row is { Parent: Menu })
+                return null;
+
+            return row;
+        }
+
         private static bool OpensFromRowAt(Popup popup, PixelPoint point) =>
-            popup.TemplatedParent is MenuItem { Parent: not Menu } row && ScreenOf.Rect(row).Contains(point);
+            RowOf(popup) is { } row && ScreenOf.Rect(row).Contains(point);
     }
 }

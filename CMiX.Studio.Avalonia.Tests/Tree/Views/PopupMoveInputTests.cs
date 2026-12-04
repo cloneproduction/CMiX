@@ -92,6 +92,17 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
+        private static void ClickTheMiddle(Control control)
+        {
+            var root = TopLevel.GetTopLevel(control)!;
+            var at = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), root)!.Value;
+            Render(root);
+            root.MouseMove(at);
+            root.MouseDown(at, MouseButton.Left);
+            root.MouseUp(at, MouseButton.Left);
+            Render(root);
+        }
+
         // A press, a move shorter than the drag distance, a move to the distance and a release of the headless mouse.
         private static void Drag((Control Part, Point At) on, Vector distance)
         {
@@ -174,6 +185,38 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(before + Pixels(Distance), ScreenOrigin(panel.Card));
             Assert.True(panel.IsOpen);
+        }
+
+        // The light dismiss of the Avalonia popup of the flyout closes the panel: the row is not inside the flyout.
+        [AvaloniaFact]
+        public void Click_TheAddRowOfTheTreeMenuWithThePanelOpen_KeepsThePanelOpen()
+        {
+            var screen = Show();
+            var menu = OpenTreeMenu(screen);
+            var addRow = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+            ClickTheMiddle(addRow);
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+
+            ClickTheMiddle(addRow);
+
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+            Assert.True(menu.IsOpen);
+        }
+
+        // Escape closes the panel beside the Add row: the light dismiss of its popup is off, and the list still ends the panel.
+        [AvaloniaFact]
+        public void Press_EscapeWithThePanelBesideTheAddRow_ClosesThePanel()
+        {
+            var screen = Show();
+            var menu = OpenTreeMenu(screen);
+            var addRow = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+            ClickTheMiddle(addRow);
+            Assert.True(screen.View.MenuAddPanel.IsOpen);
+
+            screen.Window.Press(PhysicalKey.Escape);
+            Render(screen.Window);
+
+            Assert.False(screen.View.MenuAddPanel.IsOpen);
         }
     }
 }

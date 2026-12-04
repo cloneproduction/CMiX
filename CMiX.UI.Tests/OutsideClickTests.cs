@@ -174,6 +174,70 @@ namespace CMiX.UI.Tests
             ToolTip.SetIsOpen(screen.Toggle, false);
         }
 
+        // ---------------------------------------------------------------- a flyout beside the row of a menu
+
+        // A popup with the rows Add and Rename, and a flyout beside the row Add, as the Add panel of the tree. The popup is not a context
+        // menu: a press that a test raises on the window has the window as its source, and a context menu closes on it.
+        private sealed class FlyoutScreen
+        {
+            public Window Window { get; init; } = null!;
+            public Popup Menu { get; init; } = null!;
+            public MenuItem AddRow { get; init; } = null!;
+            public MenuItem RenameRow { get; init; } = null!;
+            public Flyout Flyout { get; init; } = null!;
+        }
+
+        private static FlyoutScreen ShowFlyoutBesideARow()
+        {
+            var addRow = new MenuItem { Header = "Add" };
+            var renameRow = new MenuItem { Header = "Rename" };
+            var card = new Border { Width = 200, Background = Avalonia.Media.Brushes.Gray, Child = new StackPanel { Children = { addRow, renameRow } } };
+            var opener = new Button { Content = "Open", Width = 120, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+            var menu = new Popup { Child = card, PlacementTarget = opener, IsLightDismissEnabled = false };
+            var window = TestWindow.Show(new Panel { Children = { opener, menu } }, 900, 600);
+            PopupAnchoring.Use(menu, PopupPlace.UnderButton, PopupAnchor.Button(opener));
+            menu.IsOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var flyout = new Flyout { Content = new Border { Width = 300, Height = 400, Background = Avalonia.Media.Brushes.Gray } };
+            PopupAnchoring.Use(flyout, PopupPlace.BesideRow, PopupAnchor.Row(addRow, card));
+            flyout.ShowAt(addRow);
+            Dispatcher.UIThread.RunJobs();
+            return new FlyoutScreen { Window = window, Menu = menu, AddRow = addRow, RenameRow = renameRow, Flyout = flyout };
+        }
+
+        // A press on a popup of the headless platform never reaches the window. In the Studio it reaches the top level of the popup.
+        // So the press goes to the window, at the middle of the row.
+        private static void PressOnTheWindow(Window window, Control row)
+        {
+            var pointer = PointerInput.NewPointer();
+            var at = Middle(window, row);
+            PointerInput.Press(window, pointer, at, window);
+            PointerInput.Release(window, pointer, at, window);
+        }
+
+        [AvaloniaFact]
+        public void Press_OnTheRowThatAFlyoutOpensBeside_KeepsTheFlyoutOpen()
+        {
+            var screen = ShowFlyoutBesideARow();
+
+            PressOnTheWindow(screen.Window, screen.AddRow);
+
+            Assert.True(screen.Flyout.IsOpen);
+            Assert.True(screen.Menu.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Press_OutsideTheFlyoutAndItsRow_ClosesTheFlyout()
+        {
+            var screen = ShowFlyoutBesideARow();
+
+            PressOnTheWindow(screen.Window, screen.RenameRow);
+
+            Assert.False(screen.Flyout.IsOpen);
+            Assert.True(screen.Menu.IsOpen);
+        }
+
         // ---------------------------------------------------------------- the rename of a name
 
         private static (Window Window, TextBoxEditable Name, Button Other, Func<int> MenuRequests) ShowName()
