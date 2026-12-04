@@ -103,8 +103,7 @@ namespace CMiX.UI.Tests
             var lineTop = line.TranslatePoint(default, frame)!.Value.Y;
             var rowTop = first.TranslatePoint(default, frame)!.Value.Y;
 
-            var textLeft = start.X + Token("GapEndMD").Left + Token("IconCellMargin").Left + Tokens.Get<double>("IconSize")
-                           + Token("IconCellMargin").Right + Token("RowNamePadding").Left;
+            var textLeft = start.X + Token("GapEndMD").Left + Token("IconCellMargin").Left;
             var expectedLineTop = start.Y + Tokens.RowHeight + Tokens.SpacingItem + Token("PaddingRule").Top;
             Assert.Equal(textLeft, textStart.X, 0.5);
             Assert.Equal(start.Y + Tokens.RowHeight / 2, textStart.Y, 0.5);
@@ -112,6 +111,20 @@ namespace CMiX.UI.Tests
             Assert.Equal(lineTop + line.Bounds.Height + Token("PaddingRule").Bottom + Tokens.SpacingItem, rowTop, 0.5);
             Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)text.Foreground!).Color);
             Assert.Equal(FontWeight.Medium, text.FontWeight);
+            menu.Close();
+            window.Close();
+        }
+
+        [AvaloniaFact]
+        public void Open_ATitle_StartsTheTitleTextAtTheLeftOfTheIconCellOfTheFirstRow()
+        {
+            var (window, menu, first) = OpenTitled("Owner");
+
+            var frame = menu.GetVisualDescendants().OfType<PopupFrame>().Single();
+            var text = frame.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Name == "PART_TitleText");
+            var icon = first.GetVisualDescendants().OfType<ContentControl>().Single(control => control.Name == "PART_IconPresenter");
+
+            Assert.Equal(icon.TranslatePoint(default, frame)!.Value.X, text.TranslatePoint(new Point(text.Padding.Left, 0), frame)!.Value.X, 0.5);
             menu.Close();
             window.Close();
         }

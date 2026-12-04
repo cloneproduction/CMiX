@@ -32,15 +32,12 @@
                                     Spacing="{DynamicResource SpacingItem}"
                                     IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                                     <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource GapEndMD}">
-                                        <DockPanel>
-                                            <Panel Width="{DynamicResource IconSize}" Margin="{DynamicResource IconCellMargin}" />
-                                            <TextBlock
-                                                Name="PART_TitleText"
-                                                Padding="{DynamicResource RowNamePadding}"
-                                                Foreground="{DynamicResource TextMutedBrush}"
-                                                FontWeight="Medium"
-                                                Text="{TemplateBinding Title}" />
-                                        </DockPanel>
+                                        <TextBlock
+                                            Name="PART_TitleText"
+                                            Padding="{DynamicResource IconCellMargin}"
+                                            Foreground="{DynamicResource TextMutedBrush}"
+                                            FontWeight="Medium"
+                                            Text="{TemplateBinding Title}" />
                                     </Border>
                                     <Separator
                                         Height="{DynamicResource SeparatorSize}"
