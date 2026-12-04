@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates bubbles between two colors: the sum of octaves of the absolute value of a gradient noise, with dark creases between the bubbles")]
 [Tags("noise, bubbles, turbulence, foam, cells")]
-shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     [Default(3.5f)]
@@ -80,11 +80,7 @@ shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpace
             n /= 5;
         }
 
-        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
-
-        float4 a = ColorA.Compute();
-        float4 b = ColorB.Compute();
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
     }
 };

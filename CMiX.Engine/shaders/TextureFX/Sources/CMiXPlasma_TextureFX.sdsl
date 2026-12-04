@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a plasma between two colors: rings of sine waves, warped three times by more sine waves")]
 [Tags("plasma, sine, waves, rings, psychedelic")]
-shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLevelColor
 {
     // Multiplies the position, in composition heights from the composition center. 1 gives the size of the old node on the composition height.
     [Default(1.0f)]
@@ -62,11 +62,7 @@ shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
     {
         float2 x = (cuv - 0.5) * Aspect() * Scale.Compute() + Offset.Compute();
         float n = PlasmaValue(x, Time.Compute());
-        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
-
-        float4 a = ColorA.Compute();
-        float4 b = ColorB.Compute();
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
     }
 };

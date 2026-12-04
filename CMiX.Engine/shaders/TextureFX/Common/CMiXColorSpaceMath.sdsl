@@ -13,6 +13,13 @@ shader CMiXColorSpaceMath : AddonColorUtility
         return AddonColorUtility.SRgbToLinearPrecise(float4(max(c, 0), 1)).rgb;
     }
 
+    // n is a level: the color lerp runs on the encoded values, then decodes. The alpha lerps as it is.
+    float4 LerpPerceptual(float4 a, float4 b, float n)
+    {
+        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
+        return float4(c, lerp(a.a, b.a, n));
+    }
+
     // Rec.709.
     float Luma(float3 c)
     {

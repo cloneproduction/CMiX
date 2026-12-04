@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a pillow between two colors: a soft shape that is full in the middle and falls to the edges of the composition")]
 [Tags("pillow, vignette, soft, frame, edges")]
-shader CMiXPillow_TextureFX : CMiXSourceBase
+shader CMiXPillow_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
 {
     // The width and the height of the full middle, as parts of the composition width and height. 0 gives no flat middle.
     [Default(0.0f, 0.0f)]
@@ -22,13 +22,13 @@ shader CMiXPillow_TextureFX : CMiXSourceBase
     [Default(0.0f, 0.0f, 0.0f, 1.0f)]
     compose ComputeColor ColorB;
 
-    // The coverage is light: the shape mixes the two colors in linear light.
+    // The coverage is a level: the shape mixes the two colors encoded, as the noise sources do.
     float4 Core(float2 cuv)
     {
         // 1 on the center line of each axis, 0 at the edges of the composition.
         float2 toEdge = 1 - 2 * abs(cuv - 0.5);
         float2 full = max(1 - saturate(Size.Compute()), 1e-4);
         float2 m = pow(smoothstep(0, full, toEdge), max(Falloff.Compute(), 1e-3));
-        return lerp(ColorA.Compute(), ColorB.Compute(), m.x * m.y);
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), m.x * m.y);
     }
 };

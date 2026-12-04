@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a quasicrystal between two colors: the folded sum of plane waves at equal angles around the composition center")]
 [Tags("quasicrystal, waves, interference, symmetry, moire")]
-shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The most waves.
     static const int MaxWaves = 16;
@@ -70,11 +70,7 @@ shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
     {
         float2 p = (cuv - 0.5) * Aspect() * Scale.Compute() + Offset.Compute();
         float n = CrystalValue(p, Time.Compute());
-        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
-
-        float4 a = ColorA.Compute();
-        float4 b = ColorB.Compute();
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
     }
 };

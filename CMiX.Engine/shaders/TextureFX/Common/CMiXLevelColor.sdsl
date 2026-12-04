@@ -1,0 +1,8 @@
+// The contrast and the bias of a level from 0 to 1, as the noise sources apply them.
+shader CMiXLevelColor
+{
+    float LevelContrast(float n, float contrast, float bias)
+    {
+        return saturate((n - 0.5) * contrast + 0.5 + bias);
+    }
+};

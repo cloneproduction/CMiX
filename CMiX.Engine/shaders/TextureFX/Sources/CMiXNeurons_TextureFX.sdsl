@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates an endless structure of neurons between two colors: a ray steps through a field of sine and cosine strands")]
 [Tags("neurons, raymarch, strands, tunnel, organic")]
-shader CMiXNeurons_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+shader CMiXNeurons_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The most steps of the ray.
     static const int MaxIterations = 128;
@@ -76,11 +76,7 @@ shader CMiXNeurons_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
     float4 Core(float2 cuv)
     {
         float n = NeuronsValue(cuv);
-        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
-
-        float4 a = ColorA.Compute();
-        float4 b = ColorB.Compute();
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
     }
 };

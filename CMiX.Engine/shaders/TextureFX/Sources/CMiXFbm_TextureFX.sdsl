@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a fractal sum of octaves of a value or gradient noise between two colors, plain or ridged")]
 [Tags("noise, fbm, fractal, octaves, ridged, clouds")]
-shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     [Default(8.0f)]
@@ -62,11 +62,7 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
         float seed = Seed.Compute();
         float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), Time.Compute());
         float n = Fbm(p, seed, Kind, clamp(Octaves, 1, MaxOctaves), Lacunarity.Compute(), max(Gain.Compute(), 0), saturate(Ridged.Compute()));
-        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
-
-        float4 a = ColorA.Compute();
-        float4 b = ColorB.Compute();
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
     }
 };

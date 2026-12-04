@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a white noise between two colors: one random value per grain, which fades to a new value over each unit of Time")]
 [Tags("noise, white noise, grain, static, random")]
-shader CMiXWhiteNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+shader CMiXWhiteNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The width and the height of a grain, in composition texels. 1 gives one value per composition texel.
     [Default(1.0f)]
@@ -60,11 +60,7 @@ shader CMiXWhiteNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceM
         float seed = Seed.Compute();
         int2 grain = int2(floor(cuv * CompositionResolution / max(Size.Compute(), 1e-3)));
         float n = GrainValue(grain, seed);
-        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
-
-        float4 a = ColorA.Compute();
-        float4 b = ColorB.Compute();
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
     }
 };

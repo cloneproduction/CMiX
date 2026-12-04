@@ -66,7 +66,7 @@ shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpa
         return (Shape(p / halfSize.y, sides, 0, roundness, aspect, 0) - 1) * halfSize.y;
     }
 
-    // The coverage is light: the glow mixes the two colors in linear light.
+    // The coverage is a level: the glow mixes the two colors encoded, as the noise sources do.
     float4 Core(float2 cuv)
     {
         float2 p = UVToPosition(cuv) - Center.Compute();
@@ -78,6 +78,6 @@ shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpa
         m = pow(m, max(Falloff.Compute(), 1e-3));
         m = lerp(m, 1 - m, Invert.Compute());
 
-        return lerp(ColorA.Compute(), ColorB.Compute(), m);
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), m);
     }
 };

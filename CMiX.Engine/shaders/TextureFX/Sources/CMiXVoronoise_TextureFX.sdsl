@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a cellular noise between two colors: from flat cells to a smooth noise, with points on a grid or anywhere in the cells")]
 [Tags("voronoise, voronoi, cells, value noise, smooth, cellular")]
-shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
 {
     // The number of cells per composition height. The cells are square on any composition.
     [Default(24.0f)]
@@ -75,11 +75,7 @@ shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMa
         float seed = Seed.Compute();
         float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
         float n = VoronoiseValue(p, seed);
-        n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());
-
-        float4 a = ColorA.Compute();
-        float4 b = ColorB.Compute();
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
     }
 };

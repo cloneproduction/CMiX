@@ -95,12 +95,10 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
         return lerp(a, b, BandCoverage(length(hit.Local), diameter, Softness.Compute()));
     }
 
-    // A flat value per cell from the hash of its index. The value is a level: the lerp runs on encoded values, then decodes.
+    // A flat level per cell from the hash of its index.
     float4 Cells(LatticeHit hit, float4 a, float4 b)
     {
-        float n = Hash(hit.Index, Seed.Compute());
-        float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+        return LerpPerceptual(a, b, Hash(hit.Index, Seed.Compute()));
     }
 
     float4 Core(float2 cuv)

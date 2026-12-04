@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a checkerboard of two colors, with four cells that meet at the composition center")]
 [Tags("checkerboard, chessboard, checker, cells")]
-shader CMiXCheckerboard_TextureFX : CMiXSourceBase
+shader CMiXCheckerboard_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
 {
     // The width of a cell, in composition texels.
     [Default(64.0f)]
@@ -12,7 +12,7 @@ shader CMiXCheckerboard_TextureFX : CMiXSourceBase
     [Default(1.0f)]
     compose ComputeFloat RowHeight;
 
-    // The soft edge between two cells, in composition texels. It mixes in linear light.
+    // The soft edge between two cells, in composition texels.
     [Default(1.0f)]
     compose ComputeFloat Softness;
 
@@ -26,7 +26,7 @@ shader CMiXCheckerboard_TextureFX : CMiXSourceBase
     [Default(1.0f, 1.0f, 1.0f, 1.0f)]
     compose ComputeColor ColorB;
 
-    // The coverage is light: the soft edge mixes the two colors in linear light.
+    // The coverage is a level: the soft edge mixes the two colors encoded, as the noise sources do.
     float4 Core(float2 cuv)
     {
         float size = max(Size.Compute(), 1e-3);
@@ -41,6 +41,6 @@ shader CMiXCheckerboard_TextureFX : CMiXSourceBase
         float2 smoothSide = side * saturate(2 * edge / max(Softness.Compute(), 1e-3));
         float coverage = 0.5 - 0.5 * smoothSide.x * smoothSide.y;
 
-        return lerp(ColorA.Compute(), ColorB.Compute(), coverage);
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), coverage);
     }
 };
