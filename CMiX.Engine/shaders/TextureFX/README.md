@@ -439,7 +439,9 @@ The defaults give a plain pixelate: cells of 32 composition texels, a full squar
 gives the exact input with Sample Mode Linear or NearestNeighbor. CubicBSpline smooths also at a texel center. The cell
 read is at the texel center of the cell center, so nothing moves by a part of a texel. A cell center is at the
 composition center. Sides is rounded, below 3 gives a circle. Size By is Read and Response, on the encoded color.
-Softness is in composition texels, and the soft edge mixes in linear light. Out of the shape the color is Outside, with
+Softness is in composition texels, and the soft edge mixes in linear light. Shape Softness is a second soft edge, centred
+on the edge of the shape, as a fraction of the shape size: it grows with the shape, as the edge of the old Halftone 2.
+Out of the shape the color is Outside, with
 its alpha times the alpha of the cell, as the old nodes kept the cell alpha. The shape has the color of the cell: for the fixed colors of an old node, add a GradientMap after the node.
 A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is
 (1, 1, 1, 1). R is `CompositionResolution`.

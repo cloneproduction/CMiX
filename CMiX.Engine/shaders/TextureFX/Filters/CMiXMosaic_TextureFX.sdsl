@@ -46,6 +46,10 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     [Default(1.0f)]
     compose ComputeFloat Softness;
 
+    // The width of a soft edge centred on the edge of the shape, as a fraction of the shape size, so it grows with the shape. 0 gives no such edge.
+    [Default(0.0f)]
+    compose ComputeFloat ShapeSoftness;
+
     // The value of the cell color that sets the size of the shape.
     [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
     int Read;
@@ -121,6 +125,11 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
         // The distance out of the edge in composition texels, along the short axis of the shape.
         float edge = (d - 1) * unit * min(shapeAspect, 1) - EdgeTolerance;
         float coverage = saturate(1 - edge / max(Softness.Compute(), 1e-4));
+
+        // The edge of the old Halftone 2: a ramp from 1 to 0 centred on the edge of the shape.
+        float shapeSoftness = ShapeSoftness.Compute();
+        if (shapeSoftness > 0)
+            coverage = min(coverage, saturate(0.5 - (d - 1) / shapeSoftness));
 
         float4 outsideColor = Outside.Compute();
         outsideColor.a *= color.a;
