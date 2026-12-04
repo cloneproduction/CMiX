@@ -6,8 +6,8 @@ Source: [docs/pattern-audit.md](../pattern-audit.md). Date: 2026-12-03. Status: 
 
 | Phase | Steps (complexity) | Blocked by a question |
 |---|---|---|
-| 1. Bugs | 1.1 (2), 1.2 (2), 1.3 (1) | 1.1: question 6 |
-| 2. Cheap guards | 2.1 (1), 2.2 (2), 2.3 (3), 2.4 (4), 2.5 (3), 2.6a (3), 2.6b (2) | 2.3: question 7. 2.5: question 3 |
+| 1. Bugs: done | 1.1 (2), 1.2 (2), 1.3 (1) | 6: keep `LocalReflection` unsaved |
+| 2. Cheap guards: done | 2.1 (1), 2.2 (2), 2.3 (3), 2.4 (4), 2.5 (3), 2.5b (2), 2.6a (3), 2.6b (2) | 7: rename the converters. 3: Escape as in Blender |
 | 3. Core before the node graph | 3.1 (1), 3.2 (3), 3.3 (3), 3.5 (2), 3.6 (1), 3.7a to d (3, 2, 2, 1), 3.8 (2), 3.9 (2), 3.10 (3) | 3.1: question 1. 3.7: question 4. 3.8: question 8 |
 | 4. Sync | 4.1 (1), 4.2 (2), 4.3 (3), 4.4 (2), 4.5 (2), 4.6 (2) | none |
 | 5. Studio | 5.1 (3), 5.2 (2), 5.3 (1), 5.4 (3), 5.5 (3) | 5.1: question 2 |
@@ -582,3 +582,4 @@ The static state of the popups (`PopupPressDrag`, `OutsideClick`) is part of `po
 | `MessageMoveItem` by item id (wire change) | Engine input or many graph messages |
 | `ModelWatch` base behavior, input parts base | The second view of that shape |
 | View state out of Core (`IsExpanded` is saved) | Owner decision |
+| A joined old peer can compact a newer snapshot back to protocol 1. The update flag stays until `Stop` | The first protocol 2 |
