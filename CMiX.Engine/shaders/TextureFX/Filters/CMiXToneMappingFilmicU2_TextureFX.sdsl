@@ -1,7 +1,7 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Maps a high range of light into the display range with the filmic curve of Uncharted 2 on each channel")]
 [Tags("tonemap hdr filmic uncharted hable exposure")]
-shader CMiXToneMappingFilmicU2_TextureFX : CMiXFilterBase
+shader CMiXToneMappingFilmicU2_TextureFX : CMiXFilterBase, CMiXToneMapSteps
 {
     // In stops, on linear values.
     [Default(0.0f)]
@@ -55,7 +55,7 @@ shader CMiXToneMappingFilmicU2_TextureFX : CMiXFilterBase
 
     float4 Core(float2 cuv, float4 src)
     {
-        float exposure = exp2(Exposure.Compute()) * max(KeyValue.Compute(), 0) / max(AverageLuminance.Compute(), 1e-3);
+        float exposure = ExposureScale(Exposure.Compute(), KeyValue.Compute(), AverageLuminance.Compute());
         float3 c = max(src.rgb, 0) * exposure;
 
         float a = ShoulderStrength.Compute();
@@ -68,8 +68,6 @@ shader CMiXToneMappingFilmicU2_TextureFX : CMiXFilterBase
         // The curve runs on each channel of the linear color and gives a display value, kept linear.
         float white = Curve(max(LinearWhite.Compute(), 1e-3), a, b, angle, d, e, f).x;
         float3 mapped = Curve(c, a, b, angle, d, e, f) / max(white, 1e-5);
-
-        mapped = clamp(mapped, 0, max(MaxValue.Compute(), 0));
-        return float4(lerp(src.rgb, mapped, Amount.Compute()), src.a);
+        return FinishToneMap(src, mapped, MaxValue.Compute(), Amount.Compute());
     }
 };

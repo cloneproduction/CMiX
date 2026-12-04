@@ -1,7 +1,7 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Maps a high range of light into the display range with the logarithmic curve of Drago on the luminance")]
 [Tags("tonemap hdr drago logarithmic exposure")]
-shader CMiXToneMappingDrago_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXToneMappingDrago_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXToneMapSteps
 {
     // In stops, on linear values.
     [Default(0.0f)]
@@ -48,17 +48,11 @@ shader CMiXToneMappingDrago_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 Core(float2 cuv, float4 src)
     {
-        float exposure = exp2(Exposure.Compute()) * max(KeyValue.Compute(), 0) / max(AverageLuminance.Compute(), 1e-3);
+        float exposure = ExposureScale(Exposure.Compute(), KeyValue.Compute(), AverageLuminance.Compute());
         float3 c = max(src.rgb, 0) * exposure;
 
-        // The color keeps its hue: it is scaled by the ratio of the two luminances.
         float l = max(Luma(c), 1e-4);
-        float3 ratio = c / l;
-        float saturation = Saturation.Compute();
-        if (saturation != 1)
-            ratio = pow(max(ratio, 1e-5), saturation);
-
-        float3 mapped = clamp(MapLuminance(l) * ratio, 0, max(MaxValue.Compute(), 0));
-        return float4(lerp(src.rgb, mapped, Amount.Compute()), src.a);
+        float3 mapped = ScaleByLuminance(c, l, MapLuminance(l), Saturation.Compute());
+        return FinishToneMap(src, mapped, MaxValue.Compute(), Amount.Compute());
     }
 };

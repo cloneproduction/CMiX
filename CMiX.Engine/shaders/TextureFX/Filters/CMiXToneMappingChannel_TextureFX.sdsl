@@ -1,7 +1,7 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Maps a high range of light into the display range with a curve on each channel: Linear or Filmic ALU")]
 [Tags("tonemap hdr filmic exposure")]
-shader CMiXToneMappingChannel_TextureFX : CMiXFilterBase
+shader CMiXToneMappingChannel_TextureFX : CMiXFilterBase, CMiXToneMapSteps
 {
     // The curve runs on each channel of the linear color, so a bright color goes to white.
     // The result is a display value, kept linear, so the next filter and the sRGB write stay correct.
@@ -46,10 +46,8 @@ shader CMiXToneMappingChannel_TextureFX : CMiXFilterBase
 
     float4 Core(float2 cuv, float4 src)
     {
-        float exposure = exp2(Exposure.Compute()) * max(KeyValue.Compute(), 0) / max(AverageLuminance.Compute(), 1e-3);
+        float exposure = ExposureScale(Exposure.Compute(), KeyValue.Compute(), AverageLuminance.Compute());
         float3 c = max(src.rgb, 0) * exposure;
-
-        float3 mapped = clamp(MapChannels(c), 0, max(MaxValue.Compute(), 0));
-        return float4(lerp(src.rgb, mapped, Amount.Compute()), src.a);
+        return FinishToneMap(src, MapChannels(c), MaxValue.Compute(), Amount.Compute());
     }
 };

@@ -1,0 +1,25 @@
+// The steps that the tone mapping filters share. The pins stay in each filter.
+shader CMiXToneMapSteps
+{
+    // The scale of the linear color: the exposure in stops, times Key Value / Average Luminance.
+    float ExposureScale(float exposure, float keyValue, float averageLuminance)
+    {
+        return exp2(exposure) * max(keyValue, 0) / max(averageLuminance, 1e-3);
+    }
+
+    // The color keeps its hue: it is scaled by the ratio of the two luminances. The power of the ratio is saturation.
+    float3 ScaleByLuminance(float3 c, float luma, float mappedLuma, float saturation)
+    {
+        float3 ratio = c / luma;
+        if (saturation != 1)
+            ratio = pow(max(ratio, 1e-5), saturation);
+
+        return mappedLuma * ratio;
+    }
+
+    // Clamps each channel of mapped to 0 to maxValue, then lerps from src by amount. The alpha of src stays.
+    float4 FinishToneMap(float4 src, float3 mapped, float maxValue, float amount)
+    {
+        return float4(lerp(src.rgb, clamp(mapped, 0, max(maxValue, 0)), amount), src.a);
+    }
+};
