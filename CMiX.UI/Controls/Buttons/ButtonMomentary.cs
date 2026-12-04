@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.UI.Menus;
 
-namespace CMiX.UI.Controls.Toggles
+namespace CMiX.UI.Controls.Buttons
 {
     // A Button that holds a bool: true while the pointer holds it down, false on release.
     // A Value set from outside shows as held. It shows a Reset menu while it has a ResetCommand.

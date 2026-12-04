@@ -99,15 +99,15 @@ namespace CMiX.UI.Tests
 
         // The add button has the icon Add ("+"), the remove button has the icon Remove ("-").
         private static Button ButtonWith(ListBoxEditable list, string? content) =>
-            list.GetVisualDescendants().OfType<CMiX.UI.Controls.Toggles.ButtonIcon>().First(b => b.IconKey == (content == "+" ? "Add" : "Remove"));
+            list.GetVisualDescendants().OfType<CMiX.UI.Controls.Buttons.ButtonIcon>().First(b => b.IconKey == (content == "+" ? "Add" : "Remove"));
 
         private static IEnumerable<Button> ArrowButtons(ListBoxEditable list) =>
             list.GetVisualDescendants().OfType<Button>()
-                .Where(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "ArrowUp" or "ArrowDown" });
+                .Where(b => b is CMiX.UI.Controls.Buttons.ButtonIcon { IconKey: "ArrowUp" or "ArrowDown" });
 
         private static IEnumerable<Button> DragHandles(ListBoxEditable list) =>
             list.GetVisualDescendants().OfType<Button>()
-                .Where(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "DragHandle" });
+                .Where(b => b is CMiX.UI.Controls.Buttons.ButtonIcon { IconKey: "DragHandle" });
 
         private static Point Position(Visual visual, Visual relativeTo) =>
             visual.TranslatePoint(new Point(0, 0), relativeTo)!.Value;
@@ -212,8 +212,8 @@ namespace CMiX.UI.Tests
 
             var add = ButtonWith(list, "+");
             var remove = ButtonWith(list, "-");
-            var up = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "ArrowUp" });
-            var down = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Toggles.ButtonIcon { IconKey: "ArrowDown" });
+            var up = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Buttons.ButtonIcon { IconKey: "ArrowUp" });
+            var down = ArrowButtons(list).First(b => b is CMiX.UI.Controls.Buttons.ButtonIcon { IconKey: "ArrowDown" });
 
             Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(add));
             Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(remove));

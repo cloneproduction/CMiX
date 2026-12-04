@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Controls.Toggles
+namespace CMiX.UI.Controls.Buttons
 {
     // A container sets Surface. Every icon button inside it takes that look.
     public static class ButtonLook

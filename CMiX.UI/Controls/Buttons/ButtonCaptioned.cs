@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Toggles
+namespace CMiX.UI.Controls.Buttons
 {
     // A Button whose Caption is its label. A Content that is set on its own replaces the Caption.
     public class ButtonCaptioned : Button, ICaptioned

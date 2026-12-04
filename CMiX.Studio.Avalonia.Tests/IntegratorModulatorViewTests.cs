@@ -6,6 +6,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;

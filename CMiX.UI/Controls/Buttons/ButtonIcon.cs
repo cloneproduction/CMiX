@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Popups;
 
-namespace CMiX.UI.Controls.Toggles
+namespace CMiX.UI.Controls.Buttons
 {
     // A Button that shows one icon. IconKey names the icon. Tip is the tooltip. An empty Tip gives no tooltip.
     // TipShortcut and TipDescription add lines to the tooltip (see TipContent). DisabledReason is the line that explains why the button does

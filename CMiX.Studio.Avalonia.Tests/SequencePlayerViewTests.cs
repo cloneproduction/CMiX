@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Panels;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Collection;

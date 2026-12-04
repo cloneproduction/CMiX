@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
-using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Buttons;
 
 namespace CMiX.UI.Search
 {

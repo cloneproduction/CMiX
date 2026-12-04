@@ -10,7 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;

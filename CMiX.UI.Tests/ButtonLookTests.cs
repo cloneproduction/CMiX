@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

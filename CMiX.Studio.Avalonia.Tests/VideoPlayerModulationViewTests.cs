@@ -10,6 +10,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Panels;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Number;

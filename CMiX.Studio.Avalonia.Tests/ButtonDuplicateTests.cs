@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static double LeftOf(Control control, Control view) => control.TranslatePoint(new Point(0, 0), view)!.Value.X;
 
-        private static string? IconOf(Button button) => (button as CMiX.UI.Controls.Toggles.ButtonIcon)?.IconKey;
+        private static string? IconOf(Button button) => (button as CMiX.UI.Controls.Buttons.ButtonIcon)?.IconKey;
 
         [AvaloniaFact]
         public void ToolbarDuplicateButton_ShowsTheDuplicateIcon_AndIsDisabledWithoutItems()

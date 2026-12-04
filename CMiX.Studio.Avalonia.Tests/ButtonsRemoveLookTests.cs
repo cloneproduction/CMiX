@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static string? IconOf(Button button) => (button as CMiX.UI.Controls.Toggles.ButtonIcon)?.IconKey;
+        private static string? IconOf(Button button) => (button as CMiX.UI.Controls.Buttons.ButtonIcon)?.IconKey;
 
         private static Button RemoveButtonIn(Control view) =>
             view.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "removeButton");

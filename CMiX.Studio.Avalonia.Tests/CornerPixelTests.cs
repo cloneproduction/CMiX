@@ -20,7 +20,7 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.UI.Controls;
-using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;

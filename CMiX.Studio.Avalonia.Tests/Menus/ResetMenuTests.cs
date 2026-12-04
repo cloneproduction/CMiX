@@ -6,6 +6,7 @@ using CMiX.Core;
 using CMiX.Core.Animations;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Choices;
