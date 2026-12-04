@@ -25,6 +25,18 @@ namespace CMiX.Core.Modulation.Modulators
 
         public abstract IReadOnlyList<IModulatorOutput> Outputs { get; }
 
+        protected void PopulateBaseModel(IModulatorModel model)
+        {
+            model.ID = ID;
+            model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
+        }
+
+        protected void LoadBaseModel(IModulatorModel model)
+        {
+            ID = model.ID;
+            PrefabService.FromModel(model.PrefabService);
+        }
+
         public abstract IControlModel ToModel();
         public abstract void FromModel(IControlModel model);
     }

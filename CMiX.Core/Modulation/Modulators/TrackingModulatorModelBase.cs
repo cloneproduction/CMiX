@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 namespace CMiX.Core.Modulation.Modulators
 {
     // The model part that the tracking modulators share. The JSON keys are fixed.
-    public abstract record TrackingModulatorModelBase : IPrefabModel
+    public abstract record TrackingModulatorModelBase : IPrefabModel, IModulatorModel
     {
         public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabServiceModel PrefabService { get; set; } = new();

@@ -41,24 +41,20 @@ namespace CMiX.Core.Modulation.Modulators
             StepManager.Dispose();
         }
 
-        public override IControlModel ToModel() => new BeatStepModulatorModel
+        public override IControlModel ToModel()
         {
-            ID = ID,
-            Easing = (EasingModel)Easing.ToModel(),
-            BeatIndex = (GenericValueModel<int>)BeatIndex.ToModel(),
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            BeatSteps = (BeatStepsModel)BeatSteps.ToModel(),
-            StepManager = (PrefabManagerModel)StepManager.ToModel()
-        };
+            var model = new BeatStepModulatorModel
+            {
+                StepManager = (PrefabManagerModel)StepManager.ToModel()
+            };
+            PopulateBeatModel(model);
+            return model;
+        }
 
         public override void FromModel(IControlModel model)
         {
             var m = (BeatStepModulatorModel)model;
-            ID = m.ID;
-            Easing.FromModel(m.Easing);
-            BeatIndex.FromModel(m.BeatIndex);
-            PrefabService.FromModel(m.PrefabService);
-            BeatSteps.FromModel(m.BeatSteps);
+            LoadBeatModel(m);
 
             LoadManager(StepManager, m.StepManager);
         }

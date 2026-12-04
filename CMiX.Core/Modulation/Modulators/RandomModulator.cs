@@ -27,20 +27,22 @@ namespace CMiX.Core.Modulation.Modulators
         public GenericValue<float> Width { get; set; }
         public GenericValue<int> Seed { get; set; }
 
-        public override IControlModel ToModel() => new RandomModulatorModel
+        public override IControlModel ToModel()
         {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Center = (GenericValueModel<float>)Center.ToModel(),
-            Width = (GenericValueModel<float>)Width.ToModel(),
-            Seed = (GenericValueModel<int>)Seed.ToModel(),
-        };
+            var model = new RandomModulatorModel
+            {
+                Center = (GenericValueModel<float>)Center.ToModel(),
+                Width = (GenericValueModel<float>)Width.ToModel(),
+                Seed = (GenericValueModel<int>)Seed.ToModel(),
+            };
+            PopulateBaseModel(model);
+            return model;
+        }
 
         public override void FromModel(IControlModel model)
         {
             var m = (RandomModulatorModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
+            LoadBaseModel(m);
             Center.FromModel(m.Center);
             Width.FromModel(m.Width);
             Seed.FromModel(m.Seed);

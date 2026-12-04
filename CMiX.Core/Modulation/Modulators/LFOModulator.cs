@@ -33,20 +33,23 @@ namespace CMiX.Core.Modulation.Modulators
         public GenericValue<WaveType> WaveType { get; set; }
         public Quantize Quantize { get; set; }
 
-        public override IControlModel ToModel() => new LFOModulatorModel
+        public override IControlModel ToModel()
         {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Period = (GenericValueModel<float>)Period.ToModel(),
-            Range = (FloatRangeModel)Range.ToModel(),
-            WaveType = (GenericValueModel<WaveType>)WaveType.ToModel(),
-            Quantize = (QuantizeModel)Quantize.ToModel()
-        };
+            var model = new LFOModulatorModel
+            {
+                Period = (GenericValueModel<float>)Period.ToModel(),
+                Range = (FloatRangeModel)Range.ToModel(),
+                WaveType = (GenericValueModel<WaveType>)WaveType.ToModel(),
+                Quantize = (QuantizeModel)Quantize.ToModel()
+            };
+            PopulateBaseModel(model);
+            return model;
+        }
+
         public override void FromModel(IControlModel model)
         {
             var m = (LFOModulatorModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
+            LoadBaseModel(m);
             Period.FromModel(m.Period);
             Range.FromModel(m.Range);
             WaveType.FromModel(m.WaveType);

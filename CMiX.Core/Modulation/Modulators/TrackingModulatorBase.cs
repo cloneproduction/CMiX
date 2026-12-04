@@ -40,8 +40,7 @@ namespace CMiX.Core.Modulation.Modulators
 
         protected void PopulateBaseModel(TrackingModulatorModelBase model)
         {
-            model.ID = ID;
-            model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
+            base.PopulateBaseModel(model);
             model.Count = (GenericValueModel<int>)Count.ToModel();
             model.X = (GenericValueModel<float>)X.ToModel();
             model.Y = (GenericValueModel<float>)Y.ToModel();
@@ -51,8 +50,7 @@ namespace CMiX.Core.Modulation.Modulators
 
         protected void LoadBaseModel(TrackingModulatorModelBase model)
         {
-            ID = model.ID;
-            PrefabService.FromModel(model.PrefabService);
+            base.LoadBaseModel(model);
             Count.FromModel(model.Count);
             X.FromModel(model.X);
             Y.FromModel(model.Y);

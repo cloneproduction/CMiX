@@ -65,30 +65,32 @@ namespace CMiX.Core.Modulation.Modulators
         public FloatRange BlueIOTPosXRange { get; set; }
         public FloatRange BlueIOTPosYRange { get; set; }
 
-        public override IControlModel ToModel() => new VisitorDataModulatorModel
+        public override IControlModel ToModel()
         {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            Count = (GenericValueModel<int>)Count.ToModel(),
-            HeartRate = (GenericValueModel<float>)HeartRate.ToModel(),
-            Temperature = (GenericValueModel<float>)Temperature.ToModel(),
-            Conductivity = (GenericValueModel<float>)Conductivity.ToModel(),
-            ETemp = (GenericValueModel<float>)ETemp.ToModel(),
-            BlueIOTPosX = (GenericValueModel<float>)BlueIOTPosX.ToModel(),
-            BlueIOTPosY = (GenericValueModel<float>)BlueIOTPosY.ToModel(),
-            HeartRateRange = (FloatRangeModel)HeartRateRange.ToModel(),
-            TemperatureRange = (FloatRangeModel)TemperatureRange.ToModel(),
-            ConductivityRange = (FloatRangeModel)ConductivityRange.ToModel(),
-            ETempRange = (FloatRangeModel)ETempRange.ToModel(),
-            BlueIOTPosXRange = (FloatRangeModel)BlueIOTPosXRange.ToModel(),
-            BlueIOTPosYRange = (FloatRangeModel)BlueIOTPosYRange.ToModel()
-        };
+            var model = new VisitorDataModulatorModel
+            {
+                Count = (GenericValueModel<int>)Count.ToModel(),
+                HeartRate = (GenericValueModel<float>)HeartRate.ToModel(),
+                Temperature = (GenericValueModel<float>)Temperature.ToModel(),
+                Conductivity = (GenericValueModel<float>)Conductivity.ToModel(),
+                ETemp = (GenericValueModel<float>)ETemp.ToModel(),
+                BlueIOTPosX = (GenericValueModel<float>)BlueIOTPosX.ToModel(),
+                BlueIOTPosY = (GenericValueModel<float>)BlueIOTPosY.ToModel(),
+                HeartRateRange = (FloatRangeModel)HeartRateRange.ToModel(),
+                TemperatureRange = (FloatRangeModel)TemperatureRange.ToModel(),
+                ConductivityRange = (FloatRangeModel)ConductivityRange.ToModel(),
+                ETempRange = (FloatRangeModel)ETempRange.ToModel(),
+                BlueIOTPosXRange = (FloatRangeModel)BlueIOTPosXRange.ToModel(),
+                BlueIOTPosYRange = (FloatRangeModel)BlueIOTPosYRange.ToModel()
+            };
+            PopulateBaseModel(model);
+            return model;
+        }
 
         public override void FromModel(IControlModel model)
         {
             var m = (VisitorDataModulatorModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
+            LoadBaseModel(m);
             Count.FromModel(m.Count);
             HeartRate.FromModel(m.HeartRate);
             Temperature.FromModel(m.Temperature);

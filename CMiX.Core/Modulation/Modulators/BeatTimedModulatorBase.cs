@@ -63,6 +63,22 @@ namespace CMiX.Core.Modulation.Modulators
 
         public BeatSteps BeatSteps { get; set; }
 
+        protected void PopulateBeatModel(IBeatTimedModulatorModel model)
+        {
+            PopulateBaseModel(model);
+            model.Easing = (EasingModel)Easing.ToModel();
+            model.BeatIndex = (GenericValueModel<int>)BeatIndex.ToModel();
+            model.BeatSteps = (BeatStepsModel)BeatSteps.ToModel();
+        }
+
+        protected void LoadBeatModel(IBeatTimedModulatorModel model)
+        {
+            LoadBaseModel(model);
+            Easing.FromModel(model.Easing);
+            BeatIndex.FromModel(model.BeatIndex);
+            BeatSteps.FromModel(model.BeatSteps);
+        }
+
         private void OnResync(object sender, EventArgs e)
         {
             BeatSteps.CurrentStepIndex = 0;

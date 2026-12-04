@@ -29,27 +29,23 @@ namespace CMiX.Core.Modulation.Modulators
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] { new ModulatorOutput<float>("Value") };
 
-        public override IControlModel ToModel() => new BeatLFOModulatorModel
+        public override IControlModel ToModel()
         {
-            ID = ID,
-            Easing = (EasingModel)Easing.ToModel(),
-            Quantize = (QuantizeModel)Quantize.ToModel(),
-            BeatIndex = (GenericValueModel<int>)BeatIndex.ToModel(),
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            BeatSteps = (BeatStepsModel)BeatSteps.ToModel(),
-            Center = (GenericValueModel<float>)Center.ToModel(),
-            Width = (GenericValueModel<float>)Width.ToModel()
-        };
+            var model = new BeatLFOModulatorModel
+            {
+                Quantize = (QuantizeModel)Quantize.ToModel(),
+                Center = (GenericValueModel<float>)Center.ToModel(),
+                Width = (GenericValueModel<float>)Width.ToModel()
+            };
+            PopulateBeatModel(model);
+            return model;
+        }
 
         public override void FromModel(IControlModel model)
         {
             var m = (BeatLFOModulatorModel)model;
-            ID = m.ID;
-            Easing.FromModel(m.Easing);
+            LoadBeatModel(m);
             Quantize.FromModel(m.Quantize);
-            BeatIndex.FromModel(m.BeatIndex);
-            PrefabService.FromModel(m.PrefabService);
-            BeatSteps.FromModel(m.BeatSteps);
             Center.FromModel(m.Center);
             Width.FromModel(m.Width);
         }

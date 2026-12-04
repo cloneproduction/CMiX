@@ -38,22 +38,24 @@ namespace CMiX.Core.Modulation.Modulators
         public FloatRange HigherMidRange { get; set; }
         public FloatRange HighRange { get; set; }
 
-        public override IControlModel ToModel() => new FFTModulatorModel
+        public override IControlModel ToModel()
         {
-            ID = ID,
-            PrefabService = (PrefabServiceModel)PrefabService.ToModel(),
-            TrackIndex = (GenericValueModel<int>)TrackIndex.ToModel(),
-            BassRange = (FloatRangeModel)BassRange.ToModel(),
-            LowerMidRange = (FloatRangeModel)LowerMidRange.ToModel(),
-            HigherMidRange = (FloatRangeModel)HigherMidRange.ToModel(),
-            HighRange = (FloatRangeModel)HighRange.ToModel()
-        };
+            var model = new FFTModulatorModel
+            {
+                TrackIndex = (GenericValueModel<int>)TrackIndex.ToModel(),
+                BassRange = (FloatRangeModel)BassRange.ToModel(),
+                LowerMidRange = (FloatRangeModel)LowerMidRange.ToModel(),
+                HigherMidRange = (FloatRangeModel)HigherMidRange.ToModel(),
+                HighRange = (FloatRangeModel)HighRange.ToModel()
+            };
+            PopulateBaseModel(model);
+            return model;
+        }
 
         public override void FromModel(IControlModel model)
         {
             var m = (FFTModulatorModel)model;
-            ID = m.ID;
-            PrefabService.FromModel(m.PrefabService);
+            LoadBaseModel(m);
             TrackIndex.FromModel(m.TrackIndex);
             BassRange.FromModel(m.BassRange);
             LowerMidRange.FromModel(m.LowerMidRange);
