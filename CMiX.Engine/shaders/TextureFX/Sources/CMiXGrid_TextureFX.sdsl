@@ -24,7 +24,7 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
     [Default(2.0f)]
     compose ComputeFloat Line;
 
-    // The soft edge of a line or a dot, in composition texels. It mixes in linear light.
+    // The soft edge of a line or a dot, in composition texels.
     [Default(1.0f)]
     compose ComputeFloat Softness;
 
@@ -81,18 +81,18 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
         return Turn(local, -gridRotation);
     }
 
-    // A line on the cell borders. The coverage is light: the soft edge mixes in linear light.
+    // A line on the cell borders.
     float4 Lines(LatticeHit hit, float size, float stagger, float rowHeight, float gridRotation, float4 a, float4 b)
     {
         float d = BorderDistance(GridLocal(hit.Local, gridRotation), size, stagger, rowHeight);
-        return lerp(a, b, BandCoverage(d, max(Line.Compute(), 0), Softness.Compute()));
+        return LerpPerceptual(a, b, BandCoverage(d, max(Line.Compute(), 0), Softness.Compute()));
     }
 
-    // A dot at the cell center. The coverage is light: the soft edge mixes in linear light.
+    // A dot at the cell center.
     float4 Dots(LatticeHit hit, float size, float4 a, float4 b)
     {
         float diameter = 2 * max(Dot.Compute(), 0) * size;
-        return lerp(a, b, BandCoverage(length(hit.Local), diameter, Softness.Compute()));
+        return LerpPerceptual(a, b, BandCoverage(length(hit.Local), diameter, Softness.Compute()));
     }
 
     // A flat level per cell from the hash of its index.
