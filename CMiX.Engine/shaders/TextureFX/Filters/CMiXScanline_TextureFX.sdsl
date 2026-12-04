@@ -25,11 +25,11 @@ shader CMiXScanline_TextureFX : CMiXFilterBase
     [Default(0.0f, 0.0f)]
     compose ComputeFloat2 BlueShift;
 
-    // The positive half of a cosine on each axis: 1 on the middle of a line, 0 between two lines.
+    // The positive half of the product of a cosine on each axis: 1 on the middle of a line, 0 between two lines.
     float Lines(float2 cycles, float2 shift)
     {
-        float2 wave = max(cos((cycles + shift) * 6.28318531), 0);
-        return wave.x * wave.y;
+        float2 wave = cos((cycles + shift) * 6.28318531);
+        return max(wave.x * wave.y, 0);
     }
 
     float4 Core(float2 cuv, float4 src)
