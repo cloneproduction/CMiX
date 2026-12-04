@@ -202,45 +202,6 @@
         </Style>
     </ControlTheme>
 
-    <!-- The one check box of CMiX: a box with a check mark. It reacts to its own hover. It does not take a click: its owner does. -->
-    <ControlTheme x:Key="{x:Type ui:CheckMark}" TargetType="ui:CheckMark">
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Border
-                    Name="box"
-                    Width="{DynamicResource ControlHeightXS}"
-                    Height="{DynamicResource ControlHeightXS}"
-                    Padding="{DynamicResource PaddingTight}"
-                    Background="{DynamicResource SurfaceRaisedBrush}"
-                    BorderBrush="{DynamicResource OutlineWidgetBrush}"
-                    BorderThickness="{DynamicResource OutlineThickness}"
-                    CornerRadius="{DynamicResource CornerRadiusAll}">
-                    <ui:AppIcon
-                        Name="icon"
-                        IconKey="IsChecked" />
-                </Border>
-            </ControlTemplate>
-        </Setter>
-
-        <Style Selector="^ /template/ ui|AppIcon#icon">
-            <Setter Property="Opacity" Value="0" />
-        </Style>
-        <Style Selector="^:pointerover /template/ Border#box">
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetHoverBrush}" />
-        </Style>
-        <Style Selector="^:checked /template/ Border#box">
-            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource OutlineWidgetBrush}" />
-        </Style>
-        <Style Selector="^:checked /template/ ui|AppIcon#icon">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="^:disabled /template/ Border#box">
-            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
-        </Style>
-    </ControlTheme>
-
     <!-- A toggle that is only the check box, for a toggle inside another control. -->
     <ControlTheme x:Key="ToggleButtonBox" TargetType="ToggleButton">
         <Setter Property="ui:ToggleButtonWheel.IsSteppable" Value="True" />

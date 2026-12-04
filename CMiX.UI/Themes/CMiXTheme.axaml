@@ -9,12 +9,13 @@
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/TopLevel.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ScrollViewer.Stability.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelPositioned.axaml" />
+    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/Popup.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/DockPanelPositioned.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelIcons.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelSections.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/AppIcon.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ToggleButton.Dropdown.axaml" />
-    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/PanelAreas.axaml" />
+    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/GridSplitterEdge.axaml" />
 
     <!-- Selector based styles that read nesting depth from the control tree. -->
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ExpanderIndentedDepth.axaml" />
@@ -34,10 +35,12 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentCaptioned.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentControlSlots.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Chevron.axaml" />
-                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Row.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/RowItem.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/RowContent.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Button.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ToggleButtonColor.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ToggleButton.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/CheckMark.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/RadioButton.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/TextBox.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/TextBoxEditable.axaml" />
@@ -49,16 +52,16 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Popups/DropdownFrame.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Menu/Menu.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Menu/ContextMenu.axaml" />
-                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Tab.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/TabControl.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Expander.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/GridSplitter.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/NumericInput.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/DragValue.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Slider.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ColorPicker.axaml" />
-                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Ramp.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorRamp.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Card.axaml" />
-                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/KeyCap.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentControlKeyCap.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentIconName.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

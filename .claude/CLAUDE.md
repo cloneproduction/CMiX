@@ -127,7 +127,7 @@ A control never sets the space around itself. Its parent sets it.
   `PaddingSection` around its content (a card that holds cards sets `Padding="0"`). `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
   The root of the content of a view is a `StackPanelSections`: its style holds the gap `SpacingMD` between the sections.
-- A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`Row.axaml`): use
+- A row of a menu, of a list to pick from or of a search list has the look of `RowItem` (`RowItem.axaml`): use
   `MenuItemContext`, `ButtonItem` or `ContentControlRow`. A new row theme is `BasedOn` `RowItem`, or `RowItemContent`
   when it shows content. `RowItem` holds only the states. Each row theme sets its own size, and it never targets a
   type that its template also holds: Avalonia gives the setters of a theme to the parts of its template.

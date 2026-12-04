@@ -12,10 +12,5 @@
     <Style Selector="ui|StackPanelPositioned > :is(Control):pointerover, ui|StackPanelPositioned > :is(Control):focus-within">
         <Setter Property="ZIndex" Value="1" />
     </Style>
-    <!-- A popup is a new surface: its content is not part of the stitched group of its owner. -->
-    <Style Selector="Popup">
-        <Setter Property="(ui:PositionedControl.Stitched)" Value="False" />
-        <Setter Property="(ui:PositionedControl.ColumnPosition)" Value="All" />
-    </Style>
 
 </Styles>

@@ -1,0 +1,12 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- A popup is a new surface: its content is not part of the stitched group of its owner. -->
+    <Style Selector="Popup">
+        <Setter Property="(ui:PositionedControl.Stitched)" Value="False" />
+        <Setter Property="(ui:PositionedControl.ColumnPosition)" Value="All" />
+    </Style>
+
+</Styles>
