@@ -14,6 +14,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Menus;
@@ -108,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
 
         // The shortcut map of the main window.
-        private static ShortcutMap? ShortcutsOf(Control row) => (TopLevel.GetTopLevel(row)?.DataContext as MainViewModel)?.Shortcuts;
+        private static ShortcutMap? ShortcutsOf(Control row) => StudioServices.Of(row)?.Shortcuts;
 
         // Only a key on the header runs a row. A key in a text box, or while a mode of the card or of its list runs, does nothing.
         private void RunRowOfKey(Card card, KeyEventArgs e)

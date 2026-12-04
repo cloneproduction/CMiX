@@ -633,7 +633,8 @@ namespace CMiX.Studio.Avalonia.Tests
             for (var i = 0; i < count; i++)
                 manager.AddItem(typeof(ScaleModifier));
             var view = new Views.Controls.ModifierManager { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
-            var window = windows.Add(new Window { Content = view, Width = 400, Height = 600, DataContext = provider.GetRequiredService<MainViewModel>() });
+            var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
+            Views.Windows.StudioServices.SetServices(window, provider.GetRequiredService<Views.Windows.StudioServices>());
             var screen = new KeyScreen(manager, view, window, provider.GetRequiredService<UndoManager>(), provider.GetRequiredService<ShortcutMap>());
             window.Show();
             Dispatcher.UIThread.RunJobs();

@@ -8,8 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Notices;
-using CMiX.Studio.Avalonia.ViewModels;
-using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.FileDrop
@@ -24,8 +23,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
             DragEffectsProperty.OverrideDefaultValue<AssetDropBehavior>(DragDropEffects.Copy | DragDropEffects.Move);
         }
 
-        private IMessageNotice? MessageNotice =>
-            (TopLevel.GetTopLevel(AssociatedObject)?.DataContext as MainViewModel)?.MessageNotice;
+        private IMessageNotice? MessageNotice => StudioServices.Of(AssociatedObject)?.MessageNotice;
 
         protected override void OnPathsDropped(IReadOnlyList<string> paths)
         {

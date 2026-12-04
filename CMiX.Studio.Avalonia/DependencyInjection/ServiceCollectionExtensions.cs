@@ -42,6 +42,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<IMoveBlockedNotice, MoveBlockedNotice>();
             services.AddSingleton<IMessageNotice, MessageNotice>();
             services.AddSingleton<PathDropRules>();
+            services.AddSingleton<Views.Windows.StudioServices>();
             services.AddSingleton<ProjectTree>();
             services.AddSingleton<PanelFocusCycle>();
             services.AddSingleton(_ => new StudioSettingsFile(settingsPath));

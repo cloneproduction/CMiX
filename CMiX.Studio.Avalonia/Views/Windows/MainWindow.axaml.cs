@@ -38,9 +38,10 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         private readonly PanelFocusCycle? panelFocus;
 
-        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile) : this()
+        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, StudioServices services) : this()
         {
             this.panelFocus = panelFocus;
+            StudioServices.SetServices(this, services);
             Closed += (_, _) => settingsFile.SaveCurrent();
         }
 

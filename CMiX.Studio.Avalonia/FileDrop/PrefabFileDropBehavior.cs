@@ -3,10 +3,8 @@
 
 using System.Collections.Generic;
 using Avalonia;
-using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Studio.Avalonia.Session;
-using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.FileDrop
@@ -32,16 +30,14 @@ namespace CMiX.Studio.Avalonia.FileDrop
         public static readonly StyledProperty<PathDropRules?> PathDropRulesProperty =
             AvaloniaProperty.Register<PrefabFileDropBehavior, PathDropRules?>(nameof(PathDropRules));
 
-        // The rules. When this is not set, the behavior uses the service of the view model of the window.
+        // The rules. When this is not set, the behavior uses the rules of the window (see StudioServices).
         public PathDropRules? PathDropRules
         {
             get => GetValue(PathDropRulesProperty);
             set => SetValue(PathDropRulesProperty, value);
         }
 
-        protected PathDropRules? Service =>
-            PathDropRules
-            ?? (TopLevel.GetTopLevel(AssociatedObject)?.DataContext as MainViewModel)?.PathDropRules;
+        protected PathDropRules? Service => PathDropRules ?? StudioServices.Of(AssociatedObject)?.PathDropRules;
 
         // True when Add makes an item from this path. DragOver uses it, once per path and drag.
         protected abstract override bool Accepts(string path);

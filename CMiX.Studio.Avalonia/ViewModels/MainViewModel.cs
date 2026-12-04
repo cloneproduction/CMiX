@@ -10,8 +10,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Adapters;
-using CMiX.Studio.Avalonia.FileDrop;
-using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tempo;
@@ -37,8 +35,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              ShortcutMap shortcuts,
                              SettingsShortcutViewModel settingsShortcut,
                              InterfaceState interfaceState,
-                             PathDropRules pathDropRules,
-                             IMessageNotice messageNotice,
                              ProjectTree projectTree,
                              Views.Keyboard.PanelFocusCycle panelFocus,
                              ITempoStrip tempo)
@@ -61,8 +57,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
             };
             ShowSettingsCommand = new RelayCommand(ShowSettings);
             ShowShortcutsCommand = new RelayCommand(ShowShortcuts);
-            PathDropRules = pathDropRules;
-            MessageNotice = messageNotice;
             ProjectTree = projectTree;
             Sync = sync;
             ToolbarWindow = toolbarWindow;
@@ -92,12 +86,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public ControlRepository ControlRepository { get; }
         public Project Project { get; }
         public ProjectTree ProjectTree { get; }
-
-        // The rules of dropped files. The drop behaviors of the views take it from here.
-        public PathDropRules PathDropRules { get; }
-
-        // Tells the user that an operation failed. The asset drop behavior takes it from here.
-        public IMessageNotice MessageNotice { get; }
 
         // The keyboard shortcuts. The key bindings of the window and of the tree read their gestures here.
         public ShortcutMap Shortcuts { get; }
