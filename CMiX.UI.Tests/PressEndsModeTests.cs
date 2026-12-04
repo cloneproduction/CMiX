@@ -184,6 +184,26 @@ namespace CMiX.UI.Tests
             Assert.False(scene.Menu.ContextMenu!.IsOpen);
         }
 
+        [AvaloniaFact]
+        public void RightPress_WhileTheLeftButtonIsHeld_CancelsTheMode()
+        {
+            var scene = new Scene();
+            var mode = new FakeMode();
+            var at = scene.Menu.TranslatePoint(new Point(scene.Menu.Bounds.Width / 2, scene.Menu.Bounds.Height / 2), scene.Window)!.Value;
+            scene.Window.MouseMove(at);
+            scene.Window.MouseDown(at, MouseButton.Left);
+            using var ends = PressEndsMode.Start(scene.Owner, mode);
+
+            scene.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            scene.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            scene.Window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, mode.Cancels);
+            Assert.Equal(0, mode.Commits);
+            Assert.False(scene.Menu.ContextMenu!.IsOpen);
+        }
+
         private static bool PressEscape(Window window)
         {
             var handled = false;

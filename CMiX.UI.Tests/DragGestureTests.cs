@@ -148,6 +148,29 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void RightPress_WhileDragging_RestoresThePressValue()
+        {
+            var drag = NewDragValue();
+            using var scene = new Scene(drag, "borderValueDisplay");
+            var at = new Point(scene.Press.X + 40, scene.Press.Y);
+
+            scene.Down();
+            scene.Window.MouseMove(new Point(scene.Press.X + 20, scene.Press.Y), RawInputModifiers.LeftMouseButton);
+            scene.Window.MouseMove(at, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(0, drag.Value);
+
+            scene.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            scene.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            scene.Window.MouseMove(new Point(scene.Press.X + 60, scene.Press.Y), RawInputModifiers.LeftMouseButton);
+            scene.Up(60);
+
+            Assert.Equal(0, drag.Value);
+            Assert.DoesNotContain(":pressed", drag.Classes);
+            Assert.False(drag.IsEditing);
+        }
+
+        [AvaloniaFact]
         public void Escape_DuringADrag_RestoresThePressValue()
         {
             var drag = NewDragValue();

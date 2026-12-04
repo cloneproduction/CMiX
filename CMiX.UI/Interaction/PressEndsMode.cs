@@ -12,7 +12,7 @@ using CMiX.UI.Search;
 
 namespace CMiX.UI.Interaction
 {
-    // A right press anywhere cancels the mode and is taken. A left press outside the owner and its SearchScope commits the mode and goes on.
+    // A right press anywhere cancels the mode and is taken, also while the left button is held. A left press outside the owner and its SearchScope commits the mode and goes on.
     // In a mode of StartTakingClick, Escape cancels the mode and is taken.
     public sealed class PressEndsMode : IDisposable
     {
@@ -26,6 +26,7 @@ namespace CMiX.UI.Interaction
         private readonly IModeTemporary _mode;
         private readonly LeftPress _leftPress;
         private WindowPress? _press;
+        private TopLevel? _moves;
         private TopLevel? _escapeKeys;
 
         private PressEndsMode(Control owner, IModeTemporary mode, LeftPress leftPress)
@@ -54,6 +55,8 @@ namespace CMiX.UI.Interaction
                 return null;
 
             ends._press = press;
+            ends._moves = press.TopLevel;
+            ends._moves.AddHandler(InputElement.PointerMovedEvent, ends.OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
             return ends;
         }
 
@@ -67,6 +70,8 @@ namespace CMiX.UI.Interaction
         {
             _press?.Dispose();
             _press = null;
+            _moves?.RemoveHandler(InputElement.PointerMovedEvent, OnMoved);
+            _moves = null;
             _escapeKeys?.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
             _escapeKeys = null;
         }
@@ -74,6 +79,16 @@ namespace CMiX.UI.Interaction
         private void OnKeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Key != Key.Escape || !_mode.IsInMode)
+                return;
+
+            _mode.CancelMode();
+            e.Handled = true;
+        }
+
+        // Avalonia raises a right press while the left button is held as a move.
+        private void OnMoved(object? sender, PointerEventArgs e)
+        {
+            if (!_mode.IsInMode || e.GetCurrentPoint(_owner).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed)
                 return;
 
             _mode.CancelMode();

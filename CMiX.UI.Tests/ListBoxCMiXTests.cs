@@ -64,7 +64,7 @@ namespace CMiX.UI.Tests
 
             scene.ResizeThreeRowsDown();
             Assert.NotEqual(scene.HeightAtPress, scene.Bd.Height);
-            scene.Window.MouseDown(scene.List.TranslatePoint(new Point(20, 20), scene.Window)!.Value, MouseButton.Right);
+            scene.Window.MouseDown(scene.List.TranslatePoint(new Point(20, 20), scene.Window)!.Value, MouseButton.Right, RawInputModifiers.LeftMouseButton);
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(scene.HeightAtPress, scene.Bd.Height);
