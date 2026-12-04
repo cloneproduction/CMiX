@@ -58,10 +58,12 @@ namespace CMiX.UI.Popups
         // Raised each time the popup is placed, so the card can move its tip.
         public event Action<PlacementResult>? Placed;
 
+        // Makes a tooltip of a control use a new rule.
+        public static PopupAnchoring Use(Control control) => UseWith(control, new PopupAnchoring());
+
         // Makes a tooltip of a control use this rule.
-        public static PopupAnchoring Use(Control control, PopupAnchoring? anchoring = null)
+        public static PopupAnchoring UseWith(Control control, PopupAnchoring anchoring)
         {
-            anchoring ??= new PopupAnchoring();
             ToolTip.SetPlacement(control, PlacementMode.Custom);
             ToolTip.SetCustomPopupPlacementCallback(control, anchoring.Place);
             return anchoring;
@@ -119,39 +121,30 @@ namespace CMiX.UI.Popups
             Placed?.Invoke(result);
         }
 
-        // The side of the anchor where the card of a popup is, on the popup and on its child. A frame and a toggle read it.
-        public static readonly AttachedProperty<PopupSide> SideProperty =
-            AvaloniaProperty.RegisterAttached<Control, PopupSide>("Side", typeof(PopupAnchoring), PopupSide.Bottom);
+        // The attached properties of PopupAnchoringOptions, under the name that the XAML and the code use.
+        public static readonly AttachedProperty<PopupSide> SideProperty = PopupAnchoringOptions.SideProperty;
 
-        public static void SetSide(Control control, PopupSide value) => control.SetValue(SideProperty, value);
-        public static PopupSide GetSide(Control control) => control.GetValue(SideProperty);
+        public static void SetSide(Control control, PopupSide value) => PopupAnchoringOptions.SetSide(control, value);
+        public static PopupSide GetSide(Control control) => PopupAnchoringOptions.GetSide(control);
 
-        // The side of the button where an UnderButton card is joined, on the popup, its child and the button. A frame and a toggle read it.
-        // It is null for the other places and while the popup is closed.
-        public static readonly AttachedProperty<PopupSide?> JoinedSideProperty =
-            AvaloniaProperty.RegisterAttached<Control, PopupSide?>("JoinedSide", typeof(PopupAnchoring));
+        public static readonly AttachedProperty<PopupSide?> JoinedSideProperty = PopupAnchoringOptions.JoinedSideProperty;
 
-        public static void SetJoinedSide(Control control, PopupSide? value) => control.SetValue(JoinedSideProperty, value);
-        public static PopupSide? GetJoinedSide(Control control) => control.GetValue(JoinedSideProperty);
+        public static void SetJoinedSide(Control control, PopupSide? value) => PopupAnchoringOptions.SetJoinedSide(control, value);
+        public static PopupSide? GetJoinedSide(Control control) => PopupAnchoringOptions.GetJoinedSide(control);
 
-        // The place of a popup or of a flyout, for a style setter or the XAML of a view. The anchor is the placement target, as a button.
-        // A flyout UnderCursor opens on the point of the press on its button. A key gives no press, so it opens on the middle of the focused control.
-        public static readonly AttachedProperty<PopupPlace?> PlaceProperty =
-            AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupPlace?>("Place", typeof(PopupAnchoring));
+        public static readonly AttachedProperty<PopupPlace?> PlaceProperty = PopupAnchoringOptions.PlaceProperty;
 
-        public static void SetPlace(AvaloniaObject host, PopupPlace? value) => host.SetValue(PlaceProperty, value);
-        public static PopupPlace? GetPlace(AvaloniaObject host) => host.GetValue(PlaceProperty);
+        public static void SetPlace(AvaloniaObject host, PopupPlace? value) => PopupAnchoringOptions.SetPlace(host, value);
+        public static PopupPlace? GetPlace(AvaloniaObject host) => PopupAnchoringOptions.GetPlace(host);
+
+        public static readonly AttachedProperty<PopupAlignment> AlignmentProperty = PopupAnchoringOptions.AlignmentProperty;
+
+        public static void SetAlignment(AvaloniaObject host, PopupAlignment value) => PopupAnchoringOptions.SetAlignment(host, value);
+        public static PopupAlignment GetAlignment(AvaloniaObject host) => PopupAnchoringOptions.GetAlignment(host);
 
         // The point of the press on a button whose flyout has a place, in the coordinates of the window. It is null without a press.
         private static readonly AttachedProperty<Point?> PressPointProperty =
             AvaloniaProperty.RegisterAttached<Button, Point?>("PressPoint", typeof(PopupAnchoring));
-
-        // The edge of the button that an UnderButton card lines up with. Set it on the popup, the flyout or the context menu.
-        public static readonly AttachedProperty<PopupAlignment> AlignmentProperty =
-            AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupAlignment>("Alignment", typeof(PopupAnchoring));
-
-        public static void SetAlignment(AvaloniaObject host, PopupAlignment value) => host.SetValue(AlignmentProperty, value);
-        public static PopupAlignment GetAlignment(AvaloniaObject host) => host.GetValue(AlignmentProperty);
 
         // The one rule of a place on each host. A new Use replaces it.
         private static readonly ConditionalWeakTable<AvaloniaObject, PopupAnchoring> placed = new();
@@ -447,7 +440,7 @@ namespace CMiX.UI.Popups
             return null;
         }
 
-        private bool ShowsTip() => options != null && PopupTip.GetShows(options);
+        private bool ShowsTip() => PopupDecorations.ShowsTip(options);
 
         // The button shows the join: the class DropdownUpClass while the card is above it.
         private void JoinButton(Control button, PlacementResult result)
@@ -519,7 +512,7 @@ namespace CMiX.UI.Popups
 
             SetSide(child, result.Side);
             SetJoinedSide(child, joined);
-            if (CardOf(child) is { } card)
+            if (PopupDecorations.CardOf(child) is { } card)
             {
                 SetSide(card, result.Side);
                 SetJoinedSide(card, joined);
@@ -529,9 +522,9 @@ namespace CMiX.UI.Popups
             if (!child.MaxHeight.Equals(maxHeight))
                 child.MaxHeight = maxHeight;
 
-            ApplyWidth(child);
-            GiveTitle(child);
-            GiveTip(child, result);
+            PopupDecorations.ApplyWidth(child, place, frozenAnchor, options, Shadow);
+            PopupDecorations.GiveTitle(child, options);
+            PopupDecorations.GiveTip(child, result, options);
 
             if (followedChild != child)
             {
@@ -540,68 +533,6 @@ namespace CMiX.UI.Popups
                 followedChild = child;
                 child.LayoutUpdated += OnLayoutUpdated;
             }
-        }
-
-        // The content of a flyout is a card inside the presenter of the flyout. It reads the side itself, as a PopupCard does.
-        private static Control? CardOf(Control child) => (child as FlyoutPresenter)?.Content as Control;
-
-        // Gives the card the width of its place (see PopupWidth). The child holds the room of the shadow around the card.
-        private void ApplyWidth(Control child)
-        {
-            var least = ThemeResource.Get(child, "PopupMinWidth", 0d);
-            var most = ThemeResource.Get(child, "PopupMaxWidth", double.PositiveInfinity);
-            if (place == PopupPlace.UnderButton && frozenAnchor is { } button && options != null)
-            {
-                var leastWidth = PopupWidth.GetLeastWidth(options);
-                if (!double.IsNaN(leastWidth))
-                    least = leastWidth;
-
-                most = Math.Max(most, least);
-                if (PopupWidth.GetMatchesButton(options))
-                {
-                    least = button.Width;
-                    most = button.Width;
-                }
-            }
-
-            var room = Shadow.Left + Shadow.Right;
-            if (!child.MinWidth.Equals(least + room))
-                child.MinWidth = least + room;
-            if (!child.MaxWidth.Equals(most + room))
-                child.MaxWidth = most + room;
-        }
-
-        // A flyout is not a control, so its presenter shows the title that the use sets on the flyout (see PopupTitle).
-        private void GiveTitle(Control child)
-        {
-            if (options is not PopupFlyoutBase flyout || !flyout.IsSet(PopupTitle.TextProperty))
-                return;
-
-            var title = PopupTitle.GetText(flyout);
-            if (PopupTitle.GetText(child) != title)
-                PopupTitle.SetText(child, title);
-        }
-
-        // A flyout shows its tip on its PopupCard, a menu on its frame. An open without PopupTip.Shows hides the tip of the last open.
-        private void GiveTip(Control child, PlacementResult result)
-        {
-            if (CardOf(child) is PopupCard card)
-            {
-                if (ShowsTip())
-                    card.Place(result);
-                else
-                    card.HideTip();
-                return;
-            }
-
-            var frame = child as PopupFrame ?? child.GetVisualDescendants().OfType<PopupFrame>().FirstOrDefault();
-            if (frame == null)
-                return;
-
-            if (ShowsTip())
-                frame.Place(result);
-            else
-                frame.HideTip();
         }
 
         private void OnOpened(object? sender, EventArgs e)
@@ -631,7 +562,7 @@ namespace CMiX.UI.Popups
                 followedChild.ClearValue(Layoutable.MaxHeightProperty);
                 followedChild.ClearValue(Layoutable.MinWidthProperty);
                 followedChild.ClearValue(Layoutable.MaxWidthProperty);
-                if (CardOf(followedChild) is { } card)
+                if (PopupDecorations.CardOf(followedChild) is { } card)
                 {
                     card.ClearValue(SideProperty);
                     card.ClearValue(JoinedSideProperty);
