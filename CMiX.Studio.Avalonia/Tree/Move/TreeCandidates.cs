@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Drop;
+using CMiX.Studio.Avalonia.Tree.Layout;
+using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
+
+namespace CMiX.Studio.Avalonia.Tree.Move
+{
+    // One candidate per slot that the real drop takes for every row of the block, in tree order.
+    public sealed class TreeCandidates
+    {
+        private readonly TreeSlots slots;
+        private readonly TreeDropRules dropRules;
+        private readonly TreeSizes sizes;
+
+        public TreeCandidates(TreeSlots slots, TreeDropRules dropRules, TreeSizes sizes)
+        {
+            this.slots = slots;
+            this.dropRules = dropRules;
+            this.sizes = sizes;
+        }
+
+        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeRow source) => Of(snapshot, TreeBlock.Of(source));
+
+        public IReadOnlyList<TreeCandidate> Of(TreeSnapshot snapshot, TreeBlock block)
+        {
+            var counted = TreeCountedTree.Of(snapshot, block, sizes);
+            return SlotsOf(snapshot, block)
+                .Select(slot => CandidateOf(snapshot, counted, slot))
+                .OfType<TreeCandidate>()
+                .ToArray();
+        }
+
+        // The slots of the pressed row that the real drop takes for every row of the block.
+        public IReadOnlyList<TreeSlot> SlotsOf(TreeSnapshot snapshot, TreeBlock block)
+        {
+            if (block.Pressed.Node is not { } pressed)
+                return Array.Empty<TreeSlot>();
+
+            var nodes = block.Rows.Select(row => row.Node).OfType<TreeNode>().ToArray();
+            return slots.Of(snapshot, pressed).Where(slot => nodes.All(node => IsTakenByTheDrop(node, slot))).ToArray();
+        }
+
+        // The real drop refuses a move that shared items block, and a list can refuse an item.
+        private bool IsTakenByTheDrop(TreeNode source, TreeSlot slot) =>
+            dropRules.RefusalOf(source, slot.Target, slot.Position) == null && IsFreeFor(source, slot);
+
+        // A list that has the item already does not take it again, and a row does not land under itself.
+        private static bool IsFreeFor(TreeNode source, TreeSlot slot)
+        {
+            var list = slot.ListPlace.List;
+            var isNewInTheList = ReferenceEquals(source.Owner, list) || !list.ManagerData.Items.Contains(source.Item!);
+            var isBesideTheSource = ReferenceEquals(slot.Target, source) && slot.Position != DropPosition.Inside;
+            return isNewInTheList && (isBesideTheSource || !slot.Target.IsOrIsUnder(source));
+        }
+
+        // The moved tree is made only for the candidate that a drag shows.
+        private TreeCandidate? CandidateOf(TreeSnapshot snapshot, TreeCountedTree counted, TreeSlot slot) =>
+            counted.PlaceOf(slot) is { } place ? new TreeCandidate(slot, place, snapshot, counted.Block, sizes) : null;
+    }
+}

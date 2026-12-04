@@ -38,7 +38,7 @@ A `TreeNode` is one row. It wraps one `IControl` item of a `PrefabManager` list 
 
 ## The model half, folder `ViewModels/Tree`
 
-The subfolders `Nodes` (the node model and the groups), `Drop` (the drop rules) and `Add` (the add catalogue) are each one namespace. The pure core of the view is in `Layout`, `Move` and `Rows`, described in `../../Views/Tree/README.md`.
+`ProjectTree` and `TreeNode` stay in this folder. The root folder `Tree` holds `Nodes` (the kinds and the groups), `Drop` (the drop rules) and `Add` (the add catalogue), each one namespace. The pure core of the view is in `Layout`, `Move` and `Rows`, described in `../../Views/Tree/README.md`.
 
 The hub, `ProjectTree`, in six partial files:
 

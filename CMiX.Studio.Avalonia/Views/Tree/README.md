@@ -12,7 +12,7 @@ The modulators are not in the tree. The inspector of their owner shows and adds 
 - `PanelProjectTree` (folder `Views/Panels`) is the screen hub. It builds one `TreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its behaviors do the work.
 - `TreeViewState` holds what the view knows: the pointer is over the tree, the tree has the focus, a text box has the focus, the focus is in another panel, the panel has the focus. The view pushes these values. The hooks of `TreeViewSet` read them.
 
-## The pure core, folders `ViewModels/Tree/Layout`, `Move` and `Rows`
+## The pure core, folders `Tree/Layout`, `Tree/Move` and `Tree/Rows`
 
 The core has no Avalonia type. Most of it is records and static classes of pure functions.
 

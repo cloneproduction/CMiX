@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Collections.Generic;
+using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Move;
+using CMiX.Studio.Avalonia.Tree.Rows;
+
+namespace CMiX.Studio.Avalonia.Tree.Layout
+{
+    public sealed class TreeLayout
+    {
+        private readonly IReadOnlyDictionary<TreeRowKey, TreePlace> placeByKey;
+
+        private TreeLayout(IReadOnlyList<TreePlace> places, IReadOnlyDictionary<TreeRowKey, TreePlace> placeByKey, double totalHeight)
+        {
+            Places = places;
+            this.placeByKey = placeByKey;
+            TotalHeight = totalHeight;
+        }
+
+        public IReadOnlyList<TreePlace> Places { get; }
+
+        public double TotalHeight { get; }
+
+        // Null when the row is under a closed card or not in the snapshot.
+        public TreePlace? PlaceOf(TreeRowKey key) => placeByKey.GetValueOrDefault(key);
+
+        public static TreeLayout Of(TreeSnapshot snapshot, TreeSizes sizes)
+        {
+            var places = new List<TreePlace>();
+            AddPlaces(snapshot.Roots, sizes, places);
+            var placeByKey = places.ToDictionary(place => place.Key);
+            return new TreeLayout(places, placeByKey, TotalHeightOf(places.Count, sizes));
+        }
+
+        private static void AddPlaces(IEnumerable<TreeRow> rows, TreeSizes sizes, List<TreePlace> places)
+        {
+            foreach (var row in rows)
+            {
+                places.Add(PlaceOf(row, places.Count * sizes.Pitch, sizes));
+                if (row.IsExpanded)
+                    AddPlaces(row.Children, sizes, places);
+            }
+        }
+
+        private static TreePlace PlaceOf(TreeRow row, double y, TreeSizes sizes) =>
+            new(row.Key, y, sizes.RowHeight, TotalHeightOf(VisibleCountOf(row), sizes), row.Depth, row.Depth * sizes.Indent, row.Children.Count > 0);
+
+        private static int VisibleCountOf(TreeRow row) =>
+            1 + (row.IsExpanded ? row.Children.Sum(VisibleCountOf) : 0);
+
+        private static double TotalHeightOf(int rowCount, TreeSizes sizes) =>
+            rowCount == 0 ? 0 : rowCount * sizes.Pitch - sizes.Gap;
+    }
+}

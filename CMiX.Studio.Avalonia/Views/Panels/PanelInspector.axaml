@@ -10,7 +10,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree.Nodes"
+    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">

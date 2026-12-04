@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {

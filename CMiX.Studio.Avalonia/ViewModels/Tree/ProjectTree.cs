@@ -13,9 +13,8 @@ using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
+using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Drop;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree

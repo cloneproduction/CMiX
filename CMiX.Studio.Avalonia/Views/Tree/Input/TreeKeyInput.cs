@@ -7,9 +7,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 
 namespace CMiX.Studio.Avalonia.Views
 {

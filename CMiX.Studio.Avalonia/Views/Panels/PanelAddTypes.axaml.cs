@@ -10,8 +10,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace CMiX.Studio.Avalonia.Views.Panels

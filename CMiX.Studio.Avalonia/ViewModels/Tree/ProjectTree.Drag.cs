@@ -4,8 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
+using CMiX.Studio.Avalonia.Tree.Drop;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {

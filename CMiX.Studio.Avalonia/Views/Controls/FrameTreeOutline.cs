@@ -6,10 +6,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Converters;
+using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 
 namespace CMiX.Studio.Avalonia.Views.Controls
 {

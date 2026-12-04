@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {

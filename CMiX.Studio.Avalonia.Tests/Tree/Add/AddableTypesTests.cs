@@ -1,7 +1,7 @@
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
 

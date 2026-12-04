@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Collections.Generic;
+using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Layout;
+using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
+
+namespace CMiX.Studio.Avalonia.Tree.Move
+{
+    // The tree during a drag: the rows and the layout of the current candidate, the light of each row and the drop target.
+    public sealed class TreeDragLook
+    {
+        private readonly IReadOnlyDictionary<TreeRowKey, TreeRow> liveRows;
+        private readonly TreeLight light;
+        private readonly TreeBlock block;
+        private TreeRowKey? holder;
+        private bool isHolderRead;
+        private bool? isSameParent;
+
+        private TreeDragLook(TreeCandidate candidate, IReadOnlyList<TreeRow> rows, IReadOnlyDictionary<TreeRowKey, TreeRow> liveRows,
+            TreeLight light, TreeBlock block)
+        {
+            Candidate = candidate;
+            Rows = rows;
+            this.liveRows = liveRows;
+            this.light = light;
+            this.block = block;
+        }
+
+        public TreeCandidate Candidate { get; }
+
+        // The visible rows of the candidate. A row that the live tree does not have shows the node of its model.
+        public IReadOnlyList<TreeRow> Rows { get; }
+
+        public TreeLayout Layout => Candidate.Layout;
+
+        public TreeRowKey Dragged => Candidate.Place.Key;
+
+        // Null for a reorder in the same parent: the moving row shows the place.
+        public TreeNode? DropTarget => IsSameParent ? null : HolderNode;
+
+        public TreeNode? HolderNode => Holder is { } key ? liveRows.GetValueOrDefault(key)?.Node : null;
+
+        private bool IsSameParent => isSameParent ??= Equals(Dragged.Parent, block.Pressed.Key.Parent);
+
+        private TreeRowKey? Holder
+        {
+            get
+            {
+                if (!isHolderRead)
+                {
+                    holder = Candidate.LiveHolderIn(liveRows);
+                    isHolderRead = true;
+                }
+
+                return holder;
+            }
+        }
+
+        public static TreeDragLook Of(TreeLiveRows live, TreeRow source, TreeCandidate candidate, TreeLight light) =>
+            Of(live, TreeBlock.Of(source), candidate, light);
+
+        public static TreeDragLook Of(TreeLiveRows live, TreeBlock block, TreeCandidate candidate, TreeLight light)
+        {
+            var rows = candidate.Snapshot.VisibleRows().Select(row => row.Node != null ? row : row with { Node = live.NodeOf(row.Key.Model) }).ToArray();
+            return new TreeDragLook(candidate, rows, live.ByKey, light, block);
+        }
+
+        // A row that the live tree does not have is new in the candidate: the moved row or its list. It stays bright.
+        public TreeRowLight LightOf(TreeRowKey key)
+        {
+            if (key.Equals(Dragged) || IsOtherRowOfTheBlock(key))
+                return TreeRowLight.Dragged;
+
+            return liveRows.ContainsKey(key) && !light.IsBright(key) ? TreeRowLight.Dimmed : TreeRowLight.Rest;
+        }
+
+        // The other rows of the block land next to the pressed row, under the same parent.
+        private bool IsOtherRowOfTheBlock(TreeRowKey key) =>
+            block.Rows.Count > 1 && Equals(key.Parent, Dragged.Parent) && block.Rows.Any(row => ReferenceEquals(row.Key.Model, key.Model));
+    }
+}

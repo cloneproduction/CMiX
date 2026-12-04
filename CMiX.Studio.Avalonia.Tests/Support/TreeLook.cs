@@ -7,7 +7,6 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;

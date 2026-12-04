@@ -3,9 +3,8 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.UI.FileDrop;
 

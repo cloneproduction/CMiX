@@ -8,7 +8,6 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Converters
 {

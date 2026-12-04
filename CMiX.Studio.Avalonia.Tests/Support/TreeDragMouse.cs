@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Move;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {

@@ -5,8 +5,8 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.UI.ColorMath;
 
 namespace CMiX.Studio.Avalonia.Themes

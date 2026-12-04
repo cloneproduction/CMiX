@@ -4,8 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
+using CMiX.Studio.Avalonia.Tree.Layout;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Layout

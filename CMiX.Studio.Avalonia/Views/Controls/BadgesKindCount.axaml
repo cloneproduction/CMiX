@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.ViewModels.Tree.Nodes"
+    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     ClipToBounds="False">
 
