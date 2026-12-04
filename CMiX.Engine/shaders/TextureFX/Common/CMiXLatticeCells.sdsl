@@ -22,9 +22,10 @@ shader CMiXLatticeCells
         float rh = size * rowHeight;
         float best = 1e9;
         LatticeHit hit = (LatticeHit)0;
+        // The rows below and above too: on a flat staggered row the nearest center can be in the next row.
         float j0 = floor(g.y / rh);
-        for (int dj = 0; dj <= 1; dj++)
-        for (int di = 0; di <= 1; di++)
+        for (int dj = -1; dj <= 2; dj++)
+        for (int di = -1; di <= 2; di++)
         {
             float j = j0 + dj;
             float off = frac(j * stagger) * size;
