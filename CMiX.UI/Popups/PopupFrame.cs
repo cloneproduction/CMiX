@@ -8,7 +8,7 @@ using Avalonia.Controls.Primitives;
 
 namespace CMiX.UI.Popups
 {
-    // The frame of every popup and menu: an outlined rounded panel with padding, in a room of ShadowMargin.
+    // Holds a menu or a popup of rows: the popup padding, a Tab loop, and a tip that PopupAnchoring places.
     public class PopupFrame : ContentControl
     {
         // The room around the visible panel, for the tip of a card. The popup is this much larger than the panel on every side.

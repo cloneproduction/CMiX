@@ -6,9 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Popups
 {
-    // The surface of every popup of CMiX: the room around the fill, the fill, its outline and the corners.
-    // PopupFrame, PopupCard and DropdownFrame show it. Each of them keeps its own placement.
-    // Padding is the room around the content. PositionedControl.Position gives the corners of the fill.
+    // Draws a popup: the room for the tip, the fill, the outline, the corners and the title row.
     public class PopupSurface : ContentControl
     {
         // The room around the fill: the tip of a card lies in it.

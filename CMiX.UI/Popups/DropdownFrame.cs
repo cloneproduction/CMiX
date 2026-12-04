@@ -6,7 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Popups
 {
-    // The frame of a dropdown panel, with the look of DropdownFrame.axaml.
+    // Holds the dropdown of a toggle: it joins the toggle at the side that PopupAnchoring gives, and has no tip.
     public class DropdownFrame : ContentControl
     {
         protected override Type StyleKeyOverride => typeof(DropdownFrame);

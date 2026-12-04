@@ -8,9 +8,7 @@ using Avalonia.Controls.Primitives;
 
 namespace CMiX.UI.Popups
 {
-    // The content of a tooltip or of a panel: a dark card with a thin border, the room of the shadow around it, and an optional tip
-    // that points at the anchor. The popup that holds it needs no frame of its own.
-    // The popup placement (see PopupAnchoring) tells the card where its tip goes: call Place with the result.
+    // Holds a tooltip or a panel of text: its own padding and colours, and a tip in the colour of the card.
     public class PopupCard : ContentControl
     {
         public static readonly StyledProperty<PopupSide> TipEdgeProperty =
