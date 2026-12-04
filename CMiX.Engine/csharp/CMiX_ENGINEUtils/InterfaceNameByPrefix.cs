@@ -7,9 +7,6 @@ using System.Text;
 
 namespace CMiX_ENGINEUtils
 {
-
-    using System;
-
     namespace CMiX_ENGINEUtils
     {
         /// <summary>
