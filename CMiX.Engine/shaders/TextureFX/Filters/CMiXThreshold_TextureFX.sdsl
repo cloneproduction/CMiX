@@ -1,5 +1,7 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Reads one value of each pixel, selects the band from Low to High, and colors the band with the ramp on Input 2")]
+// The form of the list is the form of GlowMain_Internal in VL.Stride.TextureFX. The compile in vvvv checks the name Ramp.
+[WantsMips("Texture0, Ramp")]
 shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, CMiXGradientLookup
 {
     [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
