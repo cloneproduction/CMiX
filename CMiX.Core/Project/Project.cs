@@ -63,7 +63,6 @@ namespace CMiX.Core.Compositing
             PrefabService.Visibility.ID = ManagerIDs.ProjectPrefabServiceVisibility;
             PrefabService.Solo.ID = ManagerIDs.ProjectPrefabServiceSolo;
             MasterBeat.FromModel(m.MasterBeat);
-            MasterBeat.ID = ManagerIDs.MasterBeat;
             OutputMappingManager.FromModel(m.OutputMappingManager);
 
             // A Redis modulator selects an address, so the addresses come before the compositions.

@@ -34,7 +34,6 @@ namespace CMiX.Core.Animations
             BeatIndex.SetDefaults();
             Pause.SetDefaults();
 
-            ID = ManagerIDs.MasterBeat;
             _undoManager = undoManager;
 
             Period.PropertyChanged += (s, e) =>
@@ -47,11 +46,6 @@ namespace CMiX.Core.Animations
             Period.Activate();
             BeatIndex.Activate();
             Pause.Activate();
-            Index.ID = ManagerIDs.Index;
-            Period.ID = ManagerIDs.Period;
-            BeatIndex.ID = ManagerIDs.BeatIndex;
-            Pause.ID = ManagerIDs.Pause;
-            Resync.ID = ManagerIDs.Resync;
         }
 
         private readonly UndoManager _undoManager;
@@ -233,6 +227,19 @@ namespace CMiX.Core.Animations
             {
                 ApplyPeriod(Period.Value);
             }
+
+            PinIds();
+        }
+
+        // The VL patch and the saved projects read these ids, so a loaded model never replaces them.
+        private void PinIds()
+        {
+            ID = ManagerIDs.MasterBeat;
+            Index.ID = ManagerIDs.Index;
+            Period.ID = ManagerIDs.Period;
+            BeatIndex.ID = ManagerIDs.BeatIndex;
+            Pause.ID = ManagerIDs.Pause;
+            Resync.ID = ManagerIDs.Resync;
         }
     }
 }
