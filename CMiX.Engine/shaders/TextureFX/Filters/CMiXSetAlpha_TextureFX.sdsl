@@ -62,7 +62,11 @@ shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
         s *= Opacity.Compute();
 
         float a = saturate(JoinAlpha(src.a, s, AlphaBlend));
-        float w = pow(max(a, 1e-6), Premultiply.Compute());
+        // At alpha 0 the color stays as it is: an un-premultiply by 0 makes no color.
+        float w = 1;
+        if (a > 0)
+            w = pow(a, Premultiply.Compute());
+
         return float4(src.rgb * w, a);
     }
 };

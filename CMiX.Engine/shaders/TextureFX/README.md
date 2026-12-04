@@ -303,7 +303,7 @@ The patch must check this: a default texture that the node binds has a size, and
 | Preset | Alpha From Space | Read | Invert | Opacity | Alpha Blend | Premultiply | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|
 | SetAlpha | Tile, a mask on Input 2 | Luma | 0 | 1 | Normal | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the HSL lightness on linear values, and Invert is 0 in place of the old default true. The old node multiplied the alpha: Alpha Blend Multiply gives the old look, Normal replaces the alpha |
-| UnPremultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | -1 | Normal | (1, 1, 1, 1) | The alpha is kept above 1e-6, so a pixel with alpha 0 gives no division by zero |
+| UnPremultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | -1 | Normal | (1, 1, 1, 1) | A pixel with alpha 0 keeps its color, so it gives no division by zero |
 | Premultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | 1 | Normal | (1, 1, 1, 1) | The color is multiplied by the final alpha only when the user asks, so the layer composite gets straight alpha by default |
 
 ### Keying
