@@ -29,6 +29,7 @@
                                 <StackPanel
                                     Name="PART_Title"
                                     DockPanel.Dock="Top"
+                                    Background="Transparent"
                                     Spacing="{DynamicResource SpacingItem}"
                                     IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                                     <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource GapEndMD}">
