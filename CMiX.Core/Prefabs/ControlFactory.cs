@@ -162,8 +162,8 @@ namespace CMiX.Core.Prefabs
         {
             if (control is not IPrefab prefab) return;
 
-            var label = StringHelper.LabelOf(control.GetType());
-            var typeName = label != null ? label + " Modifier" : StringHelper.PascalCaseToDisplay(control.GetType().Name);
+            var label = TypeDisplayName.LabelOf(control.GetType());
+            var typeName = label != null ? label + " Modifier" : TypeDisplayName.PascalCaseToDisplay(control.GetType().Name);
 
             using var suppression = prefab.PrefabService.Name.SuppressSending();
             _applyingName = true;
@@ -193,18 +193,6 @@ namespace CMiX.Core.Prefabs
             {
                 _applyingName = false;
             }
-        }
-
-        public static class StringHelper
-        {
-            // The ModifierLabel of a type, or null when it has none.
-            public static string LabelOf(Type type) =>
-                System.Reflection.CustomAttributeExtensions.GetCustomAttribute<ModifierLabelAttribute>(type)?.Label;
-
-            public static string PascalCaseToDisplay(string name) =>
-                System.Text.RegularExpressions.Regex.Replace(
-                    System.Text.RegularExpressions.Regex.Replace(name, @"(\P{Ll})(\P{Ll}\p{Ll})", "$1 $2"),
-                    @"(\p{Ll})(\P{Ll})", "$1 $2");
         }
     }
 }

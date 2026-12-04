@@ -486,7 +486,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void LabelOf_TheComposableVisibilityModifier_IsVisibility()
         {
-            Assert.Equal("Visibility", ControlFactory.StringHelper.LabelOf(typeof(ComposableVisibilityModifier)));
+            Assert.Equal("Visibility", TypeDisplayName.LabelOf(typeof(ComposableVisibilityModifier)));
         }
 
         [Fact]

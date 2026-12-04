@@ -54,7 +54,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
         // A modifier or a modulator drops the word Modifier or Modulator: TranslateModifier gives Translate.
         public static string LabelOf(Type type)
         {
-            if (ControlFactory.StringHelper.LabelOf(type) is { } label)
+            if (TypeDisplayName.LabelOf(type) is { } label)
                 return label;
 
             var name = type.Name;
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 }
             }
 
-            return ControlFactory.StringHelper.PascalCaseToDisplay(name);
+            return TypeDisplayName.PascalCaseToDisplay(name);
         }
 
         public static AddEntry ContentEntryOf(Type type)
