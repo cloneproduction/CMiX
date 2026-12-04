@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Lists;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

@@ -3,9 +3,10 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
@@ -31,7 +32,7 @@
             IsExpanded="{Binding TextureModifierManager.IsExpanded, FallbackValue=False}">
 
             <ui:ExpanderIndented.Toggles>
-                <Controls:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
+                <Lists:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
             </ui:ExpanderIndented.Toggles>
 
             <Controls:ModifierManager
@@ -40,7 +41,7 @@
                 Category="Filter"
                 DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}">
                 <Controls:ModifierManager.AddContent>
-                    <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
+                    <Panels:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
                 </Controls:ModifierManager.AddContent>
             </Controls:ModifierManager>
 

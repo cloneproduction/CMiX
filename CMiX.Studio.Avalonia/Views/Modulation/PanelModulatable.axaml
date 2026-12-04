@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core">
 
     <HeaderedContentControl.Styles>
@@ -19,7 +19,7 @@
                                PanelBackground="{DynamicResource SurfaceCardBrush}" 
                                DataContext="{Binding ModulatorManager}">
             <Controls:ModifierManager.AddContent>
-                <Managers:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
+                <Panels:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
             </Controls:ModifierManager.AddContent>
         </Controls:ModifierManager>
     </HeaderedContentControl.Header>

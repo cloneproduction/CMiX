@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Lists
 {
     // The hide toggle of a list, on a group row of the tree and on a list section. It sets Manager.Hidden: the engine draws nothing of the list.
     public partial class ToggleButtonListHide : UserControl

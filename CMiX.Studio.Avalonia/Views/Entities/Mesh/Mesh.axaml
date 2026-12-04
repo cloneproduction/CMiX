@@ -6,8 +6,9 @@
     xmlns:ViewModels="clr-namespace:CMiX.Core;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
+    xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -96,17 +97,17 @@
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
-                <Controls:SelectorPrefab
+                <Lists:SelectorPrefab
                     DataContext="{Binding ExplodeTriangleTextureManager}"
                     ItemsSource="{Binding ControlRepository.Textures}">
-                    <Controls:SelectorPrefab.AddContent>
+                    <Lists:SelectorPrefab.AddContent>
                         <ui:ToggleButtonPopup Caption="New Control Texture">
                             <ui:ToggleButtonPopup.PopupContent>
-                                <Managers:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                                <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                             </ui:ToggleButtonPopup.PopupContent>
                         </ui:ToggleButtonPopup>
-                    </Controls:SelectorPrefab.AddContent>
-                </Controls:SelectorPrefab>
+                    </Lists:SelectorPrefab.AddContent>
+                </Lists:SelectorPrefab>
 
                 <Border IsVisible="{Binding ExplodeTriangleTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
                     <Views:Texture DataContext="{Binding ExplodeTriangleTextureManager.SelectedItem}" />
@@ -129,19 +130,19 @@
                   Value="{Binding Value}"
                   ResetCommand="{Binding ResetCommand}" />
 
-                <Controls:SelectorPrefab
+                <Lists:SelectorPrefab
                     Margin="0"
                     DataContext="{Binding DisplacementTextureManager}"
                     ItemsSource="{Binding ControlRepository.Textures}">
                   
-                    <Controls:SelectorPrefab.AddContent>
+                    <Lists:SelectorPrefab.AddContent>
                         <ui:ToggleButtonPopup Caption="New Control Texture">
                             <ui:ToggleButtonPopup.PopupContent>
-                                <Managers:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                                <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                             </ui:ToggleButtonPopup.PopupContent>
                         </ui:ToggleButtonPopup>
-                    </Controls:SelectorPrefab.AddContent>
-                </Controls:SelectorPrefab>
+                    </Lists:SelectorPrefab.AddContent>
+                </Lists:SelectorPrefab>
 
                 <Border IsVisible="{Binding DisplacementTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
                     <Views:Texture DataContext="{Binding DisplacementTextureManager.SelectedItem}" />

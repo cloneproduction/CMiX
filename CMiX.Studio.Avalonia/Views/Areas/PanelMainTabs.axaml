@@ -11,7 +11,7 @@
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers">
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
 
     <!-- The tabs of the app. The DataContext is the MainViewModel.
          A side panel can show this (see PanelSide). -->
@@ -56,56 +56,56 @@
 
             </TabItem>
 
-            <Managers:TabRepository
+            <Lists:TabRepository
                 DataContext="{Binding TextureManager}"
                 Icon="Texture"
                 ItemsSource="{Binding ControlRepository.Textures}"
                 ToolTipText="Textures">
-                <Managers:TabRepository.AddContent>
+                <Lists:TabRepository.AddContent>
                     <ui:ToggleButtonPopup Caption="New Texture">
                         <ui:ToggleButtonPopup.PopupContent>
-                            <Managers:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+                            <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                         </ui:ToggleButtonPopup.PopupContent>
                     </ui:ToggleButtonPopup>
-                </Managers:TabRepository.AddContent>
-                <Managers:TabRepository.EditingPanel>
+                </Lists:TabRepository.AddContent>
+                <Lists:TabRepository.EditingPanel>
                     <Views:Texture />
-                </Managers:TabRepository.EditingPanel>
-            </Managers:TabRepository>
+                </Lists:TabRepository.EditingPanel>
+            </Lists:TabRepository>
 
-            <Managers:TabRepository
+            <Lists:TabRepository
                 DataContext="{Binding CameraManager}"
                 Icon="Camera"
                 ItemsSource="{Binding ControlRepository.Cameras}"
                 RowMenu="Repository"
                 ToolTipText="Cameras">
-                <Managers:TabRepository.AddContent>
+                <Lists:TabRepository.AddContent>
                     <Button
                         Command="{Binding AddItemCommand}"
                         CommandParameter="{x:Type Cameras:Camera}"
                         Content="New Camera" />
-                </Managers:TabRepository.AddContent>
-                <Managers:TabRepository.EditingPanel>
+                </Lists:TabRepository.AddContent>
+                <Lists:TabRepository.EditingPanel>
                     <Views:Camera />
-                </Managers:TabRepository.EditingPanel>
-            </Managers:TabRepository>
+                </Lists:TabRepository.EditingPanel>
+            </Lists:TabRepository>
 
-            <Managers:TabRepository
+            <Lists:TabRepository
                 DataContext="{Binding LightManager}"
                 Icon="MeshLight"
                 ItemsSource="{Binding ControlRepository.Lights}"
                 RowMenu="Repository"
                 ToolTipText="Lights">
-                <Managers:TabRepository.AddContent>
+                <Lists:TabRepository.AddContent>
                     <Button
                         Command="{Binding AddItemCommand}"
                         CommandParameter="{x:Type Lights:LightEntity}"
                         Content="New Light" />
-                </Managers:TabRepository.AddContent>
-                <Managers:TabRepository.EditingPanel>
+                </Lists:TabRepository.AddContent>
+                <Lists:TabRepository.EditingPanel>
                     <Views:LightEntity />
-                </Managers:TabRepository.EditingPanel>
-            </Managers:TabRepository>
+                </Lists:TabRepository.EditingPanel>
+            </Lists:TabRepository>
 
             <TabItem Theme="{StaticResource TabItemHorizontal}">
 

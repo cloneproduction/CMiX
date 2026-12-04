@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Managers
+namespace CMiX.Studio.Avalonia.Views.Settings
 {
     public partial class PanelOutputMappings : UserControl
     {

@@ -200,7 +200,7 @@ Names that collide:
 | **Command** | `...Command` is for XAML and `...UndoCommand` is an undo step. |
 | **Visible, Visibility, Hidden** | `PrefabService.Visibility`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
 | **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `MainViewModel` owns. |
-| **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Controls/SelectorPrefab` is another control, used in the `Mesh` view. |
+| **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Lists/SelectorPrefab` is another control, used in the `Mesh` view. |
 | **Delete** | The rule says no `Delete` in code. The tree has `RemoveItemCommand`. Only a menu header or a button says Delete. |
 
 ## 5. Rule violations

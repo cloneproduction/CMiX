@@ -20,7 +20,7 @@ using CMiX.UI.Menus;
 using CMiX.UI.Modes;
 using CMiX.UI.Popups;
 
-namespace CMiX.Studio.Avalonia.Views.Managers
+namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // The menu of a row of a list of prefabs, in the look of the other menus (see ContextMenuTitled). It starts
     // with the name of the item and acts on the item of the row, not on the selected item.

@@ -11,7 +11,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.Studio.Avalonia.Views.Lists;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;

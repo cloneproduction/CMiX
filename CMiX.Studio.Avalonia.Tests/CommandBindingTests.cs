@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void TheSelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
         {
             var manager = LayerManagerWithItems(2);
-            var view = new Views.Controls.SelectorPrefab { DataContext = manager, ItemsSource = manager.ManagerData.Items };
+            var view = new Views.Lists.SelectorPrefab { DataContext = manager, ItemsSource = manager.ManagerData.Items };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "deleteItemButton");
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheListPrefabSlot_HoldsTheMoveAndRemoveCommands()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            var view = new Views.Managers.ListPrefabSlot { DataContext = manager };
+            var view = new Views.Lists.ListPrefabSlot { DataContext = manager };
             Show(view);
             var reorder = (ManagerReorder)manager.ManagerReorder;
 
@@ -175,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheRepositoryList_HoldsTheRemoveEverywhereCommand()
         {
             var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            var view = new Views.Managers.ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
+            var view = new Views.Lists.ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
             Show(view);
 
             var list = view.GetVisualDescendants().OfType<ListBoxRepository>().Single();
@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void SettingsSync_ConnectButton_HoldsTheConnectCommand()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
-            var view = new Views.SettingsSync { DataContext = viewModel };
+            var view = new Views.Settings.SettingsSync { DataContext = viewModel };
             Show(view);
             view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
@@ -201,7 +201,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void SettingsSync_ResolveSyncRows_HoldThePushAndPullCommands()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
-            var view = new Views.SettingsSync { DataContext = viewModel };
+            var view = new Views.Settings.SettingsSync { DataContext = viewModel };
             Show(view);
             var syncButton = view.FindControl<Button>("syncButton")!;
             syncButton.Flyout!.ShowAt(syncButton);

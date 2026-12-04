@@ -4,9 +4,10 @@
 using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
+using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Managers
+namespace CMiX.Studio.Avalonia.Views.Lists
 {
     public partial class ListRepository : UserControl
     {

@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace CMiX.Studio.Avalonia.Views.Managers
+namespace CMiX.Studio.Avalonia.Views.Panels
 {
     public partial class PanelAddTypes : UserControl
     {

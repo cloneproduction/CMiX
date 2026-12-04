@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Views
     // folder. The child namespaces in ExcludedNamespaces hold support controls, not views.
     public class ViewModelToViewTemplate : IDataTemplate
     {
-        private static readonly string[] ExcludedNamespaces = { "Areas", "Controls", "Dialogs", "Managers", "Menus", "Modulation", "Panels", "Windows" };
+        private static readonly string[] ExcludedNamespaces = { "Areas", "Controls", "Dialogs", "Lists", "Menus", "Modulation", "Panels", "Settings", "Windows" };
 
         private readonly Assembly _viewsAssembly;
         private readonly string _rootNamespace;

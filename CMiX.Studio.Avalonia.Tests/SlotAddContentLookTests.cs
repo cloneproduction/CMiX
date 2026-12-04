@@ -11,7 +11,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;

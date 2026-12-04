@@ -13,6 +13,7 @@ using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Menus;
 using Microsoft.Extensions.DependencyInjection;

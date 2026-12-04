@@ -3,19 +3,18 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+    xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Settings">
 
     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
 
         <StackPanel Spacing="{DynamicResource SpacingItem}">
 
             <ui:ExpanderIndented Header="Output Mappings">
-                <Managers:PanelOutputMappings DataContext="{Binding Project.OutputMappingManager}" />
+                <Settings:PanelOutputMappings DataContext="{Binding Project.OutputMappingManager}" />
             </ui:ExpanderIndented>
 
             <ui:ExpanderIndented Header="Redis Addresses">
-                <Managers:PanelRedisAddresses DataContext="{Binding Project.RedisAddressRegistry}" />
+                <Settings:PanelRedisAddresses DataContext="{Binding Project.RedisAddressRegistry}" />
             </ui:ExpanderIndented>
 
             <!-- Saved in studio-settings.json at once (see InterfaceState). -->
@@ -30,7 +29,7 @@
                 Header="Shortcuts"
                 IsExpanded="{Binding SettingsShortcut.IsSectionOpen, Mode=TwoWay}"
                 ui:BringIntoView.When="{Binding SettingsShortcut.IsSectionOpen}">
-                <Views:SettingsShortcut DataContext="{Binding SettingsShortcut}" />
+                <Settings:SettingsShortcut DataContext="{Binding SettingsShortcut}" />
             </ui:ExpanderIndented>
 
         </StackPanel>

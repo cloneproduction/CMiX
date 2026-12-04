@@ -6,7 +6,6 @@
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignHeight="500"
@@ -58,7 +57,7 @@
             DataContext="{Binding ModulatorManager}">
             <Controls:ModifierManager.AddContent>
 
-              <Managers:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
+              <Panels:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
 
             </Controls:ModifierManager.AddContent>
           </Controls:ModifierManager>

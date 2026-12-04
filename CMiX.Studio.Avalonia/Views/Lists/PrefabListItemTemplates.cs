@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Markup.Xaml;
 
-namespace CMiX.Studio.Avalonia.Views.Managers
+namespace CMiX.Studio.Avalonia.Views.Lists
 {
     // Loads the templates of PrefabListItemTemplates.axaml once, in order: a derived type comes before its base type.
     public class PrefabListItemTemplates : IDataTemplate
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
         private static DataTemplates LoadTemplates()
         {
-            var uri = new Uri("avares://CMiX.Studio.Avalonia/Views/Managers/PrefabListItemTemplates.axaml");
+            var uri = new Uri("avares://CMiX.Studio.Avalonia/Views/Lists/PrefabListItemTemplates.axaml");
             return (DataTemplates)AvaloniaXamlLoader.Load(uri, null);
         }
     }

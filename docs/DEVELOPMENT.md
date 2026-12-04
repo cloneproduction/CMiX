@@ -74,8 +74,8 @@ its Reset menu then has a Reset All row. `ValueBindingTests` fails when a
 `ViewModelToViewTemplate` finds the view of a model by name. The view has the type
 name of the model, for example `Blur` for the model `Blur`. It looks at the
 controls in the namespace `CMiX.Studio.Avalonia.Views` and in its child
-namespaces. The child namespaces `Areas`, `Controls`, `Dialogs`, `Managers`, `Menus`, `Modulation`, `Panels` and
-`Windows` hold support controls, so the locator skips them. Two views with the same name
+namespaces. The child namespaces `Areas`, `Controls`, `Dialogs`, `Lists`, `Menus`, `Modulation`, `Panels`,
+`Settings` and `Windows` hold support controls, so the locator skips them. Two views with the same name
 make the locator throw, and the message names both types.
 
 The domain views keep the one namespace `CMiX.Studio.Avalonia.Views`, whatever the
@@ -91,9 +91,12 @@ folder. A view can move to another folder without a change to its namespace or i
 - `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
 - `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
   and the project tree view `PanelProjectTree`.
-- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolders `Input` (the behaviors), `Toolbar` and `Add` follow the job. The model half is in `ViewModels/Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
-- `Views/Controls`: the Studio controls that are not views, for example the
-  SelectorPrefab, the row of the tree `RowTree` and the parts of a view (`MeshBox`, `TabLayerCamera`).
+- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolders `Input` (the behaviors) and `Add` follow the job. The model half is in `ViewModels/Tree`, one subfolder and one namespace per job: `Nodes`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
+- `Views/Lists`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
+- `Views/Menus`: the main menu and the row menu `PrefabRowMenu`.
+- `Views/Settings`: the settings panels, for example `SettingsSync` and `PanelOutputMappings`.
+- `Views/Controls`: the Studio controls that are not views, for example the row of the tree
+  `RowTree` and the parts of a view (`MeshBox`, `TabLayerCamera`).
   The generic controls are in CMiX.UI.
 
 The names of the views and the controls follow the order rule in `.claude/CLAUDE.md`, section Names: the kind first, then the thing.

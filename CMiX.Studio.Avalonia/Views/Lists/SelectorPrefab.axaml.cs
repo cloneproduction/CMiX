@@ -10,7 +10,7 @@ using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Lists
 {
     public partial class SelectorPrefab : UserControl
     {

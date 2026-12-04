@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;

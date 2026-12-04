@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Views.Managers
+namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // A row that adds one thing, at the top of the menu of a row (see PrefabRowMenu).
     // The id has the prefix of the menu, such as "row.add-composition".

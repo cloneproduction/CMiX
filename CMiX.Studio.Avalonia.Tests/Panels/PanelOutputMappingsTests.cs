@@ -11,7 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.Studio.Avalonia.Views.Settings;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Collection;
 using Microsoft.Extensions.DependencyInjection;

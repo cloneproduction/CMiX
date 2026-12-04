@@ -7,7 +7,6 @@
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
@@ -120,7 +119,7 @@
                         <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
                             <Controls:ModifierManager Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
                                 <Controls:ModifierManager.AddContent>
-                                    <Managers:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
+                                    <Panels:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
                                 </Controls:ModifierManager.AddContent>
                             </Controls:ModifierManager>
                         </Border>
@@ -130,7 +129,7 @@
                         <Border Padding="{DynamicResource PaddingSection}">
                             <Controls:ModifierManager Caption="Add Filter" Category="Filter" DataContext="{Binding Manager}">
                                 <Controls:ModifierManager.AddContent>
-                                    <Managers:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
+                                    <Panels:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
                                 </Controls:ModifierManager.AddContent>
                             </Controls:ModifierManager>
                         </Border>

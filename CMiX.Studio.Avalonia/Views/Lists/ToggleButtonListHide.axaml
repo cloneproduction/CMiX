@@ -1,14 +1,14 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.ToggleButtonListHide"
+    x:Class="CMiX.Studio.Avalonia.Views.Lists.ToggleButtonListHide"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls">
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
 
     <!-- Checked means hidden. The items of the list keep their own visibility. -->
     <ToggleButton
         x:Name="groupHideToggle"
         Focusable="False"
-        IsChecked="{Binding $parent[Controls:ToggleButtonListHide].Manager.Hidden.Value}"
+        IsChecked="{Binding $parent[Lists:ToggleButtonListHide].Manager.Hidden.Value}"
         Theme="{DynamicResource ToggleButtonVisibility}" />
 
 </UserControl>

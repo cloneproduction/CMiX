@@ -1,10 +1,10 @@
 ﻿<TabItem
-    x:Class="CMiX.Studio.Avalonia.Views.Managers.TabRepository"
+    x:Class="CMiX.Studio.Avalonia.Views.Lists.TabRepository"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     x:Name="tabRepository"
     Theme="{StaticResource TabItemHorizontal}">
 
@@ -28,7 +28,7 @@
 
     <ScrollViewer DataContext="{Binding DataContext, ElementName=tabRepository}" Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
         <Border Background="Transparent">
-            <Managers:ListRepository
+            <Lists:ListRepository
                 ItemsSource="{Binding ItemsSource, ElementName=tabRepository}"
                 RowMenu="{Binding RowMenu, ElementName=tabRepository}"
                 AddContent="{Binding AddContent, ElementName=tabRepository}"

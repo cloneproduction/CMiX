@@ -3,9 +3,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -14,19 +13,19 @@
 
     <ui:StackPanelSections>
 
-      <Controls:SelectorPrefab
+      <Lists:SelectorPrefab
         DataContext="{Binding TextureSelector}"
         ItemsSource="{Binding ControlRepository.Textures}">
 
-        <Controls:SelectorPrefab.AddContent>
+        <Lists:SelectorPrefab.AddContent>
           <ui:ToggleButtonPopup Caption="New Control Texture">
             <ui:ToggleButtonPopup.PopupContent>
-              <Managers:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
+              <Panels:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
             </ui:ToggleButtonPopup.PopupContent>
           </ui:ToggleButtonPopup>
-        </Controls:SelectorPrefab.AddContent>
+        </Lists:SelectorPrefab.AddContent>
 
-      </Controls:SelectorPrefab>
+      </Lists:SelectorPrefab>
       
         <Modulation:Vector2Modulatable
             Caption="Offset"

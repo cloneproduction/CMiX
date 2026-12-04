@@ -1,9 +1,9 @@
 ﻿<UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Managers.ListPrefabSlot"
+    x:Class="CMiX.Studio.Avalonia.Views.Lists.ListPrefabSlot"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers"
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     x:Name="listPrefabSlot"    
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -18,7 +18,7 @@
             SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
             <ui:ListBoxCMiX.DataTemplates>
-                <Managers:PrefabListItemTemplates />
+                <Lists:PrefabListItemTemplates />
             </ui:ListBoxCMiX.DataTemplates>
         </ui:ListBoxCMiX>
 

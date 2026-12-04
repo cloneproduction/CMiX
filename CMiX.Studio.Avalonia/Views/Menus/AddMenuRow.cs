@@ -7,7 +7,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using CMiX.UI.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Managers
+namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // The Add row of a menu. It opens the Add panel beside the menu, with the groups that Groups gives when the row opens it.
     // One panel can serve many menus, because only one menu is open at a time.

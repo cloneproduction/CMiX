@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [InlineData(typeof(CMiX.Core.Compositing.Layer))]
         public void Show_TheAddList_OffersAlphaAndVisibility(System.Type owner)
         {
-            var panel = new Views.Managers.PanelAddTypes { PanelOwner = owner };
+            var panel = new Views.Panels.PanelAddTypes { PanelOwner = owner };
             var window = windows.Add(new Window { Content = panel, Width = 400, Height = 400 });
             window.Show();
             Dispatcher.UIThread.RunJobs();

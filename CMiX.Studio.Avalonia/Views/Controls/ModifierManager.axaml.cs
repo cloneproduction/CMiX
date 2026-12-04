@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
-using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Popups;
 using CMiX.UI.VisualTree;

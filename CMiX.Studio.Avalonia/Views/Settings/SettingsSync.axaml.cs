@@ -8,7 +8,7 @@ using Avalonia.Interactivity;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.ViewModels;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Settings
 {
     public partial class SettingsSync : UserControl
     {
