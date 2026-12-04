@@ -9,9 +9,9 @@ namespace CMiX.Studio.Avalonia.Adapters
     // The undo capture of one toggle stroke. Dispose makes one undo step. Revert undoes the stroke and leaves no step.
     public sealed class StrokeUndoScope : IStrokeScope
     {
-        private readonly UndoManager.CaptureScope _capture;
+        private readonly CaptureScope _capture;
 
-        public StrokeUndoScope(UndoManager.CaptureScope capture)
+        public StrokeUndoScope(CaptureScope capture)
         {
             _capture = capture;
         }

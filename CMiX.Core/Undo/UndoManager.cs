@@ -83,7 +83,7 @@ namespace CMiX.Core.Undo
         // Nestable: only the outermost capture scope pushes the captured commands as one step.
         private void BeginCapture() => _captureStarts.Push(_captured.Count);
 
-        private void EndCaptureAt(int depth)
+        internal void EndCaptureAt(int depth)
         {
             if (!TryCloseScope(depth, out _)) return;
             if (_captureStarts.Count > 0) return;
@@ -103,7 +103,7 @@ namespace CMiX.Core.Undo
             return true;
         }
 
-        private void RevertCaptureAt(int depth)
+        internal void RevertCaptureAt(int depth)
         {
             if (!TryCloseScope(depth, out var start)) return;
             var reverted = _captured.GetRange(start, _captured.Count - start);
@@ -195,22 +195,6 @@ namespace CMiX.Core.Undo
             public ApplyScope(UndoManager owner) => _owner = owner;
 
             public void Dispose() => _owner.IsApplying = false;
-        }
-
-        public readonly struct CaptureScope : IDisposable
-        {
-            private readonly UndoManager _owner;
-            private readonly int _depth;
-
-            internal CaptureScope(UndoManager owner, int depth)
-            {
-                _owner = owner;
-                _depth = depth;
-            }
-
-            public void Revert() => _owner.RevertCaptureAt(_depth);
-
-            public void Dispose() => _owner.EndCaptureAt(_depth);
         }
     }
 }
