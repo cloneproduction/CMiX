@@ -9,8 +9,8 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.UI.Converters;
-using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
+using CMiX.UI.Modes;
 using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Texts

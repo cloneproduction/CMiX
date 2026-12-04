@@ -10,7 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
 
 namespace CMiX.UI.Drag
 {

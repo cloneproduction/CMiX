@@ -7,7 +7,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Parts;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests

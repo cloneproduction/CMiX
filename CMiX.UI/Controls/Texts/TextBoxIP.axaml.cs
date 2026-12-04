@@ -4,7 +4,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Texts

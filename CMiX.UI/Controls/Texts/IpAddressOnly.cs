@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Controls.Number
+namespace CMiX.UI.Controls.Texts
 {
     // Attached property that refuses a key or a paste that does not keep an IPv4 address in the TextBox.
     public static class IpAddressOnly

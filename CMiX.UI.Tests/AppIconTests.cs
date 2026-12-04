@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

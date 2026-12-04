@@ -12,9 +12,9 @@ using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
 using CMiX.UI.Popups;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection
 {

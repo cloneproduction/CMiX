@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.UI.Drag;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
 
 namespace CMiX.UI.Values
 {

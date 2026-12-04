@@ -10,6 +10,7 @@ using Avalonia.Data;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers

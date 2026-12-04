@@ -6,7 +6,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Managers;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Collection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests

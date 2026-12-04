@@ -4,8 +4,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.UI.Controls;
 using CMiX.UI.Controls.Buttons;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
 using Xunit;
 

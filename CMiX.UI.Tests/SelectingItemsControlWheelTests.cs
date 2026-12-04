@@ -8,8 +8,8 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Controls.Wheel;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Wheel;
 using Xunit;
 
 namespace CMiX.UI.Tests

@@ -6,9 +6,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using CMiX.UI.Controls.Wheel;
 
-namespace CMiX.UI.Scroll
+namespace CMiX.UI.Wheel
 {
     // Makes the mouse wheel move a ScrollViewer by whole items. The default step is 50 pixels, which
     // is not a multiple of the height of an item, so a row is cut at the top and at the bottom.

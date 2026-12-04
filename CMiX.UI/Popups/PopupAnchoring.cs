@@ -15,6 +15,7 @@ using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
 using CMiX.UI.Themes;
+using CMiX.UI.VisualTree;
 using PositionerAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor;
 
 namespace CMiX.UI.Popups

@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Move;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
 
 namespace CMiX.Studio.Avalonia.Views
 {

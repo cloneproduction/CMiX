@@ -8,7 +8,6 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;

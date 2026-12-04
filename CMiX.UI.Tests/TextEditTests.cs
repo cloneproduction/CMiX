@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Xunit;

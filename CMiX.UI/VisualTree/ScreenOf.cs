@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 
-namespace CMiX.UI.Interaction
+namespace CMiX.UI.VisualTree
 {
     // The screen pixels of a visual and of the pointer.
     internal static class ScreenOf

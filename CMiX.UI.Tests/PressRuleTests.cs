@@ -23,8 +23,8 @@ namespace CMiX.UI.Tests
         // The test fails for an entry that no longer matches a line.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.UI/Interaction/PressEndsMode.cs", "if (properties.IsRightButtonPressed)", "this is the rule: a right press cancels the mode"),
-            ("CMiX.UI/Interaction/PressEndsMode.cs", "PointerUpdateKind != PointerUpdateKind.RightButtonPressed", "the rule while the left button is held: Avalonia raises that right press as a move"),
+            ("CMiX.UI/Modes/PressEndsMode.cs", "if (properties.IsRightButtonPressed)", "this is the rule: a right press cancels the mode"),
+            ("CMiX.UI/Modes/PressEndsMode.cs", "PointerUpdateKind != PointerUpdateKind.RightButtonPressed", "the rule while the left button is held: Avalonia raises that right press as a move"),
             ("CMiX.UI/Popups/OutsideClick.cs", "if (e.GetCurrentPoint(root).Properties.IsRightButtonPressed)", "a press outside a popup ends the modes in it, a left press commits and a right press cancels"),
             ("CMiX.UI/Popups/PopupPressDrag.cs", "!properties.IsLeftButtonPressed && !properties.IsRightButtonPressed", "a right press can open the context menu when nothing took it"),
             ("CMiX.UI/Popups/PopupPressDrag.cs", "!e.GetCurrentPoint(root).Properties.IsRightButtonPressed", "the context menu opens on a right press when nothing took it"),

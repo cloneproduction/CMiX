@@ -13,7 +13,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Menus;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
 using Xunit;
 

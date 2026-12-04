@@ -9,8 +9,8 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Drag;
-using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.VisualTree;
 using Xunit;
 
 namespace CMiX.UI.Tests

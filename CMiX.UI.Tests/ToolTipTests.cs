@@ -52,7 +52,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Placement_ByDefault_IsCustomForEveryControl()
         {
-            foreach (var control in new Control[] { new Button(), new TextBlock(), new Border(), new ToggleButton(), new CMiX.UI.Controls.AppIcon() })
+            foreach (var control in new Control[] { new Button(), new TextBlock(), new Border(), new ToggleButton(), new CMiX.UI.Controls.Parts.AppIcon() })
             {
                 ToolTip.SetTip(control, "A tip");
                 Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(control));

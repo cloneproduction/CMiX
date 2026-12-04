@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
             var rows = OpenMenu(RowAt(list, 0)).Where(row => row.Header is string text && text.Length > 1 && row.IsVisible).ToList();
 
-            var icons = rows.ToDictionary(row => (string)row.Header!, row => ((CMiX.UI.Controls.AppIcon)row.Icon!).IconKey);
+            var icons = rows.ToDictionary(row => (string)row.Header!, row => ((CMiX.UI.Controls.Parts.AppIcon)row.Icon!).IconKey);
             Assert.Equal("Duplicate", icons["Duplicate"]);
             Assert.Equal("Rename", icons["Rename"]);
             Assert.Equal("ArrowUp", icons["Move Up"]);

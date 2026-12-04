@@ -8,11 +8,10 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Scroll;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Wheel;
 using Xunit;
 
 namespace CMiX.UI.Tests

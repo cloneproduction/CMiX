@@ -4,7 +4,7 @@
 using System;
 using Avalonia;
 using Avalonia.Input;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
 
 namespace CMiX.UI.Areas
 {

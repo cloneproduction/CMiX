@@ -9,7 +9,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Interaction
+namespace CMiX.UI.Modes
 {
     // The typed text of a TextBox goes to Text only on a commit: Enter, a left press outside, Tab or a loss of focus.
     // Escape or a right press anywhere puts back the old text. The box raises Ended after a commit or a cancel.

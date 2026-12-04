@@ -299,7 +299,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, list, _) = Show();
             var box = Search(list);
-            var icon = list.GetVisualDescendants().OfType<CMiX.UI.Controls.AppIcon>().Single(i => i.Name == "PART_SearchIcon");
+            var icon = list.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().Single(i => i.Name == "PART_SearchIcon");
 
             var origin = icon.TranslatePoint(new Point(0, 0), box)!.Value;
 

@@ -5,8 +5,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using CMiX.UI.Controls.Wheel;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Wheel;
 using Xunit;
 
 namespace CMiX.UI.Tests

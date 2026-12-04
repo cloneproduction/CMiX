@@ -88,7 +88,7 @@ namespace CMiX.UI.Tests
         {
             var (_, toggle) = Show();
             var box = Box(toggle);
-            var icon = toggle.GetVisualDescendants().OfType<CMiX.UI.Controls.AppIcon>().Single();
+            var icon = toggle.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().Single();
 
             Assert.Equal(Tokens.Color("SurfaceRaisedBrush"), BackgroundOf(box));
             Assert.Equal(0, icon.Opacity);

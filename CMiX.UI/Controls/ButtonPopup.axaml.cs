@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls
 {

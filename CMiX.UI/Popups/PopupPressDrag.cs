@@ -14,7 +14,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Interaction;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups
 {

@@ -7,8 +7,8 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using CMiX.UI.Drag;
-using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.VisualTree;
 using Xunit;
 
 namespace CMiX.UI.Tests

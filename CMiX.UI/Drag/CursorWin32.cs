@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using CMiX.UI.Interaction;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Drag
 {

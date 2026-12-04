@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using CMiX.Core.Tests.Support;
+using CMiX.UI.Wheel;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views

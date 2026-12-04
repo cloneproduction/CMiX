@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.Interaction
+namespace CMiX.UI.Modes
 {
     // A TextBox with the focus is in a mode: a right press anywhere is an Escape and opens no menu, a left press outside moves the focus away.
     // A field that keeps the focus after the first Escape gets a second one: the first clears the text, the second ends the edit.

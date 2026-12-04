@@ -12,7 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Areas;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;

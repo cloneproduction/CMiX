@@ -8,7 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Controls
 {

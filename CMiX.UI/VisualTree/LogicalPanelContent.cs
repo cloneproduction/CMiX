@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.VisualTree
 {
     // Controls assigned to plain styled properties, such as the AddContent and
     // EditingPanel content declared in consuming views, are not part of any logical

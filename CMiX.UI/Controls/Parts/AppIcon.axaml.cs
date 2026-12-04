@@ -8,7 +8,7 @@ using Avalonia.Media;
 using Material.Icons.Avalonia;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Controls
+namespace CMiX.UI.Controls.Parts
 {
     public partial class AppIcon : UserControl
     {

@@ -5,7 +5,6 @@ using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;

@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static TabItem SelectMainTab(Views.MainWindow window, string iconKey)
         {
             var tabs = MainTabControl(window);
-            var tab = tabs.Items.OfType<TabItem>().Single(item => item.Header is CMiX.UI.Controls.AppIcon icon && icon.IconKey == iconKey);
+            var tab = tabs.Items.OfType<TabItem>().Single(item => item.Header is CMiX.UI.Controls.Parts.AppIcon icon && icon.IconKey == iconKey);
             tabs.SelectedItem = tab;
             Pump();
             return tab;

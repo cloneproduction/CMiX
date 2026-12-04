@@ -9,8 +9,8 @@ using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
-using CMiX.UI.Controls;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

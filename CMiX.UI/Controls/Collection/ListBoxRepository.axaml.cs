@@ -7,7 +7,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection
 {

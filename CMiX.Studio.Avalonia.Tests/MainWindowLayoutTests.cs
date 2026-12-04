@@ -440,7 +440,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, _) = windows.ShowMainWindow();
             var tabs = TestServiceProviderFactory.MainTabControl(window);
-            tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(tab => tab.Header is CMiX.UI.Controls.AppIcon appIcon && appIcon.IconKey == icon);
+            tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(tab => tab.Header is CMiX.UI.Controls.Parts.AppIcon appIcon && appIcon.IconKey == icon);
             TestServiceProviderFactory.Pump();
 
             var view = window.GetVisualDescendants().OfType<UserControl>().First(control => control.GetType().Name == viewName);

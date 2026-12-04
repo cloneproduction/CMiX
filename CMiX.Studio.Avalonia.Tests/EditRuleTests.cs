@@ -23,8 +23,8 @@ namespace CMiX.Studio.Avalonia.Tests
         // A file, and the reason that it starts the typing press rule itself.
         private static readonly (string File, string Reason)[] TypingUsers =
         {
-            ("CMiX.UI/Interaction/TextEdit.cs", "The shared edit of a text box that holds a value."),
-            ("CMiX.UI/Interaction/CancelOnRightClick.cs", "The rule of every other text box, such as a search box."),
+            ("CMiX.UI/Modes/TextEdit.cs", "The shared edit of a text box that holds a value."),
+            ("CMiX.UI/Modes/CancelOnRightClick.cs", "The rule of every other text box, such as a search box."),
             ("CMiX.UI/Controls/Texts/TextBoxKeyGesture.axaml.cs", "It records a key, not a typed text, so it has no text to commit."),
         };
 

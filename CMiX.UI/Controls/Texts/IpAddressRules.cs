@@ -3,7 +3,7 @@
 
 using System.Linq;
 
-namespace CMiX.UI.Controls.Number
+namespace CMiX.UI.Controls.Texts
 {
     // The rules of an IPv4 address that a text field takes from a key or a paste.
     public static class IpAddressRules

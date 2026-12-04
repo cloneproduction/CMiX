@@ -7,8 +7,8 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
+using CMiX.UI.Modes;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Texts

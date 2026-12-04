@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups
 {

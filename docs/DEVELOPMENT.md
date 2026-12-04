@@ -131,7 +131,7 @@ An application uses the library in two steps:
    one name maps all the namespaces of the library.
 
 The folders and namespaces follow each other. Each folder has the name of one job. The top folders are
-`Controls`, `Panels`, `Popups`, `Menus`, `Interaction`, `Drag`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
+`Controls`, `Panels`, `Popups`, `Menus`, `Modes`, `Drag`, `Wheel`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
 `Scroll`, `Converters`, `Values`, `ColorMath`, `Themes` and `VisualTree`. An attached property or a behavior is in
 the folder of the types it serves, for example `PopupClose` in `Popups`. `Popups` holds the popup
 logic and the popup frames: `OutsideClick`, `PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and
@@ -142,11 +142,11 @@ come from the value editors of vvvv:
 
 | Folder | The data | In it |
 |---|---|---|
-| `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue`, `ValueText`, `IpAddressOnly` |
+| `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue` |
 | `Vector` | several numbers | `Vector2`, `Vector3`, `Integer2`, `AxisSelector3` |
 | `Boolean` | on, off, or a press | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ButtonCaptioned` |
 | `Enum` | one item of a fixed list | `ComboBoxCaptioned` |
-| `String` | text or an address | `TextBoxEditable`, `TextBoxIP`, `SelectOnFocus`, `TextBlockTrimmed` |
+| `String` | text or an address | `TextBoxEditable`, `TextBoxIP`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
 | `Path` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
 | `Collection` | a list of items | `PanelItem`, `ListPanelItem`, `ListItemIcon`, `ListBoxRepository`, `ListBoxEditable` |

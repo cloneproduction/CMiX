@@ -7,10 +7,10 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Wheel;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
+using CMiX.UI.Wheel;
 
-namespace CMiX.UI.Controls
+namespace CMiX.UI.Controls.Collection
 {
     public partial class ListBoxCMiX : ListBox
     {

@@ -29,11 +29,12 @@ using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
-using CMiX.UI.Scroll;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Popups;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Wheel;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 

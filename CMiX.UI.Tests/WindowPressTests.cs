@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

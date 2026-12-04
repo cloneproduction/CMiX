@@ -54,7 +54,7 @@ namespace CMiX.UI.Tests
 
         private static Rect IconBounds()
         {
-            var icon = new CMiX.UI.Controls.AppIcon { IconKey = "Settings", Size = Tokens.Get<double>("IconSize") };
+            var icon = new CMiX.UI.Controls.Parts.AppIcon { IconKey = "Settings", Size = Tokens.Get<double>("IconSize") };
             var tabs = new TabControl();
             tabs.Items.Add(new TabItem { Theme = Tokens.Theme("TabItemHorizontal"), Header = icon });
             TestWindow.Show(tabs, 300, 200);

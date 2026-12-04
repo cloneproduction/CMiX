@@ -9,7 +9,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Paths;
 using CMiX.UI.Tests.Support;

@@ -4,7 +4,7 @@
 using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Managers
 {

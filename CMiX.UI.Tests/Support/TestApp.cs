@@ -19,7 +19,7 @@ namespace CMiX.UI.Tests.Support
             CMiX.UI.Popups.OutsideClick.Install();
             CMiX.UI.Popups.PopupPressDrag.Install();
             CMiX.UI.Popups.PopupMove.Install();
-            CMiX.UI.Interaction.CancelOnRightClick.InstallForEveryTextBox();
+            CMiX.UI.Modes.CancelOnRightClick.InstallForEveryTextBox();
         }
     }
 }

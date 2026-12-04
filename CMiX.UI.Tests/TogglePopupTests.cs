@@ -13,7 +13,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Interaction;
+using CMiX.UI.Modes;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;

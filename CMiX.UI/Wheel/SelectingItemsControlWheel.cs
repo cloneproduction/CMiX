@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.Controls.Wheel
+namespace CMiX.UI.Wheel
 {
     // Ctrl and the wheel over an item of a ListBox or a TabControl move its selection by one item per wheel event.
     public static class SelectingItemsControlWheel

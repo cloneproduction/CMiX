@@ -4,9 +4,9 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Input;
-using CMiX.UI.Controls.Wheel;
+using CMiX.UI.Wheel;
 
-namespace CMiX.UI.Controls
+namespace CMiX.UI.Controls.Choices
 {
     // A ComboBox of CMiX. Ctrl and the wheel step the selection, a plain wheel scrolls the panel around.
     public class ComboBoxCMiX : ComboBox

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Menus
 {

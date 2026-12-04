@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Popups;
 using CMiX.UI.Search;
 
-namespace CMiX.UI.Interaction
+namespace CMiX.UI.Modes
 {
     // A right press anywhere cancels the mode and is taken, also while the left button is held. A left press outside the owner and its SearchScope commits the mode and goes on.
     // In a mode of StartTakingClick, Escape cancels the mode and is taken.

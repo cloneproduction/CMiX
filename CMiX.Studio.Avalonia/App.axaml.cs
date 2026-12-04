@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia
             // A drag of the title of a menu under the cursor moves the menu (see PopupMove).
             CMiX.UI.Popups.PopupMove.Install();
             // A TextBox with the focus ends the typing on a press (see CancelOnRightClick).
-            CMiX.UI.Interaction.CancelOnRightClick.InstallForEveryTextBox();
+            CMiX.UI.Modes.CancelOnRightClick.InstallForEveryTextBox();
             // Registered last so explicit templates declared in views win over the reflection locator.
             DataTemplates.Add(new Views.ViewModelToViewTemplate());
         }

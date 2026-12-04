@@ -4,7 +4,7 @@
 using System;
 using Avalonia.Input;
 
-namespace CMiX.UI.Controls.Wheel
+namespace CMiX.UI.Wheel
 {
     // Ctrl and the wheel move a selection or a value by one step per wheel event. A plain wheel never changes them.
     public static class WheelStepRules

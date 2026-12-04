@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.UI.Wheel;
 
 namespace CMiX.Studio.Avalonia.Views
 {

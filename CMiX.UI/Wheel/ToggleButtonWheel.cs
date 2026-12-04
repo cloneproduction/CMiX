@@ -6,7 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Controls.Wheel
+namespace CMiX.UI.Wheel
 {
     // Ctrl and the wheel over a ToggleButton flip it once per wheel event. A plain wheel goes on to the panel around.
     public static class ToggleButtonWheel

@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using CMiX.UI.Controls.Parts;
+using CMiX.UI.VisualTree;
 using Xunit;
 
 namespace CMiX.UI.Tests
