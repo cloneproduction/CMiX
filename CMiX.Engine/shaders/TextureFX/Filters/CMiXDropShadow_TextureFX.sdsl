@@ -36,23 +36,15 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
     [Default(0.0f)]
     compose ComputeFloat Extension;
 
-    // pi * (3 - sqrt(5)) in radians.
-    static const float GoldenAngle = 2.39996323;
-
-    // A Vogel spiral, as Blur: tap i is at the distance sqrt(i / count) and at the angle i * GoldenAngle.
     float2 KernelOffset(int i, int count)
     {
-        float distance = sqrt(float(i) / float(max(count, 1)));
-        float s, c;
-        sincos(float(i) * GoldenAngle, s, c);
-        return distance * float2(c, s);
+        return VogelOffset(i, count);
     }
 
-    // (1 - d * d) ^ 2, with d the distance of the tap from the center as a fraction of Radius.
-    override float KernelWeight(float2 offset)
+    // The shadow has no Softness pin: the weight is always the smooth falloff, as Blur with Softness 1.
+    override float KernelWeight(float2 offset, float softness)
     {
-        float falloff = 1 - saturate(dot(offset, offset));
-        return falloff * falloff;
+        return SmoothFalloff(offset);
     }
 
     // The input over the shadow, with a straight alpha. The color pin is straight, as in the DropShadow of VL.Stride.
@@ -68,7 +60,7 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXTurn
             samples = 1;
 
         float2 shift = HeightsToUV(Offset.Compute() * AngleToDirection(Angle.Compute()));
-        float blurred = ReduceKernel(Texture0, LinearClamp, cuv - shift, radius, samples, 0, max(Mip.Compute(), 0)).a;
+        float blurred = SumKernel(Texture0, LinearClamp, cuv - shift, radius, samples, max(Mip.Compute(), 0), 1).a;
         float cover = saturate(exp2(Extension.Compute()) * blurred) * opacity;
 
         float4 color = Color.Compute();

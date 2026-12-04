@@ -30,23 +30,15 @@ shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
     [Default(1.0f)]
     compose ComputeFloat Softness;
 
-    // pi * (3 - sqrt(5)) in radians.
-    static const float GoldenAngle = 2.39996323;
-
-    // A Vogel spiral: tap i is at the distance sqrt(i / count) and at the angle i * GoldenAngle. Each tap covers the same area.
     float2 KernelOffset(int i, int count)
     {
-        float distance = sqrt(float(i) / float(max(count, 1)));
-        float s, c;
-        sincos(float(i) * GoldenAngle, s, c);
-        return distance * float2(c, s);
+        return VogelOffset(i, count);
     }
 
-    // lerp(1, (1 - d * d) ^ 2, Softness), with d the distance of the tap from the center as a fraction of Radius.
-    override float KernelWeight(float2 offset)
+    // softness is the saturated Softness pin.
+    override float KernelWeight(float2 offset, float softness)
     {
-        float falloff = 1 - saturate(dot(offset, offset));
-        return lerp(1, falloff * falloff, saturate(Softness.Compute()));
+        return lerp(1, SmoothFalloff(offset), softness);
     }
 
     // The kernel reduces the alpha with the color, as the old blurs do.
@@ -62,10 +54,11 @@ shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
             samples = 1;
 
         float reduce = clamp(Reduce.Compute(), -1, 1);
+        float softness = saturate(Softness.Compute());
         switch (ReduceBy)
         {
-            case 1:  return ReducePixel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip, Read);   // Pixel
-            default: return ReduceKernel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip);        // Channel
+            case 1:  return ReducePixel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip, softness, Read);   // Pixel
+            default: return ReduceKernel(Texture0, LinearClamp, cuv, radius, samples, reduce, mip, softness);        // Channel
         }
     }
 };
