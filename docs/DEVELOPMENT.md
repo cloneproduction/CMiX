@@ -440,7 +440,8 @@ To add a control to the library:
 
 1. Put the class in the folder of the data it changes. The namespace is the folder.
 2. If it is a new namespace, add an `XmlnsDefinition` in `CMiX.UI/XmlnsDefinitions.cs`.
-3. Put its style in `Themes/Styles` and include the file in `Themes/CMiXTheme.axaml`.
+3. Put its control theme in `Themes/ControlThemes` and include the file in `Themes/CMiXTheme.axaml`.
+   A selector style (`<Style Selector=...>`) goes into `Themes/Styles`.
 4. Add a test in CMiX.UI.Tests. `ThemeTests` already loads every control with only
    `CMiXTheme`, so a missing resource fails there.
 

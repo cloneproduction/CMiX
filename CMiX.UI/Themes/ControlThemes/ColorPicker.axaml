@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
 
-    <ControlTheme x:Key="ColorPickerWheel" TargetType="ui:ColorPickerWheel">
+    <ControlTheme x:Key="{x:Type ui:ColorPickerWheel}" TargetType="ui:ColorPickerWheel">
         <Setter Property="Template">
             <ControlTemplate>
 

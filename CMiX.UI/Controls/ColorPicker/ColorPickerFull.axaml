@@ -14,8 +14,7 @@
                 <ui:ColorPickerWheel
                     Width="{DynamicResource ColorWheelSize}"
                     Height="{DynamicResource ColorWheelSize}"
-                    ColorState="{Binding ColorState, ElementName=colorPickerFull, Mode=TwoWay}"
-                    Theme="{StaticResource ColorPickerWheel}" />
+                    ColorState="{Binding ColorState, ElementName=colorPickerFull, Mode=TwoWay}" />
 
                 <ui:SliderCMiX
                     Width="{DynamicResource ColorWheelSliderWidth}"

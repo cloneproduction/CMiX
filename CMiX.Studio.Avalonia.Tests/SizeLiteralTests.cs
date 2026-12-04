@@ -32,18 +32,18 @@ namespace CMiX.Studio.Avalonia.Tests
         // becomes a token. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"12\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"9\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Height=\"10\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Width=\"12\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "StrokeThickness=\"0.2\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "StrokeThickness=\"0.5\"", "The drawing of the color wheel, not a layout."),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"12\"", "The drawing of the color wheel, not a layout."),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"9\"", "The drawing of the color wheel, not a layout."),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"10\"", "The drawing of the color wheel, not a layout."),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Width=\"12\"", "The drawing of the color wheel, not a layout."),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.2\"", "The drawing of the color wheel, not a layout."),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.5\"", "The drawing of the color wheel, not a layout."),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
             ("CMiX.Studio.Avalonia/Views/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
             ("CMiX.UI/Controls/Texts/TextBoxEditable.axaml", "Padding=\"4,2\"", "the text shows at the same place as the text of the edit box"),
             ("CMiX.UI/Controls/Texts/TextBoxEditable.axaml", "Padding=\"3,1\"", "the edit box adds its border, so the text does not move when the edit starts"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
         };
 
         private static bool IsZero(Match match) =>

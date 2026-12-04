@@ -13,10 +13,10 @@ namespace CMiX.Studio.Avalonia.Tests
     // A view and a control read a role of the theme (Colors.axaml, Brushes.axaml), never a grey and never a color.
     // A Grey...Brush, a hex color or a named color in a Background, BorderBrush, Foreground, Fill, Stroke or Color of the AXAML
     // under Views and Controls fails this test, unless it is in the list below with its reason. Transparent is not a color and is not checked.
-    // The styles of CMiX.UI/Themes/Styles and of CMiX.Studio.Avalonia/Themes are checked too.
+    // The styles and control themes of CMiX.UI/Themes and the styles of CMiX.Studio.Avalonia/Themes are checked too.
     public class ColorLiteralTests
     {
-        private static readonly string[] Folders = { "CMiX.Studio.Avalonia/Views", "CMiX.UI/Controls", "CMiX.UI/Themes/Styles", "CMiX.Studio.Avalonia/Themes" };
+        private static readonly string[] Folders = { "CMiX.Studio.Avalonia/Views", "CMiX.UI/Controls", "CMiX.UI/Themes/Styles", "CMiX.UI/Themes/ControlThemes", "CMiX.Studio.Avalonia/Themes" };
 
         private const string ColorProperty = "(?:Background|BorderBrush|Foreground|Fill|Stroke|Color)";
         private const string Literal = @"(?:#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{8}|[A-Za-z]+)";
@@ -32,19 +32,19 @@ namespace CMiX.Studio.Avalonia.Tests
         // The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Text, string Reason)[] Allowed =
         {
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Fill=\"Black\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Fill=\"White\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"Cyan\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"Lime\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"Yellow\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"Red\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"Magenta\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"Blue\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"White\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Color=\"Black\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Stroke=\"Black\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "Stroke=\"White\"", "the hue colours of the wheel are not theme colours"),
-            ("CMiX.UI/Themes/Styles/Sliders/ColorPickerWheel.axaml", "BorderBrush=\"Black\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Fill=\"Black\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Fill=\"White\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Cyan\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Lime\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Yellow\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Red\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Magenta\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Blue\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"White\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Color=\"Black\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Stroke=\"Black\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Stroke=\"White\"", "the hue colours of the wheel are not theme colours"),
+            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "BorderBrush=\"Black\"", "the hue colours of the wheel are not theme colours"),
         };
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');

@@ -48,8 +48,8 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             ("CMiX.Studio.Avalonia/Views/Tree/RowTree.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The row turns it off, as BadgesKindCount does."),
             ("CMiX.Studio.Avalonia/Views/Tree/Toolbar/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The count sticks out of the icon. BadgesKindCountTests keeps it so."),
-            ("CMiX.UI/Themes/Styles/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
-            ("CMiX.UI/Themes/Styles/Expander.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The fill of the header and of the content has no outline."),
+            ("CMiX.UI/Themes/ControlThemes/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
+            ("CMiX.UI/Themes/ControlThemes/Expander.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The fill of the header and of the content has no outline."),
         };
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
