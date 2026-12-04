@@ -6,6 +6,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Rendering;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Transformation;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,8 +32,6 @@ namespace CMiX.Core.Tests
         // Values whose Reset does not give the value of a new control today. The owner decides.
         private static readonly HashSet<string> ResetGaps = new(StringComparer.Ordinal)
         {
-            "Composition.Compositing.BackgroundColor",
-            "Composition.Compositing.Opacity",
             "Composition.SelectedOutputMappingID",
         };
 
@@ -166,6 +165,34 @@ namespace CMiX.Core.Tests
             Assert.Equal(0.5f, loaded.Compositing.Opacity.Value);
             loaded.Compositing.Opacity.Reset();
             Assert.Equal(1.0f, loaded.Compositing.Opacity.Value);
+        }
+
+        // The first Composition resolves the Project, and the Project builds the output mappings with nested Creates.
+        [Fact]
+        public void Create_ANestedCreate_KeepsTheDefaultsOfTheOuterControl()
+        {
+            var composition = (Composition)CreateFactory().Create(typeof(Composition));
+
+            composition.Compositing.Opacity.Value = 0.5f;
+            composition.Compositing.BackgroundColor.Value = "#FFFFFFFF";
+            composition.Compositing.Opacity.Reset();
+            composition.Compositing.BackgroundColor.Reset();
+
+            Assert.Equal(1.0f, composition.Compositing.Opacity.Value);
+            Assert.Equal("#FF000000", composition.Compositing.BackgroundColor.Value);
+        }
+
+        [Fact]
+        public void Create_ANestedCreate_KeepsTheDefaultOfItsOwnModel()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            provider.GetRequiredService<ControlFactory>().Create(typeof(Composition));
+            var slot = provider.GetRequiredService<Project>().OutputMappingManager.Items[2];
+
+            Assert.Equal(TexcoordSemantic.Texcoord2, slot.TexcoordSemantic.Value);
+            slot.TexcoordSemantic.Reset();
+
+            Assert.Equal(TexcoordSemantic.Texcoord0, slot.TexcoordSemantic.Value);
         }
 
         // A composite value and the value type of its parts.

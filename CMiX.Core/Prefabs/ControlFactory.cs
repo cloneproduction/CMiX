@@ -90,29 +90,45 @@ namespace CMiX.Core.Prefabs
         public IControl Create(IControlModel model)
         {
             var first = _registry.PendingCount;
-            var control = CreateControlInstance(model);
-
-            // The default model gives each new value the default that Reset restores.
-            var defaults = CreateDefaultModel(model.GetType());
-            if (defaults != null)
+            IControl control;
+            _depth++;
+            try
             {
-                control.FromModel(defaults);
-                SetNewDefaults(first);
+                control = CreateControlInstance(model);
+
+                // The default model gives each new value the default that Reset restores.
+                var defaults = CreateDefaultModel(model.GetType());
+                if (defaults != null)
+                {
+                    control.FromModel(defaults);
+                    SetNewDefaults(first);
+                }
+
+                control.FromModel(model);
+
+                // A model that already carries a name comes from a load or a duplicate, where the name
+                // is user data and naming would overwrite it. Create(Type) builds a default model whose
+                // name is empty, so the new item path still gets an auto generated name.
+                if (TryGetStoredName(control, out var storedName))
+                    _names.Add(storedName);
+                else
+                    NameControl(control);
+            }
+            finally
+            {
+                _depth--;
             }
 
-            control.FromModel(model);
-
-            // A model that already carries a name comes from a load or a duplicate, where the name
-            // is user data and naming would overwrite it. Create(Type) builds a default model whose
-            // name is empty, so the new item path still gets an auto generated name.
-            if (TryGetStoredName(control, out var storedName))
-                _names.Add(storedName);
+            // A nested Create activates only its own controls. The outer Create keeps its pending controls.
+            if (_depth == 0)
+                _registry.ActivateAll();
             else
-                NameControl(control);
-
-            _registry.ActivateAll();
+                _registry.ActivateFrom(first);
             return control;
         }
+
+        // The number of Create calls that run now. It is more than 1 when a Create runs inside another.
+        private int _depth;
 
         private static IControlModel CreateDefaultModel(Type modelType) =>
             modelType.GetConstructor(Type.EmptyTypes) != null

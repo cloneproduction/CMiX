@@ -75,6 +75,21 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void ActivateFrom_AnIndex_ActivatesOnlyTheLaterControls()
+        {
+            var registry = new ControlRegistry();
+            var earlier = new GenericValue<float>(new FakeValueSync(), registry);
+            var first = registry.PendingCount;
+            var later = new GenericValue<float>(new FakeValueSync(), registry);
+
+            registry.ActivateFrom(first);
+
+            Assert.False(earlier.IsActive);
+            Assert.True(later.IsActive);
+            Assert.Same(earlier, Assert.Single(registry.Pending));
+        }
+
+        [Fact]
         public void Rekey_OfAManager_UsesTheManagerDataId()
         {
             var provider = TestServiceProviderFactory.Create();

@@ -22,6 +22,14 @@ namespace CMiX.Core
             _controls.Clear();
         }
 
+        // Activates the controls built since this index and takes them out of the pending list.
+        public void ActivateFrom(int first)
+        {
+            for (var i = first; i < _controls.Count; i++)
+                _controls[i].Activate();
+            _controls.RemoveRange(first, _controls.Count - first);
+        }
+
         public void Clear() => _controls.Clear();
 
         // The controls built since the last ActivateAll.
