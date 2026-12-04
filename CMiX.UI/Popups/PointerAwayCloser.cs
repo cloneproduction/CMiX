@@ -13,17 +13,7 @@ using CMiX.UI.Modes;
 
 namespace CMiX.UI.Popups
 {
-    // Closes a popup, a flyout or a menu when the pointer goes away from it.
-    // The owner calls Start when the content opens and Stop when it closes.
-    // Start does nothing while isEnabled gives false, so the closer is the one place that decides whether the pointer is watched.
-    // The pointer is away when it is farther than the distance from the content, from the control that opened it, and from the companion.
-    // The companion is a second control that belongs to the content, such as a panel that opens beside a menu.
-    // It is not away after the user typed in a text box of the content, or while a value of the content is
-    // in edit mode, because a close would lose the text.
-    // It does not close while a control of the content holds the pointer, for example a slider that is dragged,
-    // because the drag goes on far from the content. It does nothing on the release itself: the control that held
-    // the pointer ends its drag first, for example a slider that puts the cursor back on its thumb. The next move
-    // of the pointer decides.
+    // Closes a popup, a flyout or a menu when the pointer goes away from it (the rule is in docs/DEVELOPMENT.md).
     internal sealed class PointerAwayCloser
     {
         public const double DefaultDistance = 64;
@@ -95,6 +85,7 @@ namespace CMiX.UI.Popups
             close();
         }
 
+        // A drag of a control of the content, such as a slider, goes far from the content and does not close it.
         private static bool IsHeldByContent(PointerEventArgs e, Control popupContent) =>
             e.Pointer.Captured is Visual held && (held == popupContent || held.GetVisualAncestors().Contains(popupContent));
 

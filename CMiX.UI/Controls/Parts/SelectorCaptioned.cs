@@ -67,13 +67,7 @@ namespace CMiX.UI.Controls.Parts
                 SelectedItem = item;
         }
 
-        // ItemsSource and SelectedItem bind independently through ElementName, with no ordering
-        // guarantee. If ItemsSource is empty (or momentarily empty - see below) when SelectedItem
-        // is set, the inner control cannot find the item and clears its own selection. The XAML
-        // binding on the inner control is one-way (wrapper -> inner only, see OnInnerSelectionChanged
-        // below for why), so that spurious clear cannot echo back into the bound view model on its
-        // own - but nothing re-tries the selection once the item is findable again either, so that
-        // is done explicitly here.
+        // The items that the selector watches, so it sets the selection again when the item comes into the list.
         private INotifyCollectionChanged? _observedItemsSource;
 
         static SelectorCaptioned()
@@ -129,11 +123,7 @@ namespace CMiX.UI.Controls.Parts
             _inner.SelectedItem = selected;
         }
 
-        // The inner control's SelectedItem binding is intentionally one-way. A plain TwoWay
-        // binding echoes every internal reset - including the spurious "item not found in an
-        // as-yet-empty ItemsSource" clear described above - straight back up into the bound view
-        // model, silently wiping out the real selection. Only a genuine pick (AddedItems non-empty)
-        // should propagate outward, so that path is handled explicitly here instead.
+        // Only a pick of the user goes out. A clear of the inner control does not clear the selection of the model.
         private void OnInnerSelectionChanged(object? sender, SelectionChangedEventArgs e)
         {
             if (e.AddedItems.Count > 0)
@@ -156,10 +146,7 @@ namespace CMiX.UI.Controls.Parts
             set => SetValue(ItemsSourceProperty, value);
         }
 
-        // Optional; when unset the inner control falls back to its default item rendering
-        // (ToString()), which is fine for enum items but does not react to a bound property
-        // changing after the item is rendered. Set this when items carry an editable display
-        // value (e.g. a Name) so the dropdown stays live.
+        // Set it when an item shows a name that can change. Without it the item shows its ToString.
         public static readonly StyledProperty<IDataTemplate> ItemTemplateProperty =
             AvaloniaProperty.Register<SelectorCaptioned, IDataTemplate>(nameof(ItemTemplate));
         public IDataTemplate ItemTemplate

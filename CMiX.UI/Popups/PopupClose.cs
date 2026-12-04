@@ -18,14 +18,7 @@ using Avalonia.VisualTree;
 
 namespace CMiX.UI.Popups
 {
-    // The close rule of a popup at a place. PopupAnchoring.Use attaches it to the Popup, the flyout or the ContextMenu.
-    //     The pointer goes away: the popup closes (see PointerAwayCloser). Set ClosesOnPointerAway and PointerAwayDistance on the host.
-    //     A popup that opens from a control inside another popup is the child of that popup. The pointer near a child is near its parent.
-    //     The pointer near the menu bar is near the dropdown of a menu bar item. The dropdown closes the whole bar (Menu.Close).
-    //     Escape closes the top popup only. A pick closes the popup and every popup that it is a child of.
-    //     A pick is a click of a Button or of a menu row, or the routed event Picked of the content.
-    //     The window of the popup is deactivated: the popup closes.
-    //     The popup closes: the focus goes back to the control that opened it, or to the main window when that control is gone.
+    // Holds the close rule of a popup that PopupAnchoring places (the rule is in docs/DEVELOPMENT.md).
     public static class PopupClose
     {
         // True (the default): the popup closes when the pointer is farther than PointerAwayDistance from it and from its opener.

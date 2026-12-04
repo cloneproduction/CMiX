@@ -20,13 +20,7 @@ using PositionerAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnch
 
 namespace CMiX.UI.Popups
 {
-    // Puts a tooltip, a popup or a context menu where PopupPlacement says. The popup asks for its place with a callback of Avalonia.
-    // The callback gets the size of the popup and the control it belongs to. This class turns them into a PlacementRequest, runs the rule,
-    // and gives the corner of the card back to Avalonia. Avalonia does no flip and no slide itself.
-    // A popup has the room of a shadow around its card (see PopupFrame), so the card goes Shadow further in than the popup.
-    // The coordinates of the rule are the coordinates of the window that holds the control, in device independent pixels.
-    // Avalonia calls the callback again when an offset of the tooltip or of the popup changes. A tooltip that follows the pointer
-    // changes Along, then changes its horizontal offset by a small step.
+    // Puts a tooltip, a popup or a context menu where PopupPlacement says (the rule is in docs/DEVELOPMENT.md).
     public sealed class PopupAnchoring
     {
         // The side of the anchor where the card goes, before a flip.

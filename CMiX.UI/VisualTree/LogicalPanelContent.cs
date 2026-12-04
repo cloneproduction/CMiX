@@ -7,14 +7,7 @@ using Avalonia.LogicalTree;
 
 namespace CMiX.UI.VisualTree
 {
-    // Controls assigned to plain styled properties, such as the AddContent and
-    // EditingPanel content declared in consuming views, are not part of any logical
-    // tree until a ContentControl presents them. Avalonia never applies the deferred
-    // XAML bindings of such foreign subtrees when they first attach lazily, for
-    // example inside an unselected tab, which left the panel buttons without their
-    // commands. Making the panel a logical child of its host at assignment time
-    // roots the subtree at load, matching how regular content behaves, so the
-    // bindings apply normally.
+    // Makes a control set on a property a logical child of its owner, so its bindings apply also in a tab that is not open.
     public static class LogicalPanelContent
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("AvaloniaProperty", "AVP1001")]

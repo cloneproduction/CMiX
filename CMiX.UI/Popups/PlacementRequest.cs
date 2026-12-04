@@ -5,29 +5,29 @@ using Avalonia;
 
 namespace CMiX.UI.Popups
 {
-    // What the rule needs to place a card. Every value is in the same coordinates, in device independent pixels.
-    // Anchor is what the card stays away from: a control or a row. Card is the size of the visible card, without the room of the shadow.
-    // Bounds is the room that the card may use, such as the working area of a screen. Gap is the space between the anchor and the card.
-    // Margin is the least space between the card and the edge of the bounds.
-    // Along is the point on the anchor that the card and its tip follow: for a bottom or top card it is an x, for a left or right card
-    // it is a y. When it is null, the middle of the anchor is used (the pointer gives a value for a tooltip).
-    // AlignOffset is the distance from the start of the card to the point of the card that lines up with Along. When it is null,
-    // the middle of the card lines up. TipInset is the least distance between the tip and a corner of the card.
-    // AnchorRowOffset is the distance from the top of the card to the middle of the anchor row (UnderCursor), or to the top of
-    // the first row (BesideRow).
-    // LockedSide is the side chosen on open. When it is set, the side is not chosen again. Alignment is the edge of the button
-    // that the card lines up with (UnderButton).
+    // What the rule needs to place a card, in the coordinates of the window, in device independent pixels.
     public readonly record struct PlacementRequest(
+        // What the card stays away from: a control or a row.
         Rect Anchor,
+        // The size of the visible card, without the room of the shadow.
         Size Card,
+        // The room that the card may use, such as the working area of a screen.
         Rect Bounds,
         PopupSide Side,
+        // The space between the anchor and the card.
         double Gap = 8,
+        // The least space between the card and the edge of the bounds.
         double Margin = 8,
+        // The x (top or bottom card) or the y (left or right card) on the anchor that the card and its tip follow. Null: the middle of the anchor.
         double? Along = null,
+        // The distance from the start of the card to the point that lines up with Along. Null: the middle of the card.
         double? AlignOffset = null,
+        // The least distance between the tip and a corner of the card.
         double TipInset = 6,
+        // From the top of the card to the middle of the anchor row (UnderCursor), or to the top of the first row (BesideRow).
         double AnchorRowOffset = 0,
+        // The side chosen on open. When it is set, the side is not chosen again.
         PopupSide? LockedSide = null,
+        // The edge of the button that the card lines up with (UnderButton).
         PopupAlignment Alignment = PopupAlignment.Start);
 }

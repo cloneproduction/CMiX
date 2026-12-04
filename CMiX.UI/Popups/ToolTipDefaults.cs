@@ -10,14 +10,7 @@ using Avalonia.LogicalTree;
 
 namespace CMiX.UI.Popups
 {
-    // Where every tooltip of the app opens: on one side of the control that has it, 8 pixels away, never over it (see PopupPlacement).
-    // The card opens at the pointer along the control, and its tip points at the pointer. It stays where it opened.
-    // Near the edge of the screen it stops 8 pixels from the edge and the tip keeps pointing at the pointer.
-    // With no room on its side, it opens on the other side.
-    // A view does not set ToolTip.Placement or the offsets. It sets ToolTip.Tip only, and Side for a control whose tooltip goes
-    // to the right or to the left of it.
-    // The default value of the placement cannot be changed for all controls, so a control gets it when it gets a tip.
-    // A view can still set its own placement for one control, and that placement stays.
+    // Gives a control the place of its tooltip when it gets a tip (the rule is in docs/DEVELOPMENT.md).
     public static class ToolTipDefaults
     {
         public const double Gap = 8;

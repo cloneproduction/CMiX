@@ -14,13 +14,7 @@ using CMiX.UI.Modes;
 
 namespace CMiX.UI.Drag
 {
-    // A drag over toggle buttons that sets them all to one state, as the eye column of a layer list does.
-    // Install it once on a window. A press on a button with a ToggleDrag.Group starts a stroke. The press itself
-    // toggles the button (the group puts the button in ClickMode.Press). The state of the button after the press is
-    // the state that the stroke paints on every button of the same group that the pointer passes over.
-    // The stroke ends when the mouse button is released or the first button loses the pointer.
-    // A right press or Escape cancels the stroke: every changed button gets back its old state.
-    // BeginStroke opens a scope before the first button toggles; the scope is disposed after the last button changed.
+    // Gives the state of the pressed toggle of a ToggleDrag.Group to each toggle of the group that the drag passes over. Install it once on a window.
     public class ToggleDragBehavior : Behavior<Control>
     {
         // The pointer is checked at least every few pixels, so a fast move does not skip a row.
@@ -32,6 +26,7 @@ namespace CMiX.UI.Drag
         private Point last;
         private Stroke? stroke;
 
+        // Opens one scope before the first toggle changes. A right press or Escape cancels the stroke.
         public Func<IStrokeScope?>? BeginStroke { get; set; }
 
         public bool IsStroking => stroke != null;

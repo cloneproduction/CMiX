@@ -15,7 +15,6 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
 using CMiX.UI.Modes;
-using CMiX.UI.Popups;
 using CMiX.UI.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 

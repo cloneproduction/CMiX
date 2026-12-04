@@ -13,12 +13,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.UI.Values
 {
-    // The menu of a value editor. The owner must have a ResetCommand property.
-    // The menu starts with the title of the owner (see ControlTitle) and a line (see ContextMenuTitled).
-    // An owner that is an IValueText also gets the rows Copy and Paste. They use the clipboard of the system (see ClipboardProperty).
-    // An owner with a ResetAllCommand also gets a Reset All row while that command is set.
-    // The menu opens with the row that the user used last under the pointer. The first time, it is Copy. Reset All is never under the pointer.
-    // The binding has an explicit Source because a menu popup cannot reach back to its owner through TemplatedParent.
+    // Builds the menu of a value editor: the title, Copy and Paste for an IValueText, Reset, and Reset All when the owner has it.
     internal static class ValueMenu
     {
         // The ids of the rows (see MenuAnchor.Id). The labels can change without touching them.

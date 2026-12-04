@@ -8,14 +8,7 @@ using Avalonia.Controls.Primitives;
 
 namespace CMiX.UI.Popups
 {
-    // The standard way to open a Popup with a ToggleButton. Set it on the Popup:
-    //     <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}">
-    // The popup is open while the toggle is checked. The popup has the toggle as its placement target, no light dismiss,
-    // and the place UnderButton: PopupAnchoring places it and PopupClose closes it.
-    // The way the popup closes is set with ClosesOnPointerAway and PointerAwayDistance (see below).
-    // The width follows PopupWidth. With PopupWidth.MatchesButton the card is as wide as the toggle:
-    //     <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}" ui:PopupWidth.MatchesButton="True">
-    // The toggle has the class DropdownClass while the hook is on, so ToggleButton.Dropdown.axaml joins it to its dropdown.
+    // Keeps a Popup open while its ToggleButton is checked, at the place UnderButton. ToggleButtonPopup is the ready-made pair.
     public static class TogglePopup
     {
         public const string DropdownClass = "dropdown";

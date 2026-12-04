@@ -287,10 +287,10 @@ The folder follows the data, not the screen. The screen is a view in the Studio.
 
 A folder name is also a namespace, so it must not hide a .NET or Avalonia type that
 the code in `CMiX.UI.Controls` uses by its simple name. That is why the folder for
-colors is `ColorPicker`, not `Color`: the code uses the Avalonia type `Color`. Inside
-the folders `Texts`, `Toggles`, `Choices` and `Paths`, write `string`, `bool`,
-`System.Enum` and `System.IO.Path`, not `String`, `Boolean`, `Enum` and `Path`. The folder `TextInput` does not exist for the
-same reason: a namespace `TextBox` would hide the Avalonia `TextBox`.
+colors is `ColorPicker`, not `Color`: the code uses the Avalonia type `Color`. For the
+same reason the folders of the value kinds have plural names: `Paths`, `Texts`, `Choices`,
+`Toggles` and `Vectors` hide no System type such as `String`, `Boolean`, `Enum` or `Path`.
+There is no folder `TextBox`: it would hide the Avalonia `TextBox`.
 
 ### Names of the controls
 

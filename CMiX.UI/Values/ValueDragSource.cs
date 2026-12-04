@@ -5,7 +5,7 @@ using System;
 
 namespace CMiX.UI.Values
 {
-    // The value editors hand the value they drag to the application through this host. Without a handler nothing opens.
+    // Gives the value that an editor drags to the handler of the application. Without a handler no drag opens.
     public static class ValueDragSource
     {
         public static Func<object?, IValueDrag?>? BeginDragHandler { get; set; }

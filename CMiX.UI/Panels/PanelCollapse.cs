@@ -9,13 +9,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Panels
 {
-    // Opens and closes its content with an animation. Bind IsExpanded and the panel does the rest:
-    //     <ui:PanelCollapse IsExpanded="{TemplateBinding IsExpanded}"> ... </ui:PanelCollapse>
-    // The panel measures its content once at full size, and its own height is that height times Progress.
-    // So the animation does not lay out the content again, also when the content is large. The content is clipped while the panel moves.
-    // The panel owns the IsVisible of its content: the content is hidden when the panel is closed, so it takes no focus
-    // and no pointer. It is shown before an opening starts, because a hidden control has no size.
-    // The first state shows at once. The animation starts after the panel is loaded.
+    // Opens and closes its content with an animation of its height when IsExpanded changes.
     public class PanelCollapse : Decorator
     {
         public static readonly StyledProperty<bool> IsExpandedProperty =
@@ -74,12 +68,14 @@ namespace CMiX.UI.Panels
             UpdateChildVisibility();
         }
 
+        // A closed content takes no focus and no pointer. It shows before an opening, because a hidden control has no size.
         private void UpdateChildVisibility()
         {
             if (Child != null)
                 Child.IsVisible = IsExpanded || Progress > 0;
         }
 
+        // The first state shows at once. The animation starts after the panel is loaded.
         private void UpdateTransition()
         {
             if (!IsLoaded)
@@ -88,6 +84,7 @@ namespace CMiX.UI.Panels
             Transitions = new Transitions { new DoubleTransition { Property = ProgressProperty, Duration = Duration, Easing = Motion.Easing } };
         }
 
+        // The content is measured once at full size, so the animation does not lay it out again.
         protected override Size MeasureOverride(Size availableSize)
         {
             if (Child == null)

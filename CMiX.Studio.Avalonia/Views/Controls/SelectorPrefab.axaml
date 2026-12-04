@@ -21,7 +21,6 @@
             </ui:ComboBoxCMiX.ItemTemplate>
         </ui:ComboBoxCMiX>
 
-        <!-- NullToBool returns a bool in this project; the Collapsed converter parameter is gone. -->
         <ui:ButtonIcon
             x:Name="deleteItemButton"
             Command="{Binding ClearSelectionCommand}"

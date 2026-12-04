@@ -14,13 +14,7 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups
 {
-    // A press outside the open popups (a panel, a dropdown, a menu, a flyout) only ends them, and does nothing else: the control
-    // under the pointer gets neither the press nor its release, so a click does not select a row and a right click opens no menu.
-    // When a popup that the press is outside of has a control in a mode, the press ends the mode and the popup stays open. Else
-    // the press closes every popup that it is outside of. A popup that holds the point stays open, and so do the popups that were
-    // open before it: a press in a menu closes the panel that opened beside the menu, not the menu. A press on the row that opened a
-    // submenu or a flyout counts as a press in that popup. That popup has no light dismiss. A tooltip is not a popup here.
-    // Install it once for the application. It listens on every top level, the windows and the popups.
+    // Makes a press outside the open popups only end them (the rule is in docs/DEVELOPMENT.md). Install it once for the application.
     public static class OutsideClick
     {
         // The input of a window and of its popups, on the window.

@@ -9,14 +9,7 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Drag
 {
-    // Keeps a drag going when the real cursor reaches the edge of the window, like the continuous grab of Blender.
-    // The cursor of the captured element hides when the drag starts (DragStartRules), or at once when the control calls HideCursor on the press.
-    // It shows again on Dispose, also when the mouse leaves the control.
-    // At the edge the cursor is placed near the opposite edge, and the jump is taken out of the positions that this
-    // class returns, so the control sees one continuous movement.
-    // The cursor stays over the window, and so does the release. Over another window, the release can go to that
-    // window and the drag never ends. The window is cut to its screen, because the cursor cannot leave the screen.
-    // One instance for each drag.
+    // Moves the cursor to the opposite edge of the window at an edge, so one drag can go on without end. One instance for each drag.
     internal sealed class DragCursorWrap : IDisposable
     {
         // The cursor is moved when it is this close to an edge of its screen, in pixels.
@@ -112,6 +105,7 @@ namespace CMiX.UI.Drag
         }
 
         // The part of the window on the screen of the point. The whole screen when the window is not known.
+        // The cursor stays over the window: a release over another window goes to that window, and the drag never ends.
         private PixelRect? RegionAt(PixelPoint point)
         {
             if (CursorWin32.ScreenBoundsAt(visual, point) is not { } screenBounds)
