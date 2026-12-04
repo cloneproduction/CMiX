@@ -8,16 +8,13 @@ namespace CMiX.Core.Networking
     public class ControlMessenger
     {
         private readonly List<IMessageSender> _senders = new();
-        private bool _isPeerGateClosed;
         private int _blockCount;
 
-        // True until the peer is joined, and while a Block scope is open. A blocked messenger drops
-        // every message. The setter is the peer gate: only SyncPeer sets it.
-        public bool IsSendingBlocked
-        {
-            get => _isPeerGateClosed || Volatile.Read(ref _blockCount) > 0;
-            set => _isPeerGateClosed = value;
-        }
+        // True until the peer is joined. Only SyncPeer sets it.
+        public bool IsPeerGateClosed { get; set; }
+
+        // True while the peer gate is closed or a Block scope is open. A blocked messenger drops every message.
+        public bool IsSendingBlocked => IsPeerGateClosed || Volatile.Read(ref _blockCount) > 0;
 
         public BlockScope Block()
         {

@@ -89,7 +89,7 @@ namespace CMiX.Core.Networking
         // The queue appends only while joined, so old edits never land on a store the user has not chosen.
         partial void OnIsJoinedChanged(bool value)
         {
-            _messenger.IsSendingBlocked = !value;
+            _messenger.IsPeerGateClosed = !value;
             _outgoing.SetOpen(value);
         }
 

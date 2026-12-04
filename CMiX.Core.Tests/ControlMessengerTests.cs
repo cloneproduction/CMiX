@@ -13,7 +13,7 @@ namespace CMiX.Core.Tests
             var messenger = new ControlMessenger();
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
-            messenger.IsSendingBlocked = true;
+            messenger.IsPeerGateClosed = true;
 
             messenger.SendMessage(new MessageValueChanged());
             messenger.SendMessage(new MessageProjectSnapshot(Guid.NewGuid(), new ProjectModel()));
@@ -59,7 +59,7 @@ namespace CMiX.Core.Tests
         public void Block_WhileThePeerGateIsClosed_KeepsTheGateClosedAfterTheScope()
         {
             var messenger = new ControlMessenger();
-            messenger.IsSendingBlocked = true;
+            messenger.IsPeerGateClosed = true;
 
             using (messenger.Block())
                 Assert.True(messenger.IsSendingBlocked);
@@ -71,11 +71,11 @@ namespace CMiX.Core.Tests
         public void Block_WhenThePeerGateOpensInsideTheScope_StaysBlockedUntilTheScopeEnds()
         {
             var messenger = new ControlMessenger();
-            messenger.IsSendingBlocked = true;
+            messenger.IsPeerGateClosed = true;
 
             using (messenger.Block())
             {
-                messenger.IsSendingBlocked = false;
+                messenger.IsPeerGateClosed = false;
                 Assert.True(messenger.IsSendingBlocked);
             }
 

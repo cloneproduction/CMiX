@@ -191,7 +191,7 @@ namespace CMiX.Core.Tests
         public void ApplySnapshot_OnTheTarget_SendsNothingRecordsNoUndoAndReplacesTheState()
         {
             var fixture = new Fixture();
-            fixture.Messenger.IsSendingBlocked = false;
+            fixture.Messenger.IsPeerGateClosed = false;
             fixture.CompositionManager.AddItem(typeof(Composition));
             fixture.Sender.Sent.Clear();
 
@@ -210,7 +210,7 @@ namespace CMiX.Core.Tests
         public void ApplySnapshot_WhileSendingIsBlocked_LeavesItBlocked()
         {
             var fixture = new Fixture();
-            fixture.Messenger.IsSendingBlocked = true;
+            fixture.Messenger.IsPeerGateClosed = true;
 
             fixture.Target.ApplySnapshot(ModelWithOneComposition());
 
@@ -222,7 +222,7 @@ namespace CMiX.Core.Tests
         public void Apply_WithSnapshotMessage_BehavesLikeApplySnapshot()
         {
             var fixture = new Fixture();
-            fixture.Messenger.IsSendingBlocked = false;
+            fixture.Messenger.IsPeerGateClosed = false;
             fixture.CompositionManager.AddItem(typeof(Composition));
             fixture.Sender.Sent.Clear();
 
@@ -240,7 +240,7 @@ namespace CMiX.Core.Tests
         public void ApplySnapshot_WhenTheApplyThrows_RestoresTheMessengerAndTheUndoManager()
         {
             var fixture = new Fixture();
-            fixture.Messenger.IsSendingBlocked = false;
+            fixture.Messenger.IsPeerGateClosed = false;
 
             Assert.ThrowsAny<Exception>(() => fixture.Target.ApplySnapshot(null));
 
@@ -254,7 +254,7 @@ namespace CMiX.Core.Tests
         {
             var model = ModelWithAddresses("cmix:a");
             var (project, messenger, sender) = NewRecordedProject();
-            messenger.IsSendingBlocked = true;
+            messenger.IsPeerGateClosed = true;
 
             project.ApplySnapshot(model);
 

@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var screen = ShowHide();
             var messenger = screen.Provider.GetRequiredService<ControlMessenger>();
-            messenger.IsSendingBlocked = false;
+            messenger.IsPeerGateClosed = false;
             var recorder = new MessageRecorder();
             messenger.Register(recorder);
             var clicked = screen.LayerNode(1);

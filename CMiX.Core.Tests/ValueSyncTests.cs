@@ -105,7 +105,7 @@ namespace CMiX.Core.Tests
         public void Send_WhenTheMessengerIsBlocked_SendsNothing()
         {
             var fixture = Create();
-            fixture.Messenger.IsSendingBlocked = true;
+            fixture.Messenger.IsPeerGateClosed = true;
 
             fixture.Sync.Send(fixture.Value);
 

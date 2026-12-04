@@ -44,7 +44,7 @@ namespace CMiX.Core.Networking
             _messenger = messenger;
             _storeFactory = storeFactory;
             _peerId = PeerId.ToString();
-            _messenger.IsSendingBlocked = true;
+            _messenger.IsPeerGateClosed = true;
             Peers = new ObservableCollection<PeerInfo>();
             PushCommand = new AsyncRelayCommand(() => PushAsync());
             PullCommand = new AsyncRelayCommand(() => JoinAsync());
