@@ -32,7 +32,7 @@ namespace CMiX.Core
 
         public void Clear() => _controls.Clear();
 
-        // The controls built since the last ActivateAll.
+        // The controls that are built and not active yet.
         public IReadOnlyList<ReceivableControl> Pending => _controls;
         public int PendingCount => _controls.Count;
 
