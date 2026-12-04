@@ -132,7 +132,7 @@ An application uses the library in two steps:
 
 The folders and namespaces follow each other. Each folder has the name of one job. The top folders are
 `Controls`, `Panels`, `Popups`, `Menus`, `Modes`, `Drag`, `Wheel`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
-`Scroll`, `Converters`, `Values`, `ColorMath`, `Themes` and `VisualTree`. An attached property or a behavior is in
+`Scroll`, `Converters`, `Values`, `ColorMath`, `Positioning`, `Areas`, `Themes` and `VisualTree`. An attached property or a behavior is in
 the folder of the types it serves, for example `PopupClose` in `Popups`. `Popups` holds the popup
 logic and the popup frames: `OutsideClick`, `PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and
 `TipContent`. `Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.
@@ -143,16 +143,17 @@ come from the value editors of vvvv:
 | Folder | The data | In it |
 |---|---|---|
 | `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue` |
-| `Vector` | several numbers | `EditorVector2`, `EditorVector3`, `EditorInteger2`, `SelectorAxis3` |
-| `Boolean` | on, off, or a press | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ButtonCaptioned` |
-| `Enum` | one item of a fixed list | `ComboBoxCaptioned` |
-| `String` | text or an address | `TextBoxEditable`, `TextBoxIP`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
-| `Path` | a file or a folder | `ComboBoxPath` |
+| `Vectors` | several numbers | `EditorVector2`, `EditorVector3`, `EditorInteger2`, `SelectorAxis3` |
+| `Toggles` | on or off | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ToggleButtonPopup`, `CheckMark` |
+| `Buttons` | a press | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary`, `ButtonSurface` |
+| `Choices` | one item of a fixed list | `ComboBoxCaptioned`, `ComboBoxCMiX`, `ComboBoxSearch`, `ListBoxCaptioned` |
+| `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
+| `Paths` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
-| `Collection` | a list of items | `Card`, `ListCard`, `RowIcon`, `ListBoxRepository`, `ListBoxEditable` |
-| `Parts` | nothing: what every editor is made of | `BorderPositioned`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `LogicalPanelContent`, `SelectorCaptioned`, `UserControlCaptioned` |
-
-`AppIcon`, `ComboBoxCMiX`, `ListBoxCMiX` and `ToggleButtonPopup` stay in the root of `Controls`. They do not change a value.
+| `ColorRamp` | the stops of a gradient | `EditorRamp`, `RampEdit`, `RampStop` |
+| `Collection` | a list of items | `Card`, `ListCard`, `RowIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
+| `Pickers` | one item of a long list, with a search | `ListPicker`, `ListPickerSearch`, `ListGroupedSearch` |
+| `Parts` | nothing: what every editor is made of | `AppIcon`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `SelectorCaptioned`, `UserControlCaptioned` |
 
 ### Attached properties and behaviors
 
