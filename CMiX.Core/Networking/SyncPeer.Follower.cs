@@ -66,6 +66,12 @@ namespace CMiX.Core.Networking
                 if (!IsCurrent(run)) return;
                 if (snapshot == null || snapshot.StreamId <= LastAppliedId) return;
 
+                if (snapshot.Protocol > SyncProtocol.Version)
+                {
+                    await MarkUpdateNeededAsync(run).ConfigureAwait(false);
+                    return;
+                }
+
                 var model = DecodeModel(snapshot);
                 await DispatchCurrentAsync(run, () =>
                 {

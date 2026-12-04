@@ -74,6 +74,34 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public async Task Join_ASnapshotOfANewerProtocol_SetsUpdateNeededAndDoesNotPush()
+        {
+            var store = new InMemorySyncStore();
+            await store.ConnectAsync(default);
+            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var newer = SnapshotOf(ModelWithOneComposition(), tail) with { Protocol = SyncProtocol.Version + 1 };
+            await store.WriteSnapshotAsync(newer);
+
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var peer = CreatePeer(target, store);
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.Phase == SyncPhase.UpdateNeeded, detail: () => $"status={peer.Status}");
+
+            await peer.PushAsync();
+
+            Assert.False(peer.IsJoined);
+            Assert.Equal("Update needed", peer.Status);
+            Assert.Equal(0, target.SnapshotsApplied);
+            Assert.Equal(0, peer.SentMessages);
+            Assert.Single(store.Entries);
+            Assert.Same(newer, await store.ReadSnapshotAsync());
+
+            peer.Stop();
+            await peer.Stopped;
+            Assert.Equal(SyncPhase.NotStarted, peer.Phase);
+        }
+
+        [Fact]
         public async Task Join_WithSnapshot_AppliesModelAndReplaysOnlyLaterEntries()
         {
             var store = new InMemorySyncStore();

@@ -33,6 +33,8 @@ namespace CMiX.Core.Networking
         // True while the follower recovery runs. Read and written with Volatile.
         private bool _recovering;
         private SyncPhase? _activity;
+        // True when the store holds a newer protocol. The dispatcher writes it. Stop clears it.
+        private bool _updateNeeded;
         // The last store reason the peer showed. A clear must not wipe another message.
         private string _storeError = string.Empty;
 
@@ -144,6 +146,7 @@ namespace CMiX.Core.Networking
             });
 
             _activity = null;
+            Volatile.Write(ref _updateNeeded, false);
             _wasConnected = false;
             _afterFirstConnect = false;
             _storeError = string.Empty;
@@ -257,6 +260,15 @@ namespace CMiX.Core.Networking
         private Task SetActivityAsync(SyncPhase? activity) => DispatchAsync(() =>
         {
             _activity = activity;
+            OnPropertyChanged(nameof(Phase));
+            OnPropertyChanged(nameof(Status));
+        });
+
+        private bool UpdateNeeded => Volatile.Read(ref _updateNeeded);
+
+        private Task MarkUpdateNeededAsync(SyncRun run) => DispatchCurrentAsync(run, () =>
+        {
+            Volatile.Write(ref _updateNeeded, true);
             OnPropertyChanged(nameof(Phase));
             OnPropertyChanged(nameof(Status));
         });

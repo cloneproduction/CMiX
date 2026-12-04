@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Globalization;
+
 namespace CMiX.Core.Networking
 {
     public partial class SyncPeer
@@ -10,7 +12,8 @@ namespace CMiX.Core.Networking
             ["name"] = Name,
             ["role"] = Role,
             ["host"] = Environment.MachineName,
-            ["lastAppliedId"] = LastAppliedId.ToString()
+            ["lastAppliedId"] = LastAppliedId.ToString(),
+            ["protocol"] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
         };
 
         private async Task OnPresenceTickAsync(SyncRun run, PresenceTick tick)

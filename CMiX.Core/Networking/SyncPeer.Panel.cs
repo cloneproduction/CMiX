@@ -97,6 +97,7 @@ namespace CMiX.Core.Networking
 
         public SyncPhase Phase =>
             _run == null ? SyncPhase.NotStarted :
+            UpdateNeeded ? SyncPhase.UpdateNeeded :
             !IsConnected ? (_wasConnected ? SyncPhase.Reconnecting : SyncPhase.Connecting) :
             _activity != null ? _activity.Value :
             !IsJoined ? SyncPhase.NotInSync : SyncPhase.Connected;

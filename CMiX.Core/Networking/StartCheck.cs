@@ -13,6 +13,9 @@ namespace CMiX.Core.Networking
         AlreadyInSync,
 
         // The states differ. The user must push or pull.
-        NotInSync
+        NotInSync,
+
+        // The store holds a newer protocol. The peer must get an update.
+        UpdateNeeded
     }
 }

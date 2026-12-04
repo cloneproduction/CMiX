@@ -27,6 +27,9 @@ namespace CMiX.Core.Networking
             if (snapshot == null)
                 return new StartEvaluation(tail == StreamPosition.Zero ? StartCheck.PushSilently : StartCheck.NotInSync, tail);
 
+            if (snapshot.Protocol > SyncProtocol.Version)
+                return new StartEvaluation(StartCheck.UpdateNeeded, tail);
+
             // Entries after the snapshot are edits the local state does not have.
             if (tail > snapshot.StreamId)
                 return new StartEvaluation(StartCheck.NotInSync, tail);
@@ -60,6 +63,9 @@ namespace CMiX.Core.Networking
                     break;
                 case StartCheck.NotInSync:
                     await DispatchCurrentAsync(run, () => IsJoined = false).ConfigureAwait(false);
+                    break;
+                case StartCheck.UpdateNeeded:
+                    await MarkUpdateNeededAsync(run).ConfigureAwait(false);
                     break;
                 default:
                     await StopFollowerAsync(run).ConfigureAwait(false);

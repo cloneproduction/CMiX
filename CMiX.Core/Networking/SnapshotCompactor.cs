@@ -112,7 +112,7 @@ namespace CMiX.Core.Networking
             if (model == null) return;
 
             var bytes = MessagePackSerialization.Serialize(model);
-            await _store.WriteSnapshotAsync(new Snapshot(bytes, lastAppliedId, _peer.PeerId.ToString(), DateTime.UtcNow)).ConfigureAwait(false);
+            await _store.WriteSnapshotAsync(new Snapshot(bytes, lastAppliedId, _peer.PeerId.ToString(), DateTime.UtcNow, SyncProtocol.Version)).ConfigureAwait(false);
             await _store.TrimAsync(TrimPosition(lastAppliedId, tailId, _timings.Retention)).ConfigureAwait(false);
         }
 

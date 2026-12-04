@@ -15,6 +15,7 @@ namespace CMiX.Core.Networking
         private const string SnapshotStreamIdField = "streamId";
         private const string SnapshotWrittenByField = "writtenBy";
         private const string SnapshotWrittenAtField = "writtenAt";
+        private const string SnapshotProtocolField = "protocol";
         private const string EnvelopeField = "env";
 
         private readonly SyncOptions _options;
@@ -202,6 +203,7 @@ namespace CMiX.Core.Networking
             var streamId = StreamPosition.Zero;
             var writtenBy = string.Empty;
             var writtenAt = default(DateTime);
+            var protocol = 1;
 
             foreach (var entry in entries)
             {
@@ -219,13 +221,25 @@ namespace CMiX.Core.Networking
                     case SnapshotWrittenAtField:
                         DateTime.TryParse(entry.Value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out writtenAt);
                         break;
+                    case SnapshotProtocolField:
+                        protocol = ProtocolOf(entry.Value);
+                        break;
                 }
             }
 
             if (model == null)
                 return null;
 
-            return new Snapshot(model, streamId, writtenBy, writtenAt);
+            return new Snapshot(model, streamId, writtenBy, writtenAt, protocol);
+        }
+
+        // A field that is not a number reads as version 1, as a missing field does.
+        private static int ProtocolOf(RedisValue value)
+        {
+            if (int.TryParse((string)value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var protocol))
+                return protocol;
+
+            return 1;
         }
 
         public async Task<StreamPosition> ReadSnapshotIdAsync()
@@ -241,10 +255,15 @@ namespace CMiX.Core.Networking
                 new HashEntry(SnapshotModelField, snapshot.Model),
                 new HashEntry(SnapshotStreamIdField, snapshot.StreamId.ToString()),
                 new HashEntry(SnapshotWrittenByField, snapshot.WrittenBy ?? string.Empty),
-                new HashEntry(SnapshotWrittenAtField, snapshot.WrittenAt.ToString("o", CultureInfo.InvariantCulture))
+                new HashEntry(SnapshotWrittenAtField, snapshot.WrittenAt.ToString("o", CultureInfo.InvariantCulture)),
+                new HashEntry(SnapshotProtocolField, SyncProtocol.Version)
             };
 
-            return Database().HashSetAsync(_snapshotKey, entries);
+            // The delete and the set run as one step, so no field of an earlier writer stays in the hash.
+            var transaction = Database().CreateTransaction();
+            _ = transaction.KeyDeleteAsync(_snapshotKey);
+            _ = transaction.HashSetAsync(_snapshotKey, entries);
+            return transaction.ExecuteAsync();
         }
 
         public async Task<StreamPosition> AppendAsync(byte[] envelope)
@@ -347,6 +366,7 @@ namespace CMiX.Core.Networking
             var role = string.Empty;
             var host = string.Empty;
             var lastAppliedId = StreamPosition.Zero;
+            var protocol = 1;
 
             foreach (var entry in entries)
             {
@@ -365,10 +385,13 @@ namespace CMiX.Core.Networking
                         if (!StreamPosition.TryParse(entry.Value, out lastAppliedId))
                             lastAppliedId = StreamPosition.Zero;
                         break;
+                    case "protocol":
+                        protocol = ProtocolOf(entry.Value);
+                        break;
                 }
             }
 
-            return new PeerInfo(peerId, name, role, host, lastAppliedId);
+            return new PeerInfo(peerId, name, role, host, lastAppliedId, protocol);
         }
 
         private IServer Server()

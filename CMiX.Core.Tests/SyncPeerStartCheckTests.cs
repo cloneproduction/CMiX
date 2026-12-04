@@ -109,6 +109,34 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public async Task Start_WithASnapshotOfANewerProtocol_SetsUpdateNeededAndDoesNotPush()
+        {
+            var store = new InMemorySyncStore();
+            await store.ConnectAsync(default);
+            var model = ModelWithOneComposition();
+            var tail = await store.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var newer = SnapshotOf(model, tail) with { Protocol = SyncProtocol.Version + 1 };
+            await store.WriteSnapshotAsync(newer);
+
+            var messenger = new ControlMessenger();
+            var target = new RecordingSyncTarget { Model = model };
+            using var peer = CreatePeer(target, store, messenger);
+
+            peer.Start(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsConnected && peer.Phase == SyncPhase.UpdateNeeded, detail: () => $"status={peer.Status}");
+
+            await peer.PushAsync();
+
+            Assert.False(peer.IsJoined);
+            Assert.True(messenger.IsSendingBlocked);
+            Assert.Equal("Update needed", peer.Status);
+            Assert.Equal(0, peer.SentMessages);
+            Assert.Single(store.Entries);
+            Assert.Same(newer, await store.ReadSnapshotAsync());
+            Assert.Equal(StartCheck.UpdateNeeded, await peer.CheckStartAsync());
+        }
+
+        [Fact]
         public async Task Pull_AfterNotInSync_AdoptsTheStoreState()
         {
             var store = new InMemorySyncStore();

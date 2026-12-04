@@ -3,6 +3,6 @@
 
 namespace CMiX.Core.Networking
 {
-    // The full project state, plus the stream position it was taken at.
-    public record Snapshot(byte[] Model, StreamPosition StreamId, string WrittenBy, DateTime WrittenAt);
+    // The full project state, plus the stream position it was taken at and the protocol of its writer.
+    public record Snapshot(byte[] Model, StreamPosition StreamId, string WrittenBy, DateTime WrittenAt, int Protocol);
 }

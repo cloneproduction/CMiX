@@ -85,6 +85,8 @@ namespace CMiX.Core.Tests
                 return Task.FromResult(_snapshot?.StreamId ?? StreamPosition.Zero);
         }
 
+        // The Redis store writes the protocol of its build. This store keeps the protocol of the
+        // snapshot, so a test can write the snapshot of a newer peer.
         public Task WriteSnapshotAsync(Snapshot snapshot)
         {
             RequireConnection();
@@ -223,7 +225,16 @@ namespace CMiX.Core.Tests
             if (fields.TryGetValue("lastAppliedId", out var raw) && !StreamPosition.TryParse(raw, out lastAppliedId))
                 lastAppliedId = StreamPosition.Zero;
 
-            return new PeerInfo(peerId, Field(fields, "name"), Field(fields, "role"), Field(fields, "host"), lastAppliedId);
+            return new PeerInfo(peerId, Field(fields, "name"), Field(fields, "role"), Field(fields, "host"), lastAppliedId, ProtocolOf(fields));
+        }
+
+        // A missing field or a field that is not a number reads as version 1, as in the Redis store.
+        private static int ProtocolOf(Dictionary<string, string> fields)
+        {
+            if (fields.TryGetValue("protocol", out var raw) && int.TryParse(raw, out var protocol))
+                return protocol;
+
+            return 1;
         }
 
         private static string Field(Dictionary<string, string> fields, string name)

@@ -113,12 +113,20 @@ namespace CMiX.Core.Networking
             var snapshot = await store.ReadSnapshotAsync().ConfigureAwait(false);
             if (!IsCurrent(run)) return;
 
+            if (snapshot != null && snapshot.Protocol > SyncProtocol.Version)
+            {
+                await MarkUpdateNeededAsync(run).ConfigureAwait(false);
+                return;
+            }
+
             var tail = await store.ReadTailAsync().ConfigureAwait(false);
             if (!IsCurrent(run)) return;
 
             // Nothing to adopt: a writer pushes its state, a non-writer follows the stream from the start.
             if (snapshot == null && tail == StreamPosition.Zero)
             {
+                if (IsWriter && UpdateNeeded) return;
+
                 if (IsWriter)
                     await PushCoreAsync(run).ConfigureAwait(false);
                 else
@@ -196,6 +204,8 @@ namespace CMiX.Core.Networking
         // The caller holds the join lock.
         private async Task PushLockedAsync(SyncRun run)
         {
+            if (UpdateNeeded) return;
+
             await StopFollowerAsync(run).ConfigureAwait(false);
             await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
             await PushCoreAsync(run).ConfigureAwait(false);
@@ -231,7 +241,7 @@ namespace CMiX.Core.Networking
             var id = await store.AppendAsync(MessagePackSerialization.Serialize(envelope)).ConfigureAwait(false);
             if (!IsCurrent(run)) return;
 
-            var snapshot = new Snapshot(MessagePackSerialization.Serialize(model), id, _peerId, DateTime.UtcNow);
+            var snapshot = new Snapshot(MessagePackSerialization.Serialize(model), id, _peerId, DateTime.UtcNow, SyncProtocol.Version);
             await store.WriteSnapshotAsync(snapshot).ConfigureAwait(false);
             if (!IsCurrent(run)) return;
 

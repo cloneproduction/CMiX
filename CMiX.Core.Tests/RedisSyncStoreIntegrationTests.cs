@@ -130,6 +130,46 @@ namespace CMiX.Core.Tests
             Assert.Equal(third.ToString(), (string)await database.StringGetAsync(tailKey));
         }
 
+        // A snapshot that a peer of protocol 1 wrote has no protocol field.
+        [SkippableFact]
+        public async Task ReadSnapshotAsync_WithoutAProtocolField_GivesProtocolOne()
+        {
+            Skip.IfNot(_fixture.Available, SkipReason);
+
+            await using var store = await ConnectedStore();
+            await _fixture.Multiplexer.GetDatabase().HashSetAsync(_prefix + ":snapshot", new[]
+            {
+                new HashEntry("model", Payload("model")),
+                new HashEntry("streamId", "5-0")
+            });
+
+            var snapshot = await store.ReadSnapshotAsync();
+
+            Assert.Equal(1, snapshot.Protocol);
+            Assert.Equal(new StreamPosition(5, 0), snapshot.StreamId);
+        }
+
+        [SkippableFact]
+        public async Task WriteSnapshotAsync_OverASnapshotWithMoreFields_KeepsOnlyItsOwnFields()
+        {
+            Skip.IfNot(_fixture.Available, SkipReason);
+
+            await using var store = await ConnectedStore();
+            var database = _fixture.Multiplexer.GetDatabase();
+            var snapshotKey = _prefix + ":snapshot";
+            await database.HashSetAsync(snapshotKey, new[]
+            {
+                new HashEntry("model", Payload("newer")),
+                new HashEntry("protocol", 2),
+                new HashEntry("newerField", "x")
+            });
+
+            await store.WriteSnapshotAsync(new Snapshot(Payload("model"), new StreamPosition(7, 0), "peer-1", DateTime.UtcNow, 2));
+
+            Assert.False(await database.HashExistsAsync(snapshotKey, "newerField"));
+            Assert.Equal(SyncProtocol.Version, (await store.ReadSnapshotAsync()).Protocol);
+        }
+
         // SyncStoreContractTests checks the peer list. Only the Redis store sets a time to live on the key.
         [SkippableFact]
         public async Task HeartbeatAsync_WithATimeToLive_SetsItOnThePeerKey()

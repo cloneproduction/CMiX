@@ -161,7 +161,7 @@ namespace CMiX.Core.Tests
         public async Task ReadSnapshotAsync_AfterAWrite_GivesTheWrittenSnapshot(string kind)
         {
             var store = await ConnectedStore(kind);
-            var written = new Snapshot(Payload("model"), new StreamPosition(42, 1), "peer-1", new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+            var written = new Snapshot(Payload("model"), new StreamPosition(42, 1), "peer-1", new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc), SyncProtocol.Version);
 
             await store.WriteSnapshotAsync(written);
             var read = await store.ReadSnapshotAsync();
@@ -171,6 +171,7 @@ namespace CMiX.Core.Tests
             Assert.Equal(written.WrittenBy, read.WrittenBy);
             Assert.Equal(written.WrittenAt, read.WrittenAt);
             Assert.Equal(DateTimeKind.Utc, read.WrittenAt.Kind);
+            Assert.Equal(SyncProtocol.Version, read.Protocol);
         }
 
         [SkippableTheory]
@@ -255,6 +256,20 @@ namespace CMiX.Core.Tests
             Assert.Equal("studio", peer.Role);
             Assert.Equal("desk", peer.Host);
             Assert.Equal(new StreamPosition(7, 0), peer.LastAppliedId);
+            Assert.Equal(1, peer.Protocol);
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task ListPeersAsync_AfterAHeartbeatWithAProtocol_GivesTheProtocol(string kind)
+        {
+            var store = await ConnectedStore(kind);
+            var fields = new Dictionary<string, string> { ["name"] = "Studio", ["protocol"] = "2" };
+
+            await store.HeartbeatAsync("peer-1", fields, TimeSpan.FromSeconds(30));
+            var peers = await store.ListPeersAsync();
+
+            Assert.Equal(2, Assert.Single(peers).Protocol);
         }
 
         [SkippableTheory]

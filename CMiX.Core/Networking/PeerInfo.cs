@@ -3,5 +3,5 @@
 
 namespace CMiX.Core.Networking
 {
-    public record PeerInfo(string PeerId, string Name, string Role, string Host, StreamPosition LastAppliedId);
+    public record PeerInfo(string PeerId, string Name, string Role, string Host, StreamPosition LastAppliedId, int Protocol);
 }

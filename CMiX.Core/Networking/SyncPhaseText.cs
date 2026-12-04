@@ -18,6 +18,7 @@ namespace CMiX.Core.Networking
             SyncPhase.Pushing => "Pushing",
             SyncPhase.NotInSync => "Not in sync",
             SyncPhase.Connected => "Connected",
+            SyncPhase.UpdateNeeded => "Update needed",
             _ => throw new ArgumentOutOfRangeException(nameof(phase))
         };
     }

@@ -12,6 +12,7 @@ namespace CMiX.Core.Networking
         Joining,
         Pushing,
         NotInSync,
-        Connected
+        Connected,
+        UpdateNeeded
     }
 }
