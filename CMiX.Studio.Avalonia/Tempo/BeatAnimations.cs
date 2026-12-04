@@ -9,7 +9,7 @@ using Avalonia.Threading;
 using CMiX.Core.Animations;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Beat
+namespace CMiX.Studio.Avalonia.Tempo
 {
     public class BeatAnimations : ObservableObject
     {

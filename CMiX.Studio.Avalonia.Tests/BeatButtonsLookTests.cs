@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Buttons;

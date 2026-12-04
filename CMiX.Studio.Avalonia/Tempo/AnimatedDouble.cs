@@ -5,7 +5,7 @@ using System;
 using System.ComponentModel;
 using CMiX.Core.Animations;
 
-namespace CMiX.Studio.Avalonia.Beat
+namespace CMiX.Studio.Avalonia.Tempo
 {
     public class AnimatedDouble : IAnimatedDouble, INotifyPropertyChanged
     {

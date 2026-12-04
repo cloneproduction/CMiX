@@ -2,12 +2,12 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters"
-    xmlns:Beat="clr-namespace:CMiX.Studio.Avalonia.Beat"
+    xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
 
-    <Beat:MultiPeriodToBeatAnimationConverter x:Key="MultiPeriodToBeatAnimation" />
+    <tempo:MultiPeriodToBeatAnimationConverter x:Key="MultiPeriodToBeatAnimation" />
     <Modulation:ModulatorStateToBrushConverter x:Key="ModulatorStateToBrush" />
     <Modulation:ModulatorToToolTipConverter x:Key="ModulatorToToolTip" />
     <Views:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />

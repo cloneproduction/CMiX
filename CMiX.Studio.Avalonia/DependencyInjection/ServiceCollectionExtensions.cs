@@ -4,7 +4,6 @@
 using System.IO;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Studio.Avalonia.Beat;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
