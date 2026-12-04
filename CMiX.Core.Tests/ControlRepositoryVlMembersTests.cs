@@ -9,6 +9,7 @@ using CMiX.Core.Transformation;
 using CMiX.Core.Transformation.Modifiers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {

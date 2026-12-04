@@ -11,6 +11,7 @@ using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.ViewModels.Texturing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

@@ -5,7 +5,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // A sync target that cannot apply a project.
     public sealed class ThrowingSyncTarget : ISyncTarget

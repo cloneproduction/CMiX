@@ -7,6 +7,7 @@ using Xunit;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.UI.Themes;
+using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

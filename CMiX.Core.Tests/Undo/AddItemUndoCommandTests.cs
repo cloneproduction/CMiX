@@ -3,7 +3,8 @@
 
 using CMiX.Core.Undo;
 using Xunit;
-using FakeControl = CMiX.Core.Tests.FakeItemList.FakeControl;
+using CMiX.Core.Tests.Support;
+using FakeControl = CMiX.Core.Tests.Support.FakeItemList.FakeControl;
 
 namespace CMiX.Core.Tests.Undo
 {

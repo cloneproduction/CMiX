@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // The AXAML is compiled into the assemblies, so the scanning tests read the files of the source tree.
     internal static class SourceTree
@@ -17,8 +17,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public static string Root()
         {
-            // This file is in CMiX.Studio.Avalonia.Tests, so the folder above it holds all the projects.
-            var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ThisFile())!, ".."));
+            // This file is in CMiX.Studio.Avalonia.Tests\Support, so the folder two levels above it holds all the projects.
+            var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", ".."));
             if (!File.Exists(Path.Combine(root, "CMiX.Studio.Avalonia", "CMiX.Studio.Avalonia.csproj")))
                 throw new DirectoryNotFoundException("The folder CMiX.Studio.Avalonia was not found above " + ThisFile());
 

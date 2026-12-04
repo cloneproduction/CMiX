@@ -16,6 +16,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Studio.Avalonia.Tests.Support;
 using ViewFFTModulator = CMiX.Studio.Avalonia.Views.FFTModulator;
 using ViewLISAModulator = CMiX.Studio.Avalonia.Views.LISAModulator;
 using ViewTrackingModulator = CMiX.Studio.Avalonia.Views.TrackingModulator;

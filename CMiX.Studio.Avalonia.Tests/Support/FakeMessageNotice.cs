@@ -1,6 +1,6 @@
 using CMiX.Studio.Avalonia.Notices;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Keeps the error messages and their titles without a window.
     public sealed class FakeMessageNotice : IMessageNotice

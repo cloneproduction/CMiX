@@ -12,8 +12,9 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using CMiX.Core.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // The object graph of the Studio, then the fakes that replace the types of the app.
     public static class TestServiceProviderFactory

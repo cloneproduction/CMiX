@@ -4,6 +4,7 @@ using CMiX.Core.BaseControls;
 using CMiX.UI.Interaction;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

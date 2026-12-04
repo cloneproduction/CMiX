@@ -4,7 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Finds the items of the main menu of a window by their header.
     public static class MenuMainRows

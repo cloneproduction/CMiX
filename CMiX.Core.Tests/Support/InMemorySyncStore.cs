@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Core.Networking;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests.Support
 {
     // A store that keeps everything in memory, for tests that need the protocol but not a server.
     // It is thread-safe, because later tests drive several peers on one store from several tasks.

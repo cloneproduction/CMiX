@@ -1,7 +1,7 @@
 ﻿using CMiX.Core.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests.Support
 {
     // Builds the same object graph the apps build at startup, so tests exercise the real
     // DI wiring rather than a hand rolled substitute. See CMiX.Studio.Avalonia App.axaml.cs

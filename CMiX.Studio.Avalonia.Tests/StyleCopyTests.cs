@@ -4,6 +4,7 @@
 using System.Xml;
 using System.Xml.Linq;
 using Xunit;
+using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

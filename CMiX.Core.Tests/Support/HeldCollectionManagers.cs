@@ -1,6 +1,6 @@
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests.Support
 {
     internal static class HeldCollectionManagers
     {

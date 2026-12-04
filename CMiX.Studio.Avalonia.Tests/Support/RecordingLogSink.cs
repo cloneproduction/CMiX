@@ -1,6 +1,6 @@
 ﻿using Avalonia.Logging;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Wraps whatever sink was installed so tests can capture log lines without silencing the
     // normal Avalonia trace output, and restore the previous sink afterward.

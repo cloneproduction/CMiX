@@ -1,6 +1,6 @@
 using CMiX.Studio.Avalonia.Notices;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Answers the question about the unsaved changes without a window. By default the answer is Cancel.
     public sealed class FakeUnsavedChangesPrompt : IUnsavedChangesPrompt

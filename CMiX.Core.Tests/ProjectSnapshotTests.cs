@@ -10,6 +10,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using static CMiX.Core.Tests.Support.SyncWaits;
 
 namespace CMiX.Core.Tests

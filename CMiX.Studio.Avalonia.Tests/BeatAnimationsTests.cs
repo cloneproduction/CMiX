@@ -5,6 +5,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Studio.Avalonia.Beat;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

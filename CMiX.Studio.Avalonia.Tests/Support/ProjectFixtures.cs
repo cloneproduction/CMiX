@@ -3,7 +3,7 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests.Integration
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Shared setup for the integration tests that need a project already saved to disk.
     internal static class ProjectFixtures

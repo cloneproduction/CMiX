@@ -1,7 +1,7 @@
 ﻿using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests.Support
 {
     // A message sender that just records what it was sent, for tests that assert on which
     // messages went out rather than on any real network effect.

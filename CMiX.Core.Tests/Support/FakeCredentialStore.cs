@@ -1,6 +1,6 @@
 using CMiX.Core.Networking;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests.Support
 {
     // A credential store for tests. Add(name, user, password) fills it.
     public sealed class FakeCredentialStore : ICredentialStore

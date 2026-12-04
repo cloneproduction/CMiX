@@ -1,6 +1,6 @@
 ﻿using System.IO;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests.Support
 {
     // A fresh, uniquely named temp directory for one test, deleted when the test disposes it.
     // Each test that needs disk storage creates its own instance, so tests stay isolated from

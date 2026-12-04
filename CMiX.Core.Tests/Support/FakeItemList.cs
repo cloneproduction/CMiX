@@ -3,7 +3,7 @@
 
 using CMiX.Core.Undo;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests.Support
 {
     // An item list for tests. It follows the selection rules of ManagerData and records each write verb in Calls.
     internal sealed class FakeItemList : IItemList

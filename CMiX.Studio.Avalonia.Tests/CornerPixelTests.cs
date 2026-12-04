@@ -33,6 +33,7 @@ using CMiX.UI.Scroll;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Popups;
+using CMiX.Studio.Avalonia.Tests.Support;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 

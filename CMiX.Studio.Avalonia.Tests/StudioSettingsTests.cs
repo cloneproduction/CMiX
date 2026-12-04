@@ -5,6 +5,7 @@ using CMiX.Core.Networking;
 using CMiX.Core.Tests;
 using CMiX.Studio.Avalonia.Settings;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

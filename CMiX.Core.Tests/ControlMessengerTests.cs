@@ -2,6 +2,7 @@
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {

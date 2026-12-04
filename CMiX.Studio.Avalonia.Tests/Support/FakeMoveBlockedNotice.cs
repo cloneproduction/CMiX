@@ -1,6 +1,6 @@
 using CMiX.Studio.Avalonia.Notices;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Keeps the messages of the blocked moves without a window.
     public sealed class FakeMoveBlockedNotice : IMoveBlockedNotice
