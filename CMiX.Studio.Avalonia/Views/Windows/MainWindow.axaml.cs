@@ -39,9 +39,12 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         // The panel keys of the window (Window.*, Tree.Focus) run its commands. The key bindings read it when the XAML loads.
         public PanelFocusCycle? PanelFocus { get; }
 
-        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, StudioServices services)
+        private readonly WindowCloseRules? closeRules;
+
+        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, StudioServices services, WindowCloseRules closeRules)
         {
             PanelFocus = panelFocus;
+            this.closeRules = closeRules;
             textGuard = Build();
             StudioServices.SetServices(this, services);
             Closed += (_, _) => settingsFile.SaveCurrent();
@@ -83,38 +86,15 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         }
 
         // The cross button, Alt+F4 and the close command all end here. With unsaved changes the close is
-        // put off until the user has answered. The window then closes for good, without asking again.
-        private bool closing;
-
+        // put off until the user has answered (see WindowCloseRules).
         private async void OnClosing(object? sender, WindowClosingEventArgs e)
         {
-            // A close while the prompt is open does not ask again.
-            if (closing)
-            {
-                e.Cancel = true;
-                return;
-            }
-
-            if (DataContext is not MainViewModel { ProjectFile.HasUnsavedChanges: true } viewModel)
+            if (closeRules == null || closeRules.ClosesNow())
                 return;
 
             e.Cancel = true;
-
-            bool discard;
-            closing = true;
-            try
-            {
-                discard = await viewModel.ProjectFile.AskToDiscardAsync();
-            }
-            finally
-            {
-                closing = false;
-            }
-            if (!discard)
-                return;
-
-            Closing -= OnClosing;
-            Close();
+            if (await closeRules.AskToCloseAsync())
+                Close();
         }
 
         private MainMenuViewModel? _menu;

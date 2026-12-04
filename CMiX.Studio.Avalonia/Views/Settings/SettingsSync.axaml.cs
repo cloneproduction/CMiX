@@ -4,7 +4,6 @@
 using System;
 using System.ComponentModel;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.ViewModels;
 
@@ -36,13 +35,11 @@ namespace CMiX.Studio.Avalonia.Views.Settings
         private void Hook(SettingsSyncViewModel viewModel)
         {
             viewModel.Peer.PropertyChanged += Peer_PropertyChanged;
-            viewModel.ConnectionApplied += ViewModel_ConnectionApplied;
         }
 
         private void Unhook(SettingsSyncViewModel viewModel)
         {
             viewModel.Peer.PropertyChanged -= Peer_PropertyChanged;
-            viewModel.ConnectionApplied -= ViewModel_ConnectionApplied;
         }
 
         private void Peer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -53,12 +50,5 @@ namespace CMiX.Studio.Avalonia.Views.Settings
             if (e.PropertyName == nameof(SyncPeer.IsConnected) && !peer.IsConnected)
                 syncButton.Flyout?.Hide();
         }
-
-        // The Connection section closes after a connect and after Cancel. It loads the fields of the peer each time it opens.
-        private void ViewModel_ConnectionApplied(object? sender, EventArgs e) => connectionExpander.IsExpanded = false;
-
-        private void ConnectionExpander_Expanded(object? sender, RoutedEventArgs e) => _viewModel?.LoadConnectionCommand.Execute(null);
-
-        private void CancelConnection_Click(object sender, RoutedEventArgs e) => connectionExpander.IsExpanded = false;
     }
 }

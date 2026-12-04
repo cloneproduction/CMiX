@@ -3,16 +3,15 @@
 
 using System.Windows.Input;
 using Avalonia.Controls;
-using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Views.Dialogs;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Views.Windows
 {
-    public class ToolbarWindowViewModel : ObservableObject
+    // The commands of the buttons at the top right of the main window. Each takes the window as its parameter.
+    public sealed class WindowCommands
     {
-        public ToolbarWindowViewModel()
+        public WindowCommands()
         {
             CloseWindowCommand = new RelayCommand(CloseMainWindow);
             MinimizeWindowCommand = new RelayCommand<Window>(MinimizeWindow);

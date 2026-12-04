@@ -199,6 +199,20 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void SettingsSync_CancelButton_HoldsTheCancelConnectionCommand()
+        {
+            var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
+            var view = new Views.Settings.SettingsSync { DataContext = viewModel };
+            Show(view);
+            view.FindControl<ExpanderIndented>("connectionExpander")!.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+
+            var button = view.FindControl<Button>("cancelConnectionButton")!;
+
+            Assert.Same(viewModel.CancelConnectionCommand, button.Command);
+        }
+
+        [AvaloniaFact]
         public void SettingsSync_ResolveSyncRows_HoldThePushAndPullCommands()
         {
             var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SettingsSyncViewModel>();
@@ -219,10 +233,10 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             var buttons = window.GetVisualDescendants().OfType<Views.Windows.ToolbarWindow>().Single();
-            var toolbarWindow = viewModel.ToolbarWindow;
+            var commands = viewModel.WindowCommands;
 
             Assert.Equal(
-                new ICommand?[] { toolbarWindow.CloseWindowCommand, toolbarWindow.MaximizeWindowCommand, toolbarWindow.MinimizeWindowCommand },
+                new ICommand?[] { commands.CloseWindowCommand, commands.MaximizeWindowCommand, commands.MinimizeWindowCommand },
                 CommandsOf(buttons));
         }
     }

@@ -88,8 +88,8 @@
 
         <ui:ExpanderIndented
             x:Name="connectionExpander"
-            Expanded="ConnectionExpander_Expanded"
-            Header="Connection">
+            Header="Connection"
+            IsExpanded="{Binding IsConnectionOpen, Mode=TwoWay}">
             <StackPanel Spacing="{DynamicResource SpacingMD}">
 
                 <ui:TextBoxIP x:Name="ipBox" IPAddress="{Binding Ip, Mode=TwoWay}"/>
@@ -138,7 +138,8 @@
                         Command="{Binding ConnectCommand}"
                         Content="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToConnectText}}" />
                     <Button
-                        Click="CancelConnection_Click"
+                        x:Name="cancelConnectionButton"
+                        Command="{Binding CancelConnectionCommand}"
                         Content="Cancel" />
                 </UniformGrid>
             </StackPanel>

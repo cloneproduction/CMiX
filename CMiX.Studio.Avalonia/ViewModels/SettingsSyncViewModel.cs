@@ -63,6 +63,19 @@ namespace CMiX.Studio.Avalonia.ViewModels
         [ObservableProperty]
         private string endpointText = string.Empty;
 
+        // True while the Connection section is open. It loads the fields of the peer each time it opens, and closes after a connect.
+        [ObservableProperty]
+        private bool isConnectionOpen;
+
+        partial void OnIsConnectionOpenChanged(bool value)
+        {
+            if (value)
+                LoadConnection();
+        }
+
+        [RelayCommand]
+        private void CancelConnection() => IsConnectionOpen = false;
+
         // The credential gives the user and the password, so the two boxes are off.
         public bool IsUserEditable => !(UseCredentialManager && !string.IsNullOrEmpty(CredentialName));
 
@@ -127,6 +140,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             Peer.Stop();
             Peer.Start(settings.Resolve(_store).Options);
             ShowEndpoint();
+            IsConnectionOpen = false;
             ConnectionApplied?.Invoke(this, EventArgs.Empty);
         }
 

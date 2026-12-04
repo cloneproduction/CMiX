@@ -79,7 +79,7 @@
 
             <DockPanel LastChildFill="True">
 
-                <Windows:ToolbarWindow DataContext="{Binding ToolbarWindow}" DockPanel.Dock="Right" />
+                <Windows:ToolbarWindow DataContext="{Binding WindowCommands}" DockPanel.Dock="Right" />
 
                 <ui:TextBlockTrimmed
                     Padding="{DynamicResource PaddingControl}"

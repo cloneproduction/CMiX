@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              SyncPeer sync,
                              ControlRepository controlRepository,
                              AssetManager assetManager,
-                             ToolbarWindowViewModel toolbarWindow,
+                             Views.Windows.WindowCommands windowCommands,
                              MainMenuViewModel mainMenu,
                              ProjectFileViewModel projectFile,
                              SettingsSyncViewModel settingsSync,
@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
             ShowShortcutsCommand = new RelayCommand(ShowShortcuts);
             ProjectTree = projectTree;
             Sync = sync;
-            ToolbarWindow = toolbarWindow;
+            WindowCommands = windowCommands;
             AssetManager = assetManager;
             MainMenu = mainMenu;
             ProjectFile = projectFile;
@@ -141,6 +141,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public MainMenuViewModel MainMenu { get; }
         public ProjectFileViewModel ProjectFile { get; }
         public SettingsSyncViewModel SettingsSync { get; }
-        public ToolbarWindowViewModel ToolbarWindow { get; }
+        public Views.Windows.WindowCommands WindowCommands { get; }
     }
 }
