@@ -101,8 +101,8 @@ namespace CMiX.UI.Tests
         private static Point IndicatorOnScreen(ColorPickerWheel wheel)
         {
             var ellipse = Parts.Find<Ellipse>(wheel, "PART_CursorEllipse");
-            var angle = wheel.Color.HSV_H * Math.PI / 180;
-            var radius = (wheel.Height - ellipse.Height) / 2 * wheel.Color.HSV_S;
+            var angle = wheel.Color.HsvHue * Math.PI / 180;
+            var radius = (wheel.Height - ellipse.Height) / 2 * wheel.Color.HsvSaturation;
             var location = new Point(wheel.Width / 2 + Math.Cos(angle) * radius, wheel.Height / 2 - Math.Sin(angle) * radius);
             var onScreen = wheel.PointToScreen(location);
 

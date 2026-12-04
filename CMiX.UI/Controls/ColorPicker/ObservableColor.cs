@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.UI.Controls.ColorPicker
 {
+    // Shows the color state of a storage as RGB, HSV and HSL values for the bindings of a color picker.
     public class ObservableColor : ObservableObject
     {
 
@@ -23,136 +24,136 @@ namespace CMiX.UI.Controls.ColorPicker
             if (isUpdating) return;
             isUpdating = true;
 
-            OnPropertyChanged(nameof(A));
-            OnPropertyChanged(nameof(RGB_R));
-            OnPropertyChanged(nameof(RGB_G));
-            OnPropertyChanged(nameof(RGB_B));
-            OnPropertyChanged(nameof(HSV_H));
-            OnPropertyChanged(nameof(HSV_S));
-            OnPropertyChanged(nameof(HSV_V));
-            OnPropertyChanged(nameof(HSL_H));
-            OnPropertyChanged(nameof(HSL_S));
-            OnPropertyChanged(nameof(HSL_L));
+            OnPropertyChanged(nameof(Alpha));
+            OnPropertyChanged(nameof(Red));
+            OnPropertyChanged(nameof(Green));
+            OnPropertyChanged(nameof(Blue));
+            OnPropertyChanged(nameof(HsvHue));
+            OnPropertyChanged(nameof(HsvSaturation));
+            OnPropertyChanged(nameof(HsvValue));
+            OnPropertyChanged(nameof(HslHue));
+            OnPropertyChanged(nameof(HslSaturation));
+            OnPropertyChanged(nameof(HslLightness));
 
             isUpdating = false;
         }
 
 
-        public double A
+        public double Alpha
         {
-            get => storage.ColorState.A * 255;
+            get => storage.ColorState.Alpha * 255;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.A = value / 255;
+                state.Alpha = value / 255;
                 storage.ColorState = state;
             }
         }
 
-        public double RGB_R
+        public double Red
         {
-            get => storage.ColorState.RGB_R * 255;
+            get => storage.ColorState.Red * 255;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.RGB_R = value / 255;
+                state.Red = value / 255;
                 storage.ColorState = state;
             }
         }
 
-        public double RGB_G
+        public double Green
         {
-            get => storage.ColorState.RGB_G * 255;
+            get => storage.ColorState.Green * 255;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.RGB_G = value / 255;
+                state.Green = value / 255;
                 storage.ColorState = state;
             }
         }
 
-        public double RGB_B
+        public double Blue
         {
-            get => storage.ColorState.RGB_B * 255;
+            get => storage.ColorState.Blue * 255;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.RGB_B = value / 255;
+                state.Blue = value / 255;
                 storage.ColorState = state;
             }
         }
 
-        public double HSV_H
+        public double HsvHue
         {
-            get => storage.ColorState.HSV_H;
+            get => storage.ColorState.HsvHue;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HSV_H = value;
+                state.HsvHue = value;
                 storage.ColorState = state;
             }
         }
 
-        public double HSV_S
+        public double HsvSaturation
         {
-            get => storage.ColorState.HSV_S;
+            get => storage.ColorState.HsvSaturation;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HSV_S = value;
+                state.HsvSaturation = value;
                 storage.ColorState = state;
             }
         }
 
-        public double HSV_V
+        public double HsvValue
         {
-            get => storage.ColorState.HSV_V * 100;
+            get => storage.ColorState.HsvValue * 100;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HSV_V = value / 100;
+                state.HsvValue = value / 100;
                 storage.ColorState = state;
             }
         }
-        public double HSL_H
+        public double HslHue
         {
-            get => storage.ColorState.HSL_H;
+            get => storage.ColorState.HslHue;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HSL_H = value;
-                storage.ColorState = state;
-            }
-        }
-
-        public double HSL_S
-        {
-            get => storage.ColorState.HSL_S * 100;
-            set
-            {
-                if (isUpdating) return;
-                var state = storage.ColorState;
-                state.HSL_S = value / 100;
+                state.HslHue = value;
                 storage.ColorState = state;
             }
         }
 
-        public double HSL_L
+        public double HslSaturation
         {
-            get => storage.ColorState.HSL_L * 100;
+            get => storage.ColorState.HslSaturation * 100;
             set
             {
                 if (isUpdating) return;
                 var state = storage.ColorState;
-                state.HSL_L = value / 100;
+                state.HslSaturation = value / 100;
+                storage.ColorState = state;
+            }
+        }
+
+        public double HslLightness
+        {
+            get => storage.ColorState.HslLightness * 100;
+            set
+            {
+                if (isUpdating) return;
+                var state = storage.ColorState;
+                state.HslLightness = value / 100;
                 storage.ColorState = state;
             }
         }

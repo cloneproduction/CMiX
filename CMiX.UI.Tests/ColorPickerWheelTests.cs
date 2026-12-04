@@ -20,12 +20,12 @@ namespace CMiX.UI.Tests
 
             PointerInput.Press(wheel, pointer, new Point(center.X + 1, center.Y), window);
             PointerInput.Move(wheel, pointer, new Point(center.X + 300, center.Y), window);
-            Assert.Equal(1, wheel.Color.HSV_S, 0.001);
+            Assert.Equal(1, wheel.Color.HsvSaturation, 0.001);
 
             PointerInput.Move(wheel, pointer, new Point(center.X + 280, center.Y), window);
 
-            Assert.InRange(wheel.Color.HSV_S, 0.7, 0.9);
-            Assert.InRange(wheel.Color.HSV_H, 0, 1);
+            Assert.InRange(wheel.Color.HsvSaturation, 0.7, 0.9);
+            Assert.InRange(wheel.Color.HsvHue, 0, 1);
         }
     }
 }

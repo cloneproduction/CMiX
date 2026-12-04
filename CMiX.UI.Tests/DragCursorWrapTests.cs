@@ -63,8 +63,8 @@ namespace CMiX.UI.Tests
 
             Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
             var expected = (1 + FineSpeed * mouse.MovedX) / Radius(wheel);
-            Assert.InRange(wheel.Color.HSV_S, expected - 0.01, expected + 0.01);
-            Assert.InRange(wheel.Color.HSV_S, 0.5, 1.0);
+            Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
+            Assert.InRange(wheel.Color.HsvSaturation, 0.5, 1.0);
         }
 
         // A fast mouse moves far in one event, so the first move after a placement is far from the new place.
@@ -80,21 +80,21 @@ namespace CMiX.UI.Tests
             using var keepScreen = screen;
             mouse.StaleMoves = staleMoves;
             mouse.ReportsPlacement = reportsPlacement;
-            var last = wheel.Color.HSV_S;
+            var last = wheel.Color.HsvSaturation;
             var biggest = 0.0;
 
             for (var i = 0; i < 300; i++)
             {
                 mouse.Move(step, 0);
-                biggest = Math.Max(biggest, Math.Abs(wheel.Color.HSV_S - last));
-                last = wheel.Color.HSV_S;
+                biggest = Math.Max(biggest, Math.Abs(wheel.Color.HsvSaturation - last));
+                last = wheel.Color.HsvSaturation;
             }
 
             Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
             // One event moves the indicator by step * FineSpeed / radius at most, and nothing else.
             Assert.True(biggest <= step * FineSpeed / Radius(wheel) + 0.001, "biggest step: " + biggest);
             var expected = (1 + FineSpeed * mouse.MovedX) / Radius(wheel);
-            Assert.InRange(wheel.Color.HSV_S, Math.Min(expected, 1) - 0.01, Math.Min(expected, 1) + 0.01);
+            Assert.InRange(wheel.Color.HsvSaturation, Math.Min(expected, 1) - 0.01, Math.Min(expected, 1) + 0.01);
         }
 
         [AvaloniaFact]
@@ -110,8 +110,8 @@ namespace CMiX.UI.Tests
             Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
             // The indicator went through the center and out on the other side.
             var expected = Math.Abs(1 + FineSpeed * mouse.MovedX) / Radius(wheel);
-            Assert.InRange(wheel.Color.HSV_S, expected - 0.01, expected + 0.01);
-            Assert.InRange(wheel.Color.HSV_H, 179, 181);
+            Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
+            Assert.InRange(wheel.Color.HsvHue, 179, 181);
         }
 
         [AvaloniaFact]
@@ -126,14 +126,14 @@ namespace CMiX.UI.Tests
 
             Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
             var expected = Math.Sqrt(1 + Math.Pow(FineSpeed * mouse.MovedY, 2)) / Radius(wheel);
-            Assert.InRange(wheel.Color.HSV_S, expected - 0.01, expected + 0.01);
+            Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
 
             for (var i = 0; i < 400; i++)
                 mouse.Move(0, -20);
 
             Assert.True(mouse.Placements >= 16, "placements: " + mouse.Placements);
             var back = Math.Sqrt(1 + Math.Pow(FineSpeed * mouse.MovedY, 2)) / Radius(wheel);
-            Assert.InRange(wheel.Color.HSV_S, back - 0.01, back + 0.01);
+            Assert.InRange(wheel.Color.HsvSaturation, back - 0.01, back + 0.01);
         }
 
         [AvaloniaFact]
@@ -149,7 +149,7 @@ namespace CMiX.UI.Tests
 
             Assert.True(mouse.Placements >= 8, "placements: " + mouse.Placements);
             var expected = Math.Sqrt(Math.Pow(1 + FineSpeed * mouse.MovedX, 2) + Math.Pow(FineSpeed * mouse.MovedY, 2)) / Radius(wheel);
-            Assert.InRange(wheel.Color.HSV_S, expected - 0.01, expected + 0.01);
+            Assert.InRange(wheel.Color.HsvSaturation, expected - 0.01, expected + 0.01);
         }
 
         // Two screens side by side. A fast move can land on the second screen before the cursor is placed back.
@@ -209,7 +209,7 @@ namespace CMiX.UI.Tests
 
             Assert.True(big.Placements >= 4, "placements: " + big.Placements);
             var expected = Math.Sqrt(Math.Pow(1 + FineSpeed * big.MovedX, 2) + Math.Pow(FineSpeed * big.MovedY, 2)) / Radius(wheel);
-            Assert.InRange(wheel.Color.HSV_S, Math.Min(expected, 1) - 0.01, Math.Min(expected, 1) + 0.01);
+            Assert.InRange(wheel.Color.HsvSaturation, Math.Min(expected, 1) - 0.01, Math.Min(expected, 1) + 0.01);
         }
 
         [AvaloniaFact]
@@ -249,13 +249,13 @@ namespace CMiX.UI.Tests
 
             for (var i = 0; i < 60; i++)
                 mouse.Move(20, 0);
-            var atTheEdge = wheel.Color.HSV_S;
+            var atTheEdge = wheel.Color.HsvSaturation;
 
             // The cursor stays on the edge and the mouse keeps sending moves from there.
             for (var i = 0; i < 40; i++)
                 mouse.Move(5, 0);
 
-            Assert.InRange(wheel.Color.HSV_S, atTheEdge - 0.02, atTheEdge + 0.02);
+            Assert.InRange(wheel.Color.HsvSaturation, atTheEdge - 0.02, atTheEdge + 0.02);
         }
 
         [AvaloniaFact]

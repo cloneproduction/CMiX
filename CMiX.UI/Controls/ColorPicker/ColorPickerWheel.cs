@@ -56,8 +56,8 @@ namespace CMiX.UI.Controls.ColorPicker
             if (_gesture != null)
                 return;
 
-            _pressHue = Color.HSV_H;
-            _pressSaturation = Color.HSV_S;
+            _pressHue = Color.HsvHue;
+            _pressSaturation = Color.HsvSaturation;
             _gesture = DragGesture.StartWithHiddenCursor(this, this, this, e);
             _point = ClampToDisc(e.GetPosition(this));
             SetColor(_point);
@@ -82,8 +82,8 @@ namespace CMiX.UI.Controls.ColorPicker
 
         void IDragTarget.Restore()
         {
-            Color.HSV_H = _pressHue;
-            Color.HSV_S = _pressSaturation;
+            Color.HsvHue = _pressHue;
+            Color.HsvSaturation = _pressSaturation;
             Color.UpdateEverything();
         }
 
@@ -126,7 +126,7 @@ namespace CMiX.UI.Controls.ColorPicker
             // At the exact center there is no direction. The color has no saturation and keeps its hue.
             if (dx == 0 && dy == 0)
             {
-                Color.HSV_S = 0;
+                Color.HsvSaturation = 0;
                 Color.UpdateEverything();
                 return;
             }
@@ -141,11 +141,11 @@ namespace CMiX.UI.Controls.ColorPicker
             if (mousePosition.Y > centerPoint.Y)
                 angle = 360 - angle;
 
-            Color.HSV_H = angle;
-            Color.HSV_S = saturation;
+            Color.HsvHue = angle;
+            Color.HsvSaturation = saturation;
 
             if (saturation > 1.0)
-                Color.HSV_S = 1.0;
+                Color.HsvSaturation = 1.0;
 
             Color.UpdateEverything();
         }
@@ -171,8 +171,8 @@ namespace CMiX.UI.Controls.ColorPicker
             if (_cursorEllipse == null)
                 return null;
 
-            var angle = Color.HSV_H * Math.PI / 180;
-            var radius = (Height - _cursorEllipse.Height) / 2 * Color.HSV_S;
+            var angle = Color.HsvHue * Math.PI / 180;
+            var radius = (Height - _cursorEllipse.Height) / 2 * Color.HsvSaturation;
 
             var centerPoint = new Point(Width / 2, Height / 2);
 

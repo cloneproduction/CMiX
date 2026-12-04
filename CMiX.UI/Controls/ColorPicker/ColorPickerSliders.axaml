@@ -35,7 +35,7 @@
                         Caption="R"
                         Maximum="1"
                         Minimum="0"
-                        Value="{Binding Color.RGB_R, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
+                        Value="{Binding Color.Red, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
                                                     <i:Interaction.Behaviors>
                                 <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                             </i:Interaction.Behaviors>
@@ -45,7 +45,7 @@
                         Caption="G"
                         Maximum="1"
                         Minimum="0"
-                        Value="{Binding Color.RGB_G, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
+                        Value="{Binding Color.Green, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
                                                     <i:Interaction.Behaviors>
                                 <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                             </i:Interaction.Behaviors>
@@ -55,7 +55,7 @@
                         Caption="B"
                         Maximum="1"
                         Minimum="0"
-                        Value="{Binding Color.RGB_B, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
+                        Value="{Binding Color.Blue, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
                                                     <i:Interaction.Behaviors>
                                 <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                             </i:Interaction.Behaviors>
@@ -70,7 +70,7 @@
                         Caption="H"
                         Maximum="1"
                         Minimum="0"
-                        Value="{Binding Color.HSV_H, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=360, ToMin=0, ToMax=1}}">
+                        Value="{Binding Color.HsvHue, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=360, ToMin=0, ToMax=1}}">
                                                     <i:Interaction.Behaviors>
                                 <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                             </i:Interaction.Behaviors>
@@ -80,7 +80,7 @@
                         Caption="S"
                         Maximum="1"
                         Minimum="0"
-                        Value="{Binding Color.HSV_S, ElementName=colorPickerSliders, Mode=TwoWay}">
+                        Value="{Binding Color.HsvSaturation, ElementName=colorPickerSliders, Mode=TwoWay}">
                                                     <i:Interaction.Behaviors>
                                 <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                             </i:Interaction.Behaviors>
@@ -90,7 +90,7 @@
                         Caption="V"
                         Maximum="1"
                         Minimum="0"
-                        Value="{Binding Color.HSV_V, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=100, ToMin=0, ToMax=1}}">
+                        Value="{Binding Color.HsvValue, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=100, ToMin=0, ToMax=1}}">
                                                     <i:Interaction.Behaviors>
                                 <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                             </i:Interaction.Behaviors>
@@ -104,7 +104,7 @@
             Caption="Alpha"
             Maximum="1"
             Minimum="0"
-            Value="{Binding Color.A, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
+            Value="{Binding Color.Alpha, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=255, ToMin=0, ToMax=1}}">
                             <i:Interaction.Behaviors>
                     <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
                 </i:Interaction.Behaviors>

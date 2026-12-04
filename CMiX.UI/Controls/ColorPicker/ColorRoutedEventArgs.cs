@@ -6,6 +6,7 @@ using Avalonia.Media;
 
 namespace CMiX.UI.Controls.ColorPicker
 {
+    // Carries the new color of a color picker in a routed event.
     public class ColorRoutedEventArgs : RoutedEventArgs
     {
         public ColorRoutedEventArgs(RoutedEvent routedEvent, Color color) : base(routedEvent)

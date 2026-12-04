@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 
 namespace CMiX.UI.Controls.ColorPicker
 {
+    // The base of the color pickers. It keeps the color state and the selected color the same.
     public class ColorPickerBase : UserControl, IColorStateStorage
     {
         public static readonly StyledProperty<ColorState> ColorStateProperty =
@@ -38,10 +39,10 @@ namespace CMiX.UI.Controls.ColorPicker
             Color.PropertyChanged += (sender, args) =>
             {
                 var newColor = global::Avalonia.Media.Color.FromArgb(
-                    (byte)Math.Round(Color.A),
-                    (byte)Math.Round(Color.RGB_R),
-                    (byte)Math.Round(Color.RGB_G),
-                    (byte)Math.Round(Color.RGB_B));
+                    (byte)Math.Round(Color.Alpha),
+                    (byte)Math.Round(Color.Red),
+                    (byte)Math.Round(Color.Green),
+                    (byte)Math.Round(Color.Blue));
                 if (newColor != previousColor)
                 {
                     RaiseEvent(new ColorRoutedEventArgs(ColorChangedEvent, newColor));
@@ -90,10 +91,10 @@ namespace CMiX.UI.Controls.ColorPicker
                 return;
             var newValue = args.GetNewValue<global::Avalonia.Media.Color>();
             sender.ignoreColorChange = true;
-            sender.Color.A = newValue.A;
-            sender.Color.RGB_R = newValue.R;
-            sender.Color.RGB_G = newValue.G;
-            sender.Color.RGB_B = newValue.B;
+            sender.Color.Alpha = newValue.A;
+            sender.Color.Red = newValue.R;
+            sender.Color.Green = newValue.G;
+            sender.Color.Blue = newValue.B;
             sender.ignoreColorChange = false;
         }
     }

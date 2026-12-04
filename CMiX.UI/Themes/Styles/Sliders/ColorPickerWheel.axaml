@@ -19,7 +19,7 @@
                     <!--
                         Replaces the old ColorPickerWheel.png ImageBrush with two stacked gradients:
                         a conic sweep for hue, and a white-center radial overlay for saturation.
-                        Both fade together with the same HSV_V-bound Opacity the single PNG
+                        Both fade together with the same HsvValue-bound Opacity the single PNG
                         ellipse used to carry, so the darkness axis behaves identically.
 
                         ConicGradientBrush sweeps clockwise as Offset increases, but ColorPickerWheel's
@@ -33,7 +33,7 @@
                     -->
                     <Ellipse
                         Name="PART_HueEllipse"
-                        Opacity="{Binding ColorState.HSV_V, RelativeSource={RelativeSource TemplatedParent}}"
+                        Opacity="{Binding ColorState.HsvValue, RelativeSource={RelativeSource TemplatedParent}}"
                         Stretch="Uniform"
                         StrokeThickness="0">
                         <Ellipse.Fill>
@@ -51,7 +51,7 @@
 
                     <Ellipse
                         Name="PART_SpectrumEllipse"
-                        Opacity="{Binding ColorState.HSV_V, RelativeSource={RelativeSource TemplatedParent}}"
+                        Opacity="{Binding ColorState.HsvValue, RelativeSource={RelativeSource TemplatedParent}}"
                         Stretch="Uniform"
                         StrokeThickness="0">
                         <Ellipse.Fill>
@@ -148,7 +148,7 @@
                     <Rectangle
                         Fill="White"
                         Height="10"
-                        Opacity="{Binding $parent[ui:ColorPickerFull].ColorState.HSV_V}"
+                        Opacity="{Binding $parent[ui:ColorPickerFull].ColorState.HsvValue}"
                         Stroke="Black"
                         StrokeThickness="0.5" />
                 </Panel>

@@ -3,6 +3,7 @@
 
 namespace CMiX.UI.Controls.ColorPicker
 {
+    // Holds the color state that an ObservableColor reads and writes.
     public interface IColorStateStorage
     {
         ColorState ColorState { get; set; }

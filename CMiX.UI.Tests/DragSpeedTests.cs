@@ -30,7 +30,7 @@ namespace CMiX.UI.Tests
             foreach (var move in moves)
                 PointerInput.Move(wheel, pointer, InWindow(move.At), window, move.Modifiers);
 
-            return wheel.Color.HSV_S;
+            return wheel.Color.HsvSaturation;
         }
 
         private static double SliderGainWith(RawInputModifiers modifiers)
@@ -74,18 +74,18 @@ namespace CMiX.UI.Tests
             Point InWindow(double x, double y) => new(origin.X + x, origin.Y + y);
 
             PointerInput.Press(wheel, pointer, InWindow(130, 100), window);
-            var start = wheel.Color.HSV_S;
+            var start = wheel.Color.HsvSaturation;
             PointerInput.Move(wheel, pointer, InWindow(170, 100), window, KeyModifiers.Shift);
-            var slowed = wheel.Color.HSV_S;
+            var slowed = wheel.Color.HsvSaturation;
             Assert.InRange(slowed - start, 0, 0.01);
 
             // Shift is let go and the mouse has not moved: the indicator stays where it is.
             PointerInput.Move(wheel, pointer, InWindow(170, 100), window);
-            Assert.Equal(slowed, wheel.Color.HSV_S, 9);
+            Assert.Equal(slowed, wheel.Color.HsvSaturation, 9);
 
             // And it follows the mouse at full speed again.
             PointerInput.Move(wheel, pointer, InWindow(180, 100), window);
-            Assert.Equal(slowed + 10 / ((wheel.Height - 12) / 2), wheel.Color.HSV_S, 3);
+            Assert.Equal(slowed + 10 / ((wheel.Height - 12) / 2), wheel.Color.HsvSaturation, 3);
         }
 
         [AvaloniaFact]

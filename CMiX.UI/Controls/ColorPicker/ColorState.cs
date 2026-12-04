@@ -7,156 +7,156 @@ namespace CMiX.UI.Controls.ColorPicker
 {
     public record struct ColorState
     {
-        double _RGB_R;
-        double _RGB_G;
-        double _RGB_B;
+        double red;
+        double green;
+        double blue;
 
-        double _H;
+        double hue;
 
-        double _HSV_S;
-        double _HSV_V;
+        double hsvSaturation;
+        double hsvValue;
 
-        double _HSL_S;
-        double _HSL_L;
+        double hslSaturation;
+        double hslLightness;
 
         public ColorState(double r, double g, double b, double a, double h, double hsvS, double v, double hslS, double l)
         {
-            _RGB_R = r;
-            _RGB_G = g;
-            _RGB_B = b;
-            A = a;
-            _H = h;
-            _HSV_S = hsvS;
-            _HSV_V = v;
-            _HSL_S = hslS;
-            _HSL_L = l;
+            red = r;
+            green = g;
+            blue = b;
+            Alpha = a;
+            hue = h;
+            hsvSaturation = hsvS;
+            hsvValue = v;
+            hslSaturation = hslS;
+            hslLightness = l;
         }
 
-        public double A { get; set; }
+        public double Alpha { get; set; }
 
-        public double RGB_R
+        public double Red
         {
-            get => _RGB_R;
+            get => red;
             set
             {
-                _RGB_R = value;
+                red = value;
                 FromRgb();
             }
         }
 
-        public double RGB_G
+        public double Green
         {
-            get => _RGB_G;
+            get => green;
             set
             {
-                _RGB_G = value;
+                green = value;
                 FromRgb();
             }
         }
 
-        public double RGB_B
+        public double Blue
         {
-            get => _RGB_B;
+            get => blue;
             set
             {
-                _RGB_B = value;
+                blue = value;
                 FromRgb();
             }
         }
 
-        public double HSV_H
+        public double HsvHue
         {
-            get => _H;
+            get => hue;
             set
             {
-                _H = value;
+                hue = value;
                 FromHsv();
             }
         }
 
-        public double HSV_S
+        public double HsvSaturation
         {
-            get => _HSV_S;
+            get => hsvSaturation;
             set
             {
-                _HSV_S = value;
+                hsvSaturation = value;
                 FromHsv();
             }
         }
 
-        public double HSV_V
+        public double HsvValue
         {
-            get => _HSV_V;
+            get => hsvValue;
             set
             {
-                _HSV_V = value;
+                hsvValue = value;
                 FromHsv();
             }
         }
-        public double HSL_H
+        public double HslHue
         {
-            get => _H;
+            get => hue;
             set
             {
-                _H = value;
+                hue = value;
                 FromHsl();
             }
         }
 
-        public double HSL_S
+        public double HslSaturation
         {
-            get => _HSL_S;
+            get => hslSaturation;
             set
             {
-                _HSL_S = value;
+                hslSaturation = value;
                 FromHsl();
             }
         }
 
-        public double HSL_L
+        public double HslLightness
         {
-            get => _HSL_L;
+            get => hslLightness;
             set
             {
-                _HSL_L = value;
+                hslLightness = value;
                 FromHsl();
             }
         }
 
         private void FromRgb()
         {
-            var rgb = new Rgb(_RGB_R, _RGB_G, _RGB_B);
+            var rgb = new Rgb(red, green, blue);
             var hsv = ColorSpace.RgbToHsv(rgb);
-            _H = hsv.H ?? _H;
-            _HSV_S = hsv.S ?? _HSV_S;
-            _HSV_V = hsv.V;
+            hue = hsv.H ?? hue;
+            hsvSaturation = hsv.S ?? hsvSaturation;
+            hsvValue = hsv.V;
             var hsl = ColorSpace.RgbToHsl(rgb);
-            _HSL_S = hsl.S ?? _HSL_S;
-            _HSL_L = hsl.L;
+            hslSaturation = hsl.S ?? hslSaturation;
+            hslLightness = hsl.L;
         }
 
         private void FromHsv()
         {
-            var hsv = new Hsv(_H, _HSV_S, _HSV_V);
+            var hsv = new Hsv(hue, hsvSaturation, hsvValue);
             var rgb = ColorSpace.HsvToRgb(hsv);
-            _RGB_R = rgb.R;
-            _RGB_G = rgb.G;
-            _RGB_B = rgb.B;
+            red = rgb.R;
+            green = rgb.G;
+            blue = rgb.B;
             var hsl = ColorSpace.HsvToHsl(hsv);
-            _HSL_S = hsl.S ?? _HSL_S;
-            _HSL_L = hsl.L;
+            hslSaturation = hsl.S ?? hslSaturation;
+            hslLightness = hsl.L;
         }
 
         private void FromHsl()
         {
-            var hsl = new Hsl(_H, _HSL_S, _HSL_L);
+            var hsl = new Hsl(hue, hslSaturation, hslLightness);
             var rgb = ColorSpace.HslToRgb(hsl);
-            _RGB_R = rgb.R;
-            _RGB_G = rgb.G;
-            _RGB_B = rgb.B;
+            red = rgb.R;
+            green = rgb.G;
+            blue = rgb.B;
             var hsv = ColorSpace.HslToHsv(hsl);
-            _HSV_S = hsv.S ?? _HSV_S;
-            _HSV_V = hsv.V;
+            hsvSaturation = hsv.S ?? hsvSaturation;
+            hsvValue = hsv.V;
         }
     }
 }

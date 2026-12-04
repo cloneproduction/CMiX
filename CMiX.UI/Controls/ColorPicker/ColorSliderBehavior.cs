@@ -10,6 +10,7 @@ using CMiX.UI.Controls.Number;
 
 namespace CMiX.UI.Controls.ColorPicker
 {
+    // Gives a slider of a color picker its own color state, and keeps the state and the selected color the same.
     public class ColorSliderBehavior : Behavior<SliderCMiX>, IColorStateStorage
     {
         public static readonly StyledProperty<ColorState> ColorStateProperty =
@@ -68,10 +69,10 @@ namespace CMiX.UI.Controls.ColorPicker
 
             var newValue = args.GetNewValue<Color>();
             sender.ignoreColorChange = true;
-            sender.Color.A = newValue.A;
-            sender.Color.RGB_R = newValue.R;
-            sender.Color.RGB_G = newValue.G;
-            sender.Color.RGB_B = newValue.B;
+            sender.Color.Alpha = newValue.A;
+            sender.Color.Red = newValue.R;
+            sender.Color.Green = newValue.G;
+            sender.Color.Blue = newValue.B;
             sender.ignoreColorChange = false;
         }
 
@@ -100,10 +101,10 @@ namespace CMiX.UI.Controls.ColorPicker
                 return;
 
             var newColor = global::Avalonia.Media.Color.FromArgb(
-                (byte)Math.Round(Color.A),
-                (byte)Math.Round(Color.RGB_R),
-                (byte)Math.Round(Color.RGB_G),
-                (byte)Math.Round(Color.RGB_B));
+                (byte)Math.Round(Color.Alpha),
+                (byte)Math.Round(Color.Red),
+                (byte)Math.Round(Color.Green),
+                (byte)Math.Round(Color.Blue));
             if (newColor != previousColor)
             {
                 AssociatedObject?.RaiseEvent(new ColorRoutedEventArgs(ColorChangedEvent, newColor));

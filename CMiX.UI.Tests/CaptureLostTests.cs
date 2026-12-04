@@ -253,8 +253,8 @@ namespace CMiX.UI.Tests
 
             PointerInput.Press(wheel, PointerInput.NewPointer(), center, window);
 
-            Assert.True(double.IsFinite(wheel.Color.HSV_H));
-            Assert.Equal(0, wheel.Color.HSV_S);
+            Assert.True(double.IsFinite(wheel.Color.HsvHue));
+            Assert.Equal(0, wheel.Color.HsvSaturation);
         }
 
         [AvaloniaFact]
