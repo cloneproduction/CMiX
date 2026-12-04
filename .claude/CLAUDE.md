@@ -244,7 +244,7 @@ A control never sets the space around itself. Its parent sets it.
   Section, Row, Frame, Dialog, Window, Toolbar, Badge, Notification.
 - A Panel is an area of the window or a part of a view that holds other controls: `PanelInspector`,
   `PanelSide`, `PanelAddTypes`. A Card is one item of a list, on its own surface: a layer, a
-  composition, a modulator, a filter. `PanelItem` is a card with an old name.
+  composition, a modulator, a filter.
   A view with several of one kind starts with the plural kind: `TogglesRow`, `BadgesKindCount`.
 - Controls, Host, Indicator, Item (for a row), View, and Manager (for a view) are not kinds.
   Manager is the word of the Core managers.
@@ -257,7 +257,7 @@ A control never sets the space around itself. Its parent sets it.
   with it. Examples: `DragStartRules`, `PointerAwayCloser`, `SearchScope`, `TreeDropRules`.
 - A subclass keeps the word of its base class: `MainWindowDialogManager : DialogManager`.
 - A converter is `<Input>To<Output>Converter` when it changes one value of one type
-  (`ColorToBrushConverter`, `NullToVisibilityConverter`). Else it is `<Thing>Converter`
+  (`ColorToBrushConverter`, `NullToBoolConverter`). Else it is `<Thing>Converter`
   (`CategoryToneConverter`, `PeerSyncStateConverter`).
 
 ### Names that do not change without a plan

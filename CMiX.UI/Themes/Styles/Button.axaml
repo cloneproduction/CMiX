@@ -208,7 +208,7 @@
                             Grid.Column="0"
                             Corners="Start"
                             ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                            Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}" />
+                            Background="{Binding Path=Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToOpaqueBrush}}" />
 
                         <ui:BorderPositioned
                             Name="checker"

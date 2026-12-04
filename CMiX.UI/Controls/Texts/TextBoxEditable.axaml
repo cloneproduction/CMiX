@@ -7,7 +7,7 @@
     x:Name="textBoxEditable">
 
     <UserControl.Resources>
-        <local:TextNotBlankConverter x:Key="TextNotBlank" />
+        <local:TextToNotBlankConverter x:Key="TextToNotBlank" />
     </UserControl.Resources>
 
     <Grid
@@ -45,8 +45,8 @@
              So the text of the owner never holds a half edited or an empty text. -->
         <TextBox
             x:Name="inputValue"
-            ui:TextEdit.Converter="{StaticResource TextNotBlank}"
-            ui:TextEdit.Text="{Binding Text, ElementName=textBoxEditable, Mode=TwoWay, Converter={StaticResource TextNotBlank}}"
+            ui:TextEdit.Converter="{StaticResource TextToNotBlank}"
+            ui:TextEdit.Text="{Binding Text, ElementName=textBoxEditable, Mode=TwoWay, Converter={StaticResource TextToNotBlank}}"
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxEditable}"
             VerticalAlignment="Center"
             VerticalContentAlignment="Center"

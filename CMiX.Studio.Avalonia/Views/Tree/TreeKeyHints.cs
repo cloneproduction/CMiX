@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Views
         public static readonly string Down = TextOf(Key.Down);
 
         private static string TextOf(Key key, KeyModifiers modifiers = KeyModifiers.None) =>
-            KeyGestureTextConverter.TextOf(new KeyGesture(key, modifiers));
+            KeyGestureToTextConverter.TextOf(new KeyGesture(key, modifiers));
 
         public static IReadOnlyList<KeyHint> For(TreeHintMode mode, ShortcutMap shortcuts)
         {

@@ -5,7 +5,7 @@
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
-    <Border IsVisible="{Binding Project.CompositionManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+    <Border IsVisible="{Binding Project.CompositionManager.SelectedItem, Converter={StaticResource NullToBool}}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="0.4*" />
@@ -17,7 +17,7 @@
                 Background="Transparent"
                 BorderBrush="{DynamicResource SurfaceWindowBrush}"
                 BorderThickness="{DynamicResource TabGapThickness}"
-                IsVisible="{Binding Project.CompositionManager.SelectedItem.LayerManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+                IsVisible="{Binding Project.CompositionManager.SelectedItem.LayerManager.SelectedItem, Converter={StaticResource NullToBool}}">
                 <Views:Layer DataContext="{Binding Project.CompositionManager.SelectedItem.LayerManager.SelectedItem}" />
             </Border>
 

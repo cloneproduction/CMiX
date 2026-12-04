@@ -6,7 +6,7 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // The gesture text: a number key shows as its digit, and a written digit reads as the number key.
-    public class KeyGestureTextConverterTests
+    public class KeyGestureToTextConverterTests
     {
         [Theory]
         [InlineData("Ctrl+1", Key.D1, KeyModifiers.Control)]
@@ -19,19 +19,19 @@ namespace CMiX.UI.Tests
         [InlineData("F2", Key.F2, KeyModifiers.None)]
         public void Parse_AText_GivesTheGesture(string text, Key key, KeyModifiers modifiers)
         {
-            Assert.Equal(new KeyGesture(key, modifiers), KeyGestureTextConverter.Parse(text));
+            Assert.Equal(new KeyGesture(key, modifiers), KeyGestureToTextConverter.Parse(text));
         }
 
         [Fact]
         public void Parse_ThePlusKey_KeepsTheAvaloniaReading()
         {
-            Assert.Equal(KeyGesture.Parse("Ctrl++"), KeyGestureTextConverter.Parse("Ctrl++"));
+            Assert.Equal(KeyGesture.Parse("Ctrl++"), KeyGestureToTextConverter.Parse("Ctrl++"));
         }
 
         [Fact]
         public void Convert_ANumberKey_ShowsTheDigit()
         {
-            var converter = new KeyGestureTextConverter();
+            var converter = new KeyGestureToTextConverter();
 
             var text = converter.Convert(new KeyGesture(Key.D1, KeyModifiers.Control), typeof(string), null, CultureInfo.InvariantCulture);
 
@@ -41,8 +41,8 @@ namespace CMiX.UI.Tests
         [Fact]
         public void TextOf_OtherKeys_GivesTheAvaloniaText()
         {
-            Assert.Equal("Shift+D", KeyGestureTextConverter.TextOf(new KeyGesture(Key.D, KeyModifiers.Shift)));
-            Assert.Equal("Ctrl+Shift+Z", KeyGestureTextConverter.TextOf(new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift)));
+            Assert.Equal("Shift+D", KeyGestureToTextConverter.TextOf(new KeyGesture(Key.D, KeyModifiers.Shift)));
+            Assert.Equal("Ctrl+Shift+Z", KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift)));
         }
 
         [Fact]
@@ -50,7 +50,7 @@ namespace CMiX.UI.Tests
         {
             var gesture = new KeyGesture(Key.D4, KeyModifiers.Control | KeyModifiers.Alt);
 
-            Assert.Equal(gesture, KeyGestureTextConverter.Parse(KeyGestureTextConverter.TextOf(gesture)));
+            Assert.Equal(gesture, KeyGestureToTextConverter.Parse(KeyGestureToTextConverter.TextOf(gesture)));
         }
     }
 }

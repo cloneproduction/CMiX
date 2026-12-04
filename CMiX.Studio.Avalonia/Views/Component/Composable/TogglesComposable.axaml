@@ -20,7 +20,7 @@
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
         <Style Selector="Views|TogglesComposable.card Border.slot.filters">
-            <Setter Property="IsVisible" Value="{Binding TextureModifierManager.ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0, FallbackValue=False}" />
+            <Setter Property="IsVisible" Value="{Binding TextureModifierManager.ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0, FallbackValue=False}" />
         </Style>
         <Style Selector="Views|TogglesComposable.card Border.slot.mask">
             <Setter Property="IsVisible" Value="{Binding $parent[Views:TogglesComposable].Composable, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -38,7 +38,7 @@
                             x:Name="filtersToggle"
                             Focusable="False"
                             IsChecked="{Binding TextureModifierManager.Hidden.Value}"
-                            IsVisible="{Binding TextureModifierManager.ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
+                            IsVisible="{Binding TextureModifierManager.ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
                             Theme="{DynamicResource ToggleButtonFilters}"
                             ToolTip.Tip="Filters" />
                     </DataTemplate>

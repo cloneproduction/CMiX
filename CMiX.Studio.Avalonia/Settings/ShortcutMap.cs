@@ -243,14 +243,14 @@ namespace CMiX.Studio.Avalonia.Settings
         {
             foreach (var (entry, gesture) in defaults)
                 if (entry == name)
-                    return gesture.Length == 0 ? null : KeyGestureTextConverter.Parse(gesture);
+                    return gesture.Length == 0 ? null : KeyGestureToTextConverter.Parse(gesture);
 
             return null;
         }
 
         private static bool IsRetiredDefault(string name, string? text) =>
             text != null && TryParse(text, out var gesture) && gesture != null
-            && retiredDefaults.Any(retired => retired.Name == name && KeyGestureTextConverter.Parse(retired.Gesture).Equals(gesture));
+            && retiredDefaults.Any(retired => retired.Name == name && KeyGestureToTextConverter.Parse(retired.Gesture).Equals(gesture));
 
         private static bool TryParse(string? text, out KeyGesture? gesture)
         {
@@ -263,7 +263,7 @@ namespace CMiX.Studio.Avalonia.Settings
 
             try
             {
-                gesture = KeyGestureTextConverter.Parse(text);
+                gesture = KeyGestureToTextConverter.Parse(text);
                 return true;
             }
             catch (Exception ex) when (ex is ArgumentException or FormatException or InvalidOperationException)

@@ -19,7 +19,7 @@ namespace CMiX.UI.KeyHints
         // A hint from gestures, for example from a shortcut map. A missing gesture gives no key. With no gesture at all, it gives null.
         public static KeyHint? Of(string words, params KeyGesture?[] gestures)
         {
-            var keys = (gestures ?? Array.Empty<KeyGesture?>()).OfType<KeyGesture>().Select(KeyGestureTextConverter.TextOf).ToArray();
+            var keys = (gestures ?? Array.Empty<KeyGesture?>()).OfType<KeyGesture>().Select(KeyGestureToTextConverter.TextOf).ToArray();
             return keys.Length == 0 ? null : new KeyHint(keys, words);
         }
     }

@@ -60,7 +60,7 @@
                             Margin="{DynamicResource GapStartControl}"
                             Classes="shortcut"
                             IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}"
-                            Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureText}}" />
+                            Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureToText}}" />
                         <ui:Chevron
                             Name="PART_Arrow"
                             Grid.Column="3"

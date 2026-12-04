@@ -9,7 +9,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Converters
 {
     // The text of a key gesture, such as "Shift+A", for the shortcut line of a tooltip. A missing gesture gives no text.
-    public sealed class KeyGestureTextConverter : IValueConverter
+    public sealed class KeyGestureToTextConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
             value is KeyGesture gesture ? TextOf(gesture) : null;

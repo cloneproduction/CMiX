@@ -144,12 +144,12 @@ namespace CMiX.UI.Controls.Texts
 
         private void UpdateText()
         {
-            gestureText.Text = IsFocused ? RecordingText : Gesture is { } gesture ? KeyGestureTextConverter.TextOf(gesture) : NoneText;
+            gestureText.Text = IsFocused ? RecordingText : Gesture is { } gesture ? KeyGestureToTextConverter.TextOf(gesture) : NoneText;
         }
 
         bool IValueText.CanCopyValueText() => Gesture != null;
 
-        string IValueText.CopyValueText() => Gesture is { } gesture ? KeyGestureTextConverter.TextOf(gesture) : string.Empty;
+        string IValueText.CopyValueText() => Gesture is { } gesture ? KeyGestureToTextConverter.TextOf(gesture) : string.Empty;
 
         bool IValueText.CanPasteValueText(string? text) => TryParse(text, out _);
 
@@ -167,7 +167,7 @@ namespace CMiX.UI.Controls.Texts
 
             try
             {
-                gesture = KeyGestureTextConverter.Parse(text.Trim());
+                gesture = KeyGestureToTextConverter.Parse(text.Trim());
                 return gesture.Key != Key.None;
             }
             catch (Exception e) when (e is ArgumentException or FormatException)

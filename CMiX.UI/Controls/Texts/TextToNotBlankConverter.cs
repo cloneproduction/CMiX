@@ -9,7 +9,7 @@ using Avalonia.Data.Converters;
 namespace CMiX.UI.Controls.Texts
 {
     // A text goes through as it is. An empty or white text leaves the source as it is.
-    public class TextNotBlankConverter : IValueConverter
+    public class TextToNotBlankConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value;
 

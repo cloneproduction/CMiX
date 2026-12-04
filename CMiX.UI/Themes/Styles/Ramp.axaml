@@ -104,14 +104,14 @@
                             Name="tip"
                             Height="{DynamicResource RampHandleOverhang}"
                             Data="M 0,1 L 0.5,0 L 1,1 Z"
-                            Fill="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}"
+                            Fill="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToOpaqueBrush}}"
                             Stretch="Fill"
                             Stroke="{TemplateBinding BorderBrush}"
                             StrokeThickness="{DynamicResource OutlineStrokeThickness}" />
                         <ui:BorderPositioned
                             Name="body"
                             Height="{DynamicResource ControlHeightXS}"
-                            Background="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToNoAlpha}}"
+                            Background="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToOpaqueBrush}}"
                             BorderBrush="{TemplateBinding BorderBrush}" />
                     </StackPanel>
                 </Panel>

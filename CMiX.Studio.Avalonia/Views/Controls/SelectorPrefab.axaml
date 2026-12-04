@@ -21,14 +21,14 @@
             </ui:ComboBoxCMiX.ItemTemplate>
         </ui:ComboBoxCMiX>
 
-        <!-- NullToVisibility returns a bool in this project; the Collapsed converter parameter is gone. -->
+        <!-- NullToBool returns a bool in this project; the Collapsed converter parameter is gone. -->
         <ui:ButtonIcon
             x:Name="deleteItemButton"
             Command="{Binding ClearSelectionCommand}"
             CommandParameter="{Binding SelectedItem}"
             DockPanel.Dock="Right"
             IconKey="Remove"
-            IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}" />
+            IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}" />
 
         <Panel>
 
@@ -39,7 +39,7 @@
             <ui:TextBoxEditable
                 x:Name="nameBox"
                 Focusable="False"
-                IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}"
+                IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}"
                 Text="{Binding SelectedItem.PrefabService.Name.Value, Mode=TwoWay}"
                 Theme="{StaticResource TextBoxEditableOutlined}" />
 

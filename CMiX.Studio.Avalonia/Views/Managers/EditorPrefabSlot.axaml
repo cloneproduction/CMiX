@@ -15,7 +15,7 @@
                 AddContent="{Binding AddContent, ElementName=editorPrefabSlot}" />
         </Border>
 
-        <Border IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}">
+        <Border IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}">
             <ContentControl
                 Content="{Binding EditingPanel, ElementName=editorPrefabSlot}"
                 DataContext="{Binding SelectedItem}" />

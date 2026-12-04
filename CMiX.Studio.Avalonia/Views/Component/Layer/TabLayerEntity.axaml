@@ -39,7 +39,7 @@
             </Managers:ListPrefabSlot>
         </Border>
 
-        <Border IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+        <Border IsVisible="{Binding ModelEntityManager.SelectedItem, Converter={StaticResource NullToBool}}">
             <ContentControl Content="{Binding}" DataContext="{Binding ModelEntityManager.SelectedItem}">
                 <ContentControl.DataTemplates>
 

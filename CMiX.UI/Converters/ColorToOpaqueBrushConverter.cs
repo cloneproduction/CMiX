@@ -9,7 +9,7 @@ using Avalonia.Media;
 
 namespace CMiX.UI.Converters
 {
-    public class ColorToNoAlphaConverter : IValueConverter
+    public class ColorToOpaqueBrushConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

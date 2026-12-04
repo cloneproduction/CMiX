@@ -19,7 +19,7 @@
             <Border DockPanel.Dock="Bottom"
                     Background="{DynamicResource SurfacePanelBrush}"
                     Padding="{DynamicResource PaddingSection}"
-                    IsVisible="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}">
+                    IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}">
                 <Views:SettingsComposable DataContext="{Binding SelectedItem}" />
             </Border>
 

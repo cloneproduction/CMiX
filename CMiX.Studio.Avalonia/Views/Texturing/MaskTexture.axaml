@@ -36,7 +36,7 @@
         Indentation="{DynamicResource ExpanderIndent}"
         Header="Transform"
         IsExpanded="{Binding TransformIsExpanded}"
-        IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+        IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
         
         <StackPanel Spacing="{DynamicResource SpacingMD}">
           

@@ -134,7 +134,7 @@
                       <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="!$parent[ui:ExpanderIndented].IsExpanded" />
                         <Binding Path="$parent[ui:ExpanderIndented].IconKey" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
-                        <Binding Path="$parent[ui:ExpanderIndented].Count" Converter="{StaticResource CountToVisibility}" ConverterParameter="0" />
+                        <Binding Path="$parent[ui:ExpanderIndented].Count" Converter="{StaticResource CountToBool}" ConverterParameter="0" />
                       </MultiBinding>
                     </Panel.IsVisible>
                     <ui:AppIcon

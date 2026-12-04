@@ -21,7 +21,7 @@
     <Button
         x:Name="assignButton"
         Width="{DynamicResource ControlHeightMD}"
-        IsEnabled="{Binding ModulatorManager.ManagerData.Items.Count, ElementName=buttonModulatorAssign, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
+        IsEnabled="{Binding ModulatorManager.ManagerData.Items.Count, ElementName=buttonModulatorAssign, Converter={StaticResource CountToBool}, ConverterParameter=0}"
         Theme="{StaticResource ButtonRoundedRightNoHover}">
 
         <!-- The tooltip names what is assigned, so the user sees it without opening the menu. -->

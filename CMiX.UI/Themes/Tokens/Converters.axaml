@@ -7,14 +7,14 @@
     <ui:HexToBrushConverter x:Key="HexToBrush" />
     <ui:HexToColorConverter x:Key="HexToColor" />
     <ui:ColorToHexConverter x:Key="ColorToHex" />
-    <ui:ColorToNoAlphaConverter x:Key="ColorToNoAlpha" />
+    <ui:ColorToOpaqueBrushConverter x:Key="ColorToOpaqueBrush" />
     <ui:RampToBrushConverter x:Key="RampToBrush" />
 
     <ui:DoubleToStringConverter x:Key="DoubleToString" />
-    <ui:KeyGestureTextConverter x:Key="KeyGestureText" />
+    <ui:KeyGestureToTextConverter x:Key="KeyGestureToText" />
 
-    <ui:NullToVisibilityConverter x:Key="NullToVisibility" />
-    <ui:CountToVisibilityConverter x:Key="CountToVisibility" />
+    <ui:NullToBoolConverter x:Key="NullToBool" />
+    <ui:CountToBoolConverter x:Key="CountToBool" />
 
     <ui:FontFamilyToStringConverter x:Key="FontFamilyToString" />
 

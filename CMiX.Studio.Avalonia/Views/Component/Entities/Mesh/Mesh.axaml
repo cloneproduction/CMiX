@@ -108,7 +108,7 @@
                     </Controls:SelectorPrefab.AddContent>
                 </Controls:SelectorPrefab>
 
-                <Border IsVisible="{Binding ExplodeTriangleTextureManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+                <Border IsVisible="{Binding ExplodeTriangleTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
                     <Views:Texture DataContext="{Binding ExplodeTriangleTextureManager.SelectedItem}" />
                 </Border>
             </StackPanel>
@@ -143,7 +143,7 @@
                     </Controls:SelectorPrefab.AddContent>
                 </Controls:SelectorPrefab>
 
-                <Border IsVisible="{Binding DisplacementTextureManager.SelectedItem, Converter={StaticResource NullToVisibility}}">
+                <Border IsVisible="{Binding DisplacementTextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
                     <Views:Texture DataContext="{Binding DisplacementTextureManager.SelectedItem}" />
                 </Border>
             </StackPanel>

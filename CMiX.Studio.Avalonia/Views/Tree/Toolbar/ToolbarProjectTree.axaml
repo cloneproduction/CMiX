@@ -13,7 +13,7 @@
             Click="OnAddClick"
             IconKey="Add"
             Tip="Add"
-            TipShortcut="{Binding Shortcuts[List.Add], Converter={StaticResource KeyGestureText}}"
+            TipShortcut="{Binding Shortcuts[List.Add], Converter={StaticResource KeyGestureToText}}"
             ui:PopupPressDrag.Opens="True" />
 
         <ui:ButtonIcon
@@ -22,7 +22,7 @@ Command="{Binding DuplicateItemCommand}"
             IconKey="Duplicate"
             DisabledReason="Select a row to duplicate."
             Tip="Duplicate"
-            TipShortcut="{Binding Shortcuts[List.Duplicate], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.Duplicate], Converter={StaticResource KeyGestureToText}}" />
 
         <ui:ButtonIcon
             x:Name="moveUpButton"
@@ -30,7 +30,7 @@ Command="{Binding MoveItemUpCommand}"
             IconKey="ArrowUp"
             DisabledReason="Select a row that can move up."
             Tip="Move up"
-            TipShortcut="{Binding Shortcuts[List.MoveUp], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.MoveUp], Converter={StaticResource KeyGestureToText}}" />
 
         <ui:ButtonIcon
             x:Name="moveDownButton"
@@ -38,7 +38,7 @@ Command="{Binding MoveItemDownCommand}"
             IconKey="ArrowDown"
             DisabledReason="Select a row that can move down."
             Tip="Move down"
-            TipShortcut="{Binding Shortcuts[List.MoveDown], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.MoveDown], Converter={StaticResource KeyGestureToText}}" />
 
         <ui:ButtonIcon
             x:Name="removeButton"
@@ -47,7 +47,7 @@ Command="{Binding RemoveItemCommand}"
             IconKey="Remove"
             DisabledReason="Select a row to remove."
             Tip="Remove"
-            TipShortcut="{Binding Shortcuts[List.Remove], Converter={StaticResource KeyGestureText}}" />
+            TipShortcut="{Binding Shortcuts[List.Remove], Converter={StaticResource KeyGestureToText}}" />
 
         <!-- The lit S shows while a solo is on anywhere in the project. A click clears every solo. -->
         <ToggleButton

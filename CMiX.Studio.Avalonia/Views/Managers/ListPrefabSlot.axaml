@@ -29,7 +29,7 @@
                 Command="{Binding RemoveItemCommand}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
-                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
+                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
                 IconKey="Remove" />
 
             <ui:ButtonIcon
@@ -37,7 +37,7 @@
                 Command="{Binding ManagerReorder.MoveItemDownCommand, FallbackValue={x:Null}}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
-                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
+                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
                 IconKey="ArrowDown" />
 
             <ui:ButtonIcon
@@ -45,7 +45,7 @@
                 Command="{Binding ManagerReorder.MoveItemUpCommand, FallbackValue={x:Null}}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
-                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
+                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
                 IconKey="ArrowUp" />
 
             <ui:ButtonIcon
@@ -53,7 +53,7 @@
                 Command="{Binding DuplicateItemCommand}"
                 CommandParameter="{Binding SelectedItem}"
                 DockPanel.Dock="Right"
-                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=0}"
+                IsEnabled="{Binding ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0}"
                 IconKey="Duplicate" />
 
             <ui:DockPanelPositioned>
@@ -66,7 +66,7 @@
                     Width="{DynamicResource ControlHeightMD}"
                     Height="{DynamicResource ControlHeightMD}"
                     Theme="{DynamicResource ToggleButtonIconBoxed}"
-                    IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToVisibility}, ConverterParameter=0}">
+                    IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToBool}, ConverterParameter=0}">
                     <ui:AppIcon IconKey="Swap" />
                 </ToggleButton>
 
