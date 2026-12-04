@@ -6,7 +6,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Position"
             DataContext="{Binding Position}" />
 

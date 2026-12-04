@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ComboBoxPath", () => new ComboBoxPath { Width = Wide, Caption = string.Empty }),
             AtRest("ListBoxCaptioned", () => new ListBoxCaptioned { Width = Wide, ItemsSource = Items, SelectedItem = "A" }),
             AtRest("SelectorColor", () => new SelectorColor { Width = Wide, DataContext = new ColorValue() }),
-            AtRest("AxisSelector3", () => new AxisSelector3 { Width = Wide, Caption = string.Empty }),
+            AtRest("SelectorAxis3", () => new SelectorAxis3 { Width = Wide, Caption = string.Empty }),
             AtRest("TogglesTextStyle", () => new TogglesTextStyle { Width = Wide, Caption = string.Empty }),
         ];
 

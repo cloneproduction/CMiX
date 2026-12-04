@@ -7,15 +7,15 @@ using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Vectors
 {
-    public partial class AxisSelector3 : UserControlCaptioned
+    public partial class SelectorAxis3 : UserControlCaptioned
     {
-        public AxisSelector3()
+        public SelectorAxis3()
         {
             InitializeComponent();
         }
 
         public static readonly StyledProperty<bool> XIsCheckedProperty =
-            AvaloniaProperty.Register<AxisSelector3, bool>(nameof(XIsChecked), true, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(XIsChecked), true, defaultBindingMode: BindingMode.TwoWay);
         public bool XIsChecked
         {
             get => GetValue(XIsCheckedProperty);
@@ -23,7 +23,7 @@ namespace CMiX.UI.Controls.Vectors
         }
 
         public static readonly StyledProperty<bool> YIsCheckedProperty =
-            AvaloniaProperty.Register<AxisSelector3, bool>(nameof(YIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(YIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
         public bool YIsChecked
         {
             get => GetValue(YIsCheckedProperty);
@@ -31,7 +31,7 @@ namespace CMiX.UI.Controls.Vectors
         }
 
         public static readonly StyledProperty<bool> ZIsCheckedProperty =
-            AvaloniaProperty.Register<AxisSelector3, bool>(nameof(ZIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(ZIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
         public bool ZIsChecked
         {
             get => GetValue(ZIsCheckedProperty);

@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var toggle = view.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
-            var resolution = view.GetVisualDescendants().OfType<Integer2>().Single();
+            var resolution = view.GetVisualDescendants().OfType<EditorInteger2>().Single();
             Assert.False(source.UseCompositionResolution.Value);
             Assert.True(resolution.IsEffectivelyEnabled);
 

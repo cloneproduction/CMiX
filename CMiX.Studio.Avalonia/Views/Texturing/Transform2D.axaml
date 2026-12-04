@@ -14,7 +14,7 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:Vector2
+        <ui:EditorVector2
             Caption="Scale"
             DataContext="{Binding Scale}" />
 
@@ -24,7 +24,7 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:Vector2
+        <ui:EditorVector2
             Caption="Translate"
             DataContext="{Binding Translate}" />
 

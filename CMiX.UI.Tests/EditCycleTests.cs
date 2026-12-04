@@ -224,7 +224,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Tab_InAVector_CyclesOnlyBetweenItsValues()
         {
-            var resolution = new Integer2 { Caption = "Resolution" };
+            var resolution = new EditorInteger2 { Caption = "Resolution" };
             var other = Drag(3);
             var window = Show(Stack(new TabControl { Items = { new TabItem { Header = "One", Content = resolution } } }, other));
             var (x, y) = (Values(resolution)[0], Values(resolution)[1]);

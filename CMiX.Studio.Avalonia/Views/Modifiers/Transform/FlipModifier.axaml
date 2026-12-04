@@ -6,7 +6,7 @@
 
     <StackPanel>
 
-        <ui:AxisSelector3
+        <ui:SelectorAxis3
             Caption="Flip"
             XIsChecked="{Binding DirectionXYZ.DirectionX.Value}"
             YIsChecked="{Binding DirectionXYZ.DirectionY.Value}"

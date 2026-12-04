@@ -6,9 +6,9 @@ using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Vectors
 {
-    public partial class Vector2 : UserControlCaptioned
+    public partial class EditorVector2 : UserControlCaptioned
     {
-        public Vector2()
+        public EditorVector2()
         {
             InitializeComponent();
         }

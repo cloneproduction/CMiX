@@ -34,7 +34,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AVector_SharesOneLineBetweenItsFields()
         {
-            var vector = new Vector2 { Width = 200 };
+            var vector = new EditorVector2 { Width = 200 };
             TestWindow.Show(vector, 300, 100);
             Dispatcher.UIThread.RunJobs();
 

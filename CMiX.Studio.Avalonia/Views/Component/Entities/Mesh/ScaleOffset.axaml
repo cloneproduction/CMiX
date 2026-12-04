@@ -6,11 +6,11 @@
 
     <ui:StackPanelSections>
 
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Scale"
             DataContext="{Binding Scale}" />
 
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Offset"
             DataContext="{Binding Offset}" />
 

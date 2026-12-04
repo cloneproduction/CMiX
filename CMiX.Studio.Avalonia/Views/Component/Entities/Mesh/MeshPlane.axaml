@@ -6,15 +6,15 @@
 
     <ui:StackPanelSections>
 
-        <ui:Vector2
+        <ui:EditorVector2
             Caption="Scale"
             DataContext="{Binding Scale}" />
 
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Offset"
             DataContext="{Binding Offset}" />
 
-        <ui:Integer2
+        <ui:EditorInteger2
             Caption="Tessellation"
             DataContext="{Binding TessellationXY}" />
 

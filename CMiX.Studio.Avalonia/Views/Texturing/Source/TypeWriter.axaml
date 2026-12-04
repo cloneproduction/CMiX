@@ -47,7 +47,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:Vector2
+        <ui:EditorVector2
             Caption="Position"
             DataContext="{Binding Position}" />
 

@@ -194,7 +194,7 @@ namespace CMiX.UI.Tests
         public void Vector2_EachValue_HasResetAndResetAll()
         {
             var model = new VectorModel();
-            var vector = new Vector2 { DataContext = model };
+            var vector = new EditorVector2 { DataContext = model };
             TestWindow.Show(vector, 600, 400);
             var drags = DragValuesOf(vector);
 
@@ -215,7 +215,7 @@ namespace CMiX.UI.Tests
         public void Vector3_EachValue_HasResetAndResetAll()
         {
             var model = new VectorModel();
-            var vector = new Vector3 { DataContext = model };
+            var vector = new EditorVector3 { DataContext = model };
             TestWindow.Show(vector, 600, 400);
             var drags = DragValuesOf(vector);
 

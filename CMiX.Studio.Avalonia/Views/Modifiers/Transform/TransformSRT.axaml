@@ -15,15 +15,15 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Scale"
             DataContext="{Binding Scale}" />
 
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Rotation"
             DataContext="{Binding Rotation}" />
 
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Translate"
             DataContext="{Binding Translate}" />
 

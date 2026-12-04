@@ -5,10 +5,10 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <ui:StackPanelSections>
-        <ui:Vector3 
+        <ui:EditorVector3 
             Caption="Position" 
             DataContext="{Binding Position}" />
-        <ui:Vector3
+        <ui:EditorVector3
             Caption="Target"
             DataContext="{Binding Target}" />
     </ui:StackPanelSections>

@@ -143,7 +143,7 @@ come from the value editors of vvvv:
 | Folder | The data | In it |
 |---|---|---|
 | `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue` |
-| `Vector` | several numbers | `Vector2`, `Vector3`, `Integer2`, `AxisSelector3` |
+| `Vector` | several numbers | `EditorVector2`, `EditorVector3`, `EditorInteger2`, `SelectorAxis3` |
 | `Boolean` | on, off, or a press | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ButtonCaptioned` |
 | `Enum` | one item of a fixed list | `ComboBoxCaptioned` |
 | `String` | text or an address | `TextBoxEditable`, `TextBoxIP`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
@@ -303,8 +303,8 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   standard control and keeps its API. A variant with a special purpose gets its own
   word instead, as `ExpanderIndented` does. A later variant never needs a rename.
 - A control with no standard equivalent has its own name: `DragValue`, `RangeValue`,
-  `Vector2`, `SelectorColor`.
-- The dimension is a digit: `Vector3`, `Integer2`, `AxisSelector3`. Never 2D, 3D, XY
+  `EditorVector2`, `SelectorColor`.
+- The dimension is a digit: `EditorVector3`, `EditorInteger2`, `SelectorAxis3`. Never 2D, 3D, XY
   or XYZ.
 - The kind stays at the end for converters (`...Converter`), for a real
   `Behavior<T>` (`...Behavior`) and for static helpers (`...Helper`). An attached

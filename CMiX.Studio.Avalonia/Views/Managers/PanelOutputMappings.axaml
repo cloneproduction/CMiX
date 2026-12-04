@@ -19,7 +19,7 @@
 
         <StackPanel
             DataContext="{Binding SelectedItem}">
-            <ui:Integer2 
+            <ui:EditorInteger2 
                 Caption="Resolution" 
                 DataContext="{Binding Resolution}" />
         </StackPanel>
