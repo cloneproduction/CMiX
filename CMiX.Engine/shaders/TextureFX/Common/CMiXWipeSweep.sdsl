@@ -15,6 +15,6 @@
 
         // The smoothstep shape of the soft edge.
         float x = saturate((fader * (length + soft) - t) / soft);
-        return x * x * (3 - 2 * x);
+        return smoothstep(0, 1, x);
     }
 };

@@ -4,7 +4,7 @@
 shader CMiXLomograph_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The film curve. 0 Shape1, 1 Shape2, 2 Shape3, 3 Shape4, 4 Shape5, 5 E6C41, 6 BlackWhite, 7 Sepia.
-    int Kind;
+    int Kind = 0;
 
     // The strength of the film curve. 0 keeps the color.
     [Default(0.0f)]

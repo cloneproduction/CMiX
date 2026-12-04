@@ -18,15 +18,15 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
     // cuv is the position on the whole composition, 0 to 1.
     abstract float4 Core(float2 cuv, float4 src);
 
-    float2 CompositionUV()
-    {
-        return (float2(CompositionTexelIndex(streams.TexCoord, ViewSize)) + 0.5) / CompositionResolution;
-    }
-
     // The integer composition texel of this pixel: the same bits on every machine. Hashes start here.
     int2 CompositionTexel()
     {
         return CompositionTexelIndex(streams.TexCoord, ViewSize);
+    }
+
+    float2 CompositionUV()
+    {
+        return (float2(CompositionTexel()) + 0.5) / CompositionResolution;
     }
 
     float2 Aspect()

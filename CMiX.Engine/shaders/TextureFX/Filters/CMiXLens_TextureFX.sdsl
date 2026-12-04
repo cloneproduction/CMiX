@@ -55,7 +55,7 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
     float Weight(float distance, float radius)
     {
         float t = saturate((radius - distance) / max(radius * saturate(Softness.Compute()), 1e-5));
-        return t * t * (3 - 2 * t);
+        return smoothstep(0, 1, t);
     }
 
     // The polar read of this pixel. x from 0 to 1 is one turn counterclockwise from straight up, as the old
