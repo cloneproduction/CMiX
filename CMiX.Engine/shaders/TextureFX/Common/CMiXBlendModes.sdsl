@@ -1,6 +1,6 @@
 shader CMiXBlendModes : ShaderUtils, AddonColorUtility
 {
-    // CHANGED: added missing (as / ar) factor on the blend term.
+    // The blend term is weighted by as / ar.
     // W3C Compositing and Blending Level 1, section 5.8
     // as, ab: source and backdrop alpha; ar: result alpha
     // Cs, Cb: source and backdrop color (straight alpha); B: blend mode result
@@ -14,8 +14,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         return (1.0 - t) * Cb + t * ((1.0 - ab) * Cs + ab * B);
     }
 
-    // CHANGED: parameter order is (backdrop, source), guard against ar = 0,
-    // takes the blend result as float3.
+    // Composites the blend result of source over backdrop, with a guard against ar = 0.
     float4 ComputeAlpha(float4 backdrop, float4 source, float3 blended)
     {
         // A source with no coverage keeps the backdrop, also when the blend result is not a number.
@@ -107,8 +106,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
             case 40 : col = BlendBlue(c0, c1); break;
         }
 
-        // CHANGED: only the color part of the blend mode result is used.
-        // col.a is discarded because it is the blend mode applied to alpha values.
+        // Only the color of the blend result is used: col.a is the blend mode applied to the alpha values.
         float3 blended = col.rgb;
         if (encoded)
             blended = SRgbToLinearPrecise(float4(max(blended, 0), 1)).rgb;
@@ -116,8 +114,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         if (computeAlpha)
             return ComputeAlpha(backdrop, source, blended);
 
-        // CHANGED: assumption: without alpha compositing, source alpha (including fader)
-        // crossfades from backdrop color to blend result; backdrop alpha is kept.
+        // Without alpha compositing, the source alpha crossfades from the backdrop color to the blend result. The backdrop alpha stays.
         return float4(lerp(backdrop.rgb, blended, source.a), backdrop.a);
     }
 
@@ -336,7 +333,6 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         return (c0 - c1) + 0.5;
     }
 
-    // CHANGED: was (c0 - c1) - 0.5
     float4 BlendGrainMerge(float4 c0, float4 c1)
     {
         return c0 + c1 - 0.5;
