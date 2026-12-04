@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         public void Select_AnItem_GivesTheHeaderTheTintAndTheIconOfItsRow()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            var palette = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication();
+            var palette = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication();
             var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             foreach (var node in new[] { screen.CompositionNode, screen.LayerNode, screen.Group<EntitiesGroup>(), screen.Group<LightsGroup>() })
             {
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         public void Show_TheIconAndTheName_HaveTheLookOfTheInspectedTreeRow()
         {
             var screen = PanelInspectorScreen.Show(windows);
-            var palette = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication();
+            var palette = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication();
             foreach (var node in new[] { screen.LayerNode, screen.Group<EntitiesGroup>() })
             {
                 screen.Select(node);
@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
                 Assert.Equal(5, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
                 Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSize")), icon.Bounds.Width);
 
-                var kind = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(CMiX.Studio.Avalonia.Themes.ToneRole.KindSelected);
+                var kind = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(CMiX.Studio.Avalonia.Tree.Kinds.ToneRole.KindSelected);
                 Assert.Equal(kind, ((global::Avalonia.Media.ISolidColorBrush)icon.Foreground!).Color);
 
                 var white = ((global::Avalonia.Media.ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;

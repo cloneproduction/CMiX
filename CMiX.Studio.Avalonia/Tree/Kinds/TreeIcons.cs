@@ -8,7 +8,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
     public static class TreeIcons
     {

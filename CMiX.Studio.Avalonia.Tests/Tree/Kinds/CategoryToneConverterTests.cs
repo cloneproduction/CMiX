@@ -6,15 +6,15 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
-using CMiX.Studio.Avalonia.Converters;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 {
     public class CategoryToneConverterTests
     {

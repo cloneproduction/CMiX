@@ -13,6 +13,7 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes
 {

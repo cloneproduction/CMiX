@@ -7,6 +7,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Xunit;

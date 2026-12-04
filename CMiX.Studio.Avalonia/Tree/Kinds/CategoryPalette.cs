@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.ColorMath;
 
-namespace CMiX.Studio.Avalonia.Themes
+namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
     // Gives the colors of a kind of row from the colors of the theme (Colors.axaml, the names Category + kind).
     // It takes a function for the colors, so a test can give its own colors without an application.

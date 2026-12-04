@@ -1,7 +1,7 @@
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters"
+    xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
@@ -16,15 +16,15 @@
     <Areas:NameToPanelChoiceConverter x:Key="NameToPanelChoice" />
 
     <!-- The tones of a row of the tree by its kind (see CategoryPalette). -->
-    <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />
+    <Kinds:CategoryToneConverter x:Key="CategoryTone" />
 
     <!-- The icon key of an item of a list, the same as its row of the tree (see TreeIcons.OfItem). -->
-    <Views:ItemIconKeyConverter x:Key="ItemIconKey" />
+    <Kinds:ItemIconKeyConverter x:Key="ItemIconKey" />
 
     <!-- The brush of the icon and the text of a row of the tree (see TreeRowBrush). -->
-    <Views:KindIconBrushConverter x:Key="KindIconBrush" />
+    <Kinds:KindIconBrushConverter x:Key="KindIconBrush" />
 
     <!-- The kind colour of a mark of the tree (see TreeKindBrushConverter). -->
-    <StudioConverters:TreeKindBrushConverter x:Key="KindMark" />
+    <Kinds:TreeKindBrushConverter x:Key="KindMark" />
 
 </ResourceDictionary>

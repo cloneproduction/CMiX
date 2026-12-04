@@ -6,8 +6,9 @@ using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
     public static class TreeCategories
     {

@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
     // The brush of a row of the tree for a role (a ToneRole name as the parameter): the fill behind a row, or the color of a count
     // square, for the state of the row. The value is a tree node, a count of a kind, an item of a list or a tree category. A row of an unknown kind

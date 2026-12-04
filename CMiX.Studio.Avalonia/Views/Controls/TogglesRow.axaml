@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
+    xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds">
 
     <!-- The toggles of a row of the tree, inside the colored row, at its right end. The DataContext is the tree node.
          The slots are TogglesComposable of the row size, with no fill: the icons show on the color of the row. The column has the width of the spaces and all the slots (TreeToggleWidth),
@@ -14,7 +14,7 @@
     <UserControl.Styles>
         <!-- The toggles of a row have the colour of the text of the row. -->
         <Style Selector="ToggleButton">
-            <Setter Property="Views:TreeRowBrush.Role" Value="Text" />
+            <Setter Property="Kinds:TreeRowBrush.Role" Value="Text" />
         </Style>
     </UserControl.Styles>
 

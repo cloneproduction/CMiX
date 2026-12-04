@@ -6,7 +6,7 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters"
+    xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     ClipToBounds="False"
     FocusAdorner="{x:Null}"
     Classes.cursor="{Binding IsCursor}"
@@ -31,7 +31,7 @@
     </UserControl.Template>
 
     <UserControl.Resources>
-        <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />
+        <Kinds:CategoryToneConverter x:Key="CategoryTone" />
     </UserControl.Resources>
 
     <UserControl.Styles>

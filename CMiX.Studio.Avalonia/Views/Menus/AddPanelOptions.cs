@@ -3,7 +3,7 @@
 
 using Avalonia.Input;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // The options of one open of the Add panel at a place. No title gives no title row.
     // ShowsTip: the card has a tip that points at the anchor (see PopupTip.Shows).

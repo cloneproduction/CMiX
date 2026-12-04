@@ -3,7 +3,7 @@
 
 using Avalonia.Media;
 
-namespace CMiX.Studio.Avalonia.Themes
+namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
     // The colors of a kind of row, for each state of the row.
     // The fills are the color of the kind, faint, over the background of the tree: they go behind the name.

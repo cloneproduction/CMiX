@@ -10,6 +10,7 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +20,7 @@ using Image = CMiX.Core.Texturing.Sources.Image;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 {
     // Every kind of row of the tree has a kind and a color.
     public class TreeCategoryTests

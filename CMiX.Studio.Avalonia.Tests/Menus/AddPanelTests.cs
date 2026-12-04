@@ -10,16 +10,18 @@ using Avalonia.VisualTree;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 using Xunit;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Add
+namespace CMiX.Studio.Avalonia.Tests.Menus
 {
     // The Add panel: the groups it shows, where it opens next to an anchor, where its search field and its tip are, and what a pick does.
     public class AddPanelTests : IDisposable
@@ -244,12 +246,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             OpenBeside(setup);
 
             var texts = setup.Panel.List.VisibleTexts;
-            var filterHeader = CMiX.Studio.Avalonia.Tree.Nodes.TreeCategories.Label(CMiX.Studio.Avalonia.Tree.Nodes.TreeCategory.Filter, 1);
+            var filterHeader = CMiX.Studio.Avalonia.Tree.Kinds.TreeCategories.Label(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter, 1);
             var header = setup.Panel.List.RowVisuals.Where((visual, index) => visual.Classes.Contains("header") && texts[index] == filterHeader).First();
             var icon = ((Panel)header.Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single();
-            var filter = CMiX.Studio.Avalonia.Themes.CategoryPalette.FromApplication().For(CMiX.Studio.Avalonia.Tree.Nodes.TreeCategory.Filter).KindSelected;
+            var filter = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication().For(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter).KindSelected;
 
-            Assert.Equal(CMiX.Studio.Avalonia.Tree.Nodes.TreeIcons.OfCategory(CMiX.Studio.Avalonia.Tree.Nodes.TreeCategory.Filter), icon.IconKey);
+            Assert.Equal(CMiX.Studio.Avalonia.Tree.Kinds.TreeIcons.OfCategory(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter), icon.IconKey);
             Assert.Equal(filter, ((ISolidColorBrush)icon.Foreground!).Color);
             Assert.All(setup.Panel.List.RowVisuals.Where(visual => !visual.Classes.Contains("header")), row => Assert.Single(((Panel)row.Content!).Children));
         }

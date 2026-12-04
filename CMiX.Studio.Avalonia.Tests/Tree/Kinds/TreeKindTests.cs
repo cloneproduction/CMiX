@@ -8,12 +8,13 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 {
     // One line of TreeKinds gives the kind, the icon, the add id and the label of a closed content type.
     public class TreeKindTests

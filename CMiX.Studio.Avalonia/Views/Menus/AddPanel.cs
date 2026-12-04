@@ -12,13 +12,14 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // Beside a row, the search field lines up with the row, so the pointer moves only a little.
     public sealed class AddPanel
@@ -31,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Views
         private readonly PopupCard card = new() { Classes = { "rows" } };
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
-        private readonly Converters.CategoryToneConverter tone = new();
+        private readonly CategoryToneConverter tone = new();
 
         // The Id of the add that the user picked last. A tree has one panel, so the panel keeps it for that tree, for the session.
         private string? lastPickedId;

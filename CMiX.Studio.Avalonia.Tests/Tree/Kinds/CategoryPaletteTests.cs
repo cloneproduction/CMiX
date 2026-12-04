@@ -4,12 +4,13 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.ColorMath;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 {
     // The tones of a kind of row: the fills of the states, and the colors of the count squares.
     public class CategoryPaletteTests

@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Popups;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Menus
 {
     // Opens the Add panel beside the Add row of a menu, after the pointer rests on the row for the delay.
     internal sealed class AddPanelHover : IDisposable

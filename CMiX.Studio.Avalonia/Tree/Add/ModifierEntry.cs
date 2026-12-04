@@ -5,7 +5,7 @@ using System;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Tree.Add
 {
     public class ModifierEntry
     {

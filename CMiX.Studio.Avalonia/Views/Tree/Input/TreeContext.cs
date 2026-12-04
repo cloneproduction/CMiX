@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Rows;
+using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.UI.KeyHints;
 

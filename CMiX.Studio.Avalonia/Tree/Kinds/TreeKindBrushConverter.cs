@@ -9,7 +9,7 @@ using Avalonia.Media.Immutable;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Converters
+namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
     // The kind colour of a node of the tree for a tint or an outline, the name of a TreeKindColors member as the parameter.
     public sealed class TreeKindBrushConverter : IValueConverter

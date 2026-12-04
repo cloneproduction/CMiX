@@ -91,7 +91,7 @@ folder. A view can move to another folder without a change to its namespace or i
 - `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
 - `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
   and the project tree view `PanelProjectTree`.
-- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolders `Input` (the behaviors) and `Add` follow the job. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Drag`, `Drop`, `Add`, `Layout`, `Move`, `Rows`.
+- `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolder `Input` holds the behaviors. The Add panel of a row is in `Views/Menus`. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Kinds`, `Drag`, `Drop`, `Add`, `Layout`, `Move`, `Rows`. `Kinds` holds the kind colours and icons and their converters.
 - `Views/Lists`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
 - `Views/Menus`: the main menu and the row menu `PrefabRowMenu`.
 - `Views/Settings`: the settings panels, for example `SettingsSync` and `PanelOutputMappings`.
@@ -117,7 +117,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   The keys and the focus between the panels are in `Views/Keyboard`. The window dock is in `Views/Windows`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
-- `Converters`: the value converters.
+- `Tree`: the rules, the layout math and the drag snapshots of the project tree, with the kind colours and icons in `Tree/Kinds`.
 - `Themes`: the styles and the control themes.
 - `DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
 

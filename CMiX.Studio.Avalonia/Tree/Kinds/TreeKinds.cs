@@ -9,7 +9,7 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Studio.Avalonia.Tree.Add;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Kinds
 {
     // The closed content types of the tree. A modifier, a modulator, a filter and a texture are open sets: they have no line here.
     public static class TreeKinds
