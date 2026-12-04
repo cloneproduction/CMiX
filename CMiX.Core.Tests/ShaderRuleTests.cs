@@ -107,6 +107,17 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void Tap_OutsideCommon_IsNotFound()
+        {
+            var hits = UberShadersOutsideCommon()
+                .Where(file => Code(file).Contains("float4 Tap(", StringComparison.Ordinal))
+                .Select(Relative)
+                .ToList();
+
+            Assert.True(hits.Count == 0, "Use Tap of CMiXFilterBase:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
         public void UberShader_WithThePrefix_InheritsItsBase()
         {
             var wrong = new List<string>();

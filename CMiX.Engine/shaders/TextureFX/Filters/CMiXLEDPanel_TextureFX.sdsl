@@ -35,7 +35,7 @@ shader CMiXLEDPanel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
         // The read is at the center of the composition texel that holds the center of the lit sub pixel.
         float2 center = float2(column + 0.5, row + 0.5 - shift) * size + middle;
-        float4 color = SampleComposition(Texture0, (floor(center) + 0.5) / CompositionResolution);
+        float4 color = SampleComposition(Texture0, TexelCenterUV(center));
 
         // The position in the sub pixel, -1 to 1 on both axes. The value of the cell is a level: it reads the encoded color.
         float2 local = float2(frac(p.x * 3), frac(p.y + shift)) * 2 - 1;

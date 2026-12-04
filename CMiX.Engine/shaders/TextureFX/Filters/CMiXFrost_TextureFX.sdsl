@@ -30,10 +30,10 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
     }
 
     // Tap j of the 3 by 3 grid, row by row from the top left.
-    float4 Tap(float2 cuv, int j, float2 radius)
+    float4 TapRing(float2 cuv, int j, float2 radius)
     {
         float2 offset = float2(j % 3 - 1, j / 3 - 1) * radius;
-        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + offset / max(CompositionResolution, 1)), 0);
+        return Tap(cuv, offset, 0);
     }
 
     // The lerp of two taps next to each other on the path is light, so it runs on linear values. The alpha is lerped with the color.
@@ -45,6 +45,6 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
 
         float t = Random(cuv) * (TapCount - 1);
         int k = min(int(t), TapCount - 2);
-        return lerp(Tap(cuv, k, radius), Tap(cuv, k + 1, radius), saturate(t - k));
+        return lerp(TapRing(cuv, k, radius), TapRing(cuv, k + 1, radius), saturate(t - k));
     }
 };

@@ -29,8 +29,7 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // The largest linear channel of a tap at an offset in composition texels. Its encoded value is the value of HSV.
     float TapMaxChannel(float2 cuv, float2 offset)
     {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        float3 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), 0).rgb;
+        float3 c = Tap(cuv, offset, 0).rgb;
         return max(c.r, max(c.g, c.b));
     }
 

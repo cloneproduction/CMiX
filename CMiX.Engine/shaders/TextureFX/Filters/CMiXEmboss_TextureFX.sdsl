@@ -43,8 +43,7 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
     // The height of map at an offset in composition texels. space 0 reads the tile, 1 reads the composition.
     float Height(Texture2D map, int space, float2 cuv, float2 offset, float mip)
     {
-        float2 position = cuv + offset / max(CompositionResolution, 1);
-        return ReadValue(SampleInSpace(map, space, position, mip), HeightRead);
+        return ReadValue(SampleInSpace(map, space, cuv + TexelsToUV(offset), mip), HeightRead);
     }
 
     // The slope points down the height, y up. r is the distance of the taps in composition texels.

@@ -33,13 +33,6 @@ shader CMiXNormalMap_TextureFX : CMiXFilterBase, CMiXValueRead
 
     static const int MaxLevels = 7;
 
-    // Reads the input at an offset in composition texels.
-    float4 Tap(float2 cuv, float2 offset, float mip)
-    {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
-    }
-
     float Height(float2 cuv, float2 offset, float mip)
     {
         return ReadValue(Tap(cuv, offset, mip), Read);

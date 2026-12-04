@@ -51,8 +51,7 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // The brightest channel of the encoded color at an offset in composition texels: a height is a level.
     float Height(float2 cuv, float2 offset, float mip)
     {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        float3 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip).rgb;
+        float3 c = Tap(cuv, offset, mip).rgb;
         // ToPerceptual is monotonic, so it encodes the brightest linear channel once.
         float m = max(c.r, max(c.g, c.b));
         return ToPerceptual(float3(m, m, m)).x;

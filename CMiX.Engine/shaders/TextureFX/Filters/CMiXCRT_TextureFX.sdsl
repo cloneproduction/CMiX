@@ -34,7 +34,7 @@ shader CMiXCRT_TextureFX : CMiXFilterBase
     float4 Fetch(float2 pixel, float size, float2 middle)
     {
         float2 center = (pixel + 0.5) * size + middle;
-        return SampleComposition(Texture0, (floor(center) + 0.5) / CompositionResolution);
+        return SampleComposition(Texture0, TexelCenterUV(center));
     }
 
     float Gauss(float d, float sharpness)

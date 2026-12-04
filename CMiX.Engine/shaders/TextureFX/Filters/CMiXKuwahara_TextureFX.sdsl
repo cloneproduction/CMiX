@@ -34,13 +34,6 @@ shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     // A standard deviation of 1 is 255 steps of an 8 bit channel.
     static const float StepsPerUnit = 255;
 
-    // Reads the input at an offset in composition texels.
-    float4 Tap(float2 cuv, float2 offset, float mip)
-    {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
-    }
-
     // Sigma is 1/3 of Radius, as the old Papari node.
     float GaussianWeight(float u, float v)
     {

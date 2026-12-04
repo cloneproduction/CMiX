@@ -27,8 +27,7 @@ shader CMiXRemoveGrain_TextureFX : CMiXFilterBase
     // The length of the color at an offset in composition texels, at a mip level.
     float Brightness(float2 cuv, float2 offset, float mip)
     {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        return length(Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip).rgb);
+        return length(Tap(cuv, offset, mip).rgb);
     }
 
     // The change of the length to the next texel on x and on y, at a mip level: two taps in place of fwidth.

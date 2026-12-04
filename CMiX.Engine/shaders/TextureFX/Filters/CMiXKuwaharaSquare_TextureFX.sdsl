@@ -17,13 +17,6 @@ shader CMiXKuwaharaSquare_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     static const int BoxCount = 4;
 
-    // Reads the input at an offset in composition texels.
-    float4 Tap(float2 cuv, float2 offset, float mip)
-    {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
-    }
-
     // The box toward the top left, the top right, the bottom left and the bottom right of the pixel.
     float2 BoxDirection(int box)
     {

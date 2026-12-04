@@ -32,13 +32,6 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.0f)]
     compose ComputeFloat Bias;
 
-    // Reads the input at an offset in composition texels.
-    float4 Tap(float2 cuv, float2 offset, float mip)
-    {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
-    }
-
     bool IsIdentity(float3 row0, float3 row1, float3 row2)
     {
         return all(row0 == 0) && all(row2 == 0) && all(row1 == float3(0, 1, 0));

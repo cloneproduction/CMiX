@@ -45,6 +45,18 @@ shader CMiXTileParams
         return tileOrigin + pixel;
     }
 
+    // A step in composition texels as a step in composition UV.
+    float2 TexelsToUV(float2 texels)
+    {
+        return texels / max(CompositionResolution, 1);
+    }
+
+    // The composition UV of the center of the composition texel that holds ctex, a position in composition texels.
+    float2 TexelCenterUV(float2 ctex)
+    {
+        return (floor(ctex) + 0.5) / CompositionResolution;
+    }
+
     // A texture that is not connected has the size 0.
     bool IsConnected(Texture2D t)
     {

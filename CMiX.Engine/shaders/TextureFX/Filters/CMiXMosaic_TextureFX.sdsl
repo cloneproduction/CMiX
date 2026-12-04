@@ -101,7 +101,7 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
 
         // The cell read is at the center of the composition texel that holds the cell center.
         float2 jitter = (float2(Hash(hit.Index, 1), Hash(hit.Index, 2)) - 0.5) * Jitter.Compute() * size;
-        float2 centerUV = (floor(hit.Center + jitter) + 0.5) / CompositionResolution;
+        float2 centerUV = TexelCenterUV(hit.Center + jitter);
         float4 color = SampleComposition(Texture0, lerp(pixelUV, centerUV, Pixelate.Compute()));
 
         // The read value is a level, so it reads the encoded color.

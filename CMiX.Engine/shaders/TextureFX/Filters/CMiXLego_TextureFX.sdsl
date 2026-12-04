@@ -34,7 +34,7 @@ shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
 
         // The read is at the center of the composition texel that holds the center of the brick.
         float2 center = (brick + 0.5) * size + middle;
-        float4 color = SampleComposition(Texture0, (floor(center) + 0.5) / CompositionResolution);
+        float4 color = SampleComposition(Texture0, TexelCenterUV(center));
 
         // The levels and the hue turn are levels: they run on the encoded color.
         float3 rgb = color.rgb;

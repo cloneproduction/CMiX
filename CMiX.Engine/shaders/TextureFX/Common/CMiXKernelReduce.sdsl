@@ -12,7 +12,7 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
     // The tile UV of a tap. radius is in composition texels.
     float2 KernelUV(float2 cuv, float2 offset, float radius)
     {
-        return CompositionToTileUV(cuv + offset * radius / max(CompositionResolution, 1));
+        return CompositionToTileUV(cuv + TexelsToUV(offset * radius));
     }
 
     float4 ReduceEnds(float4 mean, float4 lo, float4 hi, float reduce)

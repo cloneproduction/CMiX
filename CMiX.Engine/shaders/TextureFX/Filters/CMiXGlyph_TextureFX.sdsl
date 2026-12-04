@@ -52,7 +52,7 @@ shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
         LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, cellWidth, 0, size / cellWidth, 0);
 
         // The cell read is at the center of the composition texel that holds the cell center.
-        float2 centerUV = (floor(hit.Center) + 0.5) / CompositionResolution;
+        float2 centerUV = TexelCenterUV(hit.Center);
         float4 color = SampleComposition(Texture0, centerUV);
         if (!hasAtlas)
             return color;

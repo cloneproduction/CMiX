@@ -57,6 +57,12 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, Texture
         return t.SampleLevel(LinearClamp, uv, mip);
     }
 
+    // Reads the input at an offset in composition texels.
+    float4 Tap(float2 cuv, float2 offset, float mip)
+    {
+        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + TexelsToUV(offset)), mip);
+    }
+
     // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.
     float2 MirrorInside(float2 uv)
     {

@@ -43,13 +43,6 @@ shader CMiXEdge_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLook
     [Default(0.0f)]
     compose ComputeFloat Desaturate;
 
-    // Reads the input at an offset in composition texels.
-    float4 Tap(float2 cuv, float2 offset, float mip)
-    {
-        float2 uvOffset = offset / max(CompositionResolution, 1);
-        return Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip);
-    }
-
     // The Sobel kernel. The factor 3/4 keeps the value of the old node on a straight edge.
     float3 Sobel(float2 cuv, float r, float mip)
     {
