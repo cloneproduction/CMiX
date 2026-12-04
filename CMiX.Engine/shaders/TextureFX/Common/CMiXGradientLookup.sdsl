@@ -1,9 +1,9 @@
 shader CMiXGradientLookup : Texturing
 {
-    // 0 stays 0. A whole number above 0 gives 1, so Cycles 1 and Phase 0 keep the last color at 1.
+    // 0 stays 0. Another whole number gives 1, so Cycles 1 and Phase 0 keep the last color at 1. A negative t wraps.
     float Repeat(float t)
     {
-        if (t <= 0)
+        if (t == 0)
             return 0;
 
         return t - ceil(t) + 1;
