@@ -18,7 +18,6 @@
 
     <ui:FontFamilyToStringConverter x:Key="FontFamilyToString" />
 
-    <ui:CurrentStepConverter x:Key="CurrentStep" />
     <ui:ValueToIconKeyConverter x:Key="ValueToIconKey" />
 
 </ResourceDictionary>
