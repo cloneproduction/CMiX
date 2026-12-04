@@ -18,7 +18,7 @@ shader CMiXConvertColor_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
             return src.rgb;
         if (From == 4) // Oklab
             return OklabToRgb(src.rgb);
-        return ToLinear(max(ToRgb(src, From), 0));
+        return ToLinear(ToRgb(src, From));
     }
 
     float4 Core(float2 cuv, float4 src)

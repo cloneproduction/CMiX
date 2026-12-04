@@ -60,7 +60,7 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float steps = smoothstep(0.2, 0.8, sqrt(pow(max(shade, 1e-6), max(ShadeGamma.Compute(), 0))));
         hsv.z *= steps * steps;
 
-        float3 cartoon = ToLinear(max(HsvToRgb(hsv), 0));
+        float3 cartoon = ToLinear(HsvToRgb(hsv));
         return float4(lerp(src.rgb, cartoon, amount), src.a);
     }
 };

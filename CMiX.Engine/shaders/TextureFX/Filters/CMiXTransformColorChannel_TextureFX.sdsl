@@ -57,9 +57,8 @@ shader CMiXTransformColorChannel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         }
 
         float3 rgb = ToRgb(c, Space);
-        // ToLinear gives NaN below -0.055, so a negative channel decodes as 0.
         if (Space != 4) // Oklab
-            rgb = ToLinear(max(rgb, 0));
+            rgb = ToLinear(rgb);
         return float4(rgb, alpha);
     }
 };

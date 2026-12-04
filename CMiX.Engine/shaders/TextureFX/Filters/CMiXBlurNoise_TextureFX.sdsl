@@ -116,7 +116,7 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
         float grey = Grey(center.Color.rgb);
         float3 normal = normalize(float3(Grey(right.Color.rgb) - grey, 0.5, Grey(below.Color.rgb) - grey));
         float3 p = ToPerceptual(center.Color.rgb) + Emboss.Compute() * dot(normal, float3(0.7, 0.01, 0.7));
-        float3 c = ToLinear(max(p, 0));
+        float3 c = ToLinear(p);
 
         float2 end = FlowDirection(center.End * Aspect(), time, size);
         c *= 0.65 + 0.35 * dot(end, float2(0.70710678, 0.70710678));

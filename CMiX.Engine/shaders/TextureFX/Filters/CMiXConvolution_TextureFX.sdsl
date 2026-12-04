@@ -95,6 +95,6 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
             return float4(max(c, 0), src.a);
 
         // The Bias is added to the encoded value, so the dark half of the detail stays above 0. The encode of the Blend stage gives NaN below 0.
-        return float4(ToLinear(max(c + bias, 0)), src.a);
+        return float4(ToLinear(c + bias), src.a);
     }
 };

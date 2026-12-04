@@ -109,7 +109,6 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         p = lerp(p, 1 - p, Invert.Compute());
         p = lerp(p, saturate(p), Clip.Compute());
 
-        // ToLinear gives NaN below -0.055, so a negative channel decodes as 0, as ToPerceptual encodes it.
-        return float4(ToLinear(max(p, 0)), src.a);
+        return float4(ToLinear(p), src.a);
     }
 };

@@ -50,7 +50,6 @@ shader CMiXColorWaveShaper_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float4 shaped = Shape(float4(p, src.a) * Frequency.Compute() + Phase.Compute());
         float alpha = lerp(src.a, shaped.a, ShapeAlpha.Compute());
 
-        // ToLinear gives NaN below -0.055, so a negative channel decodes as 0.
-        return float4(ToLinear(max(shaped.rgb, 0)), alpha);
+        return float4(ToLinear(shaped.rgb), alpha);
     }
 };

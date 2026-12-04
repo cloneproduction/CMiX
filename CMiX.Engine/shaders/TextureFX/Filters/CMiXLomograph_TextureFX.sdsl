@@ -150,7 +150,6 @@ shader CMiXLomograph_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
         x = FilmCurve(x, Effect.Compute());
 
-        // ToLinear gives NaN below -0.055, so a negative channel decodes as 0.
-        return float4(ToLinear(max(x, 0)), src.a);
+        return float4(ToLinear(x), src.a);
     }
 };
