@@ -19,7 +19,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Controls;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Choices;
@@ -87,14 +87,14 @@ namespace CMiX.Studio.Avalonia.Tests
             AtRest("ButtonCaptioned", () => new ButtonCaptioned { Width = Wide }),
             AtRest("ButtonMomentary", () => new ButtonMomentary { Width = Wide }),
             AtRest("ButtonIcon Raised", () => Raised(new ButtonIcon { IconKey = "Add" })),
-            AtRest("ButtonPopup", () => new ButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
-            Opened("ButtonPopup open", () => new ButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
+            AtRest("ToggleButtonPopup", () => new ToggleButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
+            Opened("ToggleButtonPopup open", () => new ToggleButtonPopup { Caption = "Add", Width = Wide, PopupContent = new TextBlock { Text = "A" } }),
             AtRest("BorderPositioned", () => new BorderPositioned { Width = Wide, Height = 24, Background = Brushes.Gray, BorderBrush = Brushes.White }),
             AtRest("ToggleButton", () => new ToggleButton { Width = Wide }),
             AtRest("ToggleButtonIconBoxed", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonIconBoxed"), Content = new AppIcon { IconKey = "Swap" } }),
             AtRest("ToggleButtonPause", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPause") }),
-            AtRest("ToggleButtonPopup", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add" }),
-            Opened("ToggleButtonPopup open", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopup"), Content = "Add", Classes = { TogglePopup.DropdownClass } }),
+            AtRest("ToggleButtonPopupSurface", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopupSurface"), Content = "Add" }),
+            Opened("ToggleButtonPopupSurface open", () => new ToggleButton { Width = Wide, Theme = Theme("ToggleButtonPopupSurface"), Content = "Add", Classes = { TogglePopup.DropdownClass } }),
             AtRest("ToggleButtonColor", () => new ToggleButton { Width = Wide, Height = 24, Theme = Theme("ToggleButtonColor"), Background = Brushes.Orange }),
             AtRest("RadioButton", () => new RadioButton { Width = Wide, Content = "A" }),
             AtRest("TextBox", () => new TextBox { Width = Wide }),

@@ -21,7 +21,7 @@ using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
             view.Category = category;
             Dispatcher.UIThread.RunJobs();
 
-            var addToggle = view.GetVisualDescendants().OfType<ButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
+            var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
             var icons = addToggle.GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.IsEffectivelyVisible).ToList();
 
             Assert.Equal(new[] { "Add", iconKey }, icons.Select(icon => icon.IconKey));
@@ -91,7 +91,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var chevron = Items(view).Single().GetVisualDescendants().OfType<Chevron>().First(c => c.IsEffectivelyVisible);
-            var addToggle = view.GetVisualDescendants().OfType<ButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
+            var addToggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single().FindControl<ToggleButton>("popupToggle")!;
             var plus = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Add");
             var kind = addToggle.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.IconKey == "Modulator");
             var cardIcon = Items(view).Single().GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
@@ -529,7 +529,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var toggle = view.GetVisualDescendants().OfType<ButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modulator")).FindControl<ToggleButton>("popupToggle")!;
+            var toggle = view.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modulator")).FindControl<ToggleButton>("popupToggle")!;
             var popup = view.GetVisualDescendants().OfType<Popup>().Single();
             Assert.False(popup.IsOpen);
 
@@ -766,7 +766,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ShiftA_OnAFocusedModifierCard_OpensTheAddPopupOfTheList()
         {
             var screen = ShowModifiersWithKeys(1);
-            var add = screen.View.FindControl<ListCard>("cards")!.FindControl<ButtonPopup>("addToggle")!;
+            var add = screen.View.FindControl<ListCard>("cards")!.FindControl<ToggleButtonPopup>("addToggle")!;
             var popup = add.GetVisualDescendants().OfType<Popup>().Single();
             screen.Focus(0);
 

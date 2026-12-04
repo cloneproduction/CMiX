@@ -10,7 +10,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -18,16 +18,16 @@ using Xunit;
 namespace CMiX.UI.Tests
 {
     // A button that opens a popup with any content, in a DropdownFrame under the button.
-    public class ButtonPopupTests
+    public class ToggleButtonPopupTests
     {
         // The offset of an attached dropdown from the bottom of its toggle.
         private static double SpacingStitched => (double)Application.Current!.FindResource("SpacingStitched")!;
 
-        private sealed record Shown(Window Window, ButtonPopup Button, ToggleButton Toggle, Popup Popup);
+        private sealed record Shown(Window Window, ToggleButtonPopup Button, ToggleButton Toggle, Popup Popup);
 
-        private static Shown Show(Control? content = null, double width = 300, Action<ButtonPopup>? configure = null)
+        private static Shown Show(Control? content = null, double width = 300, Action<ToggleButtonPopup>? configure = null)
         {
-            var button = new ButtonPopup
+            var button = new ToggleButtonPopup
             {
                 Caption = "Add",
                 PopupContent = content ?? new TextBlock { Text = "Short" },
@@ -40,7 +40,7 @@ namespace CMiX.UI.Tests
             return new Shown(window, button, button.FindControl<ToggleButton>("popupToggle")!, button.GetLogicalDescendants().OfType<Popup>().Single());
         }
 
-        private static Shown ShowOpen(Control? content = null, double width = 300, Action<ButtonPopup>? configure = null)
+        private static Shown ShowOpen(Control? content = null, double width = 300, Action<ToggleButtonPopup>? configure = null)
         {
             var shown = Show(content, width, configure);
             Open(shown.Toggle);
@@ -77,7 +77,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void ToggleTheme_Set_GivesTheToggleThatTheme()
         {
-            var theme = Tokens.Theme("ToggleButtonPopup");
+            var theme = Tokens.Theme("ToggleButtonPopupSurface");
 
             var shown = Show(configure: button => button.ToggleTheme = theme);
 
@@ -196,7 +196,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Open_WithNoRoomBelow_JoinsThePanelAboveTheToggle()
         {
-            var button = new ButtonPopup
+            var button = new ToggleButtonPopup
             {
                 Caption = "Add",
                 PopupContent = new Border { Height = 200 },

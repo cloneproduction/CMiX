@@ -12,7 +12,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -34,9 +34,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        // The control that has the corners: the toggle of a ButtonPopup, or the button itself.
+        // The control that has the corners: the toggle of a ToggleButtonPopup, or the button itself.
         private static Control Cornered(Control selectionPanel) =>
-            selectionPanel is ButtonPopup
+            selectionPanel is ToggleButtonPopup
                 ? selectionPanel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "popupToggle")
                 : selectionPanel;
 
@@ -63,9 +63,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AButtonPopupAsTheAddContent_IsTheRightEnd()
+        public void Show_AToggleButtonPopupAsTheAddContent_IsTheRightEnd()
         {
-            var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new ButtonPopup { Caption = "Add Entity" } };
+            var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new ToggleButtonPopup { Caption = "Add Entity" } };
             Show(slot);
 
             AssertRightEnd(slot);

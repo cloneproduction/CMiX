@@ -149,7 +149,7 @@
         </Setter>
     </ControlTheme>
 
-    <ControlTheme x:Key="ToggleButtonPopup" TargetType="ToggleButton">
+    <ControlTheme x:Key="ToggleButtonPopupSurface" TargetType="ToggleButton">
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -161,16 +161,16 @@
                         ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
                         Background="{DynamicResource SurfaceRaisedBrush}"
                         BorderBrush="{DynamicResource OutlineWidgetBrush}" />
-                    <!-- The plus in the place of the chevron of a card, the kind icon of a ButtonPopup in the place of its kind icon, then the caption.
+                    <!-- The plus in the place of the chevron of a card, the kind icon of a ToggleButtonPopup in the place of its kind icon, then the caption.
                          The content is beside the border, not in it, so the outline does not move it: the icons line up with the icons of the cards. -->
                     <DockPanel>
                         <ui:StackPanelIcons Margin="{DynamicResource IconCellMargin}" VerticalAlignment="Center">
                             <ui:AppIcon Name="icon" IconKey="Add" />
                             <ui:AppIcon
                                 Name="kindIcon"
-                                IconKey="{Binding $parent[ui:ButtonPopup].IconKey}"
-                                CategoryBrush="{Binding $parent[ui:ButtonPopup].IconBrush}"
-                                IsVisible="{Binding $parent[ui:ButtonPopup].IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
+                                IconKey="{Binding $parent[ui:ToggleButtonPopup].IconKey}"
+                                CategoryBrush="{Binding $parent[ui:ToggleButtonPopup].IconBrush}"
+                                IsVisible="{Binding $parent[ui:ToggleButtonPopup].IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}" />
                         </ui:StackPanelIcons>
                         <ContentPresenter
                             Name="PART_ContentPresenter"

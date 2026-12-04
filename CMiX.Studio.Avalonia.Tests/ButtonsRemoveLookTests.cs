@@ -7,7 +7,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
@@ -100,13 +100,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(button.IsEnabled);
         }
 
-        private static ToggleButton ToggleOf(ButtonPopup popup) =>
+        private static ToggleButton ToggleOf(ToggleButtonPopup popup) =>
             popup.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "popupToggle");
 
         [AvaloniaFact]
-        public void Show_AButtonPopupOutsideTheSlot_StaysRounded()
+        public void Show_AToggleButtonPopupOutsideTheSlot_StaysRounded()
         {
-            var popup = new ButtonPopup { Caption = "Add Filter" };
+            var popup = new ToggleButtonPopup { Caption = "Add Filter" };
             Show(popup);
 
             Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(ToggleOf(popup)));

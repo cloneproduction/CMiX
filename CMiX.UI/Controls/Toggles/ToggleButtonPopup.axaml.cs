@@ -9,17 +9,17 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Controls
+namespace CMiX.UI.Controls.Toggles
 {
-    public partial class ButtonPopup : UserControl, ICaptioned
+    public partial class ToggleButtonPopup : UserControl, ICaptioned
     {
-        public ButtonPopup()
+        public ToggleButtonPopup()
         {
             InitializeComponent();
         }
 
         public static readonly StyledProperty<Control?> PopupContentProperty =
-            LogicalPanelContent.Register<ButtonPopup>(nameof(PopupContent));
+            LogicalPanelContent.Register<ToggleButtonPopup>(nameof(PopupContent));
         public Control? PopupContent
         {
             get => GetValue(PopupContentProperty);
@@ -27,16 +27,16 @@ namespace CMiX.UI.Controls
         }
 
         public static readonly StyledProperty<string> CaptionProperty =
-            AvaloniaProperty.Register<ButtonPopup, string>(nameof(Caption), string.Empty);
+            AvaloniaProperty.Register<ToggleButtonPopup, string>(nameof(Caption), string.Empty);
         public string Caption
         {
             get => GetValue(CaptionProperty);
             set => SetValue(CaptionProperty, value);
         }
 
-        // The kind icon after the plus of ToggleButtonPopup. Null shows no kind icon.
+        // The kind icon after the plus of ToggleButtonPopupSurface. Null shows no kind icon.
         public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<ButtonPopup, string?>(nameof(IconKey));
+            AvaloniaProperty.Register<ToggleButtonPopup, string?>(nameof(IconKey));
         public string? IconKey
         {
             get => GetValue(IconKeyProperty);
@@ -44,7 +44,7 @@ namespace CMiX.UI.Controls
         }
 
         public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<ButtonPopup, IBrush?>(nameof(IconBrush));
+            AvaloniaProperty.Register<ToggleButtonPopup, IBrush?>(nameof(IconBrush));
         public IBrush? IconBrush
         {
             get => GetValue(IconBrushProperty);
@@ -53,7 +53,7 @@ namespace CMiX.UI.Controls
 
         // The theme of the toggle. Null keeps the default theme of a ToggleButton.
         public static readonly StyledProperty<ControlTheme?> ToggleThemeProperty =
-            AvaloniaProperty.Register<ButtonPopup, ControlTheme?>(nameof(ToggleTheme));
+            AvaloniaProperty.Register<ToggleButtonPopup, ControlTheme?>(nameof(ToggleTheme));
 
         public ControlTheme? ToggleTheme
         {
@@ -63,7 +63,7 @@ namespace CMiX.UI.Controls
 
         // False: the popup stays open when the pointer goes away (see TogglePopup.ClosesOnPointerAway).
         public static readonly StyledProperty<bool> ClosesOnPointerAwayProperty =
-            AvaloniaProperty.Register<ButtonPopup, bool>(nameof(ClosesOnPointerAway), true);
+            AvaloniaProperty.Register<ToggleButtonPopup, bool>(nameof(ClosesOnPointerAway), true);
 
         public bool ClosesOnPointerAway
         {
@@ -73,7 +73,7 @@ namespace CMiX.UI.Controls
 
         // The distance of the pointer from the popup and the toggle, in pixels, that closes the popup.
         public static readonly StyledProperty<double> PointerAwayDistanceProperty =
-            AvaloniaProperty.Register<ButtonPopup, double>(nameof(PointerAwayDistance), PointerAwayCloser.DefaultDistance);
+            AvaloniaProperty.Register<ToggleButtonPopup, double>(nameof(PointerAwayDistance), PointerAwayCloser.DefaultDistance);
 
         public double PointerAwayDistance
         {

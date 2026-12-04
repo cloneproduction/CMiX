@@ -10,7 +10,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Modes;
@@ -267,7 +267,7 @@ namespace CMiX.UI.Tests
                 HorizontalAlignment = HorizontalAlignment.Left
             };
             var window = ShowInPanel(list);
-            var toggle = list.FindControl<ButtonPopup>("addToggle")!.FindControl<ToggleButton>("popupToggle")!;
+            var toggle = list.FindControl<ToggleButtonPopup>("addToggle")!.FindControl<ToggleButton>("popupToggle")!;
             Open(window, toggle);
 
             PointerInput.Move(window, PointerInput.Away(window, toggle, 600));
@@ -361,7 +361,7 @@ namespace CMiX.UI.Tests
             var list = new ListCard { AddCaption = "Add", AddContent = new TextBlock { Text = "Short" }, Width = 400, HorizontalAlignment = HorizontalAlignment.Left };
             TestWindow.Show(list, 900, 500);
 
-            var addPopup = list.FindControl<ButtonPopup>("addToggle")!;
+            var addPopup = list.FindControl<ToggleButtonPopup>("addToggle")!;
             addPopup.FindControl<ToggleButton>("popupToggle")!.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 

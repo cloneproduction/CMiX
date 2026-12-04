@@ -21,7 +21,7 @@ using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Managers;
 using CMiX.Studio.Avalonia.Views.Modulation;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly string[] OpenerNames =
         {
             "TreeAdd", "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ComboBox", "PanelSelector", "ColorPicker",
-            "ButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu",
+            "ToggleButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu",
         };
 
         public static IEnumerable<object[]> Openers => OpenerNames.Select(name => new object[] { name });
@@ -182,7 +182,7 @@ namespace CMiX.Studio.Avalonia.Tests
             "ComboBox" => ShowComboBox(),
             "PanelSelector" => ShowPanelSelector(),
             "ColorPicker" => ShowColorPicker(),
-            "ButtonPopup" => ShowButtonPopup(),
+            "ToggleButtonPopup" => ShowToggleButtonPopup(),
             "TempoSettings" => ShowTempoSettings(),
             "SlotSwap" => ShowSlotSwap(),
             "Ramp" => ShowRamp(),
@@ -339,14 +339,14 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Shown { Window = window, Opener = selector.FindControl<ToggleButton>("popupToggle")!, IsOpen = () => popup.IsOpen };
         }
 
-        // A ButtonPopup with two rows in its popup. A row of a popup is a ButtonItem, as in PanelAddTypes.
-        private Shown ShowButtonPopup()
+        // A ToggleButtonPopup with two rows in its popup. A row of a popup is a ButtonItem, as in PanelAddTypes.
+        private Shown ShowToggleButtonPopup()
         {
             var runs = 0;
             var rowTheme = (ControlTheme)Application.Current!.FindResource("ButtonItem")!;
             var other = new Button { Content = "Other", Theme = rowTheme };
             var run = new Button { Content = "Run", Command = new RelayCommand(() => runs++), Theme = rowTheme };
-            var buttonPopup = new ButtonPopup
+            var toggleButtonPopup = new ToggleButtonPopup
             {
                 Caption = "Add",
                 PopupContent = new StackPanel { Children = { other, run } },
@@ -354,13 +354,13 @@ namespace CMiX.Studio.Avalonia.Tests
                 HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left,
                 VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top,
             };
-            var window = ShowWindow(buttonPopup, 400, 400);
-            var popup = buttonPopup.GetLogicalDescendants().OfType<Popup>().Single();
+            var window = ShowWindow(toggleButtonPopup, 400, 400);
+            var popup = toggleButtonPopup.GetLogicalDescendants().OfType<Popup>().Single();
 
             return new Shown
             {
                 Window = window,
-                Opener = buttonPopup.FindControl<ToggleButton>("popupToggle")!,
+                Opener = toggleButtonPopup.FindControl<ToggleButton>("popupToggle")!,
                 IsOpen = () => popup.IsOpen,
                 Rows = () => new Control[] { run },
                 Picked = () => runs > 0,

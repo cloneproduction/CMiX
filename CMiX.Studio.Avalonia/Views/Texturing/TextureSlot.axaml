@@ -20,11 +20,11 @@
         </i:Interaction.Behaviors>
 
         <Managers:ListPrefabSlot.AddContent>
-            <ui:ButtonPopup Caption="Add Texture">
-                <ui:ButtonPopup.PopupContent>
+            <ui:ToggleButtonPopup Caption="Add Texture">
+                <ui:ToggleButtonPopup.PopupContent>
                     <Managers:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
-                </ui:ButtonPopup.PopupContent>
-            </ui:ButtonPopup>
+                </ui:ToggleButtonPopup.PopupContent>
+            </ui:ToggleButtonPopup>
         </Managers:ListPrefabSlot.AddContent>
 
     </Managers:ListPrefabSlot>

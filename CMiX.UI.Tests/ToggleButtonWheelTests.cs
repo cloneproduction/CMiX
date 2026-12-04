@@ -9,7 +9,6 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
-using CMiX.UI.Controls;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -149,9 +148,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Wheel_CtrlOnToggleButtonPopup_LeavesIt()
+        public void Wheel_CtrlOnToggleButtonPopupSurface_LeavesIt()
         {
-            var shown = Show(new ToggleButton { IsChecked = false, Theme = Tokens.Theme("ToggleButtonPopup") });
+            var shown = Show(new ToggleButton { IsChecked = false, Theme = Tokens.Theme("ToggleButtonPopupSurface") });
 
             Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
@@ -159,9 +158,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Wheel_CtrlOnAButtonPopup_LeavesItClosed()
+        public void Wheel_CtrlOnAToggleButtonPopup_LeavesItClosed()
         {
-            var button = new ButtonPopup { Caption = "Add", PopupContent = new TextBlock { Text = "Short" }, Width = 200 };
+            var button = new ToggleButtonPopup { Caption = "Add", PopupContent = new TextBlock { Text = "Short" }, Width = 200 };
             TestWindow.Show(button, 400, 200);
             var toggle = button.FindControl<ToggleButton>("popupToggle")!;
 

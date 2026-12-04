@@ -9,7 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
@@ -47,7 +47,7 @@ namespace CMiX.UI.Tests
             };
         }
 
-        private static ButtonPopup AddPopupOf(ListCard list) => list.FindControl<ButtonPopup>("addToggle")!;
+        private static ToggleButtonPopup AddPopupOf(ListCard list) => list.FindControl<ToggleButtonPopup>("addToggle")!;
 
         private static ToggleButton AddToggleOf(ListCard list) => AddPopupOf(list).FindControl<ToggleButton>("popupToggle")!;
 
@@ -209,11 +209,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void AddButton_Show_HasTheThemeToggleButtonPopup()
+        public void AddButton_Show_HasTheThemeToggleButtonPopupSurface()
         {
             var (_, list) = Show(NewList());
 
-            Assert.Same(Tokens.Theme("ToggleButtonPopup"), AddToggleOf(list).Theme);
+            Assert.Same(Tokens.Theme("ToggleButtonPopupSurface"), AddToggleOf(list).Theme);
         }
 
         [AvaloniaFact]

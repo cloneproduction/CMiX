@@ -36,7 +36,7 @@
 
             <Panel>
 
-                <ui:ButtonPopup
+                <ui:ToggleButtonPopup
                     x:Name="addToggle"
                     Caption="{Binding AddCaption, ElementName=listCard}"
                     IconKey="{Binding AddIconKey, ElementName=listCard}"
@@ -45,7 +45,7 @@
                     IsVisible="{Binding AddCommand, ElementName=listCard, Converter={x:Static ObjectConverters.IsNull}}"
                     PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
                     PopupContent="{Binding AddContent, ElementName=listCard}"
-                    ToggleTheme="{StaticResource ToggleButtonPopup}"
+                    ToggleTheme="{StaticResource ToggleButtonPopupSurface}"
                     ToolTip.Tip="{Binding AddCaption, ElementName=listCard}" />
 
                 <Button

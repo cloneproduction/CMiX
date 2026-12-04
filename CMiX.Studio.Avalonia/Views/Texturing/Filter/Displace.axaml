@@ -19,11 +19,11 @@
         ItemsSource="{Binding ControlRepository.Textures}">
 
         <Controls:SelectorPrefab.AddContent>
-          <ui:ButtonPopup Caption="New Control Texture">
-            <ui:ButtonPopup.PopupContent>
+          <ui:ToggleButtonPopup Caption="New Control Texture">
+            <ui:ToggleButtonPopup.PopupContent>
               <Managers:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
-            </ui:ButtonPopup.PopupContent>
-          </ui:ButtonPopup>
+            </ui:ToggleButtonPopup.PopupContent>
+          </ui:ToggleButtonPopup>
         </Controls:SelectorPrefab.AddContent>
 
       </Controls:SelectorPrefab>

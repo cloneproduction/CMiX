@@ -152,7 +152,7 @@ come from the value editors of vvvv:
 | `Collection` | a list of items | `Card`, `ListCard`, `RowIcon`, `ListBoxRepository`, `ListBoxEditable` |
 | `Parts` | nothing: what every editor is made of | `BorderPositioned`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `LogicalPanelContent`, `SelectorCaptioned`, `UserControlCaptioned` |
 
-`AppIcon`, `ComboBoxCMiX`, `ListBoxCMiX` and `ButtonPopup` stay in the root of `Controls`. They do not change a value.
+`AppIcon`, `ComboBoxCMiX`, `ListBoxCMiX` and `ToggleButtonPopup` stay in the root of `Controls`. They do not change a value.
 
 ### Attached properties and behaviors
 
@@ -402,7 +402,7 @@ skipped. A missing file changes nothing.
 A toggle shows that it is on in the way that fits its look. There are two families.
 
 - A toggle with a surface (a box or a pill) turns its background to the accent color when it is on.
-  These are `ToggleButtonRounded`, `ToggleButtonInlineLeft`, `ToggleButtonBox`, `ToggleButtonPopup` and
+  These are `ToggleButtonRounded`, `ToggleButtonInlineLeft`, `ToggleButtonBox`, `ToggleButtonPopupSurface` and
   the others. They build on the base `ToggleButton` theme.
 - A toggle that is only an icon has no surface. `ToggleButtonIcon` is the base of this family: the icon is dim
   while off (`OpacityIconIdle`), rests at `OpacityIconAction` while on and is lit under the pointer (1.0).
@@ -476,7 +476,7 @@ A `Popup` that a `ToggleButton` opens uses the attached property `TogglePopup.To
 <Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}">
 ```
 
-The popup is open while the toggle is checked. The property sets the placement target, switches the light dismiss off and sets the place `UnderButton`, so `PopupClose` closes the popup. Do not set these by hand. `ButtonPopup` is a ready-made toggle with a popup. `PopupWiringGuardTests` fails when a `Popup` outside the Themes folder does not use the property.
+The popup is open while the toggle is checked. The property sets the placement target, switches the light dismiss off and sets the place `UnderButton`, so `PopupClose` closes the popup. Do not set these by hand. `ToggleButtonPopup` is a ready-made toggle with a popup. `PopupWiringGuardTests` fails when a `Popup` outside the Themes folder does not use the property.
 
 ### A click outside only closes
 

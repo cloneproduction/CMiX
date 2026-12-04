@@ -29,11 +29,11 @@
                 </i:Interaction.Behaviors>
 
                 <Managers:ListPrefabSlot.AddContent>
-                    <ui:ButtonPopup Caption="Add Entity">
-                        <ui:ButtonPopup.PopupContent>
+                    <ui:ToggleButtonPopup Caption="Add Entity">
+                        <ui:ToggleButtonPopup.PopupContent>
                             <Views:PanelAddEntity />
-                        </ui:ButtonPopup.PopupContent>
-                    </ui:ButtonPopup>
+                        </ui:ToggleButtonPopup.PopupContent>
+                    </ui:ToggleButtonPopup>
                 </Managers:ListPrefabSlot.AddContent>
 
             </Managers:ListPrefabSlot>

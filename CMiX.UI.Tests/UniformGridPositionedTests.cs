@@ -79,9 +79,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ToggleButtonPopup_HasAllCornersRounded()
+        public void Show_ToggleButtonPopupSurface_HasAllCornersRounded()
         {
-            var toggle = new ToggleButton { Theme = Tokens.Theme("ToggleButtonPopup"), Content = "Add", Width = 200 };
+            var toggle = new ToggleButton { Theme = Tokens.Theme("ToggleButtonPopupSurface"), Content = "Add", Width = 200 };
             TestWindow.Show(toggle);
             var border = toggle.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
 
