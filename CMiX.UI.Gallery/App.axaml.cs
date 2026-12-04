@@ -12,11 +12,7 @@ namespace CMiX.UI.Gallery
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
-            CMiX.UI.Popups.OutsideClick.Install();
-            // A TextBox with the focus ends the typing on a press (see CancelOnRightClick).
-            CMiX.UI.Modes.CancelOnRightClick.InstallForEveryTextBox();
-            CMiX.UI.Popups.PopupPressDrag.Install();
-            CMiX.UI.Popups.PopupMove.Install();
+            CMiX.UI.GlobalInput.Install();
         }
 
         public override void OnFrameworkInitializationCompleted()

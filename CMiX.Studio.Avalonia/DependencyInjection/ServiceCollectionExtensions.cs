@@ -38,6 +38,9 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
             services.AddSingleton<SettingsSyncViewModel>();
             services.AddSingleton(ProjectSession.Create);
             services.AddSingleton<UnsavedChanges>();
+            services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
+                                                            provider.GetRequiredService<StudioSettingsFile>(), Path.GetTempPath()));
+            services.AddSingleton<StudioStartup>();
             services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
             services.AddSingleton<IMoveBlockedNotice, MoveBlockedNotice>();
             services.AddSingleton<IMessageNotice, MessageNotice>();

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Threading.Tasks;
 using Avalonia;
 
 namespace CMiX.Studio.Avalonia
@@ -12,13 +11,7 @@ namespace CMiX.Studio.Avalonia
         [STAThread]
         public static void Main(string[] args)
         {
-            AppDomain.CurrentDomain.UnhandledException += (s, e) => App.HandleUnhandledException(e.ExceptionObject);
-            TaskScheduler.UnobservedTaskException += (s, e) =>
-            {
-                App.HandleUnhandledException(e.Exception);
-                e.SetObserved();
-            };
-
+            // App installs CrashSave as soon as the container is built.
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
 
