@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             return block.Text ?? string.Empty;
         }
 
-        private static string ExpectedVersion() => "v" + typeof(Views.MainWindow).Assembly.GetName().Version!.ToString(3);
+        private static string ExpectedVersion() => "v" + typeof(Views.Windows.MainWindow).Assembly.GetName().Version!.ToString(3);
 
         private static Button CloseButton(DialogAbout dialog) =>
             dialog.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CloseButton");
@@ -89,7 +89,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             var version = title.Inlines!.OfType<Run>().Single(run => run.Name == "versionRun");
 
             Assert.Equal(ExpectedVersion(), version.Text);
-            Assert.Equal(ExpectedVersion(), DialogAbout.VersionOf(typeof(Views.MainWindow).Assembly));
+            Assert.Equal(ExpectedVersion(), DialogAbout.VersionOf(typeof(Views.Windows.MainWindow).Assembly));
         }
 
         [AvaloniaFact]

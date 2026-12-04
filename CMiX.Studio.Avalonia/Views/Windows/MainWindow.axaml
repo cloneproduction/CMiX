@@ -1,5 +1,5 @@
 <Window
-    x:Class="CMiX.Studio.Avalonia.Views.MainWindow"
+    x:Class="CMiX.Studio.Avalonia.Views.Windows.MainWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"

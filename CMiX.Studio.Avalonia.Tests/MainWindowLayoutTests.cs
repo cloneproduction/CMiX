@@ -268,7 +268,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The interface settings read from and saved to a file in the temp folder.
-        private (Views.MainWindow Window, Grid Grid, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
+        private (Views.Windows.MainWindow Window, Grid Grid, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
         {
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             file.Save(settings);
@@ -471,7 +471,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.True(Brightness(brush) <= windowBrightness, "AssetManager paints a color lighter than the window.");
         }
 
-        private Views.MainWindow? window;
+        private Views.Windows.MainWindow? window;
         private readonly TestWindows windows = new();
         private readonly TempFolder temp = TempFolder.Create("panellayout");
 
@@ -510,7 +510,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(layerItem, window.FocusManager!.GetFocusedElement());
         }
         // A drag of the edge far up, then layout passes as the pointer moves in the Studio.
-        private static void DragUp(Views.MainWindow window, GridSplitterEdge edge)
+        private static void DragUp(Views.Windows.MainWindow window, GridSplitterEdge edge)
         {
             var start = edge.TranslatePoint(new Point(edge.Bounds.Width / 2, edge.Bounds.Height / 2), window)!.Value;
             window.MouseDown(start, MouseButton.Left);

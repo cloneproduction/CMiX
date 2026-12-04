@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Windows
 {
     public partial class MainWindow : Window
     {

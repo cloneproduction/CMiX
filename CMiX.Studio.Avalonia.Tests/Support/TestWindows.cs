@@ -49,10 +49,10 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             }
         }
 
-        public (IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel) ShowMainWindow() =>
+        public (IServiceProvider Provider, Views.Windows.MainWindow Window, MainViewModel ViewModel) ShowMainWindow() =>
             ShowMainWindow(_ => { });
 
-        public (IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
+        public (IServiceProvider Provider, Views.Windows.MainWindow Window, MainViewModel ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
         {
             var shown = TestServiceProviderFactory.ShowMainWindow(replace);
             // The main window does not close while the project has unsaved changes.

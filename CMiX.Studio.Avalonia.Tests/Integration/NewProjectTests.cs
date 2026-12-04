@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
         public void Dispose() => windows.Dispose();
 
-        private static TabRepository SelectTab(Views.MainWindow window, string toolTipText)
+        private static TabRepository SelectTab(Views.Windows.MainWindow window, string toolTipText)
         {
             var tabControl = TestServiceProviderFactory.MainTabControl(window);
             var tab = tabControl.Items.OfType<TabRepository>().Single(t => t.ToolTipText == toolTipText);
@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         // than inside the panel that opened it, so they are matched by the manager they bound to
         // instead of by their position in the tree. That match is also the assertion that the button
         // reaches the intended manager and not some other instance of the transient PrefabManager.
-        private static void CreateThroughPopup(Views.MainWindow window, PrefabManager manager, string caption, Type prefabType)
+        private static void CreateThroughPopup(Views.Windows.MainWindow window, PrefabManager manager, string caption, Type prefabType)
         {
             var toggle = window.GetVisualDescendants().OfType<ToggleButton>()
                 .Single(t => (t.Content as string) == caption && ReferenceEquals(t.DataContext, manager));

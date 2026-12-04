@@ -23,9 +23,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private static Task<bool> ClosesWithin(Views.MainWindow window, TimeSpan time) => ClosesWithin(window, window.Close, time);
+        private static Task<bool> ClosesWithin(Views.Windows.MainWindow window, TimeSpan time) => ClosesWithin(window, window.Close, time);
 
-        private static async Task<bool> ClosesWithin(Views.MainWindow window, Action close, TimeSpan time)
+        private static async Task<bool> ClosesWithin(Views.Windows.MainWindow window, Action close, TimeSpan time)
         {
             var closed = false;
             window.Closed += (_, _) => closed = true;
@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return closed;
         }
 
-        private (Views.MainWindow Window, FakeUnsavedChangesPrompt Prompt, ViewModels.MainViewModel ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
+        private (Views.Windows.MainWindow Window, FakeUnsavedChangesPrompt Prompt, ViewModels.MainViewModel ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
             var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();

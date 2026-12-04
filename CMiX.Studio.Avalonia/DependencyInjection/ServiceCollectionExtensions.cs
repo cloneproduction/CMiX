@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
     {
         public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath)
         {
-            services.AddSingleton<Views.MainWindow>();
+            services.AddSingleton<Views.Windows.MainWindow>();
             services.AddSingleton<MainViewModel>();
             services.AddSingleton<ITempoStrip, MasterBeatTempo>();
             services.AddSingleton<BeatAnimations>();

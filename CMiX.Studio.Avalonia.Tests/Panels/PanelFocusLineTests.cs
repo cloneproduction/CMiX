@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
     // The panel with the keyboard focus shows a 2 px accent line under its header. The line stays on while a popup of the panel is open.
     public class PanelFocusLineTests : IDisposable
     {
-        private sealed record Scene(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
+        private sealed record Scene(Views.Windows.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();

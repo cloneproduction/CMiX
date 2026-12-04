@@ -50,9 +50,9 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         // Resolves and wires MainWindow the same way App does: DataContext assigned after
         // construction, then every control activated in one pass before anything is shown.
-        public static Views.MainWindow CreateMainWindow(IServiceProvider provider)
+        public static Views.Windows.MainWindow CreateMainWindow(IServiceProvider provider)
         {
-            var mainWindow = provider.GetRequiredService<Views.MainWindow>();
+            var mainWindow = provider.GetRequiredService<Views.Windows.MainWindow>();
             mainWindow.DataContext = provider.GetRequiredService<MainViewModel>();
             provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
             provider.GetRequiredService<UnsavedChanges>().MarkSaved();
@@ -62,10 +62,10 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         // The common starting point for a test that exercises the app through its real window:
         // build a provider, resolve and show MainWindow, and pump once so the initial layout and
         // binding pass settles before the test starts driving it.
-        public static (IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel) ShowMainWindow() =>
+        public static (IServiceProvider Provider, Views.Windows.MainWindow Window, MainViewModel ViewModel) ShowMainWindow() =>
             ShowMainWindow(_ => { });
 
-        public static (IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
+        public static (IServiceProvider Provider, Views.Windows.MainWindow Window, MainViewModel ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
         {
             var provider = Create(replace);
             var window = CreateMainWindow(provider);
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         // The app has exactly one top level TabControl, the same one every test that drives the
         // real window through its tabs needs to find first.
         // The tabs of the main window. When no side shows them, the right side shows them from now on.
-        public static TabControl MainTabControl(Views.MainWindow window)
+        public static TabControl MainTabControl(Views.Windows.MainWindow window)
         {
             if (!window.GetVisualDescendants().OfType<Views.Areas.PanelMainTabs>().Any())
                 ShowChoice(window, PanelChoice.Tabs, PanelSidePosition.Right);
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         }
 
         // Shows the tab of the main window whose icon has this key, as the user does with a click on its header.
-        public static TabItem SelectMainTab(Views.MainWindow window, string iconKey)
+        public static TabItem SelectMainTab(Views.Windows.MainWindow window, string iconKey)
         {
             var tabs = MainTabControl(window);
             var tab = tabs.Items.OfType<TabItem>().Single(item => item.Header is CMiX.UI.Controls.Parts.AppIcon icon && icon.IconKey == iconKey);
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         }
 
         // Makes this side of the main window show this choice, as the user does with a pick in the list of the side.
-        public static void ShowChoice(Views.MainWindow window, PanelChoice choice, PanelSidePosition position) =>
+        public static void ShowChoice(Views.Windows.MainWindow window, PanelChoice choice, PanelSidePosition position) =>
             ShowChoice((MainViewModel)window.DataContext!, choice, position);
 
         // The area of the side is the leaf at the index of the side, in reading order: Left is the second leaf, Right the third.
@@ -143,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             PanelChoice.OfAreaKey(viewModel.Areas.Leaves()[(int)position].Key);
 
         // The PanelSide of the area of the side.
-        public static Views.Areas.PanelSide PanelSideAt(Views.MainWindow window, PanelSidePosition position)
+        public static Views.Areas.PanelSide PanelSideAt(Views.Windows.MainWindow window, PanelSidePosition position)
         {
             var viewModel = (MainViewModel)window.DataContext!;
             var areas = window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;

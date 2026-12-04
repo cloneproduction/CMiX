@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
         public void Dispose() => windows.Dispose();
 
-        private sealed record Scene(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left)
+        private sealed record Scene(Views.Windows.MainWindow Window, MainViewModel ViewModel, PanelSide Left)
         {
             public PanelChoice LeftChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Left);
         }

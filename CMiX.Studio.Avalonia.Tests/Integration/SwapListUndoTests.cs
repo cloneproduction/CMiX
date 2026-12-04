@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
     // The flow in the real window: pick an entity in the swap list with the keyboard, then undo and redo with the keys of the window.
     public class SwapListUndoTests : IDisposable
     {
-        private sealed record Scene(Views.MainWindow Window, Layer Layer, Entity Entity, ListPrefabSlot Slot, UndoManager Undo);
+        private sealed record Scene(Views.Windows.MainWindow Window, Layer Layer, Entity Entity, ListPrefabSlot Slot, UndoManager Undo);
 
         private readonly TestWindows windows = new();
 

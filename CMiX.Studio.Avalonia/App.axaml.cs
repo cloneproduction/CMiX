@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia
 
                 serviceProvider.GetRequiredService<BeatAnimations>().Attach();
 
-                var mainWindow = serviceProvider.GetRequiredService<Views.MainWindow>();
+                var mainWindow = serviceProvider.GetRequiredService<Views.Windows.MainWindow>();
                 mainWindow.DataContext = serviceProvider.GetRequiredService<MainViewModel>();
                 serviceProvider.GetRequiredService<ControlRegistry>().ActivateAll();
                 // The new session is the saved state. The window asks about unsaved changes against it.
