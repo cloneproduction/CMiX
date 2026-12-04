@@ -3,13 +3,14 @@
 
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
+using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Text.Modifiers
 {
     [ModifierPanel(typeof(TextEntity))]
-    public partial class SplitModifier : ObservableObject, IPrefab
+    public partial class SplitModifier : ObservableObject, IModifier
     {
         public SplitModifier(PrefabService prefabService,
                      GenericValue<string> separator,

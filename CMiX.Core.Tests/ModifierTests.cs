@@ -190,6 +190,21 @@ namespace CMiX.Core.Tests
         }
 
         [Theory]
+        [MemberData(nameof(AddableModifierTypes))]
+        public void AddableModifierType_OfThePanel_IsAnIModifier(Type type)
+        {
+            Assert.True(typeof(IModifier).IsAssignableFrom(type), $"{type.Name} is not an IModifier.");
+        }
+
+        [Fact]
+        public void Create_OfASplitModifier_NamesItSplitModifier()
+        {
+            var split = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SplitModifier));
+
+            Assert.Equal("Split Modifier", ((SplitModifier)split).PrefabService.Name.Value);
+        }
+
+        [Theory]
         [MemberData(nameof(ModifierTypesWithAModeSelector))]
         public void Create_OfAModifierWithAModeSelector_SetsTheCountToOne(Type type)
         {
