@@ -25,5 +25,19 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         public Action CancelDrag { get; init; } = () => { };
 
         public Action<TreeNode?, Func<IReadOnlyList<TreeNode>>> CloseRowsInView { get; init; } = (_, close) => close();
+
+        public Action AddAtTarget { get; init; } = () => { };
+
+        public Action OpenMenuAtTarget { get; init; } = () => { };
+
+        public Action CollapseOthers { get; init; } = () => { };
+
+        public Action FocusTree { get; init; } = () => { };
+
+        public Action<TreeNode> RevealRow { get; init; } = _ => { };
+
+        public Action<TreeNode> StartGrab { get; init; } = _ => { };
+
+        public Action<TreeNode> StartRename { get; init; } = _ => { };
     }
 }

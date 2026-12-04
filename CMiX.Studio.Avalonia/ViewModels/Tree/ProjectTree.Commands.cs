@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void RenameSelected()
         {
             if (TargetNode is { Item: not null } node)
-                RenameRequested?.Invoke(this, node);
+                Views.ActiveView()?.StartRename(node);
         }
 
         private bool CanRenameSelected() => TargetNode?.Item != null;
@@ -88,14 +88,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private bool CanMoveItemDownByKey() => CanRunTreeKey() && CanMoveItemDown();
 
         [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
-        private void AddAtTarget() => AddRequested?.Invoke(this, EventArgs.Empty);
+        private void AddAtTarget() => Views.ActiveView()?.AddAtTarget();
 
         [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
-        private void OpenMenuAtTarget() => MenuRequested?.Invoke(this, EventArgs.Empty);
+        private void OpenMenuAtTarget() => Views.ActiveView()?.OpenMenuAtTarget();
 
         // The view runs CloseOtherRows itself, so it can keep the target row still on the screen.
         [RelayCommand(CanExecute = nameof(CanCollapseOthers))]
-        private void CollapseOthers() => CollapseOthersRequested?.Invoke(this, EventArgs.Empty);
+        private void CollapseOthers() => Views.ActiveView()?.CollapseOthers();
 
         private bool CanCollapseOthers() => CanRunTreeKey() && TargetNode != null;
 
@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void GrabTarget()
         {
             if (TargetNode is { } node && CanDrag(node))
-                GrabRequested?.Invoke(this, node);
+                Views.ActiveView()?.StartGrab(node);
         }
 
         private bool CanGrabTarget() => CanRunTreeKey() && TargetNode is { } node && CanDrag(node);
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
             openState.OpenParents(node);
             CursorNode = node;
-            RevealRequested?.Invoke(this, node);
+            Views.ActiveView()?.RevealRow(node);
         }
 
         private bool CanRevealSelected() => CanRunTreeKey() && selectedNode != null;

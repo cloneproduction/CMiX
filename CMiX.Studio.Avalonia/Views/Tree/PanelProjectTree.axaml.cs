@@ -41,8 +41,17 @@ namespace CMiX.Studio.Avalonia.Views
                 IsPanelFocused = () => Context.State.IsPanelFocused,
                 ToggleDragRow = () => Context.Part<TreeDragSession>().ToggleNearCard(),
                 CancelDrag = CancelDrag,
-                CloseRowsInView = CloseRowsInView
+                CloseRowsInView = CloseRowsInView,
+                AddAtTarget = () => Requests.AddAtTarget(),
+                OpenMenuAtTarget = () => Requests.OpenMenuAtTarget(),
+                CollapseOthers = () => Requests.CollapseOthers(),
+                FocusTree = () => Requests.FocusTree(),
+                RevealRow = node => Requests.RevealRow(node),
+                StartGrab = node => Requests.StartGrab(node),
+                StartRename = node => Requests.StartRename(node)
             };
+
+        private TreeScreenRequests Requests => Context.Part<TreeScreenRequests>();
 
         private void CancelDrag()
         {
@@ -51,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private void CloseRowsInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
-            Context.Part<TreeScreenRequests>().CloseRowsInView(node, close);
+            Requests.CloseRowsInView(node, close);
 
         internal TreeContext Context { get; }
 

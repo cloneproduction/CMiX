@@ -306,7 +306,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene([1]);
             var focusRequests = 0;
-            scene.Tree.TreeFocusRequested += (_, _) => focusRequests++;
+            scene.Tree.AttachView(new TreeViewHooks { FocusTree = () => focusRequests++ });
             scene.Tree.SearchText = "Echo";
 
             scene.Tree.LeaveSearch();
@@ -320,7 +320,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var scene = CreateScene([1]);
             var focusRequests = 0;
-            scene.Tree.TreeFocusRequested += (_, _) => focusRequests++;
+            scene.Tree.AttachView(new TreeViewHooks { FocusTree = () => focusRequests++ });
 
             scene.Tree.LeaveSearch();
 

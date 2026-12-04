@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 return;
 
             CursorNode = match;
-            RevealRequested?.Invoke(this, match);
+            Views.ActiveView()?.RevealRow(match);
         }
 
         // A search that found nothing is still active, so its end must run.
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
                 return;
 
             openState.OpenParents(cursor);
-            RevealRequested?.Invoke(this, cursor);
+            Views.ActiveView()?.RevealRow(cursor);
         }
 
         // A row that closes over the cursor gives the cursor to the highest closed parent, so the cursor never hides.

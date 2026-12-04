@@ -295,9 +295,8 @@ namespace CMiX.Studio.Avalonia.Tests
         public void AddAtTargetCommand_PointerOverTheTree_AsksTheViewForTheMenu()
         {
             var scene = TreeFixtures.CreateScene();
-            scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true });
             var asked = 0;
-            scene.Tree.AddRequested += (_, _) => asked++;
+            scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true, AddAtTarget = () => asked++ });
 
             Assert.True(scene.Tree.AddAtTargetCommand.CanExecute(null));
             scene.Tree.AddAtTargetCommand.Execute(null);

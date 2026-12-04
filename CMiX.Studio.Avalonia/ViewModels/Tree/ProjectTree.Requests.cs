@@ -3,29 +3,13 @@
 
 using System;
 using CommunityToolkit.Mvvm.Input;
-using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
     public sealed partial class ProjectTree
     {
-        // Only the active view handles these requests (see IsActiveView).
-        public event EventHandler? CollapseOthersRequested;
-
-        public event EventHandler<TreeNode>? RevealRequested;
-
-        public event EventHandler<TreeNode>? GrabRequested;
-
-        public event EventHandler? AddRequested;
-
-        public event EventHandler? MenuRequested;
-
         [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
-        public void FocusTree() => TreeFocusRequested?.Invoke(this, EventArgs.Empty);
-
-        public event EventHandler? TreeFocusRequested;
-
-        public event EventHandler<TreeNode>? RenameRequested;
+        public void FocusTree() => Views.ActiveView()?.FocusTree();
 
         public event EventHandler? SearchFocusRequested;
     }

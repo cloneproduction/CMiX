@@ -28,7 +28,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
 
 - `ProjectTree` is the model hub. It is the one object that XAML binds. Its surface is split into partial files, one per concern. It holds the bound state and the commands. The logic is in the parts.
 - `PanelProjectTree` is the screen hub. It builds one `TreeContext`, and its XAML declares the behaviors that do the work. It holds no logic.
-- The model never touches the screen. When it needs the screen to do something (reveal a row, open a menu, start a rename, start a grab) it raises a request event. `TreeScreenRequests` answers them, in the active view only.
+- The model never touches the screen. When it needs the screen to do something (reveal a row, open a menu, start a rename, start a grab) it calls a hook action of the active view (`TreeViewSet.ActiveView`). `TreeScreenRequests` answers. `SearchFocusRequested` stays an event, because `TextBoxSearchTree` also answers when no tree view is attached.
 - The screen tells the model facts (is the pointer over the tree, is the tree focused, is a text box focused) through `TreeViewHooks`. Each view gives its own set. `TreeViewSet` holds them and picks the active view. Two views can show one tree.
 - Every key command goes through one gate, `CanRunTreeKey`, in `ProjectTree.Commands.cs`.
 
