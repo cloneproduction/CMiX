@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
                 : viewModel.EntityManager;
             var tabs = TestServiceProviderFactory.MainTabControl(window);
             tabs.SelectedItem = kind == typeof(Entity)
-                ? tabs.Items.OfType<TabItem>().Single(tab => tab.Content is Views.TabEntities)
+                ? tabs.Items.OfType<TabItem>().Single(tab => tab.Content is Views.Areas.TabEntities)
                 : tabs.Items.OfType<TabRepository>().Single(tab => ReferenceEquals(tab.DataContext, manager));
             Dispatcher.UIThread.RunJobs();
             for (var i = 0; i < count; i++)

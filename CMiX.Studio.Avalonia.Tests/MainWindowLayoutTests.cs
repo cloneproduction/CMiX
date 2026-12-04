@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;

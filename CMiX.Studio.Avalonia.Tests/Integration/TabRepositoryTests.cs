@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             var tabControl = TestServiceProviderFactory.MainTabControl(window);
             var layersTab = tabControl.Items.OfType<TabItem>()
-                .Single(tab => tab.Content is Views.TabLayers);
+                .Single(tab => tab.Content is Views.Areas.TabLayers);
             tabControl.SelectedItem = layersTab;
             TestServiceProviderFactory.Pump();
 

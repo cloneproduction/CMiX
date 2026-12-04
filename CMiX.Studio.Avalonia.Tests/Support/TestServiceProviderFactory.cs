@@ -110,10 +110,10 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         // The tabs of the main window. When no side shows them, the right side shows them from now on.
         public static TabControl MainTabControl(Views.MainWindow window)
         {
-            if (!window.GetVisualDescendants().OfType<Views.PanelMainTabs>().Any())
+            if (!window.GetVisualDescendants().OfType<Views.Areas.PanelMainTabs>().Any())
                 ShowChoice(window, PanelChoice.Tabs, PanelSidePosition.Right);
 
-            return window.GetVisualDescendants().OfType<Views.PanelMainTabs>().First()
+            return window.GetVisualDescendants().OfType<Views.Areas.PanelMainTabs>().First()
                 .GetVisualDescendants().OfType<TabControl>().First();
         }
 
@@ -143,16 +143,16 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             PanelChoice.OfAreaKey(viewModel.Areas.Leaves()[(int)position].Key);
 
         // The PanelSide of the area of the side.
-        public static Views.PanelSide PanelSideAt(Views.MainWindow window, PanelSidePosition position)
+        public static Views.Areas.PanelSide PanelSideAt(Views.MainWindow window, PanelSidePosition position)
         {
             var viewModel = (MainViewModel)window.DataContext!;
             var areas = window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;
-            return (Views.PanelSide)areas.HostOf(viewModel.Areas.Leaves()[(int)position])!.Child!;
+            return (Views.Areas.PanelSide)areas.HostOf(viewModel.Areas.Leaves()[(int)position])!.Child!;
         }
 
         // The side panels of the window from left to right. The Tempo area is not a side panel.
-        public static List<Views.PanelSide> SidePanelsFromLeftToRight(Visual window) =>
-            window.GetVisualDescendants().OfType<Views.PanelSide>()
+        public static List<Views.Areas.PanelSide> SidePanelsFromLeftToRight(Visual window) =>
+            window.GetVisualDescendants().OfType<Views.Areas.PanelSide>()
                 .Where(side => side.Choice != PanelChoice.Tempo)
                 .OrderBy(side => side.TranslatePoint(default, window)!.Value.X).ToList();
     }

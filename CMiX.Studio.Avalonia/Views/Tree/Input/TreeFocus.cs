@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views

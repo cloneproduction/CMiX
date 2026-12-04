@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:StudioConverters="clr-namespace:CMiX.Studio.Avalonia.Converters"
     xmlns:Beat="clr-namespace:CMiX.Studio.Avalonia.Beat"
+    xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
 
@@ -12,7 +13,7 @@
     <Views:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />
     <Views:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
     <Views:PeerSyncStateConverter x:Key="PeerSyncState" />
-    <Views:NameToPanelChoiceConverter x:Key="NameToPanelChoice" />
+    <Areas:NameToPanelChoiceConverter x:Key="NameToPanelChoice" />
 
     <!-- The tones of a row of the tree by its kind (see CategoryPalette). -->
     <StudioConverters:CategoryToneConverter x:Key="CategoryTone" />

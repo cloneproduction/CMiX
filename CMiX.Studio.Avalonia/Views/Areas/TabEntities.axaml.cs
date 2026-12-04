@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Areas
 {
-    public partial class PanelMainTabs : UserControl
+    public partial class TabEntities : UserControl
     {
-        public PanelMainTabs()
+        public TabEntities()
         {
             InitializeComponent();
         }

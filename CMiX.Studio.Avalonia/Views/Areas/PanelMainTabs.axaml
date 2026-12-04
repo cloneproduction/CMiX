@@ -1,5 +1,5 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.PanelMainTabs"
+    x:Class="CMiX.Studio.Avalonia.Views.Areas.PanelMainTabs"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
@@ -8,6 +8,7 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Managers="clr-namespace:CMiX.Studio.Avalonia.Views.Managers">
 
@@ -27,7 +28,7 @@
                         ToolTip.Tip="Composition" />
                 </TabItem.Header>
 
-                <Views:TabComposition />
+                <Areas:TabComposition />
 
             </TabItem>
 
@@ -39,7 +40,7 @@
                         ToolTip.Tip="Layers" />
                 </TabItem.Header>
 
-                <Views:TabLayers />
+                <Areas:TabLayers />
 
             </TabItem>
 
@@ -50,7 +51,7 @@
                         ToolTip.Tip="Entities" />
                 </TabItem.Header>
 
-                <Views:TabEntities />
+                <Areas:TabEntities />
 
             </TabItem>
 

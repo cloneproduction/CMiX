@@ -11,6 +11,7 @@ using Avalonia.Input.Raw;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Areas;
 using CMiX.UI.Menus;

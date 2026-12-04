@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Studio.Avalonia.ViewModels;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Areas
 {
     // The key of an area is the Name of a PanelChoice. A name that no choice has gives the Tree.
     public sealed class NameToPanelChoiceConverter : IValueConverter
