@@ -3,9 +3,12 @@
 
 using System;
 using System.Collections.Generic;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.UI.Menus;
+using CMiX.UI.Popups;
+using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Areas
 {
@@ -22,6 +25,54 @@ namespace CMiX.UI.Areas
         public const string MaximizeId = "area.maximize";
         public const string CloseId = "area.close";
         private const string MenuKey = "area";
+
+        // A right click on the host opens the Area menu of the area. A menu of a control inside the host gets the Area row.
+        internal static void AttachToHost(PanelAreas panel, AreaLeaf leaf, Border host)
+        {
+            host.AddHandler(Control.ContextRequestedEvent, (s, e) => OpenOnRequest(panel, host, e, () => BuildForArea(panel, leaf, host)));
+            host.AddHandler(ContextMenuTitled.RowsRequestedEvent, (s, e) => AddAreaEntry(panel, host, leaf, e));
+        }
+
+        // A right click on the edge opens the Area menu of the edge.
+        internal static void AttachToEdge(PanelAreas panel, AreaSplit split, GridSplitterEdge edge) =>
+            edge.AddHandler(Control.ContextRequestedEvent, (s, e) => OpenOnRequest(panel, edge, e, () => BuildForEdge(panel, split, edge)));
+
+        // A right click that no content handles opens the Area menu of the owner. A text box and a popup keep their right click.
+        private static void OpenOnRequest(PanelAreas panel, Control owner, ContextRequestedEventArgs e, Func<ContextMenu> buildMenu)
+        {
+            if (panel.Tree == null)
+            {
+                return;
+            }
+
+            if (ContextMenuGuard.FromPopup(owner, e) || FromTextBox(owner, e))
+            {
+                return;
+            }
+
+            panel.OpenMenu(owner, buildMenu(), CursorPoint.Of(e, owner, owner));
+            e.Handled = true;
+        }
+
+        // A right click in a text box is the cancel of its edit, so the text box keeps it.
+        private static bool FromTextBox(Control host, ContextRequestedEventArgs e) =>
+            e.Source is Visual source && TextBoxAncestor.IsInside(source, host);
+
+        // A menu of a control inside the area gets, each time it opens, a line and the Area row with the rows of the area.
+        // The Area menu of the host has these rows already.
+        private static void AddAreaEntry(PanelAreas panel, Border host, AreaLeaf leaf, MenuRowsRequestedEventArgs e)
+        {
+            if (panel.Tree == null || e.Source == host)
+            {
+                return;
+            }
+
+            e.AddLine();
+            var entry = new MenuItem { Header = Title, ItemsSource = AreaRows(panel, leaf) };
+            MenuAnchor.SetId(entry, EntryId);
+            e.AddRow(entry);
+            e.Handled = true;
+        }
 
         // The rows of an edge. The split rows split the area under the pointer.
         internal static ContextMenu BuildForEdge(PanelAreas panel, AreaSplit split, Control edge)

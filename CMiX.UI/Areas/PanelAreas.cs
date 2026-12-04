@@ -27,11 +27,6 @@ namespace CMiX.UI.Areas
     public class PanelAreas : Panel
     {
         internal const string EdgeClass = "edge";
-        private const string HorizontalClass = "horizontal";
-        private const string VerticalClass = "vertical";
-        private const int FirstCell = 0;
-        private const int EdgeCell = 1;
-        private const int SecondCell = 2;
 
         public static readonly StyledProperty<AreaTree?> TreeProperty =
             AvaloniaProperty.Register<PanelAreas, AreaTree?>(nameof(Tree));
@@ -64,7 +59,7 @@ namespace CMiX.UI.Areas
 
         private readonly Dictionary<AreaLeaf, Border> hosts = new();
         private readonly Dictionary<AreaLeaf, Control> placeholders = new();
-        private readonly Dictionary<AreaSplit, SplitGrid> grids = new();
+        private readonly Dictionary<AreaSplit, AreaSplitGrid> grids = new();
         private readonly Panel gridLayer = new();
         private readonly Dictionary<Control, ContextMenu> openMenus = new();
         private readonly Border splitLine = new();
@@ -204,30 +199,11 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            MoveSplitTo(splitMode, point);
-        }
-
-        // The split mode takes the area at the point. Over an edge or a gap, the mode keeps its last area and line.
-        // The highlight of the target covers its host, so the panel finds the area by its bounds and not by the pointer events of the host.
-        private void MoveSplitTo(AreaSplitMode mode, Point point)
-        {
-            var all = new Rect(Bounds.Size);
-            foreach (var leaf in LeavesShown())
-            {
-                var hostBounds = HostBoundsOf(leaf, all);
-                if (!hostBounds.Contains(point))
-                {
-                    continue;
-                }
-
-                mode.MoveTo(leaf, hostBounds, LeastHeightOf(leaf), point);
-                InvalidateArrange();
-                return;
-            }
+            splitMode.MoveToAreaAt(point);
         }
 
         // The maximized area alone, or every area of the tree.
-        private IEnumerable<AreaLeaf> LeavesShown()
+        internal IEnumerable<AreaLeaf> LeavesShown()
         {
             if (Tree?.Maximized != null)
             {
@@ -235,18 +211,6 @@ namespace CMiX.UI.Areas
             }
 
             return hosts.Keys;
-        }
-
-        // The line goes across the area at the position of the mode, centered on it.
-        private Rect SplitLineBounds(AreaSplitMode mode)
-        {
-            var size = GetValue(SplitterIndicatorSizeTokenProperty);
-            if (mode.Direction == SplitDirection.Horizontal)
-            {
-                return new Rect(mode.Position - size / 2, mode.Bounds.Y, size, mode.Bounds.Height);
-            }
-
-            return new Rect(mode.Bounds.X, mode.Position - size / 2, mode.Bounds.Width, size);
         }
 
         // The edge between the two cells of the split, or null when the split is not in the tree.
@@ -332,7 +296,7 @@ namespace CMiX.UI.Areas
             {
                 splitHighlight.Measure(splitMode.Bounds.Size);
                 splitHighlight.Arrange(splitMode.Bounds);
-                var line = SplitLineBounds(splitMode);
+                var line = splitMode.LineBounds(GetValue(SplitterIndicatorSizeTokenProperty));
                 splitLine.Measure(line.Size);
                 splitLine.Arrange(line);
             }
@@ -341,7 +305,7 @@ namespace CMiX.UI.Areas
         }
 
         // The maximized leaf fills the panel. Another leaf takes the bounds of its placeholder.
-        private Rect HostBoundsOf(AreaLeaf leaf, Rect all)
+        internal Rect HostBoundsOf(AreaLeaf leaf, Rect all)
         {
             if (leaf == Tree?.Maximized)
             {
@@ -431,8 +395,8 @@ namespace CMiX.UI.Areas
             foreach (var pair in grids.ToList())
             {
                 pair.Key.PropertyChanged += OnSplitChanged;
-                LayOutCells(pair.Key, pair.Value);
-                PlaceCells(pair.Key, pair.Value);
+                pair.Value.LayOutCells();
+                pair.Value.PlaceCells();
             }
 
             ShowRoot(tree);
@@ -547,23 +511,23 @@ namespace CMiX.UI.Areas
 
             if (e.PropertyName == nameof(AreaSplit.First) || e.PropertyName == nameof(AreaSplit.Second))
             {
-                PlaceCells(split, grid);
+                grid.PlaceCells();
                 Prune();
                 ShowHosts();
                 ApplyLeastHeights();
             }
             else if (e.PropertyName == nameof(AreaSplit.Ratio))
             {
-                ApplyRatio(split, grid);
+                grid.ApplyRatio();
             }
             else if (e.PropertyName == nameof(AreaSplit.Direction))
             {
-                LayOutCells(split, grid);
+                grid.LayOutCells();
             }
         }
 
         // The view of the node in the grid layer, taken out of its old place. A node that has no view yet gets a new one.
-        private Control ViewOf(AreaNode node)
+        internal Control ViewOf(AreaNode node)
         {
             if (node is AreaLeaf leaf)
             {
@@ -609,8 +573,7 @@ namespace CMiX.UI.Areas
             var host = new Border { DataContext = leaf };
             host.Child = BuildContent(leaf);
             host.PointerEntered += (s, e) => AreaUnderPointer = leaf;
-            host.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(host, e, () => AreaOptionsMenu.BuildForArea(this, leaf, host)));
-            host.AddHandler(ContextMenuTitled.RowsRequestedEvent, (s, e) => AddAreaEntry(host, leaf, e));
+            AreaOptionsMenu.AttachToHost(this, leaf, host);
             Children.Insert(HostIndexOf(leaf), host);
             hosts[leaf] = host;
         }
@@ -642,25 +605,8 @@ namespace CMiX.UI.Areas
             return end;
         }
 
-        // A right click that no content handles opens the Area menu of the owner. A text box and a popup keep their right click.
-        private void OnAreaContextRequested(Control owner, ContextRequestedEventArgs e, Func<ContextMenu> buildMenu)
-        {
-            if (Tree == null)
-            {
-                return;
-            }
-
-            if (ContextMenuGuard.FromPopup(owner, e) || FromTextBox(owner, e))
-            {
-                return;
-            }
-
-            OpenMenu(owner, buildMenu(), CursorPoint.Of(e, owner, owner));
-            e.Handled = true;
-        }
-
         // The menu replaces the menu that the owner showed before. The owner does not keep the menu, so each right click builds a new one.
-        private void OpenMenu(Control owner, ContextMenu menu, Point point)
+        internal void OpenMenu(Control owner, ContextMenu menu, Point point)
         {
             OpenMenuOf(owner)?.Close();
             openMenus[owner] = menu;
@@ -672,26 +618,6 @@ namespace CMiX.UI.Areas
                 }
             };
             ContextMenuTitled.OpenUnderCursor(menu, owner, point);
-        }
-
-        // A right click in a text box is the cancel of its edit, so the text box keeps it.
-        private static bool FromTextBox(Control host, ContextRequestedEventArgs e) =>
-            e.Source is Visual source && TextBoxAncestor.IsInside(source, host);
-
-        // A menu of a control inside the area gets, each time it opens, a line and the Area row with the rows of the area.
-        // The Area menu of the host has these rows already.
-        private void AddAreaEntry(Border host, AreaLeaf leaf, MenuRowsRequestedEventArgs e)
-        {
-            if (Tree == null || e.Source == host)
-            {
-                return;
-            }
-
-            e.AddLine();
-            var entry = new MenuItem { Header = AreaOptionsMenu.Title, ItemsSource = AreaOptionsMenu.AreaRows(this, leaf) };
-            MenuAnchor.SetId(entry, AreaOptionsMenu.EntryId);
-            e.AddRow(entry);
-            e.Handled = true;
         }
 
         private Control? BuildContent(AreaLeaf leaf)
@@ -708,138 +634,33 @@ namespace CMiX.UI.Areas
 
         private Grid CreateGrid(AreaSplit split)
         {
-            var grid = new SplitGrid(new Grid(), CreateEdge());
-            grid.Grid.Children.Add(grid.Edge);
+            var grid = AreaSplitGrid.Create(this, split);
             grid.Grid.PropertyChanged += OnCellPropertyChanged;
-            grid.Edge.DragCompleted += (s, e) => WriteRatio(split, grid);
-            grid.Edge.AddHandler(ContextRequestedEvent, (s, e) => OnAreaContextRequested(grid.Edge, e, () => AreaOptionsMenu.BuildForEdge(this, split, grid.Edge)));
+            AreaOptionsMenu.AttachToEdge(this, split, grid.Edge);
             grids[split] = grid;
             split.PropertyChanged += OnSplitChanged;
-            LayOutCells(split, grid);
-            PlaceCells(split, grid);
+            grid.LayOutCells();
+            grid.PlaceCells();
             return grid.Grid;
-        }
-
-        private static GridSplitterEdge CreateEdge()
-        {
-            var edge = new GridSplitterEdge { ResizeBehavior = GridResizeBehavior.PreviousAndNext };
-            edge.Classes.Add(EdgeClass);
-            return edge;
-        }
-
-        // The Grid has a cell for each child and the edge in the middle. The edge takes only the room that its overlap leaves.
-        private void LayOutCells(AreaSplit split, SplitGrid grid)
-        {
-            grid.Grid.ColumnDefinitions.Clear();
-            grid.Grid.RowDefinitions.Clear();
-            for (var cell = FirstCell; cell <= SecondCell; cell++)
-            {
-                if (split.Direction == SplitDirection.Horizontal)
-                {
-                    grid.Grid.ColumnDefinitions.Add(CreateColumn(cell));
-                }
-                else
-                {
-                    grid.Grid.RowDefinitions.Add(CreateRow(cell));
-                }
-            }
-
-            ApplyRatio(split, grid);
-            ApplyLeastHeight(split, grid);
-            TurnEdge(split, grid.Edge);
-            PositionCell(split, grid.CellAt(AreaSide.First), AreaSide.First);
-            PositionCell(split, grid.CellAt(AreaSide.Second), AreaSide.Second);
-        }
-
-        private static ColumnDefinition CreateColumn(int cell)
-        {
-            if (cell == EdgeCell)
-            {
-                return new ColumnDefinition(GridLength.Auto);
-            }
-
-            return new ColumnDefinition();
-        }
-
-        private static RowDefinition CreateRow(int cell)
-        {
-            if (cell == EdgeCell)
-            {
-                return new RowDefinition(GridLength.Auto);
-            }
-
-            return new RowDefinition();
-        }
-
-        private void TurnEdge(AreaSplit split, GridSplitter edge)
-        {
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                edge.Classes.Set(VerticalClass, false);
-                edge.Classes.Set(HorizontalClass, true);
-                edge.ResizeDirection = GridResizeDirection.Columns;
-            }
-            else
-            {
-                edge.Classes.Set(HorizontalClass, false);
-                edge.Classes.Set(VerticalClass, true);
-                edge.ResizeDirection = GridResizeDirection.Rows;
-            }
-
-            ApplyOverlap(split, edge);
-            SetCell(edge, split.Direction, EdgeCell);
         }
 
         private void ApplyOverlaps()
         {
             foreach (var pair in grids)
             {
-                ApplyOverlap(pair.Key, pair.Value.Edge);
+                pair.Value.ApplyOverlap();
             }
         }
 
-        // The overlap puts the edge over the line between the two cells, so the edge takes no room of its own.
-        private void ApplyOverlap(AreaSplit split, GridSplitter edge)
-        {
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                edge.Margin = GetValue(SplitterColumnOverlapTokenProperty);
-            }
-            else
-            {
-                edge.Margin = GetValue(SplitterRowOverlapTokenProperty);
-            }
-        }
-
-        // Puts the control in the column of the cell when the direction is Horizontal, else in the row of the cell.
-        private static void SetCell(Control view, SplitDirection direction, int cell)
+        // The margin that puts an edge over the line between its two cells.
+        internal Thickness EdgeOverlap(SplitDirection direction)
         {
             if (direction == SplitDirection.Horizontal)
             {
-                Grid.SetColumn(view, cell);
-                Grid.SetRow(view, FirstCell);
+                return GetValue(SplitterColumnOverlapTokenProperty);
             }
-            else
-            {
-                Grid.SetColumn(view, FirstCell);
-                Grid.SetRow(view, cell);
-            }
-        }
 
-        private static void ApplyRatio(AreaSplit split, SplitGrid grid)
-        {
-            var first = AreaSplitShare.FirstLength(split.Ratio);
-            var second = AreaSplitShare.SecondLength(split.Ratio);
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                grid.Grid.ColumnDefinitions[FirstCell].Width = first;
-                grid.Grid.ColumnDefinitions[SecondCell].Width = second;
-            }
-            else
-            {
-                grid.Grid.RowDefinitions[FirstCell].Height = first;
-                grid.Grid.RowDefinitions[SecondCell].Height = second;
-            }
+            return GetValue(SplitterRowOverlapTokenProperty);
         }
 
         // Each cell of a stacked split is never lower than the least height of the area that it shows.
@@ -847,24 +668,12 @@ namespace CMiX.UI.Areas
         {
             foreach (var pair in grids)
             {
-                ApplyLeastHeight(pair.Key, pair.Value);
+                pair.Value.ApplyLeastHeight();
             }
-        }
-
-        // A split side by side keeps the height of its cells free.
-        private void ApplyLeastHeight(AreaSplit split, SplitGrid grid)
-        {
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                return;
-            }
-
-            grid.Grid.RowDefinitions[FirstCell].MinHeight = LeastHeightOf(split.First);
-            grid.Grid.RowDefinitions[SecondCell].MinHeight = LeastHeightOf(split.Second);
         }
 
         // A leaf needs the least height of its content. A stacked split needs its two areas and its edge. A split side by side needs its higher area.
-        private double LeastHeightOf(AreaNode node)
+        internal double LeastHeightOf(AreaNode node)
         {
             if (node is AreaLeaf leaf)
             {
@@ -897,70 +706,6 @@ namespace CMiX.UI.Areas
         {
             var overlap = GetValue(SplitterRowOverlapTokenProperty);
             return Math.Max(0, GetValue(SplitterSizeTokenProperty) + overlap.Top + overlap.Bottom);
-        }
-
-        // The splitter leaves the sizes of the two cells as star lengths. Their share is the new ratio.
-        private static void WriteRatio(AreaSplit split, SplitGrid grid)
-        {
-            double first;
-            double second;
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                first = grid.Grid.ColumnDefinitions[FirstCell].Width.Value;
-                second = grid.Grid.ColumnDefinitions[SecondCell].Width.Value;
-            }
-            else
-            {
-                first = grid.Grid.RowDefinitions[FirstCell].Height.Value;
-                second = grid.Grid.RowDefinitions[SecondCell].Height.Value;
-            }
-
-            var ratio = AreaSplitShare.RatioOf(first, second);
-            if (ratio == null)
-            {
-                return;
-            }
-
-            // An equal ratio raises no change, so the cells take the star lengths here.
-            if (split.Ratio == ratio.Value)
-            {
-                ApplyRatio(split, grid);
-                return;
-            }
-
-            split.Ratio = ratio.Value;
-        }
-
-        // Puts the view of each child in its cell. The edge stays the last child, so it lies over the cells.
-        private void PlaceCells(AreaSplit split, SplitGrid grid)
-        {
-            grid.Grid.Children.RemoveAll(grid.Grid.Children.Where(child => child != grid.Edge).ToList());
-            PlaceCell(split, grid, AreaSide.First);
-            PlaceCell(split, grid, AreaSide.Second);
-        }
-
-        private void PlaceCell(AreaSplit split, SplitGrid grid, AreaSide side)
-        {
-            var view = ViewOf(split.ChildAt(side));
-            PositionCell(split, view, side);
-            grid.Grid.Children.Insert(0, view);
-            grid.SetCellAt(side, view);
-        }
-
-        private static void PositionCell(AreaSplit split, Control? view, AreaSide side)
-        {
-            if (view == null)
-            {
-                return;
-            }
-
-            var cell = FirstCell;
-            if (side == AreaSide.Second)
-            {
-                cell = SecondCell;
-            }
-
-            SetCell(view, split.Direction, cell);
         }
 
         private void RebuildLeafContents()
@@ -1027,45 +772,6 @@ namespace CMiX.UI.Areas
             grids.Clear();
             gridLayer.Children.Clear();
             AreaUnderPointer = null;
-        }
-
-        // The Grid of one split, its edge and the control in each of its two cells.
-        private sealed class SplitGrid
-        {
-            private Control? first;
-            private Control? second;
-
-            public SplitGrid(Grid grid, GridSplitterEdge edge)
-            {
-                Grid = grid;
-                Edge = edge;
-            }
-
-            public Grid Grid { get; }
-
-            public GridSplitterEdge Edge { get; }
-
-            public Control? CellAt(AreaSide side)
-            {
-                if (side == AreaSide.First)
-                {
-                    return first;
-                }
-
-                return second;
-            }
-
-            public void SetCellAt(AreaSide side, Control view)
-            {
-                if (side == AreaSide.First)
-                {
-                    first = view;
-                }
-                else
-                {
-                    second = view;
-                }
-            }
         }
     }
 }

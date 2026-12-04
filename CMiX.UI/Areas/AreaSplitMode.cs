@@ -124,6 +124,36 @@ namespace CMiX.UI.Areas
             MoveTo(pointInPanel);
         }
 
+        // Takes the area of the panel at the point. Over an edge or a gap, the mode keeps its last area and line.
+        // The highlight of the target covers its host, so the mode finds the area by its bounds and not by the pointer events of the host.
+        internal void MoveToAreaAt(Point pointInPanel)
+        {
+            var all = new Rect(panel.Bounds.Size);
+            foreach (var leaf in panel.LeavesShown())
+            {
+                var hostBounds = panel.HostBoundsOf(leaf, all);
+                if (!hostBounds.Contains(pointInPanel))
+                {
+                    continue;
+                }
+
+                MoveTo(leaf, hostBounds, panel.LeastHeightOf(leaf), pointInPanel);
+                panel.InvalidateArrange();
+                return;
+            }
+        }
+
+        // The line goes across the area at the position of the mode, centered on it.
+        internal Rect LineBounds(double lineSize)
+        {
+            if (Direction == SplitDirection.Horizontal)
+            {
+                return new Rect(Position - lineSize / 2, Bounds.Y, lineSize, Bounds.Height);
+            }
+
+            return new Rect(Bounds.X, Position - lineSize / 2, Bounds.Width, lineSize);
+        }
+
         public void CommitMode()
         {
             if (ended)
