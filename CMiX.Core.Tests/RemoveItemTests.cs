@@ -17,7 +17,7 @@ namespace CMiX.Core.Tests
     // A remove moves the selection only when the removed item was the selected one. The undo command owns the removed item.
     public class RemoveItemTests
     {
-        private sealed class Setup
+        private sealed class Scene
         {
             public PrefabManager Manager { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
@@ -25,7 +25,7 @@ namespace CMiX.Core.Tests
             public List<IControl> Items { get; init; } = null!;
         }
 
-        private static Setup ThreeItemsWithTheSelectionOn(int selectedIndex)
+        private static Scene ThreeItemsWithTheSelectionOn(int selectedIndex)
         {
             var provider = TestServiceProviderFactory.Create();
             var manager = provider.GetRequiredService<PrefabManager>();
@@ -37,7 +37,7 @@ namespace CMiX.Core.Tests
             provider.GetRequiredService<ControlMessenger>().Register(recorder);
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
-            return new Setup { Manager = manager, Undo = undo, Sent = recorder, Items = manager.ManagerData.Items.ToList() };
+            return new Scene { Manager = manager, Undo = undo, Sent = recorder, Items = manager.ManagerData.Items.ToList() };
         }
 
         private static (Composition composition, Layer layer, Entity entity) CompositionWithALayerAndAnEntity(PrefabManager compositionManager)

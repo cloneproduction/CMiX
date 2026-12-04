@@ -17,7 +17,7 @@ namespace CMiX.UI.Tests
     // A press outside the open popups only closes them: the control under the pointer gets neither the press nor its release.
     public class OutsideClickTests
     {
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public ToggleButton Toggle { get; init; } = null!;
@@ -30,7 +30,7 @@ namespace CMiX.UI.Tests
         }
 
         // A toggle that opens a popup with a button, and a button far from the popup that counts its clicks and its menu requests.
-        private static Screen Show()
+        private static Scene Show()
         {
             var toggle = new ToggleButton { Content = "Open", Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
             var inside = new Button { Content = "Inside", Width = 100, Height = 30 };
@@ -40,7 +40,7 @@ namespace CMiX.UI.Tests
             var below = new Button { Content = "Below", Width = 200, Height = 40, Margin = new Thickness(600, 300, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
             var window = TestWindow.Show(new StackPanel { Children = { toggle, popup, below } }, 1200, 800);
 
-            var screen = new Screen { Window = window, Toggle = toggle, Popup = popup, Inside = inside, Below = below };
+            var screen = new Scene { Window = window, Toggle = toggle, Popup = popup, Inside = inside, Below = below };
             below.Click += (_, _) => screen.BelowClicks++;
             inside.Click += (_, _) => screen.InsideClicks++;
             below.ContextRequested += (_, e) => { screen.MenuRequests++; e.Handled = true; };

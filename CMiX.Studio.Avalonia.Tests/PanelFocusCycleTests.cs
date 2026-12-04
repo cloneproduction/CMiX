@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // focused control. The accent line of the panel follows the focus.
     public class PanelFocusCycleTests : IDisposable
     {
-        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
+        private sealed record Scene(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public object? Focused => Window.FocusManager!.GetFocusedElement();
         }
 
-        private Screen? screen;
+        private Scene? screen;
         private readonly TestWindows windows = new();
 
         public void Dispose()
@@ -41,12 +41,12 @@ namespace CMiX.Studio.Avalonia.Tests
 
         // The tree on the left, the tabs on the right. One composition with one layer, and the layer is selected. With focusTree,
         // the focus is on the layer row.
-        private Screen Show(bool focusTree = true)
+        private Scene Show(bool focusTree = true)
         {
             var (_, window, viewModel) = TreeMainScreen.Show(windows, layers: 1);
 
             var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);
-            screen = new Screen(window, viewModel, hosts[0], hosts[1]);
+            screen = new Scene(window, viewModel, hosts[0], hosts[1]);
             screen.Tree.SelectedNode = screen.LayerNode;
             Settle(window);
             if (focusTree)

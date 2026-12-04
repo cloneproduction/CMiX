@@ -27,20 +27,20 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left)
+        private sealed record Scene(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left)
         {
             public PanelChoice LeftChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Left);
         }
 
-        private Screen Show(PanelChoice choice)
+        private Scene Show(PanelChoice choice)
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             TestServiceProviderFactory.ShowChoice(viewModel, choice, PanelSidePosition.Left);
             var left = TestServiceProviderFactory.PanelSideAt(window, PanelSidePosition.Left);
-            return new Screen(window, viewModel, left);
+            return new Scene(window, viewModel, left);
         }
 
-        private static void WheelOverPicker(Screen screen, RawInputModifiers modifiers, double delta)
+        private static void WheelOverPicker(Scene screen, RawInputModifiers modifiers, double delta)
         {
             var picker = screen.Left.FindControl<ComboBox>("picker")!;
             var point = picker.TranslatePoint(new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2), screen.Window)!.Value;
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(PanelChoice.Tree, screen.LeftChoice);
         }
 
-        private static void RightClick(Screen screen, Control control, Point local)
+        private static void RightClick(Scene screen, Control control, Point local)
         {
             var point = control.TranslatePoint(local, screen.Window)!.Value;
             screen.Window.MouseMove(point);
@@ -81,13 +81,13 @@ namespace CMiX.Studio.Avalonia.Tests
             TestServiceProviderFactory.Pump();
         }
 
-        private static Border HostOf(Screen screen)
+        private static Border HostOf(Scene screen)
         {
             var panel = screen.Left.FindAncestorOfType<PanelAreas>()!;
             return panel.HostOf(panel.LeafOf(screen.Left)!)!;
         }
 
-        private static ContextMenu? AreaMenuOf(Screen screen) => screen.Left.FindAncestorOfType<PanelAreas>()!.OpenMenuOf(HostOf(screen));
+        private static ContextMenu? AreaMenuOf(Scene screen) => screen.Left.FindAncestorOfType<PanelAreas>()!.OpenMenuOf(HostOf(screen));
 
         [AvaloniaFact]
         public void RightClick_OnTheSurfaceOfTabs_OpensTheAreaMenu()

@@ -14,7 +14,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // A move from the buttons or the drag handle is one change of the list, one message for the peers and one undo step.
     public class ReorderThroughManagerTests
     {
-        private sealed class Setup
+        private sealed class Scene
         {
             public PrefabManager Manager { get; init; } = null!;
             public ManagerReorder Reorder { get; init; } = null!;
@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
             }
         }
 
-        private static Setup FourItems()
+        private static Scene FourItems()
         {
             var provider = TestServiceProviderFactory.Create();
             var manager = provider.GetRequiredService<PrefabManager>();
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests
             provider.GetRequiredService<ControlMessenger>().Register(recorder);
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
-            return new Setup
+            return new Scene
             {
                 Manager = manager,
                 Reorder = (ManagerReorder)manager.ManagerReorder,

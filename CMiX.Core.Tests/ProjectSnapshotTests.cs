@@ -36,9 +36,9 @@ namespace CMiX.Core.Tests
         private static List<string> Names(Project project) =>
             project.CompositionManager.ManagerData.Items.Cast<Composition>().Select(c => c.PrefabService.Name.Value).ToList();
 
-        private sealed class Fixture
+        private sealed class Scene
         {
-            public Fixture()
+            public Scene()
             {
                 var provider = TestServiceProviderFactory.Create();
                 Project = provider.GetRequiredService<Project>();
@@ -191,7 +191,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void ApplySnapshot_OnTheTarget_SendsNothingRecordsNoUndoAndReplacesTheState()
         {
-            var fixture = new Fixture();
+            var fixture = new Scene();
             fixture.Messenger.IsPeerGateClosed = false;
             fixture.CompositionManager.AddItem(typeof(Composition));
             fixture.Sender.Sent.Clear();
@@ -210,7 +210,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void ApplySnapshot_WhileSendingIsBlocked_LeavesItBlocked()
         {
-            var fixture = new Fixture();
+            var fixture = new Scene();
             fixture.Messenger.IsPeerGateClosed = true;
 
             fixture.Target.ApplySnapshot(ModelWithOneComposition());
@@ -222,7 +222,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Apply_WithSnapshotMessage_BehavesLikeApplySnapshot()
         {
-            var fixture = new Fixture();
+            var fixture = new Scene();
             fixture.Messenger.IsPeerGateClosed = false;
             fixture.CompositionManager.AddItem(typeof(Composition));
             fixture.Sender.Sent.Clear();
@@ -240,7 +240,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void ApplySnapshot_WhenTheApplyThrows_RestoresTheMessengerAndTheUndoManager()
         {
-            var fixture = new Fixture();
+            var fixture = new Scene();
             fixture.Messenger.IsPeerGateClosed = false;
 
             Assert.ThrowsAny<Exception>(() => fixture.Target.ApplySnapshot(null));

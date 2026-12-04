@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
             view?.Grab.Detach();
         }
 
-        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
+        private sealed record Scene(Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public TreeNode LayerNode(int index) => Tree.CompositionNodes()[0].Children[0].Children[index];
@@ -41,19 +41,19 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // One composition with three layers. Every row is open. The composition is selected.
-        private Screen Show()
+        private Scene Show()
         {
             var main = TreeMainScreen.Show(windows);
             view = main.View;
             var box = main.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
-            var screen = new Screen(main.Window, main.ViewModel, main.View, box);
+            var screen = new Scene(main.Window, main.ViewModel, main.View, box);
             screen.Tree.SelectedNode = main.CompositionNode;
             Settle(main.Window);
             return screen;
         }
 
         // Focuses the field and types the name of the second layer: one row matches.
-        private static TreeNode SearchOneLayer(Screen screen)
+        private static TreeNode SearchOneLayer(Scene screen)
         {
             var layer = screen.LayerNode(1);
             screen.Box.Field.FocusInput();
@@ -66,7 +66,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The search is off: no text, no match row, no dimmed row and no dimmed cover.
-        private static void AssertNoSearch(Screen screen)
+        private static void AssertNoSearch(Scene screen)
         {
             Assert.Equal(string.Empty, screen.Tree.SearchText);
             Assert.False(screen.Tree.IsSearchActive);
@@ -75,13 +75,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.All(screen.View.Rows.RealizedRows, row => Assert.DoesNotContain(RowTree.DimmedClass, row.Classes));
         }
 
-        private static void AssertFocusOnCursorRow(Screen screen)
+        private static void AssertFocusOnCursorRow(Scene screen)
         {
             Assert.NotNull(screen.Tree.CursorNode);
             Assert.Same(screen.View.Rows.RowOf(screen.Tree.CursorNode!), screen.Focused);
         }
 
-        private static Color BorderColorOf(Screen screen) =>
+        private static Color BorderColorOf(Scene screen) =>
             ((ISolidColorBrush)screen.Input.GetVisualDescendants().OfType<Border>().First(border => border.Name == "border").BorderBrush!).Color;
 
         private static Color AccentColor => ((ISolidColorBrush)Application.Current!.FindResource("AccentBrush")!).Color;

@@ -14,7 +14,7 @@ namespace CMiX.Core.Tests
 {
     public class ValueSyncTests
     {
-        private sealed class Fixture
+        private sealed class Scene
         {
             public ValueSync Sync { get; init; }
             public FakeTimeProvider Time { get; init; }
@@ -44,9 +44,9 @@ namespace CMiX.Core.Tests
             public void Undo() => _undo();
         }
 
-        private static Fixture Create() => Create(TestServiceProviderFactory.Create());
+        private static Scene Create() => Create(TestServiceProviderFactory.Create());
 
-        private static Fixture Create(IServiceProvider provider)
+        private static Scene Create(IServiceProvider provider)
         {
             var undoManager = provider.GetRequiredService<UndoManager>();
             var messenger = provider.GetRequiredService<ControlMessenger>();
@@ -56,7 +56,7 @@ namespace CMiX.Core.Tests
             var sync = new ValueSync(undoManager, messenger, time);
             var value = new GenericValue<float>(sync, provider.GetRequiredService<ControlRegistry>());
             value.Activate();
-            return new Fixture
+            return new Scene
             {
                 Sync = sync,
                 Time = time,

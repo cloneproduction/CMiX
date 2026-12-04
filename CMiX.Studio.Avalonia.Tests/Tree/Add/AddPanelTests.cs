@@ -24,9 +24,9 @@ namespace CMiX.Studio.Avalonia.Tests
     // The Add panel: the groups it shows, where it opens next to an anchor, where its search field and its tip are, and what a pick does.
     public class AddPanelTests : IDisposable
     {
-        private sealed record Setup(Window Window, Button Anchor, AddPanel Panel, Scene Scene);
+        private sealed record Shown(Window Window, Button Anchor, AddPanel Panel, Scene Scene);
 
-        private readonly List<Setup> shown = new();
+        private readonly List<Shown> shown = new();
 
         // A panel and its window are closed after each test, so one test does not leave a popup open for the next.
         public void Dispose()
@@ -40,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private Setup Show(double left = 40, double top = 100, double width = 900)
+        private Shown Show(double left = 40, double top = 100, double width = 900)
         {
             var scene = TreeFixtures.CreateScene([2]);
             var anchor = new Button
@@ -53,18 +53,18 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = new Window { Content = new Panel { Children = { anchor } }, Width = width, Height = 600 };
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            var setup = new Setup(window, anchor, new AddPanel(), scene);
+            var setup = new Shown(window, anchor, new AddPanel(), scene);
             shown.Add(setup);
             return setup;
         }
 
         // Beside the anchor with a tip, as Ctrl+Right opens it beside a row of the tree. The anchor is its own card.
-        private static void OpenBeside(Setup setup, string? title = null, TreeNode? node = null)
+        private static void OpenBeside(Shown setup, string? title = null, TreeNode? node = null)
         {
             Open(setup, PopupPlace.BesideRow, PopupAnchor.Row(setup.Anchor, setup.Anchor), new AddPanelOptions(title) { ShowsTip = true }, node);
         }
 
-        private static void Open(Setup setup, PopupPlace place, PopupAnchor anchor, AddPanelOptions options, TreeNode? node = null)
+        private static void Open(Shown setup, PopupPlace place, PopupAnchor anchor, AddPanelOptions options, TreeNode? node = null)
         {
             setup.Panel.Open(place, anchor, setup.Scene.Tree.GetAddGroups(node ?? setup.Scene.LayerNode), options);
             Dispatcher.UIThread.RunJobs();
@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // At the middle of the anchor, as Shift+A opens it. The search field or the row picked last goes on the point.
-        private static void OpenUnderCursor(Setup setup)
+        private static void OpenUnderCursor(Shown setup)
         {
             var middle = setup.Anchor.TranslatePoint(new Point(40, 12), setup.Window)!.Value;
             Open(setup, PopupPlace.UnderCursor, PopupAnchor.Point(middle, null, setup.Anchor), new AddPanelOptions(null));
@@ -80,16 +80,16 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static double Stitched => (double)Application.Current!.FindResource("SpacingStitched")!;
 
-        private static Rect BoxOf(Setup setup)
+        private static Rect BoxOf(Shown setup)
         {
             var box = setup.Panel.Card.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
             return new Rect(box.TranslatePoint(default, setup.Window)!.Value, box.Bounds.Size);
         }
 
-        private static StackPanel TitleRowOf(Setup setup) =>
+        private static StackPanel TitleRowOf(Shown setup) =>
             setup.Panel.Card.GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Name == "PART_Title");
 
-        private static Rect SearchOf(Setup setup)
+        private static Rect SearchOf(Shown setup)
         {
             var search = setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
             return new Rect(search.TranslatePoint(default, setup.Window)!.Value, search.Bounds.Size);

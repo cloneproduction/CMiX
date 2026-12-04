@@ -31,7 +31,7 @@ namespace CMiX.UI.Tests
         // The child opens at this point, far from the parent.
         private static readonly Point ChildPoint = new(600, 300);
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public Button Opener { get; init; } = null!;
@@ -42,7 +42,7 @@ namespace CMiX.UI.Tests
         }
 
         // A button opens a parent popup under it. A button in the parent opens a child popup at ChildPoint.
-        private static Screen Show()
+        private static Scene Show()
         {
             var opener = new Button
             {
@@ -68,7 +68,7 @@ namespace CMiX.UI.Tests
             var window = TestWindow.Show(new Panel { Children = { opener, parent } }, 900, 600);
             PopupAnchoring.Use(parent, PopupPlace.UnderButton, PopupAnchor.Button(opener));
             PopupAnchoring.Use(child, PopupPlace.UnderCursor, PopupAnchor.Point(ChildPoint, null));
-            return new Screen { Window = window, Opener = opener, Parent = parent, Inner = inner, Child = child, ChildPick = childPick };
+            return new Scene { Window = window, Opener = opener, Parent = parent, Inner = inner, Child = child, ChildPick = childPick };
         }
 
         private static Border Card(Control content, double width) =>
@@ -80,7 +80,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static Screen ShowBothOpen()
+        private static Scene ShowBothOpen()
         {
             var screen = Show();
             Open(screen.Parent);

@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests
             }
         }
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public PanelProjectTree View { get; init; } = null!;
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // One composition with one layer, and one entity in the layer.
-        private Screen Show()
+        private Scene Show()
         {
             var provider = TestServiceProviderFactory.Create();
             var project = provider.GetRequiredService<Project>();
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var tree = TreeFixtures.CreateTree(provider);
             var (window, view) = TreeTestScreen.Show(tree, 400, 900);
             windows.Add(window);
-            return new Screen { Window = window, View = view, Tree = tree, Project = project, A = a };
+            return new Scene { Window = window, View = view, Tree = tree, Project = project, A = a };
         }
 
         private static List<string> Flat(IEnumerable<MenuItem> rows) =>

@@ -20,7 +20,7 @@ namespace CMiX.UI.Tests
     // A right press on a focused field raises Escape on the field, twice while the field keeps the focus, and is handled. Any other press goes on.
     public class CancelOnRightClickTests
     {
-        private sealed class Screen
+        private sealed class Shown
         {
             public required Window Window { get; init; }
             public required TextBox Field { get; init; }
@@ -28,13 +28,13 @@ namespace CMiX.UI.Tests
             public int Escapes { get; set; }
         }
 
-        private static Screen Show()
+        private static Shown Show()
         {
             var field = new TextBox { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             var other = new Button();
             var window = TestWindow.Show(new StackPanel { Children = { field, other } }, 400, 200);
             window.UpdateLayout();
-            var screen = new Screen { Window = window, Field = field, Other = other };
+            var screen = new Shown { Window = window, Field = field, Other = other };
             field.KeyDown += (_, e) =>
             {
                 if (e.Key == Key.Escape)
@@ -50,7 +50,7 @@ namespace CMiX.UI.Tests
         }
 
         // Raises a press on the text inside the field, as the pointer would. Tells if the part took it: the TextBox takes every press after it.
-        private static bool Press(Screen screen, RawInputModifiers button, PointerUpdateKind kind)
+        private static bool Press(Shown screen, RawInputModifiers button, PointerUpdateKind kind)
         {
             var text = screen.Field.GetVisualDescendants().OfType<TextPresenter>().First();
             var handledByThePart = false;

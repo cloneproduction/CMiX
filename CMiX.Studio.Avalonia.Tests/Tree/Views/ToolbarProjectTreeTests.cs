@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The toolbar on screen.
-        private sealed class Screen
+        private sealed class Shown
         {
             public Window Window { get; init; } = null!;
             public PanelProjectTree View { get; init; } = null!;
@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             public void Click(Control control) => Window.Click(control);
         }
 
-        private Screen Show(double leftRoom = 0, double topRoom = 0, double height = 900)
+        private Shown Show(double leftRoom = 0, double topRoom = 0, double height = 900)
         {
             var scene = CreateScene();
             var view = new PanelProjectTree { DataContext = scene.Tree, Margin = new Thickness(leftRoom, topRoom, 0, 0) };
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             windows.Add(window);
             Dispatcher.UIThread.RunJobs();
-            return new Screen { Window = window, View = view, Scene = scene };
+            return new Shown { Window = window, View = view, Scene = scene };
         }
 
         [AvaloniaFact]
@@ -218,7 +218,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static double Stitched => Convert.ToDouble(Application.Current!.FindResource("SpacingStitched"));
 
-        private static void ClickAdd(Screen screen, bool fromTheKeyboard)
+        private static void ClickAdd(Shown screen, bool fromTheKeyboard)
         {
             var button = screen.ButtonOf("addButton");
             screen.Window.UpdateLayout();

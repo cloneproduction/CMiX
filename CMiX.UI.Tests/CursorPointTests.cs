@@ -18,7 +18,7 @@ namespace CMiX.UI.Tests
     // The point of a popup under the cursor: the press, else the pointer of a shortcut, else the focused control, else the fallback.
     public class CursorPointTests
     {
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public Border Reference { get; init; } = null!;
@@ -27,7 +27,7 @@ namespace CMiX.UI.Tests
         }
 
         // The reference is at 40, 30 in the window. The button and the fallback are under it.
-        private static Screen Show()
+        private static Scene Show()
         {
             var reference = new Border
             {
@@ -40,7 +40,7 @@ namespace CMiX.UI.Tests
             var panel = new StackPanel { Children = { reference, focusable, fallback } };
             var window = TestWindow.Show(panel);
             TestWindow.Render();
-            return new Screen { Window = window, Reference = reference, Focusable = focusable, Fallback = fallback };
+            return new Scene { Window = window, Reference = reference, Focusable = focusable, Fallback = fallback };
         }
 
         private static Point MiddleOf(Control control, Window window) =>

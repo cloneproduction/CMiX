@@ -20,14 +20,14 @@ namespace CMiX.Studio.Avalonia.Tests
     // The panel with the keyboard focus shows a 2 px accent line under its header. The line stays on while a popup of the panel is open.
     public class PanelFocusLineTests : IDisposable
     {
-        private sealed record Screen(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
+        private sealed record Scene(Views.MainWindow Window, MainViewModel ViewModel, PanelSide Left, PanelSide Right)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
         }
 
-        private Screen? screen;
+        private Scene? screen;
         private readonly TestWindows windows = new();
 
         public void Dispose()
@@ -42,12 +42,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The tree on the left, the tabs on the right. One composition with one layer. The focus is on the layer row.
-        private Screen Show()
+        private Scene Show()
         {
             var (_, window, viewModel) = TreeMainScreen.Show(windows, layers: 1);
 
             var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);
-            screen = new Screen(window, viewModel, hosts[0], hosts[1]);
+            screen = new Scene(window, viewModel, hosts[0], hosts[1]);
             screen.Tree.SelectedNode = screen.LayerNode;
             Settle(window);
             screen.View.Rows.RowOf(screen.LayerNode)!.Focus();

@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The setting InterfaceState.ShowKeyHints hides it. It takes no click and no focus.
     public class TreeKeyHintStripTests : IDisposable
     {
-        private sealed record Screen(Window Window, TextBoxSearchTree Box, PanelProjectTree View);
+        private sealed record Shown(Window Window, TextBoxSearchTree Box, PanelProjectTree View);
 
         private Window? window;
         private readonly TempFolder temp = TempFolder.PathOnly("interface");
@@ -34,28 +34,28 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The search field over the tree, as in the bar of the panel. The width is the width of one side panel of the main window.
-        private (Screen Screen, Scene Scene) Show()
+        private (Shown Shown, Scene Scene) Show()
         {
             var scene = CreateScene([3]);
             var (shown, box) = TreeTestScreen.ShowWithSearch(scene.Tree, PanelWidth, 500);
             window = shown.Window;
-            return (new Screen(shown.Window, box, shown.View), scene);
+            return (new Shown(shown.Window, box, shown.View), scene);
         }
 
         // About one half of the main window (908 wide, two side panels).
         private const double PanelWidth = 440;
 
-        private static void Pump(Screen screen)
+        private static void Pump(Shown screen)
         {
             Dispatcher.UIThread.RunJobs();
             TreeTestScreen.Settle(screen.Window);
         }
 
-        private static string[] Words(Screen screen) => screen.View.HintStrip.Hints!.Select(hint => hint.Words).ToArray();
+        private static string[] Words(Shown screen) => screen.View.HintStrip.Hints!.Select(hint => hint.Words).ToArray();
 
-        private static string[] Keys(Screen screen) => screen.View.HintStrip.Hints!.SelectMany(hint => hint.Keys).ToArray();
+        private static string[] Keys(Shown screen) => screen.View.HintStrip.Hints!.SelectMany(hint => hint.Keys).ToArray();
 
-        private static void FocusRow(Screen screen, CMiX.Studio.Avalonia.ViewModels.Tree.Nodes.TreeNode node)
+        private static void FocusRow(Shown screen, CMiX.Studio.Avalonia.ViewModels.Tree.Nodes.TreeNode node)
         {
             Assert.True(screen.View.Rows.RowOf(node)!.Focus(NavigationMethod.Tab));
             Pump(screen);

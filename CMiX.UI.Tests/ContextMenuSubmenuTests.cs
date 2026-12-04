@@ -24,7 +24,7 @@ namespace CMiX.UI.Tests
         // The headless screen is 1920 wide. The owner fills a window of that width.
         private const double ScreenWidth = 1920;
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public ContextMenu Menu { get; init; } = null!;
@@ -47,7 +47,7 @@ namespace CMiX.UI.Tests
         }
 
         // Opens the menu UnderCursor at the point, as a context menu of the Studio opens.
-        private static Screen OpenMenuAt(Point point)
+        private static Scene OpenMenuAt(Point point)
         {
             var (more, inner) = NewRows();
             var menu = NewMenu(more);
@@ -56,7 +56,7 @@ namespace CMiX.UI.Tests
             PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(point, null));
             menu.Open(owner);
             Dispatcher.UIThread.RunJobs();
-            return new Screen { Window = window, Menu = menu, More = more, Inner = inner };
+            return new Scene { Window = window, Menu = menu, More = more, Inner = inner };
         }
 
         private static void OpenSubmenu(MenuItem row)

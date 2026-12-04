@@ -33,9 +33,9 @@ namespace CMiX.Studio.Avalonia.Tests
             view = null;
         }
 
-        private sealed record Screen : TreeMainScreen
+        private sealed record Scene : TreeMainScreen
         {
-            public Screen(TreeMainScreen shown) : base(shown) { }
+            public Scene(TreeMainScreen shown) : base(shown) { }
 
             public Layer[] Layers => Enumerable.Range(0, 3).Select(Layer).ToArray();
             public int UndoSteps => UndoCounts.StepsOf(Undo);
@@ -45,9 +45,9 @@ namespace CMiX.Studio.Avalonia.Tests
         private sealed record Outcome(int[] Order, int UndoSteps);
 
         // One composition with three empty layers, in the tree of the left panel. The layer rows are closed. The composition is selected.
-        private Screen Show()
+        private Scene Show()
         {
-            var screen = new Screen(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
+            var screen = new Scene(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
             foreach (var panelCollapse in screen.Window.GetVisualDescendants().OfType<CMiX.UI.Panels.PanelCollapse>())
                 panelCollapse.Duration = TimeSpan.Zero;
             for (var i = 0; i < 3; i++)
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return screen;
         }
 
-        private Screen ShowNewTree()
+        private Scene ShowNewTree()
         {
             var screen = Show();
             view = screen.View;
@@ -68,14 +68,14 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private PanelProjectTree View => view!;
 
-        private static void Press(Screen screen, string keys)
+        private static void Press(Scene screen, string keys)
         {
             foreach (var key in keys.Split(' '))
                 screen.Window.Press(key == "Down" ? PhysicalKey.ArrowDown : key == "Up" ? PhysicalKey.ArrowUp : PhysicalKey.Enter);
         }
 
         // The middle of the row of the node in the tree, in the window.
-        private Point On(Screen screen, TreeNode node)
+        private Point On(Scene screen, TreeNode node)
         {
             TreeDragMouse.Render(screen.Window);
             var row = View.Rows.RowOf(node)!;
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The pointer rests on the composition row first, so the grab starts at a known place.
-        private void GrabFirstLayer(Screen screen)
+        private void GrabFirstLayer(Scene screen)
         {
             screen.Window.MouseMove(On(screen, screen.CompositionNode));
             screen.Tree.CursorNode = screen.LayerNode(0);
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return OutcomeOf(screen, before);
         }
 
-        private static Outcome OutcomeOf(Screen screen, Layer[] before) =>
+        private static Outcome OutcomeOf(Scene screen, Layer[] before) =>
             new(screen.Layers.Select(layer => Array.IndexOf(before, layer)).ToArray(), screen.UndoSteps);
 
         // The own place of the layer and the places that leave it where it is are no candidates. The candidates are the start, the place before the last layer and the end.
@@ -317,7 +317,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // A point of the window to the right of the tree, with a menu on the window.
-        private Point OutsideTheTree(Screen screen)
+        private Point OutsideTheTree(Scene screen)
         {
             screen.Window.ContextMenu = new ContextMenu { Items = { new MenuItem { Header = "Outside" } } };
             var right = View.TranslatePoint(new Point(View.Bounds.Width, View.Bounds.Height / 2), screen.Window)!.Value;

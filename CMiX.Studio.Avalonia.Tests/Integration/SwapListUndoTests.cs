@@ -17,14 +17,14 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
     // The flow in the real window: pick an entity in the swap list with the keyboard, then undo and redo with the keys of the window.
     public class SwapListUndoTests : IDisposable
     {
-        private sealed record Setup(Views.MainWindow Window, Layer Layer, Entity Entity, ListPrefabSlot Slot, UndoManager Undo);
+        private sealed record Scene(Views.MainWindow Window, Layer Layer, Entity Entity, ListPrefabSlot Slot, UndoManager Undo);
 
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
         // The entity "Torus" is in a slot of the first layer. The window shows the entity slot of the second layer.
-        private Setup Show()
+        private Scene Show()
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
 
@@ -48,10 +48,10 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
                 .First(manager => ReferenceEquals(manager.ItemsSource, viewModel.ControlRepository.ModelEntities)
                                   && ReferenceEquals(manager.DataContext, second.ModelEntityManager));
 
-            return new Setup(window, second, entity, slot, provider.GetRequiredService<UndoManager>());
+            return new Scene(window, second, entity, slot, provider.GetRequiredService<UndoManager>());
         }
 
-        private static void PickWithSearch(Setup setup, string text)
+        private static void PickWithSearch(Scene setup, string text)
         {
             setup.Slot.FindControl<ToggleButton>("swapToggle")!.IsChecked = true;
             TestServiceProviderFactory.Pump();
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             TestServiceProviderFactory.Pump();
         }
 
-        private static void Press(Setup setup, PhysicalKey key)
+        private static void Press(Scene setup, PhysicalKey key)
         {
             setup.Window.KeyPressQwerty(key, RawInputModifiers.Control);
             TestServiceProviderFactory.Pump();

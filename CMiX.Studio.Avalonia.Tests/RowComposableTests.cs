@@ -232,7 +232,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(IsRenaming(name));
         }
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public PrefabManager Layers { get; init; } = null!;
@@ -260,7 +260,7 @@ namespace CMiX.Studio.Avalonia.Tests
             }
         }
 
-        private Screen ShowForRightClick()
+        private Scene ShowForRightClick()
         {
             var provider = TestServiceProviderFactory.Create();
             var compositions = provider.GetRequiredService<PrefabManager>();
@@ -276,7 +276,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
-            return new Screen
+            return new Scene
             {
                 Window = window,
                 Layers = layers,

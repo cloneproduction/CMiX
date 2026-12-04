@@ -26,15 +26,15 @@ namespace CMiX.Studio.Avalonia.Tests
     // The menus of the tree: a key opens at the cursor row, a right click at the pointer. The kind of a row gives its menu.
     public class TreeMenusTests : IDisposable
     {
-        private sealed record Screen : TreeMainScreen
+        private sealed record Scene : TreeMainScreen
         {
-            public Screen(TreeMainScreen shown) : base(shown) { }
+            public Scene(TreeMainScreen shown) : base(shown) { }
 
             public ContextMenu? Menu => View.Menu;
             public RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(View.Rows.RowOf(node));
         }
 
-        private Screen? screen;
+        private Scene? screen;
         private readonly TestWindows windows = new();
 
         public void Dispose()
@@ -49,9 +49,9 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // One composition with three layers. The first layer is selected. The focus is on its row.
-        private Screen Show()
+        private Scene Show()
         {
-            screen = new Screen(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
+            screen = new Scene(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
             screen.Tree.SelectedNode = screen.LayerNode(0);
             Settle(screen.Window);
             screen.RowOf(screen.LayerNode(0)).Focus();
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // Down moves the cursor away from the selected row. The pointer rests on the last layer, away from the cursor row.
-        private static TreeNode MoveCursorDown(Screen screen)
+        private static TreeNode MoveCursorDown(Scene screen)
         {
             screen.Window.MouseMove(screen.Window.CenterOf(screen.RowOf(screen.LayerNode(2))));
             screen.Window.Press(PhysicalKey.ArrowDown);
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The visible panel of the menu, without the margin of the shadow.
-        private static Rect MenuBox(Screen screen)
+        private static Rect MenuBox(Scene screen)
         {
             var frame = screen.Menu!.GetVisualDescendants().OfType<PopupFrame>().First();
             var origin = frame.TranslatePoint(default, screen.Window)!.Value;
@@ -80,10 +80,10 @@ namespace CMiX.Studio.Avalonia.Tests
                 frame.Bounds.Height - PopupFrame.ShadowMargin.Top - PopupFrame.ShadowMargin.Bottom);
         }
 
-        private static string? MenuTitle(Screen screen) => PopupTitle.GetText(screen.Menu!);
+        private static string? MenuTitle(Scene screen) => PopupTitle.GetText(screen.Menu!);
 
         // A key opens the menu under the cursor: the anchor row of the menu is on the middle of the tree row.
-        private static void AssertMenuOnRow(Screen screen, TreeNode node)
+        private static void AssertMenuOnRow(Scene screen, TreeNode node)
         {
             Assert.True(screen.Menu?.IsOpen);
             Assert.Equal(node.Header, MenuTitle(screen));
@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The pointer on the middle of the tree, under the rows.
-        private static Point PointOnTree(Screen screen)
+        private static Point PointOnTree(Scene screen)
         {
             var view = screen.View;
             var point = view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height / 2), screen.Window)!.Value;
@@ -105,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return point;
         }
 
-        private static void PointBesideTree(Screen screen)
+        private static void PointBesideTree(Scene screen)
         {
             var view = screen.View;
             var right = view.TranslatePoint(new Point(view.Bounds.Width, 0), screen.Window)!.Value.X;
@@ -114,20 +114,20 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(view.IsPointerOver);
         }
 
-        private static Control AddRow(Screen screen, string text)
+        private static Control AddRow(Scene screen, string text)
         {
             var list = screen.View.MenuAddPanel.List;
             return list.RowVisuals[list.VisibleTexts.ToList().IndexOf(text)];
         }
 
-        private static Point SearchFieldMiddle(Screen screen)
+        private static Point SearchFieldMiddle(Scene screen)
         {
             var search = screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
             return screen.Window.CenterOf(search);
         }
 
         // The anchor row of the menu is on the point, and the point is inside the menu.
-        private static void AssertMenuOnPoint(Screen screen, TreeNode node, Point point)
+        private static void AssertMenuOnPoint(Scene screen, TreeNode node, Point point)
         {
             Assert.True(screen.Menu?.IsOpen);
             Assert.Equal(node.Header, MenuTitle(screen));
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The + of the toolbar opens the panel with no search field, then closes it.
-        private static void OpenAndCloseThePanelOfThePlus(Screen screen)
+        private static void OpenAndCloseThePanelOfThePlus(Scene screen)
         {
             var plus = screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
             screen.Window.Click(plus);
@@ -167,7 +167,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The search field shows and is the first part of the list.
-        private static void AssertSearchFieldAtTheTop(Screen screen)
+        private static void AssertSearchFieldAtTheTop(Scene screen)
         {
             var list = screen.View.MenuAddPanel.List;
             var search = list.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
@@ -319,16 +319,16 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(screen.Menu.IsOpen);
         }
 
-        private static MenuItem AddRowOfMenu(Screen screen) => screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+        private static MenuItem AddRowOfMenu(Scene screen) => screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
 
-        private static void OpenAddPanelOfMenu(Screen screen)
+        private static void OpenAddPanelOfMenu(Scene screen)
         {
             screen.Window.Press(PhysicalKey.W);
             AddRowOfMenu(screen).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Settle(screen.Window);
         }
 
-        private static Rect PanelBox(Screen screen)
+        private static Rect PanelBox(Scene screen)
         {
             var box = screen.View.MenuAddPanel.Card.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
             return new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);

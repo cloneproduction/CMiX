@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public MainWindow Window { get; init; } = null!;
             public MainViewModel ViewModel { get; init; } = null!;
@@ -66,10 +66,10 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // One composition with four layers.
-        private Screen Show()
+        private Scene Show()
         {
             var main = TreeMainScreen.Show(windows, layers: 4);
-            var screen = new Screen { Window = main.Window, ViewModel = main.ViewModel, Undo = main.Undo, View = main.View };
+            var screen = new Scene { Window = main.Window, ViewModel = main.ViewModel, Undo = main.Undo, View = main.View };
             screen.Layers.AddRange(main.Composition.LayerManager.ManagerData.Items.Cast<Layer>());
             main.Window.Settle();
             screen.CenterOf(screen.ButtonOf(screen.LayerNode(0), "visibility"));

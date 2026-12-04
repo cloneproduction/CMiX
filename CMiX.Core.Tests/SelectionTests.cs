@@ -17,7 +17,7 @@ namespace CMiX.Core.Tests
     // A select message from a peer selects the control with that id. The selected index goes on the wire and into the file.
     public class SelectionTests
     {
-        private sealed class Setup
+        private sealed class Scene
         {
             public IServiceProvider Provider { get; init; } = null!;
             public PrefabManager Manager { get; init; } = null!;
@@ -28,7 +28,7 @@ namespace CMiX.Core.Tests
                 Manager.Receive(new MessageSelectItem(Manager.ManagerData.ID, controlID, index));
         }
 
-        private static Setup ThreeItems()
+        private static Scene ThreeItems()
         {
             var provider = TestServiceProviderFactory.Create();
             var manager = provider.GetRequiredService<PrefabManager>();
@@ -38,7 +38,7 @@ namespace CMiX.Core.Tests
             var recorder = new RecordingMessageSender();
             provider.GetRequiredService<ControlMessenger>().Register(recorder);
             provider.GetRequiredService<UndoManager>().Clear();
-            return new Setup { Provider = provider, Manager = manager, Sent = recorder, Items = manager.ManagerData.Items.ToList() };
+            return new Scene { Provider = provider, Manager = manager, Sent = recorder, Items = manager.ManagerData.Items.ToList() };
         }
 
         [Theory]

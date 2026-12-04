@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public IServiceProvider Provider { get; init; } = null!;
@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
             : kind == typeof(LightEntity) ? layer.LightManager
             : layer.ModelEntityManager;
 
-        private Screen Show(Type kind, int count = 3)
+        private Scene Show(Type kind, int count = 3)
         {
             var (provider, window, viewModel) = windows.ShowMainWindow();
             var manager = kind == typeof(Camera) ? viewModel.CameraManager
@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
-            return new Screen
+            return new Scene
             {
                 Window = window,
                 Provider = provider,
@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // An item that lives in a layer. It shows in the list of the project, but not in the list of the manager of the tab.
-        private static IControl AddToALayer(Screen screen)
+        private static IControl AddToALayer(Scene screen)
         {
             var layer = (Layer)screen.Provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
             var list = LayerListOf(layer, screen.Kind);

@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public MainWindow Window { get; init; } = null!;
             public MainViewModel ViewModel { get; init; } = null!;
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 PopupOf(host).Child!.GetVisualDescendants().OfType<ComboBoxItem>().ToList();
         }
 
-        private Screen Show()
+        private Scene Show()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -59,17 +59,17 @@ namespace CMiX.Studio.Avalonia.Tests
             composition.LayerManager.AddItem(typeof(Layer));
             TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
             TestServiceProviderFactory.Pump();
-            return new Screen { Window = window, ViewModel = viewModel };
+            return new Scene { Window = window, ViewModel = viewModel };
         }
 
         // The user opens the list and picks the row of the choice.
-        private static void Pick(Screen screen, bool left, PanelChoice choice)
+        private static void Pick(Scene screen, bool left, PanelChoice choice)
         {
             var host = left ? screen.Left : screen.Right;
-            var picker = Screen.PickerOf(host);
+            var picker = Scene.PickerOf(host);
             picker.IsDropDownOpen = true;
             TestServiceProviderFactory.Pump();
-            var row = Screen.RowsOf(host).Single(candidate => ReferenceEquals(candidate.DataContext, choice));
+            var row = Scene.RowsOf(host).Single(candidate => ReferenceEquals(candidate.DataContext, choice));
             var point = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), screen.Window)!.Value;
             screen.Window.MouseMove(point);
             screen.Window.MouseDown(point, MouseButton.Left);
@@ -98,7 +98,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             foreach (var host in screen.Hosts)
             {
-                var picker = Screen.PickerOf(host);
+                var picker = Scene.PickerOf(host);
                 var icon = picker.GetVisualDescendants().OfType<AppIcon>().First(candidate => candidate.IconKey == host.Choice!.IconKey);
                 var origin = icon.TranslatePoint(new Point(0, 0), picker)!.Value;
 
@@ -122,7 +122,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             foreach (var host in screen.Hosts)
             {
-                var picker = Screen.PickerOf(host);
+                var picker = Scene.PickerOf(host);
                 var controlHeight = Convert.ToDouble(Application.Current!.FindResource("ControlHeightMD"));
                 Assert.Equal(controlHeight, picker.Bounds.Height);
                 Assert.True(picker.Bounds.Width > controlHeight, "The button has the room for the icon and the chevron.");
@@ -142,15 +142,15 @@ namespace CMiX.Studio.Avalonia.Tests
                 Assert.Empty(picker.GetVisualDescendants().OfType<TextBlock>().Where(text => !string.IsNullOrEmpty(text.Text)));
             }
 
-            Assert.Contains(Screen.PickerOf(screen.Left).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Tree");
-            Assert.Contains(Screen.PickerOf(screen.Right).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Inspector");
+            Assert.Contains(Scene.PickerOf(screen.Left).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Tree");
+            Assert.Contains(Scene.PickerOf(screen.Right).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Inspector");
         }
 
         [AvaloniaFact]
         public void Open_TheList_TurnsTheChevron()
         {
             var screen = Show();
-            var picker = Screen.PickerOf(screen.Left);
+            var picker = Scene.PickerOf(screen.Left);
             var chevron = Assert.Single(picker.GetVisualDescendants().OfType<Chevron>());
             Assert.False(chevron.IsOpen);
 
@@ -167,7 +167,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Show_TheButton_HasTheNameOfTheChoiceAsTooltipBelowIt()
         {
             var screen = Show();
-            var picker = Screen.PickerOf(screen.Left);
+            var picker = Scene.PickerOf(screen.Left);
 
             Assert.Equal("Tree", ToolTip.GetTip(picker));
             Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(picker));
@@ -181,10 +181,10 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Open_TheList_ShowsARowWithIconAndNameForEachChoice()
         {
             var screen = Show();
-            Screen.PickerOf(screen.Left).IsDropDownOpen = true;
+            Scene.PickerOf(screen.Left).IsDropDownOpen = true;
             TestServiceProviderFactory.Pump();
 
-            var rows = Screen.RowsOf(screen.Left);
+            var rows = Scene.RowsOf(screen.Left);
 
             Assert.Equal(new[] { "Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo" }, rows.Select(row => ((PanelChoice)row.DataContext!).Name));
             Assert.Equal(new[] { "Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat" }, rows.Select(row => row.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
@@ -195,7 +195,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Open_TheList_UsesTheDropdownFrame()
         {
             var screen = Show();
-            var popup = Screen.PopupOf(screen.Left);
+            var popup = Scene.PopupOf(screen.Left);
 
             Assert.IsType<DropdownFrame>(popup.Child);
             Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
@@ -205,10 +205,10 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Open_TheList_ShowsTheTitlePanelAndIsAtLeastThePopupMinWidth()
         {
             var screen = Show();
-            Screen.PickerOf(screen.Left).IsDropDownOpen = true;
+            Scene.PickerOf(screen.Left).IsDropDownOpen = true;
             TestServiceProviderFactory.Pump();
 
-            var surface = Screen.PopupOf(screen.Left).Child!.GetVisualDescendants().OfType<PopupSurface>().Single();
+            var surface = Scene.PopupOf(screen.Left).Child!.GetVisualDescendants().OfType<PopupSurface>().Single();
             var card = surface.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
             Assert.Equal("Panel", surface.Title);
             Assert.True(card.Bounds.Width >= (double)Application.Current!.FindResource("PopupMinWidth")!, $"The list is {card.Bounds.Width} wide.");
@@ -229,7 +229,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Pick(screen, left: false, PanelChoice.Tree);
 
             Assert.Same(PanelChoice.Tree, screen.RightChoice);
-            Assert.False(Screen.PickerOf(screen.Right).IsDropDownOpen);
+            Assert.False(Scene.PickerOf(screen.Right).IsDropDownOpen);
             Assert.Equal(2, screen.Trees.Count);
         }
 
@@ -338,7 +338,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var screen = Show();
 
             TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Tree, PanelSidePosition.Right);
-            Assert.Contains(Screen.PickerOf(screen.Right).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Tree");
+            Assert.Contains(Scene.PickerOf(screen.Right).GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "Tree");
             Assert.Equal(2, screen.Trees.Count);
 
             Pick(screen, left: false, PanelChoice.Tabs);

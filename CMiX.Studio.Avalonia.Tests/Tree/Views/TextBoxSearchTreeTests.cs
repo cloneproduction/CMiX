@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // row. There is no search during a drag.
     public class TextBoxSearchTreeTests : IDisposable
     {
-        private sealed record Screen(Window Window, TextBoxSearchTree Box, PanelProjectTree View)
+        private sealed record Shown(Window Window, TextBoxSearchTree Box, PanelProjectTree View)
         {
             // The text box inside the search field.
             public TextBox Input => Box.Field.GetVisualDescendants().OfType<TextBox>().First();
@@ -40,17 +40,17 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // A composition with three layers, the search field over the tree, as in the bar of the panel.
-        private (Screen Screen, Scene Scene) Show()
+        private (Shown Shown, Scene Scene) Show()
         {
             var scene = CreateScene([3]);
             var (shown, box) = TreeTestScreen.ShowWithSearch(scene.Tree, 400, 700);
             window = shown.Window;
-            return (new Screen(shown.Window, box, shown.View), scene);
+            return (new Shown(shown.Window, box, shown.View), scene);
         }
 
 
         // Focuses the field and types a text.
-        private static void Search(Screen screen, string text)
+        private static void Search(Shown screen, string text)
         {
             screen.Box.Field.FocusInput();
             screen.Window.Settle();

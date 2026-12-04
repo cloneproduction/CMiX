@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed class Screen
+        private sealed class Scene
         {
             public Window Window { get; init; } = null!;
             public Layer Layer { get; init; } = null!;
@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Tests
             : kind == typeof(LightEntity) ? layer.LightManager
             : layer.ModelEntityManager;
 
-        private Screen Show(Type kind, int count = 3, IServiceProvider? provider = null)
+        private Scene Show(Type kind, int count = 3, IServiceProvider? provider = null)
         {
             provider ??= TestServiceProviderFactory.Create();
             var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
-            return new Screen
+            return new Scene
             {
                 Window = window,
                 Layer = layer,

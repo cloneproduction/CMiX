@@ -17,7 +17,7 @@ namespace CMiX.Core.Tests
 {
     public class PrefabServiceTests
     {
-        private sealed class Fixture
+        private sealed class Scene
         {
             public Project Project { get; init; }
             public Composition Composition { get; init; }
@@ -27,7 +27,7 @@ namespace CMiX.Core.Tests
             public PrefabService PrefabService => Composition.PrefabService;
         }
 
-        private static Fixture Create()
+        private static Scene Create()
         {
             var provider = TestServiceProviderFactory.Create();
             var project = provider.GetRequiredService<Project>();
@@ -36,7 +36,7 @@ namespace CMiX.Core.Tests
             undoManager.Clear();
             var sender = new RecordingMessageSender();
             provider.GetRequiredService<ControlMessenger>().Register(sender);
-            return new Fixture
+            return new Scene
             {
                 Project = project,
                 Composition = (Composition)project.CompositionManager.ManagerData.SelectedItem,
