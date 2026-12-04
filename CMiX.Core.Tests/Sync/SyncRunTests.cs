@@ -11,7 +11,7 @@ namespace CMiX.Core.Tests.Sync
 {
     public class SyncRunTests
     {
-        private static SyncRun NewRun() => new(null, SyncTimings.Default, new CancellationTokenSource(), false);
+        private static SyncRun NewRun() => SyncRun.AsWriter(null, SyncTimings.Default, new CancellationTokenSource());
 
         [Fact]
         public async Task Step_RunNotEnded_ReturnsTheResult()

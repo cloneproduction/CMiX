@@ -30,13 +30,17 @@ namespace CMiX.Core.Networking
         }
 
         // The loop appends only while the queue is open. The peer opens it when it is joined.
-        public void SetOpen(bool open)
+        public void Open()
+        {
+            lock (_gate)
+                _open.TrySetResult(true);
+        }
+
+        public void Close()
         {
             lock (_gate)
             {
-                if (open)
-                    _open.TrySetResult(true);
-                else if (_open.Task.IsCompleted)
+                if (_open.Task.IsCompleted)
                     _open = NewSource();
             }
         }

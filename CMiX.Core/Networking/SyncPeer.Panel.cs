@@ -90,7 +90,10 @@ namespace CMiX.Core.Networking
         partial void OnIsJoinedChanged(bool value)
         {
             _messenger.IsPeerGateClosed = !value;
-            _outgoing.SetOpen(value);
+            if (value)
+                _outgoing.Open();
+            else
+                _outgoing.Close();
         }
 
         public bool IsInSync => IsConnected && IsJoined && LastAppliedId == TailId;

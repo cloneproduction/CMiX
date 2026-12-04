@@ -8,18 +8,25 @@ namespace CMiX.Core.Networking
     {
         private volatile bool _ended;
 
-        public SyncRun(ISyncStore store, SyncTimings timings, CancellationTokenSource cts, bool autoJoin)
+        private SyncRun(ISyncStore store, SyncTimings timings, CancellationTokenSource cts)
         {
             Store = store;
             Timings = timings;
             Cts = cts;
-            AutoJoin = autoJoin;
         }
+
+        // The studio: the user joins after the start check.
+        public static SyncRun AsWriter(ISyncStore store, SyncTimings timings, CancellationTokenSource cts)
+            => new(store, timings, cts);
+
+        // The engine: it joins by itself.
+        public static SyncRun AsReader(ISyncStore store, SyncTimings timings, CancellationTokenSource cts)
+            => new(store, timings, cts) { AutoJoin = true };
 
         public ISyncStore Store { get; }
         public SyncTimings Timings { get; }
         public CancellationTokenSource Cts { get; }
-        public bool AutoJoin { get; }
+        public bool AutoJoin { get; private init; }
 
         public StreamFollower Follower { get; set; }
         public CancellationTokenSource FollowerCts { get; set; }

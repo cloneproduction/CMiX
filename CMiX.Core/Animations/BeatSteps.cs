@@ -10,11 +10,9 @@ namespace CMiX.Core.Animations
 {
     public class BeatSteps : ObservableObject, IControl
     {
-        public BeatSteps(ValueSyncFactory newSync,
-                         ControlRegistry registry,
-                         int stepCount = BeatStepsModel.DefaultStepCount)
+        public BeatSteps(ValueSyncFactory newSync, ControlRegistry registry)
         {
-            for (int i = 0; i < stepCount; i++)
+            for (int i = 0; i < BeatStepsModel.DefaultStepCount; i++)
                 Steps.Add(new GenericValue<bool>(newSync(), registry));
         }
         public Guid ID { get; set; } = Guid.NewGuid();

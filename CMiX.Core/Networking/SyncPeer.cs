@@ -72,7 +72,7 @@ namespace CMiX.Core.Networking
             // Stop first, then make the new run.
             Stop();
             Options = options.WithFallbacks();
-            StartWith(new SyncRun(_storeFactory(Options), Timings, new CancellationTokenSource(), false));
+            StartWith(SyncRun.AsWriter(_storeFactory(Options), Timings, new CancellationTokenSource()));
         }
 
         public void StartAndJoin(SyncOptions options)
@@ -80,7 +80,7 @@ namespace CMiX.Core.Networking
             // Stop first, then make the new run.
             Stop();
             Options = options.WithFallbacks();
-            StartWith(new SyncRun(_storeFactory(Options), Timings, new CancellationTokenSource(), true));
+            StartWith(SyncRun.AsReader(_storeFactory(Options), Timings, new CancellationTokenSource()));
         }
 
         private void StartWith(SyncRun run)
