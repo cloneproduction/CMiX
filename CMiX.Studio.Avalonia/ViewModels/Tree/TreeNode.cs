@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private readonly ITreeNodeOwner host;
         private readonly RowCounts counts;
 
-        internal TreeNode(ITreeNodeOwner host, TreeNode? parent, PrefabManager? owner, IControl? item, string header, PrefabManager? childManager, TreeGroup? group = null)
+        internal TreeNode(ITreeNodeOwner host, TreeNode? parent, PrefabManager? owner, IControl? item, string header, PrefabManager? childManager, TreeGroup? group)
         {
             this.host = host;
             counts = new RowCounts(this, parent?.counts);

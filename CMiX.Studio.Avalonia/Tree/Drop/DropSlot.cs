@@ -7,5 +7,5 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 namespace CMiX.Studio.Avalonia.Tree.Drop
 {
     // A drop at the start slot moves nothing.
-    public sealed record DropSlot(TreeNode Target, DropPosition Position, bool IsStart = false);
+    public sealed record DropSlot(TreeNode Target, DropPosition Position, bool IsStart);
 }

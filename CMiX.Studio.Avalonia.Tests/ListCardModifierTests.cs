@@ -474,7 +474,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return Items(view).Single();
         }
 
-        private static global::Avalonia.Media.Color KindOf(TreeCategory category) => CategoryPalette.FromApplication().For(category).KindSelected;
+        private static global::Avalonia.Media.Color KindOf(TreeCategory category) => CategoryPalette.FromApplication().For(category, 0, 0).KindSelected;
 
         [AvaloniaFact]
         public void Show_AModifier_GivesTheCardTheModifierIconInTheColourOfItsKind()

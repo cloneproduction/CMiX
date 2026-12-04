@@ -104,7 +104,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(new[] { "2", "1", "3" }, kinds.Select(TextIn));
             Assert.Equal(new[] { "2 Entities", "1 Filter", "3 Modifiers" }, kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
             Assert.Equal(
-                new[] { TreeCategory.Entity, TreeCategory.Filter, TreeCategory.Modifier }.Select(category => palette.For(category).KindSelected),
+                new[] { TreeCategory.Entity, TreeCategory.Filter, TreeCategory.Modifier }.Select(category => palette.For(category, 0, 0).KindSelected),
                 kinds.Select(FillOf));
         }
 
@@ -164,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.Equal("2", TextIn(badge));
             Assert.Equal("2 Entities", ToolTip.GetTip(badge));
-            Assert.Equal(palette.For(TreeCategory.Entity).KindSelected, FillOf(badge));
+            Assert.Equal(palette.For(TreeCategory.Entity, 0, 0).KindSelected, FillOf(badge));
         }
 
         [AvaloniaFact]
@@ -185,7 +185,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Show();
             Close(Layer);
             var badges = BadgesOf(Layer);
-            var tone = palette.For(TreeCategory.Entity);
+            var tone = palette.For(TreeCategory.Entity, 0, 0);
 
             Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
 

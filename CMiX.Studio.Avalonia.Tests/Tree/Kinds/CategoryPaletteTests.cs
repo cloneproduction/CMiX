@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         [Fact]
         public void Fill_EachState_IsTheKindColorOverTheBackgroundWithItsStrength()
         {
-            var tone = Palette().For(TreeCategory.Light);
+            var tone = Palette().For(TreeCategory.Light, 0, 0);
 
             Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillStrength), tone.Fill);
             Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillHoverStrength), tone.FillHover);
@@ -49,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         [Fact]
         public void CountSquare_EachState_IsTheKindColorOverTheBackgroundWithItsStrength()
         {
-            var tone = Palette().For(TreeCategory.Light);
+            var tone = Palette().For(TreeCategory.Light, 0, 0);
 
             Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.KindStrength), tone.Kind);
             Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.KindHoverStrength), tone.KindHover);
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         [Fact]
         public void FillStrength_EachState_IsBrighterThanTheStateBefore()
         {
-            var tone = Palette().For(TreeCategory.Light);
+            var tone = Palette().For(TreeCategory.Light, 0, 0);
 
             Assert.True(LuminanceOf(tone.Fill) < LuminanceOf(tone.FillHover));
             Assert.True(LuminanceOf(tone.FillHover) < LuminanceOf(tone.FillSelected));
@@ -72,17 +72,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         {
             var palette = Palette();
 
-            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillStrength * CategoryPalette.LevelFactor), palette.For(TreeCategory.Light, kindDepth: 1).Fill);
-            Assert.True(LuminanceOf(palette.For(TreeCategory.Light, kindDepth: 2).Fill) < LuminanceOf(palette.For(TreeCategory.Light, kindDepth: 1).Fill));
-            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillFloor), palette.For(TreeCategory.Light, kindDepth: 40).Fill);
-            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillHoverFloor), palette.For(TreeCategory.Light, kindDepth: 40).FillHover);
-            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillSelectedFloor), palette.For(TreeCategory.Light, kindDepth: 40).FillSelected);
+            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillStrength * CategoryPalette.LevelFactor), palette.For(TreeCategory.Light, 0, 1).Fill);
+            Assert.True(LuminanceOf(palette.For(TreeCategory.Light, 0, 2).Fill) < LuminanceOf(palette.For(TreeCategory.Light, 0, 1).Fill));
+            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillFloor), palette.For(TreeCategory.Light, 0, 40).Fill);
+            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillHoverFloor), palette.For(TreeCategory.Light, 0, 40).FillHover);
+            Assert.Equal(ColorMix.Over(Amber, Background, CategoryPalette.FillSelectedFloor), palette.For(TreeCategory.Light, 0, 40).FillSelected);
         }
 
         [Fact]
         public void FillStrength_ADeepRow_StaysAColorAndEachStateStaysBrighter()
         {
-            var tone = Palette().For(TreeCategory.Light, kindDepth: 40);
+            var tone = Palette().For(TreeCategory.Light, 0, 40);
 
             Assert.NotEqual(Background, tone.Fill);
             Assert.True(LuminanceOf(tone.Fill) < LuminanceOf(tone.FillHover));
@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         {
             var palette = Palette();
 
-            Assert.NotEqual(palette.For(TreeCategory.Composable, 0).Fill, palette.For(TreeCategory.Composable, 3).Fill);
+            Assert.NotEqual(palette.For(TreeCategory.Composable, 0, 0).Fill, palette.For(TreeCategory.Composable, 3, 0).Fill);
         }
 
         // In the theme, a composable takes the hue of its depth from the wheel, so a container and the container in it differ.
@@ -105,8 +105,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 
             for (var depth = 1; depth < CategoryPalette.WheelSize; depth++)
             {
-                var above = palette.For(TreeCategory.Composable, depth - 1);
-                var deeper = palette.For(TreeCategory.Composable, depth);
+                var above = palette.For(TreeCategory.Composable, depth - 1, 0);
+                var deeper = palette.For(TreeCategory.Composable, depth, 0);
                 Assert.NotEqual(above.Fill, deeper.Fill);
                 Assert.NotEqual(above.FillSelected, deeper.FillSelected);
             }
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         {
             var palette = Palette();
 
-            Assert.Equal(palette.For(TreeCategory.Composable, 3), palette.For(TreeCategory.Composable, 3 + CategoryPalette.WheelSize));
+            Assert.Equal(palette.For(TreeCategory.Composable, 3, 0), palette.For(TreeCategory.Composable, 3 + CategoryPalette.WheelSize, 0));
         }
 
         // The text must stay readable on every fill: the light text of the theme at rest and when hovered, white when selected.
@@ -168,10 +168,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
             var palette = CategoryPalette.FromApplication();
 
             foreach (var category in System.Enum.GetValues<TreeCategory>())
-                Assert.NotEqual(default, palette.For(category).Fill);
+                Assert.NotEqual(default, palette.For(category, 0, 0).Fill);
 
             for (var depth = 0; depth < CategoryPalette.WheelSize; depth++)
-                Assert.NotEqual(default, palette.For(TreeCategory.Composable, depth).Fill);
+                Assert.NotEqual(default, palette.For(TreeCategory.Composable, depth, 0).Fill);
         }
 
         [Fact]
@@ -215,7 +215,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         {
             var brush = (ISolidColorBrush)Application.Current!.FindResource(brushKey)!;
 
-            Assert.Equal(brush.Color, CategoryPalette.FromApplication().For(category, 0).KindSelected);
+            Assert.Equal(brush.Color, CategoryPalette.FromApplication().For(category, 0, 0).KindSelected);
         }
 
         [AvaloniaFact]
@@ -223,7 +223,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
         {
             var brush = (ISolidColorBrush)Application.Current!.FindResource("ModulatorBrush")!;
 
-            Assert.Equal(brush.Color, CategoryPalette.FromApplication().For(TreeCategory.Modulator, 0).KindSelected);
+            Assert.Equal(brush.Color, CategoryPalette.FromApplication().For(TreeCategory.Modulator, 0, 0).KindSelected);
         }
 
         [AvaloniaFact]
@@ -233,7 +233,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
             var kind = (Color)colors.FindResource("CategoryLight")!;
             var background = (Color)colors.FindResource("SurfaceSide")!;
 
-            var tone = CategoryPalette.FromApplication().For(TreeCategory.Light);
+            var tone = CategoryPalette.FromApplication().For(TreeCategory.Light, 0, 0);
 
             Assert.Equal(ColorMix.Over(kind, background, CategoryPalette.FillStrength), tone.Fill);
             Assert.Equal(ColorMix.Over(kind, background, CategoryPalette.KindStrength), tone.Kind);

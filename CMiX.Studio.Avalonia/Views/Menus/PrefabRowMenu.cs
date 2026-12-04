@@ -76,14 +76,16 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                                              addRow is { Primary: true } ? AddId : adds.FirstOrDefault()?.Id ?? DuplicateId);
         }
 
+        // Gives a row of a list the menu of the kind of the list. Rename edits the first name box of the row.
+        public static void AttachTo(Control row, RowMenuKind kind) =>
+            AttachTo(row, kind, () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault());
+
         // Gives a row of a list the menu of the kind of the list. The menu is built once the row is in the window,
         // because the theme of the menu comes from the resources of the app.
-        // The name box is the box that Rename edits. By default it is the first one in the row.
-        public static void AttachTo(Control row, RowMenuKind kind, Func<TextBoxEditable?>? nameBox = null)
+        // The name box is the box that Rename edits.
+        public static void AttachTo(Control row, RowMenuKind kind, Func<TextBoxEditable?> nameBox)
         {
             if (kind == RowMenuKind.None || row.ContextMenu != null) return;
-
-            nameBox ??= () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
 
             var menuKey = kind.ToString().ToLowerInvariant();
             if (row.IsAttachedToVisualTree())

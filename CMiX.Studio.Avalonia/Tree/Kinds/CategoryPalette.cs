@@ -63,13 +63,13 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
         // A composable takes its hue from a wheel of this many, by its depth of nesting: a container and the containers in it never share one.
         public const int WheelSize = 6;
 
-        public static string ColorKey(TreeCategory category, int depth = 0) =>
+        public static string ColorKey(TreeCategory category, int depth) =>
             category == TreeCategory.Composable ? "CategoryComposable" + depth % WheelSize : "Category" + category;
 
 
         // The tone of a row. The composable depth is the number of composables around it (the hue of a composable). The kind depth is the
         // number of changes of kind above it (the brightness): a group and its items have the same kind depth.
-        public CategoryTone For(TreeCategory category, int composableDepth = 0, int kindDepth = 0)
+        public CategoryTone For(TreeCategory category, int composableDepth, int kindDepth)
         {
             var color = colorOf(ColorKey(category, composableDepth));
             var level = Math.Pow(LevelFactor, Math.Max(0, kindDepth));

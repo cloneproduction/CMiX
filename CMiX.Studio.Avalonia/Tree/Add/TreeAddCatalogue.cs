@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
             TreeAdd Entry(string id, string header, TreeCategory category) =>
                 available.TryGetValue(id, out var add)
                     ? add with { Header = header, Category = category }
-                    : new TreeAdd(id, header, Category: category, Enabled: false);
+                    : new TreeAdd(id, header, Execute: null, Category: category, Enabled: false);
 
             TreeAddGroup Held(TreeCategory category, IReadOnlyList<Type> types)
             {
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
         private static IReadOnlyList<TreeAdd> KindChoicesOf(IControl item) =>
             HeldGroupsOf(item)
                 .Select(group => TreeCategories.Label(group.Category, 1))
-                .Select(name => new TreeAdd(TreeAddIds.ForKindMenu(name), "Add " + name))
+                .Select(name => new TreeAdd(TreeAddIds.ForKindMenu(name), "Add " + name, Execute: null, Category: null, Enabled: true))
                 .ToList();
 
         private Dictionary<string, TreeAdd> AvailableFor(TreeNode? target)
@@ -151,6 +151,6 @@ namespace CMiX.Studio.Avalonia.Tree.Add
         }
 
         private static TreeAdd AddOf(string id, string header, PrefabManager list, Type type) =>
-            new(id, header, () => list.AddItem(type));
+            new(id, header, () => list.AddItem(type), Category: null, Enabled: true);
     }
 }

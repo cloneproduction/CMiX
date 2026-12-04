@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             var slots = CheckSlots(scene, scene.NodeA);
 
             // After B is the only move: Before B is the place of A.
-            Assert.Equal(new[] { new DropSlot(scene.NodeA, DropPosition.Before, true), new DropSlot(scene.NodeB, DropPosition.After) }, slots.Slots);
+            Assert.Equal(new[] { new DropSlot(scene.NodeA, DropPosition.Before, true), new DropSlot(scene.NodeB, DropPosition.After, IsStart: false) }, slots.Slots);
         }
 
         [Fact]
@@ -111,8 +111,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
             var slots = CheckSlots(scene, layer1);
 
-            Assert.Contains(new DropSlot(scene.LayerNodeOfA(1), DropPosition.After), slots.Slots);
-            Assert.Contains(new DropSlot(scene.LayerNodeOfB(0), DropPosition.Before), slots.Slots);
+            Assert.Contains(new DropSlot(scene.LayerNodeOfA(1), DropPosition.After, IsStart: false), slots.Slots);
+            Assert.Contains(new DropSlot(scene.LayerNodeOfB(0), DropPosition.Before, IsStart: false), slots.Slots);
         }
 
         [Fact]
@@ -122,8 +122,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
             var slots = CheckSlots(scene, Entity(scene, 0, 0));
 
-            Assert.Contains(new DropSlot(Entity(scene, 0, 1), DropPosition.After), slots.Slots);
-            Assert.Contains(new DropSlot(Entity(scene, 1, 0), DropPosition.Before), slots.Slots);
+            Assert.Contains(new DropSlot(Entity(scene, 0, 1), DropPosition.After, IsStart: false), slots.Slots);
+            Assert.Contains(new DropSlot(Entity(scene, 1, 0), DropPosition.Before, IsStart: false), slots.Slots);
         }
 
         [Fact]
@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
             var slots = CheckSlots(scene, Scene.Group<FiltersGroup>(scene.LayerNodeOfA(0)).Children[0]);
 
-            Assert.Contains(new DropSlot(Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0], DropPosition.Before), slots.Slots);
+            Assert.Contains(new DropSlot(Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0], DropPosition.Before, IsStart: false), slots.Slots);
         }
 
         [Fact]
@@ -143,7 +143,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
             var slots = CheckSlots(scene, Modifier(scene, 1, 0));
 
-            Assert.Contains(new DropSlot(Modifier(scene, 0, 0), DropPosition.Before), slots.Slots);
+            Assert.Contains(new DropSlot(Modifier(scene, 0, 0), DropPosition.Before, IsStart: false), slots.Slots);
         }
 
         [Fact]
@@ -179,9 +179,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             var slots = CheckSlots(scene, source);
 
             Assert.True(scene.Tree.CanDrop(source, translate, DropPosition.After));
-            Assert.DoesNotContain(new DropSlot(translate, DropPosition.After), slots.Slots);
-            Assert.Contains(new DropSlot(scale, DropPosition.Before), slots.Slots);
-            Assert.Equal(slots.Slots.ToList().IndexOf(new DropSlot(scale, DropPosition.Before)), slots.IndexOf(translate, DropPosition.After));
+            Assert.DoesNotContain(new DropSlot(translate, DropPosition.After, IsStart: false), slots.Slots);
+            Assert.Contains(new DropSlot(scale, DropPosition.Before, IsStart: false), slots.Slots);
+            Assert.Equal(slots.Slots.ToList().IndexOf(new DropSlot(scale, DropPosition.Before, IsStart: false)), slots.IndexOf(translate, DropPosition.After));
         }
 
         // Inside an open list with rows and After its last row are one place: the list keeps the bar After the last row.
@@ -199,7 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
             Assert.True(scene.Tree.CanDrop(source, layer2, DropPosition.Inside));
             Assert.True(scene.Tree.CanDrop(source, entities2, DropPosition.Inside));
             Assert.DoesNotContain(slots.Slots, slot => slot.Position == DropPosition.Inside && (slot.Target == layer2 || slot.Target == entities2));
-            var after = slots.Slots.ToList().IndexOf(new DropSlot(last, DropPosition.After));
+            var after = slots.Slots.ToList().IndexOf(new DropSlot(last, DropPosition.After, IsStart: false));
             Assert.True(after >= 0);
             Assert.Equal(after, slots.IndexOf(layer2, DropPosition.Inside));
             Assert.Equal(after, slots.IndexOf(entities2, DropPosition.Inside));
@@ -216,7 +216,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 
             var slots = CheckSlots(scene, source);
 
-            Assert.Contains(new DropSlot(layer2, DropPosition.Inside), slots.Slots);
+            Assert.Contains(new DropSlot(layer2, DropPosition.Inside, IsStart: false), slots.Slots);
             Assert.DoesNotContain(slots.Slots, slot => slot.Target.IsOrIsUnder(layer2) && slot.Target != layer2);
         }
 

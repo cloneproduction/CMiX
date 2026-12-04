@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             search = new TreeSearch();
             openState = new TreeOpenState(Views);
             // The one row under the root is the group of the compositions.
-            root = new TreeNode(this, null, null, null, "Project", null);
+            root = new TreeNode(this, null, null, null, "Project", null, group: null);
             root.AddGroups(project);
             targetAdds = adds.ChoicesFor(null);
             isAnySoloOn = soloRules.IsAnyOn;

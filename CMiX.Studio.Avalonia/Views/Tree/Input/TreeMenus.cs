@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private ContextMenu CreateSpaceMenu(ProjectTree project) =>
             PrefabRowMenu.Create(Host, RowMenuKind.Group, () => null, Array.Empty<RowMenuAdd>(), () => "Project",
-                addRow: new AddMenuRow(PanelAdd, () => project.GetAddGroups(null)),
+                addRow: new AddMenuRow(PanelAdd, () => project.GetAddGroups(null), Primary: true),
                 gestureOf: command => project.Shortcuts[command]);
 
         private ContextMenu CreateMenu(RowTree row, TreeNode node, ProjectTree project)
@@ -144,7 +144,7 @@ namespace CMiX.Studio.Avalonia.Views
                 () => TargetPlace.Reached(node.Owner, node.Item),
                 Array.Empty<RowMenuAdd>(),
                 () => node.Header,
-                addRow: new AddMenuRow(PanelAdd, () => project.GetAddGroups(node)),
+                addRow: new AddMenuRow(PanelAdd, () => project.GetAddGroups(node), Primary: true),
                 gestureOf: command => project.Shortcuts[command]);
         }
     }

@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
 
             var brush = new CategoryToneConverter().Convert(item, typeof(IBrush), nameof(ToneRole.KindSelected), CultureInfo.InvariantCulture);
 
-            Assert.Equal(CategoryPalette.FromApplication().For(TreeCategory.Modifier).KindSelected, Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color);
+            Assert.Equal(CategoryPalette.FromApplication().For(TreeCategory.Modifier, 0, 0).KindSelected, Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color);
         }
     }
 }

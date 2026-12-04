@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
             if (exact >= 0)
                 return exact;
 
-            var key = KeyOf(new DropSlot(target, position));
+            var key = KeyOf(new DropSlot(target, position, IsStart: false));
             if (key == null)
                 return -1;
 
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop
         private static void Add(ProjectTree tree, TreeNode source, TreeNode target, DropPosition position, List<DropSlot> candidates)
         {
             if (target.Parent != null && tree.CanDrop(source, target, position))
-                candidates.Add(new DropSlot(target, position));
+                candidates.Add(new DropSlot(target, position, IsStart: false));
         }
 
         // Before wins over After, a bar wins over Inside, and Inside the list row wins over a row that passes the item to it.

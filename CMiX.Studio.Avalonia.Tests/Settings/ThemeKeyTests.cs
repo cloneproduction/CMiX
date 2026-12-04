@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia.Tests.Settings
         private static IEnumerable<string> CategoryColorKeys()
         {
             foreach (var category in Enum.GetValues<TreeCategory>())
-                yield return CategoryPalette.ColorKey(category);
+                yield return CategoryPalette.ColorKey(category, 0);
 
             for (var depth = 0; depth < CategoryPalette.WheelSize; depth++)
                 yield return CategoryPalette.ColorKey(TreeCategory.Composable, depth);

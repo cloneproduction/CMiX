@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         }
 
         private TreeNode CreateItemNode(IControl item) =>
-            new(host, this, ChildManager, item, string.Empty, null);
+            new(host, this, ChildManager, item, string.Empty, null, group: null);
 
         private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
