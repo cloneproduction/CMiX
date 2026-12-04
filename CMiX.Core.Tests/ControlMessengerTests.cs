@@ -33,5 +33,53 @@ namespace CMiX.Core.Tests
 
             Assert.Equal(2, sender.Sent.Count);
         }
+
+        [Fact]
+        public void Block_Nested_SendsOnlyAfterTheLastScopeEnds()
+        {
+            var messenger = new ControlMessenger();
+            var sender = new RecordingMessageSender();
+            messenger.Register(sender);
+
+            using (messenger.Block())
+            {
+                using (messenger.Block())
+                    messenger.SendMessage(new MessageValueChanged());
+
+                Assert.True(messenger.IsSendingBlocked);
+                messenger.SendMessage(new MessageValueChanged());
+            }
+
+            Assert.False(messenger.IsSendingBlocked);
+            messenger.SendMessage(new MessageValueChanged());
+            Assert.Single(sender.Sent);
+        }
+
+        [Fact]
+        public void Block_WhileThePeerGateIsClosed_KeepsTheGateClosedAfterTheScope()
+        {
+            var messenger = new ControlMessenger();
+            messenger.IsSendingBlocked = true;
+
+            using (messenger.Block())
+                Assert.True(messenger.IsSendingBlocked);
+
+            Assert.True(messenger.IsSendingBlocked);
+        }
+
+        [Fact]
+        public void Block_WhenThePeerGateOpensInsideTheScope_StaysBlockedUntilTheScopeEnds()
+        {
+            var messenger = new ControlMessenger();
+            messenger.IsSendingBlocked = true;
+
+            using (messenger.Block())
+            {
+                messenger.IsSendingBlocked = false;
+                Assert.True(messenger.IsSendingBlocked);
+            }
+
+            Assert.False(messenger.IsSendingBlocked);
+        }
     }
 }

@@ -28,19 +28,11 @@ namespace CMiX.Core.Networking
         // A snapshot apply sends no message and records no step. The clear of the stack comes last.
         public void ApplySnapshot(ProjectModel model)
         {
-            var wasBlocked = _messenger.IsSendingBlocked;
-            _messenger.IsSendingBlocked = true;
-            try
+            using (_messenger.Block())
+            using (_undoManager.Suspend())
             {
-                using (_undoManager.Suspend())
-                {
-                    _project.ApplySnapshot(model);
-                    _undoManager.Clear();
-                }
-            }
-            finally
-            {
-                _messenger.IsSendingBlocked = wasBlocked;
+                _project.ApplySnapshot(model);
+                _undoManager.Clear();
             }
         }
 
