@@ -34,6 +34,9 @@ namespace CMiX.Core.Networking
         // Entries with an ID greater than afterExclusive, oldest first, at most count.
         Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count);
 
+        // The oldest entry of the stream. Returns null when the stream is empty.
+        Task<StreamEntry> ReadOldestAsync();
+
         // Like ReadRangeAsync with that count. When the result is empty, it waits up to timeout for a
         // wake-up signal. After a signal it reads once more. After a timeout it returns the empty
         // list.

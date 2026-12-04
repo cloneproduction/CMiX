@@ -140,6 +140,14 @@ namespace CMiX.Core.Tests
             }
         }
 
+        public Task<StreamEntry> ReadOldestAsync()
+        {
+            RequireConnection();
+
+            lock (_gate)
+                return Task.FromResult(_entries.FirstOrDefault());
+        }
+
         public async Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();

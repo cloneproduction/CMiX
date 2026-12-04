@@ -56,8 +56,8 @@ namespace CMiX.Core.Networking
                 var snapshotId = await run.Step(store.ReadSnapshotIdAsync()).ConfigureAwait(false);
                 if (snapshotId <= LastAppliedId) return;
 
-                var first = await run.Step(store.ReadRangeAsync(StreamPosition.Zero, 1)).ConfigureAwait(false);
-                if (!HasGap(snapshotId, first.Count > 0 ? first[0].Id : null)) return;
+                var oldest = await run.Step(store.ReadOldestAsync()).ConfigureAwait(false);
+                if (!HasGap(snapshotId, oldest?.Id)) return;
 
                 var snapshot = await run.Step(store.ReadSnapshotAsync()).ConfigureAwait(false);
                 if (snapshot == null || snapshot.StreamId <= LastAppliedId) return;

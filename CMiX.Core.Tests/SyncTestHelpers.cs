@@ -67,6 +67,7 @@ namespace CMiX.Core.Tests
         public Task WriteSnapshotAsync(Snapshot snapshot) => throw new InvalidOperationException();
         public Task<StreamPosition> AppendAsync(byte[] envelope) => throw new InvalidOperationException();
         public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count) => throw new InvalidOperationException();
+        public Task<StreamEntry> ReadOldestAsync() => throw new InvalidOperationException();
         public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) => throw new InvalidOperationException();
         public Task<StreamPosition> ReadTailAsync() => throw new InvalidOperationException();
         public Task TrimAsync(StreamPosition minId) => throw new InvalidOperationException();
@@ -195,10 +196,13 @@ namespace CMiX.Core.Tests
         public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
         {
             Enter();
-            if (afterExclusive == StreamPosition.Zero && count == 1)
-                Interlocked.Increment(ref _oldestReadCalls);
-
             return _inner.ReadRangeAsync(afterExclusive, count);
+        }
+        public Task<StreamEntry> ReadOldestAsync()
+        {
+            Enter();
+            Interlocked.Increment(ref _oldestReadCalls);
+            return _inner.ReadOldestAsync();
         }
         public async Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct)
         {
@@ -271,6 +275,7 @@ namespace CMiX.Core.Tests
         public Task WriteSnapshotAsync(Snapshot snapshot) => _inner.WriteSnapshotAsync(snapshot);
         public Task<StreamPosition> AppendAsync(byte[] envelope) => _inner.AppendAsync(envelope);
         public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count) => _inner.ReadRangeAsync(afterExclusive, count);
+        public Task<StreamEntry> ReadOldestAsync() => _inner.ReadOldestAsync();
         public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) => _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct);
         public Task<StreamPosition> ReadTailAsync() => _inner.ReadTailAsync();
         public Task TrimAsync(StreamPosition minId) => _inner.TrimAsync(minId);
@@ -334,6 +339,7 @@ namespace CMiX.Core.Tests
         public Task WriteSnapshotAsync(Snapshot snapshot) => _inner.WriteSnapshotAsync(snapshot);
         public Task<StreamPosition> AppendAsync(byte[] envelope) => _inner.AppendAsync(envelope);
         public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count) => _inner.ReadRangeAsync(afterExclusive, count);
+        public Task<StreamEntry> ReadOldestAsync() => _inner.ReadOldestAsync();
         public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) => _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct);
         public Task<StreamPosition> ReadTailAsync() => _inner.ReadTailAsync();
         public Task TrimAsync(StreamPosition minId) => _inner.TrimAsync(minId);
@@ -380,6 +386,7 @@ namespace CMiX.Core.Tests
         public Task WriteSnapshotAsync(Snapshot snapshot) { Enter(); return _inner.WriteSnapshotAsync(snapshot); }
         public Task<StreamPosition> AppendAsync(byte[] envelope) { Enter(); return _inner.AppendAsync(envelope); }
         public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count) { Enter(); return _inner.ReadRangeAsync(afterExclusive, count); }
+        public Task<StreamEntry> ReadOldestAsync() { Enter(); return _inner.ReadOldestAsync(); }
         public Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct) { Enter(); return _inner.ReadBlockingAsync(afterExclusive, count, timeout, ct); }
         public Task<StreamPosition> ReadTailAsync() { Enter(); return _inner.ReadTailAsync(); }
         public Task TrimAsync(StreamPosition minId) { Enter(); return _inner.TrimAsync(minId); }

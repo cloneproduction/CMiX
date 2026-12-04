@@ -46,9 +46,8 @@ namespace CMiX.Core.Networking
                     var oldest = (StreamPosition?)null;
                     if (snapshotId > _position())
                     {
-                        var first = await _store.ReadRangeAsync(StreamPosition.Zero, 1).ConfigureAwait(false);
-                        if (first.Count > 0)
-                            oldest = first[0].Id;
+                        var entry = await _store.ReadOldestAsync().ConfigureAwait(false);
+                        oldest = entry?.Id;
                     }
 
                     var peers = _listPeers() ? await _store.ListPeersAsync().ConfigureAwait(false) : null;

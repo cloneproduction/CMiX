@@ -276,6 +276,15 @@ namespace CMiX.Core.Networking
             return Convert(entries);
         }
 
+        public async Task<StreamEntry> ReadOldestAsync()
+        {
+            var entries = await ReadRangeAsync(StreamPosition.Zero, 1).ConfigureAwait(false);
+            if (entries.Count == 0)
+                return null;
+
+            return entries[0];
+        }
+
         public async Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();

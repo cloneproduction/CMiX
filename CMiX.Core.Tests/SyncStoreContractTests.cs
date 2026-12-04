@@ -112,6 +112,31 @@ namespace CMiX.Core.Tests
 
         [SkippableTheory]
         [MemberData(nameof(Stores))]
+        public async Task ReadOldestAsync_OfAnEmptyStore_IsNull(string kind)
+        {
+            var store = await ConnectedStore(kind);
+
+            Assert.Null(await store.ReadOldestAsync());
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
+        public async Task ReadOldestAsync_AfterATrim_GivesTheOldestKeptEntry(string kind)
+        {
+            var store = await ConnectedStore(kind);
+            await store.AppendAsync(Payload("a"));
+            var second = await store.AppendAsync(Payload("b"));
+            await store.AppendAsync(Payload("c"));
+            await store.TrimAsync(second);
+
+            var oldest = await store.ReadOldestAsync();
+
+            Assert.Equal(second, oldest.Id);
+            Assert.Equal(Payload("b"), oldest.Envelope);
+        }
+
+        [SkippableTheory]
+        [MemberData(nameof(Stores))]
         public async Task ReadTailAsync_OfAnEmptyStore_IsZero(string kind)
         {
             var store = await ConnectedStore(kind);
