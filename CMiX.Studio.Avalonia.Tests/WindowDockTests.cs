@@ -1,4 +1,5 @@
 using Avalonia;
+using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
 

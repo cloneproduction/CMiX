@@ -10,6 +10,7 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Views.Keyboard;
 using CMiX.Studio.Avalonia.Views;
 using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;

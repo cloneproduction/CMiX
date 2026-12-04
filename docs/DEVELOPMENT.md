@@ -113,8 +113,10 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `ViewModels`: the classes that a view binds, among them `EnumProviders`.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
-  `ModulatorHoverBehavior` is in `Views/Modifiers`, and the file drop behaviors are in `Views/FileDrop`.
-- `Beat`: the beat animation: `BeatAnimations`, `AnimatedDouble` and the beat converter.
+  `ModulatorHoverBehavior` is in `Views/Modulation`, and the file drop behaviors are in `Views/FileDrop`.
+  The keys and the focus between the panels are in `Views/Keyboard`. The window dock is in `Views/Windows`.
+- `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
+  (`BeatAnimations`, `AnimatedDouble` and the beat converter).
 - `Converters`: the value converters.
 - `Themes`: the styles and the control themes.
 - `DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.

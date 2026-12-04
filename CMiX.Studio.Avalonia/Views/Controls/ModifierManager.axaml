@@ -5,7 +5,7 @@
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="modifierManager"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -40,7 +40,7 @@
                     PanelBackground="{Binding $parent[Controls:ModifierManager].PanelBackground}">
 
                     <i:Interaction.Behaviors>
-                        <Views:ModulatorHoverBehavior />
+                        <Modulation:ModulatorHoverBehavior />
                     </i:Interaction.Behaviors>
 
                     <ui:Card.Content>

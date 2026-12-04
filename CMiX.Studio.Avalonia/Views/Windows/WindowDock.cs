@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views.Windows
 {
     // Puts a window on the right edge of the screen, as high as the working area (the screen without the task bar).
     public static class WindowDock

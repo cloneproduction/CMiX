@@ -12,6 +12,7 @@ using Avalonia.Xaml.Interactivity;
 using Avalonia.LogicalTree;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Views.Keyboard;
 using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Views.Windows

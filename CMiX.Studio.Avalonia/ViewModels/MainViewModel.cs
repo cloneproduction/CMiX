@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
                              PathDropRules pathDropRules,
                              IMessageNotice messageNotice,
                              ProjectTree projectTree,
-                             Views.PanelFocusCycle panelFocus,
+                             Views.Keyboard.PanelFocusCycle panelFocus,
                              ITempoStrip tempo)
         {
             Tempo = tempo;
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public ShortcutMap Shortcuts { get; }
 
         // The panel keys of the window (Window.*, Tree.Focus) run its commands.
-        public Views.PanelFocusCycle PanelFocus { get; }
+        public Views.Keyboard.PanelFocusCycle PanelFocus { get; }
 
         // The settings panel edits the shortcuts with this.
         public SettingsShortcutViewModel SettingsShortcut { get; }

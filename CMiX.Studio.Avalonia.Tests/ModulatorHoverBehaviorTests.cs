@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Collection;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using ModulatorHoverBehavior = CMiX.Studio.Avalonia.Views.ModulatorHoverBehavior;
+using ModulatorHoverBehavior = CMiX.Studio.Avalonia.Views.Modulation.ModulatorHoverBehavior;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
