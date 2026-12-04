@@ -5,7 +5,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     x:Name="renderSequenceEntityModifier"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -21,7 +20,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Entity Type"
-            ItemsSource="{x:Static StudioViewModels:EnumProviders.EntityType}"
+            ItemsSource="{x:Static Views:EnumValues.EntityType}"
             ResetCommand="{Binding EntityType.ResetCommand}"
             SelectedItem="{Binding EntityType.Value}" />
 

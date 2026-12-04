@@ -9,7 +9,6 @@
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" 
@@ -22,7 +21,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static StudioViewModels:EnumProviders.MeshType}"
+            ItemsSource="{x:Static Views:EnumValues.MeshType}"
             ResetCommand="{Binding MeshTypeSelector.ResetCommand}"
             SelectedItem="{Binding MeshTypeSelector.Value}" />
 

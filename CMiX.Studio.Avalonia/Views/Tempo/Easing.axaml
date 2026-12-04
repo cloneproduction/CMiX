@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -19,13 +19,13 @@
 
             <ui:ComboBoxCaptioned
                 Caption="Function"
-                ItemsSource="{x:Static StudioViewModels:EnumProviders.TweenerTransition}"
+                ItemsSource="{x:Static Views:EnumValues.TweenerTransition}"
                 ResetCommand="{Binding Transition.ResetCommand}"
                 SelectedItem="{Binding Transition.Value}" />
 
             <ui:ComboBoxCaptioned
                 Caption="Mode"
-                ItemsSource="{x:Static StudioViewModels:EnumProviders.TweenerMode}"
+                ItemsSource="{x:Static Views:EnumValues.TweenerMode}"
                 ResetCommand="{Binding Mode.ResetCommand}"
                 SelectedItem="{Binding Mode.Value}" />
 

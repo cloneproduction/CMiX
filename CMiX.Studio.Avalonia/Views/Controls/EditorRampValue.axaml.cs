@@ -6,14 +6,14 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
-using CMiX.Studio.Avalonia.ViewModels.Texturing;
+using CMiX.Studio.Avalonia.Adapters;
 
 namespace CMiX.Studio.Avalonia.Views.Controls
 {
     // Edits a ramp value with an EditorRamp. The ramp view model lives while the control is in the visual tree.
     public partial class EditorRampValue : UserControl
     {
-        private RampViewModel? rampViewModel;
+        private RampEditSync? rampEditSync;
 
         public EditorRampValue()
         {
@@ -52,15 +52,15 @@ namespace CMiX.Studio.Avalonia.Views.Controls
             if (VisualRoot == null || DataContext is not GenericValue<Ramp> value)
                 return;
 
-            rampViewModel = new RampViewModel(value);
-            editor.DataContext = rampViewModel;
+            rampEditSync = new RampEditSync(value);
+            editor.DataContext = rampEditSync;
         }
 
         private void Release()
         {
             editor.DataContext = null;
-            rampViewModel?.Dispose();
-            rampViewModel = null;
+            rampEditSync?.Dispose();
+            rampEditSync = null;
         }
     }
 }

@@ -5,7 +5,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     x:Name="colorModifier"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -18,7 +17,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Color Mode"
-            ItemsSource="{x:Static StudioViewModels:EnumProviders.ColorMode}"
+            ItemsSource="{x:Static Views:EnumValues.ColorMode}"
             ResetCommand="{Binding ColorMode.ResetCommand}"
             SelectedItem="{Binding ColorMode.Value}">
           <ui:ListBoxCaptioned.TrailingContent>

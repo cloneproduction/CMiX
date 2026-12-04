@@ -112,8 +112,10 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Settings`: the files of the user: `studio-settings.json` and the shortcut file. `Settings/Theme` reads `theme.json`.
 - `Session`: the running project: load, save, unsaved changes.
 - `FileDrop`: the files that the user drops from disk: the rules (`PathDropRules`, `TreeFileDropRules`) and the drop behaviors.
-- `ViewModels`: the classes that a view binds, among them `EnumProviders`.
+- `ViewModels`: the classes that a view binds.
+- `Adapters`: the types that give a Core object to CMiX.UI: `ManagerReorder`, `RampEditSync`, `StrokeUndoScope`, `ValueDragOfEditor`.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
+  `EnumValues` holds the lists of enum values for the combo boxes (`x:Static`).
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
   `ModulatorHoverBehavior` is in `Views/Modulation`. The file drop behaviors are in `FileDrop`.
   The dialog window, its owner and its view locator are in `Views/Dialogs`. The keys and the focus between the panels are in `Views/Keyboard`. The window dock is in `Views/Windows`.

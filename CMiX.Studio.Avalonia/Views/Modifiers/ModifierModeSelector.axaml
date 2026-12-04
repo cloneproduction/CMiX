@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:CoreModifiers="clr-namespace:CMiX.Core.Modifiers;assembly=CMiX.Core"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="modifierModeSelector"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -14,7 +14,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static StudioViewModels:EnumProviders.ModifierMode}"
+            ItemsSource="{x:Static Views:EnumValues.ModifierMode}"
             ResetCommand="{Binding Mode.ResetCommand}"
             SelectedItem="{Binding Mode.Value}">
           <ui:ListBoxCaptioned.TrailingContent>

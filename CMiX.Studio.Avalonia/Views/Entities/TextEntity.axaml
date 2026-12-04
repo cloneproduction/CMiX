@@ -7,7 +7,6 @@
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -47,7 +46,7 @@
                 <ui:StackPanelPositioned>
                     <ui:ComboBoxCaptioned
                         Caption="Font Family"
-                        ItemsSource="{x:Static StudioViewModels:EnumProviders.SortedFontsCollection}"
+                        ItemsSource="{x:Static Views:EnumValues.SortedFontsCollection}"
                         ResetCommand="{Binding FontFamily.ResetCommand}"
                         SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
                     <Controls:TogglesTextStyle
@@ -60,13 +59,13 @@
                     <ui:ListBoxCaptioned
                         Caption="Horizontal Alignment"
                         ItemTemplate="{StaticResource DataTemplateValueIcon}"
-                        ItemsSource="{x:Static StudioViewModels:EnumProviders.TextHorizontalAlignment}"
+                        ItemsSource="{x:Static Views:EnumValues.TextHorizontalAlignment}"
                         ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
                         SelectedItem="{Binding HorizontalAlignment.Value}" />
                     <ui:ComboBoxCaptioned
                         Caption="Anchor"
                         ItemTemplate="{StaticResource DataTemplateValueIconName}"
-                        ItemsSource="{x:Static StudioViewModels:EnumProviders.Anchor}"
+                        ItemsSource="{x:Static Views:EnumValues.Anchor}"
                         ResetCommand="{Binding Anchor.ResetCommand}"
                         SelectedItem="{Binding Anchor.Value}" />
                 </ui:StackPanelPositioned>

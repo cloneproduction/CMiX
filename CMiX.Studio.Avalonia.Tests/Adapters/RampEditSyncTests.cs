@@ -8,14 +8,14 @@ using CMiX.Core;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.ViewModels.Texturing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Studio.Avalonia.Adapters;
 using CMiX.Studio.Avalonia.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Adapters
 {
-    public class RampViewModelTests
+    public class RampEditSyncTests
     {
         private static GenericValue<Ramp> CreateActiveRamp(IServiceProvider provider)
         {
@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static float[] Positions(Ramp ramp) => ramp.Stops.Select(stop => stop.Position).ToArray();
 
-        private static float[] EditorPositions(RampViewModel ramp) => ramp.Editor.Stops.Select(stop => stop.Position).ToArray();
+        private static float[] EditorPositions(RampEditSync ramp) => ramp.Editor.Stops.Select(stop => stop.Position).ToArray();
 
         [AvaloniaFact]
         public void Create_FromAValue_ShowsItsStopsInTheEditor()
@@ -36,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var value = CreateActiveRamp(TestServiceProviderFactory.Create());
             value.Value = new Ramp(new[] { new RampStop(0f, "#FF000000"), new RampStop(0.3f, "#FFFF0000"), new RampStop(1f, "#FFFFFFFF") });
 
-            using var ramp = new RampViewModel(value);
+            using var ramp = new RampEditSync(value);
 
             Assert.Equal(new[] { 0f, 0.3f, 1f }, EditorPositions(ramp));
             Assert.Equal("#FFFF0000", ramp.Editor.Stops[1].Color);
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Add_InTheEditor_WritesANewRampWithThreeStops()
         {
             var value = CreateActiveRamp(TestServiceProviderFactory.Create());
-            using var ramp = new RampViewModel(value);
+            using var ramp = new RampEditSync(value);
 
             ramp.Editor.Add(0.5f);
 
@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var provider = TestServiceProviderFactory.Create();
             var value = CreateActiveRamp(provider);
-            using var ramp = new RampViewModel(value);
+            using var ramp = new RampEditSync(value);
             var before = value.Value;
 
             ramp.Editor.Select(0);
@@ -72,7 +72,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Write_OfTheValueFromOutside_RebuildsTheEditor()
         {
             var value = CreateActiveRamp(TestServiceProviderFactory.Create());
-            using var ramp = new RampViewModel(value);
+            using var ramp = new RampEditSync(value);
             var written = new Ramp(new[] { new RampStop(0f, "#FFFF0000"), new RampStop(0.75f, "#FF00FF00"), new RampStop(1f, "#FF0000FF") });
 
             value.Value = written;
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var provider = TestServiceProviderFactory.Create();
             var undoManager = provider.GetRequiredService<UndoManager>();
             var value = CreateActiveRamp(provider);
-            using var ramp = new RampViewModel(value);
+            using var ramp = new RampEditSync(value);
 
             ramp.Editor.Add(0.5f);
             Assert.Equal(1, undoManager.StepCount);
@@ -102,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Reset_AfterAnEdit_GivesTheDefaultInBoth()
         {
             var value = CreateActiveRamp(TestServiceProviderFactory.Create());
-            using var ramp = new RampViewModel(value);
+            using var ramp = new RampEditSync(value);
             ramp.Editor.Add(0.5f);
 
             ramp.ResetCommand.Execute(null);

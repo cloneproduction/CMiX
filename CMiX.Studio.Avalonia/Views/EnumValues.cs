@@ -5,9 +5,9 @@ using System;
 using System.Linq;
 using Avalonia.Media;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Views
 {
-    public static class EnumProviders
+    public static class EnumValues
     {
         public static CMiX.Core.Modulation.Modulators.WaveType[] WaveType { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modulators.WaveType>();

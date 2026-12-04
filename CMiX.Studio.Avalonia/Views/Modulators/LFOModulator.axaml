@@ -6,7 +6,6 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
@@ -22,7 +21,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="Wave Type"
-            ItemsSource="{x:Static StudioViewModels:EnumProviders.WaveType}"
+            ItemsSource="{x:Static Views:EnumValues.WaveType}"
             ResetCommand="{Binding WaveType.ResetCommand}"
             SelectedItem="{Binding WaveType.Value, Mode=TwoWay}" />
 

@@ -5,8 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels">
+    xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists">
 
     <ui:StackPanelSections>
 
@@ -21,7 +20,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Resample"
-            ItemsSource="{x:Static StudioViewModels:EnumProviders.ResamplingMethod}"
+            ItemsSource="{x:Static Views:EnumValues.ResamplingMethod}"
             ResetCommand="{Binding Resample.ResetCommand}"
             SelectedItem="{Binding Resample.Value}" />
 

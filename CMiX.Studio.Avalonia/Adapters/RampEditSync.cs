@@ -12,15 +12,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CoreRamp = CMiX.Core.Colors.Ramp;
 using CoreRampStop = CMiX.Core.Colors.RampStop;
 
-namespace CMiX.Studio.Avalonia.ViewModels.Texturing
+namespace CMiX.Studio.Avalonia.Adapters
 {
     // Keeps the ramp of the editor and the Core ramp value the same, in both directions.
     // An edit that gives equal stops writes nothing: the value drops an equal ramp, and the editor drops equal stops.
-    public sealed class RampViewModel : ObservableObject, IDraggable, IDisposable
+    public sealed class RampEditSync : ObservableObject, IDraggable, IDisposable
     {
         private readonly GenericValue<CoreRamp> value;
 
-        public RampViewModel(GenericValue<CoreRamp> value)
+        public RampEditSync(GenericValue<CoreRamp> value)
         {
             this.value = value;
             Editor = RampEdit.Default();

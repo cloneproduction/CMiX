@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     x:Name="threshold"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -15,7 +15,7 @@
 
     <ui:ComboBoxCaptioned
         Caption="Read"
-        ItemsSource="{x:Static StudioViewModels:EnumProviders.Read}"
+        ItemsSource="{x:Static Views:EnumValues.Read}"
         ResetCommand="{Binding Read.ResetCommand}"
         SelectedItem="{Binding Read.Value}" />
 

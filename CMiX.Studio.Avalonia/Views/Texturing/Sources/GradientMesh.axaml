@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     x:Name="gradientMesh">
 
@@ -46,7 +46,7 @@
 
         <ui:ListBoxCaptioned
             Caption="Type"
-            ItemsSource="{x:Static StudioViewModels:EnumProviders.GradientMeshType}"
+            ItemsSource="{x:Static Views:EnumValues.GradientMeshType}"
             ResetCommand="{Binding GradientType.ResetCommand}"
             SelectedItem="{Binding GradientType.Value}" />
 

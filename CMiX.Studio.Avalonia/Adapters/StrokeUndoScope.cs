@@ -4,7 +4,7 @@
 using CMiX.Core.Undo;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.ViewModels
+namespace CMiX.Studio.Avalonia.Adapters
 {
     // The undo capture of one toggle stroke. Dispose makes one undo step. Revert undoes the stroke and leaves no step.
     public sealed class StrokeUndoScope : IStrokeScope

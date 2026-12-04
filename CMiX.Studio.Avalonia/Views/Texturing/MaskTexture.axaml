@@ -3,7 +3,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -19,7 +18,7 @@
 
                 <ui:ComboBoxCaptioned
                     Caption="MaskChannel"
-                    ItemsSource="{x:Static StudioViewModels:EnumProviders.MaskChannel}"
+                    ItemsSource="{x:Static Views:EnumValues.MaskChannel}"
                     ResetCommand="{Binding MaskChannel.ResetCommand}"
                     SelectedItem="{Binding MaskChannel.Value}" />
 

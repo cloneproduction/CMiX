@@ -5,28 +5,29 @@ using System.Reflection;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Views;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    public class EnumProvidersTests
+    public class EnumValuesTests
     {
         [AvaloniaFact]
         public void HorizontalAlignment_Values_HoldEveryValueOnce()
         {
-            Assert.Equal(Enum.GetValues<Text3DHorizontalAlignment>().OrderBy(v => v), EnumProviders.HorizontalAlignment.OrderBy(v => v));
+            Assert.Equal(Enum.GetValues<Text3DHorizontalAlignment>().OrderBy(v => v), EnumValues.HorizontalAlignment.OrderBy(v => v));
         }
 
         [AvaloniaFact]
         public void ParagraphAlignment_Values_HoldEveryValueOnce()
         {
-            Assert.Equal(Enum.GetValues<ParagraphAlignment>().OrderBy(v => v), EnumProviders.ParagraphAlignment.OrderBy(v => v));
+            Assert.Equal(Enum.GetValues<ParagraphAlignment>().OrderBy(v => v), EnumValues.ParagraphAlignment.OrderBy(v => v));
         }
 
         [AvaloniaFact]
         public void EnumArrays_EveryProperty_HoldsEveryValueOfItsEnum()
         {
-            var properties = typeof(EnumProviders)
+            var properties = typeof(EnumValues)
                 .GetProperties(BindingFlags.Public | BindingFlags.Static)
                 .Where(p => p.PropertyType.IsArray && p.PropertyType.GetElementType().IsEnum)
                 .ToList();
