@@ -1788,30 +1788,30 @@ Fader 1 the exact B. A row names only the pins that it sets. The other pins keep
 
 These files were in the repository before this work. The project uses the package originals.
 
-| File | Reason | Pad reach | Original in |
-|---|---|---|---|
-| `Common/AddonColorUtility.sdsl` | Pure include | n/a | VL.Addons.Stride, `shaders/Common` |
-| `Common/AddonShaderUtils.sdsl` | Pure include | n/a | VL.Addons.Stride, `shaders/Common` |
-| `Common/InvertOperations.sdsl` | Pure include | n/a | VL.Addons.Stride, `shaders/Common` |
-| `Common/NoiseFunctions.sdsl` | Pure include | n/a | VL.Addons.Stride, `shaders/Common` |
-| `Common/Spectral.sdsl` | Pure include | n/a | VL.Addons.Stride, `shaders/Common` |
-| `HappyLibs/HappyCalc.sdsl` | Pure include | n/a | VL.Stride, `Effects/HappyLibs` |
-| `HappyLibs/HappyNoise.sdsl` | Pure include | n/a | VL.Stride, `Effects/HappyLibs` |
-| `HappyLibs/HappyTransform.sdsl` | Pure include | n/a | VL.Stride, `Effects/HappyLibs` |
-| `HappyLibs/VectorUtils.sdsl` | Pure include | n/a | VL.Stride, `Effects/HappyLibs` |
-| `Filters/TriColorOperations.sdsl` | Pure include | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/HSCB_Internal_TextureFX.sdsl` | Per pixel | 0 | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Invert_Internal_TextureFX.sdsl` | Per pixel | 0 | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Pulse_Internal_TextureFX.sdsl` | Per pixel. Never copied. The Pulse filter of CMiX uses the package node. | 0 | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Threshold_Internal_TextureFX.sdsl` | Per pixel. `fwidth` needs 2^L aligned tiles. | 0 | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/TriColor_Internal_TextureFX.sdsl` | Per pixel | 0 | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Utils/SetAlpha_Internal_TextureFX.sdsl` | Per pixel. A graph on the `AlphaMask` pin must be tile safe. | 0 | VL.Addons.Stride, `shaders/TextureFX/Utils` |
-| `Filters/Kuwahara_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `1.42 * KernelSize` | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Kuwahara_Papari_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `Radius` | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Kuwahara_PolynomalWeighting_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `Radius` | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Kuwahara_Anisotropic_Internal_TextureFX.sdsl` | Texel unit neighbourhood. `Texture1` must be the same tile. | `1.04 * Radius` | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Kaleidoscope_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXKaleidoscope`: single machine beyond the pad. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
-| `Filters/Transform_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXTransform`: single machine beyond the pad. | n/a | VL.Addons.Stride, `shaders/TextureFX/Filters` |
+| File in the package | Reason | Pad reach |
+|---|---|---|
+| `VL.Addons.Stride/shaders/Common/AddonColorUtility.sdsl` | Pure include | n/a |
+| `VL.Addons.Stride/shaders/Common/AddonShaderUtils.sdsl` | Pure include | n/a |
+| `VL.Addons.Stride/shaders/Common/InvertOperations.sdsl` | Pure include | n/a |
+| `VL.Addons.Stride/shaders/Common/NoiseFunctions.sdsl` | Pure include | n/a |
+| `VL.Addons.Stride/shaders/Common/Spectral.sdsl` | Pure include | n/a |
+| `VL.Stride/Effects/HappyLibs/HappyCalc.sdsl` | Pure include | n/a |
+| `VL.Stride/Effects/HappyLibs/HappyNoise.sdsl` | Pure include | n/a |
+| `VL.Stride/Effects/HappyLibs/HappyTransform.sdsl` | Pure include | n/a |
+| `VL.Stride/Effects/HappyLibs/VectorUtils.sdsl` | Pure include | n/a |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/TriColorOperations.sdsl` | Pure include | n/a |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/HSCB_Internal_TextureFX.sdsl` | Per pixel | 0 |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Invert_Internal_TextureFX.sdsl` | Per pixel | 0 |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Pulse_Internal_TextureFX.sdsl` | Per pixel. Never copied. The Pulse filter of CMiX uses the package node. | 0 |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Threshold_Internal_TextureFX.sdsl` | Per pixel. `fwidth` needs 2^L aligned tiles. | 0 |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/TriColor_Internal_TextureFX.sdsl` | Per pixel | 0 |
+| `VL.Addons.Stride/shaders/TextureFX/Utils/SetAlpha_Internal_TextureFX.sdsl` | Per pixel. A graph on the `AlphaMask` pin must be tile safe. | 0 |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Kuwahara_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `1.42 * KernelSize` |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Kuwahara_Papari_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `Radius` |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Kuwahara_PolynomalWeighting_Internal_TextureFX.sdsl` | Texel unit neighbourhood | `Radius` |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Kuwahara_Anisotropic_Internal_TextureFX.sdsl` | Texel unit neighbourhood. `Texture1` must be the same tile. | `1.04 * Radius` |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Kaleidoscope_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXKaleidoscope`: single machine beyond the pad. | n/a |
+| `VL.Addons.Stride/shaders/TextureFX/Filters/Transform_Internal_TextureFX.sdsl` | Unbounded gather. Its own file is `CMiXTransform`: single machine beyond the pad. | n/a |
 
 The folder `HappyLibs/` is gone. `Utils/` holds `SetAlpha_CMiX`. `Common/` holds the two old tile mixins and the CMiX bases and mixins of the Layers section.
 

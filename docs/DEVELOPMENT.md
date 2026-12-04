@@ -14,13 +14,23 @@ server, so composing and rendering can run on separate machines.
 - CMiX.Studio.Avalonia: the Studio UI, built on Avalonia. It holds the views of
   the model and uses CMiX.UI for the generic controls. This is where active UI
   work happens.
+- CMiX.UI.Gallery: a window that shows every control of CMiX.UI in every state.
 - CMiX.Engine: the vvvv gamma patch that renders the composition output. The
   patch references CMiX.Core with a project dependency, so vvvv builds the
   project and gets its packages from it.
+  - `CMiX.Engine/shaders`: the shaders of the engine. `shaders/TextureFX` holds the
+    tile aware TextureFX shaders and the uber shaders.
+  - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The
+    patch references the project with a project dependency.
+  - `CMiX.Engine/csharp/CMiX.Shaders`: the enums of the pins of the uber shaders.
+    The patch and CMiX.Core reference the project.
 - CMiX.Console: a headless engine. It joins the sync and applies the updates,
   without a window.
 - CMiX.Core.Tests, CMiX.UI.Tests and CMiX.Studio.Avalonia.Tests: automated
   tests for the shared model, the UI library and the Studio views respectively.
+- `build`: the Fallout pipeline that publishes the Studio (see Distribution).
+- `choco`: the Chocolatey package of the Studio.
+- `docs`: the notes for developers, the plans and the HTML copy of the UI (`docs/ui-kit`).
 
 ## Build
 
