@@ -105,19 +105,6 @@
                 </Managers:TabRepository.EditingPanel>
             </Managers:TabRepository>
 
-<!--            <Managers:TabRepository
-                DataContext="{Binding ColorPaletteManager}"
-                Icon="Coloration"
-                ItemsSource="{Binding ControlRepository.ColorPalettes}"
-                ToolTipText="Color Palette">
-                <Managers:TabRepository.AddContent>
-                    <Button
-                        Command="{Binding AddItemCommand}"
-                        CommandParameter="{x:Type ColorModifiers:ColorPaletteModifier}"
-                        Content="New Palette" />
-                </Managers:TabRepository.AddContent>
-            </Managers:TabRepository>-->
-
             <TabItem Theme="{StaticResource TabItemHorizontal}">
 
                 <TabItem.Header>

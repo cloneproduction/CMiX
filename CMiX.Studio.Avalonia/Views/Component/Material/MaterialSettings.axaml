@@ -10,12 +10,6 @@
 
     <ui:StackPanelSections>
 
-        <!--<ui:SliderCMiX
-            Caption="Alpha"
-            Maximum="1"
-            Minimum="0"
-            Value="{Binding Alpha.Value}" />-->
-
         <ui:StackPanelPositioned>
 
             <ui:ListBoxCaptioned
