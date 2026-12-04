@@ -3,6 +3,7 @@
 
 using System;
 using Avalonia;
+using Avalonia.Input;
 using CMiX.UI.Interaction;
 
 namespace CMiX.UI.Areas
@@ -37,6 +38,20 @@ namespace CMiX.UI.Areas
 
         // The position of the line in the panel: an X when the areas go side by side, else a Y.
         public double Position { get; private set; }
+
+        // The resize cursor of the edge that a commit creates.
+        public StandardCursorType CursorType
+        {
+            get
+            {
+                if (Direction == SplitDirection.Horizontal)
+                {
+                    return StandardCursorType.SizeWestEast;
+                }
+
+                return StandardCursorType.SizeNorthSouth;
+            }
+        }
 
         public bool IsInMode => !ended;
 

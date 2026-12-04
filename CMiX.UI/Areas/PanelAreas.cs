@@ -171,6 +171,8 @@ namespace CMiX.UI.Areas
             mode.MoveTo(lastPointer ?? host.Bounds.Center);
             splitLine.IsVisible = true;
             splitHighlight.IsVisible = true;
+            splitHighlight.IsHitTestVisible = true;
+            splitHighlight.Cursor = new Cursor(mode.CursorType);
             InvalidateArrange();
         }
 
@@ -187,6 +189,8 @@ namespace CMiX.UI.Areas
             splitPress = null;
             splitLine.IsVisible = false;
             splitHighlight.IsVisible = false;
+            splitHighlight.IsHitTestVisible = false;
+            splitHighlight.Cursor = null;
             InvalidateArrange();
         }
 

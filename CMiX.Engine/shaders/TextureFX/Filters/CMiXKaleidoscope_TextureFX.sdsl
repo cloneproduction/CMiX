@@ -80,12 +80,6 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         return v;
     }
 
-    // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.
-    float2 MirrorInside(float2 uv)
-    {
-        return 1 - abs(1 - 2 * frac(uv * 0.5));
-    }
-
     float4 Core(float2 cuv, float4 src)
     {
         float amount = Amount.Compute();

@@ -62,6 +62,12 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
         }
     }
 
+    // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.
+    float2 MirrorInside(float2 uv)
+    {
+        return 1 - abs(1 - 2 * frac(uv * 0.5));
+    }
+
     stage override float4 Shading()
     {
         float4 col = InTex0();

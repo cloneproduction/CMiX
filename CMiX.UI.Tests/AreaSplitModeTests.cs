@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using CMiX.UI.Areas;
 using Xunit;
 
@@ -101,6 +102,22 @@ namespace CMiX.UI.Tests
             mode.MoveTo(other, otherBounds, new Point(0, 0));
 
             Assert.Equal(otherBounds.Y + Least, mode.Position);
+        }
+
+        [AvaloniaFact]
+        public void CursorType_SideBySide_IsTheCursorOfAVerticalEdge()
+        {
+            var mode = new Scene().Start(SplitDirection.Horizontal);
+
+            Assert.Equal(StandardCursorType.SizeWestEast, mode.CursorType);
+        }
+
+        [AvaloniaFact]
+        public void CursorType_TopToBottom_IsTheCursorOfAHorizontalEdge()
+        {
+            var mode = new Scene().Start(SplitDirection.Vertical);
+
+            Assert.Equal(StandardCursorType.SizeNorthSouth, mode.CursorType);
         }
 
         [AvaloniaFact]
