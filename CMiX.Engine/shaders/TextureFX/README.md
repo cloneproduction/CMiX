@@ -473,7 +473,7 @@ Size 12. A cell center is at the composition center, and the grid does not turn.
 the cell center. Read and Response select the glyph on the encoded color: the value is `pow(value, Response)`, and the
 index stops at the last glyph. The glyph read is at the texel center of the atlas. The coverage of a glyph texel is its
 luma times its alpha, as the texture gives it: load the atlas as a plain UNorm texture, not as sRGB. The glyph and
-Outside mix in linear light. With no atlas on Input 2, the node gives a pixelate of square cells: the patch must check
+Outside mix in linear light. The alpha of Outside multiplies the alpha of the cell, as the old nodes kept the cell alpha. With no atlas on Input 2, the node gives a pixelate of square cells: the patch must check
 that the atlas is connected. A row names only the pins that it sets. The other pins keep their defaults, Blend Mode is
 Normal and Mix is (1, 1, 1, 1). R is `CompositionResolution`.
 
