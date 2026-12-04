@@ -45,6 +45,35 @@ namespace CMiX.Core.Tests
             await WaitUntilAsync(() => peer.IsConnected);
         }
 
+        [Fact]
+        public async Task Recovery_ASnapshotOfANewerProtocol_SetsUpdateNeededAndLeavesTheJoinedState()
+        {
+            var inner = new InMemorySyncStore();
+            var store = new WrappingSyncStore(inner);
+            var target = new RecordingSyncTarget();
+            using var peer = CreatePeer(target, store);
+            peer.StartAndJoin(Options("A"));
+            await WaitUntilAsync(() => peer.IsJoined);
+
+            store.SetFail(true);
+            await WaitUntilAsync(() => !peer.IsConnected && store.FailedReads > 0);
+            await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            var tail = await inner.AppendAsync(Envelope("other", new MessageOnClick(Guid.NewGuid())));
+            await inner.WriteSnapshotAsync(SnapshotOf(ModelWithOneComposition(), tail) with { Protocol = SyncProtocol.Version + 1 });
+            await inner.TrimAsync(tail);
+            store.SetFail(false);
+
+            await WaitUntilAsync(() => peer.Phase == SyncPhase.UpdateNeeded, 15000, () => $"status={peer.Status} last={peer.LastAppliedId}");
+            Assert.False(peer.IsJoined);
+
+            peer.SendMessage(new MessageOnClick(Guid.NewGuid()));
+            await SettleAsync();
+
+            Assert.DoesNotContain(inner.Entries, entry => entry.Id > tail);
+            Assert.Equal(0, target.SnapshotsApplied);
+            Assert.Equal(SyncPhase.UpdateNeeded, peer.Phase);
+        }
+
         // A snapshot apply on a real project clears the compositions through the manager, which
         // sends one remove message per composition. B is joined and writes, so an unblocked apply
         // would put those messages into the stream and delete the compositions of every peer.

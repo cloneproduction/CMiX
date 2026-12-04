@@ -18,7 +18,7 @@ namespace CMiX.Core.Networking
 
             var followerCts = CancellationTokenSource.CreateLinkedTokenSource(run.Cts.Token);
             var follower = new StreamFollower(run.Store, () => LastAppliedId, entries => ApplyEntriesAsync(run, entries),
-                () => OnFollowerErrorAsync(run), run.Timings);
+                () => OnFollowerErrorAsync(run, followerCts), run.Timings);
             run.FollowerCts = followerCts;
             run.Follower = follower;
             run.FollowerTask = Task.Run(() => follower.RunAsync(followerCts.Token), followerCts.Token);
@@ -39,7 +39,8 @@ namespace CMiX.Core.Networking
         }
 
         // Recovery: apply the snapshot again only when the stream was trimmed past the own position.
-        private async Task OnFollowerErrorAsync(SyncRun run)
+        // A snapshot of a newer protocol cancels this follower: the loop ends when the recovery returns.
+        private async Task OnFollowerErrorAsync(SyncRun run, CancellationTokenSource followerCts)
         {
             var store = run.Store;
             // The flag covers the whole recovery.
@@ -64,7 +65,7 @@ namespace CMiX.Core.Networking
 
                 if (snapshot.Protocol > SyncProtocol.Version)
                 {
-                    await MarkUpdateNeededAsync(run).ConfigureAwait(false);
+                    await LeaveForUpdateAsync(run, followerCts).ConfigureAwait(false);
                     return;
                 }
 

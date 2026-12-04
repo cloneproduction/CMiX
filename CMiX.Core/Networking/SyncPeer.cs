@@ -266,12 +266,25 @@ namespace CMiX.Core.Networking
 
         private bool UpdateNeeded => Volatile.Read(ref _updateNeeded);
 
-        private Task MarkUpdateNeededAsync(SyncRun run) => DispatchCurrentAsync(run, () =>
+        private Task MarkUpdateNeededAsync(SyncRun run) => DispatchCurrentAsync(run, MarkUpdateNeeded);
+
+        // A joined peer stops its follower and leaves the joined state, so it reads and appends nothing in the newer stream.
+        private Task LeaveForUpdateAsync(SyncRun run, CancellationTokenSource followerCts)
+        {
+            Cancel(followerCts);
+            return DispatchCurrentAsync(run, () =>
+            {
+                IsJoined = false;
+                MarkUpdateNeeded();
+            });
+        }
+
+        private void MarkUpdateNeeded()
         {
             Volatile.Write(ref _updateNeeded, true);
             OnPropertyChanged(nameof(Phase));
             OnPropertyChanged(nameof(Status));
-        });
+        }
 
         private void CreateCompactor()
         {
