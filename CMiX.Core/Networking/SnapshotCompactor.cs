@@ -5,7 +5,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Prefabs.Messages;
 using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking
@@ -153,7 +152,7 @@ namespace CMiX.Core.Networking
         {
             if (message == null) return;
 
-            if (message is IMessageManager or MessageProjectSnapshot)
+            if (message is IStructuralMessage)
             {
                 StopTimer();
                 Request();

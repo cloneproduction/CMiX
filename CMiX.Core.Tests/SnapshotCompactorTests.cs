@@ -81,6 +81,24 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public async Task SnapshotMessage_FromAnotherPeer_CompactsAtOnce()
+        {
+            var store = new InMemorySyncStore();
+            var target = new RecordingSyncTarget { Model = ModelWithOneComposition() };
+            using var peer = Studio(target, store, NoTimer);
+            peer.StartAndJoin(Options("Studio"));
+            await WaitUntilAsync(() => peer.IsJoined);
+
+            Snapshot Current() => store.ReadSnapshotAsync().GetAwaiter().GetResult();
+            var pushed = Current().StreamId;
+
+            await store.AppendAsync(Envelope("other", new MessageProjectSnapshot(Guid.NewGuid(), ModelWithOneComposition())));
+
+            await WaitUntilAsync(() => Current().StreamId > pushed, 5000, () => $"last={peer.LastAppliedId}");
+            Assert.Equal(peer.LastAppliedId, Current().StreamId);
+        }
+
+        [Fact]
         public async Task TwoValueChanges_InOneWindow_CompactOnce()
         {
             var store = new WrappingSyncStore(new InMemorySyncStore());

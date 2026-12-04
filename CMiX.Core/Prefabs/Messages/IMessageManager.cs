@@ -5,7 +5,7 @@ using CMiX.Core.Networking.Messages;
 
 namespace CMiX.Core.Prefabs.Messages
 {
-    public interface IMessageManager : IMessage
+    public interface IMessageManager : IStructuralMessage
     {
 
     }

@@ -6,5 +6,5 @@ using CMiX.Core.Compositing;
 namespace CMiX.Core.Networking.Messages
 {
     // Push sends this with the full project, so running peers adopt it.
-    public record MessageProjectSnapshot(Guid ID, ProjectModel Model) : IMessage;
+    public record MessageProjectSnapshot(Guid ID, ProjectModel Model) : IStructuralMessage;
 }
