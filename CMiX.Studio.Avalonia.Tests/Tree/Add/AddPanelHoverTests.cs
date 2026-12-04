@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -16,6 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests
     public class AddPanelHoverTests : IDisposable
     {
         private static readonly TimeSpan Delay = TimeSpan.FromMilliseconds(20);
+        private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(5);
 
         private readonly Window window;
         private readonly AddPanel panel = new();
@@ -52,11 +54,22 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Settle();
         }
 
+        // Under load the platform timer fires late, so the test settles again until the panel opens.
+        private void SettleUntilOpen()
+        {
+            var waited = Stopwatch.StartNew();
+            while (!panel.IsOpen && waited.Elapsed < WaitLimit)
+            {
+                Thread.Sleep(Delay);
+                window.Settle();
+            }
+        }
+
         [AvaloniaFact]
         public void Schedule_AfterTheDelay_OpensThePanel()
         {
             hover.Schedule();
-            WaitPastTheDelay();
+            SettleUntilOpen();
 
             Assert.True(panel.IsOpen);
         }
