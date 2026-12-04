@@ -53,10 +53,10 @@ namespace CMiX.UI.Areas
             var tree = TreeOf(panel);
             var rows = SplitRows(panel, area);
             rows.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
-            var maximize = Row(MaximizeId, "Toggle Maximize Area", "Maximize", () =>tree.ToggleMaximizeArea(area));
+            var maximize = Row(MaximizeId, "Toggle Maximize Area", "Maximize", () => tree.ToggleMaximizeArea(area));
             maximize.InputGesture = panel.MaximizeGesture;
             rows.Add(maximize);
-            var close = Row(CloseId, "Close Area", "Close", () =>tree.CloseArea(area));
+            var close = Row(CloseId, "Close Area", "Close", () => tree.CloseArea(area));
             close.IsEnabled = tree.CanClose(area);
             MenuAnchor.SetReplacesData(close, true);
             rows.Add(close);
@@ -102,7 +102,7 @@ namespace CMiX.UI.Areas
             var least = ThemeResource.Get<double>(panel, PanelAreas.AreaMinSizeKey, 0);
             var splitVertical = Row(SplitVerticalId, "Vertical Split", "SplitVertical", () => panel.StartSplit(target!, SplitDirection.Horizontal));
             splitVertical.IsEnabled = CanSplit(panel, target, SplitDirection.Horizontal, least);
-            var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", "SplitHorizontal", () =>panel.StartSplit(target!, SplitDirection.Vertical));
+            var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", "SplitHorizontal", () => panel.StartSplit(target!, SplitDirection.Vertical));
             splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical, least);
             return new List<MenuItem> { splitVertical, splitHorizontal };
         }
