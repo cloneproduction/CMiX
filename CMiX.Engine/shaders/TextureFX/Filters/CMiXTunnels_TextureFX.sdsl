@@ -50,7 +50,8 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
     // xy is the read position before the repeat, z is the depth that the fog reads. p is the position from Center, 1 is half a composition height.
     float3 TunnelPosition(float2 p, float distance)
     {
-        float around = atan2(p.y, p.x) / 3.14159265 + Offset.Compute();
+        // The input wraps clockwise, as the old node with y down.
+        float around = atan2(-p.y, p.x) / 3.14159265 + Offset.Compute();
         switch (Kind)
         {
             case 1: // Cylinder

@@ -1230,7 +1230,7 @@ the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 Tunnels takes the position p of the pixel from Center, with 1 at half a composition height: 0 is the composition center
 and y points up, as the Transform. Angle turns the tunnel counterclockwise, in cycles. Kind Square reads along the
 tunnel at `Phase + 0.5 / r`, with `r = (p.x ^ 6 + p.y ^ 6) ^ (1 / (8 * Distance))`, and around it at
-`atan2(p.y, p.x) / pi + Offset`. Kind Cylinder does the same with `r = length(p) * (1 - Distance)`. Kind Fly reads a
+`atan2(-p.y, p.x) / pi + Offset`: the input wraps clockwise, as on the old node. Kind Cylinder does the same with `r = length(p) * (1 - Distance)`. Kind Fly reads a
 floor and a ceiling: x at `0.25 * p.x / abs(p.y) * Distance + Offset + 0.5`, y at `Phase + 0.25 / abs(p.y) * Distance`.
 The input repeats in the position math, so a tile is never wrapped. The fog mixes the linear color toward FogColor by
 `1 / (1 + 10 * FogDistance * (depth / Distance) ^ 2)`, with depth r, or `abs(p.y)` for Fly. Amount moves the read from
