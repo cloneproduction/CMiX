@@ -16,5 +16,8 @@ namespace CMiX.Core.Modulation.Modulators
         public GenericValueModel<int> BeatIndex { get; set; } = new(0);
         public BeatStepsModel BeatSteps { get; set; } = new();
         public PrefabManagerModel StepManager { get; set; } = new();
+
+        public GenericValueModel<float> Center { get; set; } = new(0.0f);
+        public GenericValueModel<float> Width { get; set; } = new(1.0f);
     }
 }

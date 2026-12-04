@@ -45,7 +45,9 @@ namespace CMiX.Core.Modulation.Modulators
         {
             var model = new BeatStepModulatorModel
             {
-                StepManager = (PrefabManagerModel)StepManager.ToModel()
+                StepManager = (PrefabManagerModel)StepManager.ToModel(),
+                Center = (GenericValueModel<float>)Center.ToModel(),
+                Width = (GenericValueModel<float>)Width.ToModel()
             };
             PopulateBeatModel(model);
             return model;
@@ -55,6 +57,8 @@ namespace CMiX.Core.Modulation.Modulators
         {
             var m = (BeatStepModulatorModel)model;
             LoadBeatModel(m);
+            Center.FromModel(m.Center);
+            Width.FromModel(m.Width);
 
             LoadManager(StepManager, m.StepManager);
         }

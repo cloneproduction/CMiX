@@ -21,8 +21,6 @@ namespace CMiX.Core.Tests
         // Values that ToModel does not write today, or that a load resolves to another value. The owner decides if they must.
         internal static readonly HashSet<string> UnsavedPaths = new(StringComparer.Ordinal)
         {
-            "BeatStepModulator.Center",
-            "BeatStepModulator.Width",
             // A load gives the default mapping when the saved ID is not a mapping of the project.
             "Composition.SelectedOutputMappingID",
             // LocalReflectionModel has no PrefabService key. The owner keeps its name, visibility and solo unsaved.
