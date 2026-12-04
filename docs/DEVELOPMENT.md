@@ -840,7 +840,9 @@ its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` 
 `NameToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `MainViewModel`.
 The host never leaves the window, so this binding, the focus and the attach hooks of the content stay. An area is never
 lower than the bar of its content, as in Blender, so the picker of the panel stays visible. The content sets
-`AreaLeastHeight.Value`: `PanelSide` sets it to the height of its bar. `PanelAreas` sets the `MinHeight` of each cell of a
+`AreaLeastHeight.Value`: `PanelSide` sets it in `MeasureOverride` to the measured height of its bar plus the outline of its
+surface. The measured size does not depend on the room of the area; the bounds do, and a value read from the bounds would
+follow the area down at every layout pass. `PanelAreas` sets the `MinHeight` of each cell of a
 stacked split to the least height of the area in that cell: the sum of the stacked areas and their edges, or the larger
 of two areas side by side. The width is free: a drag of an edge can close an area to nothing. A change of the tree rebuilds only the part
 of the grid layer that changed. A leaf that stays keeps its host and its control.

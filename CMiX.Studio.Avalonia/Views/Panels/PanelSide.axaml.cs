@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.UI.Areas;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -43,6 +44,17 @@ namespace CMiX.Studio.Avalonia.Views
         public PanelSide()
         {
             InitializeComponent();
+        }
+
+        // The area of the panel is never lower than the bar and the outline around it. The bar is measured with no
+        // limit on its height: a measure inside the room of the area would follow the area down at every layout pass.
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            bar.Measure(new Size(availableSize.Width, double.PositiveInfinity));
+            var least = bar.DesiredSize.Height + surface.BorderThickness.Top + surface.BorderThickness.Bottom;
+            var size = base.MeasureOverride(availableSize);
+            AreaLeastHeight.SetValue(this, least);
+            return size;
         }
     }
 }

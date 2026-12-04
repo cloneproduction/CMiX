@@ -506,5 +506,75 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(layerItem, window.FocusManager!.GetFocusedElement());
         }
+        // A drag of the edge far up, then layout passes as the pointer moves in the Studio.
+        private static void DragUp(Views.MainWindow window, GridSplitterEdge edge)
+        {
+            var start = edge.TranslatePoint(new Point(edge.Bounds.Width / 2, edge.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(start, MouseButton.Left);
+            window.MouseMove(start + new Vector(0, -2000), RawInputModifiers.LeftMouseButton);
+            window.MouseUp(start + new Vector(0, -2000), MouseButton.Left);
+            for (var pass = 0; pass < 5; pass++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+        }
+
+        // The area keeps its bar and the outline around it, and the picker is whole inside the area.
+        private static void AssertStopsAtTheBar(PanelAreas areas, AreaLeaf leaf, Grid grid)
+        {
+            var host = areas.HostOf(leaf)!;
+            var panel = (PanelSide)host.Child!;
+            var least = AreaLeastHeight.GetValue(panel);
+            var picker = panel.FindControl<ComboBox>("picker")!;
+            var pickerTop = picker.TranslatePoint(new Point(0, 0), host)!.Value.Y;
+
+            Assert.True(least > 0, $"The least height is {least}.");
+            Assert.Equal(least, grid.RowDefinitions[0].MinHeight);
+            Assert.True(host.Bounds.Height >= least - 0.5, $"The area is {host.Bounds.Height} high, the least height {least}.");
+            Assert.True(pickerTop >= 0 && pickerTop + picker.Bounds.Height <= host.Bounds.Height + 0.5, $"The picker is at {pickerTop}, {picker.Bounds.Height} high, in an area {host.Bounds.Height} high.");
+        }
+
+        [AvaloniaFact]
+        public void Drag_TheEdgeUnderTheTempoAreaUp_StopsAtTheBarOfTheTempoArea()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+            var root = (AreaSplit)viewModel.Areas.Root;
+            var edge = areas.EdgeOf(root)!;
+
+            DragUp(window, edge);
+
+            AssertStopsAtTheBar(areas, (AreaLeaf)root.First, (Grid)edge.Parent!);
+        }
+
+        // The split comes from the split mode, as in the Studio: a split row, then a click in the area.
+        [AvaloniaFact]
+        public void Drag_TheEdgeOfANewStackedSplitUp_StopsAtTheBarOfTheUpperArea()
+        {
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            var areas = window.FindControl<PanelAreas>("panelAreas")!;
+            var leaf = viewModel.Areas.Leaves()[1];
+            leaf.Key = ViewModels.PanelChoice.Tabs.Name;
+            TestServiceProviderFactory.Pump();
+            var host = areas.HostOf(leaf)!;
+            var center = host.TranslatePoint(new Point(host.Bounds.Width / 2, host.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(center);
+            TestServiceProviderFactory.Pump();
+            areas.StartSplit(leaf, SplitDirection.Vertical);
+            TestServiceProviderFactory.Pump();
+            window.MouseMove(center);
+            window.MouseDown(center, MouseButton.Left);
+            window.MouseUp(center, MouseButton.Left);
+            TestServiceProviderFactory.Pump();
+            window.UpdateLayout();
+            var split = Assert.IsType<AreaSplit>(((AreaSplit)((AreaSplit)viewModel.Areas.Root).Second).First);
+            var edge = areas.EdgeOf(split)!;
+
+            DragUp(window, edge);
+
+            Assert.Same(leaf, split.First);
+            AssertStopsAtTheBar(areas, leaf, (Grid)edge.Parent!);
+        }
     }
 }

@@ -7,7 +7,6 @@
     xmlns:StudioViewModels="clr-namespace:CMiX.Studio.Avalonia.ViewModels"
     x:Name="panelSide"
     ui:PopupOwner.IsEnabled="True"
-    ui:AreaLeastHeight.Value="{Binding #bar.Bounds.Height}"
     Classes="focuspanel">
 
     <!-- A panel of the window with a ComboBox at the top. The ComboBox shows the icon of what the panel shows. A click opens the list

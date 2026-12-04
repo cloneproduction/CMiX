@@ -142,13 +142,29 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void LeastHeight_OfAPanelSide_IsTheHeightOfItsBar()
+        public void LeastHeight_OfAPanelSide_IsTheMeasuredBarAndTheOutlineAroundIt()
         {
             var screen = Show(PanelChoice.Tabs);
             var bar = screen.Left.FindControl<Border>("bar")!;
+            var surface = screen.Left.FindControl<Border>("surface")!;
+            var outline = surface.BorderThickness.Top + surface.BorderThickness.Bottom;
 
-            Assert.True(bar.Bounds.Height > 0, $"The bar is {bar.Bounds.Height} high.");
-            Assert.Equal(bar.Bounds.Height, AreaLeastHeight.GetValue(screen.Left));
+            Assert.True(bar.DesiredSize.Height > 0, $"The bar is {bar.DesiredSize.Height} high.");
+            Assert.True(outline > 0, $"The outline is {outline} thick.");
+            Assert.Equal(bar.DesiredSize.Height + outline, AreaLeastHeight.GetValue(screen.Left));
+        }
+
+        // The room of the area clamps the bounds of the bar, not its measured size: the least height stays.
+        [AvaloniaFact]
+        public void LeastHeight_WhenTheAreaIsLowerThanTheBar_KeepsTheMeasuredHeight()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var least = AreaLeastHeight.GetValue(screen.Left);
+
+            screen.Left.Measure(new Size(400, least / 2));
+            screen.Left.Arrange(new Rect(0, 0, 400, least / 2));
+
+            Assert.Equal(least, AreaLeastHeight.GetValue(screen.Left));
         }
     }
 }
