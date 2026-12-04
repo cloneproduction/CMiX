@@ -22,9 +22,8 @@ namespace CMiX.Core.Modulation.Modulators
                                  Easing easing,
                                  BeatSteps beatSteps,
                                  PrefabManager stepManager,
-                                 UndoManager undoManager,
-                                 ControlRegistry registry)
-            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager, registry)
+                                 UndoManager undoManager)
+            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
         {
             StepManager = stepManager;
         }

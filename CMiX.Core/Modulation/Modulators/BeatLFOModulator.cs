@@ -19,9 +19,8 @@ namespace CMiX.Core.Modulation.Modulators
                                 Easing easing,
                                 Quantize quantize,
                                 BeatSteps beatSteps,
-                                UndoManager undoManager,
-                                ControlRegistry registry)
-            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager, registry)
+                                UndoManager undoManager)
+            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
         {
             Quantize = quantize;
         }

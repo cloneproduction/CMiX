@@ -14,16 +14,13 @@ namespace CMiX.Core.Modulation.Modulators
                                    GenericValue<float> offset,
                                    GenericValue<bool> step,
                                    GenericValue<float> resetValue,
-                                   CMiXButton reset,
-                                   ControlRegistry registry)
+                                   CMiXButton reset)
             : base(prefabService)
         {
             Offset = offset;
             Step = step;
             ResetValue = resetValue;
             Reset = reset;
-
-            registry.Register(this);
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {

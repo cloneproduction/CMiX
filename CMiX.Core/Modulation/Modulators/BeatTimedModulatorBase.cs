@@ -20,8 +20,7 @@ namespace CMiX.Core.Modulation.Modulators
                                          GenericValue<float> width,
                                          Easing easing,
                                          BeatSteps beatSteps,
-                                         UndoManager undoManager,
-                                         ControlRegistry registry)
+                                         UndoManager undoManager)
             : base(prefabService)
         {
             BeatIndex = beatIndex;
@@ -35,7 +34,6 @@ namespace CMiX.Core.Modulation.Modulators
             DivideCommand = new RelayCommand(Divide);
 
             _undoManager = undoManager;
-            registry.Register(this);
 
             _onBPMChanged = (s, e) =>
             {

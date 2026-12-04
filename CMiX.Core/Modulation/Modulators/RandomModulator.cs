@@ -11,15 +11,12 @@ namespace CMiX.Core.Modulation.Modulators
         public RandomModulator(PrefabService prefabService,
                                GenericValue<float> center,
                                GenericValue<float> width,
-                               GenericValue<int> seed,
-                               ControlRegistry registry)
+                               GenericValue<int> seed)
             : base(prefabService)
         {
             Center = center;
             Width = width;
             Seed = seed;
-
-            registry.Register(this);
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {

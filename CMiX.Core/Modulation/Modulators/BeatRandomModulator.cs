@@ -17,9 +17,8 @@ namespace CMiX.Core.Modulation.Modulators
                                    GenericValue<float> width,
                                    Easing easing,
                                    BeatSteps beatSteps,
-                                   UndoManager undoManager,
-                                   ControlRegistry registry)
-            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager, registry)
+                                   UndoManager undoManager)
+            : base(prefabService, masterBeat, beatIndex, center, width, easing, beatSteps, undoManager)
         {
         }
 

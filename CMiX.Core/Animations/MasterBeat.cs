@@ -15,8 +15,7 @@ namespace CMiX.Core.Animations
                           GenericValue<int> beatIndex,
                           GenericValue<bool> pause,
                           CMiXButton resync,
-                          UndoManager undoManager,
-                          ControlRegistry registry)
+                          UndoManager undoManager)
         {
             Index = index;
             Period = period;
@@ -43,8 +42,6 @@ namespace CMiX.Core.Animations
                 if (e.PropertyName == nameof(GenericValue<float>.Value))
                     OnPropertyChanged(nameof(BPM));
             };
-
-            registry.Register(this);
 
             Index.Activate();
             Period.Activate();

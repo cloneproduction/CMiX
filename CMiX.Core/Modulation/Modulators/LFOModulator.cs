@@ -13,16 +13,13 @@ namespace CMiX.Core.Modulation.Modulators
                             GenericValue<float> period,
                             FloatRange range,
                             GenericValue<WaveType> waveType,
-                            Quantize quantize,
-                            ControlRegistry registry)
+                            Quantize quantize)
             : base(prefabService)
         {
             Period = period;
             Range = range;
             WaveType = waveType;
             Quantize = quantize;
-
-            registry.Register(this);
         }
 
         public override IReadOnlyList<IModulatorOutput> Outputs { get; } = new IModulatorOutput[] {
