@@ -1211,9 +1211,9 @@ only the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 
 Kaleidoscope takes the position of the pixel from Center, in composition heights: 0 is the composition center and y
 points up, as the Transform. Rotation turns the mirrors counterclockwise, in cycles, and Zoom scales the read by
-`2 ^ -Zoom`. The position turns into the wedge that points up from Center, one of Count wedges, and mirrors across the
-middle of the wedge. Each of the Iterations folds after the first scales the position by `2 ^ -IterationZoom` about
-Center and mirrors the part beyond half a composition height back into the wedge. CellRotation turns the picture in the
+`2 ^ -Zoom`. The position turns into the wedge that points down from Center, as on the old node, one of Count wedges,
+and mirrors across the middle of the wedge. Each of the Iterations folds after the first scales the position by
+`2 ^ -IterationZoom` about Center and mirrors the part beyond FoldRadius composition heights back into the wedge. CellRotation turns the picture in the
 wedge, CellScale scales it, and CellOffset is the place of the input it shows, in composition heights from the
 composition center. A read past the edge mirrors back into the input in the position math, as a mirror sampler, so a
 tile is never wrapped. The map on Input 2 is a picture: its encoded red adds `MapFactors.x * red` to CellRotation and
@@ -1223,7 +1223,7 @@ the pins that it sets. The other pins keep their defaults. a is R.x / R.y.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Kaleidoscope | Amount 1. Count: Divisions of the old node (3). Center `(-a * Center.x, Center.y)` of the old node. Rotation and CellRotation: minus the values of the old node. Zoom `1 - 5 * Zoom` of the old node (-1.5 at its default). Iterations 1, or Iterations of the old node with IterationZoom `-0.1 * IterationZoom`. CellOffset `((2 * CellOffset.x - 1) * a, 1 - 2 * CellOffset.y)` of the old node: `(-a, 1)` at its default, the picture turned half a turn through the mirror. CellScale: CellScale of the old node. MapFactors `(-3 * ControlFactor.x, -ControlFactor.y, 2 * a * ControlFactor.z, -2 * ControlFactor.w)` of the old node | The wedges are round in composition heights: the old Aspect off stretched them with the view. The iterations scale about Center: the old loop scaled about a point off the center, so it did nothing at IterationZoom 0 and folded off center at other values. The map is read once at level 0 as an encoded picture, in place of a mip 1 in linear values, and an unconnected map changes nothing. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
+| Kaleidoscope | Amount 1. Count: Divisions of the old node (3). Center `(-a * Center.x, Center.y)` of the old node. Rotation and CellRotation: minus the values of the old node. Zoom `1 - 5 * Zoom` of the old node (-1.5 at its default). Iterations 1, or Iterations of the old node with IterationZoom `-0.1 * IterationZoom`. CellOffset `((2 * CellOffset.x - 1) * a, 1 - 2 * CellOffset.y)` of the old node: `(-a, 1)` at its default, the picture turned half a turn through the mirror. CellScale: CellScale of the old node. MapFactors `(-3 * ControlFactor.x, -ControlFactor.y, 2 * a * ControlFactor.z, -2 * ControlFactor.w)` of the old node | The wedges are round in composition heights: the old Aspect off stretched them with the view. The iterations scale about Center: the old loop scaled about a point off the center, so it folded off center at an IterationZoom other than 0. At IterationZoom 0 the old loop folded beyond half a composition width, that is FoldRadius `0.5 * a`. The map is read once at level 0 as an encoded picture, in place of a mip 1 in linear values, and an unconnected map changes nothing. The mirror is done in the position math: the old mirror sampler wrapped each tile on its own |
 
 ### Tunnels
 
