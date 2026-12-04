@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using CMiX.Core.Networking;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Core.Tests
 {
