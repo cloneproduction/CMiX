@@ -815,8 +815,8 @@ from Center over Radius, Kind Angular the angle around Center in cycles from Ang
 axis distances from Center over Radius. Center and Radius are in composition heights, so a circle is round on any
 composition. The position is a level: Gamma is `pow(saturate(t), 1 / Gamma)` on the encoded position, then Cycles and
 Phase repeat it as in GradientMap. A strip on Ramp gives the color at t, its alpha too. With no strip, the lerp from
-ColorA to ColorB runs on encoded colors and decodes at the end, and the alpha is the lerp of the two alphas. The old
-spectral lerp (GradientType Spectral) is a strip that the patch bakes. A row names only the pins that it sets. The
+ColorA to ColorB runs on encoded colors and decodes at the end, and the alpha is the lerp of the two alphas at
+`n ^ 2.2`, with n the repeated position, as on the old node. The old spectral lerp (GradientType Spectral) is a strip that the patch bakes. A row names only the pins that it sets. The
 other pins keep their defaults. g is the Gamma of the old node.
 
 | Preset | Pins | What differs |

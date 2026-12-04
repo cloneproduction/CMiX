@@ -96,6 +96,8 @@ shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradient
         float4 a = ColorA.Compute();
         float4 b = ColorB.Compute();
         float3 c = ToLinear(lerp(ToPerceptual(a.rgb), ToPerceptual(b.rgb), n));
-        return float4(c, lerp(a.a, b.a, n));
+
+        // The alpha is not encoded: its lerp runs at the decoded position, as the old node.
+        return float4(c, lerp(a.a, b.a, pow(n, 2.2)));
     }
 };
