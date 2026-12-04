@@ -27,13 +27,13 @@ namespace CMiX.Core.Prefabs.Managers
 
         public int IndexOf(IControl item) => Collection.ManagerData.Items.IndexOf(item);
 
-        public void Insert(IControl item, int index)
+        public void InsertItem(IControl item, int index)
         {
             Collection.InsertItem(item, index);
             SendAdd(item, IndexOf(item));
         }
 
-        public int Remove(IControl item)
+        public int RemoveItem(IControl item)
         {
             var index = Collection.RemoveItem(item);
             SendRemove(item, Collection.ManagerData.SelectedIndex);
@@ -58,22 +58,22 @@ namespace CMiX.Core.Prefabs.Managers
             SendClearSelection();
         }
 
-        public void AddFromModel(IControlModel model)
+        public void AddItemFromModel(IControlModel model)
         {
             Collection.AddItemFromModel(model);
             var item = Collection.ManagerData.SelectedItem;
             SendAdd(item, Collection.ManagerData.Items.IndexOf(item));
         }
 
-        public void Clear()
+        public void ClearItems()
         {
             var items = Collection.ManagerData.Items.ToList();
-            Collection.ClearAll();
+            Collection.ClearItems();
             foreach (var item in items)
                 SendRemove(item, -1);
         }
 
-        public void Release(IControl item) => OwnedControl.DisposeIfOrphaned(Collection.ControlRepository, item);
+        public void ReleaseItem(IControl item) => OwnedControl.DisposeIfOrphaned(Collection.ControlRepository, item);
 
         private void SendAdd(IControl item, int index) =>
             _messenger.SendMessage(new MessageAddItem(Collection.ManagerData.ID, item?.ToModel(), index));

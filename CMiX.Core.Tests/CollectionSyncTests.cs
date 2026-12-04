@@ -37,13 +37,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Insert_OfAnItem_PutsItInTheListAndSendsAdd()
+        public void InsertItem_OfAnItem_PutsItInTheListAndSendsAdd()
         {
             var (sync, sender, item) = Create();
             sync.Collection.RemoveItem(item);
             IItemList list = sync;
 
-            list.Insert(item, 0);
+            list.InsertItem(item, 0);
 
             Assert.Same(item, Assert.Single(sync.Collection.ManagerData.Items));
             var message = Assert.IsType<MessageAddItem>(Assert.Single(sender.Sent));
@@ -53,12 +53,12 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Remove_OfAnItem_TakesItOutAndSendsRemoveWithTheSelectedIndex()
+        public void RemoveItem_OfAnItem_TakesItOutAndSendsRemoveWithTheSelectedIndex()
         {
             var (sync, sender, item) = Create();
             IItemList list = sync;
 
-            var index = list.Remove(item);
+            var index = list.RemoveItem(item);
 
             Assert.Equal(0, index);
             Assert.Equal(0, list.Count);
@@ -110,13 +110,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void AddFromModel_OfAModel_AddsSelectsAndSendsAdd()
+        public void AddItemFromModel_OfAModel_AddsSelectsAndSendsAdd()
         {
             var (sync, sender, _) = Create();
             var model = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CheckerBoard)).ToModel();
             IItemList list = sync;
 
-            list.AddFromModel(model);
+            list.AddItemFromModel(model);
 
             Assert.Equal(2, list.Count);
             Assert.Equal(model.ID, list.SelectedItem.ID);
@@ -127,14 +127,14 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Clear_OfAListWithItems_EmptiesItAndSendsOneRemovePerItemWithIndexMinusOne()
+        public void ClearItems_OfAListWithItems_EmptiesItAndSendsOneRemovePerItemWithIndexMinusOne()
         {
             var (sync, sender, item) = Create();
             var second = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CheckerBoard));
             sync.Collection.InsertItem(second, 1);
             IItemList list = sync;
 
-            list.Clear();
+            list.ClearItems();
 
             Assert.Equal(0, list.Count);
             var messages = sender.Sent.Select(sent => Assert.IsType<MessageRemoveItem>(sent)).ToList();
@@ -144,13 +144,13 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
-        public void Release_OfAnItemInNoList_DisposesIt()
+        public void ReleaseItem_OfAnItemInNoList_DisposesIt()
         {
             var (sync, sender, _) = Create();
             var item = new DisposableControl();
             IItemList list = sync;
 
-            list.Release(item);
+            list.ReleaseItem(item);
 
             Assert.True(item.IsDisposed);
             Assert.Empty(sender.Sent);

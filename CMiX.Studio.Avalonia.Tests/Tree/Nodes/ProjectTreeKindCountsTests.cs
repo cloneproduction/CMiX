@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             scene.Layer.ModelEntityManager.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
             Assert.Contains(new KindCount(TreeCategory.Entity, 1), scene.LayerNode.KindCounts);
 
-            scene.Layer.ModelEntityManager.ClearAll();
+            scene.Layer.ModelEntityManager.ClearItems();
             Assert.DoesNotContain(scene.LayerNode.KindCounts, count => count.Category == TreeCategory.Entity);
         }
 

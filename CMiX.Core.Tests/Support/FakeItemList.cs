@@ -23,14 +23,14 @@ namespace CMiX.Core.Tests.Support
 
         public int IndexOf(IControl item) => Items.IndexOf(item);
 
-        public void Insert(IControl item, int index)
+        public void InsertItem(IControl item, int index)
         {
             Calls.Add($"Insert {index}");
             Items.Insert(Math.Min(index, Items.Count), item);
             SelectedItem = item;
         }
 
-        public int Remove(IControl item)
+        public int RemoveItem(IControl item)
         {
             Calls.Add("Remove");
             var index = Items.IndexOf(item);
@@ -65,16 +65,16 @@ namespace CMiX.Core.Tests.Support
             SelectedItem = null;
         }
 
-        public void AddFromModel(IControlModel model) => throw new NotSupportedException();
+        public void AddItemFromModel(IControlModel model) => throw new NotSupportedException();
 
-        public void Clear()
+        public void ClearItems()
         {
             Calls.Add("Clear");
             Items.Clear();
             SelectedItem = null;
         }
 
-        public void Release(IControl item)
+        public void ReleaseItem(IControl item)
         {
             Calls.Add("Release");
             Released.Add(item);

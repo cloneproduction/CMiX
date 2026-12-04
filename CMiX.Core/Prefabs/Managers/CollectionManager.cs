@@ -21,7 +21,7 @@ namespace CMiX.Core.Prefabs.Managers
         public ControlRepository ControlRepository { get; }
         private readonly ControlFactory _controlFactory;
 
-        public void ClearAll()
+        public void ClearItems()
         {
             foreach (var item in ManagerData.Items.ToList())
                 RemoveAndDispose(item);

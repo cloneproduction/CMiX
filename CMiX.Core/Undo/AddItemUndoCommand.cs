@@ -17,13 +17,13 @@ namespace CMiX.Core.Undo
             _index = index;
         }
 
-        protected override void Change() => List.Insert(_item, Math.Min(_index, List.Count));
+        protected override void Change() => List.InsertItem(_item, Math.Min(_index, List.Count));
 
-        protected override void ChangeBack() => List.Remove(_item);
+        protected override void ChangeBack() => List.RemoveItem(_item);
 
         public void Dispose()
         {
-            List.Release(_item);
+            List.ReleaseItem(_item);
         }
     }
 }

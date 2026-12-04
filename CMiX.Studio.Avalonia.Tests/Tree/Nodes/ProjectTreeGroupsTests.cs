@@ -145,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         {
             var scene = CreateScene();
 
-            scene.Composition.LayerManager.ClearAll();
+            scene.Composition.LayerManager.ClearItems();
 
             Assert.Equal(new[] { "Layers", "Filters", "Modifiers" }, Scene.Headers(scene.CompositionNode));
             Assert.Empty(Scene.LayersOf(scene.CompositionNode).Children);

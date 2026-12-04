@@ -74,7 +74,7 @@ namespace CMiX.Core.Compositing
         public void Reset()
         {
             OutputMappingManager.Reset();
-            RedisAddressRegistry.AddressManager.ClearAll();
+            RedisAddressRegistry.AddressManager.ClearItems();
             PrefabService.Name.Value = null;
             PrefabService.Visibility.Value = false;
             PrefabService.Solo.Value = false;
@@ -98,8 +98,8 @@ namespace CMiX.Core.Compositing
             IsLoading = true;
             try
             {
-                CompositionManager.ClearAll();
-                RedisAddressRegistry.AddressManager.ClearAll();
+                CompositionManager.ClearItems();
+                RedisAddressRegistry.AddressManager.ClearItems();
                 FromModel(model);
             }
             finally

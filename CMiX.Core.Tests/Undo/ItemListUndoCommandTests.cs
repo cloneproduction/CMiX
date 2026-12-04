@@ -100,9 +100,9 @@ namespace CMiX.Core.Tests.Undo
                 _index = index;
             }
 
-            protected override void Change() => List.Insert(_item, _index);
+            protected override void Change() => List.InsertItem(_item, _index);
 
-            protected override void ChangeBack() => List.Remove(_item);
+            protected override void ChangeBack() => List.RemoveItem(_item);
         }
 
         private sealed class RemoveStep : ItemListUndoCommand
@@ -112,9 +112,9 @@ namespace CMiX.Core.Tests.Undo
 
             public RemoveStep(IItemList list, IControl item) : base(list) => _item = item;
 
-            protected override void Change() => _index = List.Remove(_item);
+            protected override void Change() => _index = List.RemoveItem(_item);
 
-            protected override void ChangeBack() => List.Insert(_item, _index);
+            protected override void ChangeBack() => List.InsertItem(_item, _index);
         }
     }
 }

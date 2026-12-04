@@ -85,13 +85,13 @@ namespace CMiX.Studio.Avalonia.Session
         private void ClearLists()
         {
             foreach (var list in _lists)
-                list.ClearAll();
+                list.ClearItems();
         }
 
         // The undo clear comes last: it releases the removed controls that its commands still hold.
         public void ClearAll()
         {
-            _project.CompositionManager.ClearAll();
+            _project.CompositionManager.ClearItems();
             ClearLists();
             _project.Reset();
             _undoManager.Clear();

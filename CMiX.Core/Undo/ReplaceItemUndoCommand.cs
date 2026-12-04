@@ -32,18 +32,18 @@ namespace CMiX.Core.Undo
             var index = List.IndexOf(outgoing);
             if (index < 0) index = _index;
 
-            List.Remove(outgoing);
+            List.RemoveItem(outgoing);
 
             if (index > List.Count)
                 index = List.Count;
 
-            List.Insert(incoming, index);
+            List.InsertItem(incoming, index);
         }
 
         public void Dispose()
         {
-            List.Release(_previousItem);
-            List.Release(_newItem);
+            List.ReleaseItem(_previousItem);
+            List.ReleaseItem(_newItem);
         }
     }
 }

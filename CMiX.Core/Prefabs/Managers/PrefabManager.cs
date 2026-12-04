@@ -147,7 +147,7 @@ namespace CMiX.Core.Prefabs.Managers
             Run(new AddItemUndoCommand(_list, control, ManagerData.Items.Count));
         }
 
-        public void ClearAll() => _list.Clear();
+        public void ClearItems() => _list.ClearItems();
 
         public void AddItem(Type type)
         {
@@ -156,7 +156,7 @@ namespace CMiX.Core.Prefabs.Managers
             Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
         }
 
-        public void AddItemFromModel(IControlModel model) => _list.AddFromModel(model);
+        public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
 
         // Adds a deep copy right after the source, with new ids and the next free name, as one undo step.
         // A source that is not in this list gives a copy at the end of the list.
@@ -230,7 +230,7 @@ namespace CMiX.Core.Prefabs.Managers
         {
             Collection.ManagerData.Items.CollectionChanged -= OnItemsChanged;
             Collection.ManagerData.IdChanged -= OnManagerIdChanged;
-            ClearAll();
+            ClearItems();
         }
 
         public void RemoveEverywhere(IControl control)

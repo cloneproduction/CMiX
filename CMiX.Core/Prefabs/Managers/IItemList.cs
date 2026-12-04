@@ -15,10 +15,10 @@ namespace CMiX.Core.Prefabs.Managers
         int IndexOf(IControl item);
 
         // Inserts the item, then sends MessageAddItem with the real index of the item.
-        void Insert(IControl item, int index);
+        void InsertItem(IControl item, int index);
 
         // Removes the item, then sends MessageRemoveItem with the selected index. Returns the old index, or -1.
-        int Remove(IControl item);
+        int RemoveItem(IControl item);
 
         // Moves the item, then sends MessageMoveItem.
         void Move(int oldIndex, int newIndex);
@@ -30,12 +30,12 @@ namespace CMiX.Core.Prefabs.Managers
         void ClearSelection();
 
         // Adds a control from its model at the end, selects it, then sends MessageAddItem.
-        void AddFromModel(IControlModel model);
+        void AddItemFromModel(IControlModel model);
 
         // Removes every item, disposes the orphans, then sends one MessageRemoveItem per item with index -1.
-        void Clear();
+        void ClearItems();
 
         // Disposes the item when no list holds it.
-        void Release(IControl item);
+        void ReleaseItem(IControl item);
     }
 }
