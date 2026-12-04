@@ -7,9 +7,71 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    // The rows that Ctrl and Shift clicks of the tree add to the selected node.
+    // The selected node, its origin and the chain of lists it selects. The rows that Ctrl and Shift clicks of the tree add to it.
     public sealed partial class ProjectTree
     {
+        private TreeNode? selectedNode;
+        private bool selecting;
+
+        public TreeNode? SelectedNode
+        {
+            get => selectedNode;
+            set => Select(value, SelectionOrigin.Pointer);
+        }
+
+        public SelectionOrigin Origin { get; private set; } = SelectionOrigin.Program;
+
+        public bool RevealsSelection => Origin is SelectionOrigin.Program or SelectionOrigin.Peer;
+
+        // The origin is set before the change event.
+        public void Select(TreeNode? node, SelectionOrigin origin)
+        {
+            Origin = origin;
+            if (!SetProperty(ref selectedNode, node, nameof(SelectedNode)) || node == null || selecting)
+                return;
+
+            SelectChain(node);
+        }
+
+        // A click moves the cursor also when the row is already selected.
+        public void SelectByClick(TreeNode node)
+        {
+            Select(node, SelectionOrigin.Pointer);
+            CursorNode = node;
+        }
+
+        private void SelectChain(TreeNode node)
+        {
+            var chain = new List<TreeNode>();
+            for (var current = node; current != null; current = current.Parent)
+                chain.Insert(0, current);
+
+            selecting = true;
+            try
+            {
+                using (undoManager.Capture())
+                {
+                    foreach (var step in chain)
+                        if (step.Owner != null && step.Item != null)
+                            step.Owner.SelectedItem = step.Item;
+                }
+            }
+            finally
+            {
+                selecting = false;
+            }
+        }
+
+        void TreeNodeHost.SelectFromModel(TreeNode node)
+        {
+            if (selecting || ReferenceEquals(selectedNode, node))
+                return;
+
+            // The tree cannot tell a local list from a peer, so the origin is Program.
+            Origin = SelectionOrigin.Program;
+            SetProperty(ref selectedNode, node, nameof(SelectedNode));
+        }
+
         private IReadOnlyList<TreeNode> selectedNodes = Array.Empty<TreeNode>();
         private TreeNode? selectionAnchor;
         private bool isSelectingWithSet;

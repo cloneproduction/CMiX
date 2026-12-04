@@ -230,5 +230,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             RemoveItemCommand.NotifyCanExecuteChanged();
             RenameSelectedCommand.NotifyCanExecuteChanged();
         }
+
+        [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
+        public void FocusTree() => Views.ActiveView()?.FocusTree();
+
+        public event EventHandler? SearchFocusRequested;
     }
 }

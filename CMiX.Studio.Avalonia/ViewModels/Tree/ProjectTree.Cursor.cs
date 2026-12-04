@@ -11,9 +11,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
     public sealed partial class ProjectTree
     {
-        private TreeNode? selectedNode;
-        private bool selecting;
-
         public TreeNode? TargetNode => CursorNode ?? selectedNode;
 
         // It does not select the chain: no undo step and no wire message.
@@ -108,12 +105,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             RefreshCommands();
         }
 
-        public TreeNode? SelectedNode
-        {
-            get => selectedNode;
-            set => Select(value, SelectionOrigin.Pointer);
-        }
-
         // Only Tree.Inspect and a middle click set it: a selection never moves the inspector.
         public TreeNode? InspectedNode
         {
@@ -134,59 +125,6 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private TreeNode? inspectedNode;
 
         public void Inspect(TreeNode? node) => InspectedNode = node;
-
-        public SelectionOrigin Origin { get; private set; } = SelectionOrigin.Program;
-
-        public bool RevealsSelection => Origin is SelectionOrigin.Program or SelectionOrigin.Peer;
-
-        // The origin is set before the change event.
-        public void Select(TreeNode? node, SelectionOrigin origin)
-        {
-            Origin = origin;
-            if (!SetProperty(ref selectedNode, node, nameof(SelectedNode)) || node == null || selecting)
-                return;
-
-            SelectChain(node);
-        }
-
-        // A click moves the cursor also when the row is already selected.
-        public void SelectByClick(TreeNode node)
-        {
-            Select(node, SelectionOrigin.Pointer);
-            CursorNode = node;
-        }
-
-        private void SelectChain(TreeNode node)
-        {
-            var chain = new List<TreeNode>();
-            for (var current = node; current != null; current = current.Parent)
-                chain.Insert(0, current);
-
-            selecting = true;
-            try
-            {
-                using (undoManager.Capture())
-                {
-                    foreach (var step in chain)
-                        if (step.Owner != null && step.Item != null)
-                            step.Owner.SelectedItem = step.Item;
-                }
-            }
-            finally
-            {
-                selecting = false;
-            }
-        }
-
-        void TreeNodeHost.SelectFromModel(TreeNode node)
-        {
-            if (selecting || ReferenceEquals(selectedNode, node))
-                return;
-
-            // The tree cannot tell a local list from a peer, so the origin is Program.
-            Origin = SelectionOrigin.Program;
-            SetProperty(ref selectedNode, node, nameof(SelectedNode));
-        }
 
         private bool IsTop(TreeNode? node) => node == null || ReferenceEquals(node, root) || ReferenceEquals(node.Parent, root);
 
