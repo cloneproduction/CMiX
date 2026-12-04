@@ -762,7 +762,7 @@ their defaults. Z is the Z of the old node, s its Seed.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Noise | Scale 4. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind |
+| Noise | Scale 4. Offset: the Offset of the old node times Scale. Time Z. ColorA (0, 0, 0, 0) | The old perlin went from -1 to 1, so the lower half clipped to ColorA; the new noise goes from 0 to 1. The cells are square in place of 4 by 4 per composition. The lerp of the colors is encoded. Type valueNoise is Kind Value; the other types of the old node have no Kind. The old Offset was in UV before Scale. The integer hash replaces the hash of the old node, so the random pattern is another one |
 | Grain_Source | Kind White. Seed s. ColorB (0, 1, 0, 1) | The integer hash of the composition texel replaces the sine hash of the UV, so the grain is the same on every machine and the same in every tile. One hash replaces the luma of three. Time steps the grain |
 
 ### Fbm
@@ -791,9 +791,10 @@ The old Size is cells per composition, so Scale is Size.y. The old Time was in r
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Voronoi_Border | Output Border. w 2 LineWidth, f 2 LineFade. ColorA the old ColorB, ColorB the old ColorA | The line is where the two nearest points are at the same distance: the second distance less the first is about twice the old distance to the border, so it works with every Metric. The integer hash replaces the sine hash, so the points are the same on every machine |
-| Voronoi_Dots | Output Distance. w PointSize, f PointFade. ColorA the old ColorB, ColorB the old ColorA | The dot is round on any composition: the cells are square. The integer hash replaces the sine hash |
-| Voronoi_Inside | Output Inside. Inside: the old Inside / 12.57. InsideFade 1 | The rings go from 0 to 1. The old value grew without a limit with InsideFade and went below 0, and the old defaults gave a flat ColorB |
+| Voronoi_Border | Output Border. w 2 LineWidth, f 2 LineFade. ColorA the old ColorB, ColorB the old ColorA | The line is where the two nearest points are at the same distance: the second distance less the first is about twice the old distance to the border, so it works with every Metric. The integer hash replaces the sine hash, so the points are the same on every machine. The edge is a linear ramp in place of the old smoothstep. The old points moved over the whole cell on ellipses: the new points turn on a circle of 0.25 cell |
+| Voronoi_Chebyshev | Metric Chebyshev. Output Border. w, f, ColorA and ColorB as Voronoi_Border | The Chebyshev mode of the old node, with the corrections of Voronoi_Border |
+| Voronoi_Dots | Output Distance. w PointSize, f PointFade. ColorA the old ColorB, ColorB the old ColorA | The dot is round on any composition: the cells are square. The integer hash replaces the sine hash. The edge is a linear ramp in place of the old smoothstep. The old points moved over the whole cell on ellipses: the new points turn on a circle of 0.25 cell |
+| Voronoi_Inside | Output Inside. Inside: the old Inside / 12.57. InsideFade 1. ColorA the old ColorB, ColorB the old ColorA | The rings go from 0 to 1. The old value grew without a limit with InsideFade and went below 0, and the old defaults gave a flat ColorB |
 
 ### Grid
 
@@ -807,8 +808,8 @@ other pins keep their defaults. R is `CompositionResolution`.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Square | Size R.y / Scale.y. Line `(1 - SquareSize) * Size`. ColorA the old SquareColor, ColorB the old BackgroundColor | The squares are the cells between wide lines. The cells are square on any composition, and a cell center is at the composition center. Softness 1 replaces the hard step |
-| Hex | Size `1.732 * R.y / CellCount.y`. Stagger 0.5. Row Height 0.866. Line `2 * CellSize * R.y / CellCount.y` | The cells are regular hexagons on any composition: the old Aspect pin had no effect. The old default CellSize 5 covered every cell with the background; the new default shows the lines |
+| Square | Size R.y / Scale.y. Line `(1 - SquareSize) * Size`. ColorA the old SquareColor, ColorB the old BackgroundColor | The squares are the cells between wide lines. The cells are square on any composition, and a cell center is at the composition center. Softness 1 replaces the hard step. The alpha is the lerp of the two alphas: the old alpha was the alpha of SquareColor everywhere |
+| Hex | Size `1.732 * R.y / CellCount.y`. Stagger 0.5. Row Height 0.866. Line `2 * CellSize * R.y / CellCount.y`. ColorA the old CellColor, ColorB the old BackgroundColor. Softness 0 | The cells are regular hexagons on any composition: the old Aspect pin had no effect. The old default CellSize 5 covered every cell with the background; the new default shows the lines. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
 
 ### Gradient
 
@@ -824,9 +825,9 @@ other pins keep their defaults. g is the Gamma of the old node.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Gradient | Kind Linear. Orientation Horizontal when isHorizontal, else Vertical. Gamma `2.2 / g` (1 at the old default 2.2). ColorA From, ColorB To. GradientType Spectral: Ramp the strip baked with the spectral lerp from From to To | The lerp on encoded colors replaces the lerp on linear colors after a pow 2.2, so the ramp is even for every pair of colors. The position is clamped before the pow: the old pow of a negative position gave a black NaN band outside the ramp |
-| AddonHalo | Kind Radial. Radius OuterRadius. Gamma `(1 - g) / g` (1 at the old default 0.5). ColorA HaloColor, ColorB BackgroundColor. HaloType Smooth, InnerRadius above 0 or GradientType Spectral: Ramp the strip baked from HaloColor to BackgroundColor with the smoothstep, HaloColor up to InnerRadius / OuterRadius, or the spectral lerp | The aspect comes from `CompositionResolution` in place of `ViewSize`, so the halo is round and the same on every tile. Center and Transform move it. With a strip, Gamma acts before the smoothstep in place of after: the same at Gamma 1 |
-| AddonHalo_Gradient | Kind Radial. Radius OuterRadius. Gamma as AddonHalo. Ramp the strip baked from HaloColor to BackgroundColor along the curve of the red channel of GradientTexture at the row GradientY | One read of the strip gives the color in place of a read of a curve and a lerp of two colors. Gamma acts before the curve in place of after: the same at Gamma 1. The old node had no Transform |
+| Gradient | Kind Linear. Orientation Horizontal when isHorizontal, else Vertical. Gamma `2.2 / g` (1 at the old default 2.2). ColorA From, ColorB To. GradientType Spectral: Ramp the strip baked with the spectral lerp from From to To | The lerp on encoded colors replaces the lerp on linear colors after a pow 2.2, so the ramp is even for every pair of colors. The position is clamped before the pow: the old pow of a negative position gave a black NaN band outside the ramp. The turn of Transform keeps the composition aspect: the old Transform turned with no aspect, so a turn sheared a wide picture |
+| AddonHalo | Kind Radial. Radius OuterRadius. Gamma `2.2 * (1 - g) / g` (2.2 at the old default 0.5). ColorA HaloColor, ColorB BackgroundColor. HaloType Smooth, InnerRadius above 0 or GradientType Spectral: Ramp the strip baked from HaloColor to BackgroundColor with the smoothstep, HaloColor up to InnerRadius / OuterRadius, or the spectral lerp | The aspect comes from `CompositionResolution` in place of `ViewSize`, so the halo is round and the same on every tile. Center and Transform move it. With a strip, Gamma acts before the smoothstep in place of after: the same at Gamma 1 |
+| AddonHalo_Gradient | Kind Radial. Radius OuterRadius. Gamma as AddonHalo. Ramp the strip baked from HaloColor to BackgroundColor along the curve of the red channel of GradientTexture at the row GradientY, with HaloColor up to InnerRadius / OuterRadius and the spectral lerp for GradientType Spectral, as AddonHalo | One read of the strip gives the color in place of a read of a curve and a lerp of two colors. Gamma acts before the curve in place of after: the same at Gamma 1. The old node had no Transform |
 
 ### Rectangle
 
@@ -938,7 +939,7 @@ defaults. c is the Contrast of the old node.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| BubbleNoise | Scale: Frequency of the old node (3.5). Time `0.35 * Time` of the old node. Bias `0.5 + c / 2` (0.575 at the old default), Contrast: set by eye. ColorA BackgroundColor, ColorB BubbleColor | The cells are square in composition heights: the old node had Frequency cells per composition width and per composition height. The value is clamped to 0 to 1 and the lerp runs on encoded colors: the old lerp ran on linear colors with a value up to about 2, so the bubbles extrapolated past BubbleColor. The integer hash replaces the permutation of the old noise. Softness sets the tap distance, and 0 makes the node five times cheaper |
+| BubbleNoise | Scale: Frequency of the old node (3.5). Time `0.35 * Time` of the old node. Contrast 3.33. Bias `c / 2 + (3.33 - 1) / 2` (1.24 at the old default). ColorA BackgroundColor, ColorB BubbleColor | The cells are square in composition heights: the old node had Frequency cells per composition width and per composition height. The value is clamped to 0 to 1 and the lerp runs on encoded colors: the old lerp ran on linear colors with a value up to about 2, so the bubbles extrapolated past BubbleColor. The integer hash replaces the permutation of the old noise. Softness sets the tap distance, and 0 makes the node five times cheaper. The old octave amplitude was 2.2, the new one 1.155: Contrast 3.33 gives the old range, and Bias `c / 2 + (Contrast - 1) / 2` keeps the old level at any Contrast. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
 
 ### Liquish
 
@@ -964,7 +965,7 @@ names only the pins that it sets. The other pins keep their defaults. R is `Comp
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Checkerboard | Size `R.x / CellCount.x` of the old node (240 at the old default on 1920 by 1080). RowHeight `(R.y / CellCount.y) / Size` (0.5625). Softness 0. ColorA Black, ColorB White | The cells have a size in composition texels, so the default cells are square on any composition: the old CellCount gave cells 1.78 times wider than high on 16:9. Softness gives an antialiased edge, also with a turn of Transform |
+| Checkerboard | Size `R.x / CellCount.x` of the old node (240 at the old default on 1920 by 1080). RowHeight `(R.y / CellCount.y) / Size` (0.5625). Softness 0. ColorA Black, ColorB White | The cells have a size in composition texels, so the default cells are square on any composition: the old CellCount gave cells 1.78 times wider than high on 16:9. Softness gives an antialiased edge, also with a turn of Transform. Four cells meet at the composition center: at an odd CellCount the board moves by half a cell. The turn of Transform keeps the composition aspect: the old Transform turned with no aspect, so a turn sheared a wide picture |
 
 ### LEDPanel
 
@@ -1488,7 +1489,7 @@ the pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Voronoise | Scale: Size.y of the old node (24). Jitter: Voronoi of the old node. Blur: Blur of the old node. ColorA (0, 0, 0, 0) | The cells are square in composition heights, and the integer hash replaces the sine hash, so the cells are the same on every machine: the old Size gave Size.x cells per composition width, so the cells stretched on a wide composition. The colors lerp on encoded values. Jitter 0 puts a point on the cell center in place of the cell corner, so the cells move by half a cell. Time moves the points: the old node had no Time |
+| Voronoise | Scale: Size.y of the old node (24). Jitter: Voronoi of the old node. Blur: Blur of the old node. ColorA (0, 0, 0, 0) | The cells are square in composition heights, and the integer hash replaces the sine hash, so the cells are the same on every machine: the old Size gave Size.x cells per composition width, so the cells stretched on a wide composition. The colors lerp on encoded values. Jitter 0 puts a point on the cell center in place of the cell corner, so the cells move by half a cell. Time moves the points: the old node had no Time. The turn of Transform keeps the composition aspect: the old Transform turned with no aspect, so a turn sheared a wide picture |
 
 ### Plasma
 
@@ -1500,7 +1501,7 @@ Noise. A row names only the pins that it sets. The other pins keep their default
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Plasma | Time, Frequency (FrequencyA, FrequencyB) of the old node. ColorA (0, 0, 0, 0) | The position is in composition heights, so the plasma does not stretch on a wide composition: the old position was the UV of the texture. The colors lerp on encoded values in place of linear values |
+| Plasma | Time, Frequency (FrequencyA, FrequencyB) of the old node. ColorA (0, 0, 0, 0) | The position is in composition heights, so the plasma does not stretch on a wide composition: the old position was the UV of the texture. The colors lerp on encoded values in place of linear values. The turn of Transform keeps the composition aspect: the old Transform turned with no aspect, so a turn sheared a wide picture |
 
 ### QuasiCrystal
 
@@ -1512,7 +1513,7 @@ it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| QuasiCrystal | Scale `Scale.y * 100 / 6.283` of the old node (56 at the old default). Time: Time / 6.283 of the old node. Waves: N of the old node. ColorA the old ColorB, ColorB the old ColorA | The waves are round in composition heights: the old Scale was per composition width in x, so the crystal stretched on a wide composition. The fold takes the floor, so a negative sum folds too: the old `%` kept the sign and gave negative values. The old `+ i` of each wave is gone: it inverted the picture when the sum of 0 to N - 1 was odd, for example at N 3. Waves is a whole number, so the loop count is fixed |
+| QuasiCrystal | Scale `Scale.y * 100 / 6.283` of the old node (56 at the old default). Time: Time / 6.283 of the old node. Waves: N of the old node. ColorA and ColorB of the old node, swapped when `N (N - 1) / 2` is odd | The waves are round in composition heights: the old Scale was per composition width in x, so the crystal stretched on a wide composition. The fold takes the floor, so a negative sum folds too: the old `%` kept the sign and gave negative values. The old `+ i` of each wave is gone: it inverted the picture when the sum of 0 to N - 1 was odd, for example at N 3, so the colors swap only then. Waves is a whole number, so the loop count is fixed. The old file wrote with `[DontConvertToSRgbOnWrite]`, and the new file does not: a live check shows whether this changed the old output |
 
 ### Neurons
 
@@ -1538,7 +1539,7 @@ Noise: ColorA outside the set, ColorB inside. A row names only the pins that it 
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| AddonMandelbrot | Zoom `16 * Zoom + 2` of the old node (10 at the old default). Center: the point that the old Transform put at the composition center. Iterations, Control and Morph of the old node. ColorA BackgroundColor, ColorB Color | The plane has the composition aspect, so the set does not stretch on a wide composition: the old Aspect pin did nothing. The imaginary axis points up: the old one pointed down, so a Julia set shows mirrored. The escape test is `abs(z) > 2`: the old test `z > 2` stopped only on a positive real or imaginary part. The colors lerp on encoded values, and the alpha is the lerp of the two alphas in place of 1. The old Transform was all zeros by default, so the old default showed one flat color |
+| AddonMandelbrot | Zoom `16 * Zoom + 2` of the old node (10 at the old default). Center: the point that the old Transform put at the composition center. Iterations, Control and Morph of the old node. ColorA BackgroundColor, ColorB Color | The plane has the composition aspect, so the set does not stretch on a wide composition: the old Aspect pin did nothing. The imaginary axis points up: the old one pointed down, so a Julia set shows mirrored. The escape test is `abs(z) > 2`: the old test `z > 2` stopped only on a positive real or imaginary part. The colors lerp on encoded values, and the alpha is the lerp of the two alphas in place of 1. The old Transform was all zeros by default, so the old default showed one flat color. The scale and the turn of the old Transform have no pin: Zoom and Center take its place |
 
 ### Electricity
 
