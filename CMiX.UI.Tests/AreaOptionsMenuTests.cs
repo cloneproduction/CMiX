@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Areas;
+using CMiX.UI.Controls;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
@@ -165,6 +166,39 @@ namespace CMiX.UI.Tests
             Assert.Equal("Join Left", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
             Assert.Equal("Join Right", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
             Assert.True(MenuAnchor.GetIsAnchor(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId)));
+        }
+
+        private static string?[] IconKeysOf(System.Collections.IEnumerable rows) =>
+            rows.OfType<MenuItem>().Where(row => MenuAnchor.GetId(row) != null).Select(row => (row.Icon as AppIcon)?.IconKey).ToArray();
+
+        [AvaloniaFact]
+        public void Open_AHorizontalSplit_GivesEveryRowItsIcon()
+        {
+            using var areas = Show();
+
+            var menu = Open(areas, areas.Root);
+
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinLeft", "JoinRight", "Swap" }, IconKeysOf(menu.ItemsSource!));
+        }
+
+        [AvaloniaFact]
+        public void Open_AVerticalSplit_GivesTheJoinRowsTheUpAndDownIcons()
+        {
+            using var areas = Show();
+
+            var menu = Open(areas, areas.Inner);
+
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinUp", "JoinDown", "Swap" }, IconKeysOf(menu.ItemsSource!));
+        }
+
+        [AvaloniaFact]
+        public void BuildForArea_AnArea_GivesEveryRowItsIcon()
+        {
+            using var areas = Show();
+
+            var menu = OpenArea(areas, areas.Inspector);
+
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "Maximize", "Close" }, IconKeysOf(menu.ItemsSource!));
         }
 
         [AvaloniaFact]

@@ -33,9 +33,9 @@ namespace CMiX.UI.Areas
             AddRows(builder, SplitRows(panel, panel.AreaUnderPointer));
             builder.Line();
             // A join removes an area, as Close Area does.
-            MenuAnchor.SetReplacesData(builder.Action(JoinFirstId, JoinWord(split, AreaSide.First), () => Run(() => tree.JoinArea(split, AreaSide.First))), true);
-            MenuAnchor.SetReplacesData(builder.Action(JoinSecondId, JoinWord(split, AreaSide.Second), () => Run(() => tree.JoinArea(split, AreaSide.Second))), true);
-            builder.Action(SwapId, "Swap Areas", () => Run(() => tree.SwapAreas(split)));
+            MenuAnchor.SetReplacesData(builder.Action(JoinFirstId, JoinRow(JoinFirstId, tree, split, AreaSide.First)), true);
+            MenuAnchor.SetReplacesData(builder.Action(JoinSecondId, JoinRow(JoinSecondId, tree, split, AreaSide.Second)), true);
+            builder.Action(SwapId, Row(SwapId, "Swap Areas", "Swap", () => tree.SwapAreas(split)));
             return builder.Build();
         }
 
@@ -53,10 +53,10 @@ namespace CMiX.UI.Areas
             var tree = TreeOf(panel);
             var rows = SplitRows(panel, area);
             rows.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
-            var maximize = Row(MaximizeId, "Toggle Maximize Area", () => tree.ToggleMaximizeArea(area));
+            var maximize = Row(MaximizeId, "Toggle Maximize Area", "Maximize", () =>tree.ToggleMaximizeArea(area));
             maximize.InputGesture = panel.MaximizeGesture;
             rows.Add(maximize);
-            var close = Row(CloseId, "Close Area", () => tree.CloseArea(area));
+            var close = Row(CloseId, "Close Area", "Close", () =>tree.CloseArea(area));
             close.IsEnabled = tree.CanClose(area);
             MenuAnchor.SetReplacesData(close, true);
             rows.Add(close);
@@ -78,9 +78,9 @@ namespace CMiX.UI.Areas
             }
         }
 
-        private static MenuItem Row(string id, string header, Action change)
+        private static MenuItem Row(string id, string header, string iconKey, Action change)
         {
-            var row = new MenuItem { Header = header };
+            var row = MenuItemIcon.Set(new MenuItem { Header = header }, iconKey);
             MenuAnchor.SetId(row, id);
             row.Click += (_, _) => Run(change);
             return row;
@@ -100,32 +100,39 @@ namespace CMiX.UI.Areas
         private static List<MenuItem> SplitRows(PanelAreas panel, AreaLeaf? target)
         {
             var least = ThemeResource.Get<double>(panel, PanelAreas.AreaMinSizeKey, 0);
-            var splitVertical = Row(SplitVerticalId, "Vertical Split", () => panel.StartSplit(target!, SplitDirection.Horizontal));
+            var splitVertical = Row(SplitVerticalId, "Vertical Split", "SplitVertical", () => panel.StartSplit(target!, SplitDirection.Horizontal));
             splitVertical.IsEnabled = CanSplit(panel, target, SplitDirection.Horizontal, least);
-            var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", () => panel.StartSplit(target!, SplitDirection.Vertical));
+            var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", "SplitHorizontal", () =>panel.StartSplit(target!, SplitDirection.Vertical));
             splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical, least);
             return new List<MenuItem> { splitVertical, splitHorizontal };
         }
 
+        // The header "Join Left" has the icon key "JoinLeft".
+        private static MenuItem JoinRow(string id, AreaTree tree, AreaSplit split, AreaSide keep)
+        {
+            var side = JoinSide(split, keep);
+            return Row(id, "Join " + side, "Join" + side, () => tree.JoinArea(split, keep));
+        }
+
         // The side that a join keeps grows over the other side.
-        private static string JoinWord(AreaSplit split, AreaSide keep)
+        private static string JoinSide(AreaSplit split, AreaSide keep)
         {
             if (split.Direction == SplitDirection.Horizontal)
             {
                 if (keep == AreaSide.First)
                 {
-                    return "Join Left";
+                    return "Left";
                 }
 
-                return "Join Right";
+                return "Right";
             }
 
             if (keep == AreaSide.First)
             {
-                return "Join Up";
+                return "Up";
             }
 
-            return "Join Down";
+            return "Down";
         }
 
         // An area can split when it is shown and each new area gets the least size of an area.
