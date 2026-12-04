@@ -1,14 +1,12 @@
+using CMiX.Core.Assets;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Studio.Avalonia.FileDrop;
-using CMiX.Studio.Avalonia.Session;
-using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using CMiX.Core.Tests.Support;
 using Image = CMiX.Core.Texturing.Sources.Image;
 
-namespace CMiX.Studio.Avalonia.Tests.FileDrop
+namespace CMiX.Core.Tests
 {
     // The rules of a dropped path for a texture list.
     public class PathDropRulesTests : IDisposable
@@ -52,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             var textures = provider.GetRequiredService<PrefabManager>();
             var path = temp.File("one.png");
 
-            provider.GetRequiredService<PathDropRules>().AddTexture(textures, path);
+            service.AddTexture(textures, path);
 
             var image = Assert.IsType<Image>(Assert.Single(textures.ManagerData.Items));
             Assert.Equal(path, image.AssetSelector.Asset.FilePath);

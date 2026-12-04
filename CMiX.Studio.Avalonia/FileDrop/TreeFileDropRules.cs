@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;

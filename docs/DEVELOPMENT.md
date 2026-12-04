@@ -111,7 +111,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
 - `Settings`: the files of the user: `studio-settings.json` and the shortcut file. `Settings/Theme` reads `theme.json`.
 - `Session`: the running project: load, save, unsaved changes.
-- `FileDrop`: the files that the user drops from disk: the rules (`PathDropRules`, `TreeFileDropRules`) and the drop behaviors.
+- `FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
 - `ViewModels`: the classes that a view binds.
 - `Adapters`: the types that give a Core object to CMiX.UI: `ManagerReorder`, `RampEditSync`, `StrokeUndoScope`, `ValueDragOfEditor`.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.

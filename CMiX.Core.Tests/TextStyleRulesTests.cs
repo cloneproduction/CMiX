@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Texturing.Sources;
-using CMiX.Studio.Avalonia.Views;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Core.Tests
 {
     public class TextStyleRulesTests
     {

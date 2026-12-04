@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using Avalonia;
+using CMiX.Core.Assets;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.FileDrop;

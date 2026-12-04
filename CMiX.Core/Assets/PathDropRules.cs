@@ -4,13 +4,12 @@
 using System;
 using System.IO;
 using CMiX.Core;
-using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Studio.Avalonia.FileDrop
+namespace CMiX.Core.Assets
 {
     // Turns a dropped file or folder into an item of a list. The entity slot, the texture slot and the project tree
     // use these rules.
@@ -45,7 +44,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
         public bool AcceptsTexture(string path) => TextureTypeOf(path) != null;
 
         // The texture source type of the path, or null when the path gives no texture.
-        public Type? TextureTypeOf(string path) => Classify(path) switch
+        public Type TextureTypeOf(string path) => Classify(path) switch
         {
             Kind.ImageFolder => typeof(SequencePlayer),
             Kind.Image => typeof(CMiX.Core.Texturing.Sources.Image),

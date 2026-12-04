@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         public void Drop_ATextFileThatIsTooLarge_AddsNothing()
         {
             var (entities, _, dropper) = Show();
-            var path = temp.File("big.txt", new string('a', (int)Studio.Avalonia.FileDrop.PathDropRules.MaxTextBytes + 1));
+            var path = temp.File("big.txt", new string('a', (int)PathDropRules.MaxTextBytes + 1));
 
             dropper.Drop(new[] { path });
 
