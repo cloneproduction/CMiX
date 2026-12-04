@@ -12,14 +12,14 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    file static class SceneOfB
-    {
-        public static Layer LayerOfB(this Scene scene) => (Layer)scene.B.LayerManager.ManagerData.Items[0];
-    }
-
     // The rules for a drag in the project tree: the same type in the same list, a layer to another composition.
     public class TreeDropRulesTests
     {
+        private static class SceneOfB
+        {
+            public static Layer LayerOfB(Scene scene) => (Layer)scene.B.LayerManager.ManagerData.Items[0];
+        }
+
         private readonly TreeDropRules service = new();
 
         [Fact]
@@ -340,7 +340,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(outcome.Moved);
             Assert.Same(scene.LayerOfA(1), Assert.Single(outcome.Blocking));
             Assert.Contains(entity, scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
-            Assert.Empty(scene.LayerOfB().ModelEntityManager.ManagerData.Items);
+            Assert.Empty(SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
             var text = service.DescribeBlock(source, target, outcome.Blocking);
             Assert.Contains("also used by other layers", text);
             Assert.Contains($"\"{scene.LayerOfA(1).PrefabService.Name.Value}\"", text);
@@ -518,7 +518,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var outcome = service.Drop(source, layerRow, DropPosition.Inside);
 
             Assert.True(outcome.Moved);
-            Assert.Same(entity, Assert.Single(scene.LayerOfB().ModelEntityManager.ManagerData.Items));
+            Assert.Same(entity, Assert.Single(SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items));
             Assert.Empty(scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         }
 

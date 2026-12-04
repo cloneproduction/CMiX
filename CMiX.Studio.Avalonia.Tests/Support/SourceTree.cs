@@ -10,6 +10,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
     {
         private static readonly string[] Projects = { "CMiX.Studio.Avalonia", "CMiX.UI" };
         private static readonly string[] CSharpProjects = { "CMiX.Studio.Avalonia", "CMiX.UI", "CMiX.Core" };
+        private static readonly string[] CSharpTestProjects = { "CMiX.Studio.Avalonia.Tests", "CMiX.UI.Tests", "CMiX.Core.Tests" };
 
         // The compiler writes the path of this file into the test assembly. The tests then find the source files
         // from any output folder, not only from a folder under the project.
@@ -30,6 +31,9 @@ namespace CMiX.Studio.Avalonia.Tests.Support
 
         // Every C# file of the Studio, of CMiX.UI and of CMiX.Core, without the build folders.
         public static IEnumerable<string> CSharpFiles() => FilesOf(CSharpProjects, "*.cs");
+
+        // Every C# file of CSharpFiles and of the three test projects, without the build folders.
+        public static IEnumerable<string> CSharpFilesWithTests() => FilesOf(CSharpProjects.Concat(CSharpTestProjects), "*.cs");
 
         private static IEnumerable<string> FilesOf(IEnumerable<string> projects, string pattern)
         {

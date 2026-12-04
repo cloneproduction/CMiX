@@ -50,6 +50,14 @@ namespace CMiX.Studio.Avalonia.Tests
         // Take an entry out when the type has its own file. The test fails for an entry that no longer matches anything.
         private static readonly (string File, string Type, string Reason)[] Allowed =
         {
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Alpha", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Beta", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Gamma", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Delta", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Epsilon", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Zeta", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "DialogMessage", "the locator test needs types in several namespaces"),
+            ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Same", "the locator test needs types in several namespaces"),
         };
 
         private readonly ITestOutputHelper output;
@@ -68,7 +76,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         private static List<FileScan> ScanAll() =>
-            SourceTree.CSharpFiles()
+            SourceTree.CSharpFilesWithTests()
                 .Where(f => !GeneratedEndings.Any(ending => f.EndsWith(ending, StringComparison.Ordinal)))
                 .Select(f => Scan(Relative(f), File.ReadAllText(f)))
                 .ToList();
@@ -258,7 +266,7 @@ namespace CMiX.Studio.Avalonia.Tests
             while (quote + quotes < source.Length && source[quote + quotes] == '"')
                 quotes++;
 
-            if (quotes >= 3)
+            if (!verbatim && quotes >= 3)
                 return IndexAfter(source, new string('"', quotes), quote + quotes);
 
             var j = quote + 1;
