@@ -77,8 +77,6 @@ namespace CMiX.Studio.Avalonia.Views
                     e.Handled = true;
                     break;
                 case Key.Escape:
-                    Grab.Cancel();
-                    e.Handled = true;
                     break;
                 case Key.E:
                     // Tree.Expand goes on to the key binding.

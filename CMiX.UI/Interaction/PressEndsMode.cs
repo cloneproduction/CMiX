@@ -13,6 +13,7 @@ using CMiX.UI.Search;
 namespace CMiX.UI.Interaction
 {
     // A right press anywhere cancels the mode and is taken. A left press outside the owner and its SearchScope commits the mode and goes on.
+    // In a mode of StartTakingClick, Escape cancels the mode and is taken.
     public sealed class PressEndsMode : IDisposable
     {
         private enum LeftPress
@@ -25,6 +26,7 @@ namespace CMiX.UI.Interaction
         private readonly IModeTemporary _mode;
         private readonly LeftPress _leftPress;
         private WindowPress? _press;
+        private TopLevel? _escapeKeys;
 
         private PressEndsMode(Control owner, IModeTemporary mode, LeftPress leftPress)
         {
@@ -37,7 +39,12 @@ namespace CMiX.UI.Interaction
         public static PressEndsMode? Start(Control owner, IModeTemporary mode) => Hook(owner, mode, LeftPress.CommitsOutside);
 
         // A left press anywhere commits the mode and is taken, so the drop click of a grab selects nothing. Gives null when the owner is not in a window.
-        public static PressEndsMode? StartTakingClick(Control owner, IModeTemporary mode) => Hook(owner, mode, LeftPress.CommitsAndIsTaken);
+        public static PressEndsMode? StartTakingClick(Control owner, IModeTemporary mode)
+        {
+            var ends = Hook(owner, mode, LeftPress.CommitsAndIsTaken);
+            ends?.HookEscape();
+            return ends;
+        }
 
         private static PressEndsMode? Hook(Control owner, IModeTemporary mode, LeftPress leftPress)
         {
@@ -50,10 +57,27 @@ namespace CMiX.UI.Interaction
             return ends;
         }
 
+        private void HookEscape()
+        {
+            _escapeKeys = _press!.TopLevel;
+            _escapeKeys.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        }
+
         public void Dispose()
         {
             _press?.Dispose();
             _press = null;
+            _escapeKeys?.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
+            _escapeKeys = null;
+        }
+
+        private void OnKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || !_mode.IsInMode)
+                return;
+
+            _mode.CancelMode();
+            e.Handled = true;
         }
 
         private void OnPressed(object? sender, PointerPressedEventArgs e)

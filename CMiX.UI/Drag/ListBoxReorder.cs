@@ -255,7 +255,6 @@ namespace CMiX.UI.Drag
             private readonly IPointer pointer;
             private Point position;
             private PressEndsMode? pressEnds;
-            private TopLevel? window;
             private bool ended;
 
             private ReorderDrag(ItemsControl listBox, IReorderTarget target, int sourceIndex, IPointer pointer, Point position)
@@ -271,8 +270,6 @@ namespace CMiX.UI.Drag
             {
                 var drag = new ReorderDrag(listBox, target, sourceIndex, pointer, position);
                 drag.pressEnds = PressEndsMode.StartTakingClick(listBox, drag);
-                drag.window = TopLevel.GetTopLevel(listBox);
-                drag.window?.AddHandler(InputElement.KeyDownEvent, drag.OnKeyDownTunnel, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
                 return drag;
             }
 
@@ -315,15 +312,6 @@ namespace CMiX.UI.Drag
                 End();
             }
 
-            private void OnKeyDownTunnel(object? sender, KeyEventArgs e)
-            {
-                if (e.Key != Key.Escape)
-                    return;
-
-                CancelMode();
-                e.Handled = true;
-            }
-
             // The release of the capture comes back as a capture lost, which then does nothing.
             private void End()
             {
@@ -331,8 +319,6 @@ namespace CMiX.UI.Drag
                 listBox.ClearValue(DragProperty);
                 pressEnds?.Dispose();
                 pressEnds = null;
-                window?.RemoveHandler(InputElement.KeyDownEvent, OnKeyDownTunnel);
-                window = null;
                 HideIndicator(listBox);
                 listBox.Cursor = null;
                 target.DragHandleIsPressed = false;

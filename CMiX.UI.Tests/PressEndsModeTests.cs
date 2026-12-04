@@ -184,6 +184,58 @@ namespace CMiX.UI.Tests
             Assert.False(scene.Menu.ContextMenu!.IsOpen);
         }
 
+        private static bool PressEscape(Window window)
+        {
+            var handled = false;
+            void Watch(object? sender, KeyEventArgs e) => handled = e.Handled;
+            window.AddHandler(InputElement.KeyDownEvent, Watch, RoutingStrategies.Bubble, handledEventsToo: true);
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Dispatcher.UIThread.RunJobs();
+            window.RemoveHandler(InputElement.KeyDownEvent, Watch);
+            return handled;
+        }
+
+        [AvaloniaFact]
+        public void Escape_DuringAMode_CancelsIt()
+        {
+            var scene = new Scene();
+            var mode = new FakeMode();
+            using var ends = PressEndsMode.StartTakingClick(scene.Owner, mode);
+
+            var handled = PressEscape(scene.Window);
+
+            Assert.Equal(1, mode.Cancels);
+            Assert.Equal(0, mode.Commits);
+            Assert.True(handled);
+        }
+
+        [AvaloniaFact]
+        public void Escape_DuringATypingMode_LeavesItToTheBox()
+        {
+            var scene = new Scene();
+            var mode = new FakeMode();
+            using var ends = PressEndsMode.Start(scene.Owner, mode);
+
+            var handled = PressEscape(scene.Window);
+
+            Assert.Equal(0, mode.Cancels);
+            Assert.False(handled);
+        }
+
+        [AvaloniaFact]
+        public void Dispose_Escape_DoesNothing()
+        {
+            var scene = new Scene();
+            var mode = new FakeMode();
+            var ends = PressEndsMode.StartTakingClick(scene.Owner, mode)!;
+            ends.Dispose();
+
+            var handled = PressEscape(scene.Window);
+
+            Assert.Equal(0, mode.Cancels);
+            Assert.False(handled);
+        }
+
         [AvaloniaFact]
         public void Start_NotInMode_PressDoesNothing()
         {

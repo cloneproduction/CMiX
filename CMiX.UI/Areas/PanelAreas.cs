@@ -70,7 +70,6 @@ namespace CMiX.UI.Areas
         private Point? lastPointer;
         private AreaSplitMode? splitMode;
         private PressEndsMode? splitPress;
-        private TopLevel? splitKeys;
 
         public PanelAreas()
         {
@@ -154,12 +153,6 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            var topLevel = TopLevel.GetTopLevel(this);
-            if (topLevel == null)
-            {
-                return;
-            }
-
             var mode = new AreaSplitMode(this, area, direction, host.Bounds, GetValue(AreaMinSizeTokenProperty));
             var press = PressEndsMode.StartTakingClick(host, mode);
             if (press == null)
@@ -169,8 +162,6 @@ namespace CMiX.UI.Areas
 
             splitMode = mode;
             splitPress = press;
-            splitKeys = topLevel;
-            topLevel.AddHandler(KeyDownEvent, OnSplitKeyDown, RoutingStrategies.Tunnel);
             mode.MoveTo(lastPointer ?? host.Bounds.Center);
             splitLine.IsVisible = true;
             InvalidateArrange();
@@ -185,23 +176,10 @@ namespace CMiX.UI.Areas
             }
 
             splitPress?.Dispose();
-            splitKeys?.RemoveHandler(KeyDownEvent, OnSplitKeyDown);
             splitMode = null;
             splitPress = null;
-            splitKeys = null;
             splitLine.IsVisible = false;
             InvalidateArrange();
-        }
-
-        private void OnSplitKeyDown(object? sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Escape || splitMode == null)
-            {
-                return;
-            }
-
-            splitMode.CancelMode();
-            e.Handled = true;
         }
 
         // The content can handle a move, so the panel reads it on the way in.

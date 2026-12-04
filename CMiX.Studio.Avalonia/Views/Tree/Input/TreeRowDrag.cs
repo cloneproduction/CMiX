@@ -45,7 +45,6 @@ namespace CMiX.Studio.Avalonia.Views
             Scroller.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Bubble, handledEventsToo: true);
             Scroller.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
             Scroller.AddHandler(InputElement.PointerCaptureLostEvent, OnPointerCaptureLost);
-            Scroller.AddHandler(InputElement.KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel);
             Scroller.AddHandler(InputElement.PointerWheelChangedEvent, OnPointerWheel, RoutingStrategies.Tunnel);
             Scroller.ScrollChanged += OnScrollChanged;
         }
@@ -57,7 +56,6 @@ namespace CMiX.Studio.Avalonia.Views
             Scroller.RemoveHandler(InputElement.PointerMovedEvent, OnPointerMoved);
             Scroller.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
             Scroller.RemoveHandler(InputElement.PointerCaptureLostEvent, OnPointerCaptureLost);
-            Scroller.RemoveHandler(InputElement.KeyDownEvent, OnKeyDownTunnel);
             Scroller.RemoveHandler(InputElement.PointerWheelChangedEvent, OnPointerWheel);
             Scroller.ScrollChanged -= OnScrollChanged;
             Session.Ended -= OnSessionEnded;
@@ -146,15 +144,6 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => Cancel();
-
-        private void OnKeyDownTunnel(object? sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Escape || !IsDragging)
-                return;
-
-            Cancel();
-            e.Handled = true;
-        }
 
         // The release of the capture comes back as a capture lost, which then does nothing.
         private void OnSessionEnded(object? sender, EventArgs e)

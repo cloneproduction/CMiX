@@ -66,6 +66,12 @@ namespace CMiX.UI.Tests
                 Dispatcher.UIThread.RunJobs();
             }
 
+            public void Escape()
+            {
+                Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+                Dispatcher.UIThread.RunJobs();
+            }
+
             public void Dispose()
             {
                 InteractionHost.BeginDragHandler = _saved;
@@ -133,6 +139,26 @@ namespace CMiX.UI.Tests
             Assert.NotEqual(0, drag.Value);
 
             scene.RightClick(40);
+            scene.MoveTo(60);
+            scene.Up(60);
+
+            Assert.Equal(0, drag.Value);
+            Assert.DoesNotContain(":pressed", drag.Classes);
+            Assert.False(drag.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void Escape_DuringADrag_RestoresThePressValue()
+        {
+            var drag = NewDragValue();
+            using var scene = new Scene(drag, "borderValueDisplay");
+
+            scene.Down();
+            scene.MoveTo(20);
+            scene.MoveTo(40);
+            Assert.NotEqual(0, drag.Value);
+
+            scene.Escape();
             scene.MoveTo(60);
             scene.Up(60);
 
