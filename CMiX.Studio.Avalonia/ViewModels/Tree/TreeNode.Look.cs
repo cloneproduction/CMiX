@@ -1,0 +1,109 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Studio.Avalonia.Tree.Drag;
+using CMiX.Studio.Avalonia.Tree.Drop;
+using CMiX.UI.Search;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace CMiX.Studio.Avalonia.ViewModels.Tree
+{
+    // The look of the row: the fade of a new row, the cursor, the drag and the search.
+    public sealed partial class TreeNode
+    {
+        // A row that the user added after the load. It fades in.
+        public bool IsFresh { get; private set; }
+
+        [ObservableProperty]
+        private bool isCursor;
+
+        [ObservableProperty]
+        private bool isInspected;
+
+        [ObservableProperty]
+        private bool isOnCursorBranch;
+
+        internal static void MarkCursorBranch(TreeNode? cursor)
+        {
+            for (var parent = cursor?.Parent; parent != null; parent = parent.Parent)
+                parent.IsOnCursorBranch = true;
+        }
+
+        internal static void ClearCursorBranch(TreeNode? cursor)
+        {
+            for (var parent = cursor?.Parent; parent != null; parent = parent.Parent)
+                parent.IsOnCursorBranch = false;
+        }
+
+        // A blocked row takes the kind but refuses the node by a rule. Its tooltip gives the reason.
+        private bool hasDropTargetBelow;
+        private string? dropBlockReason;
+
+        public bool HasDropTargetBelow { get => hasDropTargetBelow; private set => SetProperty(ref hasDropTargetBelow, value); }
+
+        public string? DropBlockReason { get => dropBlockReason; private set => SetProperty(ref dropBlockReason, value); }
+        public bool IsDropBlocked => DropBlockReason != null;
+
+        internal void ShowDragLook(DragLook look)
+        {
+            var wasBlocked = IsDropBlocked;
+            HasDropTargetBelow = look.HasTargetBelow;
+            DropBlockReason = look.BlockReason;
+            if (wasBlocked != IsDropBlocked)
+                OnPropertyChanged(nameof(IsDropBlocked));
+        }
+
+        internal void ClearDragLook() => ShowDragLook(DragLook.None);
+
+        // The type name as the Add panel shows it, so a renamed item is found by its type.
+        private readonly string? kindLabel;
+
+        private bool isSearchMatch;
+        private bool hasSearchMatchBelow;
+
+        public bool IsSearchMatch
+        {
+            get => isSearchMatch;
+            private set
+            {
+                if (SetProperty(ref isSearchMatch, value))
+                    OnPropertyChanged(nameof(IsSearchParent));
+            }
+        }
+
+        public bool HasSearchMatchBelow
+        {
+            get => hasSearchMatchBelow;
+            internal set
+            {
+                if (SetProperty(ref hasSearchMatchBelow, value))
+                    OnPropertyChanged(nameof(IsSearchParent));
+            }
+        }
+
+        // True only during a search, because HasSearchMatchBelow is false outside a search.
+        public bool IsSearchParent => HasSearchMatchBelow && !IsSearchMatch;
+
+        // The search text that the row draws in its name, or null when the row is not a match.
+        private string? searchHighlight;
+
+        public string? SearchHighlight { get => searchHighlight; private set => SetProperty(ref searchHighlight, value); }
+
+        internal void ShowSearchLook(string text)
+        {
+            var start = SearchRules.IndexOfMatch(text, Header);
+            IsSearchMatch = start >= 0 || SearchRules.Matches(text, kindLabel);
+            if (IsSearchMatch)
+                SearchHighlight = text;
+            else
+                SearchHighlight = null;
+        }
+
+        internal void ClearSearchLook()
+        {
+            IsSearchMatch = false;
+            HasSearchMatchBelow = false;
+            SearchHighlight = null;
+        }
+    }
+}
