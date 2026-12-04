@@ -32,7 +32,7 @@ namespace CMiX.Core.Networking
         private bool _afterFirstConnect;
         // True while the follower recovery runs. Read and written with Volatile.
         private bool _recovering;
-        private string _activity;
+        private SyncPhase? _activity;
         // The last store reason the peer showed. A clear must not wipe another message.
         private string _storeError = string.Empty;
 
@@ -93,6 +93,7 @@ namespace CMiX.Core.Networking
             OnPropertyChanged(nameof(Options));
             OnPropertyChanged(nameof(Name));
             OnPropertyChanged(nameof(Role));
+            OnPropertyChanged(nameof(Phase));
             OnPropertyChanged(nameof(Status));
 
             _runTask = Task.Run(() => RunAsync(run), run.Cts.Token);
@@ -157,6 +158,7 @@ namespace CMiX.Core.Networking
                 IsConnected = false;
                 IsJoined = false;
                 Peers.Clear();
+                OnPropertyChanged(nameof(Phase));
                 OnPropertyChanged(nameof(Status));
             });
         }
@@ -252,9 +254,10 @@ namespace CMiX.Core.Networking
             }
         }
 
-        private Task SetActivityAsync(string activity) => DispatchAsync(() =>
+        private Task SetActivityAsync(SyncPhase? activity) => DispatchAsync(() =>
         {
             _activity = activity;
+            OnPropertyChanged(nameof(Phase));
             OnPropertyChanged(nameof(Status));
         });
 

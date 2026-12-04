@@ -5,15 +5,16 @@ using System;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
+using CMiX.Core.Networking;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The text of the connect button from SyncPeer.Status.
-    public sealed class SyncStatusConnectTextConverter : IValueConverter
+    // The text of the connect button from SyncPeer.Phase.
+    public sealed class SyncPhaseToConnectTextConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            return value as string == "Connecting" ? "Connecting..." : "Connect";
+            return value is SyncPhase.Connecting ? "Connecting..." : "Connect";
         }
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

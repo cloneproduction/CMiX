@@ -54,6 +54,7 @@ namespace CMiX.Core.Networking
                     ClearStoreError();
                 else
                     ShowStoreError(reason);
+                OnPropertyChanged(nameof(Phase));
                 OnPropertyChanged(nameof(Status));
 
                 // A compaction that threw while the store was down is not retried by itself.

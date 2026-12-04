@@ -46,7 +46,7 @@ namespace CMiX.Core.Networking
             // A check queued after a join does nothing.
             if (IsJoined) return;
 
-            await SetActivityAsync("Checking").ConfigureAwait(false);
+            await SetActivityAsync(SyncPhase.Checking).ConfigureAwait(false);
             var result = await EvaluateStartAsync(run.Store).ConfigureAwait(false);
             if (!IsCurrent(run)) return;
 

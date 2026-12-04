@@ -72,7 +72,7 @@ namespace CMiX.Core.Networking
         private async Task RejoinLockedAsync(SyncRun run)
         {
             await StopFollowerAsync(run).ConfigureAwait(false);
-            await SetActivityAsync("Joining").ConfigureAwait(false);
+            await SetActivityAsync(SyncPhase.Joining).ConfigureAwait(false);
 
             var snapshotId = await run.Store.ReadSnapshotIdAsync().ConfigureAwait(false);
             if (!IsCurrent(run)) return;
@@ -94,7 +94,7 @@ namespace CMiX.Core.Networking
         private async Task AdoptStoreAsync(SyncRun run)
         {
             await StopFollowerAsync(run).ConfigureAwait(false);
-            await SetActivityAsync("Joining").ConfigureAwait(false);
+            await SetActivityAsync(SyncPhase.Joining).ConfigureAwait(false);
             await ApplyStoreStateAsync(run).ConfigureAwait(false);
         }
 
@@ -197,7 +197,7 @@ namespace CMiX.Core.Networking
         private async Task PushLockedAsync(SyncRun run)
         {
             await StopFollowerAsync(run).ConfigureAwait(false);
-            await SetActivityAsync("Pushing").ConfigureAwait(false);
+            await SetActivityAsync(SyncPhase.Pushing).ConfigureAwait(false);
             await PushCoreAsync(run).ConfigureAwait(false);
             if (!IsCurrent(run)) return;
 

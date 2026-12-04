@@ -16,7 +16,7 @@
          Pending (.connecting, gray) means a connect or reconnect attempt is in progress, so a momentary red
          does not read as a failure.
          Consumers bind Classes.connected to IsConnected, Classes.unsynced to !IsInSync and Classes.connecting to
-         the Status text through SyncStatusIsConnecting; .connecting wins over the others. -->
+         the Phase through SyncPhaseToIsConnecting; .connecting wins over the others. -->
     <ControlTheme x:Key="EllipseSyncConnection" TargetType="Ellipse">
         <Setter Property="Fill" Value="{DynamicResource StatusDisconnectedBrush}" />
         <Style Selector="^.connected">

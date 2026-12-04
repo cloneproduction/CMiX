@@ -59,11 +59,11 @@ namespace CMiX.Core.Networking
         public event EventHandler SnapshotApplied;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Status))]
+        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status))]
         private bool _isConnected;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Status))]
+        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status))]
         private bool _isJoined;
 
         [ObservableProperty]
@@ -95,10 +95,12 @@ namespace CMiX.Core.Networking
 
         public bool IsInSync => IsConnected && IsJoined && LastAppliedId == TailId;
 
-        public string Status =>
-            _run == null ? "Not started" :
-            !IsConnected ? (_wasConnected ? "Reconnecting" : "Connecting") :
-            _activity != null ? _activity :
-            !IsJoined ? "Not in sync" : "Connected";
+        public SyncPhase Phase =>
+            _run == null ? SyncPhase.NotStarted :
+            !IsConnected ? (_wasConnected ? SyncPhase.Reconnecting : SyncPhase.Connecting) :
+            _activity != null ? _activity.Value :
+            !IsJoined ? SyncPhase.NotInSync : SyncPhase.Connected;
+
+        public string Status => SyncPhaseText.Of(Phase);
     }
 }

@@ -18,7 +18,7 @@
             VerticalAlignment="Center"
             Classes.connected="{Binding IsConnected}"
             Classes.unsynced="{Binding !IsInSync}"
-            Classes.connecting="{Binding Status, Converter={StaticResource SyncStatusIsConnecting}}"
+            Classes.connecting="{Binding Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
             Theme="{StaticResource EllipseSyncConnection}" />
         <TextBlock
             Name="connectionText"

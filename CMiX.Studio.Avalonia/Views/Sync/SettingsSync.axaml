@@ -20,7 +20,7 @@
                         Height="{DynamicResource IndicatorSize}"
                         Classes.connected="{Binding Peer.IsConnected}"
                         Classes.unsynced="{Binding !Peer.IsInSync}"
-                        Classes.connecting="{Binding Peer.Status, Converter={StaticResource SyncStatusIsConnecting}}"
+                        Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
                         Theme="{StaticResource EllipseSyncConnection}" />
                     <TextBlock
                         Text="{Binding Peer.Status}" />
@@ -136,7 +136,7 @@
                     <Button
                         x:Name="connectButton"
                         Command="{Binding ConnectCommand}"
-                        Content="{Binding Peer.Status, Converter={StaticResource SyncStatusConnectText}}" />
+                        Content="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToConnectText}}" />
                     <Button
                         Click="CancelConnection_Click"
                         Content="Cancel" />

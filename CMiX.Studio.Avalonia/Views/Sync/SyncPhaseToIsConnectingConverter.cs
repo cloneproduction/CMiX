@@ -5,17 +5,17 @@ using System;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
+using CMiX.Core.Networking;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // True while SyncPeer.Status reports a connect attempt. The status indicator uses it for its
+    // True while SyncPeer.Phase is a connect attempt. The status indicator uses it for its
     // .connecting class, because SyncPeer has no boolean for this state.
-    public sealed class SyncStatusIsConnectingConverter : IValueConverter
+    public sealed class SyncPhaseToIsConnectingConverter : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            var status = value as string;
-            return status is "Connecting" or "Reconnecting";
+            return value is SyncPhase.Connecting or SyncPhase.Reconnecting;
         }
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

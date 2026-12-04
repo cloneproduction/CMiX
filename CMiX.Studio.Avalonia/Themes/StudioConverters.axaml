@@ -9,8 +9,8 @@
     <Beat:MultiPeriodToBeatAnimationConverter x:Key="MultiPeriodToBeatAnimation" />
     <Modulation:ModulatorStateToBrushConverter x:Key="ModulatorStateToBrush" />
     <Modulation:ModulatorToToolTipConverter x:Key="ModulatorToToolTip" />
-    <Views:SyncStatusIsConnectingConverter x:Key="SyncStatusIsConnecting" />
-    <Views:SyncStatusConnectTextConverter x:Key="SyncStatusConnectText" />
+    <Views:SyncPhaseToIsConnectingConverter x:Key="SyncPhaseToIsConnecting" />
+    <Views:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
     <Views:PeerSyncStateConverter x:Key="PeerSyncState" />
     <Views:NameToPanelChoiceConverter x:Key="NameToPanelChoice" />
 

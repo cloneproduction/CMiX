@@ -49,6 +49,7 @@ namespace CMiX.Core.Networking
                 await DispatchCurrentAsync(run, () =>
                 {
                     IsConnected = store.IsConnected;
+                    OnPropertyChanged(nameof(Phase));
                     OnPropertyChanged(nameof(Status));
                 }).ConfigureAwait(false);
                 if (!IsCurrent(run)) return;
