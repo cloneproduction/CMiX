@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             public Button ButtonOf(string name) => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == name);
 
             public ToolbarProjectTree Toolbar => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First();
-            public AddPanel Panel => View.MenuAddPanel;
+            public PanelAdd Panel => View.MenuAddPanel;
 
             // The headers of the groups in the panel of the Add button.
             public string[] GroupHeaders() => Panel.List.Groups!.Select(group => group.Header).ToArray();
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.True(screen.Panel.IsOpen);
             Assert.Equal(new[] { "Layer", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
-            Assert.Equal(AddPanel.Title, screen.Panel.ShownTitle);
+            Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
 
@@ -212,7 +212,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.True(screen.Panel.IsOpen);
             Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
-            Assert.Equal(AddPanel.Title, screen.Panel.ShownTitle);
+            Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
             Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         }
@@ -248,21 +248,21 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             var origin = button.TranslatePoint(new Point(0, 0), screen.Window)!.Value;
             var box = screen.CardBox();
-            Assert.Same(screen.View.Context.AddPanel, screen.Toolbar.Panel);
+            Assert.Same(screen.View.Context.PanelAdd, screen.Toolbar.Panel);
             Assert.True(screen.Panel.IsOpen);
             Assert.True(screen.View.Context.IsMenuOpen);
-            Assert.Equal(AddPanel.Title, screen.Panel.ShownTitle);
+            Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(origin.X, box.X, 0.51);
             Assert.Equal(origin.Y + button.Bounds.Height + Stitched, box.Y, 0.51);
             Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(screen.Panel.Card));
             Assert.False(screen.Panel.Card.ShowsTip);
         }
 
-        private static Control PartOf(AddPanel panel, string name) =>
+        private static Control PartOf(PanelAdd panel, string name) =>
             panel.List.GetVisualDescendants().OfType<Control>().First(control => control.Name == name);
 
         // A key goes to the focused element of the panel, as the keyboard sends it.
-        private static void KeyOnPanelFocus(AddPanel panel, RoutedEventArgs e)
+        private static void KeyOnPanelFocus(PanelAdd panel, RoutedEventArgs e)
         {
             var focused = TopLevel.GetTopLevel(panel.List)!.FocusManager!.GetFocusedElement() as Interactive;
             Assert.NotNull(focused);
@@ -270,7 +270,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static void PressOnPanelFocus(AddPanel panel, Key key) =>
+        private static void PressOnPanelFocus(PanelAdd panel, Key key) =>
             KeyOnPanelFocus(panel, new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
 
         // The + opens the panel with no search field, as the Add menu in the header of the Blender 3D view. The rows start under the title.

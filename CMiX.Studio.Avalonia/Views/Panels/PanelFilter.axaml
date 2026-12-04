@@ -50,17 +50,17 @@
             
             </ui:ExpanderIndented>
 
-          <Controls:ModifierManager
+          <Controls:ListCardModifier
             Caption="Add Modulator"
             Category="Modulator"
             PanelBackground="{DynamicResource SurfaceCardBrush}"
             DataContext="{Binding ModulatorManager}">
-            <Controls:ModifierManager.AddContent>
+            <Controls:ListCardModifier.AddContent>
 
               <Panels:PanelAddTypes Interface="{x:Type Modulators:IModulator}" />
 
-            </Controls:ModifierManager.AddContent>
-          </Controls:ModifierManager>
+            </Controls:ListCardModifier.AddContent>
+          </Controls:ListCardModifier>
 
         </StackPanel>
       

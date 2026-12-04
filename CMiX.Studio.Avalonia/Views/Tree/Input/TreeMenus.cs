@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private Control Host => Context.Scroller;
 
-        private AddPanel AddPanel => Context.AddPanel;
+        private PanelAdd PanelAdd => Context.PanelAdd;
 
         private TreeRowReveal Reveal => Part<TreeRowReveal>();
 
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Views
                 row = Reveal.ShownRowOf(node);
 
             var anchor = PopupAnchor.Point(ShortcutPoint(row), null, Host);
-            AddPanel.Open(PopupPlace.UnderCursor, anchor, target.GetAddGroups(target.TargetNode), new AddPanelOptions(AddPanel.Title));
+            PanelAdd.Open(PopupPlace.UnderCursor, anchor, target.GetAddGroups(target.TargetNode), new PanelAddOptions(PanelAdd.Title));
         }
 
         // A target row that is not shown opens no menu.
@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private ContextMenu CreateSpaceMenu(ProjectTree project) =>
             PrefabRowMenu.Create(Host, RowMenuKind.Group, () => null, Array.Empty<RowMenuAdd>(), () => "Project",
-                addRow: new AddMenuRow(AddPanel, () => project.GetAddGroups(null)),
+                addRow: new AddMenuRow(PanelAdd, () => project.GetAddGroups(null)),
                 gestureOf: command => project.Shortcuts[command]);
 
         private ContextMenu CreateMenu(RowTree row, TreeNode node, ProjectTree project)
@@ -144,7 +144,7 @@ namespace CMiX.Studio.Avalonia.Views
                 () => TargetPlace.Reached(node.Owner, node.Item),
                 Array.Empty<RowMenuAdd>(),
                 () => node.Header,
-                addRow: new AddMenuRow(AddPanel, () => project.GetAddGroups(node)),
+                addRow: new AddMenuRow(PanelAdd, () => project.GetAddGroups(node)),
                 gestureOf: command => project.Shortcuts[command]);
         }
     }

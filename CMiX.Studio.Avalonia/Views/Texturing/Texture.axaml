@@ -35,15 +35,15 @@
                 <Lists:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
             </ui:ExpanderIndented.Toggles>
 
-            <Controls:ModifierManager
+            <Controls:ListCardModifier
                 x:Name="filterManager"
                 Caption="Add Filter"
                 Category="Filter"
                 DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}">
-                <Controls:ModifierManager.AddContent>
+                <Controls:ListCardModifier.AddContent>
                     <Panels:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                </Controls:ModifierManager.AddContent>
-            </Controls:ModifierManager>
+                </Controls:ListCardModifier.AddContent>
+            </Controls:ListCardModifier>
 
         </ui:ExpanderIndented>
 

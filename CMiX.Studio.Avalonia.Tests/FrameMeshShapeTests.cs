@@ -35,7 +35,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public void Template_EveryShape_PutsScaleOffsetFirstAndTessellationLast()
         {
-            var views = new Control[] { new MeshCone(), new MeshCylinder(), new MeshSphere(), new MeshTorus() };
+            var views = new Control[] { new SettingsMeshCone(), new SettingsMeshCylinder(), new SettingsMeshSphere(), new SettingsMeshTorus() };
 
             var frames = views.Select(view => Frame(Show(view))).ToList();
 

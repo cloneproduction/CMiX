@@ -28,10 +28,10 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
     // A row of the project tree. Item is null for a group row.
     public sealed partial class TreeNode : ObservableObject, IDisposable
     {
-        private readonly TreeNodeHost host;
+        private readonly ITreeNodeOwner host;
         private readonly RowCounts counts;
 
-        internal TreeNode(TreeNodeHost host, TreeNode? parent, PrefabManager? owner, IControl? item, string header, PrefabManager? childManager, TreeGroup? group = null)
+        internal TreeNode(ITreeNodeOwner host, TreeNode? parent, PrefabManager? owner, IControl? item, string header, PrefabManager? childManager, TreeGroup? group = null)
         {
             this.host = host;
             counts = new RowCounts(this, parent?.counts);

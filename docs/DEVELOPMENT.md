@@ -96,7 +96,7 @@ folder. A view can move to another folder without a change to its namespace or i
 - `Views/Menus`: the main menu and the row menu `PrefabRowMenu`.
 - `Views/Settings`: the settings panels, for example `SettingsSync` and `PanelOutputMappings`.
 - `Views/Controls`: the Studio controls that are not views, for example the row of the tree
-  `RowTree` and the parts of a view (`MeshBox`, `TabLayerCamera`).
+  `RowTree` and the parts of a view (`SettingsMeshBox`, `TabLayerCamera`).
   The generic controls are in CMiX.UI.
 
 The names of the views and the controls follow the order rule in `.claude/CLAUDE.md`, section Names: the kind first, then the thing.
@@ -286,7 +286,7 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   content, such as the owner type of the add panel of an entity, reads from the wrong
   control and finds nothing. `SectionEntityModifiersTests` keeps this case.
 - A Studio control tells the library control which properties of the model to use.
-  `ModifierManager` is a `ListCard` of `Card` rows. `ListRepository` is a
+  `ListCardModifier` is a `ListCard` of `Card` rows. `ListRepository` is a
   `ListBoxRepository` with the icon templates of the prefabs. `ModulatorHoverBehavior` tells
   a modulator that the pointer is over its panel, because the library panel knows no
   modulator.
@@ -545,7 +545,7 @@ The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`Mat
 `PopupMaxWidth`), `PopupTip.Shows` (a tip that points at the anchor; the gap grows by `PopupTip.Depth`) and the close
 rule of `PopupClose`. An `UnderButton` popup has the width of its content, from `LeastWidth` (`PopupMinWidth` when not set) to
 `PopupMaxWidth`. `PopupWidth.MatchesButton` is for lists: the popup is then as wide as its button. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
-on a `new Popup`, `new Flyout` or `new ContextMenu` outside `CMiX.UI/Popups`, `CMiX.UI/Menus` and `AddPanel`, and on a
+on a `new Popup`, `new Flyout` or `new ContextMenu` outside `CMiX.UI/Popups`, `CMiX.UI/Menus` and `PanelAdd`, and on a
 `Placement` or an offset on a popup.
 
 The rules that the shared parts keep:
@@ -587,14 +587,14 @@ A view sets `ToolTip.Tip` and nothing else. `ToolTipDefaults` gives the control 
 
 ### The Add panel
 
-The Add panel adds something under a node of the tree. One `AddPanel` serves each place that opens it. It is in the Studio, and it uses the list `ListGroupedSearch` of CMiX.UI.
+The Add panel adds something under a node of the tree. One `PanelAdd` serves each place that opens it. It is in the Studio, and it uses the list `ListGroupedSearch` of CMiX.UI.
 
-- `ProjectTree.GetAddGroups` gives the same groups for every node: Layer, Content, Texture, Filter, Modifier and Project. An entry that the node cannot take is there with `Enabled` false. `AddPanel` leaves out the entries that are not enabled and the groups that stay empty, so the panel shows only what the node can take. What a node can take comes from what it holds (`TreeGroup.GroupsOf`, see `AvailableAdds`). The composition is always enabled. The rows of the panel have a square in the color of their kind (`PickerItem.Kind`), no icon.
+- `ProjectTree.GetAddGroups` gives the same groups for every node: Layer, Content, Texture, Filter, Modifier and Project. An entry that the node cannot take is there with `Enabled` false. `PanelAdd` leaves out the entries that are not enabled and the groups that stay empty, so the panel shows only what the node can take. What a node can take comes from what it holds (`TreeGroup.GroupsOf`, see `AvailableAdds`). The composition is always enabled. The rows of the panel have a square in the color of their kind (`PickerItem.Kind`), no icon.
 - The key `List.Add` is bound in the main window to `ProjectTree.AddAtTargetCommand`. It runs on the condition of every tree key (`CanRunTreeKey`, see The keys of the tree), and it calls the hook `AddAtTarget` of the active view (`TreeViewHooks`). The view opens the Add panel of the target row (`TargetNode`) `UnderCursor`, with the title Add. The add picked last is on the point, else the search field. The point is the pointer while the pointer is over the tree (`TreeLastPointer.IsOverTree`), else the middle of the target row, else the middle of the focused control.
 - The key `Tree.Menu` (W) is bound in the main window to `ProjectTree.OpenMenuAtTargetCommand`. It runs on the same condition. The view opens the menu of the target row, or the menu of the project when there is no target, `UnderCursor` on the same point as `List.Add`. The row used last is on the point. The Menu key raises `ContextRequested` with no pointer place, and the menu of the focused row opens on the middle of the row. A right click opens the menu with the row used last on the pointer and puts the cursor on the clicked row. The key `Tree.Expand` (E) runs `ProjectTree.ToggleExpandTargetCommand` on the same condition.
 - `ListGroupedSearch` shows a search field and the groups with their number of rows. A group with more than 8 rows starts closed. The search opens every group that has a match. It knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked row back. The keys of the search field and the cursor over the rows are in `PickerKeys`, the part that `ListGroupedSearch` and `ListPickerSearch` share.
-- `AddPanel.Open(PopupPlace, PopupAnchor, groups, AddPanelOptions)` opens the panel at a place of `PopupAnchoring`. `BesideRow` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `AddPanelOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
-- `AddPanelOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add row and Ctrl+Right show the search field at the top.
+- `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. `BesideRow` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `PanelAddOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
+- `PanelAddOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add row and Ctrl+Right show the search field at the top.
 - Three places open it: the Add row of the menu of a row (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
 - The Add row of a menu is made by `PrefabRowMenu` from an `AddMenuRow`. The pointer on the row for a short time, a click, Enter and the Right key open the panel. The pointer on another row closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
 
@@ -636,7 +636,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
 
 A `TreeNode` is one row. It wraps one `IControl` item of a `PrefabManager` list (a layer, an entity, a filter) or one `TreeGroup` (a list such as "Entities"). The rows follow their lists: an add, a remove or a move in the list changes the children of the row. The tree never writes a model and never saves. It changes the project through the list methods (`AddItem`, `RemoveItem`, `MoveItemTo`, `DuplicateItem`). The undo goes through `UndoManager`, so a move in the tree is one undo step, as a move in a list.
 
-A row has small types: `RowCounts` (the kind counts, the hidden count and the missing count, each one bubbles up to the parent) and `DragLook` (the look of a row during a drag). The row computes its own search look. The row reports to the hub through the methods of `TreeNodeHost`, so the row never holds the whole tree.
+A row has small types: `RowCounts` (the kind counts, the hidden count and the missing count, each one bubbles up to the parent) and `DragLook` (the look of a row during a drag). The row computes its own search look. The row reports to the hub through the methods of `ITreeNodeOwner`, so the row never holds the whole tree.
 
 ### The folders
 

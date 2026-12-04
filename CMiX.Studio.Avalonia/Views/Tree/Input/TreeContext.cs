@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Views
             Lifetime = new TreeViewLifetime();
             State = new TreeViewState();
             Focus = new TreeFocus(owner);
-            AddPanel = new AddPanel();
+            PanelAdd = new PanelAdd();
         }
 
         public PanelProjectTree Owner { get; }
@@ -49,11 +49,11 @@ namespace CMiX.Studio.Avalonia.Views
 
         public TreeFocus Focus { get; }
 
-        public AddPanel AddPanel { get; }
+        public PanelAdd PanelAdd { get; }
 
         public TreeInputOwner InputOwner { get; set; }
 
-        public bool IsMenuOpen => Scroller.ContextMenu?.IsOpen == true || AddPanel.IsOpen;
+        public bool IsMenuOpen => Scroller.ContextMenu?.IsOpen == true || PanelAdd.IsOpen;
 
         // The offset of the scroller is read now, so the point is right also in a scroll that the layout has not shown yet.
         public TreePoint ToRows(Point inScroller) => new(inScroller.X - Rows.Bounds.X, inScroller.Y + Scroller.Offset.Y - Rows.Bounds.Y);

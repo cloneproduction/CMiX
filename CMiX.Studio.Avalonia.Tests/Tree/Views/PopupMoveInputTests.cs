@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         // Shift+A with the pointer on a row opens the Add panel under the cursor.
-        private static AddPanel OpenAddPanelUnderTheCursor(TreeMainScreen screen)
+        private static PanelAdd OpenAddPanelUnderTheCursor(TreeMainScreen screen)
         {
             screen.Window.MouseMove(screen.Window.CenterOf(RowOf(screen, screen.LayerNode(1))));
             Settle(screen.Window);

@@ -77,7 +77,7 @@ namespace CMiX.Studio.Avalonia.Views.Panels
 
         internal TreeTooltips Tooltips => Context.Part<TreeRowTooltips>().Tooltips;
 
-        internal AddPanel MenuAddPanel => Context.AddPanel;
+        internal PanelAdd MenuAddPanel => Context.PanelAdd;
 
         internal ContextMenu? Menu => scroller.ContextMenu;
 

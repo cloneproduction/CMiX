@@ -59,7 +59,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private MenuItem? _addItem;
         private MenuItem? _renameRow;
         private ContextMenu? _menu;
-        private AddPanelHover? _hover;
+        private PanelAddHover? _hover;
 
         private PrefabRowMenu(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
                               IReadOnlyList<RowMenuAdd> adds, Func<string>? title, AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
@@ -210,7 +210,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
             ShowShortcut(_addItem, "List.Add");
-            _hover = new AddPanelHover(_addRow!.Panel, _addItem, PanelDelay, OpenAddPanel);
+            _hover = new PanelAddHover(_addRow!.Panel, _addItem, PanelDelay, OpenAddPanel);
             _addItem.Click += (_, _) => OpenAddPanel();
             _addItem.PointerEntered += (_, _) => _hover?.Schedule();
             _addItem.PointerExited += (_, _) =>

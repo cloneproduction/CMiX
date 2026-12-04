@@ -62,7 +62,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
             }
         }
 
-        void TreeNodeHost.SelectFromModel(TreeNode node)
+        void ITreeNodeOwner.SelectFromModel(TreeNode node)
         {
             if (selecting || ReferenceEquals(selectedNode, node))
                 return;

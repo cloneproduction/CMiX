@@ -6,8 +6,8 @@ namespace CMiX.Studio.Avalonia.FileDrop
     // Files and folders dropped on the control become entities of the prefab manager.
     public class EntityDropBehavior : PrefabFileDropBehavior
     {
-        protected override bool Accepts(string path) => Service?.AcceptsItem(path) == true;
+        protected override bool Accepts(string path) => Rules?.AcceptsItem(path) == true;
 
-        protected override void Add(string path) => Service!.AddItem(PrefabManager, path);
+        protected override void Add(string path) => Rules!.AddItem(PrefabManager, path);
     }
 }

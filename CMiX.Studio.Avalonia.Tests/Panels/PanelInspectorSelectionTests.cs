@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             var panel = Assert.IsType<ModifiersGroup>(screen.Editor.Content);
             Assert.Same(EntityOf(screen), panel.Owner);
-            var manager = screen.Find<ModifierManager>()!;
+            var manager = screen.Find<ListCardModifier>()!;
             Assert.Same(EntityOf(screen).ModifierManager, manager.DataContext);
             Assert.Equal("Add Modifier", manager.Caption);
 
@@ -97,13 +97,13 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var screen = PanelInspectorScreen.Show(windows);
 
             screen.Select(screen.LayerNode.Children.Single(group => group.Group is FiltersGroup));
-            var layerPanel = screen.Find<ModifierManager>()!;
+            var layerPanel = screen.Find<ListCardModifier>()!;
             Assert.Same(screen.Layer.TextureModifierManager, layerPanel.DataContext);
             Assert.Equal("Add Filter", layerPanel.Caption);
             Assert.Equal(typeof(CMiX.Core.Texturing.Filters.ITextureFilter), ((PanelAddTypes)layerPanel.AddContent!).Interface);
 
             screen.Select(screen.CompositionNode.Children.Single(group => group.Group is FiltersGroup));
-            Assert.Same(((Composition)screen.CompositionNode.Item!).TextureModifierManager, screen.Find<ModifierManager>()!.DataContext);
+            Assert.Same(((Composition)screen.CompositionNode.Item!).TextureModifierManager, screen.Find<ListCardModifier>()!.DataContext);
         }
 
         [AvaloniaFact]
@@ -112,10 +112,10 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var screen = PanelInspectorScreen.Show(windows);
 
             screen.Select(screen.LayerNode.Children.Single(group => group.Group is ModifiersGroup));
-            Assert.Equal(typeof(Layer), ((PanelAddTypes)screen.Find<ModifierManager>()!.AddContent!).PanelOwner);
+            Assert.Equal(typeof(Layer), ((PanelAddTypes)screen.Find<ListCardModifier>()!.AddContent!).PanelOwner);
 
             screen.Select(screen.CompositionNode.Children.Single(group => group.Group is ModifiersGroup));
-            Assert.Equal(typeof(Composition), ((PanelAddTypes)screen.Find<ModifierManager>()!.AddContent!).PanelOwner);
+            Assert.Equal(typeof(Composition), ((PanelAddTypes)screen.Find<ListCardModifier>()!.AddContent!).PanelOwner);
         }
 
         [AvaloniaFact]
@@ -159,7 +159,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             screen.Select(node);
 
-            var list = screen.Editor.GetVisualDescendants().OfType<ModifierManager>().Single(manager => manager.Caption == "Add Modulator");
+            var list = screen.Editor.GetVisualDescendants().OfType<ListCardModifier>().Single(manager => manager.Caption == "Add Modulator");
             Assert.Same(modifier.ModulatorManager, list.DataContext);
             Assert.Equal(typeof(CMiX.Core.Modulation.Modulators.IModulator), ((PanelAddTypes)list.AddContent!).Interface);
             Assert.NotNull(screen.Editor.GetVisualDescendants().OfType<Control>().FirstOrDefault(control => control.GetType().Name == "LFOModulator"));

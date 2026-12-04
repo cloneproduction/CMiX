@@ -37,19 +37,19 @@ namespace CMiX.Studio.Avalonia.FileDrop
             set => SetValue(PathDropRulesProperty, value);
         }
 
-        protected PathDropRules? Service => PathDropRules ?? StudioServices.Of(AssociatedObject)?.PathDropRules;
+        protected PathDropRules? Rules => PathDropRules ?? StudioServices.Of(AssociatedObject)?.PathDropRules;
 
         // True when Add makes an item from this path. DragOver uses it, once per path and drag.
         protected abstract override bool Accepts(string path);
 
-        // Adds the item of one path. Service and PrefabManager are not null here.
+        // Adds the item of one path. Rules and PrefabManager are not null here.
         protected abstract void Add(string path);
 
         protected override void OnPathsDropped(IReadOnlyList<string> paths)
         {
             base.OnPathsDropped(paths);
 
-            if (PrefabManager == null || Service == null)
+            if (PrefabManager == null || Rules == null)
                 return;
 
             using (PrefabManager.UndoManager.Capture())

@@ -26,19 +26,19 @@
         <Panel>
 
             <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.PointLight}}">
-                <Controls:LightPoint />
+                <Controls:SettingsLightPoint />
             </Border>
 
             <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.SpotLight}}">
-                <Controls:LightSpot />
+                <Controls:SettingsLightSpot />
             </Border>
 
             <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.AmbientLight}}">
-                <Controls:LightAmbient />
+                <Controls:SettingsLightAmbient />
             </Border>
 
             <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.DirectionalLight}}">
-                <Controls:LightDirectional />
+                <Controls:SettingsLightDirectional />
             </Border>
 
         </Panel>

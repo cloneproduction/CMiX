@@ -7,8 +7,8 @@ namespace CMiX.Studio.Avalonia.FileDrop
     // A folder with images becomes an image sequence.
     public class TextureDropBehavior : PrefabFileDropBehavior
     {
-        protected override bool Accepts(string path) => Service?.AcceptsTexture(path) == true;
+        protected override bool Accepts(string path) => Rules?.AcceptsTexture(path) == true;
 
-        protected override void Add(string path) => Service!.AddTexture(PrefabManager, path);
+        protected override void Add(string path) => Rules!.AddTexture(PrefabManager, path);
     }
 }

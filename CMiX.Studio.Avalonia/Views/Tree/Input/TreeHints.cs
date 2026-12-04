@@ -53,8 +53,8 @@ namespace CMiX.Studio.Avalonia.Views
             watched.PropertyChanged += OnTreeChanged;
             watched.Shortcuts.PropertyChanged += OnShortcutsChanged;
             Part<TreeGrab>().GrabbingChanged += OnModeSourceChanged;
-            Context.AddPanel.Opened += OnModeSourceChanged;
-            Context.AddPanel.Closed += OnModeSourceChanged;
+            Context.PanelAdd.Opened += OnModeSourceChanged;
+            Context.PanelAdd.Closed += OnModeSourceChanged;
             AttachWindow(TopLevel.GetTopLevel(Context.Owner));
             Show(watched, Mode);
         }
@@ -68,8 +68,8 @@ namespace CMiX.Studio.Avalonia.Views
             tree.PropertyChanged -= OnTreeChanged;
             tree.Shortcuts.PropertyChanged -= OnShortcutsChanged;
             Part<TreeGrab>().GrabbingChanged -= OnModeSourceChanged;
-            Context.AddPanel.Opened -= OnModeSourceChanged;
-            Context.AddPanel.Closed -= OnModeSourceChanged;
+            Context.PanelAdd.Opened -= OnModeSourceChanged;
+            Context.PanelAdd.Closed -= OnModeSourceChanged;
             tree = null;
         }
 

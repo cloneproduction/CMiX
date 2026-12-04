@@ -129,7 +129,7 @@ stay green.
 
 **Model, keep as is.** `TreeWalk`, `TreeOpenState`, `TreeSearch`, `TreeViewSet`, `TreeViewHooks`, `TreeEdit`, `TreeAddCatalogue`, `TreeAddIds`,
 `AddableTypes`, `TreeIcons`, `TreeCategory`, `TreeGroup`, `TreeDropService`, `TreeDropText`, `TreeDrop`, `TreeFileDropRules`, `TreeRowOrder`,
-`RowCounts`, `KindCount`, `TreeNodeHost`, the small records, the six partial files of `ProjectTree`, `Themes/CategoryPalette.cs`, `TreeToneConverter`.
+`RowCounts`, `KindCount`, `ITreeNodeOwner`, the small records, the six partial files of `ProjectTree`, `Themes/CategoryPalette.cs`, `TreeToneConverter`.
 
 **Model, extend (new members or a new class next to it, the old behaviour stays).**
 - `TreeDropSlots`: it walks only the visible rows (`TreeDropSlots.cs:27`). The drag needs slots in collapsed cards and empty lists too.
@@ -138,7 +138,7 @@ stay green.
 - `ProjectTree.Drag.Locate(source, hovered, fraction)` is hit testing; the new control does not use it. `DropAsync` stays (one undo step, move then select).
 
 **Views, reuse in the new control.** `TogglesRow`, `BadgeCategory`, `TextBoxSearchTree`, `ToolbarProjectTree`, `TreeHints`, `TreeKeyHints`, `TreeTooltips`,
-`TreeViewLifetime`, `FrameHold`, `NodeChosenEventArgs`, `TreeDragEnd`, `RowSizes`, `TreeRowResources`, `AddPanel`, `DragAutoScroller`.
+`TreeViewLifetime`, `FrameHold`, `NodeChosenEventArgs`, `TreeDragEnd`, `RowSizes`, `TreeRowResources`, `PanelAdd`, `DragAutoScroller`.
 
 **Views, a new version for the new control (the old one stays).** `BadgesKindCount` (binds `$parent[TreeViewItem]`), `TreeKeyInput`, `TreeFocusKeeper` (uses `TreeView.LayoutUpdated`),
 `TreeFileDropInput`, `TreeMenus` (`TreeView.ContextMenu`), `TreeScreenRequests`, `TreeRowMetrics` (the pitch math stays), `TreeDragGhost`,

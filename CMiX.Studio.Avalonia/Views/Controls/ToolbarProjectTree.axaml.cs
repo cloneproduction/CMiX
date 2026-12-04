@@ -20,14 +20,14 @@ namespace CMiX.Studio.Avalonia.Views.Controls
         }
 
         // The one Add panel of the tree that holds the toolbar, so the key hints of the tree see it.
-        internal AddPanel? Panel => this.FindAncestorOfType<PanelProjectTree>()?.Context.AddPanel;
+        internal PanelAdd? Panel => this.FindAncestorOfType<PanelProjectTree>()?.Context.PanelAdd;
 
         private void OnAddClick(object? sender, RoutedEventArgs e)
         {
             if (DataContext is not ProjectTree tree || Panel is not { } panel)
                 return;
 
-            panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new AddPanelOptions(AddPanel.Title) { ShowsSearch = false });
+            panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new PanelAddOptions(PanelAdd.Title) { ShowsSearch = false });
         }
     }
 }

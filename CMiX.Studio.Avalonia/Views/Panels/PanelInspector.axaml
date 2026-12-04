@@ -117,21 +117,21 @@
                          what can be added to the owner, so it takes the type of the owner from the group. -->
                     <DataTemplate DataType="{x:Type TreeNodes:ModifiersGroup}">
                         <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
-                            <Controls:ModifierManager Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
-                                <Controls:ModifierManager.AddContent>
+                            <Controls:ListCardModifier Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
+                                <Controls:ListCardModifier.AddContent>
                                     <Panels:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
-                                </Controls:ModifierManager.AddContent>
-                            </Controls:ModifierManager>
+                                </Controls:ListCardModifier.AddContent>
+                            </Controls:ListCardModifier>
                         </Border>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type TreeNodes:FiltersGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
-                            <Controls:ModifierManager Caption="Add Filter" Category="Filter" DataContext="{Binding Manager}">
-                                <Controls:ModifierManager.AddContent>
+                            <Controls:ListCardModifier Caption="Add Filter" Category="Filter" DataContext="{Binding Manager}">
+                                <Controls:ListCardModifier.AddContent>
                                     <Panels:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                                </Controls:ModifierManager.AddContent>
-                            </Controls:ModifierManager>
+                                </Controls:ListCardModifier.AddContent>
+                            </Controls:ListCardModifier>
                         </Border>
                     </DataTemplate>
 

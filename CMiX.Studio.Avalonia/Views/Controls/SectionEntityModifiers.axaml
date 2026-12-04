@@ -21,14 +21,14 @@
                     <ui:ExpanderIndented.Toggles>
                         <Lists:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
                     </ui:ExpanderIndented.Toggles>
-                    <Controls:ModifierManager Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
-                        <Controls:ModifierManager.AddContent>
+                    <Controls:ListCardModifier Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
+                        <Controls:ListCardModifier.AddContent>
                             <StackPanel>
                                 <Panels:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" Interface="{TemplateBinding Interface}" />
                                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </StackPanel>
-                        </Controls:ModifierManager.AddContent>
-                    </Controls:ModifierManager>
+                        </Controls:ListCardModifier.AddContent>
+                    </Controls:ListCardModifier>
                 </ui:ExpanderIndented>
             </ControlTemplate>
         </Setter>

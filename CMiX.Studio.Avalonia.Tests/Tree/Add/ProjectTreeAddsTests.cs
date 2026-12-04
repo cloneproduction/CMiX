@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             public Composition A { get; init; } = null!;
 
             public Button AddButton => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
-            public AddPanel Panel => View.MenuAddPanel;
+            public PanelAdd Panel => View.MenuAddPanel;
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
 
             public RowTree RowOf(TreeNode node) => View.Rows.RowOf(node)!;

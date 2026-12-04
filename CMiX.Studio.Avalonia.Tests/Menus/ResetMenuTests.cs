@@ -35,8 +35,8 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         // Views that show a part of another control and are not named after a Core type.
         private static readonly Dictionary<string, string> PartViews = new()
         {
-            ["Controls.MeshSphere"] = "Mesh", ["Controls.MeshCone"] = "Mesh", ["Controls.MeshCylinder"] = "Mesh", ["Controls.MeshTorus"] = "Mesh", ["Controls.MeshPlane"] = "Mesh",
-            ["Controls.LightPoint"] = "LightSettings", ["Controls.LightSpot"] = "LightSettings", ["Controls.LightDirectional"] = "LightSettings",
+            ["Controls.SettingsMeshSphere"] = "Mesh", ["Controls.SettingsMeshCone"] = "Mesh", ["Controls.SettingsMeshCylinder"] = "Mesh", ["Controls.SettingsMeshTorus"] = "Mesh", ["Controls.SettingsMeshPlane"] = "Mesh",
+            ["Controls.SettingsLightPoint"] = "LightSettings", ["Controls.SettingsLightSpot"] = "LightSettings", ["Controls.SettingsLightDirectional"] = "LightSettings",
             ["Text3DSettings"] = "Text3DSettings",
         };
 

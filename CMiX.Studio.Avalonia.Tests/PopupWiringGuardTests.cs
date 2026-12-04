@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex OpensAttribute = new(@"(?<![\w.])(?:\w+:)?PopupPressDrag\.Opens\s*=\s*""True""");
 
         // The shared parts that make a popup in code. ContextMenuTitled in CMiX.UI/Menus builds the context menus.
-        private static readonly string[] HostOwners = { "CMiX.UI/Popups/", "CMiX.UI/Menus/", "CMiX.Studio.Avalonia/Views/Menus/AddPanel.cs" };
+        private static readonly string[] HostOwners = { "CMiX.UI/Popups/", "CMiX.UI/Menus/", "CMiX.Studio.Avalonia/Views/Menus/PanelAdd.cs" };
         private const string PlacementOwner = "CMiX.UI/Popups/";
 
         // A file (the end of its path), the text of the finding, and why it stays. Take an entry out when the popup
@@ -280,7 +280,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var scan = NewHostsOutsideTheSharedParts();
             var wrong = NotAllowed(scan);
 
-            // ContextMenuTitled makes the context menus. AddPanel holds its flyout.
+            // ContextMenuTitled makes the context menus. PanelAdd holds its flyout.
             Assert.True(scan.Count >= 2, $"The scan found only {scan.Count} popups made in code. The scan is broken.");
             Assert.True(wrong.Count == 0,
                 "Open the popup with the shared parts of CMiX.UI/Popups and CMiX.UI/Menus, or add it to the list with its reason:"

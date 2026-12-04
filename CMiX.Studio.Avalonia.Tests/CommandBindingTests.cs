@@ -131,12 +131,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Scan_EachRowOfTheModifierManager_ClosesWithTheRemoveCommandOfTheManager()
+        public void Scan_EachRowOfTheListCardModifier_ClosesWithTheRemoveCommandOfTheManager()
         {
             var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
             blur.ModulatorManager.AddItem(typeof(FFTModulator));
-            var view = new Views.Controls.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
+            var view = new Views.Controls.ListCardModifier { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             Show(view);
 
             var rows = view.GetVisualDescendants().OfType<Card>().ToList();

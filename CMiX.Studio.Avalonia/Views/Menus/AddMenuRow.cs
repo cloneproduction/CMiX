@@ -13,5 +13,5 @@ namespace CMiX.Studio.Avalonia.Views.Menus
     // One panel can serve many menus, because only one menu is open at a time.
     // Primary is true when the Add row is the main use of the menu, so the menu opens on it (see MenuAnchor). It is false for a row that is
     // more often duplicated or renamed than filled.
-    public sealed record AddMenuRow(AddPanel Panel, Func<IReadOnlyList<TreeAddGroup>> Groups, bool Primary = true);
+    public sealed record AddMenuRow(PanelAdd Panel, Func<IReadOnlyList<TreeAddGroup>> Groups, bool Primary = true);
 }

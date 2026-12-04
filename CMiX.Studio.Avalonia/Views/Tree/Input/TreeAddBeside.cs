@@ -20,24 +20,24 @@ namespace CMiX.Studio.Avalonia.Views
         protected override void OnWatch(ProjectTree attached)
         {
             tree = attached;
-            Context.AddPanel.Closed += OnAddPanelClosed;
+            Context.PanelAdd.Closed += OnAddPanelClosed;
         }
 
         protected override void OnUnwatch()
         {
-            Context.AddPanel.Closed -= OnAddPanelClosed;
-            Context.AddPanel.Close();
+            Context.PanelAdd.Closed -= OnAddPanelClosed;
+            Context.PanelAdd.Close();
             openedBesideTheCursor = false;
             tree = null;
         }
 
         public void Open()
         {
-            var addPanel = Context.AddPanel;
+            var addPanel = Context.PanelAdd;
             if (tree?.CursorNode is not { } node || Context.Rows.RowOf(node) is not { } row || TopLevel.GetTopLevel(row) == null)
                 return;
 
-            var options = new AddPanelOptions(AddPanel.Title) { ShowsTip = true };
+            var options = new PanelAddOptions(PanelAdd.Title) { ShowsTip = true };
             addPanel.Open(PopupPlace.BesideRow, PopupAnchor.Row(row, row.Box), tree.GetAddGroups(node), options);
             openedBesideTheCursor = addPanel.IsOpen;
         }

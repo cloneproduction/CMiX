@@ -21,7 +21,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    public sealed partial class ProjectTree : ObservableObject, IDisposable, TreeNodeHost
+    public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNodeOwner
     {
         private readonly UndoManager undoManager;
         private readonly TreeDropRules dropRules = new();
@@ -108,17 +108,17 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
 
-        void TreeNodeHost.ListChanged()
+        void ITreeNodeOwner.ListChanged()
         {
             RefreshCommands();
             RefreshSearch();
         }
 
-        bool TreeNodeHost.IsLoading => project.IsLoading;
+        bool ITreeNodeOwner.IsLoading => project.IsLoading;
 
-        VisibilityProcessor TreeNodeHost.Visibility => visibility;
+        VisibilityProcessor ITreeNodeOwner.Visibility => visibility;
 
-        void TreeNodeHost.RefreshSearch() => RefreshSearch();
+        void ITreeNodeOwner.RefreshSearch() => RefreshSearch();
 
         public bool IsPathTarget(TreeNode node) => fileDrop.IsTarget(node);
 

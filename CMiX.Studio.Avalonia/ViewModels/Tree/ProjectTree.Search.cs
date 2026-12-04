@@ -122,7 +122,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         }
 
         // A row that closes over the cursor gives the cursor to the highest closed parent, so the cursor never hides.
-        void TreeNodeHost.RowExpandedChanged(TreeNode node)
+        void ITreeNodeOwner.RowExpandedChanged(TreeNode node)
         {
             if (!node.IsExpanded && CursorNode is { } cursor && !ReferenceEquals(cursor, node) && cursor.IsOrIsUnder(node))
                 CursorNode = TreeWalk.ParentsOf(cursor).LastOrDefault(parent => !parent.IsExpanded) ?? node;
