@@ -1,20 +1,20 @@
 <UserControl
-    x:Class="CMiX.UI.Controls.Collection.ListItemIcon"
+    x:Class="CMiX.UI.Controls.Collection.RowIcon"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="listItemIcon"
+    x:Name="rowIcon"
     Padding="{DynamicResource PaddingControlTight}">
 
     <!-- An IconBrush gives the icon its category colour. A hidden item mutes its name and its category icon. -->
     <UserControl.Styles>
-        <Style Selector="ui|ListItemIcon">
+        <Style Selector="ui|RowIcon">
             <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemIconBrush, FallbackValue={x:Null}}" />
         </Style>
-        <Style Selector="ui|ListItemIcon:hidden">
+        <Style Selector="ui|RowIcon:hidden">
             <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>
-        <Style Selector="ui|ListItemIcon:hidden ui|TextBoxEditable#nameBox">
+        <Style Selector="ui|RowIcon:hidden ui|TextBoxEditable#nameBox">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
     </UserControl.Styles>
@@ -24,18 +24,18 @@
 
         <ui:AppIcon
             x:Name="icon"
-            CategoryBrush="{Binding IconBrush, ElementName=listItemIcon}"
-            IconKey="{Binding Icon, ElementName=listItemIcon}" />
+            CategoryBrush="{Binding IconBrush, ElementName=rowIcon}"
+            IconKey="{Binding Icon, ElementName=rowIcon}" />
 
         <ui:StackPanelIcons DockPanel.Dock="Right">
 
             <ToggleButton
-                IsChecked="{Binding IsChecked, ElementName=listItemIcon, Mode=TwoWay}"
+                IsChecked="{Binding IsChecked, ElementName=rowIcon, Mode=TwoWay}"
                 Theme="{DynamicResource ToggleButtonVisibility}" />
 
         </ui:StackPanelIcons>
 
-        <ui:TextBoxEditable x:Name="nameBox" Text="{Binding Title, ElementName=listItemIcon, Mode=TwoWay}" />
+        <ui:TextBoxEditable x:Name="nameBox" Text="{Binding Title, ElementName=rowIcon, Mode=TwoWay}" />
 
     </DockPanel>
 

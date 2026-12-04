@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             public ListBoxCMiX List { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
 
-            public List<ListItemIcon> Rows => List.GetVisualDescendants().OfType<ListItemIcon>().ToList();
+            public List<RowIcon> Rows => List.GetVisualDescendants().OfType<RowIcon>().ToList();
         }
 
         private static PrefabManager ManagerOf(Layer layer, Type kind) =>

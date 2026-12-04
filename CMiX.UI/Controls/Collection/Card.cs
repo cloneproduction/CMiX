@@ -20,25 +20,25 @@ namespace CMiX.UI.Controls.Collection
     // parts of the header exist, so a variant is a theme and not a switch. The default theme has
     // a body that collapses, the IsChecked toggle as an eye and a close button.
     // A press on the header follows RowPressRules, as a row of the tree.
-    public class PanelItem : ContentControl
+    public class Card : ContentControl
     {
         private Expander? _expander;
         private RowContent? _header;
         private RowPart? _pressedPart;
 
-        static PanelItem()
+        static Card()
         {
-            PanelBackgroundProperty.Changed.AddClassHandler<PanelItem>((item, e) => item.UpdatePanelBackground());
-            IsSelectedProperty.Changed.AddClassHandler<PanelItem>((item, e) => item.PseudoClasses.Set(":selected", item.IsSelected));
-            Button.ClickEvent.AddClassHandler<PanelItem>((item, e) => item.OnClick(e));
-            PointerPressedEvent.AddClassHandler<PanelItem>((item, e) => item.OnPointerPressedTunnel(e), RoutingStrategies.Tunnel, handledEventsToo: true);
-            PointerReleasedEvent.AddClassHandler<PanelItem>((item, e) => item.OnPointerReleasedTunnel(e), RoutingStrategies.Tunnel, handledEventsToo: true);
-            PointerReleasedEvent.AddClassHandler<PanelItem>((item, e) => item._pressedPart = null, RoutingStrategies.Bubble, handledEventsToo: true);
+            PanelBackgroundProperty.Changed.AddClassHandler<Card>((item, e) => item.UpdatePanelBackground());
+            IsSelectedProperty.Changed.AddClassHandler<Card>((item, e) => item.PseudoClasses.Set(":selected", item.IsSelected));
+            Button.ClickEvent.AddClassHandler<Card>((item, e) => item.OnClick(e));
+            PointerPressedEvent.AddClassHandler<Card>((item, e) => item.OnPointerPressedTunnel(e), RoutingStrategies.Tunnel, handledEventsToo: true);
+            PointerReleasedEvent.AddClassHandler<Card>((item, e) => item.OnPointerReleasedTunnel(e), RoutingStrategies.Tunnel, handledEventsToo: true);
+            PointerReleasedEvent.AddClassHandler<Card>((item, e) => item._pressedPart = null, RoutingStrategies.Bubble, handledEventsToo: true);
         }
 
-        // ListPanelItem sets it from its SelectedItem. A selected item has the pseudo class :selected.
+        // ListCard sets it from its SelectedItem. A selected item has the pseudo class :selected.
         public static readonly StyledProperty<bool> IsSelectedProperty =
-            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsSelected), false);
+            AvaloniaProperty.Register<Card, bool>(nameof(IsSelected), false);
 
         public bool IsSelected
         {
@@ -48,7 +48,7 @@ namespace CMiX.UI.Controls.Collection
 
         // A click on the title or on the empty area of the header raises it. A list selects the item on it.
         public static readonly RoutedEvent<RoutedEventArgs> HeaderClickedEvent =
-            RoutedEvent.Register<PanelItem, RoutedEventArgs>(nameof(HeaderClicked), RoutingStrategies.Bubble);
+            RoutedEvent.Register<Card, RoutedEventArgs>(nameof(HeaderClicked), RoutingStrategies.Bubble);
 
         public event EventHandler<RoutedEventArgs>? HeaderClicked
         {
@@ -57,7 +57,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<string> TitleProperty =
-            AvaloniaProperty.Register<PanelItem, string>(nameof(Title), string.Empty, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<Card, string>(nameof(Title), string.Empty, defaultBindingMode: BindingMode.TwoWay);
 
         public string Title
         {
@@ -67,7 +67,7 @@ namespace CMiX.UI.Controls.Collection
 
         // The kind icon before the title. No key hides the icon cell.
         public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<PanelItem, string?>(nameof(IconKey));
+            AvaloniaProperty.Register<Card, string?>(nameof(IconKey));
 
         public string? IconKey
         {
@@ -76,7 +76,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<PanelItem, IBrush?>(nameof(IconBrush));
+            AvaloniaProperty.Register<Card, IBrush?>(nameof(IconBrush));
 
         public IBrush? IconBrush
         {
@@ -86,7 +86,7 @@ namespace CMiX.UI.Controls.Collection
 
         // The toggle in the header. The theme gives it a face and a meaning, for example visible or on.
         public static readonly StyledProperty<bool> IsCheckedProperty =
-            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsChecked), false, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<Card, bool>(nameof(IsChecked), false, defaultBindingMode: BindingMode.TwoWay);
 
         public bool IsChecked
         {
@@ -96,7 +96,7 @@ namespace CMiX.UI.Controls.Collection
 
         // True while the list of the item is hidden. The header shows the hidden look, and IsChecked keeps the own state of the item.
         public static readonly StyledProperty<bool> IsListHiddenProperty =
-            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsListHidden));
+            AvaloniaProperty.Register<Card, bool>(nameof(IsListHidden));
 
         public bool IsListHidden
         {
@@ -106,7 +106,7 @@ namespace CMiX.UI.Controls.Collection
 
         // True lets the user rename the item in the name box of the header. False keeps the name read only.
         public static readonly StyledProperty<bool> IsNameEditableProperty =
-            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsNameEditable), false);
+            AvaloniaProperty.Register<Card, bool>(nameof(IsNameEditable), false);
 
         public bool IsNameEditable
         {
@@ -116,7 +116,7 @@ namespace CMiX.UI.Controls.Collection
 
         // The buttons at the right end of the header. The default theme sets the eye and the close button.
         public static readonly StyledProperty<object?> TogglesProperty =
-            AvaloniaProperty.Register<PanelItem, object?>(nameof(Toggles));
+            AvaloniaProperty.Register<Card, object?>(nameof(Toggles));
 
         public object? Toggles
         {
@@ -125,7 +125,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<bool> IsExpandedProperty =
-            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsExpanded), false, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<Card, bool>(nameof(IsExpanded), false, defaultBindingMode: BindingMode.TwoWay);
 
         public bool IsExpanded
         {
@@ -134,7 +134,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<ICommand?> CloseCommandProperty =
-            AvaloniaProperty.Register<PanelItem, ICommand?>(nameof(CloseCommand));
+            AvaloniaProperty.Register<Card, ICommand?>(nameof(CloseCommand));
 
         public ICommand? CloseCommand
         {
@@ -143,7 +143,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<object?> CloseCommandParameterProperty =
-            AvaloniaProperty.Register<PanelItem, object?>(nameof(CloseCommandParameter));
+            AvaloniaProperty.Register<Card, object?>(nameof(CloseCommandParameter));
 
         public object? CloseCommandParameter
         {
@@ -153,7 +153,7 @@ namespace CMiX.UI.Controls.Collection
 
         // True from a press on the title or the empty area of the header to the release. ListBoxReorder moves the item only then.
         public static readonly StyledProperty<bool> DragHandleIsPressedProperty =
-            AvaloniaProperty.Register<PanelItem, bool>(nameof(DragHandleIsPressed), false, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<Card, bool>(nameof(DragHandleIsPressed), false, defaultBindingMode: BindingMode.TwoWay);
 
         public bool DragHandleIsPressed
         {
@@ -163,7 +163,7 @@ namespace CMiX.UI.Controls.Collection
 
         // The background of the body. When it is not set, the theme decides.
         public static readonly StyledProperty<IBrush?> PanelBackgroundProperty =
-            AvaloniaProperty.Register<PanelItem, IBrush?>(nameof(PanelBackground));
+            AvaloniaProperty.Register<Card, IBrush?>(nameof(PanelBackground));
 
         public IBrush? PanelBackground
         {
@@ -173,7 +173,7 @@ namespace CMiX.UI.Controls.Collection
 
         // True while the pointer is over the panel. The application can bind it one way to the model.
         public static readonly StyledProperty<bool> IsHoveredProperty =
-            AvaloniaProperty.Register<PanelItem, bool>(nameof(IsHovered), false);
+            AvaloniaProperty.Register<Card, bool>(nameof(IsHovered), false);
 
         public bool IsHovered
         {

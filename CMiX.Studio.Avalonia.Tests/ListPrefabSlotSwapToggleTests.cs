@@ -174,9 +174,9 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
-            var list = popup.Child!.GetVisualDescendants().OfType<ListSearchableItemPicker>().Single();
+            var list = popup.Child!.GetVisualDescendants().OfType<ListPickerSearch>().Single();
             Assert.True(list.IsVisible);
-            Assert.Single(popup.Child!.GetVisualDescendants().OfType<ListItemPicker>());
+            Assert.Single(popup.Child!.GetVisualDescendants().OfType<ListPicker>());
         }
 
 
@@ -190,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(1, list.HighlightedIndex);
         }
 
-        private (ListPrefabSlot View, PrefabManager Manager, Popup Popup, ListSearchableItemPicker List) ShowWithOpenPopup(int repositoryItems)
+        private (ListPrefabSlot View, PrefabManager Manager, Popup Popup, ListPickerSearch List) ShowWithOpenPopup(int repositoryItems)
         {
             var (view, repository, provider) = Show();
             var factory = provider.GetRequiredService<ControlFactory>();
@@ -202,7 +202,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
-            var list = popup.Child!.GetVisualDescendants().OfType<ListSearchableItemPicker>().Single();
+            var list = popup.Child!.GetVisualDescendants().OfType<ListPickerSearch>().Single();
             return (view, (PrefabManager)view.DataContext!, popup, list);
         }
 

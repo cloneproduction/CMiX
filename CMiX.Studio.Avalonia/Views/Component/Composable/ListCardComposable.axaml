@@ -8,7 +8,7 @@
     d:DesignWidth="400"
     d:DesignHeight="450">
 
-    <ui:ListPanelItem
+    <ui:ListCard
         x:Name="cards"
         ReorderTarget="{Binding ManagerReorder}"
         AddCaption="{Binding $parent[Views:ListCardComposable].AddCaption}"
@@ -17,12 +17,12 @@
         ItemsSource="{Binding ManagerData.Items}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
-        <ui:ListPanelItem.ItemTemplate>
+        <ui:ListCard.ItemTemplate>
             <DataTemplate>
 
                 <!-- A layer has no saved open state, so the card is open each time the list shows it. -->
-                <ui:PanelItem
-                    Theme="{StaticResource PanelItemComposable}"
+                <ui:Card
+                    Theme="{StaticResource CardComposable}"
                     Title="{Binding PrefabService.Name.Value, Mode=TwoWay}"
                     IsExpanded="True"
                     IsChecked="{Binding PrefabService.Visibility.Value, Mode=OneWay}"
@@ -32,11 +32,11 @@
 
                     <Views:SettingsComposable />
 
-                </ui:PanelItem>
+                </ui:Card>
 
             </DataTemplate>
-        </ui:ListPanelItem.ItemTemplate>
+        </ui:ListCard.ItemTemplate>
 
-    </ui:ListPanelItem>
+    </ui:ListCard>
 
 </UserControl>

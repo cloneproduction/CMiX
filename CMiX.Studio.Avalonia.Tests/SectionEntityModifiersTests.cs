@@ -94,7 +94,7 @@ namespace CMiX.Studio.Avalonia.Tests
             button.Command!.Execute(button.CommandParameter);
             add.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
-            var card = section.GetVisualDescendants().OfType<PanelItem>().Single();
+            var card = section.GetVisualDescendants().OfType<Card>().Single();
             var header = card.GetVisualDescendants().OfType<RowContent>().First(row => row.Name == "PART_Header");
             Assert.False(RowState.GetIsHidden(header));
 

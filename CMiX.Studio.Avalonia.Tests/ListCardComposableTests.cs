@@ -56,8 +56,8 @@ namespace CMiX.Studio.Avalonia.Tests
             return (layers, view);
         }
 
-        private static List<PanelItem> Cards(ListCardComposable view) =>
-            view.GetVisualDescendants().OfType<PanelItem>().ToList();
+        private static List<Card> Cards(ListCardComposable view) =>
+            view.GetVisualDescendants().OfType<Card>().ToList();
 
         private static Button AddButton(ListCardComposable view) =>
             view.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "addButton");
@@ -75,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, view) = Show(1);
 
-            var theme = (ControlTheme)Application.Current!.FindResource("PanelItemComposable")!;
+            var theme = (ControlTheme)Application.Current!.FindResource("CardComposable")!;
             Assert.Same(theme, Cards(view).Single().Theme);
         }
 
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void DragHandleIsPressed_OfACard_ReachesTheManagerReorder()
         {
             var (layers, view) = Show(2);
-            var card = view.GetVisualDescendants().OfType<PanelItem>().First();
+            var card = view.GetVisualDescendants().OfType<Card>().First();
 
             card.DragHandleIsPressed = true;
 
@@ -199,7 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.MouseMove(new Point(395, 595));
             Dispatcher.UIThread.RunJobs();
 
-            Color Fill(PanelItem card) => Assert.IsAssignableFrom<ISolidColorBrush>(
+            Color Fill(Card card) => Assert.IsAssignableFrom<ISolidColorBrush>(
                 card.GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "mainBorder").Background).Color;
 
             Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("RowSelectedBrush")!).Color, Fill(cards[1]));
@@ -296,7 +296,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // A click on the name of the card gives its header the focus.
-        private static void FocusCard(Window window, PanelItem card)
+        private static void FocusCard(Window window, Card card)
         {
             var point = card.GetVisualDescendants().OfType<TextBoxEditable>().First().TranslatePoint(new Point(2, 2), window)!.Value;
             window.MouseMove(point);

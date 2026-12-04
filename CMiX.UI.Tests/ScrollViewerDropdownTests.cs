@@ -38,7 +38,7 @@ namespace CMiX.UI.Tests
 
         private static ScrollViewer ShowPicker()
         {
-            var picker = new ListItemPicker { ItemsSource = Enumerable.Range(1, 30).Select(i => "Item " + i).ToList(), Width = 200 };
+            var picker = new ListPicker { ItemsSource = Enumerable.Range(1, 30).Select(i => "Item " + i).ToList(), Width = 200 };
             TestWindow.Show(picker, 400, 600);
             return picker.GetVisualDescendants().OfType<ScrollViewer>().Single(scroll => scroll.Name == "PART_Scroll");
         }

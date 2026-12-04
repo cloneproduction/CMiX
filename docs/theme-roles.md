@@ -134,7 +134,7 @@ The size tokens follow the same grammar, with no state: `PaddingControl`, `Paddi
 | `Text`, `TextOn` | same |
 | `TextQuiet` | `TextRow`: the text of a row at rest (tree, list, Expander header) |
 | (new) | `TextRowSelected`: the text of the selected row and of the cursor row, today `TextOn` |
-| `TextMuted` on a hidden row (`RowTree`, `ListItemIcon`) | `TextRowMuted` |
+| `TextMuted` on a hidden row (`RowTree`, `RowIcon`) | `TextRowMuted` |
 | `TextMuted` on a shortcut, a tooltip, a key hint, a menu title | `TextHint` |
 | `TextQuiet` on the footer and the no-match line of `PanelProjectTree` | `TextHint` |
 | `ShortcutTextHoverBrush` | `TextHintHover` |

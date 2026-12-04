@@ -72,7 +72,7 @@
 
                 <Popup ui:TogglePopup.Toggle="{Binding ElementName=swapToggle}">
                     <ui:DropdownFrame>
-                        <ui:ListSearchableItemPicker
+                        <ui:ListPickerSearch
                             ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
                             ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
                             TextPath="PrefabService.Name.Value" />

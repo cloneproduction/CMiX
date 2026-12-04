@@ -10,21 +10,21 @@ using CMiX.UI.Search;
 
 namespace CMiX.UI.Controls.Pickers
 {
-    // An ListItemPicker under a search field. The rows are the items whose text holds the search text, in any case.
+    // An ListPicker under a search field. The rows are the items whose text holds the search text, in any case.
     // The filter reads item names when the text changes. PickerKeys holds Down, Up, Home, End, Enter and Escape.
-    public partial class ListSearchableItemPicker : ListItemPickerBase, IPickerRows
+    public partial class ListPickerSearch : ListPickerBase, IPickerRows
     {
         private readonly PickerKeys _keys;
         private INotifyCollectionChanged? _watched;
 
-        static ListSearchableItemPicker()
+        static ListPickerSearch()
         {
-            ItemsSourceProperty.Changed.AddClassHandler<ListSearchableItemPicker>((list, e) => list.WatchItems(e.NewValue as INotifyCollectionChanged));
-            SearchTextProperty.Changed.AddClassHandler<ListSearchableItemPicker>((list, _) => list.Filter());
-            TextPathProperty.Changed.AddClassHandler<ListSearchableItemPicker>((list, _) => list.Filter());
+            ItemsSourceProperty.Changed.AddClassHandler<ListPickerSearch>((list, e) => list.WatchItems(e.NewValue as INotifyCollectionChanged));
+            SearchTextProperty.Changed.AddClassHandler<ListPickerSearch>((list, _) => list.Filter());
+            TextPathProperty.Changed.AddClassHandler<ListPickerSearch>((list, _) => list.Filter());
         }
 
-        public ListSearchableItemPicker()
+        public ListPickerSearch()
         {
             _keys = new PickerKeys(this);
             InitializeComponent();
@@ -35,7 +35,7 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         public static readonly StyledProperty<string> SearchTextProperty =
-            AvaloniaProperty.Register<ListSearchableItemPicker, string>(nameof(SearchText), string.Empty);
+            AvaloniaProperty.Register<ListPickerSearch, string>(nameof(SearchText), string.Empty);
 
         public string SearchText
         {

@@ -256,9 +256,9 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData(true, false)]
         [InlineData(false, true)]
-        public void AddClosesOnPointerAway_OnAListPanelItem_GoesToItsAddPopup(bool closesOnPointerAway, bool expectedOpen)
+        public void AddClosesOnPointerAway_OnAListCard_GoesToItsAddPopup(bool closesOnPointerAway, bool expectedOpen)
         {
-            var list = new ListPanelItem
+            var list = new ListCard
             {
                 AddCaption = "Add",
                 AddContent = new TextBlock { Text = "Short" },
@@ -356,9 +356,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheAddPanelOfAListPanelItem_IsAsWideAsItsAddToggle()
+        public void Open_TheAddPanelOfAListCard_IsAsWideAsItsAddToggle()
         {
-            var list = new ListPanelItem { AddCaption = "Add", AddContent = new TextBlock { Text = "Short" }, Width = 400, HorizontalAlignment = HorizontalAlignment.Left };
+            var list = new ListCard { AddCaption = "Add", AddContent = new TextBlock { Text = "Short" }, Width = 400, HorizontalAlignment = HorizontalAlignment.Left };
             TestWindow.Show(list, 900, 500);
 
             var addPopup = list.FindControl<ButtonPopup>("addToggle")!;

@@ -17,7 +17,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The list with a search field. The rows are the items whose text holds the text of the field.
-    public class ListSearchableItemPickerTests : IDisposable
+    public class ListPickerSearchTests : IDisposable
     {
         private sealed record Item(string Name);
 
@@ -27,10 +27,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private (Window Window, ListSearchableItemPicker List, ObservableCollection<Item> Items) Show(Action<object?>? onPick = null)
+        private (Window Window, ListPickerSearch List, ObservableCollection<Item> Items) Show(Action<object?>? onPick = null)
         {
             var items = new ObservableCollection<Item>(Names.Select(name => new Item(name)));
-            var list = new ListSearchableItemPicker
+            var list = new ListPickerSearch
             {
                 ItemsSource = items,
                 TextPath = nameof(Item.Name),
@@ -43,16 +43,16 @@ namespace CMiX.Studio.Avalonia.Tests
             return (window, list, items);
         }
 
-        private static TextBox Search(ListSearchableItemPicker list) =>
+        private static TextBox Search(ListPickerSearch list) =>
             list.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
 
-        private static TextBlock NoMatch(ListSearchableItemPicker list) =>
+        private static TextBlock NoMatch(ListPickerSearch list) =>
             list.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_NoMatch");
 
-        private static string[] Rows(ListSearchableItemPicker list) =>
+        private static string[] Rows(ListPickerSearch list) =>
             list.GetVisualDescendants().OfType<Button>().Select(row => (string)row.Content!).ToArray();
 
-        private static void Type(ListSearchableItemPicker list, string text)
+        private static void Type(ListPickerSearch list, string text)
         {
             Search(list).Text = text;
             Dispatcher.UIThread.RunJobs();
@@ -179,7 +179,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(Names, Rows(list));
         }
 
-        private static Button[] HighlightedRows(ListSearchableItemPicker list) =>
+        private static Button[] HighlightedRows(ListPickerSearch list) =>
             list.GetVisualDescendants().OfType<Button>().Where(row => row.Classes.Contains("highlighted")).ToArray();
 
         [AvaloniaFact]
@@ -278,7 +278,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Press_DownPastTheView_ScrollsTheRowIntoView()
         {
             var items = new ObservableCollection<Item>(Enumerable.Range(1, 40).Select(i => new Item($"Entity {i}")));
-            var list = new ListSearchableItemPicker { ItemsSource = items, TextPath = nameof(Item.Name), Width = 200 };
+            var list = new ListPickerSearch { ItemsSource = items, TextPath = nameof(Item.Name), Width = 200 };
             windows.Add(new Window { Content = list, Width = 400, Height = 800 }).Show();
             Dispatcher.UIThread.RunJobs();
 
@@ -337,7 +337,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Same(items[1], picked);
         }
 
-        private static Button RowButton(ListSearchableItemPicker list, int index) =>
+        private static Button RowButton(ListPickerSearch list, int index) =>
             list.GetVisualDescendants().OfType<Button>().ElementAt(index);
 
         private static Color BackgroundOf(Button row)
@@ -470,7 +470,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Detach_WhileWatchingAList_RemovesTheHandler()
         {
             var source = new CountingSource();
-            var list = new ListSearchableItemPicker { ItemsSource = source, TextPath = nameof(Item.Name) };
+            var list = new ListPickerSearch { ItemsSource = source, TextPath = nameof(Item.Name) };
             var window = windows.Add(new Window { Content = list, Width = 400, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -488,7 +488,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Attach_Again_WatchesTheListAgain()
         {
             var source = new CountingSource();
-            var list = new ListSearchableItemPicker { ItemsSource = source, TextPath = nameof(Item.Name) };
+            var list = new ListPickerSearch { ItemsSource = source, TextPath = nameof(Item.Name) };
             var window = windows.Add(new Window { Content = list, Width = 400, Height = 600 });
             window.Show();
             window.Content = null;

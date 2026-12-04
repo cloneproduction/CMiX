@@ -243,7 +243,7 @@
                         <DockPanel>
                             <ToggleButton
                                 Name="PART_toggle"
-                                Classes.selected="{Binding $parent[ui:PanelItem].IsSelected}"
+                                Classes.selected="{Binding $parent[ui:Card].IsSelected}"
                                 Content="{TemplateBinding Header}"
                                 DockPanel.Dock="Top"
                                 HorizontalContentAlignment="Left"

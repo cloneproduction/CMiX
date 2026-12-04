@@ -149,7 +149,7 @@ come from the value editors of vvvv:
 | `String` | text or an address | `TextBoxEditable`, `TextBoxIP`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
 | `Path` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
-| `Collection` | a list of items | `PanelItem`, `ListPanelItem`, `ListItemIcon`, `ListBoxRepository`, `ListBoxEditable` |
+| `Collection` | a list of items | `Card`, `ListCard`, `RowIcon`, `ListBoxRepository`, `ListBoxEditable` |
 | `Parts` | nothing: what every editor is made of | `BorderPositioned`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `LogicalPanelContent`, `SelectorCaptioned`, `UserControlCaptioned` |
 
 `AppIcon`, `ComboBoxCMiX`, `ListBoxCMiX` and `ButtonPopup` stay in the root of `Controls`. They do not change a value.
@@ -224,11 +224,11 @@ read the DataContext, so they know no model. The application sets the properties
 own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
 `CollectionPanelContractTests` fails when a binding in these files reads the DataContext.
 
-- `PanelItem` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
+- `Card` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
   button. The header has no drag handle. A press on it follows `RowPressRules`
   (`CMiX.UI/Rows`), the same table as a row of the tree (`RowTree`, through `TreeRowPressRule`):
   a press has a `RowPart` and the table says what it does. One difference: a click anywhere on the header
-  of a `PanelItem` opens and closes it, as a panel header in Blender.
+  of a `Card` opens and closes it, as a panel header in Blender.
 
   | Part | Click | Double click | Drag past the threshold |
   |---|---|---|---|
@@ -238,20 +238,20 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   | `Empty` (after the name or the badges) | selects | opens and closes | moves the item |
   | `Toggle` (eye, mask, close) | its action | | nothing |
 
-  `ListPanelItem` is a list of them with an add button. It has a `SelectedItem`, as a `ListBox`.
+  `ListCard` is a list of them with an add button. It has a `SelectedItem`, as a `ListBox`.
   The application binds it to the manager (`SelectedItem="{Binding SelectedItem, Mode=TwoWay}"`).
-  A click on a header raises `PanelItem.HeaderClicked`, the list sets `SelectedItem`, and the
-  list sets `PanelItem.IsSelected` of each card (the pseudo class `:selected`). This works when the
-  `PanelItem` is the root of the `ItemTemplate`.
+  A click on a header raises `Card.HeaderClicked`, the list sets `SelectedItem`, and the
+  list sets `Card.IsSelected` of each card (the pseudo class `:selected`). This works when the
+  `Card` is the root of the `ItemTemplate`.
 - `ExpanderIndented` is a group with a header. The header is a row of `ControlHeightMD`, with a `Chevron`,
   an optional icon (`IconKey`, `IconBrush`), a `Count` at the bottom right of the icon, and a `Summary` that
   shows at the right when the group is closed. A header with none of them is the name alone. The control
   knows no kind: the Studio sets the properties from the kind of the node.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
   icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.
-  `ListItemIcon` is a row with an icon, a name and a toggle. `ListBoxRepository` is a list
+  `RowIcon` is a row with an icon, a name and a toggle. `ListBoxRepository` is a list
   with a delete button, an add area and the detail of the selected item.
-- A variant of a panel is a theme, not a switch. The default theme of `PanelItem` has a
+- A variant of a panel is a theme, not a switch. The default theme of `Card` has a
   body that collapses, an eye and a close button. An application writes
   its own theme from the library parts (`ToggleButtonIcon`, `ToggleButtonVisibility`,
   `ButtonIcon`) and sets it with `Theme=`. A theme that does not
@@ -270,7 +270,7 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   content, such as the owner type of the add panel of an entity, reads from the wrong
   control and finds nothing. `SectionEntityModifiersTests` keeps this case.
 - A Studio control tells the library control which properties of the model to use.
-  `ModifierManager` is a `ListPanelItem` of `PanelItem` rows. `ListRepository` is a
+  `ModifierManager` is a `ListCard` of `Card` rows. `ListRepository` is a
   `ListBoxRepository` with the icon templates of the prefabs. `ModulatorHoverBehavior` tells
   a modulator that the pointer is over its panel, because the library panel knows no
   modulator.
@@ -368,7 +368,7 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | opacity 1 |
 | Row of the tree | row of `PanelProjectTree` | `RowRestBandBrush`, a band from the indent | `RowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `RowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
-Every row of CMiX shares one look, from the `Row...` tokens: `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (`ListBoxItemCMiX`, based on `RowItem`), the menu rows, the headers of `ExpanderIndented` and the headers of `PanelItem` use them.
+Every row of CMiX shares one look, from the `Row...` tokens: `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (`ListBoxItemCMiX`, based on `RowItem`), the menu rows, the headers of `ExpanderIndented` and the headers of `Card` use them.
 
 The row of the tree has three more states. Selected: the selected surface and a 3 px left border in the kind color (`RowLeftBorderWidth`). Cursor: a white frame of 1 px. Inspected: the kind color at 18 % as the surface, 25 % under the pointer (`CategoryPalette.ListTreeRowInspectedStrength`). Its text is `TextQuietBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
 
@@ -575,7 +575,7 @@ The Add panel adds something under a node of the tree. One `AddPanel` serves eac
 - `ProjectTree.GetAddGroups` gives the same groups for every node: Layer, Content, Texture, Filter, Modifier and Project. An entry that the node cannot take is there with `Enabled` false. `AddPanel` leaves out the entries that are not enabled and the groups that stay empty, so the panel shows only what the node can take. What a node can take comes from what it holds (`TreeGroup.GroupsOf`, see `AvailableAdds`). The composition is always enabled. The rows of the panel have a square in the color of their kind (`PickerItem.Kind`), no icon.
 - The key `List.Add` is bound in the main window to `ProjectTree.AddAtTargetCommand`. It runs on the condition of every tree key (`CanRunTreeKey`, see The keys of the tree), and it calls the hook `AddAtTarget` of the active view (`TreeViewHooks`). The view opens the Add panel of the target row (`TargetNode`) `UnderCursor`, with the title Add. The add picked last is on the point, else the search field. The point is the pointer while the pointer is over the tree (`TreeLastPointer.IsOverTree`), else the middle of the target row, else the middle of the focused control.
 - The key `Tree.Menu` (W) is bound in the main window to `ProjectTree.OpenMenuAtTargetCommand`. It runs on the same condition. The view opens the menu of the target row, or the menu of the project when there is no target, `UnderCursor` on the same point as `List.Add`. The row used last is on the point. The Menu key raises `ContextRequested` with no pointer place, and the menu of the focused row opens on the middle of the row. A right click opens the menu with the row used last on the pointer and puts the cursor on the clicked row. The key `Tree.Expand` (E) runs `ProjectTree.ToggleExpandTargetCommand` on the same condition.
-- `ListGroupedSearch` shows a search field and the groups with their number of rows. A group with more than 8 rows starts closed. The search opens every group that has a match. It knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked row back. The keys of the search field and the cursor over the rows are in `PickerKeys`, the part that `ListGroupedSearch` and `ListSearchableItemPicker` share.
+- `ListGroupedSearch` shows a search field and the groups with their number of rows. A group with more than 8 rows starts closed. The search opens every group that has a match. It knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked row back. The keys of the search field and the cursor over the rows are in `PickerKeys`, the part that `ListGroupedSearch` and `ListPickerSearch` share.
 - `AddPanel.Open(PopupPlace, PopupAnchor, groups, AddPanelOptions)` opens the panel at a place of `PopupAnchoring`. `BesideRow` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `AddPanelOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
 - `AddPanelOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add row and Ctrl+Right show the search field at the top.
 - Three places open it: the Add row of the menu of a row (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
@@ -606,7 +606,7 @@ The keys of the tree are key bindings of `MainWindow`, not of the tree, so a cli
 The model holds the search. The view shows it.
 
 - `ProjectTree.SearchText` holds the text. `RefreshSearch` walks the tree and sets `TreeNode.IsSearchMatch` and `TreeNode.HasSearchMatchBelow` (`ShowSearchLook`, `TreeSearch.ShowLooks` and `ClearSearchLook` raise only the properties that change). It runs when the text changes, from `ListChanged` (an add, a remove, a move or a replace of a list), and after a rename (`TreeNode.OnHeaderChanged`). With an empty text and no match before, it returns at once.
-- A row matches when `SearchRules.MatchesAny(text, Header, kind label)` is true (`TreeNode.ShowSearchLook`). `SearchRules` (`CMiX.UI/Search`) is the one rule of every search field: the tree, `ListGroupedSearch`, `ListSearchableItemPicker` and `ComboBoxSearch`. It is `OrdinalIgnoreCase`. An empty query matches every text. The kind is `AddableTypes.LabelOf` of the type of the item, the label of the Add panel, kept in `kindLabel`. A group row matches on its header only, and only when a row under it matches: an empty group row does not show (`TreeSearch`). `SearchMatches` holds the matches in tree order, and `SearchMatchCount` their number.
+- A row matches when `SearchRules.MatchesAny(text, Header, kind label)` is true (`TreeNode.ShowSearchLook`). `SearchRules` (`CMiX.UI/Search`) is the one rule of every search field: the tree, `ListGroupedSearch`, `ListPickerSearch` and `ComboBoxSearch`. It is `OrdinalIgnoreCase`. An empty query matches every text. The kind is `AddableTypes.LabelOf` of the type of the item, the label of the Add panel, kept in `kindLabel`. A group row matches on its header only, and only when a row under it matches: an empty group row does not show (`TreeSearch`). `SearchMatches` holds the matches in tree order, and `SearchMatchCount` their number.
 - The rows are reused. A row control whose row leaves the row window goes to `TreeSpareControls<RowTree>`, hidden (`IsVisible` is false, `DataContext` is null). A row that comes into the window takes a spare control first, and a new control only when no spare is left. A focused control is not kept as a spare. The card frames use the same pool (`TreeSpareControls<FrameTreeCard>`) and paint by depth: `ZIndex` is `TreeLayers.CardArea` plus the depth, so an inner card is over an outer card. The spares go with the panel. The pattern is the recycle pool of the Avalonia `VirtualizingStackPanel`. Every reader of the panel children skips a hidden spare.
 - While a search runs, every parent of a match has `HasSearchMatchBelow`, up to the root rows. A match has it only when a row under it matches too. Every row takes part, also a row under a closed row. `TreeSearchFilter.Matches` reads them: the view shows only the matches and their parents, and shows the parents open.
 - The look of the search. A match keeps its normal look. `TreeNode.SearchHighlight` is the trimmed text for a match, else null. `TextBlockHighlighted.HighlightText` (`CMiX.UI/Controls/Texts`) takes it, finds the letters with `SearchRules.IndexOfMatch` in its text and draws them in `AccentHoverBrush`, in the name box of an item (`TextBoxEditable.HighlightText`) and in the name of a group. A match on the kind label only has no matched letters. The edit of a name shows no highlight. `TreeNode.IsSearchParent` is true for a parent that holds a match and does not match itself. The row binds it to the class `searchparent` and takes the dimmed look of a drag, unless it is selected or inspected. The kind count badges (`BadgesKindCount`) follow `IsExpanded` of the node, not the open state of the filter: a closed parent that the search shows open keeps its badges.

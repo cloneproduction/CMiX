@@ -21,28 +21,28 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
     // The card of a layer has the mask and the eye in its header, an editable name and a body that folds.
-    public class PanelItemComposableTests : IDisposable
+    public class CardComposableTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        private PanelItem ShowCard()
+        private Card ShowCard()
         {
             var layer = (Layer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var card = new PanelItem
+            var card = new Card
             {
-                Theme = (ControlTheme)Application.Current!.FindResource("PanelItemComposable")!,
+                Theme = (ControlTheme)Application.Current!.FindResource("CardComposable")!,
                 DataContext = layer,
                 Content = new TextBlock { Text = "body" }
             };
-            card.Bind(PanelItem.TitleProperty, new Binding("PrefabService.Name.Value") { Mode = BindingMode.TwoWay });
+            card.Bind(Card.TitleProperty, new Binding("PrefabService.Name.Value") { Mode = BindingMode.TwoWay });
             windows.Add(new Window { Content = card, Width = 400, Height = 300 }).Show();
             Dispatcher.UIThread.RunJobs();
             return card;
         }
 
-        private static RowContent HeaderOf(PanelItem card) =>
+        private static RowContent HeaderOf(Card card) =>
             card.GetVisualDescendants().OfType<RowContent>().Single(row => row.Name == "PART_Header");
 
         [AvaloniaFact]

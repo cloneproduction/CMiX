@@ -8,9 +8,9 @@ using CMiX.UI.Controls.Collection;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Tells the modulator of a PanelItem while the pointer is over the panel.
-    // A PanelItem with another model, such as a modifier, is left alone.
-    public class ModulatorHoverBehavior : Behavior<PanelItem>
+    // Tells the modulator of a Card while the pointer is over the panel.
+    // A Card with another model, such as a modifier, is left alone.
+    public class ModulatorHoverBehavior : Behavior<Card>
     {
         protected override void OnAttached()
         {
@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property == PanelItem.IsHoveredProperty && AssociatedObject!.DataContext is IModulator modulator)
+            if (e.Property == Card.IsHoveredProperty && AssociatedObject!.DataContext is IModulator modulator)
                 modulator.IsHovered = (bool)e.NewValue!;
         }
     }

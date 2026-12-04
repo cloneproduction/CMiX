@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The default look: the body collapses. The header has the toggle (an eye) and the close button, from left to right. -->
-    <ControlTheme x:Key="{x:Type ui:PanelItem}" TargetType="ui:PanelItem">
+    <ControlTheme x:Key="{x:Type ui:Card}" TargetType="ui:Card">
 
         <Setter Property="ClipToBounds" Value="False" />
 
@@ -14,12 +14,12 @@
                 <ui:StackPanelIcons Name="PART_Toggles">
 
                     <ToggleButton
-                        IsChecked="{Binding $parent[ui:PanelItem].IsChecked, Mode=TwoWay}"
+                        IsChecked="{Binding $parent[ui:Card].IsChecked, Mode=TwoWay}"
                         Theme="{DynamicResource ToggleButtonVisibility}" />
 
                     <ui:ButtonIcon
-                        Command="{Binding $parent[ui:PanelItem].CloseCommand}"
-                        CommandParameter="{Binding $parent[ui:PanelItem].CloseCommandParameter}"
+                        Command="{Binding $parent[ui:Card].CloseCommand}"
+                        CommandParameter="{Binding $parent[ui:Card].CloseCommandParameter}"
                         IconKey="Close" />
 
                 </ui:StackPanelIcons>

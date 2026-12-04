@@ -183,7 +183,7 @@ The tree also has a **cursor row** for the keyboard (`TargetNode`). It is not th
 | Processor | A service that gives the engine a ready list of ids (visible items, update order, assets). |
 | Snapshot, stream, tail | The full project in Redis. The log of messages. The id of the newest entry. |
 | Panel | An area of the window or a part of a view that holds other controls (`PanelInspector`, `PanelSide`). |
-| Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`PanelItem`). |
+| Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`Card`). |
 
 Names that collide:
 
@@ -197,7 +197,6 @@ Names that collide:
 | **Texture** | `Texture` is the pair of diffuse and mask. `ControlRepository.Textures` and `MainViewModel.TextureManager` hold texture sources. |
 | **Filter = texture modifier** | The classes are filters (`ITextureFilter`, folder `Filters`). The list is `TextureModifierManager` and the interface is `ITextureModifiable`. A texture modifier is not a `Modifier`. |
 | **Message** | A wire message (`IMessage`) and a notice to the user (`MessageNotice`, `DialogMessage`). The sync views are in `Views/Sync`, the code is in `Networking`, the classes say `Sync`. |
-| **Panel, Card** | `PanelItem` is a card. Its name says Panel. |
 | **Command** | `...Command` is for XAML and `...UndoCommand` is an undo step. |
 | **Visible, Visibility, Hidden** | `PrefabService.Visibility`, `PrefabManager.Hidden`, and `VisibilityComponent.IsVisible => !Visible.Value`, where true means hidden. |
 | **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `MainViewModel` owns. |

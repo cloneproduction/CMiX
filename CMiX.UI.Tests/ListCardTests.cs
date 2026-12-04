@@ -20,8 +20,8 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // ListPanelItem shows its items with the template of the application, and an add button under them.
-    public class ListPanelItemTests
+    // ListCard shows its items with the template of the application, and an add button under them.
+    public class ListCardTests
     {
         private sealed class Model
         {
@@ -35,28 +35,28 @@ namespace CMiX.UI.Tests
             public void Dropped(int sourceIndex, int insertIndex) { }
         }
 
-        private static (Window window, ListPanelItem list) Show(ListPanelItem list) => (TestWindow.Show(list, 400, 500), list);
+        private static (Window window, ListCard list) Show(ListCard list) => (TestWindow.Show(list, 400, 500), list);
 
-        private static ListPanelItem NewList(IEnumerable<string>? items = null)
+        private static ListCard NewList(IEnumerable<string>? items = null)
         {
-            return new ListPanelItem
+            return new ListCard
             {
                 ItemsSource = items ?? new[] { "one", "two", "three" },
-                ItemTemplate = new FuncDataTemplate<string>((text, _) => new PanelItem { Title = text }),
+                ItemTemplate = new FuncDataTemplate<string>((text, _) => new Card { Title = text }),
                 AddCaption = "Add"
             };
         }
 
-        private static ButtonPopup AddPopupOf(ListPanelItem list) => list.FindControl<ButtonPopup>("addToggle")!;
+        private static ButtonPopup AddPopupOf(ListCard list) => list.FindControl<ButtonPopup>("addToggle")!;
 
-        private static ToggleButton AddToggleOf(ListPanelItem list) => AddPopupOf(list).FindControl<ToggleButton>("popupToggle")!;
+        private static ToggleButton AddToggleOf(ListCard list) => AddPopupOf(list).FindControl<ToggleButton>("popupToggle")!;
 
         [AvaloniaFact]
         public void Show_TheSource_ShowsOneItemForEachItemWithTheTemplate()
         {
             var (_, list) = Show(NewList());
 
-            var titles = list.GetVisualDescendants().OfType<PanelItem>().Select(p => p.Title).ToList();
+            var titles = list.GetVisualDescendants().OfType<Card>().Select(p => p.Title).ToList();
 
             Assert.Equal(new[] { "one", "two", "three" }, titles);
         }
@@ -70,7 +70,7 @@ namespace CMiX.UI.Tests
             source.Add("two");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(2, list.GetVisualDescendants().OfType<PanelItem>().Count());
+            Assert.Equal(2, list.GetVisualDescendants().OfType<Card>().Count());
         }
 
         [AvaloniaFact]
@@ -85,7 +85,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var card = Assert.Single(prepared);
-            Assert.Same(list.GetVisualDescendants().OfType<PanelItem>().Single(p => p.Title == "two"), card);
+            Assert.Same(list.GetVisualDescendants().OfType<Card>().Single(p => p.Title == "two"), card);
         }
 
         [AvaloniaFact]
@@ -94,7 +94,7 @@ namespace CMiX.UI.Tests
             var (_, list) = Show(NewList());
 
             var toggle = AddToggleOf(list);
-            var lastItem = list.GetVisualDescendants().OfType<PanelItem>().Last();
+            var lastItem = list.GetVisualDescendants().OfType<Card>().Last();
 
             Assert.True(toggle.TranslatePoint(new Point(0, 0), list)!.Value.Y >= lastItem.TranslatePoint(new Point(0, lastItem.Bounds.Height), list)!.Value.Y);
         }
@@ -250,13 +250,13 @@ namespace CMiX.UI.Tests
             Assert.Null(ListBoxReorder.GetTarget(list.GetVisualDescendants().OfType<ItemsControl>().Single()));
         }
 
-        private static PanelItem CardOf(ListPanelItem list, string title) =>
-            list.GetVisualDescendants().OfType<PanelItem>().Single(p => p.Title == title);
+        private static Card CardOf(ListCard list, string title) =>
+            list.GetVisualDescendants().OfType<Card>().Single(p => p.Title == title);
 
-        private static List<string> SelectedTitles(ListPanelItem list) =>
-            list.GetVisualDescendants().OfType<PanelItem>().Where(p => p.IsSelected).Select(p => p.Title).ToList();
+        private static List<string> SelectedTitles(ListCard list) =>
+            list.GetVisualDescendants().OfType<Card>().Where(p => p.IsSelected).Select(p => p.Title).ToList();
 
-        private static void ClickName(Window window, PanelItem card)
+        private static void ClickName(Window window, Card card)
         {
             var name = card.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == card.Title);
             PointerInput.Click(window, name.TranslatePoint(new Point(2, 2), window)!.Value);
@@ -299,7 +299,7 @@ namespace CMiX.UI.Tests
             var holder = new SelectionHolder { Selected = "one" };
             var list = NewList();
             list.DataContext = holder;
-            list.Bind(ListPanelItem.SelectedItemProperty, new Binding(nameof(SelectionHolder.Selected)));
+            list.Bind(ListCard.SelectedItemProperty, new Binding(nameof(SelectionHolder.Selected)));
             var (window, _) = Show(list);
             Assert.Equal(new[] { "one" }, SelectedTitles(list));
 
@@ -316,11 +316,11 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Click_TheNameOfACardInTheBodyOfACard_LeavesSelectedItem()
         {
-            var list = new ListPanelItem
+            var list = new ListCard
             {
                 ItemsSource = new[] { "outer" },
                 ItemTemplate = new FuncDataTemplate<string>((text, _) =>
-                    new PanelItem { Title = text, IsExpanded = true, Content = new PanelItem { Title = "inner" } }),
+                    new Card { Title = text, IsExpanded = true, Content = new Card { Title = "inner" } }),
                 SelectedItem = "other"
             };
             var (window, _) = Show(list);
@@ -334,7 +334,7 @@ namespace CMiX.UI.Tests
         private static Rect BoxOf(Window window, Control control) =>
             new(control.TranslatePoint(new Point(0, 0), window)!.Value, control.Bounds.Size);
 
-        private static Border HeaderBoxOf(PanelItem card) =>
+        private static Border HeaderBoxOf(Card card) =>
             card.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder" && b.TemplatedParent is ToggleButton);
 
         private static void PressAndRelease(Window window, Point point, Action whilePressed)

@@ -158,13 +158,13 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Build_TheListItemOfALISAModulator_IsAListItemIcon()
+        public void Build_TheListItemOfALISAModulator_IsARowIcon()
         {
             var templates = new PrefabListItemTemplates();
             var modulator = NewModulator(typeof(LISAModulator));
 
             Assert.True(templates.Match(modulator));
-            Assert.IsType<ListItemIcon>(templates.Build(modulator));
+            Assert.IsType<RowIcon>(templates.Build(modulator));
         }
     }
 }

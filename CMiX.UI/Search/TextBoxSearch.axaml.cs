@@ -11,7 +11,7 @@ using CMiX.UI.Controls.Buttons;
 
 namespace CMiX.UI.Search
 {
-    // The search field with a magnifier. The lists with a search (ListGroupedSearch, ListSearchableItemPicker) and the drop-downs with a
+    // The search field with a magnifier. The lists with a search (ListGroupedSearch, ListPickerSearch) and the drop-downs with a
     // search (see ComboBoxSearch) use this one control, so every search field looks and works the same. A key of the field
     // goes up to this control as a normal routed event. ShowsClear adds a clear button inside the field.
     public partial class TextBoxSearch : UserControl

@@ -269,11 +269,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void TheBodyOfAPanelItem_IsALoop_TabNeverLeavesIt()
+        public void TheBodyOfACard_IsALoop_TabNeverLeavesIt()
         {
             var (a, b) = (Drag(1), Drag(2));
             var other = Drag(3);
-            var item = new PanelItem { Title = "Item", IsExpanded = true, Content = Stack(a, b) };
+            var item = new Card { Title = "Item", IsExpanded = true, Content = Stack(a, b) };
             var window = Show(Stack(item, other));
             StartEdit(a);
 

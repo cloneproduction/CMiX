@@ -33,7 +33,7 @@ namespace CMiX.UI.Tests
         private static ObservableCollection<Row> Rows() => new() { new("one"), new("two") };
 
         private static FuncDataTemplate<Row> RowTemplate() =>
-            new((row, _) => new ListItemIcon { Icon = "Folder", Title = row.Name, IsChecked = row.IsHidden });
+            new((row, _) => new RowIcon { Icon = "Folder", Title = row.Name, IsChecked = row.IsHidden });
 
         private static ListBoxCMiX ShowList(IBrush? brush, ObservableCollection<Row> rows)
         {
@@ -51,7 +51,7 @@ namespace CMiX.UI.Tests
 
         private static Color TextOf(ListBoxItem row) => ColorOf(row.GetVisualDescendants().OfType<TextBoxEditable>().Single().Foreground);
 
-        private static AppIcon IconOf(ListBoxItem row) => row.GetVisualDescendants().OfType<ListItemIcon>().Single().GetVisualDescendants().OfType<AppIcon>().First();
+        private static AppIcon IconOf(ListBoxItem row) => row.GetVisualDescendants().OfType<RowIcon>().Single().GetVisualDescendants().OfType<AppIcon>().First();
 
         private static double LeftOf(Visual part, Visual item) => part.TranslatePoint(new Point(0, 0), item)!.Value.X;
 
@@ -228,7 +228,7 @@ namespace CMiX.UI.Tests
         public void Show_ARow_KeepsTheHeightAndTheOrderIconNameEye()
         {
             var row = ContainerAt(ShowList(Kind, Rows()), 0);
-            var item = row.GetVisualDescendants().OfType<ListItemIcon>().Single();
+            var item = row.GetVisualDescendants().OfType<RowIcon>().Single();
 
             var icon = LeftOf(IconOf(row), item);
             var name = LeftOf(item.GetVisualDescendants().OfType<TextBoxEditable>().Single(), item);

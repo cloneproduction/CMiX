@@ -21,35 +21,35 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
     // The header of a card puts the chevron, the icon and the name at the X of a row of the tree at depth 0.
-    public class PanelItemHeaderPlaceTests : IDisposable
+    public class CardHeaderPlaceTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        private (Window Window, PanelItem Card) ShowCard()
+        private (Window Window, Card Card) ShowCard()
         {
             var layer = (Layer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var card = new PanelItem
+            var card = new Card
             {
-                Theme = (ControlTheme)Application.Current!.FindResource("PanelItemComposable")!,
+                Theme = (ControlTheme)Application.Current!.FindResource("CardComposable")!,
                 DataContext = layer,
                 IconKey = "LayerScene",
                 Content = new TextBlock { Text = "body" }
             };
-            card.Bind(PanelItem.TitleProperty, new Binding("PrefabService.Name.Value") { Mode = BindingMode.TwoWay });
+            card.Bind(Card.TitleProperty, new Binding("PrefabService.Name.Value") { Mode = BindingMode.TwoWay });
             var window = windows.Add(new Window { Content = new StackPanel { Children = { card } }, Width = 400, Height = 300 });
             window.Show();
             window.Settle();
             return (window, card);
         }
 
-        private static RowContent HeaderOf(PanelItem card) =>
+        private static RowContent HeaderOf(Card card) =>
             card.GetVisualDescendants().OfType<RowContent>().Single(row => row.Name == "PART_Header");
 
         private static double LeftOf(Control part, Visual edge) => part.TranslatePoint(new Point(0, 0), edge)!.Value.X;
 
-        private static double[] LeftsInCard(PanelItem card)
+        private static double[] LeftsInCard(Card card)
         {
             var header = HeaderOf(card);
             return [LeftOf(header.DisclosureCell!, card), LeftOf(header.KindIcon!, card), LeftOf(header.NameBox!, card)];
@@ -84,19 +84,19 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Equal(LeftsInTreeRow(), LeftsInCard(card));
         }
 
-        private static List<bool> RecordExpanded(PanelItem card)
+        private static List<bool> RecordExpanded(Card card)
         {
             var values = new List<bool>();
             card.PropertyChanged += (_, e) =>
             {
-                if (e.Property == PanelItem.IsExpandedProperty)
+                if (e.Property == Card.IsExpandedProperty)
                     values.Add(card.IsExpanded);
             };
             return values;
         }
 
         // A point of the header between the end of the name and the toggles.
-        private static Point OnTheEmptyArea(Window window, PanelItem card)
+        private static Point OnTheEmptyArea(Window window, Card card)
         {
             var header = HeaderOf(card);
             var toggles = LeftOf((Control)header.Toggles!, header);

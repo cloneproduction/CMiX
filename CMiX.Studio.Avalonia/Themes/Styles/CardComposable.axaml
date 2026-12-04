@@ -6,9 +6,9 @@
 
     <!-- The card of a layer or a composition: the name is editable and the header has the toggles of the item, without a close button. -->
     <ControlTheme
-        x:Key="PanelItemComposable"
-        BasedOn="{StaticResource {x:Type ui:PanelItem}}"
-        TargetType="ui:PanelItem">
+        x:Key="CardComposable"
+        BasedOn="{StaticResource {x:Type ui:Card}}"
+        TargetType="ui:Card">
 
         <Setter Property="IsNameEditable" Value="True" />
 
@@ -21,17 +21,17 @@
 
     <!-- The card of a filter, a modifier or a modulator: the toggles of the item, then the close button. -->
     <ControlTheme
-        x:Key="PanelItemModifier"
-        BasedOn="{StaticResource {x:Type ui:PanelItem}}"
-        TargetType="ui:PanelItem">
+        x:Key="CardModifier"
+        BasedOn="{StaticResource {x:Type ui:Card}}"
+        TargetType="ui:Card">
 
         <Setter Property="Toggles">
             <Template>
                 <ui:StackPanelIcons>
                     <Views:TogglesComposable Classes="card" />
                     <ui:ButtonIcon
-                        Command="{Binding $parent[ui:PanelItem].CloseCommand}"
-                        CommandParameter="{Binding $parent[ui:PanelItem].CloseCommandParameter}"
+                        Command="{Binding $parent[ui:Card].CloseCommand}"
+                        CommandParameter="{Binding $parent[ui:Card].CloseCommandParameter}"
                         IconKey="Close" />
                 </ui:StackPanelIcons>
             </Template>

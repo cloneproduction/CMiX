@@ -34,7 +34,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The modifier list of the Studio shows one PanelItem for each item of its manager.
+    // The modifier list of the Studio shows one Card for each item of its manager.
     public class ModifierManagerTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -56,12 +56,12 @@ namespace CMiX.Studio.Avalonia.Tests
             return (blur.ModulatorManager, window, view);
         }
 
-        private static List<PanelItem> Items(Control view) => view.GetVisualDescendants().OfType<PanelItem>().ToList();
+        private static List<Card> Items(Control view) => view.GetVisualDescendants().OfType<Card>().ToList();
 
-        private static Button ButtonWithIcon(PanelItem item, string iconKey) =>
+        private static Button ButtonWithIcon(Card item, string iconKey) =>
             item.GetVisualDescendants().OfType<AppIcon>().Single(i => i.IconKey == iconKey).GetVisualAncestors().OfType<Button>().First();
 
-        private static ToggleButton EyeOf(PanelItem item) =>
+        private static ToggleButton EyeOf(Card item) =>
             item.GetVisualDescendants().OfType<AppIcon>().Single(i => i.IconKey is "Visible" or "NotVisible")
                 .GetVisualAncestors().OfType<ToggleButton>().First();
 
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Show_TheItems_GivesOnePanelItemWithItsNameForEachItem()
+        public void Show_TheItems_GivesOneCardWithItsNameForEachItem()
         {
             var (manager, _, view) = Show(2);
 
@@ -144,10 +144,10 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The header of the card comes before the body in the tree.
-        private static ToggleButton HeaderOf(PanelItem item) => item.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Name == "PART_toggle");
+        private static ToggleButton HeaderOf(Card item) => item.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Name == "PART_toggle");
 
         // A point on the header of a card between the end of the title and the first toggle.
-        private static Point EmptyAreaOf(Window window, PanelItem item)
+        private static Point EmptyAreaOf(Window window, Card item)
         {
             var header = HeaderOf(item);
             var toggles = item.GetVisualDescendants().OfType<Views.TogglesComposable>().Single().TranslatePoint(new Point(0, 0), header)!.Value.X;
@@ -183,13 +183,13 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.True(modulator.PrefabService.Solo.Value);
         }
 
-        private static Point TitleOf(Window window, PanelItem item)
+        private static Point TitleOf(Window window, Card item)
         {
             var title = item.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == item.Title);
             return title.TranslatePoint(new Point(2, title.Bounds.Height / 2), window)!.Value;
         }
 
-        private static Point TriangleOf(Window window, PanelItem item) => PointerInput.CenterOf(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
+        private static Point TriangleOf(Window window, Card item) => PointerInput.CenterOf(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
 
         [AvaloniaFact]
         public void Click_TheCloseButton_RemovesTheItemAsOneUndoStep()
@@ -222,7 +222,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public static TheoryData<string> PartsThatDoNotMove => new() { "triangle", "eye", "close" };
 
-        private static Point PointOf(Window window, PanelItem item, string part) => part switch
+        private static Point PointOf(Window window, Card item, string part) => part switch
         {
             "title" => TitleOf(window, item),
             "empty" => EmptyAreaOf(window, item),
@@ -331,7 +331,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.DoesNotContain(panel, SelectedCards(view));
         }
 
-        private static List<PanelItem> SelectedCards(Control view) => Items(view).Where(panel => panel.IsSelected).ToList();
+        private static List<Card> SelectedCards(Control view) => Items(view).Where(panel => panel.IsSelected).ToList();
 
         [AvaloniaFact]
         public void Click_TheEmptyAreaOfACard_SelectsThatItemInTheManagerAndOpensTheCard()
@@ -345,7 +345,7 @@ namespace CMiX.Studio.Avalonia.Tests
             PointerInput.Click(window, EmptyAreaOf(window, panel));
 
             Assert.Same(first, manager.SelectedItem);
-            Assert.Same(first, view.GetVisualDescendants().OfType<ListPanelItem>().Single().SelectedItem);
+            Assert.Same(first, view.GetVisualDescendants().OfType<ListCard>().Single().SelectedItem);
             Assert.Equal(0, manager.ManagerData.SelectedIndex);
             Assert.Equal(new[] { panel }, SelectedCards(view));
             Assert.Equal(!wasExpanded, panel.IsExpanded);
@@ -365,7 +365,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
             var undo = provider.GetRequiredService<UndoManager>();
             undo.Clear();
-            PanelItem CardOf(int index) => Items(view).Single(p => ReferenceEquals(p.DataContext, manager.ManagerData.Items[index]));
+            Card CardOf(int index) => Items(view).Single(p => ReferenceEquals(p.DataContext, manager.ManagerData.Items[index]));
             Assert.Equal(new[] { CardOf(1) }, SelectedCards(view));
 
             PointerInput.Click(window, EmptyAreaOf(window, CardOf(0)));
@@ -463,7 +463,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(modulator.IsExpanded);
         }
 
-        private PanelItem ShowOne(PrefabManager manager, Type type)
+        private Card ShowOne(PrefabManager manager, Type type)
         {
             manager.AddItem(type);
             var view = new Views.ModifierManager { DataContext = manager, Caption = "Add" };
@@ -564,7 +564,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         // The right click of a user raises ContextRequested on the header of the card.
-        private static List<MenuItem> OpenRowMenu(PanelItem card)
+        private static List<MenuItem> OpenRowMenu(Card card)
         {
             var header = card.GetVisualDescendants().OfType<CMiX.UI.Rows.RowContent>().First(row => row.Name == "PART_Header");
             header.RaiseEvent(new ContextRequestedEventArgs { Source = header });
@@ -611,7 +611,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // Modifiers of a layer in a window with the shortcuts of the Studio.
         private sealed record KeyScreen(PrefabManager Manager, Views.ModifierManager View, Window Window, UndoManager Undo, ShortcutMap Shortcuts)
         {
-            public PanelItem Card(int index) => Items(View)[index];
+            public Card Card(int index) => Items(View)[index];
 
             // A click on the title of the card gives its header the focus.
             public void Focus(int index)
@@ -766,7 +766,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ShiftA_OnAFocusedModifierCard_OpensTheAddPopupOfTheList()
         {
             var screen = ShowModifiersWithKeys(1);
-            var add = screen.View.FindControl<ListPanelItem>("cards")!.FindControl<ButtonPopup>("addToggle")!;
+            var add = screen.View.FindControl<ListCard>("cards")!.FindControl<ButtonPopup>("addToggle")!;
             var popup = add.GetVisualDescendants().OfType<Popup>().Single();
             screen.Focus(0);
 

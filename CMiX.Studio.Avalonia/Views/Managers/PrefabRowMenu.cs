@@ -91,9 +91,9 @@ namespace CMiX.Studio.Avalonia.Views.Managers
                 row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<RowMenuAdd>(), null).BuildFor(kind);
         }
 
-        // Gives a card of a ListPanelItem the menu of the kind of the list, with the shortcuts of the window.
+        // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
         // A key on the header of the card runs the row of the menu with that gesture. List.Add presses the add button of the list.
-        public static void AttachToCard(PanelItem card, RowMenuKind kind)
+        public static void AttachToCard(Card card, RowMenuKind kind)
         {
             if (kind == RowMenuKind.None || card.ContextMenu != null) return;
 
@@ -111,12 +111,12 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private static ShortcutMap? ShortcutsOf(Control row) => (TopLevel.GetTopLevel(row)?.DataContext as MainViewModel)?.Shortcuts;
 
         // Only a key on the header runs a row. A key in a text box, or while a mode of the card or of its list runs, does nothing.
-        private void RunRowOfKey(PanelItem card, KeyEventArgs e)
+        private void RunRowOfKey(Card card, KeyEventArgs e)
         {
             if (e.Handled || _menu == null || !card.IsInHeader(e.Source) || TreeFocus.IsInTextBox(e.Source) || IsInMode(card))
                 return;
 
-            if (_gestureOf?.Invoke("List.Add")?.Matches(e) == true && card.FindAncestorOfType<ListPanelItem>() is { } list)
+            if (_gestureOf?.Invoke("List.Add")?.Matches(e) == true && card.FindAncestorOfType<ListCard>() is { } list)
             {
                 list.PressAddButton();
                 e.Handled = true;
@@ -138,8 +138,8 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             }
         }
 
-        private static bool IsInMode(PanelItem card) =>
-            card.FindAncestorOfType<ListPanelItem>() is { IsDragging: true }
+        private static bool IsInMode(Card card) =>
+            card.FindAncestorOfType<ListCard>() is { IsDragging: true }
             || card.GetVisualDescendants().OfType<IModeTemporary>().Any(mode => mode.IsInMode);
 
         // Makes the menu of a row that is not in a list box, such as a row of the project tree. The target says which item

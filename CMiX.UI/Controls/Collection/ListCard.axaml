@@ -1,9 +1,9 @@
 <UserControl
-    x:Class="CMiX.UI.Controls.Collection.ListPanelItem"
+    x:Class="CMiX.UI.Controls.Collection.ListCard"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="listPanelItem">
+    x:Name="listCard">
 
     <!-- The items, then the add button. The popup of the button shows AddContent.
          This control is not a templated control on purpose: a control that shows foreign content
@@ -14,9 +14,9 @@
         <ItemsControl
             x:Name="items"
             ContainerPrepared="OnContainerPrepared"
-            ui:ListBoxReorder.Target="{Binding ReorderTarget, ElementName=listPanelItem}"
-            ItemTemplate="{Binding ItemTemplate, ElementName=listPanelItem}"
-            ItemsSource="{Binding ItemsSource, ElementName=listPanelItem}">
+            ui:ListBoxReorder.Target="{Binding ReorderTarget, ElementName=listCard}"
+            ItemTemplate="{Binding ItemTemplate, ElementName=listCard}"
+            ItemsSource="{Binding ItemsSource, ElementName=listCard}">
             <!-- Each card takes half of the gap above and below it, so a press in the gap goes to the nearest card. -->
             <ItemsControl.ItemContainerTheme>
                 <ControlTheme TargetType="ContentPresenter">
@@ -38,23 +38,23 @@
 
                 <ui:ButtonPopup
                     x:Name="addToggle"
-                    Caption="{Binding AddCaption, ElementName=listPanelItem}"
-                    IconKey="{Binding AddIconKey, ElementName=listPanelItem}"
-                    IconBrush="{Binding AddIconBrush, ElementName=listPanelItem}"
-                    ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listPanelItem}"
-                    IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNull}}"
-                    PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listPanelItem}"
-                    PopupContent="{Binding AddContent, ElementName=listPanelItem}"
+                    Caption="{Binding AddCaption, ElementName=listCard}"
+                    IconKey="{Binding AddIconKey, ElementName=listCard}"
+                    IconBrush="{Binding AddIconBrush, ElementName=listCard}"
+                    ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"
+                    IsVisible="{Binding AddCommand, ElementName=listCard, Converter={x:Static ObjectConverters.IsNull}}"
+                    PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
+                    PopupContent="{Binding AddContent, ElementName=listCard}"
                     ToggleTheme="{StaticResource ToggleButtonPopup}"
-                    ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}" />
+                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}" />
 
                 <Button
                     x:Name="addButton"
                     Background="{DynamicResource SurfaceRaisedBrush}"
-                    Command="{Binding AddCommand, ElementName=listPanelItem}"
-                    CommandParameter="{Binding AddCommandParameter, ElementName=listPanelItem}"
-                    IsVisible="{Binding AddCommand, ElementName=listPanelItem, Converter={x:Static ObjectConverters.IsNotNull}}"
-                    ToolTip.Tip="{Binding AddCaption, ElementName=listPanelItem}">
+                    Command="{Binding AddCommand, ElementName=listCard}"
+                    CommandParameter="{Binding AddCommandParameter, ElementName=listCard}"
+                    IsVisible="{Binding AddCommand, ElementName=listCard, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
                     <ui:AppIcon IconKey="Add" />
                 </Button>
 

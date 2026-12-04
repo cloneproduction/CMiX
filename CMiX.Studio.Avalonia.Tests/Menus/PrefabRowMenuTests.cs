@@ -163,7 +163,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
             var item = layers.ManagerData.Items[0];
-            var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.PanelItem>().First();
+            var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
 
             OpenMenu(card).Single(menuRow => Equals(menuRow.Header, "Duplicate"))
                 .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));

@@ -84,9 +84,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_AListItemIcon_IsBright()
+        public void Show_ARowIcon_IsBright()
         {
-            var item = ShowAtTheLeft(new ListItemIcon { Icon = "Folder", Title = "Item" });
+            var item = ShowAtTheLeft(new RowIcon { Icon = "Folder", Title = "Item" });
 
             Assert.Equal(1, IconOf(item).Opacity);
         }

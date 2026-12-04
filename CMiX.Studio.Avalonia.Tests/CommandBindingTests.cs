@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var view = new Views.ModifierManager { DataContext = blur.ModulatorManager, Caption = "Add Modulator" };
             Show(view);
 
-            var rows = view.GetVisualDescendants().OfType<PanelItem>().ToList();
+            var rows = view.GetVisualDescendants().OfType<Card>().ToList();
 
             Assert.Equal(2, rows.Count);
             Assert.All(rows, row => Assert.Same(blur.ModulatorManager.RemoveItemCommand, row.CloseCommand));

@@ -244,10 +244,10 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Enter_InAListSearchableItemPickerInAPopup_ClosesThePopup()
+        public void Enter_InAListPickerSearchInAPopup_ClosesThePopup()
         {
             var picks = 0;
-            var picker = new ListSearchableItemPicker
+            var picker = new ListPickerSearch
             {
                 ItemsSource = new[] { "Sphere", "Cube" },
                 ItemCommand = new RelayCommand<object>(_ => picks++),

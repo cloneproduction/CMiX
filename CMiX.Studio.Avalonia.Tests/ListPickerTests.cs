@@ -13,7 +13,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The list of rows in a popup. A long list scrolls inside the popup and does not leave the screen.
-    public class ListItemPickerTests : IDisposable
+    public class ListPickerTests : IDisposable
     {
         private sealed record Item(string Name);
 
@@ -23,19 +23,19 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static double Token(string key) => System.Convert.ToDouble(Application.Current!.FindResource(key)!);
 
-        private (ListItemPicker List, ObservableCollection<Item> Items) Show(int count, ICommand? command = null)
+        private (ListPicker List, ObservableCollection<Item> Items) Show(int count, ICommand? command = null)
         {
             var items = new ObservableCollection<Item>(Enumerable.Range(1, count).Select(i => new Item($"Entity {i}")));
-            var list = new ListItemPicker { ItemsSource = items, TextPath = nameof(Item.Name), ItemCommand = command, Width = 200 };
+            var list = new ListPicker { ItemsSource = items, TextPath = nameof(Item.Name), ItemCommand = command, Width = 200 };
             windows.Add(new Window { Content = list, Width = 400, Height = 1000 }).Show();
             Dispatcher.UIThread.RunJobs();
             return (list, items);
         }
 
-        private static ScrollViewer Scroll(ListItemPicker list) =>
+        private static ScrollViewer Scroll(ListPicker list) =>
             list.GetVisualDescendants().OfType<ScrollViewer>().Single(scroll => scroll.Name == "PART_Scroll");
 
-        private static IReadOnlyList<Button> Rows(ListItemPicker list) =>
+        private static IReadOnlyList<Button> Rows(ListPicker list) =>
             list.GetVisualDescendants().OfType<Button>().ToList();
 
         [AvaloniaFact]

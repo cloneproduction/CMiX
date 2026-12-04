@@ -19,24 +19,24 @@ using CMiX.UI.VisualTree;
 namespace CMiX.UI.Controls.Collection
 {
     // A list of items with an add button under it. The application sets the ItemTemplate, usually with
-    // a PanelItem. The add button opens a popup that shows AddContent. The list is reordered by the user
+    // a Card. The add button opens a popup that shows AddContent. The list is reordered by the user
     // only when ReorderTarget is set. A click on the header of a card selects its item, and the card of
-    // SelectedItem is selected. This works only when the PanelItem is the root of the ItemTemplate.
-    public partial class ListPanelItem : UserControl
+    // SelectedItem is selected. This works only when the Card is the root of the ItemTemplate.
+    public partial class ListCard : UserControl
     {
-        static ListPanelItem()
+        static ListCard()
         {
-            SelectedItemProperty.Changed.AddClassHandler<ListPanelItem>((list, e) => list.UpdateSelectedCards());
-            PanelItem.HeaderClickedEvent.AddClassHandler<ListPanelItem>((list, e) => list.OnHeaderClicked(e));
+            SelectedItemProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateSelectedCards());
+            Card.HeaderClickedEvent.AddClassHandler<ListCard>((list, e) => list.OnHeaderClicked(e));
         }
 
-        public ListPanelItem()
+        public ListCard()
         {
             InitializeComponent();
         }
 
         public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-            AvaloniaProperty.Register<ListPanelItem, IEnumerable?>(nameof(ItemsSource));
+            AvaloniaProperty.Register<ListCard, IEnumerable?>(nameof(ItemsSource));
 
         public IEnumerable? ItemsSource
         {
@@ -45,7 +45,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
-            AvaloniaProperty.Register<ListPanelItem, IDataTemplate?>(nameof(ItemTemplate));
+            AvaloniaProperty.Register<ListCard, IDataTemplate?>(nameof(ItemTemplate));
 
         public IDataTemplate? ItemTemplate
         {
@@ -54,7 +54,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<object?> SelectedItemProperty =
-            AvaloniaProperty.Register<ListPanelItem, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<ListCard, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
 
         public object? SelectedItem
         {
@@ -64,7 +64,7 @@ namespace CMiX.UI.Controls.Collection
 
         // Without a target the items cannot be reordered.
         public static readonly StyledProperty<IReorderTarget?> ReorderTargetProperty =
-            AvaloniaProperty.Register<ListPanelItem, IReorderTarget?>(nameof(ReorderTarget));
+            AvaloniaProperty.Register<ListCard, IReorderTarget?>(nameof(ReorderTarget));
 
         public IReorderTarget? ReorderTarget
         {
@@ -73,7 +73,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<string> AddCaptionProperty =
-            AvaloniaProperty.Register<ListPanelItem, string>(nameof(AddCaption), string.Empty);
+            AvaloniaProperty.Register<ListCard, string>(nameof(AddCaption), string.Empty);
 
         public string AddCaption
         {
@@ -83,7 +83,7 @@ namespace CMiX.UI.Controls.Collection
 
         // The kind icon of the add button, after its plus.
         public static readonly StyledProperty<string?> AddIconKeyProperty =
-            AvaloniaProperty.Register<ListPanelItem, string?>(nameof(AddIconKey));
+            AvaloniaProperty.Register<ListCard, string?>(nameof(AddIconKey));
 
         public string? AddIconKey
         {
@@ -92,7 +92,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<IBrush?> AddIconBrushProperty =
-            AvaloniaProperty.Register<ListPanelItem, IBrush?>(nameof(AddIconBrush));
+            AvaloniaProperty.Register<ListCard, IBrush?>(nameof(AddIconBrush));
 
         public IBrush? AddIconBrush
         {
@@ -102,7 +102,7 @@ namespace CMiX.UI.Controls.Collection
 
         // A list that adds one kind sets AddCommand and shows a button instead of the popup.
         public static readonly StyledProperty<ICommand?> AddCommandProperty =
-            AvaloniaProperty.Register<ListPanelItem, ICommand?>(nameof(AddCommand));
+            AvaloniaProperty.Register<ListCard, ICommand?>(nameof(AddCommand));
 
         public ICommand? AddCommand
         {
@@ -111,7 +111,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<object?> AddCommandParameterProperty =
-            AvaloniaProperty.Register<ListPanelItem, object?>(nameof(AddCommandParameter));
+            AvaloniaProperty.Register<ListCard, object?>(nameof(AddCommandParameter));
 
         public object? AddCommandParameter
         {
@@ -120,7 +120,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<Control?> AddContentProperty =
-            LogicalPanelContent.Register<ListPanelItem>(nameof(AddContent));
+            LogicalPanelContent.Register<ListCard>(nameof(AddContent));
 
         public Control? AddContent
         {
@@ -130,7 +130,7 @@ namespace CMiX.UI.Controls.Collection
 
         // False: the add popup stays open when the pointer goes away (see TogglePopup.ClosesOnPointerAway).
         public static readonly StyledProperty<bool> AddClosesOnPointerAwayProperty =
-            AvaloniaProperty.Register<ListPanelItem, bool>(nameof(AddClosesOnPointerAway), true);
+            AvaloniaProperty.Register<ListCard, bool>(nameof(AddClosesOnPointerAway), true);
 
         public bool AddClosesOnPointerAway
         {
@@ -140,7 +140,7 @@ namespace CMiX.UI.Controls.Collection
 
         // The distance of the pointer from the popup and the toggle, in pixels, that closes the add popup.
         public static readonly StyledProperty<double> AddPointerAwayDistanceProperty =
-            AvaloniaProperty.Register<ListPanelItem, double>(nameof(AddPointerAwayDistance), PointerAwayCloser.DefaultDistance);
+            AvaloniaProperty.Register<ListCard, double>(nameof(AddPointerAwayDistance), PointerAwayCloser.DefaultDistance);
 
         public double AddPointerAwayDistance
         {
@@ -149,7 +149,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // Tells the application that the card of an item is made, so that it can attach a menu to it.
-        public event EventHandler<PanelItem>? CardPrepared;
+        public event EventHandler<Card>? CardPrepared;
 
         // Does what a click on the add button does: runs AddCommand, else opens the add popup.
         public void PressAddButton()
@@ -170,7 +170,7 @@ namespace CMiX.UI.Controls.Collection
         // Only a card of this list selects its item. A card in the body of a card is not one.
         private void OnHeaderClicked(RoutedEventArgs e)
         {
-            if (e.Source is not PanelItem card || card.GetVisualParent() is not ContentPresenter container)
+            if (e.Source is not Card card || card.GetVisualParent() is not ContentPresenter container)
                 return;
 
             var index = items.IndexFromContainer(container);
@@ -186,7 +186,7 @@ namespace CMiX.UI.Controls.Collection
         {
             e.Container.ApplyTemplate();
             UpdateSelectedCard(e.Container);
-            if (e.Container is ContentPresenter { Child: PanelItem card })
+            if (e.Container is ContentPresenter { Child: Card card })
                 CardPrepared?.Invoke(this, card);
         }
 
@@ -198,7 +198,7 @@ namespace CMiX.UI.Controls.Collection
 
         private void UpdateSelectedCard(Control container)
         {
-            if (container is ContentPresenter { Child: PanelItem card })
+            if (container is ContentPresenter { Child: Card card })
                 card.IsSelected = SelectedItem != null && ReferenceEquals(items.ItemFromContainer(container), SelectedItem);
         }
     }

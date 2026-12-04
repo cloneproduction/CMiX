@@ -12,10 +12,10 @@ namespace CMiX.UI.Controls.Pickers
 {
     // The input of the lists that offer items to pick. A click on an item runs ItemCommand with the item.
     // TextPath is the path of the text of an item, such as PrefabService.Name.Value. Empty gives the ToString of the item.
-    public class ListItemPickerBase : UserControl
+    public class ListPickerBase : UserControl
     {
         public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-            AvaloniaProperty.Register<ListItemPickerBase, IEnumerable?>(nameof(ItemsSource));
+            AvaloniaProperty.Register<ListPickerBase, IEnumerable?>(nameof(ItemsSource));
 
         public IEnumerable? ItemsSource
         {
@@ -24,7 +24,7 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         public static readonly StyledProperty<ICommand?> ItemCommandProperty =
-            AvaloniaProperty.Register<ListItemPickerBase, ICommand?>(nameof(ItemCommand));
+            AvaloniaProperty.Register<ListPickerBase, ICommand?>(nameof(ItemCommand));
 
         public ICommand? ItemCommand
         {
@@ -33,7 +33,7 @@ namespace CMiX.UI.Controls.Pickers
         }
 
         public static readonly StyledProperty<string> TextPathProperty =
-            AvaloniaProperty.Register<ListItemPickerBase, string>(nameof(TextPath), string.Empty);
+            AvaloniaProperty.Register<ListPickerBase, string>(nameof(TextPath), string.Empty);
 
         public string TextPath
         {
@@ -43,7 +43,7 @@ namespace CMiX.UI.Controls.Pickers
 
         // The path of the icon key of an item. Empty, the default, gives rows with the text only.
         public static readonly StyledProperty<string> IconPathProperty =
-            AvaloniaProperty.Register<ListItemPickerBase, string>(nameof(IconPath), string.Empty);
+            AvaloniaProperty.Register<ListPickerBase, string>(nameof(IconPath), string.Empty);
 
         public string IconPath
         {

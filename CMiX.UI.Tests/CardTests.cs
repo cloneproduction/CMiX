@@ -18,22 +18,22 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // PanelItem is an item of a list. It reads only its own properties, and its default theme
+    // Card is an item of a list. It reads only its own properties, and its default theme
     // is the collapsible look with an eye and a close button. A press on the header follows RowPressRules.
-    public class PanelItemTests
+    public class CardTests
     {
-        private static (Window window, PanelItem item) Show(PanelItem? item = null)
+        private static (Window window, Card item) Show(Card? item = null)
         {
-            item ??= new PanelItem { Title = "Grid", Content = new TextBlock { Text = "body" } };
+            item ??= new Card { Title = "Grid", Content = new TextBlock { Text = "body" } };
             return (TestWindow.Show(new StackPanel { Children = { item } }, 400, 300), item);
         }
 
-        private static Expander ExpanderOf(PanelItem item) => item.GetVisualDescendants().OfType<Expander>().Single();
+        private static Expander ExpanderOf(Card item) => item.GetVisualDescendants().OfType<Expander>().Single();
 
-        private static Button ButtonWithIcon(PanelItem item, string iconKey) =>
+        private static Button ButtonWithIcon(Card item, string iconKey) =>
             item.GetVisualDescendants().OfType<AppIcon>().Single(i => i.IconKey == iconKey).GetVisualAncestors().OfType<Button>().First();
 
-        private static ToggleButton EyeOf(PanelItem item) =>
+        private static ToggleButton EyeOf(Card item) =>
             item.GetVisualDescendants().OfType<AppIcon>().Single(i => i.IconKey is "Visible" or "NotVisible")
                 .GetVisualAncestors().OfType<ToggleButton>().First();
 
@@ -93,7 +93,7 @@ namespace CMiX.UI.Tests
         public void CloseButton_Click_RunsTheCommandWithItsParameter()
         {
             object? received = null;
-            var item = new PanelItem
+            var item = new Card
             {
                 Title = "Grid",
                 CloseCommand = new RelayCommand<object?>(p => received = p),
@@ -125,10 +125,10 @@ namespace CMiX.UI.Tests
             Assert.True(eye < close, $"eye {eye}, close {close}");
         }
 
-        private static ToggleButton HeaderOf(PanelItem item) =>
+        private static ToggleButton HeaderOf(Card item) =>
             item.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Name == "PART_toggle");
 
-        private static TextBlock NameOf(PanelItem item) =>
+        private static TextBlock NameOf(Card item) =>
             item.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == item.Title);
 
         [AvaloniaFact]
@@ -168,7 +168,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IconKey_Set_ShowsTheIconWithTheBrushInTheHeader()
         {
-            var item = new PanelItem { Title = "Grid", IconKey = "Close", IconBrush = Brushes.Crimson };
+            var item = new Card { Title = "Grid", IconKey = "Close", IconBrush = Brushes.Crimson };
             Show(item);
             var icon = Parts.Find<AppIcon>(HeaderOf(item), "PART_KindIcon");
 
@@ -177,7 +177,7 @@ namespace CMiX.UI.Tests
             Assert.Same(Brushes.Crimson, icon.Foreground);
         }
 
-        private static RowContent ShowCard(PanelItem item)
+        private static RowContent ShowCard(Card item)
         {
             item.Title = "Grid";
             item.IconKey = "Close";
@@ -189,7 +189,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IsChecked_AVisibleCard_HasTheKindIconAndTheTextOfTheHeader()
         {
-            var row = ShowCard(new PanelItem { IsChecked = false });
+            var row = ShowCard(new Card { IsChecked = false });
             var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
 
             Assert.False(IconState.GetIsMuted(icon));
@@ -201,7 +201,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IsChecked_AHiddenCard_HasTheMutedNameAndTheMutedIcon()
         {
-            var row = ShowCard(new PanelItem { IsChecked = true });
+            var row = ShowCard(new Card { IsChecked = true });
             var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
 
             Assert.True(IconState.GetIsMuted(icon));
@@ -212,7 +212,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IsListHidden_AVisibleCardInAHiddenList_HasTheMutedNameAndKeepsItsEye()
         {
-            var item = new PanelItem { IsChecked = false, IsListHidden = true };
+            var item = new Card { IsChecked = false, IsListHidden = true };
             var row = ShowCard(item);
             var icon = Parts.Find<AppIcon>(row, "PART_KindIcon");
             var eye = Parts.Find<StackPanelIcons>(row, "PART_Toggles").GetVisualDescendants().OfType<ToggleButton>().Single();
@@ -226,7 +226,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IsListHidden_True_FadesTheEyeAlsoUnderThePointerAndTheEyeStillWorks()
         {
-            var item = new PanelItem { Title = "Grid", IsListHidden = true, CloseCommand = new RelayCommand(() => { }) };
+            var item = new Card { Title = "Grid", IsListHidden = true, CloseCommand = new RelayCommand(() => { }) };
             var (window, _) = Show(item);
             var eye = EyeOf(item);
             var eyeIcon = Parts.Find<AppIcon>(eye, "icon");
@@ -247,7 +247,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IsListHidden_False_KeepsTheNormalOpacityOfTheEye()
         {
-            var (_, item) = Show(new PanelItem { Title = "Grid", IsListHidden = false });
+            var (_, item) = Show(new Card { Title = "Grid", IsListHidden = false });
 
             Assert.Equal(Tokens.Get<double>("OpacityIconAction"), Parts.Find<AppIcon>(EyeOf(item), "icon").Opacity);
         }
@@ -277,7 +277,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void IsNameEditable_True_LetsTheNameRename()
         {
-            var (_, item) = Show(new PanelItem { Title = "Grid", IsNameEditable = true });
+            var (_, item) = Show(new Card { Title = "Grid", IsNameEditable = true });
             var header = Parts.Find<RowContent>(item, "PART_Header");
 
             header.StartRename();
@@ -299,10 +299,10 @@ namespace CMiX.UI.Tests
             Assert.Equal("Renamed", item.Title);
         }
 
-        private static (Window window, PanelItem selected, PanelItem other) ShowTwo()
+        private static (Window window, Card selected, Card other) ShowTwo()
         {
-            var selected = new PanelItem { Title = "Blur", IsSelected = true };
-            var other = new PanelItem { Title = "Grid" };
+            var selected = new Card { Title = "Blur", IsSelected = true };
+            var other = new Card { Title = "Grid" };
             var window = TestWindow.Show(new StackPanel { Margin = new Thickness(10), Children = { selected, other } }, 400, 300);
             return (window, selected, other);
         }
@@ -327,12 +327,12 @@ namespace CMiX.UI.Tests
         public void IsSelected_TheEye_KeepsTheColourOfAnItemThatIsNotSelected()
         {
             var (_, selected, other) = ShowTwo();
-            Color Eye(PanelItem item) => ((ISolidColorBrush)EyeOf(item).Foreground!).Color;
+            Color Eye(Card item) => ((ISolidColorBrush)EyeOf(item).Foreground!).Color;
 
             Assert.Equal(Eye(other), Eye(selected));
         }
 
-        private static Color HeaderFill(PanelItem item) =>
+        private static Color HeaderFill(Card item) =>
             Assert.IsAssignableFrom<ISolidColorBrush>(
                 HeaderOf(item).GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "mainBorder").Background).Color;
 
@@ -356,7 +356,7 @@ namespace CMiX.UI.Tests
             Assert.Single(selected.GetVisualDescendants().OfType<BorderPositioned>(), part => part.Name == "mainBorder" && part.Background is ISolidColorBrush { Color: var color } && color == Tokens.Color("RowSelectedBrush"));
         }
 
-        private static List<object?> HeaderClicks(params PanelItem[] items)
+        private static List<object?> HeaderClicks(params Card[] items)
         {
             var sources = new List<object?>();
             foreach (var item in items)
@@ -373,22 +373,22 @@ namespace CMiX.UI.Tests
         private static Point CenterIn(Window window, Control control) =>
             control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
 
-        private static Point OnTheName(Window window, PanelItem item) => NameOf(item).TranslatePoint(new Point(2, NameOf(item).Bounds.Height / 2), window)!.Value;
+        private static Point OnTheName(Window window, Card item) => NameOf(item).TranslatePoint(new Point(2, NameOf(item).Bounds.Height / 2), window)!.Value;
 
         // A point of the header between the end of the title and the eye.
-        private static Point OnTheEmptyArea(Window window, PanelItem item)
+        private static Point OnTheEmptyArea(Window window, Card item)
         {
             var header = HeaderOf(item);
             var eye = EyeOf(item).TranslatePoint(new Point(0, 0), header)!.Value.X;
             return header.TranslatePoint(new Point(eye - 10, header.Bounds.Height / 2), window)!.Value;
         }
 
-        private static Point OnTheTriangle(Window window, PanelItem item) => CenterIn(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
+        private static Point OnTheTriangle(Window window, Card item) => CenterIn(window, HeaderOf(item).GetVisualDescendants().OfType<Chevron>().Single(chevron => chevron.IsVisible));
 
         [AvaloniaFact]
         public void Click_TheName_RaisesHeaderClickedAndKeepsTheCardClosed()
         {
-            var item = new PanelItem { Title = "Grid" };
+            var item = new Card { Title = "Grid" };
             var clicks = HeaderClicks(item);
             var (window, _) = Show(item);
 
@@ -401,7 +401,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Click_TheNameOfAnOpenCard_KeepsItOpen()
         {
-            var item = new PanelItem { Title = "Grid", IsExpanded = true };
+            var item = new Card { Title = "Grid", IsExpanded = true };
             var (window, _) = Show(item);
 
             PointerInput.Click(window, OnTheName(window, item));
@@ -412,7 +412,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Click_TheEmptyArea_RaisesHeaderClickedAndOpensAndClosesTheCard()
         {
-            var item = new PanelItem { Title = "Grid" };
+            var item = new Card { Title = "Grid" };
             var clicks = HeaderClicks(item);
             var (window, _) = Show(item);
 
@@ -428,7 +428,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Click_TheTriangle_OpensAndClosesTheCardAndRaisesNoHeaderClicked()
         {
-            var item = new PanelItem { Title = "Grid" };
+            var item = new Card { Title = "Grid" };
             var clicks = HeaderClicks(item);
             var (window, _) = Show(item);
 
@@ -444,7 +444,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Click_TheNameThenTheEye_TheEyeStillWorks()
         {
-            var item = new PanelItem { Title = "Grid", IsChecked = true };
+            var item = new Card { Title = "Grid", IsChecked = true };
             var (window, _) = Show(item);
 
             PointerInput.Click(window, OnTheName(window, item));
@@ -456,7 +456,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Press_TheNameOrTheEmptyArea_SetsDragHandleIsPressedUntilTheRelease()
         {
-            var item = new PanelItem { Title = "Grid" };
+            var item = new Card { Title = "Grid" };
             var (window, _) = Show(item);
 
             foreach (var point in new[] { OnTheName(window, item), OnTheEmptyArea(window, item) })
@@ -475,7 +475,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Press_TheTriangleTheEyeOrTheClose_LeavesDragHandleIsPressedOff()
         {
-            var item = new PanelItem { Title = "Grid", CloseCommand = new RelayCommand(() => { }) };
+            var item = new Card { Title = "Grid", CloseCommand = new RelayCommand(() => { }) };
             var (window, _) = Show(item);
 
             foreach (var point in new[] { OnTheTriangle(window, item), CenterIn(window, EyeOf(item)), CenterIn(window, ButtonWithIcon(item, "Close")) })
@@ -494,7 +494,7 @@ namespace CMiX.UI.Tests
         public void Click_TheEyeTheCloseOrTheBody_RaisesNoHeaderClicked()
         {
             var body = new Button { Content = "body" };
-            var item = new PanelItem { Title = "Grid", IsExpanded = true, Content = body };
+            var item = new Card { Title = "Grid", IsExpanded = true, Content = body };
             var clicks = HeaderClicks(item);
             var (window, _) = Show(item);
 
@@ -509,8 +509,8 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Click_TheNameOfAnItemInTheBody_RaisesHeaderClickedOnlyFromThatItem()
         {
-            var inner = new PanelItem { Title = "Inner" };
-            var outer = new PanelItem { Title = "Outer", IsExpanded = true, Content = inner };
+            var inner = new Card { Title = "Inner" };
+            var outer = new Card { Title = "Outer", IsExpanded = true, Content = inner };
             var clicks = HeaderClicks(inner, outer);
             var (window, _) = Show(outer);
 

@@ -14,7 +14,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A list row of CheckerBoard, TouchBlob and ColorPaletteModifier is a ListItemIcon, as for every other prefab type, not the full editor.
+    // A list row of CheckerBoard, TouchBlob and ColorPaletteModifier is a RowIcon, as for every other prefab type, not the full editor.
     public class ListTemplateRegressionTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Build_CheckerBoardTouchBlobAndColorPaletteModifier_RealizeAsListItemIcon()
+        public void Build_CheckerBoardTouchBlobAndColorPaletteModifier_RealizeAsRowIcon()
         {
             var provider = TestServiceProviderFactory.Create();
             var controlFactory = provider.GetRequiredService<ControlFactory>();
@@ -52,10 +52,10 @@ namespace CMiX.Studio.Avalonia.Tests
                 var container = listBox.ContainerFromItem(item);
                 Assert.True(container != null, $"{item.GetType().Name} did not realize a list container.");
 
-                var realizedAsListItem = container.GetVisualDescendants().OfType<ListItemIcon>().Any();
+                var realizedAsListItem = container.GetVisualDescendants().OfType<RowIcon>().Any();
                 Assert.True(
                     realizedAsListItem,
-                    $"{item.GetType().Name} did not realize as a ListItemIcon; it likely fell through " +
+                    $"{item.GetType().Name} did not realize as a RowIcon; it likely fell through " +
                     "to the reflection view locator and rendered its full editing view instead.");
             }
         }
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests
             listBox.ItemsSource = new List<IControl> { checkerBoard };
             TestServiceProviderFactory.Pump();
 
-            var row = listBox.ContainerFromItem(checkerBoard)!.GetVisualDescendants().OfType<ListItemIcon>().Single();
+            var row = listBox.ContainerFromItem(checkerBoard)!.GetVisualDescendants().OfType<RowIcon>().Single();
             Assert.Equal(checkerBoard.PrefabService.Name.Value, row.Title);
 
             var before = checkerBoard.PrefabService.Visibility.Value;

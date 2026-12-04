@@ -10,7 +10,7 @@
     d:DesignWidth="400">
 
     <!-- The list is from the library. This control tells it which properties of the manager to show. -->
-    <ui:ListPanelItem
+    <ui:ListCard
         x:Name="cards"
         ReorderTarget="{Binding ManagerReorder}"
         AddCaption="{Binding Caption, ElementName=modifierManager}"
@@ -22,11 +22,11 @@
         ItemsSource="{Binding ManagerData.Items}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
-        <ui:ListPanelItem.ItemTemplate>
+        <ui:ListCard.ItemTemplate>
             <DataTemplate>
 
-                <ui:PanelItem
-                    Theme="{StaticResource PanelItemModifier}"
+                <ui:Card
+                    Theme="{StaticResource CardModifier}"
                     Title="{Binding PrefabService.Name.Value}"
                     IconKey="{Binding Converter={StaticResource ItemIconKey}}"
                     IconBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
@@ -42,15 +42,15 @@
                         <Views:ModulatorHoverBehavior />
                     </i:Interaction.Behaviors>
 
-                    <ui:PanelItem.Content>
+                    <ui:Card.Content>
                         <ContentControl Content="{Binding}" />
-                    </ui:PanelItem.Content>
+                    </ui:Card.Content>
 
-                </ui:PanelItem>
+                </ui:Card>
 
             </DataTemplate>
-        </ui:ListPanelItem.ItemTemplate>
+        </ui:ListCard.ItemTemplate>
 
-    </ui:ListPanelItem>
+    </ui:ListCard>
 
 </UserControl>
