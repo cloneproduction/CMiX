@@ -3,14 +3,14 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <Border
         x:Name="dropBorder"
         Background="Transparent">
         <i:Interaction.Behaviors>
-            <Views:AssetDropBehavior />
+            <FileDrop:AssetDropBehavior />
         </i:Interaction.Behaviors>
         <StackPanel Spacing="{DynamicResource SpacingItem}">
             <ui:ExpanderIndented
@@ -22,7 +22,7 @@
                     SelectionMode="Multiple">
 
                     <i:Interaction.Behaviors>
-                        <Views:AssetDropBehavior />
+                        <FileDrop:AssetDropBehavior />
                     </i:Interaction.Behaviors>
 
                     <ListBox.Styles>
@@ -52,7 +52,7 @@
                     SelectionMode="Multiple">
 
                     <i:Interaction.Behaviors>
-                        <Views:AssetDropBehavior />
+                        <FileDrop:AssetDropBehavior />
                     </i:Interaction.Behaviors>
 
                     <ListBox.Styles>
@@ -82,7 +82,7 @@
                     SelectionMode="Multiple">
 
                     <i:Interaction.Behaviors>
-                        <Views:AssetDropBehavior />
+                        <FileDrop:AssetDropBehavior />
                     </i:Interaction.Behaviors>
 
                     <ListBox.Styles>
@@ -112,7 +112,7 @@
                     SelectionMode="Multiple">
 
                     <i:Interaction.Behaviors>
-                        <Views:AssetDropBehavior />
+                        <FileDrop:AssetDropBehavior />
                     </i:Interaction.Behaviors>
 
                     <ListBox.Styles>

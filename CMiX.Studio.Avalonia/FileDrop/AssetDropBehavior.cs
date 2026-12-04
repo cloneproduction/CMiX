@@ -9,9 +9,10 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.FileDrop;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.FileDrop
 {
     // Files and folders dropped on the control become assets of the AssetManager of its DataContext.
     // The walk of the folders runs off the UI thread. The assets are added on the UI thread.

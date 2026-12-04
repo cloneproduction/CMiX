@@ -1,5 +1,6 @@
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,7 +8,7 @@ using Xunit;
 using CMiX.Core.Tests.Support;
 using Image = CMiX.Core.Texturing.Sources.Image;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.FileDrop
 {
     // The rules of a dropped path for a texture list.
     public class PathDropRulesTests : IDisposable

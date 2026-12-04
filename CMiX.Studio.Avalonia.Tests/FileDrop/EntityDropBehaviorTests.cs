@@ -11,6 +11,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
+using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
@@ -27,7 +28,7 @@ using TextEntity = CMiX.Core.Compositing.TextEntity;
 using SequencePlayer = CMiX.Core.Texturing.Sources.SequencePlayer;
 using VideoPlayer = CMiX.Core.Texturing.Sources.VideoPlayer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.FileDrop
 {
     // Files and folders dropped on an entity list become entities that point to them.
     public class EntityDropBehaviorTests : IDisposable
@@ -186,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Drop_ATextFileThatIsTooLarge_AddsNothing()
         {
             var (entities, _, dropper) = Show();
-            var path = temp.File("big.txt", new string('a', (int)Studio.Avalonia.Session.PathDropRules.MaxTextBytes + 1));
+            var path = temp.File("big.txt", new string('a', (int)Studio.Avalonia.FileDrop.PathDropRules.MaxTextBytes + 1));
 
             dropper.Drop(new[] { path });
 

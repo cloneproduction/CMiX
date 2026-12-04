@@ -5,10 +5,11 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.UI.FileDrop;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.FileDrop
 {
     // Files from disk over the rows of the tree, with the rules of TreeFileDropRules.
     internal sealed class TreeFileDropInput : TreeBehavior

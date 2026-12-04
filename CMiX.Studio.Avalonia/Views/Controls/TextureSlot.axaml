@@ -6,7 +6,7 @@
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     Padding="{DynamicResource PaddingSection}">
 
@@ -17,7 +17,7 @@
         ItemsSource="{Binding ControlRepository.Textures}">
 
         <i:Interaction.Behaviors>
-            <Views:TextureDropBehavior PrefabManager="{Binding}" />
+            <FileDrop:TextureDropBehavior PrefabManager="{Binding}" />
         </i:Interaction.Behaviors>
 
         <Lists:ListPrefabSlot.AddContent>

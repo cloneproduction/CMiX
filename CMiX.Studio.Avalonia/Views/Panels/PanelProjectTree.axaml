@@ -5,6 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity">
 
@@ -27,7 +28,7 @@
         <Views:TreeLastPointer />
         <Views:TreeMenus />
         <Views:TreeHints />
-        <Views:TreeFileDropInput />
+        <FileDrop:TreeFileDropInput />
         <Views:TreeRowReveal />
         <Views:TreeScrollAnchor />
         <Views:TreeEndRoom />

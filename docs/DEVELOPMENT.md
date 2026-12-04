@@ -109,11 +109,12 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
 - `Notices`: what the Studio tells or asks the user: the dialogs, the status message, the save prompt.
 - `Settings`: the files of the user: `studio-settings.json` and the shortcut file. `Settings/Theme` reads `theme.json`.
-- `Session`: the running project: load, save, unsaved changes, dropped files.
+- `Session`: the running project: load, save, unsaved changes.
+- `FileDrop`: the files that the user drops from disk: the rules (`PathDropRules`, `TreeFileDropRules`) and the drop behaviors.
 - `ViewModels`: the classes that a view binds, among them `EnumProviders`.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
-  `ModulatorHoverBehavior` is in `Views/Modulation`, and the file drop behaviors are in `Views/FileDrop`.
+  `ModulatorHoverBehavior` is in `Views/Modulation`. The file drop behaviors are in `FileDrop`.
   The keys and the focus between the panels are in `Views/Keyboard`. The window dock is in `Views/Windows`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).

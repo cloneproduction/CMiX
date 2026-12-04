@@ -10,6 +10,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Drop;
@@ -24,7 +25,7 @@ using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Views
+namespace CMiX.Studio.Avalonia.Tests.FileDrop
 {
     // Files from disk over the tree: the rules of TreeFileDropRules, the marks of the drop, the outline of the target.
     public class TreeFileDropTests : IDisposable

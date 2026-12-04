@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
+namespace CMiX.Studio.Avalonia.FileDrop
 {
     public sealed class TreeFileDropRules
     {
