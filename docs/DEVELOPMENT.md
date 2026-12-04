@@ -143,8 +143,17 @@ folder. A view can move to another folder without a change to its namespace or i
 - `Views/Modulation`: the modulatable value editors (`DragValueModulatable`, `SliderModulatable`, ...)
   with the modulator assign button. They are support controls. Their namespace is
   `CMiX.Studio.Avalonia.Views.Modulation`, which the locator skips.
-- `Views/Modifiers`: the modifier views. The subfolders `Camera`, `Color`, `Layer`,
-  `Material`, `Text` and `Transform` follow `CMiX.Core/Modulation/Modifiers`.
+- `Views/Modifiers`: the modifier views. The subfolders `Camera`, `Color`, `Compositing`, `Layer`,
+  `Text` and `Transform` follow `CMiX.Core/Modulation/Modifiers`.
+- `Views/Entities`: the entity views. The subfolders are `Camera`, `Light`, `Material` and `Mesh`.
+- `Views/Compositing`: the views of a composition, a layer and their render settings.
+- `Views/Texturing`: the texture views. The subfolders `Filters` and `Sources` hold the filter and the source views.
+- `Views/Assets`: the view of the asset manager.
+- `Views/Tempo`: the views of the tempo strip: the clock states, the easing and the quantize.
+- `Views/Sync`: the converters of the sync views.
+- `Views/Keyboard`: the keys and the focus between the panels.
+- `Views/Dialogs`: the dialog window, its owner and its view locator.
+- `Views/Windows`: the main window, the toolbar window and the window dock.
 - `Views/Areas`: the side panel `PanelSide`, the main tabs `PanelMainTabs` and their tabs.
 - `Views/Panels`: the panels that are not the view of a model, for example `PanelInspector`
   and the project tree view `PanelProjectTree`.
@@ -175,7 +184,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   `EnumValues` holds the lists of enum values for the combo boxes (`x:Static`).
   A behavior is next to the views it serves: the parts of `PanelProjectTree` are in `Views/Tree/Input`,
   `ModulatorHoverBehavior` is in `Views/Modulation`. The file drop behaviors are in `FileDrop`.
-  The dialog window, its owner and its view locator are in `Views/Dialogs`. The keys and the focus between the panels are in `Views/Keyboard`. The window dock is in `Views/Windows`.
+  The list of the `Views` folders is above.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
 - `Tree`: the rules, the layout math and the drag snapshots of the project tree, with the kind colours and icons in `Tree/Kinds`.
@@ -207,6 +216,8 @@ The folders and namespaces follow each other. Each folder has the name of one jo
 the folder of the types it serves, for example `PopupClose` in `Popups`. `Popups` holds the popup
 logic and the popup frames: `OutsideClick`, `PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and
 `TipContent`. `Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.
+`Themes` holds `Tokens` (the colors, the sizes, the brushes and the typography), `Styles`, `ControlThemes` (with
+`Menu` and `Popups`) and `Templates` (the shared data templates and items panels).
 
 `Controls` has one folder for each type of data that an editor changes. The names
 come from the value editors of vvvv:

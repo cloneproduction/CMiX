@@ -48,8 +48,10 @@ and they win over the first rule of Answers.
 
 - No comment when a name can carry the meaning. Else one line, in STE, that says
   what the code does. No narrative, no history, no comment on obvious code.
-- Documentation goes into docs/DEVELOPMENT.md. README.md stays short. The Redis tests are described in
-  CMiX.Core.Tests/README-redis.md.
+- Documentation goes into docs/DEVELOPMENT.md. README.md stays short. The other documentation files are
+  `ARCHITECTURE.md`, `CMiX.Core.Tests/README-redis.md` (the Redis tests), `CMiX.Engine/shaders/TextureFX/README.md`
+  (the shader library), `CMiX.Engine/csharp/CMiX.Shaders/README.md` (the enums of the shader pins) and
+  `docs/tiled-rendering.md` (tiled rendering).
 
 ## Plans and execution
 
@@ -77,9 +79,12 @@ and they win over the first rule of Answers.
 
 - State objects use CommunityToolkit.Mvvm (ObservableObject, [ObservableProperty],
   RelayCommand, AsyncRelayCommand). Services are singletons, registered in
-  `AddCMiXCore` with constructor injection. No static state. The one exception is the
-  platform seam `CursorWin32`: one system cursor per process, and its settable statics let a
-  test replace user32. Each host starts its peer
+  `AddCMiXCore` with constructor injection. No static state. The exceptions hold one thing per process:
+  the platform seam `CursorWin32` (one system cursor per process; its settable statics let a test replace
+  user32), the input hooks that an app installs once (`GlobalInput.Install`, the `installed` flags of
+  `OutsideClick`, `PopupPressDrag` and `PopupMove`, and `CrashSave.Install`), `PopupMove.moveCursor`,
+  `ValueDragSource.BeginDragHandler`, `ToolTipDefaults.applied`, and the icon keys (`Icons.Register`,
+  `StudioIcons.Register`). Each host starts its peer
   with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngineInline`, `StartAsEngineOnQueue`).
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
   files and hashes use System.Text.Json with ProjectSerializer.Options.
@@ -93,7 +98,8 @@ and they win over the first rule of Answers.
 - StackExchange.Redis stays on 2.8.31, the version the vvvv Redis package ships.
 - No boolean flag parameter: two named methods. No optional parameter that
   changes what a method does.
-- Constructors only assign fields. No tuple across a method boundary.
+- A constructor assigns fields. It may subscribe to events of its parameters and register itself.
+  It never starts a task or opens a connection. No tuple across a method boundary.
 - A condition reads as plain text: an if block before a ternary, a switch
   expression or a one-liner.
 - A size, a color or a margin comes from a token. A new hardcoded value is a
@@ -191,7 +197,8 @@ A control never sets the space around itself. Its parent sets it.
   folder of their job, next to the types they serve: `PopupClose` is in `Popups`.
   There is no AttachedProperties, Behaviors or Resources folder. A converter that serves
   the views of many folders (`ColorToBrushConverter`) stays in `Converters`.
-- One type per file. A file has the name of its type. A private nested type is allowed.
+- One type per file. A file has the name of its type. A private nested type is allowed. A public
+  or internal nested type is not: it gets its own file.
   `OneTypePerFileTests` keeps it so in CMiX.UI, CMiX.Studio.Avalonia and CMiX.Core.
 - A class name says what the class does. Service, Helper and Util are not names. Manager
   stays the word of the Core managers. A type that tells the user something is a `...Notice`.
@@ -308,7 +315,10 @@ The compiler does not check these names. Ask the owner before you change one.
 ## Tests
 
 - Unit tests use xUnit, TestServiceProviderFactory.Create() for a real object
-  graph, and the test doubles in CMiX.Core.Tests/Support.
+  graph, and the test doubles of the `Support` folder of each test project.
+  CMiX.Studio.Avalonia.Tests links `TempFolder`, `FakeCredentialStore` and `InMemorySyncStore` of
+  CMiX.Core.Tests and `PointerInput` of CMiX.UI.Tests as linked files. `SourceTree` is in
+  CMiX.Studio.Avalonia.Tests only.
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Step and phase: `--filter FullyQualifiedName~<Type>Tests` for every type that changed,
      plus SizeLiteralTests, ColorLiteralTests and the tests the brief names. Core: the Redis class the step touches.
