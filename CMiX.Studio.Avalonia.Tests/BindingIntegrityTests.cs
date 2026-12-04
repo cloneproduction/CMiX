@@ -12,15 +12,10 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        // Measured on 2026-11-24: MainWindow gives 4 "Could not find a matching property accessor" warnings. Each one is a binding
-        // of a view (Texture, Camera, LightEntity, ModelEntity, TextEntity) that runs once against the PrefabManager of the
-        // parent before the view gets its own item. A new wrong binding adds one more and fails the test. The number only goes down.
-        private const int BaselineMaxAccessorErrors = 4;
-
         private const string AccessorErrorFragment = "Could not find a matching property accessor";
 
         [AvaloniaFact]
-        public void MainWindow_Construction_DoesNotExceedBaselineAccessorErrorCount()
+        public void MainWindow_Construction_GivesNoAccessorError()
         {
             var originalSink = Logger.Sink;
             var sink = new RecordingLogSink(originalSink);
@@ -39,13 +34,10 @@ namespace CMiX.Studio.Avalonia.Tests
                 var accessorErrors = sink.Entries
                     .Where(e => e.Area == LogArea.Binding && e.FlattenedText.Contains(AccessorErrorFragment))
                     .Select(e => e.FlattenedText)
+                    .Distinct()
                     .ToList();
 
-                Assert.True(
-                    accessorErrors.Count <= BaselineMaxAccessorErrors,
-                    $"Expected at most {BaselineMaxAccessorErrors} '{AccessorErrorFragment}' binding errors " +
-                    $"while constructing and showing MainWindow, found {accessorErrors.Count}:\n" +
-                    string.Join("\n", accessorErrors.Distinct()));
+                Assert.Empty(accessorErrors);
             }
             finally
             {
