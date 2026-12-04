@@ -9,7 +9,7 @@ using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class FullscreenQuad : ObservableObject, ITexturable, IPrefab, IHasCompositionID, IDisposable
+    public partial class FullscreenQuad : ObservableObject, ITexturable, IModelEntity, IHasCompositionID, IDisposable
     {
         public FullscreenQuad(PrefabService prefabService,
                               Color color,

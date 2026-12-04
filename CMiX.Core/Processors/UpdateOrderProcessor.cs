@@ -24,7 +24,7 @@ namespace CMiX.Core.Processors
             new[] { typeof(IModifier) },
             new[] { typeof(ITextureSource) },
             new[] { typeof(Material) },
-            new[] { typeof(Entity), typeof(TextEntity), typeof(LightEntity), typeof(Camera) },
+            new[] { typeof(IModelEntity), typeof(LightEntity), typeof(Camera) },
             new[] { typeof(Layer) },
             new[] { typeof(Composition) },
             new[] { typeof(Project) },

@@ -13,7 +13,7 @@ using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class TextEntity : ObservableObject, IControl, IPrefab, IModifiable, IHasCompositionID, IDisposable
+    public partial class TextEntity : ObservableObject, IControl, IModelEntity, IModifiable, IHasCompositionID, IDisposable
     {
         public TextEntity(PrefabService prefabService,
                           PrefabManager prefabManager,

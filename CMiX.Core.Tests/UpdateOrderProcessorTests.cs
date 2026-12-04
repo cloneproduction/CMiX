@@ -78,6 +78,27 @@ namespace CMiX.Core.Tests
         }
 
         [Fact]
+        public void OrderedIds_FullscreenQuad_UpdatesAfterItsTextureSources()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var processor = provider.GetRequiredService<UpdateOrderProcessor>();
+            var repository = provider.GetRequiredService<ControlRepository>();
+            var collectionManager = provider.GetRequiredService<CollectionManager>();
+            var factory = provider.GetRequiredService<ControlFactory>();
+            var quad = factory.Create(typeof(FullscreenQuad));
+            var texture = factory.Create(typeof(CheckerBoard));
+            var layer = factory.Create(typeof(Layer));
+            repository.AddControl(quad, collectionManager);
+            repository.AddControl(texture, collectionManager);
+            repository.AddControl(layer, collectionManager);
+
+            var order = processor.OrderedIds.ToList();
+
+            Assert.True(order.IndexOf(texture.ID) < order.IndexOf(quad.ID));
+            Assert.True(order.IndexOf(quad.ID) < order.IndexOf(layer.ID));
+        }
+
+        [Fact]
         public void OrderedIds_TwoControlsOfOneKind_KeepTheOrderOfAdding()
         {
             var provider = TestServiceProviderFactory.Create();
