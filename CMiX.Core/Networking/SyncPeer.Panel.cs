@@ -95,12 +95,27 @@ namespace CMiX.Core.Networking
 
         public bool IsInSync => IsConnected && IsJoined && LastAppliedId == TailId;
 
-        public SyncPhase Phase =>
-            _run == null ? SyncPhase.NotStarted :
-            UpdateNeeded ? SyncPhase.UpdateNeeded :
-            !IsConnected ? (_wasConnected ? SyncPhase.Reconnecting : SyncPhase.Connecting) :
-            _activity != null ? _activity.Value :
-            !IsJoined ? SyncPhase.NotInSync : SyncPhase.Connected;
+        // Another thread writes _activity, so the getter reads it once.
+        public SyncPhase Phase
+        {
+            get
+            {
+                var activity = _activity;
+                if (_run == null)
+                    return SyncPhase.NotStarted;
+                if (UpdateNeeded)
+                    return SyncPhase.UpdateNeeded;
+                if (!IsConnected && _wasConnected)
+                    return SyncPhase.Reconnecting;
+                if (!IsConnected)
+                    return SyncPhase.Connecting;
+                if (activity.HasValue)
+                    return activity.Value;
+                if (!IsJoined)
+                    return SyncPhase.NotInSync;
+                return SyncPhase.Connected;
+            }
+        }
 
         public string Status => SyncPhaseText.Of(Phase);
     }
