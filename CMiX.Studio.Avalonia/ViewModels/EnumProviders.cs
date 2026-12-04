@@ -12,9 +12,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public static CMiX.Core.Modulation.Modulators.WaveType[] WaveType { get; } =
             Enum.GetValues<CMiX.Core.Modulation.Modulators.WaveType>();
 
-        public static CMiX.Core.Rendering.TexcoordSemantic[] TexcoordSemantic { get; } =
-            Enum.GetValues<CMiX.Core.Rendering.TexcoordSemantic>();
-
         public static CMiX.Core.Texturing.Filters.KuwaharaType[] KuwaharaType { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.KuwaharaType>();
 
@@ -54,9 +51,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
         public static CMiX.Core.Rendering.Lights.LightType[] LightType { get; } =
             Enum.GetValues<CMiX.Core.Rendering.Lights.LightType>();
 
-        public static CMiX.Core.Rendering.Cameras.CameraAxis[] CameraAxis { get; } =
-            Enum.GetValues<CMiX.Core.Rendering.Cameras.CameraAxis>();
-
         public static CMiX.Core.MeshType[] MeshType { get; } =
             Enum.GetValues<CMiX.Core.MeshType>();
 
@@ -80,9 +74,6 @@ namespace CMiX.Studio.Avalonia.ViewModels
 
         public static CMiX.Core.Texturing.Filters.PulseChannel[] PulseChannel { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.PulseChannel>();
-
-        public static CMiX.Core.Texturing.Sources.TextStyle[] FontStyle { get; } =
-            Enum.GetValues<CMiX.Core.Texturing.Sources.TextStyle>();
 
         public static CMiX.Core.Materials.PipelineType[] PipelineType { get; } =
             Enum.GetValues<CMiX.Core.Materials.PipelineType>();
