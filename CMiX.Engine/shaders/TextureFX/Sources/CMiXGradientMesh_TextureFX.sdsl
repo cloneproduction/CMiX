@@ -50,7 +50,7 @@ shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpac
     float2x2 Rotation(float cycles)
     {
         float s, c;
-        sincos(cycles * 6.28318531, s, c);
+        sincos(cycles * TwoPi, s, c);
         return float2x2(c, -s, s, c);
     }
 

@@ -36,7 +36,7 @@ shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
     {
         float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
         float s, c;
-        sincos(Angle.Compute() * 6.2831853, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float2 direction = float2(c, s);
 
         // The width of the composition along direction, in composition heights, and the place of the pixel on it.

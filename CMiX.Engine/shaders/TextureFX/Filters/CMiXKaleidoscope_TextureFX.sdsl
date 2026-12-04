@@ -63,7 +63,7 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     float2 Turn(float2 v, float cycles)
     {
         float s, c;
-        sincos(cycles * 6.28318531, s, c);
+        sincos(cycles * TwoPi, s, c);
         return float2(c * v.x - s * v.y, s * v.x + c * v.y);
     }
 
@@ -74,7 +74,7 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         if (dot(v, v) < 1e-12)
             return v;
 
-        float angle = atan2(v.x, -v.y) / 6.28318531;
+        float angle = atan2(v.x, -v.y) / TwoPi;
         v = Turn(v, -round(angle * count) / count);
         v.x = abs(v.x);
         return v;

@@ -28,7 +28,7 @@ shader CMiXWaveWipe_TextureFX : CMiXMixerBase
 
         float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
         float s, c;
-        sincos(Angle.Compute() * 6.2831853, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float2 direction = float2(c, s);
         float across = dot(p, float2(-s, c));
         float amplitude = Amplitude.Compute();
@@ -36,8 +36,8 @@ shader CMiXWaveWipe_TextureFX : CMiXMixerBase
 
         float wA = fader;
         float wB = fader - 1;
-        float moveA = amplitude * wA * sin(6.2831853 * frequency * wA * across);
-        float moveB = amplitude * wB * sin(6.2831853 * frequency * wB * across);
+        float moveA = amplitude * wA * sin(TwoPi * frequency * wA * across);
+        float moveB = amplitude * wB * sin(TwoPi * frequency * wB * across);
 
         float4 warpedA = SampleComposition(Texture0, cuv + HeightsToUV(direction * moveA));
         float4 warpedB = ReadB(cuv + HeightsToUV(direction * moveB));

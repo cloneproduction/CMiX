@@ -27,7 +27,7 @@ shader CMiXMirror_TextureFX : CMiXFilterBase
         float2 d = (cuv - 0.5) * Aspect() * up - center;
 
         float s, c;
-        sincos(Angle.Compute() * 6.28318531, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float2 normal = float2(c, s);
         float side = dot(d, normal);
         if (side >= 0)

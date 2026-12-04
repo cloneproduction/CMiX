@@ -50,7 +50,7 @@ shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMa
     float2 FeaturePoint(int2 cell, float seed, float time, float jitter)
     {
         float2 center = float2(Hash3(int3(cell, 0), seed), Hash3(int3(cell, 1), seed)) - 0.5;
-        float angle = 6.2831853 * (Hash3(int3(cell, 2), seed) + time);
+        float angle = TwoPi * (Hash3(int3(cell, 2), seed) + time);
         float2 turn = float2(cos(angle), sin(angle));
         return float2(cell) + 0.5 + jitter * (0.5 * center + 0.25 * turn);
     }

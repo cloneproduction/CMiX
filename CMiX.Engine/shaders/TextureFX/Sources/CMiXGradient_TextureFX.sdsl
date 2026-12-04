@@ -73,7 +73,7 @@ shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradient
         switch (Kind)
         {
             case 1:  return length(p) / radius;                                             // Radial
-            case 2:  return frac(atan2(p.y, p.x) / 6.2831853 - Angle.Compute());            // Angular
+            case 2:  return frac(atan2(p.y, p.x) / TwoPi - Angle.Compute());            // Angular
             case 3:  return (abs(p.x) + abs(p.y)) / radius;                                 // Diamond
             default: return LinearPosition(cuv);                                            // Linear
         }

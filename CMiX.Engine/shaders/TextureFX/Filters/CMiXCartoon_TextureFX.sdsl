@@ -26,8 +26,6 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.5f)]
     compose ComputeFloat ShadeGamma;
 
-    static const float Tau = 6.28318531;
-
     // The value of HSV of the encoded color of a tap at an offset in composition texels.
     float TapValue(float2 cuv, float2 offset)
     {
@@ -48,7 +46,7 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float brightest = 0;
         for (int i = 0; i < samples; i++)
         {
-            float angle = Tau * float(i) / float(samples);
+            float angle = TwoPi * float(i) / float(samples);
             brightest = max(brightest, TapValue(cuv, radius * float2(cos(angle), sin(angle))));
         }
 

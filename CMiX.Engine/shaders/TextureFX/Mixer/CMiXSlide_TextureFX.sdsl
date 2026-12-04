@@ -27,7 +27,7 @@ shader CMiXSlide_TextureFX : CMiXMixerBase, CMiXWipeSweep
 
         float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
         float s, c;
-        sincos(Angle.Compute() * 6.2831853, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float invert = Invert.Compute();
         float2 direction = float2(c, s) * (1 - 2 * invert);
 

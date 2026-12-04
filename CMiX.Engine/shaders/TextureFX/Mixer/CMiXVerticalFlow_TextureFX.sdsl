@@ -26,7 +26,7 @@ shader CMiXVerticalFlow_TextureFX : CMiXMixerBase, CMiXValueRead
             return b;
 
         float s, c;
-        sincos(Angle.Compute() * 6.2831853, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float2 move = float2(c, s) * ReadValue(a, Read) * Amount.Compute();
         float4 movedB = ReadB(cuv + HeightsToUV(move * (1 - fader)));
         return lerp(a, movedB, fader);

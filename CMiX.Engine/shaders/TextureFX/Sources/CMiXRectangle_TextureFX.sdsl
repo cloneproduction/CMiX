@@ -70,7 +70,7 @@ shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpa
     float4 Core(float2 cuv)
     {
         float2 p = (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
-        float a = Rotation.Compute() * 6.2831853;
+        float a = Rotation.Compute() * TwoPi;
         p = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));
 
         float2 halfSize = max(Size.Compute(), 1e-3) * 0.5;

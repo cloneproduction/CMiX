@@ -24,7 +24,7 @@ shader CMiXMorph_TextureFX : CMiXMixerBase, CMiXColorSpaceMath
 
         float value = Luma(ToPerceptual(a.rgb)) + Luma(ToPerceptual(b.rgb)) - 1;
         float s, c;
-        sincos(Angle.Compute() * 6.2831853, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float2 move = float2(c, s) * value * Strength.Compute();
 
         float4 movedA = SampleComposition(Texture0, cuv + HeightsToUV(move * fader));

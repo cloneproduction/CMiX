@@ -66,7 +66,7 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXValueRea
         if (radius == 0)
             samples = 1;
 
-        float turn = Angle.Compute() * 6.2831853;
+        float turn = Angle.Compute() * TwoPi;
         float2 shift = HeightsToUV(Offset.Compute() * float2(cos(turn), sin(turn)));
         float blurred = ReduceKernel(Texture0, LinearClamp, cuv - shift, radius, samples, 0, max(Mip.Compute(), 0)).a;
         float cover = saturate(exp2(Extension.Compute()) * blurred) * opacity;

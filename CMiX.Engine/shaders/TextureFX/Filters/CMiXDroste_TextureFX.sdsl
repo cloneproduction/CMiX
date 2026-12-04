@@ -46,15 +46,15 @@ shader CMiXDroste_TextureFX : CMiXFilterBase
 
         // The log polar position turns, so one turn around Center steps the zoom by Strands copies.
         float period = log(max(Scale.Compute(), 1.001));
-        float corner = 6.28318531 * round(Periodicity.Compute());
+        float corner = TwoPi * round(Periodicity.Compute());
         float rise = period * round(Strands.Compute());
         float diagonal = max(sqrt(corner * corner + rise * rise), 1e-6);
         float s = rise / diagonal;
         float c = corner / diagonal;
-        float stretch = diagonal / 6.28318531;
+        float stretch = diagonal / TwoPi;
 
         float2 spiral;
-        spiral.x = (angle * c + radius * s) * stretch / 6.28318531;
+        spiral.x = (angle * c + radius * s) * stretch / TwoPi;
         spiral.y = (-angle * s + radius * c) * stretch / period;
 
         float2 folded = MirrorInside(spiral - Phase.Compute());

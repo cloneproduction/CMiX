@@ -1,4 +1,4 @@
-shader CMiXShapeDistance
+shader CMiXShapeDistance : ShaderUtils
 {
     float Wrap(float x, float m)
     {
@@ -9,12 +9,12 @@ shader CMiXShapeDistance
     // sides is rounded, 3 and more. star: 0 a polygon, toward 1 a star. roundness: 1 a circle. rotation is in cycles.
     float Shape(float2 p, float sides, float star, float roundness, float aspect, float rotation)
     {
-        float a = rotation * 6.2831853;
+        float a = rotation * TwoPi;
         float2 r = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));
         r.x /= aspect;
         float len = length(r);
         float n = max(3, round(sides));
-        float sector = 6.2831853 / n;
+        float sector = TwoPi / n;
         float f = Wrap(atan2(r.y, r.x) + sector / 2, sector) - sector / 2;
         float inset = min(star, 0.95) * (1 - abs(f) / (sector / 2));
         float poly = len * cos(f) / (1 - inset);

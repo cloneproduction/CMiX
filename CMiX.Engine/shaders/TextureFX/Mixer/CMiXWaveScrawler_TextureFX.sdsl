@@ -26,7 +26,7 @@ shader CMiXWaveScrawler_TextureFX : CMiXMixerBase
     // The butterfly curve of Temple Fay at the angle t. The fifth power is a product, so a negative base gives no NaN.
     float Butterfly(float t)
     {
-        float q = sin((2 * t - 3.1415927) / 24);
+        float q = sin((2 * t - Pi) / 24);
         return exp(cos(t)) - 2 * cos(4 * t) + q * q * q * q * q;
     }
 
@@ -45,7 +45,7 @@ shader CMiXWaveScrawler_TextureFX : CMiXMixerBase
         float angle = acos(clamp(d.x / max(length(d), 1e-5), -1, 1));
 
         float s, c;
-        sincos(Angle.Compute() * 6.2831853, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float2 move = HeightsToUV(float2(c, s) * Amplitude.Compute() * Butterfly(angle * Waves.Compute()));
         float chromatic = Chromatic.Compute();
 

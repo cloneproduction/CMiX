@@ -52,7 +52,7 @@ shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
         float2 d = (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
         float angle = 0;
         if (dot(d, d) > 1e-12)
-            angle = atan2(d.y, d.x) / 6.28318531;
+            angle = atan2(d.y, d.x) / TwoPi;
 
         // x from 0 to 1 is one turn counterclockwise from straight up.
         float around = angle * Repeats.Compute() - 0.25;

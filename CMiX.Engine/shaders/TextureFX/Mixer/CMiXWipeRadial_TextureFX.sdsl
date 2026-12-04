@@ -53,7 +53,7 @@ shader CMiXWipeRadial_TextureFX : CMiXMixerBase, CMiXWipeSweep
     float2 Warp(float2 d, float r, float w, float ring, float turn)
     {
         float s, c;
-        sincos(6.2831853 * turn * w, s, c);
+        sincos(TwoPi * turn * w, s, c);
         float2 turned = float2(d.x * c - d.y * s, d.x * s + d.y * c);
         return turned - d + d / max(r, 1e-5) * ring * w;
     }
@@ -72,8 +72,8 @@ shader CMiXWipeRadial_TextureFX : CMiXMixerBase, CMiXWipeSweep
         float2 center = Center.Compute();
         float2 d = p - center;
         float r = length(d);
-        float ring = Amplitude.Compute() * cos(6.2831853 * (Frequency.Compute() * r - Speed.Compute() * fader));
-        float turn = Twist.Compute() * sin(6.2831853 * Bands.Compute() * r);
+        float ring = Amplitude.Compute() * cos(TwoPi * (Frequency.Compute() * r - Speed.Compute() * fader));
+        float turn = Twist.Compute() * sin(TwoPi * Bands.Compute() * r);
 
         float4 warpedA = SampleComposition(Texture0, cuv + HeightsToUV(Warp(d, r, fader, ring, turn)));
         float4 warpedB = ReadB(cuv + HeightsToUV(Warp(d, r, fader - 1, ring, turn)));

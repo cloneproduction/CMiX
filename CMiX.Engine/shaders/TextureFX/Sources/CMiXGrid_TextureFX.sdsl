@@ -78,7 +78,7 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
     // Turns Local of the lattice back into the grid.
     float2 GridLocal(float2 local, float gridRotation)
     {
-        float a = gridRotation * 6.2831853;
+        float a = gridRotation * TwoPi;
         return float2(local.x * cos(a) + local.y * sin(a), -local.x * sin(a) + local.y * cos(a));
     }
 

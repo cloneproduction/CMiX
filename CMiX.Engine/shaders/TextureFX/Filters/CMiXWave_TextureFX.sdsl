@@ -64,7 +64,7 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
     float Shape(float t, float sharpness, float peak)
     {
         float triangle = Triangle(t, peak);
-        float sine = sin(1.5707963 * triangle);
+        float sine = sin((Pi * 0.5) * triangle);
         if (sharpness < 0)
             return lerp(sine, triangle, -sharpness);
         return clamp(sine / max(1 - sharpness, 1e-4), -1, 1);
@@ -98,7 +98,7 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
 
         // along is the direction the wave runs. across is along turned a quarter turn counterclockwise.
         float s, c;
-        sincos(Angle.Compute() * 6.2831853, s, c);
+        sincos(Angle.Compute() * TwoPi, s, c);
         float2 along = float2(c, s);
         float2 across = float2(-s, c);
         float2 move = lerp(across, along, direction);

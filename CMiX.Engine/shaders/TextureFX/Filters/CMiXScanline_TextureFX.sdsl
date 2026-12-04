@@ -28,7 +28,7 @@ shader CMiXScanline_TextureFX : CMiXFilterBase
     // The positive half of the product of a cosine on each axis: 1 on the middle of a line, 0 between two lines.
     float Lines(float2 cycles, float2 shift)
     {
-        float2 wave = cos((cycles + shift) * 6.28318531);
+        float2 wave = cos((cycles + shift) * TwoPi);
         return max(wave.x * wave.y, 0);
     }
 

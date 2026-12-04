@@ -95,7 +95,7 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             samples = 1;
 
         // The straight part of the path at s = 1, in composition UV.
-        float turn = Angle.Compute() * 6.2831853;
+        float turn = Angle.Compute() * TwoPi;
         float2 straight = HeightsToUV(pathLength * float2(cos(turn), sin(turn)));
         if (flow != 0)
             straight += HeightsToUV(flow * FlowVector(cuv));

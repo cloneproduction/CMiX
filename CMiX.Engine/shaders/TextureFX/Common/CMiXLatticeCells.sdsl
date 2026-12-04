@@ -1,4 +1,4 @@
-shader CMiXLatticeCells
+shader CMiXLatticeCells : ShaderUtils
 {
     struct LatticeHit
     {
@@ -14,7 +14,7 @@ shader CMiXLatticeCells
     // size is in composition texels. stagger 0.5 and rowHeight 0.866 give hex.
     LatticeHit Cell(float2 ctex, float2 compositionResolution, float size, float stagger, float rowHeight, float gridRotation)
     {
-        float a = gridRotation * 6.2831853;
+        float a = gridRotation * TwoPi;
         float2 middle = compositionResolution * 0.5;
         float2 p = ctex - middle;
         float2 g = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));

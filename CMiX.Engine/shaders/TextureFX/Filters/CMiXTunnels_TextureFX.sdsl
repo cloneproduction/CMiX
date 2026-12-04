@@ -43,7 +43,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
     float2 Turn(float2 v, float cycles)
     {
         float s, c;
-        sincos(cycles * 6.28318531, s, c);
+        sincos(cycles * TwoPi, s, c);
         return float2(c * v.x - s * v.y, s * v.x + c * v.y);
     }
 
@@ -51,7 +51,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
     float3 TunnelPosition(float2 p, float distance)
     {
         // The input wraps clockwise, as the old node with y down.
-        float around = atan2(-p.y, p.x) / 3.14159265 + Offset.Compute();
+        float around = atan2(-p.y, p.x) / Pi + Offset.Compute();
         switch (Kind)
         {
             case 1: // Cylinder

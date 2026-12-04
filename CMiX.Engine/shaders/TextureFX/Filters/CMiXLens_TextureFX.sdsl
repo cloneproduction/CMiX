@@ -91,7 +91,7 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
         }
 
         float scale = lerp(1, exp2(-magnify), weight);
-        float ripple = rings * weight * sin(6.2831853 * (RingCount.Compute() * p.y / radius - RingPhase.Compute()));
+        float ripple = rings * weight * sin(TwoPi * (RingCount.Compute() * p.y / radius - RingPhase.Compute()));
         float2 warped = float2(p.x + twirl * weight, p.y * scale + ripple);
         return SampleComposition(Texture0, FromPolar(warped, center));
     }

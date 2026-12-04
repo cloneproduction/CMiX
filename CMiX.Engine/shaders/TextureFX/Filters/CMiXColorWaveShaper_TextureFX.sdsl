@@ -34,7 +34,7 @@ shader CMiXColorWaveShaper_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         {
             case 1:  return 1 - x;                                  // Inverse
             case 2:  return 1 - 2 * abs(frac(x) - 0.5);             // Triangle
-            case 3:  return 0.5 + 0.5 * cos(x * 6.28318531);        // Sine
+            case 3:  return 0.5 + 0.5 * cos(x * TwoPi);        // Sine
             case 4:  return step(0.5, Wrap(x));                     // Square
             case 5:  return Wrap(x);                                // Sawtooth
             default: return x;                                      // Linear

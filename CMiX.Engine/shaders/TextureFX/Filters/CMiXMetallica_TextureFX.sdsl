@@ -97,11 +97,11 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float2 bend = exp2(BumpGamma.Compute() * sqrt(smoothstep(0, 1, abs(dir))));
         dir = sign(dir) * pow(abs(dir), bend) / 2;
 
-        float2 angle = Angle.Compute() * 6.2831853;
+        float2 angle = Angle.Compute() * TwoPi;
         float2 bump = BumpAmount.Compute();
         float2 brightness = exp2(Brightness.Compute());
         float alongA = dot(dir, float2(cos(angle.x), sin(angle.x)));
-        float alongB = dot(dir, float2(cos(angle.y - 1.5707963), sin(angle.y - 1.5707963)));
+        float alongB = dot(dir, float2(cos(angle.y - (Pi * 0.5)), sin(angle.y - (Pi * 0.5))));
 
         float3 a = lerp(ColorA.Compute().rgb * brightness.x, 0, saturate(alongA * bump.x + 0.5));
         float3 b = lerp(ColorB.Compute().rgb * brightness.y, 0, saturate(alongB * bump.y + 0.5)) * saturate(1 - abs(alongA));

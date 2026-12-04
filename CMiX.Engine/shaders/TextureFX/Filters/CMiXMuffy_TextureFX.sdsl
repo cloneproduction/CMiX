@@ -29,7 +29,7 @@ shader CMiXMuffy_TextureFX : CMiXFilterBase
 
         // The position in composition heights from the composition center, y up.
         float2 position = (cuv - 0.5) * Aspect() * float2(1, -1);
-        float2 offset = amount * sin(6.28318531 * (Frequency.Compute() * position + Phase.Compute()));
+        float2 offset = amount * sin(TwoPi * (Frequency.Compute() * position + Phase.Compute()));
         return SampleComposition(Texture0, MirrorInside(cuv + HeightsToUV(offset)));
     }
 };

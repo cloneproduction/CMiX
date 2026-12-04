@@ -31,7 +31,7 @@ shader CMiXMapColor2D_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         {
             case 1:  return hsv.xz;                                                     // HueValue
             case 2:  return hsv.yz;                                                     // SaturationValue
-            case 3:  return 0.5 + 0.5 * float2(cos(hsv.x * 6.28318531), sin(hsv.x * 6.28318531)); // Tone
+            case 3:  return 0.5 + 0.5 * float2(cos(hsv.x * TwoPi), sin(hsv.x * TwoPi)); // Tone
             case 4:  return 0.5 + 0.5 * (p.rb - p.g);                                   // RedBlue
             default: return hsv.xy;                                                     // HueSaturation
         }
