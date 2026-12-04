@@ -2,7 +2,7 @@
 [Summary("Puts a soft shadow of the alpha of the input under the input: the alpha, moved and blurred on a disk of taps")]
 [Tags("shadow, drop shadow, blur, alpha")]
 [WantsMips("Texture0")]
-shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXValueRead
+shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce
 {
     // The opacity of the shadow. 0 gives the exact input.
     [Default(0.0f)]

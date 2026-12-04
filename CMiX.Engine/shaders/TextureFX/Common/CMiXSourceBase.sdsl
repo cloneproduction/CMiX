@@ -1,6 +1,6 @@
 // The base of every uber source. No Input, no Mix, no Blend Mode: a source generates.
 // CMiXScreenTile turns TexCoord into composition UV, so a source computes any part of the composition.
-shader CMiXSourceBase : TextureFX, CMiXTileParams, CMiXScreenTile
+shader CMiXSourceBase : TextureFX, CMiXScreenTile
 {
     // The identity. It moves the pattern in composition space.
     float4x4 Transform = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);

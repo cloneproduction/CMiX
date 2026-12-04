@@ -2,7 +2,7 @@
 [Summary("Blurs the input with taps on a disk at a mip level: the mean, the min or the max of the taps")]
 [Tags("blur, max, min, dilate, erode, morphology")]
 [WantsMips("Texture0")]
-shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXValueRead
+shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
 {
     // The radius of the disk in composition texels. With Radius 0 and Mip 0, the node gives the exact input.
     [Default(0.0f)]

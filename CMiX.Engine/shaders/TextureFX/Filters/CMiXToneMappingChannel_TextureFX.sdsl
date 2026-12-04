@@ -1,7 +1,7 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Maps a high range of light into the display range with a curve on each channel: Linear or Filmic ALU")]
 [Tags("tonemap hdr filmic exposure")]
-shader CMiXToneMappingChannel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXToneMappingChannel_TextureFX : CMiXFilterBase
 {
     // The curve runs on each channel of the linear color, so a bright color goes to white.
     // The result is a display value, kept linear, so the next filter and the sRGB write stay correct.
