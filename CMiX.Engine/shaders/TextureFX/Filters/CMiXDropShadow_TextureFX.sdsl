@@ -54,7 +54,7 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXValueRea
         return falloff * falloff;
     }
 
-    // The input over the shadow, with a straight alpha. The color pin arrives premultiplied.
+    // The input over the shadow, with a straight alpha. The color pin is straight, as in the DropShadow of VL.Stride.
     float4 Core(float2 cuv, float4 src)
     {
         float opacity = saturate(Opacity.Compute());
@@ -77,7 +77,7 @@ shader CMiXDropShadow_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXValueRea
         if (alpha <= 1e-5)
             return float4(src.rgb, 0);
 
-        float3 premultiplied = src.rgb * src.a + color.rgb * cover * (1 - src.a);
+        float3 premultiplied = src.rgb * src.a + color.rgb * shadowAlpha * (1 - src.a);
         return float4(premultiplied / alpha, alpha);
     }
 };
