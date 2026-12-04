@@ -18,7 +18,8 @@ namespace CMiX.UI.Popups
     // under the pointer gets neither the press nor its release, so a click does not select a row and a right click opens no menu.
     // When a popup that the press is outside of has a control in a mode, the press ends the mode and the popup stays open. Else
     // the press closes every popup that it is outside of. A popup that holds the point stays open, and so do the popups that were
-    // open before it: a press in a menu closes the panel that opened beside the menu, not the menu. A tooltip is not a popup here.
+    // open before it: a press in a menu closes the panel that opened beside the menu, not the menu. A press on the row that opened a
+    // submenu counts as a press in the submenu. A tooltip is not a popup here.
     // Install it once for the application. It listens on every top level, the windows and the popups.
     public static class OutsideClick
     {
@@ -73,7 +74,7 @@ namespace CMiX.UI.Popups
             }
 
             var popups = open.Where(popup => Counts(popup) && ReferenceEquals(WindowOf(popup), window)).ToList();
-            var inside = popups.FindLastIndex(popup => Holds(popup, point));
+            var inside = popups.FindLastIndex(popup => Holds(popup, point) || OpensFromRowAt(popup, point));
             var outside = popups.Skip(inside + 1).ToList();
             if (outside.Count == 0)
                 return;
@@ -162,5 +163,9 @@ namespace CMiX.UI.Popups
 
             return ScreenOf.Rect(child).Contains(point);
         }
+
+        // A top row of the menu bar is not a row of a menu: a press on it still closes its menu.
+        private static bool OpensFromRowAt(Popup popup, PixelPoint point) =>
+            popup.TemplatedParent is MenuItem { Parent: not Menu } row && ScreenOf.Rect(row).Contains(point);
     }
 }
