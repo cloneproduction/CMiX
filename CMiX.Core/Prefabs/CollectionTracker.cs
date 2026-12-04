@@ -6,9 +6,7 @@ using System.Collections.Specialized;
 
 namespace CMiX.Core.Prefabs
 {
-    // Calls onAdded for each item of type T that comes into the list and onRemoved for each item that goes out.
-    // A move adds and removes nothing. A reset removes every tracked item and adds the items of the list again.
-    // onChanged runs after each change of the list, a move included.
+    // Calls onAdded and onRemoved for each item of type T that enters or leaves the list, and onChanged after each change.
     public sealed class CollectionTracker<T> : IDisposable
     {
         private readonly INotifyCollectionChanged _list;

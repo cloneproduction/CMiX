@@ -3,9 +3,7 @@
 
 namespace CMiX.Core.Modulation
 {
-    // The Location, Scale, Rotation and Uniform values that TexCoordModifier uses to transform
-    // texture coordinates. Pure data: whoever owns an instance also owns the ModulatorManager
-    // and decides how Bindables gets saved and loaded.
+    // The Location, Scale, Rotation and Uniform values of TexCoordModifier. The owner saves and loads them.
     public class TexCoordTransform
     {
         public TexCoordTransform(ModulatableValue<float> locationX, ModulatableValue<float> locationY,

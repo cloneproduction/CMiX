@@ -92,9 +92,7 @@ namespace CMiX.Core.Texturing.Filters
             TextureSelector.LoadFrom(m.TextureSelector);
         }
 
-        // The texture this filter displaces with is reachable through this selector alone, so a
-        // filter torn down without disposing it leaves its repository and its deleter
-        // registrations behind.
+        // The selector holds the texture that this filter displaces with, so Dispose releases it.
         public override void Dispose()
         {
             base.Dispose();

@@ -28,10 +28,7 @@ namespace CMiX.Core.Prefabs
 
         private readonly CollectionTracker<IPrefab> _tracker;
 
-        // Names of the prefabs currently in the repository, kept so Create does not rebuild the
-        // whole set on every call. Adds fill it directly; anything that could invalidate an entry,
-        // a removal or a rename through the editable text box, only marks it stale so the next
-        // Create rebuilds once. Correctness therefore never depends on tracking a rename precisely.
+        // The names of the prefabs in the repository. A removal or a rename marks them stale, and the next Create rebuilds them.
         private readonly HashSet<string> _names = new();
         private bool _namesAreStale;
         private bool _applyingName;
@@ -106,9 +103,7 @@ namespace CMiX.Core.Prefabs
 
                 control.FromModel(model);
 
-                // A model that already carries a name comes from a load or a duplicate, where the name
-                // is user data and naming would overwrite it. Create(Type) builds a default model whose
-                // name is empty, so the new item path still gets an auto generated name.
+                // A model with a name comes from a load or a duplicate. Its name is user data and stays.
                 if (TryGetStoredName(control, out var storedName))
                     _names.Add(storedName);
                 else

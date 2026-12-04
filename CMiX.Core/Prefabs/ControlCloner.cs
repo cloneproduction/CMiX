@@ -8,9 +8,7 @@ using CMiX.Core.Persistence;
 
 namespace CMiX.Core.Prefabs
 {
-    // Makes a deep copy of a model. The controls inside the copy get new ids, so the copy cannot collide with the original.
-    // An id that points to something outside the copy stays as it is: the output mapping of a composition and the
-    // Redis addresses of a modulator are examples. A reference to a control inside the copy follows the new id of that control.
+    // Makes a deep copy of a model with new ids. A reference inside the copy follows the new id, one outside it stays.
     public static class ControlCloner
     {
         private const string GuidPattern = @"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";

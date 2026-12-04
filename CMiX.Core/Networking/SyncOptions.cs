@@ -8,9 +8,7 @@ namespace CMiX.Core.Networking
     {
         public static readonly SyncOptions Defaults = new("127.0.0.1", 6379, 0, "default", "", "cmix:default", "", "");
 
-        // An empty peer name becomes the machine name, so every peer has a name in the peer list.
-        // Password and Role keep their value. An empty password means no password, and the caller
-        // sets the role.
+        // Fills the empty values with the defaults. An empty peer name becomes the machine name. Password and Role stay.
         public SyncOptions WithFallbacks() => new(
             string.IsNullOrEmpty(Ip) ? Defaults.Ip : Ip,
             Port <= 0 ? Defaults.Port : Port,
@@ -21,9 +19,7 @@ namespace CMiX.Core.Networking
             string.IsNullOrEmpty(PeerName) ? Environment.MachineName : PeerName,
             Role ?? Defaults.Role);
 
-        // Takes the user name and the password from the generic credential with that name.
-        // An empty name or a missing credential keeps the given values. givenSource names them
-        // in the text, for example "file" or "arguments".
+        // Takes the user and the password from the named credential. Without one, the given values stay.
         public ResolvedSyncOptions WithCredential(string credentialName, ICredentialStore store, string givenSource)
         {
             if (string.IsNullOrEmpty(credentialName))

@@ -8,15 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Processors
 {
-    // Gives the lists that the render stage draws.
-    // CompositionIds holds the visible compositions of the project, in the order of the list.
-    // ProjectId is the ID of the project in the repository.
-    // SelectedCompositionId is the ID of the selected composition, or an empty ID when none is selected.
-    // GetItemIds gives what one layer draws: its visible entities, then its lights.
-    // GetCameraIds gives the visible cameras of one layer. A camera is rendered apart from the items.
-    // GetVisibleIds gives the visible items of any list, in the order of the list.
-    // GetTextureSourceIds gives the visible texture sources of one composition, in the order of the repository.
-    // A list is built again only after the list or a visibility changed.
+    // Gives the lists that the render stage draws. A list is built again only after the list or a visibility changed.
     public class RenderListProcessor
     {
         private readonly Project project;
@@ -33,12 +25,15 @@ namespace CMiX.Core.Processors
             this.visibility = visibility;
         }
 
+        // The visible compositions of the project, in the order of the list.
         public IReadOnlyList<Guid> CompositionIds => items.GetVisibleIds(project.CompositionManager);
 
         public Guid ProjectId => project.ID;
 
+        // An empty ID when no composition is selected.
         public Guid SelectedCompositionId => project.CompositionManager.SelectedItem?.ID ?? Guid.Empty;
 
+        // What one layer draws: its visible entities, then its lights.
         public IReadOnlyList<Guid> GetItemIds(Layer layer)
         {
             if (layer == null)
@@ -49,11 +44,13 @@ namespace CMiX.Core.Processors
                 .Get(items.GetVisibleIds(layer.ModelEntityManager), items.GetVisibleIds(layer.LightManager));
         }
 
+        // The visible cameras of one layer. A camera is rendered apart from the items.
         public IReadOnlyList<Guid> GetCameraIds(Layer layer) =>
             layer == null ? Array.Empty<Guid>() : items.GetVisibleIds(layer.CameraManager);
 
         public IReadOnlyList<Guid> GetVisibleIds(PrefabManager manager) => items.GetVisibleIds(manager);
 
+        // The visible texture sources of one composition, in the order of the repository.
         public IReadOnlyList<Guid> GetTextureSourceIds(Guid compositionId) =>
             repository.Textures
                 .OfType<IHasCompositionID>()

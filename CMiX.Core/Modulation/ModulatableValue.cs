@@ -28,9 +28,7 @@ namespace CMiX.Core.Modulation
                 if (e.PropertyName != nameof(GenericValue<Guid?>.Value)) return;
                 OnPropertyChanged(nameof(ModulatorID));
 
-                // BoundModulator is computed from ModulatorID through ModulatorLookup, so it
-                // can never go stale on its own. Notify here so a bound view refreshes on every
-                // path that changes ModulatorID: SetModulator, undo, and redo alike.
+                // BoundModulator comes from ModulatorID, so each change of ModulatorID notifies it.
                 OnPropertyChanged(nameof(BoundModulator));
                 OnPropertyChanged(nameof(IsModulated));
                 ResetCommand.NotifyCanExecuteChanged();

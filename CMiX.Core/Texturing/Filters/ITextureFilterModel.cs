@@ -7,10 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    // Implemented by every filter's own Model record (alongside IPrefabModel) so
-    // TextureFilterBase can populate/read the fields every filter shares without knowing
-    // which concrete Model type it's holding. Standalone rather than extending IPrefabModel/
-    // IControlModel, since those only expose ID/PrefabService as get-only.
+    // The fields that every filter model shares, so TextureFilterBase reads and writes them.
     public interface ITextureFilterModel
     {
         Guid ID { get; set; }

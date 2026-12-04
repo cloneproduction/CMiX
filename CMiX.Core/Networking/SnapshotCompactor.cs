@@ -9,9 +9,7 @@ using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking
 {
-    // Writes a new snapshot and trims the stream, so a late peer does not replay hours of edits.
-    // Only the Studio does this. A structural message compacts at once. A value change compacts
-    // after the delay, and more value changes in that window do not restart it.
+    // The Studio writes a snapshot and trims the stream: at once after a structural message, after the delay after a value.
     public sealed class SnapshotCompactor : IDisposable
     {
         private readonly SyncPeer _peer;

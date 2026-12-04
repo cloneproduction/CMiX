@@ -17,9 +17,7 @@ namespace CMiX.Core.Serialization
                 .Where(t => !t.IsAbstract && !t.IsInterface && typeof(IControlModel).IsAssignableFrom(t))
                 .ToDictionary(t => t.FullName!, t => t);
 
-        // $type is written as the concrete Model type's FullName, so renaming a Model type breaks
-        // deserialization of any project saved under the old name. Add an entry here whenever a
-        // *Model type is renamed (property shape unchanged), so already-saved projects still load.
+        // $type is the full name of the model type. Add a line here when a model type gets a new name.
         private static readonly Dictionary<string, string> LegacyTypeNames = new()
         {
             ["CMiX.Core.Modulation.GridModel"] = "CMiX.Core.Modulation.Modifiers.GridModifierModel",

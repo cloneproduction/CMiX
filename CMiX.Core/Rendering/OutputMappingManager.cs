@@ -7,12 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering
 {
-    // A fixed set of exactly 9 output mappings, one per TexcoordSemantic channel (Texcoord0-8).
-    // In theory Texcoord9 should also work but does not for some reason, selecting it resulted in a SharpDX exception.
-    // Unlike PrefabManager/CollectionManager the slot count never changes: nothing adds or removes
-    // an item, so this class carries none of their add/remove messaging or undo plumbing. Each
-    // slot's own fields (Name, Resolution, TexcoordSemantic) are GenericValue<T> and already
-    // sync themselves over the network and through undo individually.
+    // Nine fixed output mappings, one per channel Texcoord0 to Texcoord8. Texcoord9 gives a SharpDX exception.
     public partial class OutputMappingManager : ObservableObject, IControl
     {
         public const int SlotCount = 9; 

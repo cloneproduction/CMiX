@@ -46,11 +46,7 @@ namespace CMiX.Core
             Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF1E"),
         };
 
-        // Same reasoning one level deeper: each OutputMapping's own GenericValue<T> fields
-        // (Name, Resolution and its X/Y, TexcoordSemantic) also default to a random
-        // Guid.NewGuid() unless overridden, and since they never travel over MessageAddItem either,
-        // both sides need to agree on these too - see MasterBeat.cs for the same pattern applied to
-        // Index/Period/BeatIndex/Pause/Resync.
+        // The fields of each OutputMapping never travel in MessageAddItem, so every peer needs these fixed IDs.
         public static readonly OutputMappingSlotFieldIds[] OutputMappingSlotFields =
         {
             new(Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF1F"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF20"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF21"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF22"), Guid.Parse("11223344-5566-7788-99AA-BBCCDDEEFF23")),

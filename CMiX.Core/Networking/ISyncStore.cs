@@ -37,9 +37,7 @@ namespace CMiX.Core.Networking
         // The oldest entry of the stream. Returns null when the stream is empty.
         Task<StreamEntry> ReadOldestAsync();
 
-        // Like ReadRangeAsync with that count. When the result is empty, it waits up to timeout for a
-        // wake-up signal. After a signal it reads once more. After a timeout it returns the empty
-        // list.
+        // Like ReadRangeAsync. On an empty result it waits for a signal and reads once more, or returns empty after the timeout.
         Task<IReadOnlyList<StreamEntry>> ReadBlockingAsync(StreamPosition afterExclusive, int count, TimeSpan timeout, CancellationToken ct);
 
         // The ID of the newest entry, or StreamPosition.Zero when the store never gave one out. A

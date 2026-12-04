@@ -13,9 +13,7 @@ namespace CMiX.Core.Prefabs.Managers
     // The one rule of which kinds of item an owner type can hold. The tree and the add menus use it.
     public static class ListRules
     {
-        // A modifier goes only to an owner that its ModifierPanel attribute names.
-        // A filter, a texture and a modulator go to an owner that has a list of that kind.
-        // An item of another kind (an entity, a camera, a light, a layer) has no type rule here, so the result is true.
+        // A modifier goes to an owner that its ModifierPanel names, a filter, a texture or a modulator to an owner with that list.
         public static bool CanHold(Type ownerType, Type itemType)
         {
             if (ownerType == null || itemType == null)

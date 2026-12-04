@@ -9,9 +9,7 @@ using CMiX.Core.Modulation;
 
 namespace CMiX.Core.Serialization
 {
-    // Reads a plain GenericValueModel in the place of a ModulatableValueModel. Project files from before
-    // the modulatable Gamma, Frequency, Contrast and Cell Count store that shape, and a bool where a float is now. Remove this class when no such file
-    // needs to open. See README, Project files.
+    // Reads an old GenericValueModel, or a bool, where a ModulatableValueModel is now. Remove it when no old file must open.
     public class ModulatableValueUpgradeJsonConverter : JsonConverterFactory
     {
         private readonly ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> _plain = new();

@@ -21,9 +21,7 @@ namespace CMiX.Core.Rendering
         public GenericValue<string> Name { get; set; }
         public Integer2 Resolution { get; set; }
 
-        // Which UV channel this slot maps to on the 3D model. Fixed 1:1 with the slot's position
-        // in OutputMappingManager.Items (slot 0 is Texcoord0, etc.), so it is not exposed for
-        // editing, only carried through so the engine can read it.
+        // The UV channel of this slot. It is the index of the slot, so the user cannot edit it.
         public GenericValue<TexcoordSemantic> TexcoordSemantic { get; set; }
 
         public IControlModel ToModel() => new OutputMappingModel

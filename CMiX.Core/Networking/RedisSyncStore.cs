@@ -74,11 +74,7 @@ namespace CMiX.Core.Networking
                 return;
             }
 
-            // The connect runs on a background task, so no caller thread waits for the server.
-            // AbortOnConnectFail is false, so this gives a multiplexer even when the server is down.
-            // The multiplexer then reconnects on its own.
-            // The token stays out of Task.Run. A cancelled token must not drop the multiplexer that
-            // the connect made, because nobody would close it.
+            // Connects on a background task without the token, so a cancel never drops a multiplexer that nobody closes.
             var multiplexer = await Task.Run(async () =>
             {
                 try

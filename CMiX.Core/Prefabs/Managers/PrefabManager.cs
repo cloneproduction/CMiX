@@ -256,9 +256,7 @@ namespace CMiX.Core.Prefabs.Managers
             Run(new MoveItemUndoCommand(_list, oldIndex, newIndex));
         }
 
-        // Moves an item from the source list into this list at an index, as one undo step that peers also see.
-        // An item that this list refuses, or that is not in the source, stays where it is, and the result is None.
-        // An item that other items block stays in the source list, and the result gives the items that block it.
+        // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
         public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index)
         {
             if (item == null || source == null || ReferenceEquals(source, this) || UndoManager.IsApplying

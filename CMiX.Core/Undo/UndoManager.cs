@@ -11,9 +11,7 @@ namespace CMiX.Core.Undo
         // Two value steps of one control inside this window become one step.
         private readonly long _mergeWindowTicks;
 
-        // A linked list rather than a stack because the cap is enforced by dropping the oldest
-        // entry, which costs one node removal here and a full rebuild on a stack. The newest
-        // entry is the last node, so pushing, peeking and popping all stay at the tail.
+        // A linked list: the cap drops the oldest step at the head, and the newest step is at the tail.
         private readonly LinkedList<IUndoCommand> _undoStack = new();
         private readonly Stack<IUndoCommand> _redoStack = new();
         private readonly DepthScope _suspension = new();
