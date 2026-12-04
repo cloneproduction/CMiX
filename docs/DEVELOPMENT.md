@@ -498,7 +498,7 @@ A tooltip never blocks the pointer. `ToolTipDefaults` closes a tooltip on `Point
 
 A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlace` closes when the pointer moves away from it. `PopupClose` holds this rule. Set `PopupClose.ClosesOnPointerAway` to false to switch the rule off. A `TogglePopup` sets it with `TogglePopup.ClosesOnPointerAway`. A click on a button in the popup also closes it. `OutsideClick` owns the press outside the popup.
 
-A press on the row that opened a submenu counts as a press in the submenu, so the submenu stays open. A top row of the menu bar is the exception: a press on it still closes its menu.
+A press on the row of a submenu, or on the row that a flyout opens beside (the Add row and its Add panel), counts as a press in that popup, so the popup stays open. `OutsideClick` turns off the light dismiss of that popup while it is open and gives it back when it closes, so `OutsideClick` is the one rule that closes it. A top row of the menu bar is the exception: a press on it still closes its menu, and its popup keeps its light dismiss.
 
 ### Move a menu by its title
 
@@ -507,6 +507,10 @@ A popup that opens `UnderCursor` and has a title moves by a drag of its title, a
 `PopupClose` uses the class `PointerAwayCloser`. A popup that `PopupClose` watches is a child of the popup that holds its target, so the pointer on the child is near the parent, and a pick in the child closes both.
 
 The pointer is away when it is farther than `PointerAwayDistance` (the same name on `TogglePopup` and on `PopupClose`) from the content and from the control that opened it. The default is 64. The pointer on the control that opened the popup is never away, also when the control is much wider than the popup. After the user types in a text box of the popup, the popup stays open, because a close would lose the text. The rule only checks the distance when the pointer moves.
+
+### Test a press on a popup
+
+A test of a press or a drag uses the headless mouse on the top level (`MouseDown`, `MouseMove`, `MouseUp`), so the hit test runs. `RaiseEvent` on a part skips the hit test. The headless platform draws a popup inside the window, so a handler on the window never sees a press inside a popup. To test `OutsideClick`, route the press to the top level, as `PopupCloseTests` and `OutsideClickTests` do. `PopupMoveInputTests` holds the real input tests of the move.
 
 ### The four places of a popup
 
