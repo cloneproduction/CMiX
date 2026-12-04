@@ -9,9 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The beat clock used to tick every 16 ms for the whole process lifetime and to advance all
-    // fifteen animated doubles whether or not anything read them. These tests pin the replacement
-    // rule: the clock only runs while something observes a position.
+    // The beat clock runs only while something observes a position.
     public class BeatAnimationsTests
     {
         [AvaloniaFact]
@@ -97,9 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(250d, animations.AnimatedDoubles[0].Period);
         }
 
-        // The whole point of the guard, seen from the beat modifier that a rebuild used to strand:
-        // a multiply followed by a divide is back where it started, so the modifier has to be
-        // stepping the very instance it began on rather than the same slot of a rebuilt storyboard.
+        // After a multiply and a divide of the tempo, the beat modifier steps the same animated double as before.
         [AvaloniaFact]
         public void BeatRandomModulator_KeepsSteppingTheSameStoryboard_AcrossTempoClicks()
         {
@@ -126,12 +122,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(before + 1, modifier.BeatSteps.CurrentStepIndex);
         }
 
-        // MasterBeat re raises its own PropertyChanged for AnimatedDouble on every position change
-        // of the instance it currently holds, which happens on every 16 ms clock tick. BeatRandomModulator
-        // used to listen to that notification with no property filter, so every tick made it re
-        // resolve and unconditionally reassign its AnimatedDouble property, which unsubscribes and
-        // resubscribes PositionChanged even when the resolved instance never changed, driving the
-        // observer count from 1 to 0 back to 1 on every single tick.
+        // A tick of the clock does not make the beat modifier subscribe to its animated double again.
         [AvaloniaFact]
         public void BeatRandomModulator_DoesNotResubscribeItsAnimatedDouble_OnEveryPerTickPositionChange()
         {

@@ -9,13 +9,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {
-    // Covers the two bindings the repository tabs depend on and that no compiler checks.
-    // TabControl presents TabItem content through its own presenter, outside the TabItem
-    // template, so that content does not inherit the tab DataContext on its own and
-    // TabRepository rebinds it explicitly by ElementName. A regression there leaves the
-    // repository manager on the window DataContext, where every manager binding silently
-    // resolves to nothing. The second test covers the layer view, which reaches the same
-    // repository through the manager of each slot.
+    // The repository tabs and the layer view bind to the manager of the repository, not to the DataContext of the window.
     public class TabRepositoryTests : IDisposable
     {
         private readonly TestWindows windows = new();

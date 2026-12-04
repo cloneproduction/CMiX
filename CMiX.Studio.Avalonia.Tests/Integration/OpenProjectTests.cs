@@ -22,10 +22,7 @@ using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {
-    // File > Open replaces the session with the file it loaded. It used to only add the file's
-    // composition to whatever was already open, so opening the same file twice left the first
-    // load's compositions, entities, materials and textures in the repository next to the second
-    // load's, and every reopen grew the session by another copy.
+    // File > Open replaces the session with the file that it loads. A second open of the same file adds no copy.
     public class OpenProjectTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -156,10 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             return steps;
         }
 
-        // The load walks the same managers a user action walks, so building the graph used to leave
-        // the whole construction on the stack the reset had just emptied, some three dozen add and
-        // select entries deep. A Ctrl+Z on a freshly opened file stepped backwards into the load and
-        // started taking the file apart instead of doing nothing.
+        // An open leaves no step on the undo stack, so Ctrl+Z after an open does nothing.
         [AvaloniaFact]
         public async Task OpenProject_AFile_LeavesNothingOnTheUndoStack()
         {
