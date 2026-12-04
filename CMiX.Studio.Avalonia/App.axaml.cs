@@ -111,7 +111,7 @@ namespace CMiX.Studio.Avalonia
             {
                 if (_crashSaveProject == null) return;
 
-                var projectModel = ProjectModelBuilder.Build(_crashSaveProject);
+                var projectModel = (ProjectModel)_crashSaveProject.ToModel();
                 ProjectSerializer.Save(projectModel, Path.Combine(Path.GetTempPath(), "cmix-emergency.cmix"));
                 _crashSaveSettings?.SaveCurrent();
             }

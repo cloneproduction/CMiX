@@ -25,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             material.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
             TestServiceProviderFactory.Pump();
 
-            ProjectSerializer.Save(ProjectModelBuilder.Build(viewModel.Project), path);
+            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
         }
 
         // Saves compositions A to C, each with one layer, with the middle one selected.
@@ -48,7 +48,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             compositionManager.SelectedItem = compositionManager.ManagerData.Items[1];
             TestServiceProviderFactory.Pump();
 
-            ProjectSerializer.Save(ProjectModelBuilder.Build(viewModel.Project), path);
+            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
         }
 
         // Saves a project with a name.
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             viewModel.Project.PrefabService.Name.Value = projectName;
             TestServiceProviderFactory.Pump();
 
-            ProjectSerializer.Save(ProjectModelBuilder.Build(viewModel.Project), path);
+            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
         }
 
         // Saves a project with a material with an image texture; the path must be an existing file.
@@ -80,7 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             ((Image)textureManager.SelectedItem).AssetSelector.SetAssetFromPath(imagePath);
             TestServiceProviderFactory.Pump();
 
-            ProjectSerializer.Save(ProjectModelBuilder.Build(viewModel.Project), path);
+            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
         }
 
         // Saves two compositions on different output slots, neither of them slot 0.
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             TestServiceProviderFactory.Pump();
 
-            ProjectSerializer.Save(ProjectModelBuilder.Build(viewModel.Project), path);
+            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
         }
 
         // Saves slot 3 renamed with a new resolution, and one composition on slot 3.
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
 
             TestServiceProviderFactory.Pump();
 
-            ProjectSerializer.Save(ProjectModelBuilder.Build(viewModel.Project), path);
+            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
         }
     }
 }

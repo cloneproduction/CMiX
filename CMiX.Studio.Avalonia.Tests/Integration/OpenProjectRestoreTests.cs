@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             for (var i = 0; i < 3; i++)
                 saving.Project.CompositionManager.AddItem(typeof(Composition));
             saving.Project.CompositionManager.ManagerData.ClearSelection();
-            ProjectSerializer.Save(ProjectModelBuilder.Build(saving.Project), path);
+            ProjectSerializer.Save((ProjectModel)saving.Project.ToModel(), path);
             Assert.Equal(-1, ProjectSerializer.Load(path).CompositionManager.ManagerData.SelectedIndex);
 
             var (_, _, opening) = windows.ShowMainWindow();
@@ -41,7 +41,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             var path = temp.PathOf("project.cmix");
             var (_, _, saving) = windows.ShowMainWindow();
             saving.Project.MasterBeat.Period.Value = 437.5f;
-            ProjectSerializer.Save(ProjectModelBuilder.Build(saving.Project), path);
+            ProjectSerializer.Save((ProjectModel)saving.Project.ToModel(), path);
 
             var (_, _, opening) = windows.ShowMainWindow();
             Assert.NotEqual(437.5f, opening.Project.MasterBeat.Period.Value);

@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Session
             }
         }
 
-        public ProjectModel CaptureProject() => ProjectModelBuilder.Build(_project);
+        public ProjectModel CaptureProject() => (ProjectModel)_project.ToModel();
 
         public Task<ProjectModel> ReadAsync(string path) => Task.Run(() => ProjectSerializer.Load(path));
 
