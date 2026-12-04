@@ -44,10 +44,11 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         // Linear, light math: 0 Normal, 1 Average, 2 GeometricMean, 3 Darken, 4 Multiply, 5 ColorBurn, 6 LinearBurn, 7 DarkerColor, 8 Lighten, 9 Screen, 10 Add, 11 LighterColor, 15 ColorDodge, 23 Difference, 25 Subtract, 26 Divide.
         // Encoded, a pivot at mid grey or a component: 12 Glow, 13 Overlay, 14 Softlight, 16 Reflect, 17 HardMix, 18 Freeze, 19 Pinlight, 20 Hardlight, 21 VividLight, 22 LinearLight, 24 Exclusion, 27 Negation, 28 AdditiveSubstractive, 29 Heat, 30 Phoenix, 31 GrainExtract, 32 GrainMerge, 33 Hue, 34 Saturation, 35 Color, 36 Lightness, 37 Value, 38 Red, 39 Green, 40 Blue.
         bool encoded = type >= 12 && type != 15 && type != 23 && type != 25 && type != 26;
+        // The sRGB curve gives NaN below 0, so a negative channel encodes as 0.
         if (encoded)
         {
-            c0.rgb = LinearToSRgbPrecise(c0).rgb;
-            c1.rgb = LinearToSRgbPrecise(c1).rgb;
+            c0.rgb = LinearToSRgbPrecise(float4(max(c0.rgb, 0), 1)).rgb;
+            c1.rgb = LinearToSRgbPrecise(float4(max(c1.rgb, 0), 1)).rgb;
         }
 
         switch(type)
@@ -110,7 +111,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
         // col.a is discarded because it is the blend mode applied to alpha values.
         float3 blended = col.rgb;
         if (encoded)
-            blended = SRgbToLinearPrecise(float4(blended, 1)).rgb;
+            blended = SRgbToLinearPrecise(float4(max(blended, 0), 1)).rgb;
 
         if (computeAlpha)
             return ComputeAlpha(backdrop, source, blended);
@@ -162,7 +163,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
 
     float4 BlendReflect(float4 c0, float4 c1)
     {
-        return (c1 == 1.0) ? c1 : min(c0 * c0 / (1.0 - c1), 1.0);
+        return min(c0 * c0 / max(1.0 - c1, 1e-5), 1.0);
     }
 
     float4 BlendScreen(float4 c0, float4 c1)
@@ -252,7 +253,7 @@ shader CMiXBlendModes : ShaderUtils, AddonColorUtility
 
     float4 BlendFreeze(float4 c0, float4 c1)
     {
-        return (c1 == 0.0) ? 0.0 : 1.0 - pow(1.0 - c0, 2.0) / c1;
+        return 1.0 - pow(1.0 - c0, 2.0) / max(c1, 1e-5);
     }
 
     float4 BlendVividLight(float4 c0, float4 c1)
