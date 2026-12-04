@@ -45,6 +45,32 @@ namespace CMiX.Core.Tests
             Assert.Equal(A, model.Value.ID);
         }
 
+        [Theory]
+        [InlineData("true", 1f)]
+        [InlineData("false", 0f)]
+        public void Read_FlatBoolWhereAFloatIs_GivesOneOrZero(string saved, float expected)
+        {
+            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":" + saved + "}";
+
+            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+
+            Assert.Equal(expected, model.Value.Value);
+            Assert.Equal(A, model.ID);
+            Assert.Equal(A, model.Value.ID);
+        }
+
+        [Fact]
+        public void Read_ThresholdWithABoolInvert_GivesTheInvertAsAFloat()
+        {
+            var node = JsonSerializer.SerializeToNode(new ThresholdModel(), ProjectSerializer.Options);
+            node["Invert"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":true}");
+
+            var model = node.Deserialize<ThresholdModel>(ProjectSerializer.Options);
+
+            Assert.Equal(1f, model.Invert.Value.Value);
+            Assert.Equal(A, model.Invert.ID);
+        }
+
         [Fact]
         public void Read_FlatIntValue_GivesAModulatableValueWithThatValue()
         {

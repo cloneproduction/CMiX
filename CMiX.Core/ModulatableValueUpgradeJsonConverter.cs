@@ -7,7 +7,7 @@ using CMiX.Core.Modulation;
 namespace CMiX.Core.Serialization
 {
     // Reads a plain GenericValueModel in the place of a ModulatableValueModel. Project files from before
-    // the modulatable Gamma, Frequency, Contrast and Cell Count store that shape. Remove this class when no such file
+    // the modulatable Gamma, Frequency, Contrast and Cell Count store that shape, and a bool where a float is now. Remove this class when no such file
     // needs to open. See README, Project files.
     public class ModulatableValueUpgradeJsonConverter : JsonConverterFactory
     {
@@ -49,8 +49,25 @@ namespace CMiX.Core.Serialization
                 if (!flat)
                     return root.Deserialize<ModulatableValueModel<T>>(plain);
 
-                var inner = root.Deserialize<GenericValueModel<T>>(plain);
+                var inner = ReadFlat(root, plain);
                 return new ModulatableValueModel<T> { ID = inner.ID, Value = inner };
+            }
+
+            // A bool where a float is now, as the Invert of an old Threshold, gives 0 or 1.
+            private static GenericValueModel<T> ReadFlat(JsonElement root, JsonSerializerOptions plain)
+            {
+                var value = root.GetProperty("Value");
+                var isBool = value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False;
+                if (typeof(T) != typeof(float) || !isBool)
+                    return root.Deserialize<GenericValueModel<T>>(plain);
+
+                var number = 0f;
+                if (value.GetBoolean())
+                    number = 1f;
+                var model = new GenericValueModel<T>((T)(object)number);
+                if (root.TryGetProperty("ID", out var id))
+                    model = model with { ID = id.GetGuid() };
+                return model;
             }
 
             public override void Write(Utf8JsonWriter writer, ModulatableValueModel<T> value, JsonSerializerOptions options) =>
