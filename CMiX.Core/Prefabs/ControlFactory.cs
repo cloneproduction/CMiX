@@ -74,12 +74,7 @@ namespace CMiX.Core.Prefabs
         {
             var baseName = System.Text.RegularExpressions.Regex.Replace(name ?? string.Empty, @"\.\d{3,}$", "");
             if (_namesAreStale) RebuildNames();
-
-            var count = 1;
-            string candidate;
-            do candidate = $"{baseName}.{count++:000}";
-            while (_names.Contains(candidate));
-            return candidate;
+            return UniqueNameRules.FirstFree(baseName, _names.Contains);
         }
 
         public IControl Create(Type viewModelType)
@@ -171,13 +166,9 @@ namespace CMiX.Core.Prefabs
 
                     // The search restarts at the bare type name on every call so a name freed by a
                     // deletion is reused exactly as it was before the set was cached.
-                    string newName = typeName;
-                    var count = 1;
-                    while (_names.Contains(newName))
-                    {
-                        newName = $"{typeName}.{count:000}";
-                        count++;
-                    }
+                    var newName = typeName;
+                    if (_names.Contains(typeName))
+                        newName = UniqueNameRules.FirstFree(typeName, _names.Contains);
 
                     prefab.PrefabService.Name.Value = newName;
                 }

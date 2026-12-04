@@ -47,12 +47,7 @@ namespace CMiX.Core.Modulation
         private string NextName()
         {
             var used = Addresses.Select(address => address.Value).ToHashSet();
-            for (var number = 1; ; number++)
-            {
-                var name = $"{DefaultName}.{number:000}";
-                if (!used.Contains(name))
-                    return name;
-            }
+            return UniqueNameRules.FirstFree(DefaultName, used.Contains);
         }
 
         private const string DefaultName = "Address";
