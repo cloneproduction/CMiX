@@ -235,7 +235,7 @@ The tree went through many reviews. The new control is a new view, but it keeps 
 It does not do them again. The code can change where a rule below is better served. Each change of a rule is a question to the owner.
 
 The sources, in this order of priority: `.claude/CLAUDE.md`, `ARCHITECTURE.md` (Part 1 is the facts, Part 2 is a proposal that is not
-approved), `docs/DEVELOPMENT.md`, `CMiX.Studio.Avalonia/ViewModels/Tree/README.md`, `docs/plans/keyboard-tree.md` (the decisions of the
+approved), `docs/DEVELOPMENT.md` (section The project tree), `docs/plans/keyboard-tree.md` (the decisions of the
 owner).
 
 **The structure stays.**
@@ -342,7 +342,7 @@ What is left:
 | Step | Work | Complexity |
 |---|---|---|
 | 6.1 | The owner uses both views side by side and decides what comes next. Nothing of the old view is removed in this plan. | 5 |
-| 6.2 | Update `ViewModels/Tree/README.md`, the tree sections of `docs/DEVELOPMENT.md` and this document for the new control. Done: the new control is in `ViewModels/ListTree/README.md`. | 2 |
+| 6.2 | Update the tree sections of `docs/DEVELOPMENT.md` and this document for the new control. Done: the new control is in `docs/DEVELOPMENT.md`, section The project tree. | 2 |
 | 6.3 | The UI kit entries of the new control with the next free numbers of category 21, and `Update-Tokens.ps1`, only when the owner asks. | 3 |
 | 6.4 | The full Core suite twice and the Studio suite once, with details captured. The old tree tests must still pass. | 2 |
 

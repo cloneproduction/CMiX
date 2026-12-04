@@ -600,9 +600,171 @@ The Add panel adds something under a node of the tree. One `AddPanel` serves eac
 
 A test that opens a menu at the pointer must put the pointer at the left of the window first. A menu opens at the pointer, and the panel opens to its right, so a pointer that moves right with each click takes the panel out of the window. A click on a row of a popup in a headless test needs a pointer move onto the row first.
 
+## The project tree
+
+The tree shows the project: compositions, layers, entities, cameras, lights, textures, filters and modifiers as rows. The modulators are not rows: the inspector of their owner shows and adds them. The user selects, searches, adds, removes, moves and drags rows. The design of the view is in `docs/tree-port-plan.md`.
+
+### The two hubs
+
+The tree has two halves. Each half is a hub that owns small parts. A part has one job and its own state.
+
+```
+ MainWindow key bindings, toolbar, search box, inspector
+            |  bind to
+            v
+ +------------------------------+     requests (8 events)     +-------------------------------+
+ |  ProjectTree  (model hub)    | --------------------------> |  PanelProjectTree (screen hub) |
+ |  ViewModels/Tree             | <-------------------------- |  Views/Panels                  |
+ |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,              |
+ |  six partial files           |      one set per view)      |  behaviors in Views/Tree/Input |
+ +------------------------------+                             +-------------------------------+
+            |  owns                                                       |  owns
+            v                                                             v
+   TreeSearch, TreeEdit, TreeOpenState, ...                 TreeKeyInput, TreeRowClick, TreeMenus, ...
+            |  read and write                                             |  read
+            v                                                             v
+   Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelTreeRows, RowTree rows
+```
+
+- `ProjectTree` is the model hub. It is the one object that XAML binds. Its surface is in partial files, one for each concern. It holds the bound state and the commands. The parts hold the logic. The view uses its commands, the gate `CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no model of its own.
+- `PanelProjectTree` is the screen hub. It builds one `TreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its XAML declares the behaviors that do the work. It holds no logic.
+- The model never touches the screen. When the model needs the screen (reveal a row, open a menu, start a rename, start a grab), it calls a hook action of the active view (`TreeViewSet.ActiveView`). `TreeScreenRequests` answers. `SearchFocusRequested` stays an event, because `TextBoxSearchTree` also answers when no tree view is attached.
+- `TreeViewState` holds what the view knows: the pointer is over the tree, the tree has the focus, a text box has the focus, the focus is in another panel, the panel has the focus. The view pushes these values. Each view gives its own set of hooks. `TreeViewSet` holds them, picks the active view and reads the values. Two views can show one tree.
+- Every key command goes through one gate, `CanRunTreeKey`, in `ProjectTree.Commands.cs`.
+
+### Where the data comes from
+
+A `TreeNode` is one row. It wraps one `IControl` item of a `PrefabManager` list (a layer, an entity, a filter) or one `TreeGroup` (a list such as "Entities"). The rows follow their lists: an add, a remove or a move in the list changes the children of the row. The tree never writes a model and never saves. It changes the project through the list methods (`AddItem`, `RemoveItem`, `MoveItemTo`, `DuplicateItem`). The undo goes through `UndoManager`, so a move in the tree is one undo step, as a move in a list.
+
+A row has small types: `RowCounts` (the kind counts, the hidden count and the missing count, each one bubbles up to the parent) and `DragLook` (the look of a row during a drag). The row computes its own search look. The row reports to the hub through the methods of `TreeNodeHost`, so the row never holds the whole tree.
+
+### The folders
+
+- `ViewModels/Tree`: the hub `ProjectTree`, `TreeNode` and the parts of the hub.
+- `Tree`: the rules, the layout math and the drag snapshots, one subfolder and one namespace for each job. `Nodes` holds the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds the drag look and the drag state. `Drop` holds the drop rules. `Layout`, `Move` and `Rows` are the pure core of the view.
+- `FileDrop`: the files from disk (`TreeFileDropRules`, `TreeFileDropInput`).
+- `Views/Panels`: the view `PanelProjectTree`. `Views/Controls`: the row `RowTree`, the toolbar and the search field. `Views/Tree`: the panel of the rows and the shared parts. `Views/Tree/Input`: the behaviors. `Views/Menus`: the Add panel.
+
+The hub, `ProjectTree`, in six partial files:
+
+| File | Holds |
+|---|---|
+| `ProjectTree.cs` | The constructor, the root row, the parts, `Roots`, `Shortcuts`, `Interface`, the hook queries, `Dispose`. |
+| `ProjectTree.Commands.cs` | Every command as a `[RelayCommand]` method with its `Can...` method, `CanRunTreeKey`, `RefreshCommands`. |
+| `ProjectTree.Cursor.cs` | `CursorNode`, `TargetNode`, `SelectedNode`, `InspectedNode`, the cursor moves, the selection, and the order rule: the selection raises first, then the cursor moves. |
+| `ProjectTree.Search.cs` | `SearchText`, `IsSearchActive`, `SearchMatches`, the calls into `TreeSearch`. |
+| `ProjectTree.Drag.cs` | `IsDragging`, `BeginDrag`, `EndDrag`, `CanDrag`, `CanDrop`, `DropAsync`. |
+| `ProjectTree.Requests.cs` | The eight `...Requested` events, `FocusTree`, `FocusSearch`. |
+
+The parts of the hub, by what the user does:
+
+| Group | Part | One job |
+|---|---|---|
+| Navigate | `TreeWalk` | Walks the rows: all rows, visible rows, parents, depth, find. |
+| Navigate | `TreeOpenState` | Expands a branch, opens or closes a level, collapses all, collapses others, opens the parents of a row. |
+| Navigate | `TreeSearch` | The matches in tree order, the search marks of the rows, the move to the next or previous match. |
+| Navigate | `TreeViewSet` | The attached views, the active view, the answers of all the hooks. |
+| Edit | `TreeEdit` | Hide, show all. `ListEdit` duplicates, removes and moves one item. |
+| Edit | `ListEdit` | Move up, move down, move to the top, move to the bottom. The row menu uses the same moves. |
+| Edit | `TreeAddCatalogue` | What a row can take: `GroupsFor` for the Add panel, `ChoicesFor` for the toolbar. |
+| Edit | `TreeAddIds`, `AddableTypes`, `TreeIcons`, `TreeCategory`, `TreeGroup` | The fixed tables: add ids, labels, icons, kinds, the groups of a row. |
+| Drag | `TreeDragState` | Marks every row with a `DragLook` while a drag runs. |
+| Drag | `TreeDropRules` | The rules: where a row can drop, and the drop itself. |
+| Drag | `TreeDropText` | The words of a blocked move. |
+| Drag | `TreeDrop` | The move as one undo step, the holders opened, the notice on a block. |
+| Drag | `TreeDropSlots` | The places that a grab steps through with the keys. |
+| Drag | `TreeRowOrder` | The last visible row, the row above, the composition of a row. |
+| Drag | `TreeFileDropRules` | Files from disk: which row takes them and what they add. |
+
+### The pure core, folders `Tree/Layout`, `Tree/Move` and `Tree/Rows`
+
+The core has no Avalonia type. Most of it is records and static classes of pure functions.
+
+- Snapshot. `TreeSnapshot.Of(roots)` copies the live `TreeNode` rows into `TreeRow` records: key, node, depth, card, group, open, children. A `TreeRowKey` identifies a row: the model that the row shows (the item, or the list of a group row) and the key of its parent row. The `TreeNode` is not the identity, because a move to another list builds new nodes, and one item can show under several layers.
+- Layout. `TreeLayout.Of(snapshot, sizes)` gives a `TreePlace` for each visible row: the top, the row height, the height of its card area, the depth and the indent. A row is full width, so a place has no x. `TreeSizes.Default` is a row of 24, a gap of 2 (a pitch of 26) and an indent of 16 for each level. Each row takes half of the gap above and below its box, so a press in the gap goes to the nearest row.
+- A group row with no item is not in the snapshot. A drop Inside a card can still go to its empty list: the slot then targets the hidden group, and `TreeSlot.ShownTarget` is the key of the visible card that gets the outline.
+
+### The drag
+
+- `TreeSlots` lists every place in the visible tree where the dragged row can land, from the rules of `TreeDropRules`, one slot for each list and index.
+- `TreeCandidates` keeps the slots that the real drop takes for every row of the block. It gives each one a `TreeCandidate`: the slot, the place of the moved row, and the moved tree.
+- `TreeLiveRows` finds the rows of the live snapshot by key and by node, and the node of a model. A drag makes it once for each set of candidates.
+- `TreePick` picks the nearest candidate. The pointer x gives the depth: 24 px of pointer movement is one level, with a weight of 1.5 on x (`TreeDragNumbers`). The current candidate stays until another one is 6 px closer. A drag starts after 4 px.
+- `TreeMove` gives the snapshot as if the block drops on the slot. A row that the move does not change is the same object as in the live snapshot. `TreeCandidate` builds this snapshot and its layout only for the candidate that the drag shows, then keeps them.
+- `TreeDrag` holds one drag: the candidates and the one that the pointer picks. `TreeDragLook` is the tree during the drag: the rows, the layout of the candidate, the light of each row (`TreeRowLight`) and the drop target.
+- The rows slide to their places in the moved layout. The dragged row snaps into its landing place. The rows where the drop can land, and their direct children, stay bright (`TreeBrightRows`, `TreeLight`). The other rows dim to a fixed grey, never to an opacity. The line under the rows says where the row goes (`TreeDragNote`).
+- A rest of 500 ms next to a closed card, or the key `Tree.Expand`, opens the card (`TreeNearCard`, `TreeDragRest`). The key closes again a card that this drag opened (`TreeDragSession.ToggleNearCard`). The card stays open after the drop and after a cancel. The mouse wheel scrolls the tree during a drag, and the tree scrolls at its edges.
+- A block: a drag of several selected rows moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every row of the block. `TreeDrop.MoveBlock` reads every row against the target before a row moves, so a refused row refuses the whole block. `ProjectTree.DropBlockAsync` is one undo step.
+- The drop selects the moved rows. A dropped card gets back the open state that it had before the drag, and the cards under it too (`TreeCardOpenState`). Escape cancels, and every row slides back.
+- The keyboard grab (`Tree.Grab`) steps through the same candidates with the keys (`TreeGrabSteps`). A pointer move past a distance gives the mark to the pointer (`TreeGrab.MouseTakeOver`).
+- The tree has no Alt copy. A copy is Shift+D, then a drag.
+
+### The rows, folder `Views/Tree`
+
+- `PanelTreeRows` is the panel of the rows. It builds a `RowTree` control only for the rows in its row window (`TreeRowWindow`): the view of the scroller, and half a view above and below it. A scroll that stays inside a quarter of a view keeps the controls. `RowOf` builds the control of a row outside the window on demand, so a reveal, a focus or a rename finds it.
+- `TreeRowControls` holds the row controls by key. A row slides with a render offset (`TreeRowSlide`): the row gets its new top in the layout at once, and only its render moves for 160 ms, so a frame of the slide needs no layout.
+- `TreeSurfaces` holds the card areas (`FrameTreeCard`) in the row window, in tree order. The ZIndex of an area is `TreeLayers.CardArea` plus its depth, so an inner area draws over its outer area. It keeps the area of a card across the looks of a drag. An area whose card leaves the window waits hidden in `TreeSpareControls` for the next card. A card area shows only the drop target state: the hover and the selection mark the row only. `FrameTreeOutline` is the one outline of the drop target, full width, in the kind colour.
+- `TreeLayers` gives the ZIndex of each layer, from the bottom: card areas, rows, the cursor row, the drop outline, the dragged row. The rows take it from the styles of `RowTree`.
+- The row uses the shared parts `TogglesRow`, `BadgesKindCount` (in `Views/Controls`: the icon of each kind with its count at its bottom right, white with an outline, and the orange Warning icon for a missing asset) and `TreeRowBrush` (in `Tree/Kinds`).
+- The other shared parts: `AnchoredRow` and `FrameHold` keep a row still while rows close, over a few frames. `TreeKeyHints` gives the keys of each mode of the hint strip. `TreeTooltips` gives the tooltips of the rows. `TreeViewLifetime` runs a posted action only while the view is attached. `ToolbarProjectTree` is the toolbar over the rows. `TextBoxSearchTree` is the search field of the side panel.
+
+The look of a row is in `Views/Controls/RowTree.axaml`. The converters `CategoryTone` and `KindIconBrush` are resources of `Themes/Converters.axaml`. The states of a row come from the tokens `Row...` and `Tree...` in `CMiX.UI/Themes/Tokens`. The lists and the menus share the `Row...` tokens. A row is ControlHeightMD (24) high. Each icon is in a square cell of the row height. A row with a state has its surface at full width. The classes `cursor`, `inspected` and `searchparent` come from bindings to the node, because the rows are reused.
+
+- Rest: a faint band from the indent. Only the icon has the kind colour.
+- Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.
+- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`TreeRowCursorFrameBrush`), also on a selected row. The frame and the drop outline frame the box of the row, not the gap. The frame hides while the view has the class `dragging`.
+- Selected: the selected surface, a 3 px left mark in the full kind colour, and a white name.
+- Inspected (`TreeNode.IsInspected`): the kind colour at 18 % as the surface, 25 % on hover, and white text and toggles. A selected inspected row keeps its left mark. The header of `PanelInspector` has the same tint.
+- Search parent (`TreeNode.IsSearchParent`): a parent that the search shows only for a match below it has the dimmed look of a drag. A selected or inspected parent keeps its own look.
+- Match letters: a match keeps its look, and the matched letters of its name have `AccentHoverBrush`. `TextBlockHighlighted` (`CMiX.UI`) draws them from `TreeNode.SearchHighlight`, in the name box and in the name of a group.
+- Drag: a row that cannot take the drop is dimmed, and the dragged row has the dragged surface. The hover and the selection marks hide.
+
+### The behaviors, folder `Views/Tree/Input`
+
+Each part of the view is a `TreeBehavior : Behavior<PanelProjectTree>`. `PanelProjectTree.axaml` declares them in `Interaction.Behaviors`, in the order that they watch the tree. A behavior watches the `ProjectTree` of the DataContext while the view is in the visual tree (`OnWatch`, `OnUnwatch`). It finds a peer with `TreeContext.Part<T>()`.
+
+| Group | Behaviors |
+|---|---|
+| Input and focus | `TreeViewStateInput`, `TreeScreenRequests`, `TreeFocusKeeper`, `TreePressFocus`, `TreeRowClick`, `TreeKeyInput`, `TreeLastPointer` |
+| Menus | `TreeMenus`, `TreeAddBeside`, `TreeHints`, `TreeRowTooltips` |
+| File drop | `TreeFileDropInput` (in `FileDrop`) |
+| Drag and grab | `TreeDragSession`, `TreeDragRest`, `TreeDroppedRows`, `TreeRowDrag`, `TreeGrab`, `TreeGrabInput`, `TreeAutoScroll` |
+| Scroll | `TreeRowReveal`, `TreeScrollAnchor`, `TreeEndRoom` |
+
+### The clicks
+
+The shared rule of a row header is `RowPressRules` in CMiX.UI. The keys of the tree are in `TreeRowPressRule`.
+
+- A click on the name selects the row.
+- A click on the empty area after the name or the badges selects the row. A double click there opens or closes a card once.
+- Ctrl and a click adds the row to the selection or takes it out. Shift and a click selects the shown rows from the anchor of the selection to the row. A Ctrl or Shift click does not open or close a card.
+- A click on the chevron of a card opens or closes the card. A double click on the icon of a card opens or closes it. Neither changes the selection. The icons of an item are a part of the empty area.
+- A double click on the name, or F2, renames in place.
+- A middle click selects and inspects.
+
+### Where to go
+
+| To change | Open |
+|---|---|
+| What a key does | `ProjectTree.Commands.cs`, then the part that the one-line method calls. Keys with the focus in the rows: `TreeKeyInput`. |
+| The search | `TreeSearch`. Nothing else holds search state. |
+| Which row can drop where | `TreeDropRules`. The words of a refusal: `TreeDropText`. |
+| How a row looks during a drag | `DragLook` and `TreeDragLook`, then `RowTree.axaml`. |
+| What the Add menu shows | `TreeAddCatalogue` and `TreeAddIds`. |
+| Where a menu or the Add panel opens | `TreeMenus` and `TreeAddBeside`. |
+| The focus after a click or a layout | `TreeFocusKeeper` and `TreePressFocus`. |
+| The size or the pitch of the rows | `TreeSizes` and the `Tree...` tokens in `Geometry.axaml`. |
+
+### The rules of the tree code
+
+- No boolean flag parameter. Two named methods, or a small record such as `DragLook`.
+- No tuple across a method boundary. A small record, such as `TargetPlace` or `RowSizes`.
+- A part gets what it needs in its constructor. The constructor only assigns fields.
+- The tests are the contract. A moved member keeps its name, or the tests take the new name in the same commit.
+
 ### The tree view
 
-One view shows the `ProjectTree`: `PanelProjectTree`, a flat list of rows with a declarative drag. The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side. `CMiX.Studio.Avalonia/Views/Tree/README.md` describes the view, its pure core and its behaviors. `CMiX.Studio.Avalonia/ViewModels/Tree/README.md` describes the model and the shared parts.
+One view shows the `ProjectTree`: `PanelProjectTree`, a flat list of rows with a declarative drag. The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side.
 
 - The commands, the gate `CanRunTreeKey` and the search state are in `ProjectTree`. The view uses them and has no model of its own.
 - During a drag the rows show the tree as if the row were dropped on the nearest place (`TreeMove`). A rest next to a closed card opens it (`TreeDragRest`), and the line under the rows says where the row goes (`TreeDragNote`).
@@ -632,6 +794,15 @@ The model holds the search. The view shows it.
 - The way out of the search: `ProjectTree.IsSearchActive` is true while the text holds more than spaces (`searchActive` of `RefreshSearch`). `ClearSearchText` empties the text. Escape in the rows runs it (`TreeKeyInput`, after the drag check and the name box check; a grab and a menu take Escape before the tree sees it). `ClearSearchCommand` on `Tree.ClearSearch` (Alt+F) runs `ClearSearchText` and `FocusTree`. It does not have the condition of the tree keys: it runs while `IsSearchActive` and not `IsDragging`, also from a text box. A grab handles every key at the window, so Alt+F does nothing during a grab. The XAML of `TextBoxSearchTree` binds the class `filtering` of the field while `IsSearchActive` and the focus is not in the field: the border of the field has `AccentBrush`. `TreeHints.Mode` is `Filter` while `IsSearchActive` and the focus is in the view: the hint strip starts with Esc "clear search" and `Tree.Search` "edit search". The main menu has no access key on F (`ProjectTreeSearchExitTests`).
 - During a search, no row drag and no grab starts. A file drop still works on the shown rows. A search with no match shows the line "No match" (`ProjectTree.HasNoSearchMatch`).
 - No search during a drag: the setter of `ProjectTree.IsDragging` raises `IsDragging` and the `CanExecuteChanged` of `FocusSearchCommand`. During a drag, the command cannot run, `FocusSearch`, `MoveCursorToNextMatch` and `MoveCursorToPreviousMatch` do nothing, the field is read-only (`TextBoxSearch.IsReadOnly`), and so its clear button is disabled. Escape in the field ends the drag through `LeaveSearch` and `TreeViewSet.CancelDrag`, which the view sets to the cancel of `TreeRowDrag` and `TreeGrab`.
+
+### The tests of the tree
+
+The tests of the tree have `Tree` in their name. Run them with:
+
+    dotnet test CMiX.Studio.Avalonia.Tests\CMiX.Studio.Avalonia.Tests.csproj --filter "FullyQualifiedName~Tree"
+    dotnet test CMiX.UI.Tests\CMiX.UI.Tests.csproj --filter "FullyQualifiedName~TreeTokensTests"
+
+The second line runs the tests of the tokens of the tree.
 
 ## Sync over Redis
 

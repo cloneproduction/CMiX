@@ -73,7 +73,7 @@ A control draws its surface and its outline with one `BorderPositioned` (`CMiX.U
 
 ## Project tree
 
-The side panel shows the tree in its entry Tree. The view is `PanelProjectTree`, a flat list of rows. `CMiX.Studio.Avalonia/Views/Tree/README.md` describes the view and its drag.
+The side panel shows the tree in its entry Tree. The view is `PanelProjectTree`, a flat list of rows. `docs/DEVELOPMENT.md`, section The project tree, describes the view and its drag.
 
 The tree shows the project as rows. The one row at the top is the group Compositions, and the compositions are under it. A composition holds the group Layers (with its layers under it), then its Filters and Modifiers. A layer holds Entities, Filters, Modifiers, Cameras and Lights. An item can hold textures, filters and modifiers. They are groups under the item. The modulators are not in the tree: the inspector of their owner shows and adds them. The groups Compositions and Layers have a hide button like the other groups, and they have no panel in the inspector yet. A layer dropped on a composition goes to the end of its Layers group.
 
