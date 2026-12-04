@@ -108,7 +108,7 @@ The folders of CMiX.Studio.Avalonia have the name of a job. The rules for a new 
 are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
 - `Notices`: what the Studio tells or asks the user: the dialogs, the status message, the save prompt.
-- `Settings`: the files of the user: `studio-settings.json` and the shortcut file.
+- `Settings`: the files of the user: `studio-settings.json` and the shortcut file. `Settings/Theme` reads `theme.json`.
 - `Session`: the running project: load, save, unsaved changes, dropped files.
 - `ViewModels`: the classes that a view binds, among them `EnumProviders`.
 - `Views`: the controls and the code that reads the visual tree. The sync views are in `Views/Sync`.
@@ -118,7 +118,8 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
 - `Tree`: the rules, the layout math and the drag snapshots of the project tree, with the kind colours and icons in `Tree/Kinds`.
-- `Themes`: the styles and the control themes.
+- `Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
+  The control theme of a Studio control is next to its class, for example `Views/Controls/FrameMeshShape.axaml`.
 - `DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
 
 ## The UI library
@@ -444,7 +445,7 @@ The application connects three things to the library:
   `ListBoxReorder.Target`. `ManagerReorder` implements it.
 
 The Studio has its own styles in `Themes/Generic.axaml` and its own converters in
-`Themes/StudioConverters.axaml`. They build on the library theme.
+`Themes/Converters.axaml`. They build on the library theme.
 
 To add a control to the library:
 

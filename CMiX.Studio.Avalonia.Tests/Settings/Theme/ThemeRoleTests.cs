@@ -7,7 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Settings
+namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
 {
     // The roles of the theme: every role is a color and a brush of the same color.
     public class ThemeRoleTests

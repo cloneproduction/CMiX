@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings.Theme
 {
     // Gives the roles of a part of theme.json. It holds no state.
     public static class ThemeRoles

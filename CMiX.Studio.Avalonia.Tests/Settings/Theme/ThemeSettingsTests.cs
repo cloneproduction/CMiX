@@ -4,11 +4,12 @@
 using System.IO;
 using System.Linq;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Theme;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests.Settings
+namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
 {
     public class ThemeSettingsTests
     {

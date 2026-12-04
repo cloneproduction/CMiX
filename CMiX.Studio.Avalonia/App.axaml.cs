@@ -15,6 +15,7 @@ using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.DependencyInjection;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Settings.Theme;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels;

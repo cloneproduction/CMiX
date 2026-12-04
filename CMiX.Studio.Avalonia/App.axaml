@@ -16,7 +16,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/StudioConverters.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Converters.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings.Theme
 {
     // The Slider part of theme.json. The value is a color as Avalonia parses it, #RRGGBB or #AARRGGBB.
     public class ThemeSlider

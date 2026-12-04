@@ -10,7 +10,7 @@ using CMiX.UI.ColorMath;
 using CMiX.UI.Themes;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Settings
+namespace CMiX.Studio.Avalonia.Tests.Settings.Theme
 {
     // A role from theme.json goes into Application.Resources. It shadows the theme, and a key the file does not name keeps the theme value.
     public class ThemeSettingsColorsTests

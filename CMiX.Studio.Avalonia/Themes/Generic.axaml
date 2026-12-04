@@ -9,9 +9,9 @@
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/ListBoxComposable.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/TextBoxTypeWriter.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/EllipseSync.axaml" />
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/SectionEntityModifiers.axaml" />
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/FrameMeshShape.axaml" />
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/SectionEntityTexture.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Controls/SectionEntityModifiers.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Controls/FrameMeshShape.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Controls/SectionEntityTexture.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/CardComposable.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

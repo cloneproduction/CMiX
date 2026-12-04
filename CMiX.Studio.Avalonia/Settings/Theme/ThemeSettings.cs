@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings.Theme
 {
     // The colors of the roles of the theme. The Studio reads this file from theme.json, next to studio-settings.json.
     // A key that the file does not name keeps the value of the theme. Example file content:
