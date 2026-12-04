@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Managers;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Popups;
 using CMiX.UI.VisualTree;
 
@@ -65,9 +66,9 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(AddClosesOnPointerAwayProperty, value);
         }
 
-        // The distance of the pointer from the popup and the toggle, in pixels, that closes the add popup.
+        // The distance of the pointer from the popup and the toggle, in pixels, that closes the add popup. The default is the one of ListCard.
         public static readonly StyledProperty<double> AddPointerAwayDistanceProperty =
-            AvaloniaProperty.Register<ModifierManager, double>(nameof(AddPointerAwayDistance), 64);
+            ListCard.AddPointerAwayDistanceProperty.AddOwner<ModifierManager>();
 
         public double AddPointerAwayDistance
         {
