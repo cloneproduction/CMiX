@@ -18,6 +18,7 @@ namespace CMiX.UI.Tests
             Styles.Add(new CMiXTheme());
             CMiX.UI.Popups.OutsideClick.Install();
             CMiX.UI.Popups.PopupPressDrag.Install();
+            CMiX.UI.Popups.PopupMove.Install();
             CMiX.UI.Interaction.CancelOnRightClick.InstallForEveryTextBox();
         }
     }

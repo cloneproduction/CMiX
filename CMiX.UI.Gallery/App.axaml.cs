@@ -13,6 +13,7 @@ namespace CMiX.UI.Gallery
             // A TextBox with the focus ends the typing on a press (see CancelOnRightClick).
             CMiX.UI.Interaction.CancelOnRightClick.InstallForEveryTextBox();
             CMiX.UI.Popups.PopupPressDrag.Install();
+            CMiX.UI.Popups.PopupMove.Install();
         }
 
         public override void OnFrameworkInitializationCompleted()

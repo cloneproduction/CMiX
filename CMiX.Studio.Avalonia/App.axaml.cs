@@ -47,6 +47,8 @@ namespace CMiX.Studio.Avalonia
             CMiX.UI.Popups.OutsideClick.Install();
             // A press, a drag to a row of the popup and the release pick the row (see PopupPressDrag).
             CMiX.UI.Popups.PopupPressDrag.Install();
+            // A drag of the title of a menu under the cursor moves the menu (see PopupMove).
+            CMiX.UI.Popups.PopupMove.Install();
             // A TextBox with the focus ends the typing on a press (see CancelOnRightClick).
             CMiX.UI.Interaction.CancelOnRightClick.InstallForEveryTextBox();
             // Registered last so explicit templates declared in views win over the reflection locator.
