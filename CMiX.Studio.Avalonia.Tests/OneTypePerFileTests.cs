@@ -13,7 +13,8 @@ using CMiX.Studio.Avalonia.Tests.Support;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A file holds one top-level type, with the name of the file. The name of the file is the part before the first dot,
-    // so Foo.axaml.cs and Foo.Properties.cs are files of Foo. A nested type is allowed.
+    // so Foo.axaml.cs and Foo.Properties.cs are files of Foo. A nested type is private or top level.
+    // The nested fixtures of the test projects are not checked.
     // The test reads the C# text: it removes the comments and the strings, and follows the braces.
     public class OneTypePerFileTests
     {
@@ -30,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             public string File { get; }
             public List<string> TopLevel { get; } = new();
-            public int NestedNotPrivate { get; set; }
+            public List<string> NestedNotPrivate { get; } = new();
             public bool Broken { get; set; }
         }
 
@@ -58,6 +59,12 @@ namespace CMiX.Studio.Avalonia.Tests
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Zeta", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "DialogMessage", "the locator test needs types in several namespaces"),
             ("CMiX.Studio.Avalonia.Tests/ViewModelToViewTemplateTests.cs", "Same", "the locator test needs types in several namespaces"),
+        };
+
+        // A nested type of a production file that is not private, and the reason it stays.
+        private static readonly (string File, string Type, string Reason)[] AllowedNested =
+        {
+            ("CMiX.Core/BaseControls/CMiXButton.cs", "ClickEventHandler", "The patch uses CMiXButton. The delegate moves after a live test of the engine."),
         };
 
         private readonly ITestOutputHelper output;
@@ -92,6 +99,8 @@ namespace CMiX.Studio.Avalonia.Tests
                     .Select(type => new Hit(scan.File, type)))
                 .ToList();
 
+        private static bool IsProduction(string file) => !file.Split('/')[0].EndsWith(".Tests", StringComparison.Ordinal);
+
         private static bool IsAllowed(Hit hit) => Allowed.Any(a => a.File == hit.File && a.Type == hit.Type);
 
         private static FileScan Scan(string file, string source)
@@ -123,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests
                     if (scopes.All(s => s == Scope.Namespace))
                         scan.TopLevel.Add(name);
                     else if (scopes.All(s => s != Scope.Other) && !IsPrivate(text, i))
-                        scan.NestedNotPrivate++;
+                        scan.NestedNotPrivate.Add(name);
 
                     if (opensBody.Contains(i))
                         nextBrace = Scope.Type;
@@ -332,20 +341,31 @@ namespace CMiX.Studio.Avalonia.Tests
             var broken = scans.Where(s => s.Broken).Select(s => s.File).ToList();
             var wrong = Hits(scans).Where(h => !IsAllowed(h)).Select(h => $"{h.Type} in {h.File}").ToList();
 
-            output.WriteLine($"{scans.Sum(s => s.NestedNotPrivate)} nested types are not private.");
+            var nested = scans
+                .Where(s => IsProduction(s.File))
+                .SelectMany(s => s.NestedNotPrivate
+                    .Where(type => !AllowedNested.Any(a => a.File == s.File && a.Type == type))
+                    .Select(type => $"{type} in {s.File}"))
+                .ToList();
+
+            output.WriteLine($"{scans.Where(s => !IsProduction(s.File)).Sum(s => s.NestedNotPrivate.Count)} nested types of the test projects are not private.");
 
             Assert.True(scans.Count > 100, "The scan found too few files. The scan is broken.");
             Assert.True(broken.Count == 0, "The braces of these files do not match. The scan is broken:" + Environment.NewLine + string.Join(Environment.NewLine, broken));
             Assert.True(wrong.Count == 0,
                 "Move each type to a file with its name, or add it to the list with its reason:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+            Assert.True(nested.Count == 0,
+                "Move the type to its own file: a nested type is private or top level." + Environment.NewLine + string.Join(Environment.NewLine, nested));
         }
 
         [Fact]
         public void Allowed_EveryEntry_IsStillInTheFiles()
         {
-            var hits = Hits(ScanAll());
+            var scans = ScanAll();
+            var hits = Hits(scans);
             var stale = Allowed
                 .Where(a => !hits.Any(h => h.File == a.File && h.Type == a.Type))
+                .Concat(AllowedNested.Where(a => !scans.Any(s => s.File == a.File && s.NestedNotPrivate.Contains(a.Type))))
                 .Select(a => $"{a.Type} in {a.File}")
                 .ToList();
 
@@ -376,6 +396,14 @@ namespace CMiX.Studio.Avalonia.Tests
             var source = "namespace A\n{\n    public class Outer\n    {\n        public class Inner { }\n    }\n}\n";
 
             Assert.Equal(new[] { "Outer" }, TopLevelTypes(source));
+        }
+
+        [Fact]
+        public void Scan_ANestedPublicType_IsAHit()
+        {
+            var source = "namespace A\n{\n    public class Outer\n    {\n        public class Inner { }\n        private class Hidden { }\n    }\n}\n";
+
+            Assert.Equal(new[] { "Inner" }, Scan("Sample.cs", source).NestedNotPrivate);
         }
 
         [Fact]
