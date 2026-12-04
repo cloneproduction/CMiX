@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace CMiX.Core.Serialization
 {
-    public class IControlModelJsonConverter : JsonConverter<IControlModel>
+    public class ControlModelJsonConverter : JsonConverter<IControlModel>
     {
         private const string TypeKey = "$type";
 
