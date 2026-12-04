@@ -50,27 +50,25 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
     // xy is the read position before the repeat, z is the depth that the fog reads. p is the position from Center, 1 is half a composition height.
     float3 TunnelPosition(float2 p, float distance)
     {
-        // The input wraps clockwise, as the old node with y down.
-        float around = atan2(-p.y, p.x) / Pi + Offset.Compute();
-        switch (Kind)
+        float offset = Offset.Compute();
+        if (Kind == 2) // Fly
         {
-            case 1: // Cylinder
-            {
-                float r = max(length(p) * (1 - distance), 1e-6);
-                return float3(Phase.Compute() + 0.5 / r, around, r);
-            }
-            case 2: // Fly
-            {
-                float y = max(abs(p.y), 1e-6);
-                return float3(0.25 * p.x / y * distance + Offset.Compute() + 0.5, Phase.Compute() + 0.25 / y * distance, y);
-            }
-            default: // Square
-            {
-                float2 q = p * p;
-                float r = max(pow(q.x * q.x * q.x + q.y * q.y * q.y, 1 / (distance * 8)), 1e-6);
-                return float3(Phase.Compute() + 0.5 / r, around, r);
-            }
+            float y = max(abs(p.y), 1e-6);
+            return float3(0.25 * p.x / y * distance + offset + 0.5, Phase.Compute() + 0.25 / y * distance, y);
         }
+
+        // The input wraps clockwise, as the old node with y down.
+        float around = atan2(-p.y, p.x) / Pi + offset;
+        if (Kind == 1) // Cylinder
+        {
+            float r = max(length(p) * (1 - distance), 1e-6);
+            return float3(Phase.Compute() + 0.5 / r, around, r);
+        }
+
+        // Square
+        float2 q = p * p;
+        float r = max(pow(q.x * q.x * q.x + q.y * q.y * q.y, 1 / (distance * 8)), 1e-6);
+        return float3(Phase.Compute() + 0.5 / r, around, r);
     }
 
     float4 Core(float2 cuv, float4 src)

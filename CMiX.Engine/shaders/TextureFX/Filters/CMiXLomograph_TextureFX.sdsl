@@ -49,16 +49,11 @@ shader CMiXLomograph_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         return x + (color - 0.5) * float3(0, 0.08, -0.24);
     }
 
-    // d is the distance from the composition center in composition widths.
-    float3 Vignette(float3 x, float d, float amount, float start, float dodge)
+    // darken and lighten are the terms of the place of the pixel. Core computes them once, before the iterations.
+    float3 Vignette(float3 x, float darken, float lighten)
     {
-        start *= 0.6;
-        float edge = max(0, d - start) / max(1 - start, 1e-5);
-        float middle = max(0, start - d);
-        float spread = 1.34 - start;
-
-        x = x * (1 - (1.3 - x * x) * pow(edge * 2, 1.5) * 0.6 * amount);
-        x *= 1 + (middle * 2) * (middle * 2) * (x * 5 - x * x * 10 + 5 * x * x * x) * 2 * dodge * spread * spread;
+        x = x * (1 - (1.3 - x * x) * darken);
+        x *= 1 + (x * 5 - x * x * 10 + 5 * x * x * x) * lighten;
         return x;
     }
 
@@ -134,16 +129,22 @@ shader CMiXLomograph_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float color = Color.Compute();
         float contrast = Contrast.Compute();
         float level = Level.Compute();
-        float vignetteStart = VignetteStart.Compute();
-        float vignetteAmount = VignetteAmount.Compute();
-        float vignetteDodge = VignetteDodge.Compute();
+        // d is the distance from the composition center in composition widths.
+        float start = VignetteStart.Compute() * 0.6;
+        float edge = max(0, d - start) / max(1 - start, 1e-5);
+        float middle = max(0, start - d);
+        float spread = 1.34 - start;
+        // edge is not negative, so edge2 * sqrt(edge2) is pow(edge2, 1.5).
+        float edge2 = edge * 2;
+        float darken = edge2 * sqrt(edge2) * 0.6 * VignetteAmount.Compute();
+        float lighten = (middle * 2) * (middle * 2) * 2 * VignetteDodge.Compute() * spread * spread;
         for (int i = 0; i < MaxIterations; i++)
         {
             if (i >= Iterations)
                 break;
 
             x = ColorShape(x, color);
-            x = Vignette(x, d, vignetteAmount, vignetteStart, vignetteDodge);
+            x = Vignette(x, darken, lighten);
             x = ColorContrast(x, contrast);
             x = ColorLevel(x, level);
         }

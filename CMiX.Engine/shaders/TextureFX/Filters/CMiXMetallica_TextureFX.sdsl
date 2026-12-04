@@ -53,8 +53,9 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     {
         float2 uvOffset = offset / max(CompositionResolution, 1);
         float3 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), mip).rgb;
-        float3 p = ToPerceptual(c);
-        return max(p.r, max(p.g, p.b));
+        // ToPerceptual is monotonic, so it encodes the brightest linear channel once.
+        float m = max(c.r, max(c.g, c.b));
+        return ToPerceptual(float3(m, m, m)).x;
     }
 
     // The weighted slope of all levels, y up, scaled by Emboss. Level i reads four taps 2 ^ (i - 1) composition texels away.

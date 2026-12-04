@@ -38,14 +38,16 @@ shader CMiXWipeChromatic_TextureFX : CMiXMixerBase, CMiXLatticeCells
         float zoomA = zoom * fader;
         float zoomB = zoom * (1 - fader);
 
-        float4 greenA = SampleComposition(Texture0, Magnified(cuv, hit.Local, zoomA));
-        float redA = SampleComposition(Texture0, Magnified(cuv, hit.Local, zoomA * (1 - chromatic))).r;
-        float blueA = SampleComposition(Texture0, Magnified(cuv, hit.Local, zoomA * (1 + chromatic))).b;
+        float4 colorA = SampleComposition(Texture0, Magnified(cuv, hit.Local, zoomA));
+        float4 colorB = ReadB(Magnified(cuv, hit.Local, zoomB));
+        if (chromatic != 0)
+        {
+            colorA.r = SampleComposition(Texture0, Magnified(cuv, hit.Local, zoomA * (1 - chromatic))).r;
+            colorA.b = SampleComposition(Texture0, Magnified(cuv, hit.Local, zoomA * (1 + chromatic))).b;
+            colorB.r = ReadB(Magnified(cuv, hit.Local, zoomB * (1 - chromatic))).r;
+            colorB.b = ReadB(Magnified(cuv, hit.Local, zoomB * (1 + chromatic))).b;
+        }
 
-        float4 greenB = ReadB(Magnified(cuv, hit.Local, zoomB));
-        float redB = ReadB(Magnified(cuv, hit.Local, zoomB * (1 - chromatic))).r;
-        float blueB = ReadB(Magnified(cuv, hit.Local, zoomB * (1 + chromatic))).b;
-
-        return lerp(float4(redA, greenA.g, blueA, greenA.a), float4(redB, greenB.g, blueB, greenB.a), fader);
+        return lerp(colorA, colorB, fader);
     }
 };

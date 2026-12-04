@@ -14,10 +14,11 @@ shader CMiXLatticeCells : ShaderUtils
     // size is in composition texels. stagger 0.5 and rowHeight 0.866 give hex.
     LatticeHit Cell(float2 ctex, float2 compositionResolution, float size, float stagger, float rowHeight, float gridRotation)
     {
-        float a = gridRotation * TwoPi;
+        float turnSin, turnCos;
+        sincos(gridRotation * TwoPi, turnSin, turnCos);
         float2 middle = compositionResolution * 0.5;
         float2 p = ctex - middle;
-        float2 g = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));
+        float2 g = float2(p.x * turnCos + p.y * turnSin, -p.x * turnSin + p.y * turnCos);
 
         float rh = size * rowHeight;
         float best = 1e9;
@@ -41,8 +42,8 @@ shader CMiXLatticeCells : ShaderUtils
             }
         }
 
-        hit.Center = float2(hit.Center.x * cos(a) - hit.Center.y * sin(a), hit.Center.x * sin(a) + hit.Center.y * cos(a)) + middle;
-        hit.Local = float2(hit.Local.x * cos(a) - hit.Local.y * sin(a), hit.Local.x * sin(a) + hit.Local.y * cos(a));
+        hit.Center = float2(hit.Center.x * turnCos - hit.Center.y * turnSin, hit.Center.x * turnSin + hit.Center.y * turnCos) + middle;
+        hit.Local = float2(hit.Local.x * turnCos - hit.Local.y * turnSin, hit.Local.x * turnSin + hit.Local.y * turnCos);
         return hit;
     }
 };

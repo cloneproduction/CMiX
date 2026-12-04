@@ -44,8 +44,9 @@ shader CMiXNeurons_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
     float Field(float3 p, float time, float2 scale, float distanceScale)
     {
         p.z -= time;
-        float a = p.z * 0.1;
-        p.xy = mul(p.xy, float2x2(cos(a), sin(a), -sin(a), cos(a))) * scale;
+        float s, c;
+        sincos(p.z * 0.1, s, c);
+        p.xy = mul(p.xy, float2x2(c, s, -s, c)) * scale;
         return 0.1 - length(cos(p.xy) + sin(p.yz)) * distanceScale;
     }
 

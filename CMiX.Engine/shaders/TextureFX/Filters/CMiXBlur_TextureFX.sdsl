@@ -37,8 +37,9 @@ shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
     float2 KernelOffset(int i, int count)
     {
         float distance = sqrt(float(i) / float(max(count, 1)));
-        float angle = float(i) * GoldenAngle;
-        return distance * float2(cos(angle), sin(angle));
+        float s, c;
+        sincos(float(i) * GoldenAngle, s, c);
+        return distance * float2(c, s);
     }
 
     // lerp(1, (1 - d * d) ^ 2, Softness), with d the distance of the tap from the center as a fraction of Radius.

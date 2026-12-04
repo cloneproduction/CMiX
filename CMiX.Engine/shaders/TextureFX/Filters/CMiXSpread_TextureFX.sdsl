@@ -60,7 +60,9 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
         float jitter = saturate(Jitter.Compute());
         float fade = saturate(Fade.Compute());
         float angle = Angle.Compute();
-        float2 direction = float2(cos(angle * TwoPi), sin(angle * TwoPi));
+        float s, c;
+        sincos(angle * TwoPi, s, c);
+        float2 direction = float2(c, s);
 
         float4 fold = 0;
         for (int i = 0; i < count; i++)
@@ -68,13 +70,15 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
             // On the line, the copies lie evenly from -Width to Width. On the circle, they lie evenly around the turn.
             float t = (float(i) + 0.5) / float(count);
             float2 onLine = (2 * t - 1) * direction;
-            float circleTurn = (angle + float(i) / float(count)) * TwoPi;
-            float2 onCircle = float2(cos(circleTurn), sin(circleTurn));
+            float circleSin, circleCos;
+            sincos((angle + float(i) / float(count)) * TwoPi, circleSin, circleCos);
+            float2 onCircle = float2(circleCos, circleSin);
             float2 even = lerp(onLine, onCircle, curve);
 
             // A random point in the unit disk. The square root spreads the points evenly over the area.
-            float scatterTurn = TapHash(i, 0) * TwoPi;
-            float2 scatter = sqrt(TapHash(i, 1)) * float2(cos(scatterTurn), sin(scatterTurn));
+            float scatterSin, scatterCos;
+            sincos(TapHash(i, 0) * TwoPi, scatterSin, scatterCos);
+            float2 scatter = sqrt(TapHash(i, 1)) * float2(scatterCos, scatterSin);
 
             float2 offset = width * lerp(even, scatter, jitter);
             float4 tap = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + HeightsToUV(offset)), mip);

@@ -40,20 +40,22 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
     [EnumType("CMiX.Shaders.Read, CMiX.Shaders")]
     int HeightRead;
 
-    // The height at an offset in composition texels. An unconnected texture has the size 0.
-    float Height(float2 cuv, float2 offset, float mip)
+    // The height of map at an offset in composition texels. space 0 reads the tile, 1 reads the composition.
+    float Height(Texture2D map, int space, float2 cuv, float2 offset, float mip)
     {
         float2 position = cuv + offset / max(CompositionResolution, 1);
-        uint width, height;
-        HeightMap.GetDimensions(width, height);
-        if (width == 0 || height == 0)
-            return ReadValue(Texture0.SampleLevel(LinearClamp, CompositionToTileUV(position), mip), HeightRead);
-
         float2 uv = position;
-        if (HeightSpace == 0)
+        if (space == 0)
             uv = CompositionToTileUV(position);
 
-        return ReadValue(HeightMap.SampleLevel(LinearClamp, uv, mip), HeightRead);
+        return ReadValue(map.SampleLevel(LinearClamp, uv, mip), HeightRead);
+    }
+
+    // The slope points down the height, y up. r is the distance of the taps in composition texels.
+    float2 HeightSlope(Texture2D map, int space, float2 cuv, float r, float mip)
+    {
+        return float2(Height(map, space, cuv, float2(-r, 0), mip) - Height(map, space, cuv, float2(r, 0), mip),
+                      Height(map, space, cuv, float2(0, r), mip) - Height(map, space, cuv, float2(0, -r), mip));
     }
 
     // The light is a level added to the encoded color: 0.5 is mid grey. The alpha of the result is the alpha of the input.
@@ -67,10 +69,16 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
         float r = max(Radius.Compute(), 0);
         float mip = max(Mip.Compute(), 0);
 
-        // The slope points down the height, y up. Its z points into the screen by the steeper of the two axes.
-        float3 n = float3(Height(cuv, float2(-r, 0), mip) - Height(cuv, float2(r, 0), mip),
-                          Height(cuv, float2(0, r), mip) - Height(cuv, float2(0, -r), mip),
-                          0);
+        // An unconnected height map has the size 0: the input gives the height, read on the tile.
+        uint width, height;
+        HeightMap.GetDimensions(width, height);
+        float3 n = 0;
+        if (width == 0 || height == 0)
+            n.xy = HeightSlope(Texture0, 0, cuv, r, mip);
+        else
+            n.xy = HeightSlope(HeightMap, HeightSpace, cuv, r, mip);
+
+        // The z of the slope points into the screen by the steeper of the two axes.
         n.z = -max(abs(n.x), abs(n.y));
 
         float light = 0;

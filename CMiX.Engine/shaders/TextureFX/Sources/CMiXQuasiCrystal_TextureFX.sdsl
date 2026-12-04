@@ -57,8 +57,9 @@ shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
             if (i >= waves)
                 break;
 
-            float a = TwoPi * i / waves;
-            sum += cos(TwoPi * (p.x * cos(a) + p.y * sin(a) + time)) / 2;
+            float s, c;
+            sincos(TwoPi * i / waves, s, c);
+            sum += cos(TwoPi * (p.x * c + p.y * s + time)) / 2;
         }
 
         return Fold(sum);

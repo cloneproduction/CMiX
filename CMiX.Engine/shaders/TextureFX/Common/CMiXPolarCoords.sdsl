@@ -12,7 +12,8 @@ shader CMiXPolarCoords : CMiXTileParams, ShaderUtils
     float2 FromPolar(float2 p, float2 center)
     {
         float aspect = CompositionResolution.x / CompositionResolution.y;
-        float a = p.x * TwoPi;
-        return center + p.y * float2(cos(a) / aspect, sin(a));
+        float s, c;
+        sincos(p.x * TwoPi, s, c);
+        return center + p.y * float2(c / aspect, s);
     }
 };

@@ -26,12 +26,12 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.5f)]
     compose ComputeFloat ShadeGamma;
 
-    // The value of HSV of the encoded color of a tap at an offset in composition texels.
-    float TapValue(float2 cuv, float2 offset)
+    // The largest linear channel of a tap at an offset in composition texels. Its encoded value is the value of HSV.
+    float TapMaxChannel(float2 cuv, float2 offset)
     {
         float2 uvOffset = offset / max(CompositionResolution, 1);
         float3 c = Texture0.SampleLevel(LinearClamp, CompositionToTileUV(cuv + uvOffset), 0).rgb;
-        return RgbToHsv(ToPerceptual(c)).z;
+        return max(c.r, max(c.g, c.b));
     }
 
     // The steps are levels, so they work on encoded values. The alpha of the result is the alpha of the input.
@@ -46,9 +46,13 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float brightest = 0;
         for (int i = 0; i < samples; i++)
         {
-            float angle = TwoPi * float(i) / float(samples);
-            brightest = max(brightest, TapValue(cuv, radius * float2(cos(angle), sin(angle))));
+            float s, c;
+            sincos(TwoPi * float(i) / float(samples), s, c);
+            brightest = max(brightest, TapMaxChannel(cuv, radius * float2(c, s)));
         }
+
+        // ToPerceptual is monotonic, so the encoded largest channel is the largest value of HSV.
+        brightest = ToPerceptual(float3(brightest, brightest, brightest)).x;
 
         float3 hsv = RgbToHsv(ToPerceptual(src.rgb));
         float shade = hsv.z;

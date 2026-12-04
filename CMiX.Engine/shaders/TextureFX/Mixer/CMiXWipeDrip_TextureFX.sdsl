@@ -56,9 +56,10 @@ shader CMiXWipeDrip_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
         float travel = along + lag;
         float span = extent + noise;
         float invert = Invert.Compute();
-        float share = Sweep(travel, span, fader, Softness.Compute(), invert);
+        float softness = Softness.Compute();
+        float share = Sweep(travel, span, fader, softness, invert);
 
-        float ahead = lerp(travel, span - travel, invert) - fader * (span + max(Softness.Compute(), 1e-5));
+        float ahead = lerp(travel, span - travel, invert) - fader * (span + max(softness, 1e-5));
         float back = min(max(ahead, 0), max(Stretch.Compute(), 0) * fader);
         float4 stretchedA = SampleComposition(Texture0, cuv + HeightsToUV(-direction * (1 - 2 * invert) * back));
 
