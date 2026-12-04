@@ -67,12 +67,16 @@ namespace CMiX.UI.Controls.Collection
             return true;
         }
 
+        // The height of count rows, the gaps between them and the padding above and below them.
+        public static double HeightOfRows(int count, double rowHeight, double gap, double padding) =>
+            count * rowHeight + Math.Max(0, count - 1) * gap + padding;
+
         private void UpdateHeight()
         {
             if (MinItemCount <= 0 || !TryGetMetrics(out var rowHeight, out var spacing, out var verticalMargin))
                 return;
 
-            MinHeight = MinItemCount * (rowHeight + spacing) - spacing + verticalMargin;
+            MinHeight = HeightOfRows(MinItemCount, rowHeight, spacing, verticalMargin);
 
             if (Bd != null)
                 Bd.Height = MinHeight;

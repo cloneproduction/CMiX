@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections;
 using System.Windows.Input;
 using Avalonia;
@@ -53,7 +52,7 @@ namespace CMiX.UI.Controls.Collection
                 return;
 
             var rows = MinItemCount > 0 ? MinItemCount : tokenRows;
-            itemsList.MinHeight = rows * rowHeight + Math.Max(0, rows - 1) * space + margin.Top + margin.Bottom;
+            itemsList.MinHeight = ListBoxCMiX.HeightOfRows(rows, rowHeight, space, margin.Top + margin.Bottom);
         }
 
         private void UpdateButtons()
