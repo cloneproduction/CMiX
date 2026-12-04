@@ -5,7 +5,7 @@ using CMiX.Core.BaseControls;
 
 namespace CMiX.Core.Rendering.Cameras
 {
-    public class CameraSettingsModel : IControlModel
+    public record CameraSettingsModel : IControlModel
     {
         public Guid ID { get; set; } = Guid.NewGuid();
         public GenericValueModel<float> FOV { get; set; } = new(0.09f);

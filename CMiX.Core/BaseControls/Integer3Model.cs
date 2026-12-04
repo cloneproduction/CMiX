@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.BaseControls
 {
-    public class Integer3Model : IControlModel
+    public record Integer3Model : IControlModel
     {
         public Integer3Model()
         {

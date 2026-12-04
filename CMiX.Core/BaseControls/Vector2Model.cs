@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.BaseControls
 {
-    public class Vector2Model : IControlModel
+    public record Vector2Model : IControlModel
     {
         public Vector2Model()
         {

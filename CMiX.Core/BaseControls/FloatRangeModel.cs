@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.BaseControls
 {
-    public class FloatRangeModel : IControlModel
+    public record FloatRangeModel : IControlModel
     {
         public FloatRangeModel()
         {
