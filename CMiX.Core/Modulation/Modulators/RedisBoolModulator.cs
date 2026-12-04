@@ -18,10 +18,10 @@ namespace CMiX.Core.Modulation.Modulators
         public override IControlModel ToModel()
         {
             var model = new RedisBoolModulatorModel();
-            FillBaseModel(model);
+            PopulateBaseModel(model);
             return model;
         }
 
-        public override void FromModel(IControlModel model) => ReadBaseModel((RedisBoolModulatorModel)model);
+        public override void FromModel(IControlModel model) => LoadBaseModel((RedisBoolModulatorModel)model);
     }
 }

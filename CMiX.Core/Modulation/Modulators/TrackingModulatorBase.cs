@@ -38,7 +38,7 @@ namespace CMiX.Core.Modulation.Modulators
         public FloatRange XRange { get; set; }
         public FloatRange YRange { get; set; }
 
-        protected void FillBaseModel(TrackingModulatorModelBase model)
+        protected void PopulateBaseModel(TrackingModulatorModelBase model)
         {
             model.ID = ID;
             model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
@@ -49,7 +49,7 @@ namespace CMiX.Core.Modulation.Modulators
             model.YRange = (FloatRangeModel)YRange.ToModel();
         }
 
-        protected void ReadBaseModel(TrackingModulatorModelBase model)
+        protected void LoadBaseModel(TrackingModulatorModelBase model)
         {
             ID = model.ID;
             PrefabService.FromModel(model.PrefabService);

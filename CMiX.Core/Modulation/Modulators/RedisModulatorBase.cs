@@ -52,14 +52,14 @@ namespace CMiX.Core.Modulation.Modulators
             SelectedAddressID.Value = null;
         }
 
-        protected void FillBaseModel(RedisModulatorModelBase model)
+        protected void PopulateBaseModel(RedisModulatorModelBase model)
         {
             model.ID = ID;
             model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
             model.SelectedAddressID = (GenericValueModel<Guid?>)SelectedAddressID.ToModel();
         }
 
-        protected void ReadBaseModel(RedisModulatorModelBase model)
+        protected void LoadBaseModel(RedisModulatorModelBase model)
         {
             ID = model.ID;
             PrefabService.FromModel(model.PrefabService);
