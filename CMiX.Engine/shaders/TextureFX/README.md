@@ -851,7 +851,7 @@ pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Blend | Mix Mode: Type of the old node. Mix Compute Alpha: ComputeAlpha of the old node | The compositing has the missing `as / ar` factor, so a half transparent B is not too bright. The pivot and component modes run on encoded values, so mid grey is neutral. Divide, ColorDodge, GeometricMean and AdditiveSubstractive give no NaN, and B with no coverage gives the exact A |
+| Blend | Mix Mode: Type of the old node. Mix Compute Alpha: ComputeAlpha of the old node | The compositing has the missing `as / ar` factor, so a half transparent B is not too bright. The pivot and component modes run on encoded values, so mid grey is neutral. Divide, ColorDodge, GeometricMean and AdditiveSubstractive give no NaN, and B with no coverage gives the exact A. GrainMerge is `c0 + c1 - 0.5` in place of the old `c0 - c1 - 0.5`. With Compute Alpha off, the old node returned the raw result of the mode |
 
 ### Wipe
 
@@ -865,8 +865,8 @@ travel end to end. A row names only the pins that it sets. The other pins keep t
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Blind | Kind Blind. Count: LineAmount of the old node. Angle 0, or -0.25 when Horizontal. Softness 0 | The stripes are across the composition in place of the tile, so they continue over the tiles. Softness gives a soft edge |
-| Circle_Reveal | Kind Circle. Softness `2 * Fuzzy` | The circle is round on any composition and reaches the farthest corner from any Center. Fuzzy 0, the old default, divided by zero |
+| Blind | Kind Blind. Count: LineAmount of the old node. Angle 0, or -0.25 when Horizontal. Softness 0 | The stripes are across the composition in place of the tile, so they continue over the tiles. Softness gives a soft edge. Count is a whole number, so a fraction of LineAmount is lost. LineAmount 0 showed B everywhere: Kind Mask with Mask 0 gives it |
+| Circle_Reveal | Kind Circle. Softness `2 * Fuzzy` | The circle is round on any composition and reaches the farthest corner from any Center. Fuzzy 0, the old default, divided by zero. The edge is a smoothstep in place of the old linear edge. One circle covers the composition in place of one circle per tile |
 | Dissolve | Kind Mask. Mask: Noise of the old node. Softness 0 | Fader 1 gives B at every pixel without the old 0.99 scale. Kind Dissolve gives a white noise from the hash of the composition texel with no Mask input, the same on every tile |
 
 ### WipeRadial
@@ -882,7 +882,7 @@ it sets. The other pins keep their defaults. a is R.x / R.y.
 | Preset | Pins | What differs |
 |---|---|---|
 | Ripple | Center `(a * Center.x, -Center.y)` of the old node. Frequency `Frequency / (2 pi)` (3.18 at the old default). Speed `Speed / (2 pi)` (1.59). Amplitude: the Amplitude of the old node | The rings are round in composition heights and continue over the tiles: the old node measured in tile texture units, so the rings were ellipses on a wide image. B moves inward while it settles, so the rings run on through the change: the old B moved outward. The pixel at Center gives no NaN |
-| BandedSwirl | Amplitude 0. Twist `Twist / (2 pi)` (0.08 at the old default). Bands `Frequency / (2 pi)` (2.39) | The bands are round and the turn keeps the composition aspect: the old node turned in tile texture units. Center is a pin: the old center was fixed. The pixel at Center gives no NaN |
+| BandedSwirl | Amplitude 0. Twist `-Twist / (2 pi)` (-0.08 at the old default). Bands `Frequency / (2 pi)` (2.39) | The bands are round and the turn keeps the composition aspect: the old node turned in tile texture units. The old swirl turned the other way, so Twist takes the minus sign. Center is a pin: the old center was fixed. The pixel at Center gives no NaN |
 
 ### WipeChromatic
 
@@ -896,7 +896,7 @@ defaults.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| FlyEye | Size `2 pi / Zoom * R.y` of the old node (0.21 R.y at its default). Zoom 1: the old Size 0.05 moved the read by about half a cell. Chromatic: the ColorSeparation of the old node | Hexagon cells magnify in place of a sine offset in tile texture units, so the cells keep their shape on any composition and continue over the tiles. B splits its channels as A does. The alpha of A and B is mixed: the old node set the alpha to 1 |
+| FlyEye | Size `2 pi / Zoom * R.y` of the old node (0.21 R.y at its default). Zoom `20 * Size` of the old node (1 at its default 0.05): the old Size was the move of the read. Chromatic: the ColorSeparation of the old node | Hexagon cells magnify in place of a sine offset in tile texture units, so the cells keep their shape on any composition and continue over the tiles. B splits its channels as A does. The alpha of A and B is mixed: the old node set the alpha to 1 |
 
 ### WipeDrip
 
@@ -911,7 +911,7 @@ other pins keep their defaults.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| DropFade | Angle -0.25, or 0.25 when Up. Noise 0.5. NoiseScale: the DistortAmount of the old node. Softness 0. Stretch 1 | The noise is the hash of the composition position: the old node read its noise from the colors of Texture1, so B also set the drip. B is B. The old node cut A at the border and showed B where A was black; here the edge shows B, and A stretches from the edge. The edge continues over the tiles |
+| DropFade | Angle 0.25, or -0.25 when Up. Noise 0.5. NoiseScale: the DistortAmount of the old node. Softness 0. Stretch 1 | The noise is the hash of the composition position: the old node read its noise from the colors of Texture1, so B also set the drip. B is B. The old node cut A at the border and showed B where A was black; here the edge shows B, and A stretches from the edge. The edge continues over the tiles. The old crossfade by Fader over the whole picture is gone. RandomSeed of the old node has no match: Seed gives another pattern |
 | Leaking | Softness 0.3. Stretch `5 * Amount` of the old node | Close, not the same: a broad soft edge in place of the plain fade by Fader. The drip comes from the noise of the edge, not from a texture on a third input, so no Texture2 is needed |
 
 ### ShiftRGB
@@ -1636,7 +1636,7 @@ a is R.x / R.y.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Wave | Angle -0.25, Amplitude: Deform of the old node, Frequency `Frequency / (2 pi * a)`. Horizontal: Angle 0, Amplitude `-Deform`, Frequency `Frequency / (2 pi)` | Close, not the same: the wave starts at the composition center, not at the left or the top edge of the tile, so it continues over the tiles. B takes the wave on its way in: the old B stayed in place. The read clamps at the edge in place of the sampler of the old node |
+| Wave | Angle -0.25, Amplitude: Deform of the old node, Frequency `Frequency / (2 pi * a)`. Horizontal: Angle 0, Amplitude `-a * Deform`, Frequency `Frequency / (2 pi)` | Close, not the same: the wave starts at the composition center, not at the left or the top edge of the tile, so it continues over the tiles. B takes the wave on its way in: the old B stayed in place. The read clamps at the edge in place of the sampler of the old node |
 
 ### CircleStretch
 
@@ -1650,7 +1650,7 @@ their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Circle_Stretch | Input A: Input 2 of the old node. Input B: Input of the old node. Softness 0 | The old node showed its second input at Fader 0, so the inputs swap. The circle grows to the farthest corner, so Fader 1 gives the exact B: the old radius was `Fader * Radius`, and Radius 0, its default, never showed the first input. The circle is round on any composition, and the disk reads B along the ray from Center: the old disk read on the far side of the center, a sign error |
+| Circle_Stretch | Input A: Input 2 of the old node. Input B: Input of the old node. Softness 0 | The old node showed its second input at Fader 0, so the inputs swap. The circle grows to the farthest corner, so Fader 1 gives the exact B: the old radius was `Fader * Radius`, and Radius 0, its default, never showed the first input. The circle is round on any composition, and the disk reads B along the ray from Center. The ring reads the whole ray of A up to the edge of the composition: the old ring stopped short of the edge |
 
 ### Slide
 
@@ -1674,7 +1674,7 @@ the edge of the input. A row names only the pins that it sets. The other pins ke
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Morph | Angle -0.25, Strength: Strength of the old node. Horizontal: Angle 0, Strength `a * Strength` | The value is the luma: the old node put a `float2` into a `float`, so it took red plus blue minus 1. The read clamps at the edge in place of a repeat, and the move is in composition heights, so it continues over the tiles |
+| Morph | Angle -0.25, Strength: Strength of the old node. Horizontal: Angle 0, Strength `a * Strength` | The value is the luma: the old node put a `float2` into a `float`, so it took red plus blue minus 1. The read clamps at the edge in place of a repeat, and the move is in composition heights, so it continues over the tiles. The neutral luma is encoded 0.5: the old neutral was linear 0.5, encoded 0.735 |
 
 ### Blood
 
@@ -1712,7 +1712,7 @@ other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| AngularFlow | Input 3: Input 3 of the old node. Size `R.y / SquareSize`. Amount `0.01 * Scale`. Direction `0.01 * (a * Direction.x, -Direction.y)` of the old node, a is R.x / R.y. Fader: Progress of the old node | The cells are square and continue over the tiles: the old cells were in tile texture units. The map is read at the center of a cell, not at a cell corner. B moves into place at Fader 1, so Fader 1 gives the exact B: the old B kept its step at Progress 1. Green steps down above the neutral value, as the map of Displace: the old green stepped up |
+| AngularFlow | Input 3: Input 3 of the old node. Size `R.y / SquareSize`. Amount `0.01 * Scale`. Direction `0.01 * (a * Direction.x, -Direction.y)` of the old node, a is R.x / R.y. Fader: Progress of the old node | The cells are square and continue over the tiles: the old cells were in tile texture units. The map is read at the center of a cell, not at a cell corner. B moves into place at Fader 1, so Fader 1 gives the exact B: the old B kept its step at Progress 1. Green steps down above the neutral value, as the map of Displace: the old green stepped up. The step is the same on x and y: the old x step was a times the new one. The map is encoded before the compare: the old node compared the linear map with 0.5 |
 
 ### VerticalFlow
 
@@ -1763,7 +1763,7 @@ Fader 1 the exact B. A row names only the pins that it sets. The other pins keep
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| ThresholdDiscard | Key Color: Discard of the old node. Invert 1. Fader `1 - Threshold`. Softness 0 | The old node kept A near Discard and showed B elsewhere, so the preset inverts. The distance is perceptual: the old node took the length of the linear RGBA difference. Softness gives a soft edge in place of the hard compare, and Fader 1 gives the exact B |
+| ThresholdDiscard | Key Color: the sRGB encode of Discard of the old node, a raw value compared with the linear color. Invert 1. Fader `1 - Threshold`. Softness 0 | The old node kept A near Discard and showed B elsewhere, so the preset inverts. The distance is perceptual: the old node took the length of the linear RGBA difference. Softness gives a soft edge in place of the hard compare, and Fader 1 gives the exact B |
 
 ## Removed shaders
 
