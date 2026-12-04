@@ -24,7 +24,7 @@ namespace CMiX.Core.Tests
             var messenger = provider.GetRequiredService<ControlMessenger>();
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
-            return (new CollectionSync(collection, messenger, provider.GetRequiredService<MessageFactory>()), sender, item);
+            return (new CollectionSync(collection, messenger), sender, item);
         }
 
         private sealed class DisposableControl : IControl, IDisposable

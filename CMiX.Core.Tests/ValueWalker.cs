@@ -111,7 +111,7 @@ namespace CMiX.Core.Tests
             foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
                 if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
-                if (p.Name is "ControlRepository" or "UndoManager" or "ControlMessenger" or "MessageFactory") continue;
+                if (p.Name is "ControlRepository" or "UndoManager" or "ControlMessenger") continue;
                 // A control points to these objects of the project, but does not own their values.
                 if (p.Name is "Project" or "MasterBeat" or "SelectedOutputMapping") continue;
                 object value;

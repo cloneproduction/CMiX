@@ -296,7 +296,6 @@ namespace CMiX.Core.Tests
             senderA.AddItem(typeof(Layer));
             var layer = (Layer)senderA.SelectedItem;
             layer.ModelEntityManager.AddItem(typeof(Entity));
-            var factory = sender.GetRequiredService<MessageFactory>();
 
             var receiver = TestServiceProviderFactory.Create();
             var repository = receiver.GetRequiredService<ControlRepository>();
@@ -304,12 +303,12 @@ namespace CMiX.Core.Tests
             var b = receiver.GetRequiredService<PrefabManager>();
             a.ManagerData.ID = senderA.ManagerData.ID;
             b.ManagerData.ID = senderB.ManagerData.ID;
-            a.Receive(factory.CreateMessage<MessageAddItem>(senderA.ManagerData.ID, layer, 0));
+            a.Receive(new MessageAddItem(senderA.ManagerData.ID, layer.ToModel(), 0));
             var received = a.ManagerData.Items[0];
 
             // The sender adds the layer to the target first, then removes it from the source.
-            b.Receive(factory.CreateMessage<MessageAddItem>(senderB.ManagerData.ID, layer, 0));
-            a.Receive(factory.CreateMessage<MessageRemoveItem>(senderA.ManagerData.ID, layer, -1));
+            b.Receive(new MessageAddItem(senderB.ManagerData.ID, layer.ToModel(), 0));
+            a.Receive(new MessageRemoveItem(senderA.ManagerData.ID, layer.ID, -1));
 
             Assert.Empty(a.ManagerData.Items);
             Assert.Same(received, Assert.Single(b.ManagerData.Items));

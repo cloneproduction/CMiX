@@ -3,7 +3,6 @@
 
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Prefabs.Messages;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Prefabs.Managers
@@ -11,13 +10,11 @@ namespace CMiX.Core.Prefabs.Managers
     public class CollectionSync : IItemList
     {
         private readonly ControlMessenger _messenger;
-        private readonly MessageFactory _messageFactory;
 
-        public CollectionSync(CollectionManager collection, ControlMessenger messenger, MessageFactory messageFactory)
+        public CollectionSync(CollectionManager collection, ControlMessenger messenger)
         {
             Collection = collection;
             _messenger = messenger;
-            _messageFactory = messageFactory;
         }
 
         public CollectionManager Collection { get; }
@@ -79,18 +76,18 @@ namespace CMiX.Core.Prefabs.Managers
         public void Release(IControl item) => OwnedControl.DisposeIfOrphaned(Collection.ControlRepository, item);
 
         private void SendAdd(IControl item, int index) =>
-            _messenger.SendMessage(_messageFactory.CreateMessage<MessageAddItem>(Collection.ManagerData.ID, item, index));
+            _messenger.SendMessage(new MessageAddItem(Collection.ManagerData.ID, item?.ToModel(), index));
 
         private void SendRemove(IControl item, int selectedIndex) =>
-            _messenger.SendMessage(_messageFactory.CreateMessage<MessageRemoveItem>(Collection.ManagerData.ID, item, selectedIndex));
+            _messenger.SendMessage(new MessageRemoveItem(Collection.ManagerData.ID, item.ID, selectedIndex));
 
         private void SendMove(int oldIndex, int newIndex) =>
-            _messenger.SendMessage(_messageFactory.CreateMessage<MessageMoveItem>(Collection.ManagerData.ID, oldIndex, newIndex));
+            _messenger.SendMessage(new MessageMoveItem(Collection.ManagerData.ID, oldIndex, newIndex));
 
         private void SendSelect(IControl item, int index) =>
-            _messenger.SendMessage(_messageFactory.CreateMessage<MessageSelectItem>(Collection.ManagerData.ID, item, index));
+            _messenger.SendMessage(new MessageSelectItem(Collection.ManagerData.ID, item?.ID ?? Guid.Empty, index));
 
         private void SendClearSelection() =>
-            _messenger.SendMessage(_messageFactory.CreateMessage<MessageClearSelection>(Collection.ManagerData.ID));
+            _messenger.SendMessage(new MessageClearSelection(Collection.ManagerData.ID));
     }
 }

@@ -52,7 +52,7 @@ namespace CMiX.Core.Tests
             var sender = new RecordingMessageSender();
             messenger.Register(sender);
             var time = new FakeTimeProvider { Now = 1000 };
-            var sync = new ValueSync(undoManager, provider.GetRequiredService<MessageFactory>(), messenger, time);
+            var sync = new ValueSync(undoManager, messenger, time);
             var value = new GenericValue<float>(sync, provider.GetRequiredService<ControlRegistry>());
             value.Activate();
             return new Fixture

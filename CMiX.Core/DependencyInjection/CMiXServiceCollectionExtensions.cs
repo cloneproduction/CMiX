@@ -38,7 +38,6 @@ namespace CMiX.Core.DependencyInjection
             services.AddSingleton<ControlRegistry>();
             services.AddSingleton<ControlFactory>();
             services.AddSingleton<ControlMessenger>();
-            services.AddSingleton<MessageFactory>();
             services.AddSingleton<ControlRepository>();
             services.AddSingleton<VisibilityProcessor>();
             services.AddSingleton<SoloRules>();
@@ -52,7 +51,7 @@ namespace CMiX.Core.DependencyInjection
             services.AddTransient<CollectionManager>();
             services.AddTransient<ModulatorHost>();
             services.AddSingleton<ItemListFactory>(sp => collection =>
-                new CollectionSync(collection, sp.GetRequiredService<ControlMessenger>(), sp.GetRequiredService<MessageFactory>()));
+                new CollectionSync(collection, sp.GetRequiredService<ControlMessenger>()));
             services.AddTransient<IValueSync, ValueSync>();
             services.AddSingleton<ValueSyncFactory>(sp => () => sp.GetRequiredService<IValueSync>());
 

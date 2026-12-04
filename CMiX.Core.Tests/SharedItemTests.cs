@@ -37,7 +37,7 @@ namespace CMiX.Core.Tests
         }
 
         // Two receiving lists that follow the two sending lists by ID.
-        private static (PrefabManager first, PrefabManager second, ControlRepository repository, PrefabManager senderFirst, PrefabManager senderSecond, Entity entity, MessageFactory factory) CreateReceivingPair()
+        private static (PrefabManager first, PrefabManager second, ControlRepository repository, PrefabManager senderFirst, PrefabManager senderSecond, Entity entity) CreateReceivingPair()
         {
             var sender = TestServiceProviderFactory.Create();
             var senderFirst = sender.GetRequiredService<PrefabManager>();
@@ -52,8 +52,7 @@ namespace CMiX.Core.Tests
             first.ManagerData.ID = senderFirst.ManagerData.ID;
             second.ManagerData.ID = senderSecond.ManagerData.ID;
 
-            return (first, second, receiver.GetRequiredService<ControlRepository>(), senderFirst, senderSecond, entity,
-                sender.GetRequiredService<MessageFactory>());
+            return (first, second, receiver.GetRequiredService<ControlRepository>(), senderFirst, senderSecond, entity);
         }
 
         // The second layer is the slot. The entity of the first layer is the item of the repository.
@@ -84,10 +83,10 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Receive_ASecondAddOfTheSameEntity_ReusesTheFirstInstance()
         {
-            var (first, second, repository, senderFirst, senderSecond, entity, factory) = CreateReceivingPair();
+            var (first, second, repository, senderFirst, senderSecond, entity) = CreateReceivingPair();
 
-            first.Receive(factory.CreateMessage<MessageAddItem>(senderFirst.ManagerData.ID, entity, 0));
-            second.Receive(factory.CreateMessage<MessageAddItem>(senderSecond.ManagerData.ID, entity, 0));
+            first.Receive(new MessageAddItem(senderFirst.ManagerData.ID, entity.ToModel(), 0));
+            second.Receive(new MessageAddItem(senderSecond.ManagerData.ID, entity.ToModel(), 0));
 
             Assert.Same(first.ManagerData.Items[0], second.ManagerData.Items[0]);
             Assert.Single(repository.Entities);
@@ -96,15 +95,15 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Receive_TheRemoveOfASharedEntityFromBothLists_TakesItOutOfTheRepository()
         {
-            var (first, second, repository, senderFirst, senderSecond, entity, factory) = CreateReceivingPair();
-            first.Receive(factory.CreateMessage<MessageAddItem>(senderFirst.ManagerData.ID, entity, 0));
-            second.Receive(factory.CreateMessage<MessageAddItem>(senderSecond.ManagerData.ID, entity, 0));
+            var (first, second, repository, senderFirst, senderSecond, entity) = CreateReceivingPair();
+            first.Receive(new MessageAddItem(senderFirst.ManagerData.ID, entity.ToModel(), 0));
+            second.Receive(new MessageAddItem(senderSecond.ManagerData.ID, entity.ToModel(), 0));
 
-            first.Receive(factory.CreateMessage<MessageRemoveItem>(senderFirst.ManagerData.ID, entity, -1));
+            first.Receive(new MessageRemoveItem(senderFirst.ManagerData.ID, entity.ID, -1));
             Assert.NotNull(repository.GetControl(entity.ID));
             Assert.Single(second.ManagerData.Items);
 
-            second.Receive(factory.CreateMessage<MessageRemoveItem>(senderSecond.ManagerData.ID, entity, -1));
+            second.Receive(new MessageRemoveItem(senderSecond.ManagerData.ID, entity.ID, -1));
             Assert.Null(repository.GetControl(entity.ID));
             Assert.Empty(repository.Entities);
             Assert.Empty(repository.Controls);
