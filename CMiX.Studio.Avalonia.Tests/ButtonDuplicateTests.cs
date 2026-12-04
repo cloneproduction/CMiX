@@ -14,7 +14,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The Duplicate button sits next to the Add button of the layer and composition list, and before the move buttons of a slot.
-    public class DuplicateButtonTests : IDisposable
+    public class ButtonDuplicateTests : IDisposable
     {
         private readonly TestWindows windows = new();
 

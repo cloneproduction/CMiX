@@ -14,7 +14,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The mask panel inside the texture panel has the color of the texture panel, and not the darker color of a deeper level.
-    public class MaskPanelColorTests : IDisposable
+    public class PanelMaskColorTests : IDisposable
     {
         private readonly TestWindows windows = new();
 

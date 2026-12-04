@@ -184,7 +184,7 @@ it again after the move, because a drop into an empty list makes its group row a
 68 tree test files, about 761 tests. 19 test the model and survive (among them `TreeDropServiceTests`, `TreeDropSlotsTests`,
 `CategoryPaletteTests`, `ProjectTreeSelectionTests`, `ProjectTreeSearchTests`). 49 test the `TreeView` screen of the old view: they stay and must stay green. The new control gets its own screen tests (among them `TreeViewProjectTests`, `ToolbarProjectTreeTests`, `TreeRowMenuTests`, `TreeRowKeysTests`, `TreeRowDragTests`,
 `TreeGrabTests`). 10 more files outside the tree touch `TreeViewProject` (`MainWindow*Tests`, `PanelFocus*Tests`, `PanelInspectorTests`,
-`SidePanelTests` and others). `ProjectTreeRowMetricsTests` pins the row height 24.
+`PanelSideLayoutTests` and others). `ProjectTreeRowMetricsTests` pins the row height 24.
 
 ### 4.5 Tokens
 

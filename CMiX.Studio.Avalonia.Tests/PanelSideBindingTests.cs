@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A binding to a name that does not exist fails without a message and the panel stays empty.
-    public class SidePanelBindingTests
+    public class PanelSideBindingTests
     {
         private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline);
         private static readonly Regex Path = new(@"Context\.([A-Za-z]+)");

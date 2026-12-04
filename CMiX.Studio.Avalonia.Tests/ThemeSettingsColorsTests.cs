@@ -12,7 +12,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests
 {
     // A role from theme.json goes into Application.Resources. It shadows the theme, and a key the file does not name keeps the theme value.
-    public class ThemeColorsTests
+    public class ThemeSettingsColorsTests
     {
         private static readonly string[] WrittenKeys =
         {

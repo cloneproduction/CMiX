@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests
 {
     // Each side of the window has an icon ComboBox at its top. A click opens the list of what the side can show, each with its icon
     // and its name. The user picks the tree or the tabs or the assets, on either side, or the same on both sides.
-    public class SidePanelTests : IDisposable
+    public class PanelSideLayoutTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
