@@ -3,6 +3,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {
@@ -16,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_SavedWithNoSelection_LeavesNothingSelected()
         {
-            using var temp = new TempFolder("openrestore");
+            using var temp = TempFolder.Create("openrestore");
             var path = temp.PathOf("project.cmix");
             var (_, _, saving) = windows.ShowMainWindow();
             for (var i = 0; i < 3; i++)
@@ -37,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_AFileWithAMasterBeat_RestoresTheMasterBeat()
         {
-            using var temp = new TempFolder("openrestore");
+            using var temp = TempFolder.Create("openrestore");
             var path = temp.PathOf("project.cmix");
             var (_, _, saving) = windows.ShowMainWindow();
             saving.Project.MasterBeat.Period.Value = 437.5f;

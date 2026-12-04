@@ -17,6 +17,7 @@ using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -151,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public async Task OpenProjectFromPath_AFile_ShowsItsNameInTheTitleBarAndItsPathInTheToolTip()
         {
-            using var temp = new TempFolder("mainmenu");
+            using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
             var (_, window, viewModel) = windows.ShowMainWindow();
@@ -167,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public async Task SaveAsProjectCommand_ANewPath_ShowsItsNameInTheTitleBarAndItsPathInTheToolTip()
         {
-            using var temp = new TempFolder("mainmenu");
+            using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
             var newPath = temp.PathOf("saved.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
@@ -189,7 +190,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public async Task SaveAsProjectCommand_AWriteFailure_KeepsTheOldPathAndShowsTheNotice()
         {
-            using var temp = new TempFolder("mainmenu");
+            using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
             var badPath = temp.PathOf(Path.Combine("missing", "project.cmix"));
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
@@ -212,7 +213,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public async Task OpenProjectFromPath_AnApplyFailureAfterAGoodParse_LeavesThePathNullAndShowsTheNotice()
         {
-            using var temp = new TempFolder("mainmenu");
+            using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
             var (provider, _, viewModel) = windows.ShowMainWindow(services =>
@@ -232,7 +233,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public async Task OpenProjectFromPath_AfterATextureOfTheTexturesTab_RemovesTheTexture()
         {
-            using var temp = new TempFolder("mainmenu");
+            using var temp = TempFolder.Create("mainmenu");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
             var (_, _, viewModel) = windows.ShowMainWindow();

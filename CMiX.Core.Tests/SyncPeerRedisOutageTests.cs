@@ -92,7 +92,7 @@ namespace CMiX.Core.Tests
             Skip.IfNot(File.Exists(MemuraiPath), SkipReason);
             Skip.If(PortIsBusy(Port), $"Port {Port} is busy. Stop the process that uses it.");
 
-            using var directory = new TempDirectoryFixture();
+            using var directory = TempFolder.Create("redisoutage");
             var server = new PrivateMemurai(MemuraiPath, Port, "--save", "", "--appendonly", "yes", "--dir", directory.Path);
             try
             {

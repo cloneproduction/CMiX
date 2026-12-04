@@ -6,6 +6,7 @@ using System.Linq;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -14,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void SaveThenLoad_FullFile_KeepsEveryValue()
         {
-            using var temp = new TempFolder("themesettings");
+            using var temp = TempFolder.Create("themesettings");
             var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
             var settings = new ThemeSettings
             {
@@ -35,7 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Roles_AFileWithOneKey_GivesOneRole()
         {
-            using var temp = new TempFolder("themesettings");
+            using var temp = TempFolder.Create("themesettings");
             var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
             File.WriteAllText(file.FilePath, "{ \"Outline\": { \"Tooltip\": \"#FF242424\" } }");
 
@@ -48,7 +49,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Roles_AnOutlineSeparator_GivesTheSeparatorRole()
         {
-            using var temp = new TempFolder("themesettings");
+            using var temp = TempFolder.Create("themesettings");
             var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
             File.WriteAllText(file.FilePath, "{ \"Outline\": { \"Separator\": \"#FF414144\" } }");
 
@@ -61,7 +62,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Roles_ANullSection_GivesTheRolesOfTheOtherSections()
         {
-            using var temp = new TempFolder("themesettings");
+            using var temp = TempFolder.Create("themesettings");
             var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
             File.WriteAllText(file.FilePath, "{ \"Surface\": null, \"Slider\": { \"Fill\": \"#FF555555\" } }");
 
@@ -74,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Roles_AMissingFile_GivesNoRole()
         {
-            using var temp = new TempFolder("themesettings");
+            using var temp = TempFolder.Create("themesettings");
             var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
 
             Assert.Empty(file.Load().Roles());
@@ -83,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void SaveThenLoad_AnUnknownKey_SurvivesTheRoundTrip()
         {
-            using var temp = new TempFolder("themesettings");
+            using var temp = TempFolder.Create("themesettings");
             var file = new ThemeSettingsFile(temp.PathOf(ThemeSettings.FileName));
             File.WriteAllText(file.FilePath, "{ \"Glow\": { \"Edge\": \"#FF00FF\" }, \"Slider\": { \"Fill\": \"#555555\" } }");
 

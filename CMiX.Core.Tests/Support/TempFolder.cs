@@ -1,19 +1,29 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Core.Tests.Support
 {
     // A folder with a new name in the temp folder of the system. Dispose removes it and all that it holds.
     internal sealed class TempFolder : IDisposable
     {
-        public TempFolder(string prefix, bool create = true)
+        private TempFolder(string path)
         {
-            Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"cmix-{prefix}-{Guid.NewGuid():N}");
-            if (create)
-                Directory.CreateDirectory(Path);
+            Path = path;
         }
 
         public string Path { get; }
+
+        // Makes the folder and gives it.
+        public static TempFolder Create(string prefix)
+        {
+            var folder = PathOnly(prefix);
+            Directory.CreateDirectory(folder.Path);
+            return folder;
+        }
+
+        // Gives a path with a new name and makes nothing at it.
+        public static TempFolder PathOnly(string prefix) =>
+            new(System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"cmix-{prefix}-{Guid.NewGuid():N}"));
 
         public string PathOf(string name) => System.IO.Path.Combine(Path, name);
 

@@ -8,6 +8,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.FileDrop;
+using CMiX.Core.Tests.Support;
 using Image = CMiX.Core.Texturing.Sources.Image;
 using TextureDropBehavior = CMiX.Studio.Avalonia.Views.TextureDropBehavior;
 
@@ -16,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // Files dropped on a texture list become textures that point to the files.
     public class TextureDropBehaviorTests : IDisposable
     {
-        private readonly TempFolder temp = new("drop");
+        private readonly TempFolder temp = TempFolder.Create("drop");
 
         public void Dispose() => temp.Dispose();
 

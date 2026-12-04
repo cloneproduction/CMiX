@@ -14,7 +14,7 @@ namespace CMiX.Core.Tests
     {
         private const string FolderVariable = "CMIX_SAMPLE_PROJECTS";
 
-        private readonly TempDirectoryFixture _tempDir = new();
+        private readonly TempFolder _tempDir = TempFolder.Create("compatibility");
 
         public void Dispose() => _tempDir.Dispose();
 

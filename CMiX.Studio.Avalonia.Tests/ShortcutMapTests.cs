@@ -3,13 +3,14 @@ using Avalonia.Input;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The shortcut map against files in a temp folder only. The file of the user is never touched.
     public class ShortcutMapTests : IDisposable
     {
-        private readonly TempFolder temp = new("shortcuts", create: false);
+        private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
 
         private string FilePath => temp.PathOf(ShortcutMap.FileName);
 

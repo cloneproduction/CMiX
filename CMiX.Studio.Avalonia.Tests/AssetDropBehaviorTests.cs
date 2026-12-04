@@ -9,6 +9,7 @@ using CMiX.Core.Assets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.FileDrop;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using AssetDropBehavior = CMiX.Studio.Avalonia.Views.AssetDropBehavior;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -16,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // Files and folders dropped on the Assets panel become assets of the AssetManager.
     public class AssetDropBehaviorTests : IDisposable
     {
-        private readonly TempFolder temp = new("asset-drop");
+        private readonly TempFolder temp = TempFolder.Create("asset-drop");
 
         public void Dispose() => temp.Dispose();
 

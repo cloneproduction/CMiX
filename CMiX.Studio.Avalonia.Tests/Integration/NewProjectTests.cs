@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Managers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {
@@ -80,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public void NewProject_ALoadedProject_ClearsItsTextures()
         {
-            using var temp = new TempFolder("newproject");
+            using var temp = TempFolder.Create("newproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
 

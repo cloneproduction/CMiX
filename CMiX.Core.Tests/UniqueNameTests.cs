@@ -118,7 +118,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void AddItem_AfterALoadFromAFile_GivesANameUniqueAgainstTheLoadedOnes()
         {
-            using var temp = new TempDirectoryFixture();
+            using var temp = TempFolder.Create("uniquename");
             var source = TestServiceProviderFactory.Create();
             var sourceProject = source.GetRequiredService<Project>();
 

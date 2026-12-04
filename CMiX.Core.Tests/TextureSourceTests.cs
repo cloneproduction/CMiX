@@ -224,7 +224,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void FromModel_OfAFolderAsset_LoadsAnImageSequence()
         {
-            using var temp = new TempDirectoryFixture();
+            using var temp = TempFolder.Create("texturesource");
             var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
             var player = (SequencePlayer)factory.Create(typeof(SequencePlayer));

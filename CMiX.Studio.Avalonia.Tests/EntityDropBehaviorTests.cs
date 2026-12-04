@@ -18,6 +18,7 @@ using CMiX.Studio.Avalonia.Views.Managers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.FileDrop;
+using CMiX.Core.Tests.Support;
 using FullscreenQuad = CMiX.Core.Compositing.FullscreenQuad;
 using Image = CMiX.Core.Texturing.Sources.Image;
 using Layer = CMiX.Core.Compositing.Layer;
@@ -30,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // Files and folders dropped on an entity list become entities that point to them.
     public class EntityDropBehaviorTests : IDisposable
     {
-        private readonly TempFolder temp = new("entity-drop");
+        private readonly TempFolder temp = TempFolder.Create("entity-drop");
 
         private readonly TestWindows windows = new();
 

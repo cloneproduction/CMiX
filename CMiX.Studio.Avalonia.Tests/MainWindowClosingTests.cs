@@ -10,6 +10,7 @@ using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using Composition = CMiX.Core.Compositing.Composition;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -123,7 +124,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public async Task Close_WithChangesAndSave_WritesTheFileThenClosesTheWindow()
         {
-            using var temp = new TempFolder("closing");
+            using var temp = TempFolder.Create("closing");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithRenamedOutputMappings(path);
             var (provider, window, viewModel) = windows.ShowMainWindow();

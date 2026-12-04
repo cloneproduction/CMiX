@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -50,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 600 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            using var temp = new TempFolder("test");
+            using var temp = TempFolder.Create("test");
             var file = temp.File("clip.mp4");
             var pathSelector = view.GetVisualDescendants().OfType<ComboBoxAssetPath>().Single();
             var combo = pathSelector.GetVisualDescendants().OfType<ComboBox>().Single();

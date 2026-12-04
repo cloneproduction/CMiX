@@ -22,6 +22,7 @@ using CMiX.UI.Areas;
 using Avalonia.Controls.Primitives;
 using CMiX.Studio.Avalonia.Settings;
 using Microsoft.Extensions.DependencyInjection;
+using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -470,7 +471,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private Views.MainWindow? window;
         private readonly TestWindows windows = new();
-        private readonly TempFolder temp = new("panellayout");
+        private readonly TempFolder temp = TempFolder.Create("panellayout");
 
         public void Dispose()
         {

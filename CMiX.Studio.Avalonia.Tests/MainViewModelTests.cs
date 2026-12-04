@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Areas;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
@@ -15,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tests
     public class MainViewModelTests : IDisposable
     {
         private readonly TestWindows windows = new();
-        private readonly TempFolder temp = new("mainviewmodel");
+        private readonly TempFolder temp = TempFolder.Create("mainviewmodel");
 
         public void Dispose()
         {

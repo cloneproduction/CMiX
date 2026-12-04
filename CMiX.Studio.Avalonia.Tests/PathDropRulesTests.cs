@@ -4,6 +4,7 @@ using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using Image = CMiX.Core.Texturing.Sources.Image;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -11,7 +12,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The rules of a dropped path for a texture list.
     public class PathDropRulesTests : IDisposable
     {
-        private readonly TempFolder temp = new("path-drop");
+        private readonly TempFolder temp = TempFolder.Create("path-drop");
         private readonly PathDropRules service = new();
 
         public void Dispose() => temp.Dispose();

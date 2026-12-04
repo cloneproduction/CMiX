@@ -12,7 +12,7 @@ namespace CMiX.Core.Tests
 {
     public class OutputMappingManagerTests : IDisposable
     {
-        private readonly TempDirectoryFixture _tempDir = new();
+        private readonly TempFolder _tempDir = TempFolder.Create("outputmapping");
         private string _directory => _tempDir.Path;
 
         public void Dispose() => _tempDir.Dispose();

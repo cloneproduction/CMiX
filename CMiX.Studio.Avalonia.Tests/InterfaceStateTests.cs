@@ -6,13 +6,14 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Areas;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The interface settings in studio-settings.json: a change of one key keeps the other parts of the file.
     public class InterfaceStateTests : IDisposable
     {
-        private readonly TempFolder temp = new("interfacestate");
+        private readonly TempFolder temp = TempFolder.Create("interfacestate");
 
         public void Dispose() => temp.Dispose();
 

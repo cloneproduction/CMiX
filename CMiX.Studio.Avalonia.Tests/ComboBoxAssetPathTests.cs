@@ -9,13 +9,14 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The path a user chooses or drops becomes an asset of the repository.
     public class ComboBoxAssetPathTests : IDisposable
     {
-        private readonly TempFolder temp = new("assets");
+        private readonly TempFolder temp = TempFolder.Create("assets");
 
         private readonly TestWindows windows = new();
 

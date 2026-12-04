@@ -20,7 +20,7 @@ namespace CMiX.Core.Tests
     // Save and load of a project through a file: ids, names, the output slot, asset paths, a corrupt file and an old $type.
     public class ProjectFileTests : IDisposable
     {
-        private readonly TempDirectoryFixture _tempDir = new();
+        private readonly TempFolder _tempDir = TempFolder.Create("projectfile");
         private string _directory => _tempDir.Path;
 
         public void Dispose() => _tempDir.Dispose();

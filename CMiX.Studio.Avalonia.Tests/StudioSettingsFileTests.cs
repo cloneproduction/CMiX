@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Save_ThenLoad_KeepsTheRedisAndTheInterfaceParts()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             var settings = new StudioSettings
             {
@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Load_MissingFile_ToSyncOptionsGivesAllFallbacks()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
 
             var options = file.Load().ToSyncOptions();
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Load_FileWithEmptyFieldsAndZeroPort_ToSyncOptionsGivesAllFallbacks()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"\", \"Port\": 0, \"Database\": 0, \"User\": \"\", \"Password\": \"\", \"KeyPrefix\": \"\", \"PeerName\": \"\" } }");
 
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void SaveThenLoad_FullFile_RoundTrips()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             var settings = new StudioSettings
             {
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Load_BrokenFile_GivesDefaults()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             File.WriteAllText(file.FilePath, "{ not json");
 
@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Load_FileWithoutCredentialFields_GivesFalseAndEmptyName()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"10.0.0.5\", \"Port\": 6400, \"Database\": 2, \"User\": \"u\", \"Password\": \"p\", \"KeyPrefix\": \"k\", \"PeerName\": \"n\" } }");
 
@@ -139,7 +139,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Current_BeforeAnyLoad_ReadsTheDisk()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"10.0.0.5\" }, \"Interface\": { \"ShowKeyHints\": false } }");
 
@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void Save_Called_MakesTheSettingsCurrent()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             var settings = new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.5" } };
 
@@ -164,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void SaveCurrent_AfterAChangeOfCurrent_WritesTheDisk()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             file.Current.Interface.LeftColumnShare = 0.3;
 
@@ -176,7 +176,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [Fact]
         public void SaveCurrent_WithoutAChange_WritesNoFile()
         {
-            using var temp = new TempFolder("studiosettingsfile");
+            using var temp = TempFolder.Create("studiosettingsfile");
             var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
             _ = file.Current;
 

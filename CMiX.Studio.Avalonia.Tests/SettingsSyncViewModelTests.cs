@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Connect_ASaveFailure_ShowsTheMessage()
         {
             // A file in the place of the folder makes the save fail.
-            using var blocker = new TempFolder("settingssync-blocker", create: false);
+            using var blocker = TempFolder.PathOnly("settingssync-blocker");
             File.WriteAllText(blocker.Path, string.Empty);
             var provider = TestServiceProviderFactory.Create(services =>
                 services.AddSingleton(_ => new StudioSettingsFile(blocker.PathOf(StudioSettings.FileName))));

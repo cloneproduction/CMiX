@@ -12,7 +12,7 @@ namespace CMiX.Core.Tests
     // The file walks of the assets, the image test of a folder, and an image sequence from a path.
     public class AssetTests : IDisposable
     {
-        private readonly TempDirectoryFixture _tempDir = new();
+        private readonly TempFolder _tempDir = TempFolder.Create("assets");
 
         private string Folder => _tempDir.Path;
 

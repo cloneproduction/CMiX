@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Boolean;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -24,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private sealed record Screen(Window Window, TextBoxSearchTree Box, PanelProjectTree View);
 
         private Window? window;
-        private readonly TempFolder temp = new("interface", create: false);
+        private readonly TempFolder temp = TempFolder.PathOnly("interface");
 
         public void Dispose()
         {

@@ -18,6 +18,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration
 {
@@ -42,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_OpenedTwice_ReplacesTheFirstLoadInsteadOfAccumulating()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
 
@@ -74,7 +75,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_OnAFileThatFailsToParse_LeavesTheOpenSessionIntact()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             var corruptPath = temp.PathOf("corrupt.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
@@ -110,7 +111,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_AfterEdits_DropsTheUndoHistoryOfTheSessionItReplaces()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
 
@@ -162,7 +163,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_AFile_LeavesNothingOnTheUndoStack()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
 
@@ -181,7 +182,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_ThenAUserAction_RecordsOneStepAndUndoesItCleanly()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
 
@@ -216,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task NewProject_AfterAnOpen_StillClearsEverything()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithMaterialTextures(path);
 
@@ -239,7 +240,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task NewProject_AfterAnOpen_ResetsTheOutputMappingsAndTheName()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithRenamedOutputMappings(path);
 
@@ -277,7 +278,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_WithThreeCompositions_OpensEachOneAndRestoresTheSavedSelection()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithThreeCompositions(path);
 
@@ -318,7 +319,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         public async Task OpenProject_AFile_RestoresTheProjectName()
         {
             const string projectName = "Saved Project";
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithName(path, projectName);
 
@@ -338,9 +339,9 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_FromACopiedTree_FindsTheAssetsNextToIt()
         {
-            using var treeA = new TempFolder("tree-a", create: false);
+            using var treeA = TempFolder.PathOnly("tree-a");
             var rootA = treeA.Path;
-            using var treeB = new TempFolder("tree-b", create: false);
+            using var treeB = TempFolder.PathOnly("tree-b");
             var rootB = treeB.Path;
             var imagePathA = Path.Combine(rootA, "VJ", "textures", "foo.png");
             var projectPathA = Path.Combine(rootA, "VJ", "compositions", "bar.cmix");
@@ -382,7 +383,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_WithDifferentOutputMappingsPerComposition_KeepsEachOnesSelection()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithDifferentOutputMappings(path);
 
@@ -405,7 +406,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProject_AFile_RestoresTheOutputMappingNamesAndResolutions()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithRenamedOutputMappings(path);
 
@@ -458,7 +459,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProjectFromPath_WhenThePushFails_KeepsTheOpenAndReportsTheSyncError()
         {
-            using var temp = new TempFolder("openproject");
+            using var temp = TempFolder.Create("openproject");
             var path = temp.PathOf("project.cmix");
             var (provider, _, viewModel) = windows.ShowMainWindow();
             var peer = provider.GetRequiredService<SyncPeer>();
@@ -488,7 +489,7 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
         [AvaloniaFact]
         public async Task OpenProjectFromPath_ABrokenFile_ShowsTheMessage()
         {
-            using var temp = new TempFolder("broken");
+            using var temp = TempFolder.Create("broken");
             var path = temp.PathOf("project.cmix");
             File.WriteAllText(path, "{ this is not a project");
             var (provider, _, viewModel) = windows.ShowMainWindow();

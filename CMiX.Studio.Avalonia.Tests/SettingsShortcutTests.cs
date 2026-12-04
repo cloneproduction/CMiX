@@ -15,13 +15,14 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.String;
 using CMiX.UI.Panels;
 using Xunit;
+using CMiX.Core.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
     // The Shortcuts section of the Settings tab.
     public class SettingsShortcutTests : IDisposable
     {
-        private readonly TempFolder temp = new("shortcuts", create: false);
+        private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
 
         private readonly TestWindows windows = new();
 

@@ -11,6 +11,7 @@ using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using Composition = CMiX.Core.Compositing.Composition;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -80,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests
         [AvaloniaFact]
         public async Task OpeningAFile_IsNoChange_AndSavingAfterAnEditClearsTheChange()
         {
-            using var temp = new TempFolder("unsaved");
+            using var temp = TempFolder.Create("unsaved");
             var path = temp.PathOf("project.cmix");
             ProjectFixtures.WriteProjectWithRenamedOutputMappings(path);
             var (provider, _, viewModel) = windows.ShowMainWindow();

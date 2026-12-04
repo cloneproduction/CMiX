@@ -18,6 +18,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
 
@@ -26,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // Files from disk over the tree: the rules of TreeFileDropRules, the marks of the drop, the outline of the target.
     public class TreeFileDropTests : IDisposable
     {
-        private readonly TempFolder temp = new("list-tree-drop");
+        private readonly TempFolder temp = TempFolder.Create("list-tree-drop");
         private Window? window;
         private PanelProjectTree? view;
         private Scene? scene;

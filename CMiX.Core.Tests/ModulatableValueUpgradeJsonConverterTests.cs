@@ -182,7 +182,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Load_AFileWithAFlatGamma_OpensAndSavesTheNewShape()
         {
-            using var directory = new TempDirectoryFixture();
+            using var directory = TempFolder.Create("upgrade");
             var path = Path.Combine(directory.Path, "flat-gamma.cmix");
             ProjectSerializer.Save(BuildProjectWithAGradient(), path);
             var root = JsonNode.Parse(File.ReadAllText(path));

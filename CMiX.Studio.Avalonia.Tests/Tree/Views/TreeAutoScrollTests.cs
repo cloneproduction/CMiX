@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
+using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests
@@ -24,7 +25,7 @@ namespace CMiX.Studio.Avalonia.Tests
     {
         private const double PressX = 120;
 
-        private readonly TempFolder temp = new("list-tree-scroll");
+        private readonly TempFolder temp = TempFolder.Create("list-tree-scroll");
         private readonly Scene scene;
         private readonly Window window;
         private readonly PanelProjectTree view;
