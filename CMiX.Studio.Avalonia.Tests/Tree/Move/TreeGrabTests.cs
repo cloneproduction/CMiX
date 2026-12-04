@@ -27,12 +27,8 @@ namespace CMiX.Studio.Avalonia.Tests
         private readonly TestWindows windows = new();
         private PanelProjectTree? view;
 
-        // A grab that a test leaves running would take the input of the next tests, so it ends here first.
-        public void Dispose() => CloseWindow();
-
-        private void CloseWindow()
+        public void Dispose()
         {
-            view?.Grab.DetachFromWindow();
             windows.Dispose();
             view = null;
         }
@@ -204,6 +200,18 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(View.Classes.Contains(PanelProjectTree.DraggingClass));
             Assert.Equal(TreeHintMode.Idle, View.HintMode);
             Assert.DoesNotContain(View.Rows.RealizedRows, row => row.Classes.Contains(RowTree.DraggedClass));
+        }
+
+        [AvaloniaFact]
+        public void ContentRemoved_DuringTheGrab_EndsTheGrabWithNoException()
+        {
+            var screen = ShowNewTree();
+            GrabFirstLayer(screen);
+
+            ((ContentControl)View.Parent!).Content = null;
+            Settle(screen.Window);
+
+            Assert.False(screen.Tree.IsDragging);
         }
 
         [AvaloniaFact]

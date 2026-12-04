@@ -90,7 +90,12 @@ namespace CMiX.Studio.Avalonia.Views
         // The focus moves before the next control is known, so the check runs after the event.
         private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Context.Lifetime.Post(Update, DispatcherPriority.Input);
 
-        private void OnModeSourceChanged(object? sender, EventArgs e) => Update();
+        // The grab and the Add panel end while the view leaves the visual tree. The strip then takes no new hints.
+        private void OnModeSourceChanged(object? sender, EventArgs e)
+        {
+            if (Context.Lifetime.IsAttached)
+                Update();
+        }
 
         private void OnShortcutsChanged(object? sender, PropertyChangedEventArgs e)
         {
