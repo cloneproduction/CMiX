@@ -21,14 +21,14 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
 
         public void Dispose() => windows.Dispose();
 
-        private static readonly MessageDialogOptions ThreeButtons = new(
+        private static readonly DialogMessageOptions ThreeButtons = new(
             "Three buttons.",
             "Info",
             new[]
             {
-                new MessageDialogButton("Save", MessageDialogResult.Save, IsDefault: true),
-                new MessageDialogButton("Don't Save", MessageDialogResult.DontSave),
-                new MessageDialogButton("Cancel", MessageDialogResult.Cancel, IsCancel: true)
+                new DialogMessageButton("Save", DialogMessageResult.Save, IsDefault: true),
+                new DialogMessageButton("Don't Save", DialogMessageResult.DontSave),
+                new DialogMessageButton("Cancel", DialogMessageResult.Cancel, IsCancel: true)
             });
 
         private Window Owner()
@@ -39,10 +39,10 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             return owner;
         }
 
-        private (DialogMessage Dialog, Task<MessageDialogResult> Result) Show(MessageDialogOptions options)
+        private (DialogMessage Dialog, Task<DialogMessageResult> Result) Show(DialogMessageOptions options)
         {
             var dialog = new DialogMessage(options);
-            var result = dialog.ShowDialog<MessageDialogResult>(Owner());
+            var result = dialog.ShowDialog<DialogMessageResult>(Owner());
             Dispatcher.UIThread.RunJobs();
             return (dialog, result);
         }
@@ -58,7 +58,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
         [AvaloniaFact]
         public void Show_WithOneButton_HasTheTextAndTheButton()
         {
-            var (dialog, _) = Show(MessageDialogOptions.Notice("The file is broken.", "Warning"));
+            var (dialog, _) = Show(DialogMessageOptions.Notice("The file is broken.", "Warning"));
 
             var texts = dialog.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text);
             var button = Assert.Single(Buttons(dialog));
@@ -92,24 +92,24 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
 
             Press(dialog, Key.Enter);
 
-            Assert.Equal(MessageDialogResult.Save, await result);
+            Assert.Equal(DialogMessageResult.Save, await result);
         }
 
         [AvaloniaFact]
         public async Task Press_Escape_RunsTheCancelButton()
         {
-            var (dialog, result) = Show(MessageDialogOptions.Notice("Text.", "Warning"));
+            var (dialog, result) = Show(DialogMessageOptions.Notice("Text.", "Warning"));
 
             Press(dialog, Key.Escape);
 
-            Assert.Equal(MessageDialogResult.Ok, await result);
+            Assert.Equal(DialogMessageResult.Ok, await result);
         }
 
         [AvaloniaTheory]
-        [InlineData(0, MessageDialogResult.Save)]
-        [InlineData(1, MessageDialogResult.DontSave)]
-        [InlineData(2, MessageDialogResult.Cancel)]
-        public async Task Buttons_ThreeButtons_GiveTheirResults(int index, MessageDialogResult expected)
+        [InlineData(0, DialogMessageResult.Save)]
+        [InlineData(1, DialogMessageResult.DontSave)]
+        [InlineData(2, DialogMessageResult.Cancel)]
+        public async Task Buttons_ThreeButtons_GiveTheirResults(int index, DialogMessageResult expected)
         {
             var (dialog, result) = Show(ThreeButtons);
 

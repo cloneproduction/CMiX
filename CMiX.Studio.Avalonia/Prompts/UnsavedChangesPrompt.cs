@@ -11,14 +11,14 @@ namespace CMiX.Studio.Avalonia.Prompts
     {
         public const string Question = "Save change before closing ?";
 
-        public static MessageDialogOptions Options { get; } = new(
+        public static DialogMessageOptions Options { get; } = new(
             Question,
             "Warning",
             new[]
             {
-                new MessageDialogButton("Save", MessageDialogResult.Save, IsDefault: true),
-                new MessageDialogButton("Don't Save", MessageDialogResult.DontSave),
-                new MessageDialogButton("Cancel", MessageDialogResult.Cancel, IsCancel: true)
+                new DialogMessageButton("Save", DialogMessageResult.Save, IsDefault: true),
+                new DialogMessageButton("Don't Save", DialogMessageResult.DontSave),
+                new DialogMessageButton("Cancel", DialogMessageResult.Cancel, IsCancel: true)
             });
 
         public async Task<UnsavedChangesChoice> AskAsync()
@@ -29,10 +29,10 @@ namespace CMiX.Studio.Avalonia.Prompts
             return ToChoice(await DialogMessage.ShowAsync(owner, Options));
         }
 
-        public static UnsavedChangesChoice ToChoice(MessageDialogResult result) => result switch
+        public static UnsavedChangesChoice ToChoice(DialogMessageResult result) => result switch
         {
-            MessageDialogResult.Save => UnsavedChangesChoice.Save,
-            MessageDialogResult.DontSave => UnsavedChangesChoice.DontSave,
+            DialogMessageResult.Save => UnsavedChangesChoice.Save,
+            DialogMessageResult.DontSave => UnsavedChangesChoice.DontSave,
             _ => UnsavedChangesChoice.Cancel
         };
     }

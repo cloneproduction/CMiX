@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prompts
 
         private static DialogMessage Dialog() => new(UnsavedChangesPrompt.Options);
 
-        private static async Task<UnsavedChangesChoice> Answer(Task<MessageDialogResult> result) =>
+        private static async Task<UnsavedChangesChoice> Answer(Task<DialogMessageResult> result) =>
             UnsavedChangesPrompt.ToChoice(await result);
 
         private static Button ButtonNamed(Control dialog, string name) =>
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prompts
         public async Task Click_EachButton_ClosesTheDialogWithItsChoice(string buttonName, UnsavedChangesChoice expected)
         {
             var dialog = Dialog();
-            var answer = Answer(dialog.ShowDialog<MessageDialogResult>(Owner()));
+            var answer = Answer(dialog.ShowDialog<DialogMessageResult>(Owner()));
             Dispatcher.UIThread.RunJobs();
 
             ButtonNamed(dialog, buttonName).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prompts
         public async Task Press_Escape_IsCancel()
         {
             var dialog = Dialog();
-            var answer = Answer(dialog.ShowDialog<MessageDialogResult>(Owner()));
+            var answer = Answer(dialog.ShowDialog<DialogMessageResult>(Owner()));
             Dispatcher.UIThread.RunJobs();
 
             dialog.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape, Source = dialog });
@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prompts
         public async Task Press_Enter_IsSave()
         {
             var dialog = Dialog();
-            var answer = Answer(dialog.ShowDialog<MessageDialogResult>(Owner()));
+            var answer = Answer(dialog.ShowDialog<DialogMessageResult>(Owner()));
             Dispatcher.UIThread.RunJobs();
 
             dialog.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, Source = dialog });
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prompts
         public async Task Close_TheDialogWithoutAnAnswer_IsCancel()
         {
             var dialog = Dialog();
-            var answer = Answer(dialog.ShowDialog<MessageDialogResult>(Owner()));
+            var answer = Answer(dialog.ShowDialog<DialogMessageResult>(Owner()));
             Dispatcher.UIThread.RunJobs();
 
             dialog.Close();

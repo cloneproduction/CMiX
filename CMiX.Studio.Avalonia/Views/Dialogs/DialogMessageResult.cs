@@ -4,7 +4,7 @@
 namespace CMiX.Studio.Avalonia.Views.Dialogs
 {
     // The result of a message dialog. Cancel is the first value, so a dialog that closes without an answer gives Cancel.
-    public enum MessageDialogResult
+    public enum DialogMessageResult
     {
         Cancel,
         Ok,

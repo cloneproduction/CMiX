@@ -17,6 +17,6 @@ namespace CMiX.Studio.Avalonia.Notices
             await DialogMessage.ShowAsync(owner, Options(text, title));
         }
 
-        public static MessageDialogOptions Options(string text, string title) => MessageDialogOptions.Notice(text, "Error", title);
+        public static DialogMessageOptions Options(string text, string title) => DialogMessageOptions.Notice(text, "Error", title);
     }
 }

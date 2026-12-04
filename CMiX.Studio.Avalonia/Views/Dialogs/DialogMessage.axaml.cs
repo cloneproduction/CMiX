@@ -13,13 +13,13 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
     // The window closes with the result of the button.
     public partial class DialogMessage : Window
     {
-        private readonly MessageDialogOptions options;
+        private readonly DialogMessageOptions options;
 
-        public DialogMessage() : this(MessageDialogOptions.Notice(string.Empty, "Warning"))
+        public DialogMessage() : this(DialogMessageOptions.Notice(string.Empty, "Warning"))
         {
         }
 
-        public DialogMessage(MessageDialogOptions options)
+        public DialogMessage(DialogMessageOptions options)
         {
             this.options = options;
             InitializeComponent();
@@ -37,8 +37,8 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
             }
         }
 
-        public static Task<MessageDialogResult> ShowAsync(Window owner, MessageDialogOptions options) =>
-            new DialogMessage(options).ShowDialog<MessageDialogResult>(owner);
+        public static Task<DialogMessageResult> ShowAsync(Window owner, DialogMessageOptions options) =>
+            new DialogMessage(options).ShowDialog<DialogMessageResult>(owner);
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Views.Dialogs
             if (e.Key == Key.Enter && options.Buttons.FirstOrDefault(button => button.IsDefault) is { } defaultButton)
                 Close(defaultButton.Result);
             else if (e.Key == Key.Escape)
-                Close(options.Buttons.FirstOrDefault(button => button.IsCancel)?.Result ?? MessageDialogResult.Cancel);
+                Close(options.Buttons.FirstOrDefault(button => button.IsCancel)?.Result ?? DialogMessageResult.Cancel);
             else
                 return;
 
