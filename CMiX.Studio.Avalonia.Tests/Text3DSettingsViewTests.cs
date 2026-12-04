@@ -16,19 +16,19 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // Text3D view: the text alignment and the paragraph alignment are rows of icon buttons.
-    public class Text3DViewTests : IDisposable
+    // Text3DSettings view: the text alignment and the paragraph alignment are rows of icon buttons.
+    public class Text3DSettingsViewTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
-        private Views.Text3D Show()
+        private Views.Text3DSettings Show()
         {
             StudioIcons.Register();
             var provider = TestServiceProviderFactory.Create();
             var source = provider.GetRequiredService<ControlFactory>().Create(typeof(Text3DSettings));
-            var view = new Views.Text3D { DataContext = source };
+            var view = new Views.Text3DSettings { DataContext = source };
             var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
             window.Show();
             Dispatcher.UIThread.RunJobs();

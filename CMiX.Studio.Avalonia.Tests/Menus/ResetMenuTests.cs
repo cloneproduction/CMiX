@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             ["Controls.MeshSphere"] = "Mesh", ["Controls.MeshCone"] = "Mesh", ["Controls.MeshCylinder"] = "Mesh", ["Controls.MeshTorus"] = "Mesh", ["Controls.MeshPlane"] = "Mesh",
             ["Controls.LightPoint"] = "LightSettings", ["Controls.LightSpot"] = "LightSettings", ["Controls.LightDirectional"] = "LightSettings",
-            ["Text3D"] = "Text3DSettings",
+            ["Text3DSettings"] = "Text3DSettings",
         };
 
         private static string Caption(Control c) =>

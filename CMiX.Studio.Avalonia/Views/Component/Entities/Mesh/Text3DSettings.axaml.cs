@@ -5,9 +5,9 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public partial class Text3D : UserControl
+    public partial class Text3DSettings : UserControl
     {
-        public Text3D()
+        public Text3DSettings()
         {
             InitializeComponent();
         }

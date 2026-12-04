@@ -30,7 +30,7 @@
             <Border IsVisible="{Binding MeshTypeSelector.Value, 
                 Converter={x:Static ui:EnumMatchConverter.Instance}, 
                 ConverterParameter={x:Static ViewModels:MeshType.Text}}">
-                <Views:Text3D DataContext="{Binding Text3DSettings}" />
+                <Views:Text3DSettings DataContext="{Binding Text3DSettings}" />
             </Border>
 
             <Controls:MeshBox 
