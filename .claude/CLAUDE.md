@@ -86,7 +86,7 @@ and they win over the first rule of Answers.
 - Namespaces follow the folder. The views of CMiX.Studio.Avalonia keep the one namespace
   CMiX.Studio.Avalonia.Views for the view locator (see docs/DEVELOPMENT.md).
   A support control that is not the view of a model is in a child namespace that
-  `ViewModelToViewTemplate.ExcludedNamespaces` names: `Controls`, `Managers`, `Menus`, `Modulation`, `Windows`.
+  `ViewModelToViewTemplate.ExcludedNamespaces` names: `Controls`, `Dialogs`, `Managers`, `Menus`, `Modulation`, `Windows`.
   CMiX.Core has nullable disabled; the Avalonia
   projects have it enabled.
 - The UI never waits for Redis. Every store call runs on a background task.
