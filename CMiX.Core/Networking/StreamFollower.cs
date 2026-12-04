@@ -81,12 +81,12 @@ namespace CMiX.Core.Networking
         // stream is never read past the own position.
         private async Task<bool> RecoverAsync(CancellationToken ct)
         {
-            var backoff = _timings.MinBackoff;
+            var backoff = new Backoff(_timings);
             while (true)
             {
                 try
                 {
-                    await _wake.WaitAsync(backoff, ct).ConfigureAwait(false);
+                    await backoff.WaitAsync(_wake, ct).ConfigureAwait(false);
                     await _checkGap().ConfigureAwait(false);
                     _lastRead = Stopwatch.GetTimestamp();
                     return true;
@@ -98,7 +98,6 @@ namespace CMiX.Core.Networking
                 catch (Exception ex)
                 {
                     Debug.WriteLine(ex);
-                    backoff = _timings.NextBackoff(backoff);
                 }
             }
         }

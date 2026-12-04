@@ -34,8 +34,7 @@ namespace CMiX.Core.Networking
             var ct = run.Cts.Token;
 
             // An engine has no user who repeats a failed join, so it tries again with a growing backoff.
-            var timings = run.Timings;
-            var backoff = timings.MinBackoff;
+            var backoff = new Backoff(run.Timings);
             while (!ct.IsCancellationRequested && !IsJoined)
             {
                 if (!IsCurrent(run)) return;
@@ -46,15 +45,14 @@ namespace CMiX.Core.Networking
                     if (!IsCurrent(run)) return;
                     if (IsJoined) return;
 
-                    await Task.Delay(backoff, ct).ConfigureAwait(false);
+                    await backoff.WaitAsync(ct).ConfigureAwait(false);
                 }
                 else
                 {
-                    await WaitForConnectionEventAsync(store, backoff, ct).ConfigureAwait(false);
+                    await WaitForConnectionEventAsync(store, wake => backoff.WaitAsync(wake, ct)).ConfigureAwait(false);
                 }
 
                 // The loop checks the run after every wait.
-                backoff = timings.NextBackoff(backoff);
             }
         }
 

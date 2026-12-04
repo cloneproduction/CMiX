@@ -14,23 +14,24 @@ namespace CMiX.Core.Networking
                 if (store.IsConnected) return;
 
                 // A store can miss the connect event, so the wait is a short poll.
-                await WaitForConnectionEventAsync(store, timings.HeartbeatInterval, ct).ConfigureAwait(false);
+                await WaitForConnectionEventAsync(store, wake => wake.WaitAsync(timings.HeartbeatInterval, ct)).ConfigureAwait(false);
                 if (store.IsConnected) return;
             }
         }
 
-        private static async Task WaitForConnectionEventAsync(ISyncStore store, TimeSpan timeout, CancellationToken ct)
+        // A connection event of the store during the wait sets the wake.
+        private static async Task WaitForConnectionEventAsync(ISyncStore store, Func<WakeSignal, Task> wait)
         {
-            var connected = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var wake = new WakeSignal();
             void OnChanged(ISyncStore sender, bool value)
             {
-                if (value && ReferenceEquals(sender, store)) connected.TrySetResult(true);
+                if (value && ReferenceEquals(sender, store)) wake.Set();
             }
 
             store.ConnectionChanged += OnChanged;
             try
             {
-                await Task.WhenAny(connected.Task, Task.Delay(timeout, ct)).ConfigureAwait(false);
+                await wait(wake).ConfigureAwait(false);
             }
             finally
             {
