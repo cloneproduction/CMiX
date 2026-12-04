@@ -23,14 +23,12 @@ namespace CMiX.UI.Popups
 
         private static readonly Cursor moveCursor = DragCursorMoveWindow.Create();
 
+        // The drag of the title, on the surface. The surface keeps it when its popup closes, so the lost capture ends the drag.
+        private static readonly AttachedProperty<TitleDrag?> TitleDragProperty =
+            AvaloniaProperty.RegisterAttached<PopupSurface, TitleDrag?>("TitleDrag", typeof(PopupMove));
+
+        // True when the class handlers are added. They are added once for the application.
         private static bool installed;
-        private static IPointer? pointer;
-        private static Control? title;
-        private static PopupAnchoring? anchoring;
-        private static PixelPoint pressedAt;
-        private static PixelPoint lastAt;
-        private static double scaling = 1;
-        private static bool moving;
 
         public static void Install()
         {
@@ -44,75 +42,24 @@ namespace CMiX.UI.Popups
             InputElement.PointerCaptureLostEvent.AddClassHandler<PopupSurface>(OnCaptureLost, RoutingStrategies.Bubble);
         }
 
-        private static void OnPressed(PopupSurface surface, PointerPressedEventArgs e)
+        // The drag of the title of the surface. It is made on the first use.
+        private static TitleDrag TitleDragOf(PopupSurface surface)
         {
-            End();
-            if (!e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed || TitleUnder(surface, e.Source) is not { } pressed)
-                return;
+            if (surface.GetValue(TitleDragProperty) is { } drag)
+                return drag;
 
-            if (PopupOf(surface) is not { } popup || PopupAnchoring.Of(popup) is not { PlaceUsed: PopupPlace.UnderCursor } rule)
-                return;
-
-            pointer = e.Pointer;
-            title = pressed;
-            anchoring = rule;
-            pressedAt = ScreenOf.Pointer(e, pressed);
-            lastAt = pressedAt;
-            scaling = TopLevel.GetTopLevel(pressed)?.RenderScaling ?? 1;
+            drag = new TitleDrag();
+            surface.SetValue(TitleDragProperty, drag);
+            return drag;
         }
 
-        private static void OnMoved(PopupSurface surface, PointerEventArgs e)
-        {
-            if (title == null || anchoring == null || !ReferenceEquals(e.Pointer, pointer) || TitleUnder(surface, title) == null)
-                return;
+        private static void OnPressed(PopupSurface surface, PointerPressedEventArgs e) => TitleDragOf(surface).OnPressed(surface, e);
 
-            var at = ScreenOf.Pointer(e, title);
-            if (!moving)
-            {
-                if (!DragStartRules.IsDrag(Dip(pressedAt), Dip(at)))
-                    return;
+        private static void OnMoved(PopupSurface surface, PointerEventArgs e) => TitleDragOf(surface).OnMoved(surface, e);
 
-                moving = true;
-                title.Cursor = moveCursor;
-                e.Pointer.Capture(title);
-                CloseSubmenus(surface);
-            }
+        private static void OnReleased(PopupSurface surface, PointerReleasedEventArgs e) => TitleDragOf(surface).OnReleased(e);
 
-            e.Handled = true;
-            anchoring.MoveBy(Dip(at) - Dip(lastAt));
-            lastAt = at;
-        }
-
-        private static void OnReleased(PopupSurface surface, PointerReleasedEventArgs e)
-        {
-            if (!ReferenceEquals(e.Pointer, pointer))
-                return;
-
-            if (moving)
-            {
-                e.Handled = true;
-                e.Pointer.Capture(null);
-            }
-
-            End();
-        }
-
-        private static void OnCaptureLost(PopupSurface surface, PointerCaptureLostEventArgs e)
-        {
-            if (moving && ReferenceEquals(e.Pointer, pointer))
-                End();
-        }
-
-        private static void End()
-        {
-            pointer = null;
-            title?.ClearValue(InputElement.CursorProperty);
-            title = null;
-            anchoring = null;
-            moving = false;
-        }
-
-        private static Point Dip(PixelPoint point) => new(point.X / scaling, point.Y / scaling);
+        private static void OnCaptureLost(PopupSurface surface, PointerCaptureLostEventArgs e) => TitleDragOf(surface).OnCaptureLost(e);
 
         // The title part of this surface that holds the source, or null.
         private static Control? TitleUnder(PopupSurface surface, object? source)
@@ -138,6 +85,88 @@ namespace CMiX.UI.Popups
         {
             foreach (var row in surface.GetVisualDescendants().OfType<MenuItem>().Where(row => row.IsSubMenuOpen))
                 row.Close();
+        }
+
+        // The press, the move and the release of the title of one surface.
+        private sealed class TitleDrag
+        {
+            private IPointer? pointer;
+            private Control? title;
+            private PopupAnchoring? anchoring;
+            private PixelPoint pressedAt;
+            private PixelPoint lastAt;
+            private double scaling = 1;
+            private bool moving;
+
+            public void OnPressed(PopupSurface surface, PointerPressedEventArgs e)
+            {
+                End();
+                if (!e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed || TitleUnder(surface, e.Source) is not { } pressed)
+                    return;
+
+                if (PopupOf(surface) is not { } popup || PopupAnchoring.Of(popup) is not { PlaceUsed: PopupPlace.UnderCursor } rule)
+                    return;
+
+                pointer = e.Pointer;
+                title = pressed;
+                anchoring = rule;
+                pressedAt = ScreenOf.Pointer(e, pressed);
+                lastAt = pressedAt;
+                scaling = TopLevel.GetTopLevel(pressed)?.RenderScaling ?? 1;
+            }
+
+            public void OnMoved(PopupSurface surface, PointerEventArgs e)
+            {
+                if (title == null || anchoring == null || !ReferenceEquals(e.Pointer, pointer) || TitleUnder(surface, title) == null)
+                    return;
+
+                var at = ScreenOf.Pointer(e, title);
+                if (!moving)
+                {
+                    if (!DragStartRules.IsDrag(Dip(pressedAt), Dip(at)))
+                        return;
+
+                    moving = true;
+                    title.Cursor = moveCursor;
+                    e.Pointer.Capture(title);
+                    CloseSubmenus(surface);
+                }
+
+                e.Handled = true;
+                anchoring.MoveBy(Dip(at) - Dip(lastAt));
+                lastAt = at;
+            }
+
+            public void OnReleased(PointerReleasedEventArgs e)
+            {
+                if (!ReferenceEquals(e.Pointer, pointer))
+                    return;
+
+                if (moving)
+                {
+                    e.Handled = true;
+                    e.Pointer.Capture(null);
+                }
+
+                End();
+            }
+
+            public void OnCaptureLost(PointerCaptureLostEventArgs e)
+            {
+                if (moving && ReferenceEquals(e.Pointer, pointer))
+                    End();
+            }
+
+            private void End()
+            {
+                pointer = null;
+                title?.ClearValue(InputElement.CursorProperty);
+                title = null;
+                anchoring = null;
+                moving = false;
+            }
+
+            private Point Dip(PixelPoint point) => new(point.X / scaling, point.Y / scaling);
         }
     }
 }

@@ -58,17 +58,16 @@ namespace CMiX.UI.Popups
         public static readonly RoutedEvent<RoutedEventArgs> PickEvent =
             RoutedEvent.Register<RoutedEventArgs>("Pick", RoutingStrategies.Bubble, typeof(PopupPressDrag));
 
-        // The popups that opened during the press, in the order that they opened.
-        private static readonly List<Popup> opened = new();
+        // The press of a window and of its popups, on the window.
+        private static readonly AttachedProperty<Press?> PressProperty =
+            AvaloniaProperty.RegisterAttached<TopLevel, Press?>("Press", typeof(PopupPressDrag));
+
+        // The press that an open popup opened during, on the popup.
+        private static readonly AttachedProperty<Press?> OpenedDuringProperty =
+            AvaloniaProperty.RegisterAttached<Popup, Press?>("OpenedDuring", typeof(PopupPressDrag));
+
+        // True when the class handlers are added. They are added once for the application.
         private static bool installed;
-        private static int? pointerId;
-        private static PixelPoint pressedAt;
-        private static double pressScaling = 1;
-        private static bool moved;
-        private static Control? lit;
-        private static bool raisingContextRequest;
-        private static bool raisingWheel;
-        private static bool contextRequestedOnPress;
 
         public static void Install()
         {
@@ -97,169 +96,43 @@ namespace CMiX.UI.Popups
         {
             if (!popup.IsOpen)
             {
-                opened.Remove(popup);
-                if (lit != null && popup.Child is Visual child && (child == lit || child.IsVisualAncestorOf(lit)))
-                    Light(null);
+                popup.GetValue(OpenedDuringProperty)?.RemoveClosed(popup);
+                popup.ClearValue(OpenedDuringProperty);
                 return;
             }
 
-            if (pointerId != null && popup.Child is not ToolTip)
-                opened.Add(popup);
-        }
-
-        private static void OnPressed(TopLevel root, PointerPressedEventArgs e)
-        {
-            End();
-            contextRequestedOnPress = false;
-
-            // A press that OutsideClick took only closes popups.
-            if (e.Handled)
+            if (popup.Child is ToolTip || PressOf(OutsideClick.WindowOf(popup)) is not { IsRunning: true } press)
                 return;
 
-            var properties = e.GetCurrentPoint(root).Properties;
-            if (!properties.IsLeftButtonPressed && !properties.IsRightButtonPressed)
-                return;
-
-            pointerId = e.Pointer.Id;
-            pressedAt = ScreenOf.Pointer(e, root);
-            pressScaling = root.RenderScaling;
+            press.AddOpened(popup);
+            popup.SetValue(OpenedDuringProperty, press);
         }
 
-        // The controls have seen the press. A control that ended its mode on the right press took it, so no menu opens.
-        private static void OnPressedAfterControls(TopLevel root, PointerPressedEventArgs e)
+        // The press of the window under the top level. It is made on the first use.
+        private static Press? PressOf(TopLevel? topLevel)
         {
-            if (pointerId != e.Pointer.Id || !e.GetCurrentPoint(root).Properties.IsRightButtonPressed || e.Source is not Control source)
-                return;
-
-            var pointer = e.Pointer;
-            Dispatcher.UIThread.Post(() => RequestContext(source, pointer, e), DispatcherPriority.Send);
-        }
-
-        private static void RequestContext(Control source, IPointer pointer, PointerPressedEventArgs press)
-        {
-            if (pointerId != pointer.Id || OutsideClick.Took(pointer))
-                return;
-
-            contextRequestedOnPress = true;
-            raisingContextRequest = true;
-            try
-            {
-                source.RaiseEvent(new ContextRequestedEventArgs(press));
-            }
-            finally
-            {
-                raisingContextRequest = false;
-            }
-        }
-
-        // The release of a right press that opened the menu must not open it a second time.
-        private static void OnContextRequested(TopLevel root, ContextRequestedEventArgs e)
-        {
-            if (raisingContextRequest || !contextRequestedOnPress)
-                return;
-
-            contextRequestedOnPress = false;
-            e.Handled = true;
-        }
-
-        private static void OnMoved(TopLevel root, PointerEventArgs e)
-        {
-            if (pointerId != e.Pointer.Id || opened.Count == 0)
-                return;
-
-            var screen = ScreenOf.Pointer(e, root);
-            if (!moved && IsFarFromPress(screen))
-                moved = true;
-
-            if (moved)
-                Light(RowAt(screen));
-        }
-
-        // The press captures the pointer to the toggle, so the wheel over a popup is raised again on the control under it.
-        private static void OnWheel(TopLevel root, PointerWheelEventArgs e)
-        {
-            if (raisingWheel || pointerId != e.Pointer.Id || opened.Count == 0)
-                return;
-
-            var screen = ScreenOf.Pointer(e, root);
-            if (HitAt(screen, out _) is not Interactive hit || TopLevel.GetTopLevel(hit) is not { } host)
-                return;
-
-            e.Handled = true;
-            moved = true;
-
-            raisingWheel = true;
-            try
-            {
-                hit.RaiseEvent(new PointerWheelEventArgs(hit, e.Pointer, host, host.PointToClient(screen), e.Timestamp,
-                    e.Properties, e.KeyModifiers, e.Delta) { RoutedEvent = InputElement.PointerWheelChangedEvent });
-            }
-            finally
-            {
-                raisingWheel = false;
-            }
-
-            Dispatcher.UIThread.Post(() => Light(RowAt(screen)), DispatcherPriority.Render);
-        }
-
-        private static void OnReleased(TopLevel root, PointerReleasedEventArgs e)
-        {
-            if (pointerId != e.Pointer.Id)
-                return;
-
-            var row = moved ? RowAt(ScreenOf.Pointer(e, root)) : null;
-            End();
-            Dispatcher.UIThread.Post(() => contextRequestedOnPress = false);
-
-            if (row == null)
-                return;
-
-            e.Handled = true;
-            Pick(row);
-        }
-
-        private static void End()
-        {
-            Light(null);
-            opened.Clear();
-            pointerId = null;
-            moved = false;
-        }
-
-        private static bool IsFarFromPress(PixelPoint screen)
-        {
-            var dx = (screen.X - pressedAt.X) / pressScaling;
-            var dy = (screen.Y - pressedAt.Y) / pressScaling;
-            return Math.Sqrt(dx * dx + dy * dy) >= PickDistance;
-        }
-
-        // The row under the point in the popups that opened during the press, the last one first.
-        private static Control? RowAt(PixelPoint screen)
-        {
-            if (HitAt(screen, out var content) is not { } hit)
+            if (OutsideClick.WindowOf(topLevel) is not { } window)
                 return null;
 
-            return RowOf(hit, content!);
+            if (window.GetValue(PressProperty) is { } press)
+                return press;
+
+            press = new Press();
+            window.SetValue(PressProperty, press);
+            return press;
         }
 
-        // The visual under the point in the popups that opened during the press, the last one first, and the content of its popup.
-        private static Visual? HitAt(PixelPoint screen, out Control? content)
-        {
-            for (var i = opened.Count - 1; i >= 0; i--)
-            {
-                if (opened[i].Child is not Control child || TopLevel.GetTopLevel(child) is not { } host)
-                    continue;
+        private static void OnPressed(TopLevel root, PointerPressedEventArgs e) => PressOf(root)?.OnPressed(root, e);
 
-                if (host.InputHitTest(host.PointToClient(screen)) is not Visual hit || (hit != child && !child.IsVisualAncestorOf(hit)))
-                    continue;
+        private static void OnPressedAfterControls(TopLevel root, PointerPressedEventArgs e) => PressOf(root)?.OnPressedAfterControls(root, e);
 
-                content = child;
-                return hit;
-            }
+        private static void OnContextRequested(TopLevel root, ContextRequestedEventArgs e) => PressOf(root)?.OnContextRequested(e);
 
-            content = null;
-            return null;
-        }
+        private static void OnMoved(TopLevel root, PointerEventArgs e) => PressOf(root)?.OnMoved(root, e);
+
+        private static void OnWheel(TopLevel root, PointerWheelEventArgs e) => PressOf(root)?.OnWheel(root, e);
+
+        private static void OnReleased(TopLevel root, PointerReleasedEventArgs e) => PressOf(root)?.OnReleased(root, e);
 
         // A row has IsRow. A text box of the popup and a disabled row are no row.
         private static Control? RowOf(Visual hit, Control popupContent)
@@ -281,23 +154,6 @@ namespace CMiX.UI.Popups
             }
 
             return null;
-        }
-
-        private static void Light(Control? row)
-        {
-            if (ReferenceEquals(row, lit))
-                return;
-
-            Unlight(lit);
-            lit = row;
-
-            if (row is MenuItem item)
-            {
-                LightMenuItem(item);
-                return;
-            }
-
-            row?.Classes.Set("highlighted", true);
         }
 
         private static void Unlight(Control? row)
@@ -383,6 +239,203 @@ namespace CMiX.UI.Popups
                 invoke.Invoke();
             else if (peer.GetProvider<IToggleProvider>() is { } toggle)
                 toggle.Toggle();
+        }
+
+        // The press, the drag and the release of the pointer in one window and in its popups.
+        private sealed class Press
+        {
+            // The popups that opened during the press, in the order that they opened.
+            private readonly List<Popup> opened = new();
+            private int? pointerId;
+            private PixelPoint pressedAt;
+            private double pressScaling = 1;
+            private bool moved;
+            private Control? lit;
+            private bool raisingContextRequest;
+            private bool raisingWheel;
+            private bool contextRequestedOnPress;
+
+            public bool IsRunning => pointerId != null;
+
+            public void AddOpened(Popup popup) => opened.Add(popup);
+
+            public void RemoveClosed(Popup popup)
+            {
+                opened.Remove(popup);
+                if (lit != null && popup.Child is Visual child && (child == lit || child.IsVisualAncestorOf(lit)))
+                    Light(null);
+            }
+
+            public void OnPressed(TopLevel root, PointerPressedEventArgs e)
+            {
+                End();
+                contextRequestedOnPress = false;
+
+                // A press that OutsideClick took only closes popups.
+                if (e.Handled)
+                    return;
+
+                var properties = e.GetCurrentPoint(root).Properties;
+                if (!properties.IsLeftButtonPressed && !properties.IsRightButtonPressed)
+                    return;
+
+                pointerId = e.Pointer.Id;
+                pressedAt = ScreenOf.Pointer(e, root);
+                pressScaling = root.RenderScaling;
+            }
+
+            // The controls have seen the press. A control that ended its mode on the right press took it, so no menu opens.
+            public void OnPressedAfterControls(TopLevel root, PointerPressedEventArgs e)
+            {
+                if (pointerId != e.Pointer.Id || !e.GetCurrentPoint(root).Properties.IsRightButtonPressed || e.Source is not Control source)
+                    return;
+
+                var pointer = e.Pointer;
+                Dispatcher.UIThread.Post(() => RequestContext(source, pointer, e), DispatcherPriority.Send);
+            }
+
+            private void RequestContext(Control source, IPointer pointer, PointerPressedEventArgs press)
+            {
+                if (pointerId != pointer.Id || OutsideClick.Took(source, pointer))
+                    return;
+
+                contextRequestedOnPress = true;
+                raisingContextRequest = true;
+                try
+                {
+                    source.RaiseEvent(new ContextRequestedEventArgs(press));
+                }
+                finally
+                {
+                    raisingContextRequest = false;
+                }
+            }
+
+            // The release of a right press that opened the menu must not open it a second time.
+            public void OnContextRequested(ContextRequestedEventArgs e)
+            {
+                if (raisingContextRequest || !contextRequestedOnPress)
+                    return;
+
+                contextRequestedOnPress = false;
+                e.Handled = true;
+            }
+
+            public void OnMoved(TopLevel root, PointerEventArgs e)
+            {
+                if (pointerId != e.Pointer.Id || opened.Count == 0)
+                    return;
+
+                var screen = ScreenOf.Pointer(e, root);
+                if (!moved && IsFarFromPress(screen))
+                    moved = true;
+
+                if (moved)
+                    Light(RowAt(screen));
+            }
+
+            // The press captures the pointer to the toggle, so the wheel over a popup is raised again on the control under it.
+            public void OnWheel(TopLevel root, PointerWheelEventArgs e)
+            {
+                if (raisingWheel || pointerId != e.Pointer.Id || opened.Count == 0)
+                    return;
+
+                var screen = ScreenOf.Pointer(e, root);
+                if (HitAt(screen, out _) is not Interactive hit || TopLevel.GetTopLevel(hit) is not { } host)
+                    return;
+
+                e.Handled = true;
+                moved = true;
+
+                raisingWheel = true;
+                try
+                {
+                    hit.RaiseEvent(new PointerWheelEventArgs(hit, e.Pointer, host, host.PointToClient(screen), e.Timestamp,
+                        e.Properties, e.KeyModifiers, e.Delta) { RoutedEvent = InputElement.PointerWheelChangedEvent });
+                }
+                finally
+                {
+                    raisingWheel = false;
+                }
+
+                Dispatcher.UIThread.Post(() => Light(RowAt(screen)), DispatcherPriority.Render);
+            }
+
+            public void OnReleased(TopLevel root, PointerReleasedEventArgs e)
+            {
+                if (pointerId != e.Pointer.Id)
+                    return;
+
+                var row = moved ? RowAt(ScreenOf.Pointer(e, root)) : null;
+                End();
+                Dispatcher.UIThread.Post(() => contextRequestedOnPress = false);
+
+                if (row == null)
+                    return;
+
+                e.Handled = true;
+                Pick(row);
+            }
+
+            private void End()
+            {
+                Light(null);
+                opened.Clear();
+                pointerId = null;
+                moved = false;
+            }
+
+            private bool IsFarFromPress(PixelPoint screen)
+            {
+                var dx = (screen.X - pressedAt.X) / pressScaling;
+                var dy = (screen.Y - pressedAt.Y) / pressScaling;
+                return Math.Sqrt(dx * dx + dy * dy) >= PickDistance;
+            }
+
+            // The row under the point in the popups that opened during the press, the last one first.
+            private Control? RowAt(PixelPoint screen)
+            {
+                if (HitAt(screen, out var content) is not { } hit)
+                    return null;
+
+                return RowOf(hit, content!);
+            }
+
+            // The visual under the point in the popups that opened during the press, the last one first, and the content of its popup.
+            private Visual? HitAt(PixelPoint screen, out Control? content)
+            {
+                for (var i = opened.Count - 1; i >= 0; i--)
+                {
+                    if (opened[i].Child is not Control child || TopLevel.GetTopLevel(child) is not { } host)
+                        continue;
+
+                    if (host.InputHitTest(host.PointToClient(screen)) is not Visual hit || (hit != child && !child.IsVisualAncestorOf(hit)))
+                        continue;
+
+                    content = child;
+                    return hit;
+                }
+
+                content = null;
+                return null;
+            }
+
+            private void Light(Control? row)
+            {
+                if (ReferenceEquals(row, lit))
+                    return;
+
+                Unlight(lit);
+                lit = row;
+
+                if (row is MenuItem item)
+                {
+                    LightMenuItem(item);
+                    return;
+                }
+
+                row?.Classes.Set("highlighted", true);
+            }
         }
     }
 }
