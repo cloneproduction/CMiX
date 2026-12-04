@@ -44,4 +44,12 @@ shader CMiXTileParams
         int2 tileOrigin = int2(round(TileOffset * CompositionResolution));
         return tileOrigin + pixel;
     }
+
+    // A texture that is not connected has the size 0.
+    bool IsConnected(Texture2D t)
+    {
+        uint width, height;
+        t.GetDimensions(width, height);
+        return width > 0 && height > 0;
+    }
 };

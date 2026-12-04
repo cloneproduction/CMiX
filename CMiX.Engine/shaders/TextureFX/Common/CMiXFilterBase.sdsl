@@ -47,6 +47,16 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, Texture
         }
     }
 
+    // Reads a second texture at a composition position. space 0 reads the tile, 1 reads the composition (TextureSpace).
+    float4 SampleInSpace(Texture2D t, int space, float2 cuv, float mip)
+    {
+        float2 uv = cuv;
+        if (space == 0)
+            uv = CompositionToTileUV(cuv);
+
+        return t.SampleLevel(LinearClamp, uv, mip);
+    }
+
     // Mirrors a position into 0 to 1, as a mirror sampler, so the read never wraps a tile.
     float2 MirrorInside(float2 uv)
     {

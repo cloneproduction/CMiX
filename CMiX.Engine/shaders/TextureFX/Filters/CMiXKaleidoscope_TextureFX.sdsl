@@ -90,15 +90,10 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float cellRotation = CellRotation.Compute();
         float2 cellOffset = CellOffset.Compute();
 
-        // An unconnected texture has the size 0. Then the map changes nothing.
-        uint width, height;
-        Map.GetDimensions(width, height);
-        if (width > 0 && height > 0)
+        // With no map, the map changes nothing.
+        if (IsConnected(Map))
         {
-            float2 uv = cuv;
-            if (MapSpace == 0)
-                uv = CompositionToTileUV(cuv);
-            float2 value = ToPerceptual(Map.SampleLevel(LinearClamp, uv, 0).rgb).rg;
+            float2 value = ToPerceptual(SampleInSpace(Map, MapSpace, cuv, 0).rgb).rg;
             float4 factors = MapFactors.Compute();
             cellRotation += factors.x * value.r;
             zoom += factors.y * value.r;

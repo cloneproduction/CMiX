@@ -158,10 +158,8 @@ shader CMiXEdge_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXGradientLook
         float pa = ToPerceptual(float3(luma, luma, luma)).x;
         pa = lerp(pa, 1 - pa, invert);
 
-        // An unconnected texture has the size 0. Then the ramp is black to white.
-        uint width, height;
-        Ramp.GetDimensions(width, height);
-        if (width == 0)
+        // With no ramp, the ramp is black to white.
+        if (!IsConnected(Ramp))
             return float4(ToLinear(p), src.a);
 
         // Each channel looks up its own position. The alpha looks up the position of the luma.

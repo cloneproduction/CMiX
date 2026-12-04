@@ -87,13 +87,13 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead
 
     float4 Core(float2 cuv, float4 src)
     {
-        // An unconnected texture has the size 0. Then the result is the exact input.
+        float amount = Amount.Compute();
+        if (!IsConnected(Map) || amount == 0)
+            return src;
+
+        // The step of Height is one map texel, so it needs the size of the map.
         uint width, height;
         Map.GetDimensions(width, height);
-
-        float amount = Amount.Compute();
-        if (width == 0 || height == 0 || amount == 0)
-            return src;
 
         // The map is read at the position of this pixel: the texel center of a map of the tile size or the composition size.
         float2 uv = cuv;

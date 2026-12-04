@@ -42,6 +42,14 @@ namespace CMiX.Core.Tests
             ("Filters/Halftone_CMiX_TextureFX.sdsl", "Texture1 is a shared static pattern, not a tile. The README says that it keeps LinearRepeatSampler."),
         };
 
+        private static readonly (string File, string Reason)[] AllowedGetDimensions =
+        {
+            ("Filters/CMiXColorEncoderLUTZ_TextureFX.sdsl", "The texel step of the table needs the size of the table."),
+            ("Filters/CMiXDisplace_TextureFX.sdsl", "The step of Height is one map texel, so it needs the size of the map."),
+            ("Filters/CMiXGlyph_TextureFX.sdsl", "The cell shape needs the size of the atlas."),
+            ("Filters/CMiXMapColor2D_TextureFX.sdsl", "Soften needs the mip count of the map."),
+        };
+
         [Fact]
         public void ViewSize_OutsideCompositionTexelIndex_IsNotFound()
         {
@@ -88,6 +96,14 @@ namespace CMiX.Core.Tests
             }
 
             Assert.True(hits.Count == 0, "Use UVToPosition, PositionToUV or HeightsToUV of CMiXCompositionSpace:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
+        public void GetDimensions_OutsideCommon_IsNotFound()
+        {
+            var hits = UberShadersOutsideCommon().Where(file => Code(file).Contains("GetDimensions", StringComparison.Ordinal));
+
+            AssertOnlyAllowed(hits, AllowedGetDimensions, "Use IsConnected of CMiXTileParams, or add the file to the list with its reason:");
         }
 
         [Fact]
@@ -195,6 +211,13 @@ namespace CMiX.Core.Tests
         {
             return Shaders(EngineFolder)
                 .Where(file => Path.GetFileName(file).StartsWith(UberPrefix, StringComparison.Ordinal))
+                .ToList();
+        }
+
+        private static List<string> UberShadersOutsideCommon()
+        {
+            return UberShaders()
+                .Where(file => !Relative(file).StartsWith(CommonFolder + "/", StringComparison.Ordinal))
                 .ToList();
         }
 

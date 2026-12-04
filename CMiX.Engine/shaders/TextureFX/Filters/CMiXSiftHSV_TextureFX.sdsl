@@ -59,19 +59,13 @@ shader CMiXSiftHSV_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         return m.x * m.y * m.z;
     }
 
-    // An unconnected texture has the size 0. Then the color pin replaces the pixel.
+    // With no texture, the color pin replaces the pixel.
     float3 Replacement(Texture2D t, int space, float3 color, float2 cuv)
     {
-        uint width, height;
-        t.GetDimensions(width, height);
-        if (width == 0 || height == 0)
+        if (!IsConnected(t))
             return color;
 
-        float2 uv = cuv;
-        if (space == 0)
-            uv = CompositionToTileUV(cuv);
-
-        return t.SampleLevel(LinearClamp, uv, 0).rgb;
+        return SampleInSpace(t, space, cuv, 0).rgb;
     }
 
     float4 Core(float2 cuv, float4 src)

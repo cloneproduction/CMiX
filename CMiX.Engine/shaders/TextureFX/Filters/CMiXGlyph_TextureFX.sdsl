@@ -35,10 +35,10 @@ shader CMiXGlyph_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
 
     float4 Core(float2 cuv, float4 src)
     {
-        // An unconnected atlas has the size 0. Then the cells are square and show the cell color.
+        // With no atlas, the cells are square and show the cell color.
+        bool hasAtlas = IsConnected(Glyphs);
         uint atlasWidth, atlasHeight;
         Glyphs.GetDimensions(atlasWidth, atlasHeight);
-        bool hasAtlas = atlasWidth > 0 && atlasHeight > 0;
 
         int count = max(GlyphCount, 1);
         float2 atlasSize = max(float2(atlasWidth, atlasHeight), 1);

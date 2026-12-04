@@ -57,18 +57,12 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
     // The flow vector of this pixel in composition heights, y up. 0 when no map is connected.
     float2 FlowVector(float2 cuv)
     {
-        uint width, height;
-        FlowMap.GetDimensions(width, height);
-        if (width == 0 || height == 0)
+        if (!IsConnected(FlowMap))
             return 0;
 
         // The map is read at the position of this pixel: the texel center of a map of the tile size or the composition size.
-        float2 uv = cuv;
-        if (FlowSpace == 0)
-            uv = CompositionToTileUV(cuv);
-
         // Red points right and green points down, as the Vector mode of Displace.
-        float2 v = ToPerceptual(FlowMap.SampleLevel(LinearClamp, uv, 0).rgb).rg - FlowNeutral.Compute();
+        float2 v = ToPerceptual(SampleInSpace(FlowMap, FlowSpace, cuv, 0).rgb).rg - FlowNeutral.Compute();
         return v * float2(1, -1);
     }
 

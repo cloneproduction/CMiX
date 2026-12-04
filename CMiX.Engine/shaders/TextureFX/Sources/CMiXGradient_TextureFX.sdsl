@@ -86,10 +86,8 @@ shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradient
         float cycles = Cycles.Compute();
         float phase = Phase.Compute();
 
-        // An unconnected texture has the size 0. Then ColorA and ColorB give the colors.
-        uint width, height;
-        Ramp.GetDimensions(width, height);
-        if (width > 0)
+        // With no ramp, ColorA and ColorB give the colors.
+        if (IsConnected(Ramp))
             return LookupGradient(Ramp, LinearClamp, t, cycles, phase, 0);
 
         float n = Repeat(t * cycles + phase);

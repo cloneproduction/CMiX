@@ -14,9 +14,7 @@ shader CMiXDisplaceEcho_TextureFX : CMiXMixerBase
     // The position of the map at this pixel, read at the texel center. The pixel itself when no map is connected.
     float2 MapPosition(float2 cuv)
     {
-        uint width, height;
-        Map.GetDimensions(width, height);
-        if (width == 0 || height == 0)
+        if (!IsConnected(Map))
             return cuv;
 
         return Map.SampleLevel(LinearClamp, CompositionToTileUV(cuv), 0).rg;

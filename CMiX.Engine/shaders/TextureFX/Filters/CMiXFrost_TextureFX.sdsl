@@ -22,9 +22,7 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
     // A number from 0 to 1 for this pixel. The luma of the map is a level, so it is encoded. Nine bands of it each give the full range.
     float Random(float2 cuv)
     {
-        uint width, height;
-        NoiseMap.GetDimensions(width, height);
-        if (width == 0 || height == 0)
+        if (!IsConnected(NoiseMap))
             return Hash(CompositionTexel(), Seed);
 
         float3 c = NoiseMap.SampleLevel(LinearClamp, MirrorInside(cuv * Frequency.Compute()), 0).rgb;

@@ -44,19 +44,10 @@ shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
 
     float4 Core(float2 cuv, float4 src)
     {
-        // An unconnected texture has the size 0. Then the new alpha is the alpha of the input.
-        uint width, height;
-        AlphaFrom.GetDimensions(width, height);
-
+        // With no texture, the new alpha is the alpha of the input.
         float s = src.a;
-        if (width > 0)
-        {
-            float2 uv = cuv;
-            if (AlphaFromSpace == 0)
-                uv = CompositionToTileUV(cuv);
-
-            s = ReadValue(AlphaFrom.SampleLevel(LinearClamp, uv, 0), Read);
-        }
+        if (IsConnected(AlphaFrom))
+            s = ReadValue(SampleInSpace(AlphaFrom, AlphaFromSpace, cuv, 0), Read);
 
         s = lerp(s, 1 - s, Invert.Compute());
         s *= Opacity.Compute();

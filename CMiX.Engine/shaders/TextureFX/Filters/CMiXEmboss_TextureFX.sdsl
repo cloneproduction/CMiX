@@ -44,11 +44,7 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
     float Height(Texture2D map, int space, float2 cuv, float2 offset, float mip)
     {
         float2 position = cuv + offset / max(CompositionResolution, 1);
-        float2 uv = position;
-        if (space == 0)
-            uv = CompositionToTileUV(position);
-
-        return ReadValue(map.SampleLevel(LinearClamp, uv, mip), HeightRead);
+        return ReadValue(SampleInSpace(map, space, position, mip), HeightRead);
     }
 
     // The slope points down the height, y up. r is the distance of the taps in composition texels.
@@ -69,11 +65,9 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
         float r = max(Radius.Compute(), 0);
         float mip = max(Mip.Compute(), 0);
 
-        // An unconnected height map has the size 0: the input gives the height, read on the tile.
-        uint width, height;
-        HeightMap.GetDimensions(width, height);
+        // With no height map, the input gives the height, read on the tile.
         float3 n = 0;
-        if (width == 0 || height == 0)
+        if (!IsConnected(HeightMap))
             n.xy = HeightSlope(Texture0, 0, cuv, r, mip);
         else
             n.xy = HeightSlope(HeightMap, HeightSpace, cuv, r, mip);

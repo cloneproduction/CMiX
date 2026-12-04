@@ -23,17 +23,10 @@ shader CMiXBackgroundSubtraction_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 Core(float2 cuv, float4 src)
     {
-        // An unconnected texture has the size 0. Then the node gives the exact input.
-        uint width, height;
-        Background.GetDimensions(width, height);
-        if (width == 0 || height == 0)
+        if (!IsConnected(Background))
             return src;
 
-        float2 uv = cuv;
-        if (BackgroundSpace == 0)
-            uv = CompositionToTileUV(cuv);
-
-        float3 background = Background.SampleLevel(LinearClamp, uv, 0).rgb;
+        float3 background = SampleInSpace(Background, BackgroundSpace, cuv, 0).rgb;
 
         // The distance is compared with a level, so it runs on the encoded colors.
         float d = length(ToPerceptual(src.rgb) - ToPerceptual(background));

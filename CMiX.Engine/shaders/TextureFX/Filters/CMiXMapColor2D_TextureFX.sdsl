@@ -39,11 +39,12 @@ shader CMiXMapColor2D_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 Core(float2 cuv, float4 src)
     {
-        // An unconnected texture has the size 0. Then the node gives the exact input.
+        if (!IsConnected(Map))
+            return src;
+
+        // Soften needs the mip count of the map.
         uint width, height, levels;
         Map.GetDimensions(0, width, height, levels);
-        if (width == 0 || height == 0)
-            return src;
 
         float2 uv = lerp(Start.Compute(), End.Compute(), Place(ToPerceptual(src.rgb)));
         float lod = saturate(Soften.Compute()) * (float(max(levels, 1)) - 1);

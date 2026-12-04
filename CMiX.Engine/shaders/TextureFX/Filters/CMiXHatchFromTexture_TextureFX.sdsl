@@ -26,11 +26,8 @@ shader CMiXHatchFromTexture_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 Core(float2 cuv, float4 src)
     {
-        // An unconnected texture has the size 0. Then the node gives the exact input.
-        uint width, height;
-        Hatch.GetDimensions(width, height);
         float amount = Amount.Compute();
-        if (width == 0 || height == 0 || amount == 0)
+        if (!IsConnected(Hatch) || amount == 0)
             return src;
 
         // The pattern starts at the composition origin and repeats with frac, so it continues across the seam of two tiles.

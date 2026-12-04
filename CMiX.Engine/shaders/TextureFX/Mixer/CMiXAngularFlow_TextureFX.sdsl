@@ -26,9 +26,7 @@ shader CMiXAngularFlow_TextureFX : CMiXMixerBase, CMiXLatticeCells, CMiXColorSpa
     // The step of this cell in composition heights, y up. 0 when no map is connected.
     float2 CellStep(float2 cuv)
     {
-        uint width, height;
-        Map.GetDimensions(width, height);
-        if (width == 0 || height == 0)
+        if (!IsConnected(Map))
             return 0;
 
         LatticeHit hit = Cell(cuv * CompositionResolution, CompositionResolution, max(Size.Compute(), 1), 0, 1, 0);
