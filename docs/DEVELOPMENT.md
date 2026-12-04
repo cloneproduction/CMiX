@@ -498,6 +498,12 @@ A tooltip never blocks the pointer. `ToolTipDefaults` closes a tooltip on `Point
 
 A popup, a flyout or a context menu that `PopupAnchoring` places at a `PopupPlace` closes when the pointer moves away from it. `PopupClose` holds this rule. Set `PopupClose.ClosesOnPointerAway` to false to switch the rule off. A `TogglePopup` sets it with `TogglePopup.ClosesOnPointerAway`. A click on a button in the popup also closes it. `OutsideClick` owns the press outside the popup.
 
+A press on the row that opened a submenu counts as a press in the submenu, so the submenu stays open. A top row of the menu bar is the exception: a press on it still closes its menu.
+
+### Move a menu by its title
+
+A popup that opens `UnderCursor` and has a title moves by a drag of its title, as a window does. `PopupMove` holds this rule. The application installs it once. Its handlers sit on `PopupSurface`, the control that holds the title. A move past `DragStartRules.Distance` starts the drag. Then the title holds the pointer and the open submenus close. `PopupMove` calls `PopupAnchoring.MoveBy` in device independent pixels. The card stays inside the working area of the screen, as it does on open. A click on the title does nothing. `Close` clears the move, so the next open is at the cursor. `PopupMoveTests` keeps the contract.
+
 `PopupClose` uses the class `PointerAwayCloser`. A popup that `PopupClose` watches is a child of the popup that holds its target, so the pointer on the child is near the parent, and a pick in the child closes both.
 
 The pointer is away when it is farther than `PointerAwayDistance` (the same name on `TogglePopup` and on `PopupClose`) from the content and from the control that opened it. The default is 64. The pointer on the control that opened the popup is never away, also when the control is much wider than the popup. After the user types in a text box of the popup, the popup stays open, because a close would lose the text. The rule only checks the distance when the pointer moves.

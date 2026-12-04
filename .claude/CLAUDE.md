@@ -175,6 +175,7 @@ A control never sets the space around itself. Its parent sets it.
 - A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. A press opens, a release after a move
   picks, a click keeps the popup open. A row of a popup uses `RowItem` (it sets `PopupPressDrag.IsRow`). A tooltip closes
   when the pointer enters it. `PressReleaseTests` keeps it so.
+- A popup UnderCursor with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, an open submenu closes, and the next open is at the cursor. `PopupMoveTests` keeps it so.
 - `PopupWiringGuardTests` keeps it so. The rules and the design are in docs/DEVELOPMENT.md.
 
 ## Folders and names of the Studio
