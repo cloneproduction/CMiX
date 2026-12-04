@@ -13,7 +13,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Prefabs.Managers
 {
-    public partial class PrefabManager : PrefabManagerBase, IDisposable
+    public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     {
         public PrefabManager(CollectionManager collection,
                              ControlFactory controlFactory,
@@ -23,8 +23,12 @@ namespace CMiX.Core.Prefabs.Managers
                              GenericValue<bool> hidden,
                              UndoManager undoManager,
                              ManagerReorderFactory reorderFactory)
-            : base(collection.ControlRepository, registry, undoManager)
         {
+            ControlRepository = collection.ControlRepository;
+            UndoManager = undoManager;
+            Registry = registry;
+            registry.Register(this);
+
             ID = collection.ManagerData.ID;
             _lastManagerId = collection.ManagerData.ID;
             Registry.Rekey(this, Guid.Empty, _lastManagerId);
@@ -59,6 +63,11 @@ namespace CMiX.Core.Prefabs.Managers
         private readonly MessageCollectionManagerHandler _messageHandler;
         private readonly ItemListFactory _listFor;
         private readonly IItemList _list;
+
+        public ControlRepository ControlRepository { get; }
+        public UndoManager UndoManager { get; }
+        protected ControlRegistry Registry { get; }
+        public Guid ID { get; set; }
 
         public CollectionManager Collection { get; set; }
         public IManagerReorder ManagerReorder { get; }
@@ -107,15 +116,15 @@ namespace CMiX.Core.Prefabs.Managers
                     owned.CompositionID = _compositionID;
         }
 
-        public override ICommand AddItemCommand { get; }
+        public ICommand AddItemCommand { get; }
         public ICommand AddExistingItemCommand { get; }
         public ICommand RemoveItemCommand { get; }
         public ICommand DuplicateItemCommand { get; }
-        public override ICommand ClearSelectionCommand { get; }
+        public ICommand ClearSelectionCommand { get; }
         public ICommand ResetItemCommand { get; }
         public ICommand RemoveEverywhereCommand { get; }
 
-        public override IControl SelectedItem
+        public IControl SelectedItem
         {
             get => ManagerData.SelectedItem;
             set
@@ -313,7 +322,7 @@ namespace CMiX.Core.Prefabs.Managers
                 _messageHandler.Handle(Collection, message);
         }
 
-        public override IControlModel ToModel() => new PrefabManagerModel
+        public IControlModel ToModel() => new PrefabManagerModel
         {
             ID = ManagerData.ID,
             Hidden = (GenericValueModel<bool>)Hidden.ToModel(),
@@ -330,7 +339,7 @@ namespace CMiX.Core.Prefabs.Managers
             }
         };
 
-        public override void FromModel(IControlModel model)
+        public void FromModel(IControlModel model)
         {
             var m = (PrefabManagerModel)model;
             ManagerData.ID = m.ManagerData.ID;

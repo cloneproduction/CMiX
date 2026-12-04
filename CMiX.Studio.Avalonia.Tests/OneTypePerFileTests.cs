@@ -69,10 +69,14 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
 
+        // A file NameOfT.cs holds the generic type Name<T>, next to the type Name in Name.cs.
         private static string TypeOfFile(string file)
         {
             var name = Path.GetFileName(file);
-            return name.Substring(0, name.IndexOf('.'));
+            var type = name.Substring(0, name.IndexOf('.'));
+            if (type.EndsWith("OfT", StringComparison.Ordinal))
+                return type[..^"OfT".Length];
+            return type;
         }
 
         private static List<FileScan> ScanAll() =>
