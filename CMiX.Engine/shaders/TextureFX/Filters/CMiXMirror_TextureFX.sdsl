@@ -22,9 +22,8 @@ shader CMiXMirror_TextureFX : CMiXFilterBase
             return src;
 
         // The position in composition heights from Center, y up.
-        float2 up = float2(1, -1);
         float2 center = Center.Compute();
-        float2 d = (cuv - 0.5) * Aspect() * up - center;
+        float2 d = UVToPosition(cuv) - center;
 
         float s, c;
         sincos(Angle.Compute() * TwoPi, s, c);
@@ -34,6 +33,6 @@ shader CMiXMirror_TextureFX : CMiXFilterBase
             return src;
 
         float2 mirrored = d - 2 * amount * side * normal;
-        return SampleComposition(Texture0, (mirrored + center) * up / Aspect() + 0.5);
+        return SampleComposition(Texture0, PositionToUV(mirrored + center));
     }
 };

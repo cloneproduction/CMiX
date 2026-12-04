@@ -22,9 +22,7 @@ shader CMiXTransformColorChannel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 
     float4 ReadMoved(float2 cuv, float4x4 m)
     {
-        float2 up = float2(1, -1);
-        float2 centered = (cuv - 0.5) * Aspect() * up;
-        return SampleComposition(Texture0, mul(float4(centered, 0, 1), m).xy * up / Aspect() + 0.5);
+        return SampleComposition(Texture0, TransformUV(cuv, m));
     }
 
     // The components are levels: they come from the encoded color, Oklab from the linear color.

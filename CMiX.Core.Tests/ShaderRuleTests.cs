@@ -14,6 +14,8 @@ namespace CMiX.Core.Tests
         private const string TexelIndexCall = "CompositionTexelIndex(";
         private const string CommonFolder = EngineFolder + "/Common";
         private static readonly string[] TileParamsFiles = { "TileParams.sdsl", "CMiXTileParams.sdsl" };
+        // The step from composition UV to heights and back, written by hand. CMiXCompositionSpace holds it.
+        private static readonly string[] HandWrittenPositionSteps = { "* Aspect() * float2(1, -1)", "float2(1, -1) / Aspect()" };
 
         private static readonly Regex Comment = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.Compiled);
         private static readonly Regex ViewSize = new(@"\bViewSize\b", RegexOptions.Compiled);
@@ -64,6 +66,28 @@ namespace CMiX.Core.Tests
             var hits = AllShaders().Where(file => OverrideCore.IsMatch(Code(file))).Select(Relative).ToList();
 
             Assert.True(hits.Count == 0, "Remove override before Core. It is a compile error (E0213):" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        }
+
+        [Fact]
+        public void PositionStep_OutsideCommon_IsNotFound()
+        {
+            var hits = new List<string>();
+            var files = AllShaders()
+                .Where(file => Path.GetFileName(file).StartsWith(UberPrefix, StringComparison.Ordinal))
+                .Where(file => !Relative(file).StartsWith(CommonFolder + "/", StringComparison.Ordinal));
+
+            foreach (var file in files)
+            {
+                var lines = File.ReadAllLines(file);
+                for (var i = 0; i < lines.Length; i++)
+                {
+                    var code = Comment.Replace(lines[i], " ");
+                    if (HandWrittenPositionSteps.Any(step => code.Contains(step, StringComparison.Ordinal)))
+                        hits.Add($"{Relative(file)}:{i + 1}: {lines[i].Trim()}");
+                }
+            }
+
+            Assert.True(hits.Count == 0, "Use UVToPosition, PositionToUV or HeightsToUV of CMiXCompositionSpace:" + Environment.NewLine + string.Join(Environment.NewLine, hits));
         }
 
         [Fact]

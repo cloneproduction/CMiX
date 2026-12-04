@@ -1,5 +1,5 @@
 // The base of every uber filter. It works in composition space: it moves the input, calls Core, blends and mixes.
-shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
+shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, TextureUtils
 {
     [Default(1, 1, 1, 1)]
     compose ComputeFloat4 Mix;
@@ -29,24 +29,9 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXTileParams, TextureUtils
         return (float2(CompositionTexel()) + 0.5) / CompositionResolution;
     }
 
-    float2 Aspect()
-    {
-        return float2(CompositionResolution.x / CompositionResolution.y, 1);
-    }
-
-    // A vector in composition heights, y up, as a step in composition UV.
-    float2 HeightsToUV(float2 v)
-    {
-        return v * float2(1, -1) / Aspect();
-    }
-
-    // Turns around the composition center with the composition aspect. y points up, as the VL Transform node and
-    // TransformTexture_ShaderFX, so the same matrix moves and turns the same way everywhere. A unit is one composition height.
     float2 TransformedUV()
     {
-        float2 up = float2(1, -1);
-        float2 centered = (CompositionUV() - 0.5) * Aspect() * up;
-        return mul(float4(centered, 0, 1), Transform).xy * up / Aspect() + 0.5;
+        return TransformUV(CompositionUV(), Transform);
     }
 
     // Reads a tile texture at a composition position.

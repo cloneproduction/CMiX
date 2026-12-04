@@ -45,12 +45,6 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
     [Default(0.0f)]
     compose ComputeFloat Angle;
 
-    // Center in composition UV, y down.
-    float2 CenterUV()
-    {
-        return Center.Compute() * float2(1, -1) / Aspect() + 0.5;
-    }
-
     // 1 at the center, 0 at Radius and outside. A smoothstep over the outer Softness part of Radius.
     float Weight(float distance, float radius)
     {
@@ -77,7 +71,7 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
             return src;
 
         float radius = max(Radius.Compute(), 1e-5);
-        float2 center = CenterUV();
+        float2 center = PositionToUV(Center.Compute());
         float2 position = lerp(cuv, PolarPosition(cuv, center, radius), polar);
 
         // The angle is not defined at the center, so the center reads itself.

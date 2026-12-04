@@ -1,0 +1,31 @@
+// Steps between composition UV and a point in heights: y up, 0 at the composition center, a unit is one composition height.
+shader CMiXCompositionSpace : CMiXTileParams
+{
+    float2 Aspect()
+    {
+        return float2(CompositionResolution.x / CompositionResolution.y, 1);
+    }
+
+    float2 UVToPosition(float2 cuv)
+    {
+        return (cuv - 0.5) * Aspect() * float2(1, -1);
+    }
+
+    float2 PositionToUV(float2 p)
+    {
+        return p * float2(1, -1) / Aspect() + 0.5;
+    }
+
+    // A vector in composition heights, y up, as a step in composition UV.
+    float2 HeightsToUV(float2 v)
+    {
+        return v * float2(1, -1) / Aspect();
+    }
+
+    // Turns around the composition center with the composition aspect. y points up, as the VL Transform node and
+    // TransformTexture_ShaderFX, so the same matrix moves and turns the same way everywhere. A unit is one composition height.
+    float2 TransformUV(float2 cuv, float4x4 m)
+    {
+        return PositionToUV(mul(float4(UVToPosition(cuv), 0, 1), m).xy);
+    }
+};

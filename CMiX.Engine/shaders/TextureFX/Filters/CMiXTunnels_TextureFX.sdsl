@@ -77,7 +77,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
         if (amount == 0)
             return src;
 
-        float2 p = Turn(((cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute()) * 2, -Angle.Compute());
+        float2 p = Turn((UVToPosition(cuv) - Center.Compute()) * 2, -Angle.Compute());
         float distance = max(Distance.Compute(), 1e-3);
         float3 tunnel = TunnelPosition(p, distance);
 

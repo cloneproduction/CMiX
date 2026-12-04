@@ -105,8 +105,7 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
         float2 moveCross = lerp(-along, across, direction);
 
         // The position in composition heights, 0 at the composition center, y up.
-        float2 up = float2(1, -1);
-        float2 start = (cuv - 0.5) * Aspect() * up;
+        float2 start = UVToPosition(cuv);
         float2 q = start;
         for (int k = 0; k < octaves; k++)
         {
@@ -118,6 +117,6 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
             frequency *= 2;
         }
 
-        return SampleComposition(Texture0, cuv + (q - start) * up / Aspect());
+        return SampleComposition(Texture0, cuv + HeightsToUV(q - start));
     }
 };

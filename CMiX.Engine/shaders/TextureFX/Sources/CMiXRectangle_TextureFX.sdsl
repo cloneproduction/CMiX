@@ -69,7 +69,7 @@ shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpa
     // The coverage is light: the glow mixes the two colors in linear light.
     float4 Core(float2 cuv)
     {
-        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
+        float2 p = UVToPosition(cuv) - Center.Compute();
         float a = Rotation.Compute() * TwoPi;
         p = float2(p.x * cos(a) + p.y * sin(a), -p.x * sin(a) + p.y * cos(a));
 

@@ -106,8 +106,7 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         }
 
         // The position in composition heights from Center, y up.
-        float2 up = float2(1, -1);
-        float2 v = (cuv - 0.5) * Aspect() * up - Center.Compute();
+        float2 v = UVToPosition(cuv) - Center.Compute();
 
         float count = max(round(Count.Compute()), 1);
         float rotation = Rotation.Compute();
@@ -124,7 +123,7 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         }
 
         v = Turn(v, rotation - cellRotation) * CellScale.Compute() + cellOffset;
-        float2 folded = MirrorInside(v * up / Aspect() + 0.5);
+        float2 folded = MirrorInside(PositionToUV(v));
         return SampleComposition(Texture0, lerp(cuv, folded, amount));
     }
 };

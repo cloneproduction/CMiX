@@ -1,6 +1,6 @@
 // The base of every uber source. No Input, no Mix, no Blend Mode: a source generates.
 // CMiXScreenTile turns TexCoord into composition UV, so a source computes any part of the composition.
-shader CMiXSourceBase : TextureFX, CMiXScreenTile
+shader CMiXSourceBase : TextureFX, CMiXCompositionSpace, CMiXScreenTile
 {
     // The identity. It moves the pattern in composition space.
     float4x4 Transform = float4x4(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
@@ -8,17 +8,9 @@ shader CMiXSourceBase : TextureFX, CMiXScreenTile
     // cuv is the position on the whole composition, 0 to 1.
     abstract float4 Core(float2 cuv);
 
-    float2 Aspect()
-    {
-        return float2(CompositionResolution.x / CompositionResolution.y, 1);
-    }
-
-    // Turns around the composition center with the composition aspect. y points up, as in CMiXFilterBase.
     float2 TransformedUV()
     {
-        float2 up = float2(1, -1);
-        float2 centered = (streams.TexCoord - 0.5) * Aspect() * up;
-        return mul(float4(centered, 0, 1), Transform).xy * up / Aspect() + 0.5;
+        return TransformUV(streams.TexCoord, Transform);
     }
 
     // The integer composition texel of this pixel. Hashes start here.

@@ -53,7 +53,7 @@ shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradient
     // The pixel seen from Center, in composition heights, y up.
     float2 FromCenter(float2 cuv)
     {
-        return (cuv - 0.5) * Aspect() * float2(1, -1) - Center.Compute();
+        return UVToPosition(cuv) - Center.Compute();
     }
 
     float LinearPosition(float2 cuv)

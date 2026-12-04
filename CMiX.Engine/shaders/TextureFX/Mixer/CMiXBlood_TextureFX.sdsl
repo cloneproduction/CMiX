@@ -36,7 +36,7 @@ shader CMiXBlood_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
         if (fader >= 1)
             return b;
 
-        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
+        float2 p = UVToPosition(cuv);
         float s, c;
         sincos(Angle.Compute() * TwoPi, s, c);
         float invert = Invert.Compute();

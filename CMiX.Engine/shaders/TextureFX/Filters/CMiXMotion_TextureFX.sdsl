@@ -54,12 +54,6 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
     [Default(1.0f)]
     compose ComputeFloat Softness;
 
-    // Center in composition UV, y down.
-    float2 CenterUV()
-    {
-        return Center.Compute() * float2(1, -1) / Aspect() + 0.5;
-    }
-
     // The flow vector of this pixel in composition heights, y up. 0 when no map is connected.
     float2 FlowVector(float2 cuv)
     {
@@ -101,7 +95,7 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             straight += HeightsToUV(flow * FlowVector(cuv));
 
         // The angle is not defined at the center, so the zoom and the spin of the center stay at the center.
-        float2 center = CenterUV();
+        float2 center = PositionToUV(Center.Compute());
         float2 polar = ToPolar(cuv, center);
         if (polar.y < 1e-6)
             polar = 0;

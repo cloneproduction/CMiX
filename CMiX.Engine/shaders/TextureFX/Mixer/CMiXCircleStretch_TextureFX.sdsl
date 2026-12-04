@@ -34,7 +34,7 @@ shader CMiXCircleStretch_TextureFX : CMiXMixerBase, CMiXWipeSweep
         if (fader >= 1)
             return b;
 
-        float2 p = (cuv - 0.5) * Aspect() * float2(1, -1);
+        float2 p = UVToPosition(cuv);
         float2 center = Center.Compute();
         float2 d = p - center;
         float r = length(d);
