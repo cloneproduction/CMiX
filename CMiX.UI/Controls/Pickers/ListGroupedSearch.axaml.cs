@@ -20,30 +20,11 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Controls.Pickers
 {
     // A list of groups, with a search field above it when ShowsSearch is true. A header shows its row count. A group over CollapseFrom rows starts closed.
-    // Right and Left open and close a header, Escape raises Cancelled. PickerKeys holds Down, Up, Home, End, Enter and Escape.
+    // ListGroupedSearchKeys holds the keys and ListGroupedSearchRows builds the rows.
     public partial class ListGroupedSearch : UserControl, IPickerRows
     {
         // A header row has the Chevron of its group, when the list is collapsible.
         private sealed record RowRef(PickerGroup Group, PickerItem? Item, ContentControl Visual, Chevron? Chevron);
-
-        // The tokens of the rows, read once per build.
-        private sealed record RowLook(ControlTheme? Theme, double IconSpacing, double ItemIndent)
-        {
-            // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
-            public static RowLook Read(ListGroupedSearch list)
-            {
-                var iconSpacing = ThemeResource.Get(list, "SpacingIcon", 8.0);
-                var iconSize = ThemeResource.Get(list, "IconSize", 14.0);
-                var itemIndent = ThemeResource.Get(list, "SpacingSM", 4.0);
-                if (list.Collapsible)
-                    itemIndent = iconSize + iconSpacing;
-
-                return new RowLook(
-                    ThemeResource.Find<ControlTheme>(list, "ContentControlRow"),
-                    iconSpacing,
-                    itemIndent);
-            }
-        }
 
         // Every row of the groups, built once per Groups or Collapsible. A search or a toggle only shows or hides them.
         private readonly List<RowRef> allRows = new();
@@ -52,6 +33,7 @@ namespace CMiX.UI.Controls.Pickers
         private readonly List<RowRef> rows = new();
         private readonly HashSet<PickerGroup> flipped = new();
         private readonly PickerKeys keys;
+        private readonly ListGroupedSearchKeys groupKeys;
         private int highlighted = -1;
 
         static ListGroupedSearch()
@@ -66,9 +48,10 @@ namespace CMiX.UI.Controls.Pickers
         public ListGroupedSearch()
         {
             keys = new PickerKeys(this);
+            groupKeys = new ListGroupedSearchKeys(this, keys);
             InitializeComponent();
-            PART_Search.KeyDown += OnRowKeyDown;
-            KeyDown += OnListKeyDown;
+            PART_Search.KeyDown += groupKeys.OnRowKeyDown;
+            KeyDown += groupKeys.OnListKeyDown;
         }
 
         public static readonly StyledProperty<IEnumerable<PickerGroup>?> GroupsProperty =
@@ -157,7 +140,21 @@ namespace CMiX.UI.Controls.Pickers
         // A group starts open when it is small and has a row that can be picked.
         private bool StartsOpen(PickerGroup group) => group.Items.Count <= CollapseFrom && group.HasEnabledItems;
 
-        private bool Searching => !string.IsNullOrEmpty(SearchText);
+        internal bool Searching => !string.IsNullOrEmpty(SearchText);
+
+        // The group of the highlighted row when it is a header, else null.
+        internal PickerGroup? HighlightedHeader
+        {
+            get
+            {
+                if (highlighted >= 0 && highlighted < rows.Count && rows[highlighted].Item == null)
+                    return rows[highlighted].Group;
+
+                return null;
+            }
+        }
+
+        internal void RaiseCancelled() => Cancelled?.Invoke(this, EventArgs.Empty);
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
@@ -209,12 +206,13 @@ namespace CMiX.UI.Controls.Pickers
             PART_Rows.Children.Clear();
             allRows.Clear();
 
-            var look = RowLook.Read(this);
+            var build = ListGroupedSearchRows.For(this);
             foreach (var group in Groups ?? Array.Empty<PickerGroup>())
             {
-                Add(HeaderRow(group, look));
+                var chevron = build.ChevronOf(group);
+                Add(new RowRef(group, null, build.HeaderRow(group, chevron), chevron));
                 foreach (var item in group.Items)
-                    Add(new RowRef(group, item, ItemRow(item, look), null));
+                    Add(new RowRef(group, item, build.ItemRow(item), null));
             }
         }
 
@@ -300,61 +298,9 @@ namespace CMiX.UI.Controls.Pickers
             return true;
         }
 
-        private RowRef HeaderRow(PickerGroup group, RowLook look)
-        {
-            var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
-
-            // A list that is not collapsible shows the name of the category only.
-            Chevron? chevron = null;
-            if (Collapsible)
-            {
-                chevron = new Chevron { IsOpen = IsOpen(group), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-                panel.Children.Add(chevron);
-            }
-
-            var brush = KindBrush?.Invoke(group.Kind);
-            var iconKey = KindIconKey?.Invoke(group.Kind);
-            if (brush != null && iconKey != null)
-                panel.Children.Add(new AppIcon { IconKey = iconKey, CategoryBrush = brush, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
-
-            panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-
-            var row = Row(panel, look);
-            row.Classes.Add("header");
-            if (!group.HasEnabledItems)
-            {
-                row.Classes.Add("dimmed");
-                IconState.SetIsMuted(row, true);
-            }
-
-            return new RowRef(group, null, row, chevron);
-        }
-
-        private ContentControl ItemRow(PickerItem item, RowLook look)
-        {
-            var panel = new DockPanel { Margin = new Thickness(look.ItemIndent, 0, 0, 0) };
-            panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-
-            var row = Row(panel, look);
-            if (!item.IsEnabled)
-                row.Classes.Add("disabled");
-
-            return row;
-        }
-
         // A header and a row that is enabled can be highlighted, clicked and picked. A row that is not enabled cannot.
         private bool IsUsable(int index) =>
             index >= 0 && index < rows.Count && (rows[index].Item == null ? Collapsible : rows[index].Item!.IsEnabled);
-
-        // A row has the look of RowItem. The classes row, header, highlighted, disabled and dimmed are for the styles of this list.
-        private static ContentControl Row(Control content, RowLook look)
-        {
-            var row = new ContentControl { Content = content };
-            if (look.Theme != null)
-                row.Theme = look.Theme;
-            row.Classes.Add("row");
-            return row;
-        }
 
         private void ScrollToHighlight()
         {
@@ -430,50 +376,16 @@ namespace CMiX.UI.Controls.Pickers
             RefilterKeepingHeader(group);
         }
 
-        private void Open(PickerGroup group)
+        internal void Open(PickerGroup group)
         {
             if (!Searching && !IsOpen(group))
                 Toggle(group);
         }
 
-        private void Close(PickerGroup group)
+        internal void Close(PickerGroup group)
         {
             if (!Searching && IsOpen(group))
                 Toggle(group);
-        }
-
-        // With no search field, the list has the focus and gets the keys of the rows.
-        private void OnListKeyDown(object? sender, KeyEventArgs e)
-        {
-            if (!ShowsSearch)
-                OnRowKeyDown(sender, e);
-        }
-
-        private void OnRowKeyDown(object? sender, KeyEventArgs e)
-        {
-            var onHeader = highlighted >= 0 && highlighted < rows.Count && rows[highlighted].Item == null;
-            switch (e.Key)
-            {
-                case Key.Right when onHeader && !Searching:
-                    Open(rows[highlighted].Group);
-                    e.Handled = true;
-                    break;
-
-                case Key.Left when onHeader && !Searching:
-                    Close(rows[highlighted].Group);
-                    e.Handled = true;
-                    break;
-
-                // Left with no text leaves the list as Escape does: the panel is a leaf of a tree, and Left goes back to the row.
-                case Key.Left or Key.Escape when !Searching:
-                    Cancelled?.Invoke(this, EventArgs.Empty);
-                    e.Handled = true;
-                    break;
-
-                default:
-                    keys.OnKeyDown(sender, e);
-                    break;
-            }
         }
     }
 }
