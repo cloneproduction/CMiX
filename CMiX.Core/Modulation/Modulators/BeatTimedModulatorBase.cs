@@ -158,7 +158,7 @@ namespace CMiX.Core.Modulation.Modulators
             {
                 var periods = MasterBeat.Periods;
                 var index = Math.Clamp(BeatIndex.Value + MasterBeat.BeatIndex.Value, 0, periods.Length - 1);
-                return BeatHelper.CalculateBPM(periods[index]);
+                return MasterBeat.BpmOf(periods[index]);
             }
         }
 

@@ -94,19 +94,30 @@ namespace CMiX.Core.Animations
 
         public float BPM
         {
-            get => BeatHelper.CalculateBPM(Period.Value);
+            get => BpmOf(Period.Value);
             set
             {
                 if (value <= 0) return;
                 _undoManager.RecordAsOneStep(this, () =>
                 {
-                    Period.Value = 60000f / value;
+                    Period.Value = PeriodOf(value);
                     Index.Value = 0;
                     ApplyPeriod(Period.Value);
                 });
                 OnPropertyChanged(nameof(BPM));
             }
         }
+
+        // The beats per minute of a period in milliseconds, rounded to two decimals.
+        public static float BpmOf(float period)
+        {
+            if (period <= 0)
+                return 0f;
+            return (float)Math.Round(60000f / period, 2);
+        }
+
+        // The period in milliseconds of a tempo in beats per minute.
+        public static float PeriodOf(float bpm) => 60000f / bpm;
 
         private void ApplyPeriod(float period)
         {
