@@ -61,7 +61,7 @@ namespace CMiX.UI.Popups
                 }
 
                 GiveBackLightDismiss(popup);
-                if (wasOpenIn != null && Counts(popup, ignoreOpen: true))
+                if (wasOpenIn != null && TakesPointer(popup))
                     wasOpenIn.MarkClosedNow();
             });
             InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -180,10 +180,10 @@ namespace CMiX.UI.Popups
         }
 
         // A tooltip and a popup that takes no pointer do not count.
-        private static bool Counts(Popup popup) => Counts(popup, ignoreOpen: false);
+        private static bool Counts(Popup popup) => popup.IsOpen && TakesPointer(popup);
 
-        private static bool Counts(Popup popup, bool ignoreOpen) =>
-            (ignoreOpen || popup.IsOpen) && popup.Child is Control child && child is not ToolTip && child.IsHitTestVisible && child.IsEffectivelyVisible;
+        private static bool TakesPointer(Popup popup) =>
+            popup.Child is Control child && child is not ToolTip && child.IsHitTestVisible && child.IsEffectivelyVisible;
 
         private static bool Holds(Popup popup, PixelPoint point)
         {

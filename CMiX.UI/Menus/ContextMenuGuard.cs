@@ -28,11 +28,28 @@ namespace CMiX.UI.Menus
             this.sideContent = sideContent;
         }
 
-        // Call it once in the constructor of the owner. An owner with an edit mode passes it as isEditing.
-        // An owner with leading or trailing content passes it as sideContent.
-        public static ContextMenuGuard Install(Control owner, Func<bool>? isEditing = null, Func<IEnumerable<object?>>? sideContent = null)
+        // Call one of the Install methods once in the constructor of the owner.
+        public static ContextMenuGuard Install(Control owner) =>
+            Attach(owner, NotEditing, NoSideContent);
+
+        // For an owner with an edit mode.
+        public static ContextMenuGuard InstallWithEditMode(Control owner, Func<bool> isEditing) =>
+            Attach(owner, isEditing, NoSideContent);
+
+        // For an owner with leading or trailing content.
+        public static ContextMenuGuard InstallWithSideContent(Control owner, Func<IEnumerable<object?>> sideContent) =>
+            Attach(owner, NotEditing, sideContent);
+
+        public static ContextMenuGuard InstallWithEditModeAndSideContent(Control owner, Func<bool> isEditing, Func<IEnumerable<object?>> sideContent) =>
+            Attach(owner, isEditing, sideContent);
+
+        private static bool NotEditing() => false;
+
+        private static IEnumerable<object?> NoSideContent() => Array.Empty<object?>();
+
+        private static ContextMenuGuard Attach(Control owner, Func<bool> isEditing, Func<IEnumerable<object?>> sideContent)
         {
-            var guard = new ContextMenuGuard(owner, isEditing ?? (() => false), sideContent ?? (() => Array.Empty<object?>()));
+            var guard = new ContextMenuGuard(owner, isEditing, sideContent);
             owner.AddHandler(Control.ContextRequestedEvent, guard.OnContextRequested, RoutingStrategies.Tunnel);
             return guard;
         }

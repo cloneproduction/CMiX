@@ -46,7 +46,7 @@ namespace CMiX.UI.Controls.Texts
         public TextBoxKeyGesture()
         {
             InitializeComponent();
-            ContextMenuGuard.Install(this, () => IsFocused);
+            ContextMenuGuard.InstallWithEditMode(this, () => IsFocused);
             ValueMenu.Follow(this, ResetCommandProperty);
             UpdateText();
         }

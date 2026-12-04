@@ -96,7 +96,7 @@ namespace CMiX.UI.Controls.Texts
             InitializeComponent();
             SetInputVisible(false);
             // The menu of a row must not open in the edit mode.
-            _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing);
+            _contextMenuGuard = ContextMenuGuard.InstallWithEditMode(this, () => IsEditing);
             _edit = TextEdit.Of(inputValue);
             DoubleTapped += TextBoxEditable_DoubleTapped;
             AddHandler(PointerPressedEvent, TextBoxEditable_PointerPressed, RoutingStrategies.Tunnel);

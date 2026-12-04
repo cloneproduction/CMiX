@@ -182,7 +182,11 @@ namespace CMiX.UI.Controls.Number
         private void CommitAndEditNext(KeyEventArgs e)
         {
             e.Handled = true;
-            var next = EditCycle.Find(this, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            IEditableValue? next;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                next = EditCycle.FindPrevious(this);
+            else
+                next = EditCycle.FindNext(this);
             Commit();
             if (next == null) return;
 

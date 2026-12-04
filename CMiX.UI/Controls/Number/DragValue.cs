@@ -32,8 +32,8 @@ namespace CMiX.UI.Controls.Number
         {
             AddHandler(PointerPressedEvent, Control_PointerPressed, RoutingStrategies.Tunnel);
             AddHandler(PointerWheelChangedEvent, Control_PointerWheelChanged, RoutingStrategies.Tunnel);
-            _contextMenuGuard = ContextMenuGuard.Install(this, () => IsEditing, () => new[] { LeadingContent, TrailingContent });
-            ValueMenu.Follow(this, ResetCommandProperty, ResetAllCommandProperty);
+            _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { LeadingContent, TrailingContent });
+            ValueMenu.FollowWithResetAll(this, ResetCommandProperty, ResetAllCommandProperty);
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

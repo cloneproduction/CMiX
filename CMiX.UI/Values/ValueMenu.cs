@@ -28,31 +28,46 @@ namespace CMiX.UI.Values
         private const string ResetAllId = "value.reset-all";
         private const string MenuKey = "value";
 
-        public static ContextMenu Create(Control owner, bool withResetAll = false)
+        public static ContextMenu Create(Control owner)
+        {
+            var builder = StartWithValueRows(owner);
+            return Finish(owner, builder);
+        }
+
+        public static ContextMenu CreateWithResetAll(Control owner)
+        {
+            var builder = StartWithValueRows(owner);
+            var resetAllItem = builder.Action(ResetAllId, new MenuItem { Header = "Reset All" });
+            MenuAnchor.SetReplacesData(resetAllItem, true);
+            resetAllItem.Bind(MenuItem.CommandProperty, new Binding("ResetAllCommand") { Source = owner });
+            return Finish(owner, builder);
+        }
+
+        // The title, Copy and Paste for an IValueText, and Reset.
+        private static ContextMenuTitled StartWithValueRows(Control owner)
         {
             var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner), CopyId);
 
-            MenuItem? copyItem = null;
-            MenuItem? pasteItem = null;
             if (owner is IValueText valueText)
             {
-                copyItem = builder.Action(CopyId, new MenuItem { Header = "Copy" });
+                var copyItem = builder.Action(CopyId, new MenuItem { Header = "Copy" });
                 copyItem.Click += async (_, _) => await CopyAsync(owner, valueText);
-                pasteItem = builder.Action(PasteId, new MenuItem { Header = "Paste", IsEnabled = false });
+                var pasteItem = builder.Action(PasteId, new MenuItem { Header = "Paste", IsEnabled = false });
                 pasteItem.Click += async (_, _) => await PasteAsync(owner, valueText);
                 builder.Line();
             }
 
             var resetItem = builder.Action(ResetId, new MenuItem { Header = "Reset" });
             resetItem.Bind(MenuItem.CommandProperty, new Binding("ResetCommand") { Source = owner });
-            if (withResetAll)
-            {
-                var resetAllItem = builder.Action(ResetAllId, new MenuItem { Header = "Reset All" });
-                MenuAnchor.SetReplacesData(resetAllItem, true);
-                resetAllItem.Bind(MenuItem.CommandProperty, new Binding("ResetAllCommand") { Source = owner });
-            }
+            return builder;
+        }
 
+        private static ContextMenu Finish(Control owner, ContextMenuTitled builder)
+        {
             var menu = builder.Build();
+            var copyItem = RowOf(menu, CopyId);
+            var pasteItem = RowOf(menu, PasteId);
+            var resetItem = RowOf(menu, ResetId)!;
 
             // The clipboard can change after the menu is built, so it is read each time the menu opens.
             menu.Opening += async (_, _) =>
@@ -69,6 +84,9 @@ namespace CMiX.UI.Values
 
             return menu;
         }
+
+        private static MenuItem? RowOf(ContextMenu menu, string id) =>
+            menu.Items.OfType<MenuItem>().FirstOrDefault(item => MenuAnchor.GetId(item) == id);
 
         // The icons are made the first time the menu opens, because most menus never open.
         private static void SetIcons(MenuItem? copyItem, MenuItem? pasteItem, MenuItem resetItem)
@@ -122,8 +140,15 @@ namespace CMiX.UI.Values
         }
 
         // Keeps the default menu of the owner in step with its reset commands, once the owner is in the visual tree.
-        // Call it once in the constructor of the owner. The reset all property is optional.
-        public static void Follow(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty? resetAllCommand = null)
+        // Call it once in the constructor of the owner.
+        public static void Follow(Control owner, AvaloniaProperty resetCommand) =>
+            FollowCommands(owner, resetCommand, null);
+
+        // The same for an owner that also has a reset all command.
+        public static void FollowWithResetAll(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty resetAllCommand) =>
+            FollowCommands(owner, resetCommand, resetAllCommand);
+
+        private static void FollowCommands(Control owner, AvaloniaProperty resetCommand, AvaloniaProperty? resetAllCommand)
         {
             ContextMenu? ownMenu = null;
             var attached = false;
@@ -161,11 +186,16 @@ namespace CMiX.UI.Values
             if (ownMenu != null && owner.ContextMenu == ownMenu && HasResetAll(ownMenu) != withResetAll)
                 owner.ContextMenu = null;
 
-            if (owner.ContextMenu == null)
-                owner.ContextMenu = ownMenu = Create(owner, withResetAll);
+            if (owner.ContextMenu != null)
+                return;
+
+            if (withResetAll)
+                ownMenu = CreateWithResetAll(owner);
+            else
+                ownMenu = Create(owner);
+            owner.ContextMenu = ownMenu;
         }
 
-        private static bool HasResetAll(ContextMenu menu) =>
-            menu.Items.OfType<MenuItem>().Any(item => MenuAnchor.GetId(item) == ResetAllId);
+        private static bool HasResetAll(ContextMenu menu) => RowOf(menu, ResetAllId) != null;
     }
 }

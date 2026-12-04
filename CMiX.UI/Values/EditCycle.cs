@@ -21,8 +21,13 @@ namespace CMiX.UI.Values
         public static bool GetIsLoop(Control obj) => obj.GetValue(IsLoopProperty);
         public static void SetIsLoop(Control obj, bool value) => obj.SetValue(IsLoopProperty, value);
 
-        // The editor that comes after (or before) the editor that holds the visual. Null when there is none.
-        public static IEditableValue? Find(Visual from, bool backwards)
+        // The editor that comes after the editor that holds the visual. Null when there is none.
+        public static IEditableValue? FindNext(Visual from) => FindAtStep(from, 1);
+
+        // The editor that comes before the editor that holds the visual. Null when there is none.
+        public static IEditableValue? FindPrevious(Visual from) => FindAtStep(from, -1);
+
+        private static IEditableValue? FindAtStep(Visual from, int step)
         {
             var current = from.FindAncestorOfType<IEditableValue>(includeSelf: true);
             if (current is not Visual currentVisual)
@@ -37,8 +42,7 @@ namespace CMiX.UI.Values
             if (index < 0 || editors.Count < 2)
                 return null;
 
-            var step = backwards ? editors.Count - 1 : 1;
-            return editors[(index + step) % editors.Count];
+            return editors[(index + step + editors.Count) % editors.Count];
         }
 
         private static Visual? Loop(Visual from)
