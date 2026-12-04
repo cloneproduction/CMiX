@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class BubbleNoise : TextureSourceBase, ITextureSource
+    public class BubbleNoise : TextureSourceBase, ITextureSource
     {
         public BubbleNoise(PrefabService prefabService,
                            PrefabManager textureModifierManager,

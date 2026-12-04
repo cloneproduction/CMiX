@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering.Lights
 {
-    public partial class LightSettings : ObservableObject, IControl
+    public class LightSettings : ObservableObject, IControl
     {
         public LightSettings(GenericValue<string> lightColor, 
                              Vector3 position, 

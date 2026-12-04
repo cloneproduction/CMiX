@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class ShiftRGB : TextureFilterBase
+    public class ShiftRGB : TextureFilterBase
     {
         public ShiftRGB(PrefabService prefabService,
                         ModulatableValue<float> direction,

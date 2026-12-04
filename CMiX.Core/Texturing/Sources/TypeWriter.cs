@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class TypeWriter : TextureSourceBase, ITextureSource
+    public class TypeWriter : TextureSourceBase, ITextureSource
     {
         public TypeWriter(PrefabManager textureModifierManager,
                           ModulatorHost modulators,

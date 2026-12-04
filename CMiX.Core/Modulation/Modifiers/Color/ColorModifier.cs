@@ -13,7 +13,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class ColorModifier : Modifier, ISpreadableModifier
+    public class ColorModifier : Modifier, ISpreadableModifier
     {
         public ColorModifier(PrefabService prefabService,
                            ModulatorHost modulators,

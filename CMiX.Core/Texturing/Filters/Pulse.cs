@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Pulse : TextureFilterBase
+    public class Pulse : TextureFilterBase
     {
         public Pulse(PrefabService prefabService,
                      ModulatableValue<float> center,

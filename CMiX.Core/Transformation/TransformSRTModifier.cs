@@ -12,7 +12,7 @@ using CMiX.Core.Transformation.Modifiers;
 namespace CMiX.Core.Transformation
 {
     [ModifierPanel(typeof(Entity))]
-    public partial class TransformSRTModifier : Modifier, ISpreadableModifier
+    public class TransformSRTModifier : Modifier, ISpreadableModifier
     {
         public TransformSRTModifier(PrefabService prefabService,
                             ModulatorHost modulators,

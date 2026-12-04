@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Shadow : TextureFilterBase
+    public class Shadow : TextureFilterBase
     {
         public Shadow(PrefabService prefabService,
                       ModulatableVector3 lightDirection,

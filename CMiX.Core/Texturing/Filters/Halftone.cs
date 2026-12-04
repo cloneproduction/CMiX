@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Halftone : TextureFilterBase
+    public class Halftone : TextureFilterBase
     {
         public Halftone(PrefabService prefabService,
                         GenericValue<HalftoneMode> mode,

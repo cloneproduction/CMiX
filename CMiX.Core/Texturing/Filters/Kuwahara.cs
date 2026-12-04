@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Kuwahara : TextureFilterBase
+    public class Kuwahara : TextureFilterBase
     {
         public Kuwahara(PrefabService prefabService,
                         ModulatableValue<float> radius,

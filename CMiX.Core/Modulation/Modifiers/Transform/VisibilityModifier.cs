@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class VisibilityModifier : Modifier
+    public class VisibilityModifier : Modifier
     {
         public VisibilityModifier(PrefabService prefabService,
                                   ModulatorHost modulators,

@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(TextEntity))]
-    public partial class CharWriterModifier : Modifier
+    public class CharWriterModifier : Modifier
     {
         public CharWriterModifier(PrefabService prefabService, ModulatorHost modulators, ControlRepository controlRepository)
             : base(prefabService, modulators, controlRepository, Array.Empty<IModulatorBindable>())

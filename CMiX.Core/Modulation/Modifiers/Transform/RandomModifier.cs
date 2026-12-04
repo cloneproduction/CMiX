@@ -9,7 +9,7 @@ using CMiX.Core.Transformation.Modifiers;
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
-    public partial class RandomModifier : Modifier, ISpreadableModifier
+    public class RandomModifier : Modifier, ISpreadableModifier
     {
         public RandomModifier(PrefabService prefabService,
                               ModulatorHost modulators,

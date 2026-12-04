@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Pixelate : TextureFilterBase
+    public class Pixelate : TextureFilterBase
     {
         public Pixelate(PrefabService prefabService,
                         ModulatableValue<float> factorX,

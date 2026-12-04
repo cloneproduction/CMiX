@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class GridModifier : Modifier, ISpreadableModifier3
+    public class GridModifier : Modifier, ISpreadableModifier3
     {
         public GridModifier(PrefabService prefabService,
                             ModulatorHost modulators,

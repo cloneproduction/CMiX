@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class SequencePlayer : TextureSourceBase, IAssetTextureSource
+    public class SequencePlayer : TextureSourceBase, IAssetTextureSource
     {
         public SequencePlayer(PrefabService prefabService,
                               PrefabManager textureModifierManager,

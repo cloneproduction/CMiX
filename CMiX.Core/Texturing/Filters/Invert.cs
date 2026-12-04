@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Invert : TextureFilterBase
+    public class Invert : TextureFilterBase
     {
         public Invert(PrefabService prefabService,
                       ModulatableValue<float> factor,

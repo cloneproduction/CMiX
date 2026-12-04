@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class GradientMesh : TextureSourceBase, ITextureSource
+    public class GradientMesh : TextureSourceBase, ITextureSource
     {
         public GradientMesh(PrefabService prefabService,
                             PrefabManager textureModifierManager,

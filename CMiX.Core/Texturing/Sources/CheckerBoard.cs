@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class CheckerBoard : TextureSourceBase, ITextureSource
+    public class CheckerBoard : TextureSourceBase, ITextureSource
     {
         public CheckerBoard(PrefabService prefabService,
                             PrefabManager textureModifierManager,

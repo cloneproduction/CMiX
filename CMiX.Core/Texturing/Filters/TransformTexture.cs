@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class TransformTexture : TextureFilterBase
+    public class TransformTexture : TextureFilterBase
     {
         public TransformTexture(PrefabService prefabService,
                         SamplerState samplerState,

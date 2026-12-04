@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Kaleidoscope : TextureFilterBase
+    public class Kaleidoscope : TextureFilterBase
     {
         public Kaleidoscope(PrefabService prefabService,
                             GenericValue<int> divisions,

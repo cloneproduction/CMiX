@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modifiers
     [ModifierLabel("Visibility")]
     [ModifierPanel(typeof(Layer))]
     [ModifierPanel(typeof(Composition))]
-    public partial class ComposableVisibilityModifier : Modifier
+    public class ComposableVisibilityModifier : Modifier
     {
         public ComposableVisibilityModifier(PrefabService prefabService,
                             ModulatorHost modulators,

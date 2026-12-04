@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Ascii : TextureFilterBase
+    public class Ascii : TextureFilterBase
     {
         public Ascii(PrefabService prefabService,
                      GenericValue<bool> grayscale,

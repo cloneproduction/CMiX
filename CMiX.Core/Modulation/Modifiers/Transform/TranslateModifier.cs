@@ -11,7 +11,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class TranslateModifier : Modifier, ISpreadableModifier
+    public class TranslateModifier : Modifier, ISpreadableModifier
     {
         public TranslateModifier(PrefabService prefabService,
                                 ModulatorHost modulators,

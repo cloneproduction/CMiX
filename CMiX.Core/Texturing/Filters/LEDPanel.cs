@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class LEDPanel : TextureFilterBase
+    public class LEDPanel : TextureFilterBase
     {
         public LEDPanel(PrefabService prefabService,
                         ModulatableValue<float> pixelSize,

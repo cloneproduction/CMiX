@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Dither : TextureFilterBase
+    public class Dither : TextureFilterBase
     {
         public Dither(PrefabService prefabService,
                       ModulatableValue<float> threshold,

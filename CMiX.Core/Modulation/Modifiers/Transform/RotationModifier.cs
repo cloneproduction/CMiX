@@ -11,7 +11,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class RotationModifier : Modifier, ISpreadableModifier
+    public class RotationModifier : Modifier, ISpreadableModifier
     {
         public RotationModifier(PrefabService prefabService,
                                 ModulatorHost modulators,

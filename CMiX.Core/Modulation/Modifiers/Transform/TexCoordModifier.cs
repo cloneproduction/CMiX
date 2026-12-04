@@ -10,7 +10,7 @@ using CMiX.Core.Transformation.Modifiers;
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
-    public partial class TexCoordModifier : Modifier, ISpreadableModifier
+    public class TexCoordModifier : Modifier, ISpreadableModifier
     {
         public TexCoordModifier(PrefabService prefabService,
                                 ModulatorHost modulators,

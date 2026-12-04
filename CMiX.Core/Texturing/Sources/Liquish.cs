@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class Liquish : TextureSourceBase, ITextureSource
+    public class Liquish : TextureSourceBase, ITextureSource
     {
         public Liquish(PrefabService prefabService,
                        PrefabManager textureModifierManager,

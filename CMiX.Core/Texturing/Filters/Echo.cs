@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Echo : TextureFilterBase
+    public class Echo : TextureFilterBase
     {
         public Echo(PrefabService prefabService,
                     ModulatableValue<float> factor,

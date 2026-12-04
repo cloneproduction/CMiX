@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [HiddenInMenu]
     [ModifierPanel(typeof(Layer))]
-    public partial class RenderRandomEntityModifier : Modifier
+    public class RenderRandomEntityModifier : Modifier
     {
         public RenderRandomEntityModifier(PrefabService prefabService,
                                           ModulatorHost modulators,

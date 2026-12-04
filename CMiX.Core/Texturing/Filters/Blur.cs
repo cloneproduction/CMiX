@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Blur : TextureFilterBase
+    public class Blur : TextureFilterBase
     {
         public Blur(PrefabService prefabService,
                     ModulatableValue<float> strength,

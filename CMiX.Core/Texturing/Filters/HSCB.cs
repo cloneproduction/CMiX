@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class HSCB : TextureFilterBase
+    public class HSCB : TextureFilterBase
     {
         public HSCB(PrefabService prefabService,
                     ModulatableValue<float> hue,

@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs;
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Entity))]
-    public partial class FlipModifier : Modifier
+    public class FlipModifier : Modifier
     {
         public FlipModifier(PrefabService prefabService,
                             ModulatorHost modulators,

@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [HiddenInMenu]
     [ModifierPanel(typeof(Layer))]
-    public partial class RenderSequenceEntityModifier : Modifier
+    public class RenderSequenceEntityModifier : Modifier
     {
         public RenderSequenceEntityModifier(PrefabService prefabService,
                                             ModulatorHost modulators,

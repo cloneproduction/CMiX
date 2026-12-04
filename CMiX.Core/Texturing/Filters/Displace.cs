@@ -8,7 +8,7 @@ using CMiX.Core.Texturing.Sources;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Displace : TextureFilterBase
+    public class Displace : TextureFilterBase
     {
         public Displace(PrefabService prefabService,
                         PrefabManager textureSelector,

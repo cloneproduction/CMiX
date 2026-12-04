@@ -7,7 +7,7 @@ using CMiX.Core.Rendering.Cameras;
 namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(Camera))]
-    public partial class TargetModifier : Modifier
+    public class TargetModifier : Modifier
     {
         public TargetModifier(PrefabService prefabService,
                               ModulatorHost modulators,

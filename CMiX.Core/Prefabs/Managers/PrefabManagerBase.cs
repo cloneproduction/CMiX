@@ -7,7 +7,7 @@ using CMiX.Core.Undo;
 
 namespace CMiX.Core.Prefabs.Managers
 {
-    public abstract partial class PrefabManagerBase : ReceivableControl, IControl
+    public abstract class PrefabManagerBase : ReceivableControl, IControl
     {
         protected PrefabManagerBase(ControlRepository controlRepository,
                                      ControlRegistry registry,

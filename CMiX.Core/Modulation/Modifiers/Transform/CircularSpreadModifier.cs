@@ -11,7 +11,7 @@ namespace CMiX.Core.Modulation.Modifiers
 {
     [ModifierPanel(typeof(LightEntity))]
     [ModifierPanel(typeof(Entity))]
-    public partial class CircularSpreadModifier : Modifier, ISpreadableModifier
+    public class CircularSpreadModifier : Modifier, ISpreadableModifier
     {
         public CircularSpreadModifier(PrefabService prefabService,
                                       ModulatorHost modulators,

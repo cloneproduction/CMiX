@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class SetAlpha : TextureFilterBase
+    public class SetAlpha : TextureFilterBase
     {
         public SetAlpha(PrefabService prefabService,
                         GenericValue<bool> invert,

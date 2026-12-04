@@ -7,7 +7,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class TriColor : TextureFilterBase
+    public class TriColor : TextureFilterBase
     {
         public TriColor(PrefabService prefabService,
                         GenericValue<string> colorA,

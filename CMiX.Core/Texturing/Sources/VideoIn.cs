@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class VideoIn : TextureSourceBase, ITextureSource
+    public class VideoIn : TextureSourceBase, ITextureSource
     {
         public VideoIn(PrefabService prefabService,
                        PrefabManager textureModifierManager,

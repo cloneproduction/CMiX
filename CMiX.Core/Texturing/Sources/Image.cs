@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class Image : TextureSourceBase, IAssetTextureSource
+    public class Image : TextureSourceBase, IAssetTextureSource
     {
         public Image(PrefabService prefabService,
                      PrefabManager textureModifierManager,

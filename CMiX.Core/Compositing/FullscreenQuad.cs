@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing
 {
-    public partial class FullscreenQuad : ObservableObject, ITexturable, IModelEntity, IHasCompositionID, IDisposable
+    public class FullscreenQuad : ObservableObject, ITexturable, IModelEntity, IHasCompositionID, IDisposable
     {
         public FullscreenQuad(PrefabService prefabService,
                               Color color,

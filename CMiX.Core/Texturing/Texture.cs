@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing
 {
-    public partial class Texture : ObservableObject, IControl, IHasCompositionID
+    public class Texture : ObservableObject, IControl, IHasCompositionID
     {
         public Texture(DiffuseTexture diffuseTexture, 
                        MaskTexture maskTexture)

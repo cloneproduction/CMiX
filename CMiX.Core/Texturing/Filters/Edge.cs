@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Texturing.Filters
 {
-    public partial class Edge : TextureFilterBase
+    public class Edge : TextureFilterBase
     {
         public Edge(PrefabService prefabService,
                     ModulatableValue<float> radius,

@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Texturing.Sources
 {
-    public partial class TouchBlob : TextureSourceBase, ITextureSource
+    public class TouchBlob : TextureSourceBase, ITextureSource
     {
         public TouchBlob(PrefabService prefabService,
                          PrefabManager textureModifierManager,
