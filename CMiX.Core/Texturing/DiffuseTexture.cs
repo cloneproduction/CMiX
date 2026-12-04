@@ -5,7 +5,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Texturing
 {
@@ -55,7 +54,7 @@ namespace CMiX.Core.Texturing
             Transform2D.FromModel(m.Transform2D);
             SamplerState.FromModel(m.SamplerState);
 
-            LoadManager(TextureManager, m.TextureManager);
+            TextureManager.LoadFrom(m.TextureManager);
         }
     }
 }

@@ -7,7 +7,6 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Core.Texturing;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Compositing
 {
@@ -100,11 +99,11 @@ namespace CMiX.Core.Compositing
             AmbientOcclusion.FromModel(m.AmbientOcclusion);
             LocalReflection.FromModel(m.LocalReflection);
 
-            LoadManager(TextureModifierManager, m.TextureModifierManager);
-            LoadManager(ModifierManager, m.ModifierManager);
-            LoadManager(ModelEntityManager, m.ModelEntityManager);
-            LoadManager(CameraManager, m.CameraManager);
-            LoadManager(LightManager, m.LightManager);
+            TextureModifierManager.LoadFrom(m.TextureModifierManager);
+            ModifierManager.LoadFrom(m.ModifierManager);
+            ModelEntityManager.LoadFrom(m.ModelEntityManager);
+            CameraManager.LoadFrom(m.CameraManager);
+            LightManager.LoadFrom(m.LightManager);
         }
 
         // The entities, cameras and lights of this layer that a layer of otherLayers also holds.
@@ -132,6 +131,13 @@ namespace CMiX.Core.Compositing
             || CameraManager.ManagerData.Items.Contains(item)
             || LightManager.ManagerData.Items.Contains(item);
 
-        public void Dispose() => DisposeAll(ModelEntityManager, CameraManager, LightManager, TextureModifierManager, ModifierManager);
+        public void Dispose()
+        {
+            ModelEntityManager.Dispose();
+            CameraManager.Dispose();
+            LightManager.Dispose();
+            TextureModifierManager.Dispose();
+            ModifierManager.Dispose();
+        }
     }
 }

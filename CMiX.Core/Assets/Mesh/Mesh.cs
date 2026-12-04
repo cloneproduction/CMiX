@@ -6,7 +6,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core
 {
@@ -127,13 +126,17 @@ namespace CMiX.Core
             Visibility.FromModel(m.Visibility);
 
             ExplodeStrength.FromModel(m.ExplodeStrength);
-            LoadManager(ExplodeTriangleTextureManager, m.ExplodeTriangleTextureManager);
+            ExplodeTriangleTextureManager.LoadFrom(m.ExplodeTriangleTextureManager);
 
             DisplacementStrength.FromModel(m.DisplacementStrength);
-            LoadManager(DisplacementTextureManager, m.DisplacementTextureManager);
+            DisplacementTextureManager.LoadFrom(m.DisplacementTextureManager);
 
             FlatNormals.FromModel(m.FlatNormals);
         }
-        public void Dispose() => DisposeAll(ExplodeTriangleTextureManager, DisplacementTextureManager);
+        public void Dispose()
+        {
+            ExplodeTriangleTextureManager.Dispose();
+            DisplacementTextureManager.Dispose();
+        }
     }
 }

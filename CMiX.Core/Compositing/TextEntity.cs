@@ -9,7 +9,6 @@ using CMiX.Core.Text;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Compositing
 {
@@ -109,9 +108,12 @@ namespace CMiX.Core.Compositing
             HorizontalAlignment.FromModel(m.HorizontalAlignment);
             Anchor.FromModel(m.Anchor);
 
-            LoadManager(ModifierManager, m.ModifierManager);
+            ModifierManager.LoadFrom(m.ModifierManager);
         }
 
-        public void Dispose() => DisposeAll(ModifierManager);
+        public void Dispose()
+        {
+            ModifierManager.Dispose();
+        }
     }
 }

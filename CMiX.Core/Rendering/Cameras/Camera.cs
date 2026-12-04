@@ -5,7 +5,6 @@ using CMiX.Core.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Rendering.Cameras
 {
@@ -58,9 +57,12 @@ namespace CMiX.Core.Rendering.Cameras
             PrefabService.FromModel(m.PrefabService);
             Settings.FromModel(m.Settings);
 
-            LoadManager(ModifierManager, m.ModifierManager);
+            ModifierManager.LoadFrom(m.ModifierManager);
         }
 
-        public void Dispose() => DisposeAll(ModifierManager);
+        public void Dispose()
+        {
+            ModifierManager.Dispose();
+        }
     }
 }

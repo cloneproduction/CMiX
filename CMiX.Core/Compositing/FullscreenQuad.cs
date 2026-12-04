@@ -5,7 +5,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Compositing
 {
@@ -60,6 +59,10 @@ namespace CMiX.Core.Compositing
             TransformTexture.FromModel(m.TransformTexture);
         }
 
-        public void Dispose() => DisposeAll(Texture.DiffuseTexture.TextureManager, Texture.MaskTexture.TextureManager);
+        public void Dispose()
+        {
+            Texture.DiffuseTexture.TextureManager.Dispose();
+            Texture.MaskTexture.TextureManager.Dispose();
+        }
     }
 }

@@ -297,6 +297,14 @@ namespace CMiX.Core.Prefabs.Managers
 
         public void LoadItem(IControlModel controlModel) => Collection.LoadItem(controlModel);
 
+        public void LoadFrom(PrefabManagerModel model)
+        {
+            FromModel(model);
+            foreach (var item in model.ManagerData.Items)
+                LoadItem(item);
+            ManagerData.SelectAt(model.ManagerData.SelectedIndex);
+        }
+
         public override void Receive(IMessage message)
         {
             if (message is not IMessageManager)

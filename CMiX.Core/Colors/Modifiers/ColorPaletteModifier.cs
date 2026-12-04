@@ -8,7 +8,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Lights;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Colors.Modifiers
 {
@@ -48,8 +47,11 @@ namespace CMiX.Core.Colors.Modifiers
             PrefabService.FromModel(m.PrefabService);
             Resample.FromModel(m.Resample);
 
-            LoadManager(ColorManager, m.ColorManager);
+            ColorManager.LoadFrom(m.ColorManager);
         }
-        public void Dispose() => DisposeAll(ColorManager);
+        public void Dispose()
+        {
+            ColorManager.Dispose();
+        }
     }
 }

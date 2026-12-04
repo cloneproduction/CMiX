@@ -6,7 +6,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Texturing
 {
@@ -74,7 +73,7 @@ namespace CMiX.Core.Texturing
             MaskChannel.FromModel(m.MaskChannel);
             Invert.FromModel(m.Invert);
 
-            LoadManager(TextureManager, m.TextureManager);
+            TextureManager.LoadFrom(m.TextureManager);
         }
     }
 }

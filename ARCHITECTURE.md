@@ -78,7 +78,7 @@ Classes that are several shapes at once, or none:
 | `SyncPeer` | Service (the sync state machine) and ViewModel (the sync panel binds its properties and its `PushCommand` and `PullCommand`). One partial class in nine files, one job per file: `SyncPeer.cs` (hub: start, stop, run), `SyncPeer.Panel.cs`, `SyncPeer.Send.cs`, `SyncPeer.Connection.cs`, `SyncPeer.StartCheck.cs`, `SyncPeer.Presence.cs`, `SyncPeer.Follower.cs`, `SyncPeer.Apply.cs`, `SyncPeer.Join.cs`. `SyncRun` holds the resources of one Start. |
 | `MasterBeat`, `AssetManager`, `OutputMappingManager`, `RedisAddressRegistry` | Singleton and control at once. |
 | `PrefabService` | Not a service. It is the name and the visibility of a prefab. |
-| `ControlCloner`, `ListRules`, `DerivedId`, `ManagerIDs`, `ProjectSerializer`, `ProjectStateHash`, `SyncPeerStartup`, `ControlExtensions` | Static helpers. |
+| `ControlCloner`, `ListRules`, `DerivedId`, `ManagerIDs`, `ProjectSerializer`, `ProjectStateHash`, `SyncPeerStartup` | Static helpers. |
 | The undo steps (`AddItemUndoCommand`, `ValueChangedUndoCommand`, `CompositeUndoCommand`, ...) | None of the five shapes. They are small objects with `Execute` and `Undo`. |
 
 ### CMiX.Studio.Avalonia

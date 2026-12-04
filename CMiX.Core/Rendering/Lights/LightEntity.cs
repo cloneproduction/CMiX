@@ -6,7 +6,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Rendering.Lights
 {
@@ -66,9 +65,12 @@ namespace CMiX.Core.Rendering.Lights
             PrefabService.FromModel(m.PrefabService);
             Settings.FromModel(m.Settings);
             TransformSRT.FromModel(m.TransformSRT);
-            LoadManager(ModifierManager, m.ModifierManager);
+            ModifierManager.LoadFrom(m.ModifierManager);
         }
 
-        public void Dispose() => DisposeAll(ModifierManager);
+        public void Dispose()
+        {
+            ModifierManager.Dispose();
+        }
     }
 }

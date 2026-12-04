@@ -6,7 +6,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Modulation.Modulators
 {
@@ -60,7 +59,7 @@ namespace CMiX.Core.Modulation.Modulators
             Center.FromModel(m.Center);
             Width.FromModel(m.Width);
 
-            LoadManager(StepManager, m.StepManager);
+            StepManager.LoadFrom(m.StepManager);
         }
     }
 }

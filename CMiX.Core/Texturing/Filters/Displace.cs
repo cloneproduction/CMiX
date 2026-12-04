@@ -5,7 +5,6 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -90,7 +89,7 @@ namespace CMiX.Core.Texturing.Filters
             Offset.FromModel(m.Offset);
             OffsetScale.FromModel(m.OffsetScale);
 
-            LoadManager(TextureSelector, m.TextureSelector);
+            TextureSelector.LoadFrom(m.TextureSelector);
         }
 
         // The texture this filter displaces with is reachable through this selector alone, so a
@@ -99,7 +98,7 @@ namespace CMiX.Core.Texturing.Filters
         public override void Dispose()
         {
             base.Dispose();
-            DisposeAll(TextureSelector);
+            TextureSelector.Dispose();
         }
     }
 }

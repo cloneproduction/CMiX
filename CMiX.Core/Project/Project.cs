@@ -8,7 +8,6 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Compositing
 {
@@ -67,7 +66,7 @@ namespace CMiX.Core.Compositing
 
             // A Redis modulator selects an address, so the addresses come before the compositions.
             LoadAddresses(m.RedisAddressManager);
-            LoadManager(CompositionManager, m.CompositionManager);
+            CompositionManager.LoadFrom(m.CompositionManager);
         }
 
         // Gives the output mappings, the Redis addresses, the name, the visibility and the solo the values of a new project. The master
@@ -86,7 +85,7 @@ namespace CMiX.Core.Compositing
         {
             if (model == null) return;
 
-            LoadManager(RedisAddressRegistry.AddressManager, model);
+            RedisAddressRegistry.AddressManager.LoadFrom(model);
             RedisAddressRegistry.AddressManager.ManagerData.ID = ManagerIDs.RedisAddressManager;
         }
 

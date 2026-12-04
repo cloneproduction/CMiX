@@ -4,7 +4,6 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Materials
 {
@@ -63,6 +62,10 @@ namespace CMiX.Core.Materials
 
         // The two texture slots own a texture manager each, and nothing else reaches their
         // teardown, the same way the mesh owns two of its own under an entity.
-        public void Dispose() => DisposeAll(DiffuseTexture.TextureManager, MaskTexture.TextureManager);
+        public void Dispose()
+        {
+            DiffuseTexture.TextureManager.Dispose();
+            MaskTexture.TextureManager.Dispose();
+        }
     }
 }

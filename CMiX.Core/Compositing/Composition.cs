@@ -8,7 +8,6 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Core.Texturing;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Compositing
 {
@@ -93,20 +92,20 @@ namespace CMiX.Core.Compositing
             Compositing.FromModel(m.Compositing);
             Mask.FromModel(m.Mask);
 
-            LoadManager(TextureModifierManager, m.TextureModifierManager);
-            LoadManager(LayerManager, m.LayerManager);
-            LoadManager(ModifierManager, m.ModifierManager);
+            TextureModifierManager.LoadFrom(m.TextureModifierManager);
+            LayerManager.LoadFrom(m.LayerManager);
+            ModifierManager.LoadFrom(m.ModifierManager);
 
             ModifierManager.CompositionID = ID;
             TextureModifierManager.CompositionID = ID;
             LayerManager.CompositionID = ID;
         }
 
-        public void Dispose() => DisposeAll
-        (
-            LayerManager, 
-            TextureModifierManager, 
-            ModifierManager
-        );
+        public void Dispose()
+        {
+            LayerManager.Dispose();
+            TextureModifierManager.Dispose();
+            ModifierManager.Dispose();
+        }
     }
 }

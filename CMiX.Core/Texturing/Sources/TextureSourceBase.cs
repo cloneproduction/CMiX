@@ -6,7 +6,6 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Texturing.Sources
 {
@@ -45,7 +44,11 @@ namespace CMiX.Core.Texturing.Sources
         [ObservableProperty]
         private bool isExpanded = true;
 
-        public void Dispose() => DisposeAll(TextureModifierManager, Modulators);
+        public void Dispose()
+        {
+            TextureModifierManager.Dispose();
+            Modulators.Dispose();
+        }
 
         protected void PopulateBaseModel(ITextureSourceModel model)
         {
@@ -60,7 +63,7 @@ namespace CMiX.Core.Texturing.Sources
         {
             ID = model.ID;
             PrefabService.FromModel(model.PrefabService);
-            LoadManager(TextureModifierManager, model.TextureModifierManager);
+            TextureModifierManager.LoadFrom(model.TextureModifierManager);
             Modulators.Load(model.ModulatorManager);
             UseCompositionResolution.FromModel(model.UseCompositionResolution);
         }

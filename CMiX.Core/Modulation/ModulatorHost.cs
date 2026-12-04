@@ -4,7 +4,6 @@
 using System.Collections.Specialized;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
-using static CMiX.Core.ControlExtensions;
 
 namespace CMiX.Core.Modulation
 {
@@ -40,7 +39,7 @@ namespace CMiX.Core.Modulation
             }
         }
 
-        public void Load(PrefabManagerModel model) => LoadManager(Manager, model);
+        public void Load(PrefabManagerModel model) => Manager.LoadFrom(model);
 
         private IModulator Find(Guid id) =>
             Manager.ManagerData.Items.OfType<IModulator>().FirstOrDefault(m => m.ID == id);
