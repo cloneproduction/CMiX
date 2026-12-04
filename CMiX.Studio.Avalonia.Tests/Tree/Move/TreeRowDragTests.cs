@@ -17,7 +17,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The pointer drag of a row of the tree: the start, the pick, the cancel and the drop. The points are in the panel of the rows.
     public class TreeRowDragTests : IDisposable

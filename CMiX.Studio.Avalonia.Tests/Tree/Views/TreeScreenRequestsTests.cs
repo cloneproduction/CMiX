@@ -14,7 +14,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Echo = CMiX.Core.Texturing.Filters.Echo;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The screen requests of the tree in the view: the reveal brings a row to the middle, a close keeps the anchor row still,
     // a selection by a program shows its row.

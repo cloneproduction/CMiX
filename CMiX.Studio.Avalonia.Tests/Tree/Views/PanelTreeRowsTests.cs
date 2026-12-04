@@ -25,7 +25,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     public class PanelTreeRowsTests : IDisposable
     {

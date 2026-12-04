@@ -17,7 +17,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 using Project = CMiX.Core.Compositing.Project;
 using CMiX.Studio.Avalonia.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 {
     // ProjectTree.GetAddGroups feeds the Add panel of the menu of a row, of the menu of the space and of the toolbar. GetAddChoices feeds the toolbar enablement.
     public class ProjectTreeAddsTests : IDisposable

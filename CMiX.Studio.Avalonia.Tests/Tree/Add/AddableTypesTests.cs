@@ -5,7 +5,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Add;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 {
     // AddableTypes.LabelOf gives the label of a type in the menus of the tree and in the add panels.
     public class AddableTypesTests

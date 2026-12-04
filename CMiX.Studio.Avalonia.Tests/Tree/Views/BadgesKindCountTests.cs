@@ -20,7 +20,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // A collapsed row of the tree shows what it holds: the icon of each kind, in the color of the kind, with how many.
     public class BadgesKindCountTests : IDisposable

@@ -10,7 +10,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Entity = CMiX.Core.Compositing.Entity;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // The set of selected rows of the tree, read and changed through the model.
     public class ProjectTreeSelectionSetTests

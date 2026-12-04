@@ -13,7 +13,7 @@ using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 {
     // Each kind of group gives its header, its icon, its category and the types that its add menu offers.
     public class TreeGroupTests

@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // Two views can show the same tree (both side panels). Each view gives its own hooks. A view that goes takes back only its own.
     public class TreeViewHooksTests

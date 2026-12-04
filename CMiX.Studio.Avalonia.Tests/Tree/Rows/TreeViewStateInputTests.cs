@@ -13,7 +13,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
 {
     // The tree pushes its pointer and its focus into its view state, and the hooks of TreeViewSet read that state.
     public class TreeViewStateInputTests : IDisposable

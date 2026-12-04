@@ -16,7 +16,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The search field of the tree: always shown in the bar of the panel, at the right, as wide as TreeSearchWidth. Tree.Search gives it
     // the focus. The clear button shows while it holds text. Escape clears the text, and Escape in an empty field

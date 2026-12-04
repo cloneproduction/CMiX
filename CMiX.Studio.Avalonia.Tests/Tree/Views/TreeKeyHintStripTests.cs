@@ -16,7 +16,7 @@ using Xunit;
 using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The hint strip under the tree: the keys of the mode of the tree (idle, search, menu), with the gestures of the shortcut map.
     // The setting InterfaceState.ShowKeyHints hides it. It takes no click and no focus.

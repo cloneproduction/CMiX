@@ -7,7 +7,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 {
     public class TreeNodeTests
     {

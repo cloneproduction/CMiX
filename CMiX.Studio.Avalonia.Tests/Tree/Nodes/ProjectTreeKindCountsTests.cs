@@ -11,7 +11,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 using Project = CMiX.Core.Compositing.Project;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 {
     // A row knows what it holds, by kind, so a collapsed row can tell the user.
     public class ProjectTreeKindCountsTests

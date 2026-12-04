@@ -25,7 +25,7 @@ using ScaleModifier = CMiX.Core.Modulation.Modifiers.ScaleModifier;
 using TranslateModifier = CMiX.Core.Modulation.Modifiers.TranslateModifier;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The tree after a drop of a drag: the open cards, the flash and the scroll to the dropped row.
     public class TreeRowDragDropTests : IDisposable

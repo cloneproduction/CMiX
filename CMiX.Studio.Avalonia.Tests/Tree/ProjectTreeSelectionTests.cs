@@ -5,7 +5,7 @@ using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Drop;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // The tree keeps the origin of each selection: the view brings a row into view only for some origins.
     public class ProjectTreeSelectionTests

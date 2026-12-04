@@ -10,7 +10,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 using Project = CMiX.Core.Compositing.Project;
 using CMiX.Studio.Avalonia.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // A node of the tree knows its kind, and how many composables are around it.
     public class ProjectTreeCategoryTests

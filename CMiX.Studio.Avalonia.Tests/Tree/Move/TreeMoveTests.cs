@@ -18,7 +18,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The move of one row against the real drop. TreeMoveBlockTests moves a block.
     public class TreeMoveTests

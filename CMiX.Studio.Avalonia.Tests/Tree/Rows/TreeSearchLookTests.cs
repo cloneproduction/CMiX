@@ -22,7 +22,7 @@ using EchoFilter = CMiX.Core.Texturing.Filters.Echo;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
 {
     // The look of the rows during a search: a match keeps its look with its matched letters in the highlight, a parent shown for a match is dimmed.
     public class TreeSearchLookTests : IDisposable

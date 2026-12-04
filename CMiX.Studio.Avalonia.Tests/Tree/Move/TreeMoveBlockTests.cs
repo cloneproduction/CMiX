@@ -15,11 +15,11 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
-using static CMiX.Studio.Avalonia.Tests.TreeMoveTests;
+using static CMiX.Studio.Avalonia.Tests.Tree.Move.TreeMoveTests;
 using Scene = CMiX.Studio.Avalonia.Tests.Support.TreeFixtures.Scene;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The move of a block of rows against the real block drop, and the blocks that a list refuses.
     // The scenes are the scenes of TreeMoveTests.

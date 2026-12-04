@@ -19,7 +19,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Echo = CMiX.Core.Texturing.Filters.Echo;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The tree in the side panels: attach and detach, and the active view of two views. One request of the tree has one answer:
     // the active view answers it (ProjectTree.IsActiveView: the view with the focus in its rows, else the view with the focus in its

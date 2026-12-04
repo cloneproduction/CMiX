@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // A search that changes the rows in the row window gives the row controls of the rows that leave to the rows that come in.
     public class TreeRowControlsTests : IDisposable

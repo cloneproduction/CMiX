@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The card frames of a big tree while it scrolls.
     public class TreeSurfacesTests : IDisposable

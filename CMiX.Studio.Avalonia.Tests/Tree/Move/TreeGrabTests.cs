@@ -19,7 +19,7 @@ using Xunit;
 using Layer = CMiX.Core.Compositing.Layer;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // Tree.Grab (G) steps through the candidates of the pointer drag with the arrow keys and drops with Enter.
     public class TreeGrabTests : IDisposable

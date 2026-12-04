@@ -10,7 +10,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 {
     // The drop slots of a source: the places that the mouse drop accepts, in the order of the rows that show, each place once.
     public class TreeDropSlotsTests

@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Popups;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The last pointer of the tree is the pointer of now only while the pointer is over the tree.
     public class TreeLastPointerTests : IDisposable

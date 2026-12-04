@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The menu and the Add panel of the tree with the headless mouse: the press goes through the hit test, as in the Studio.
     // The headless platform shows a popup in the overlay layer of the window, so the top level of the popup is the window.

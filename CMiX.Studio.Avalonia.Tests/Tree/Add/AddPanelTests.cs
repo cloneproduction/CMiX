@@ -19,7 +19,7 @@ using Xunit;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 {
     // The Add panel: the groups it shows, where it opens next to an anchor, where its search field and its tip are, and what a pick does.
     public class AddPanelTests : IDisposable

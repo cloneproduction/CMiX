@@ -14,7 +14,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The candidates of a drag and the near card of a candidate.
     public class TreeCandidatesTests

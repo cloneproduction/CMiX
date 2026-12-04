@@ -19,7 +19,7 @@ using Image = CMiX.Core.Texturing.Sources.Image;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 {
     // Every kind of row of the tree has a kind and a color.
     public class TreeCategoryTests

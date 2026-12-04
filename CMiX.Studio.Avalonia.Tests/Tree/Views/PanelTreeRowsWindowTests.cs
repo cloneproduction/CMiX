@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // A big tree: only the rows near the view of the scroller have a control.
     public class PanelTreeRowsWindowTests : IDisposable

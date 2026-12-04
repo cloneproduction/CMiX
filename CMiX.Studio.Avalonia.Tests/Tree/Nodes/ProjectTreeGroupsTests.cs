@@ -19,7 +19,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 using Project = CMiX.Core.Compositing.Project;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 {
     // The tree shows what an item holds: its textures, its filters and its modifiers, as groups under it.
     public class ProjectTreeGroupsTests

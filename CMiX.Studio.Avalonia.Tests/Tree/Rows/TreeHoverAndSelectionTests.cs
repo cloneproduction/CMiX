@@ -19,7 +19,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
 {
     // The hover and the selection of the tree: surfaces and text, measured on the rows and the card areas.
     public class TreeHoverAndSelectionTests : IDisposable

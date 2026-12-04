@@ -21,7 +21,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The menus of the tree: a key opens at the cursor row, a right click at the pointer. The kind of a row gives its menu.
     public class TreeMenusTests : IDisposable

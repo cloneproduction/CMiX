@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Views;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
 {
     // During a search the rows show only the matches and their parents, and the parents show open.
     public class TreeSearchFilterTests

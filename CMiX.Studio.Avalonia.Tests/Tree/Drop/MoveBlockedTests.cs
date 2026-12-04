@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.Views.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 {
     // A move that shared items block is explained to the user in a dialog of the style of the other dialogs.
     public class MoveBlockedTests

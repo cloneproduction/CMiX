@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 {
     // An item that is moved to another list stays selected, in the tree and in the lists.
     public class ProjectTreeSelectionAfterDropTests

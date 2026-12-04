@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The start of a drag, the nodes of a block, the note of a drag and the steps of the keyboard grab.
     public class TreeDragTests

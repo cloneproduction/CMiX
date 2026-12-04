@@ -20,7 +20,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The keys of the tree move the cursor and the focus, open the add panel and run the Tree keys of the main window.
     // The arrow keys move the cursor only. The key bindings come from the shortcut map.

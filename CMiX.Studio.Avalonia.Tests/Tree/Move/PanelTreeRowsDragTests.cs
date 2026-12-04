@@ -23,7 +23,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The panel of the tree during a drag: the rows at the places of a candidate, the dragged row, the dimmed rows and the drop target.
     public class PanelTreeRowsDragTests : IDisposable

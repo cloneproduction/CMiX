@@ -26,7 +26,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 using Project = CMiX.Core.Compositing.Project;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The toolbar over the tree: add, duplicate, move up, move down and remove, for the selected node.
     // A button that has nothing to do for the selected node is disabled.

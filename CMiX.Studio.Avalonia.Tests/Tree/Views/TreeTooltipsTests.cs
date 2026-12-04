@@ -20,7 +20,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Entity = CMiX.Core.Compositing.Entity;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The tooltips of the rows of the tree: TreeTooltips opens and closes them with the show delay of the control,
     // a key closes them, and each tip shows its text with the hover fill of the kind of its row.

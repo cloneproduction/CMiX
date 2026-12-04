@@ -5,7 +5,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // A row that closes over the cursor takes the cursor, so the cursor is never on a hidden row.
     // The selection does not change.

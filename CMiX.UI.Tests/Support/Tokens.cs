@@ -3,7 +3,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Xunit;
 
-namespace CMiX.UI.Tests
+namespace CMiX.UI.Tests.Support
 {
     // The sizes of the tests come from the same tokens as the controls, so no test holds a height as a number.
     public static class Tokens

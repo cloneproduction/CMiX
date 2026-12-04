@@ -16,7 +16,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
 {
     // A hidden row of the tree, and every row under a hidden card, show a fixed grey text and icon, never an opacity.
     // TogglesRowTests measures the look of the toggles of these rows.

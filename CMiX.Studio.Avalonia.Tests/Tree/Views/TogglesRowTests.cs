@@ -18,7 +18,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The toggles of a row of the tree show the right buttons for each kind of row, and the buttons change the model.
     public class TogglesRowTests : IDisposable

@@ -13,7 +13,7 @@ using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 {
     // One line of TreeKinds gives the kind, the icon, the add id and the label of a closed content type.
     public class TreeKindTests

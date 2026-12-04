@@ -18,7 +18,7 @@ using CMiX.UI.Rows;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // A double click on the name or F2 renames a row of the tree in place. Enter or a click outside keeps the name, Escape cancels.
     // A click on the name or on the empty area selects. A click on the chevron of a card opens or closes it.

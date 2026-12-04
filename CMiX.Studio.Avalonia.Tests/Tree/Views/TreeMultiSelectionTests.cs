@@ -17,7 +17,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 using Entity = CMiX.Core.Compositing.Entity;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // Ctrl and Shift clicks of the tree: the selected rows, the selected node, and their look.
     public class TreeMultiSelectionTests : IDisposable

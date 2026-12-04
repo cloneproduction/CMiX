@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Rows;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
 {
     // The places of the rows, the arrangement that the tree shows and the window of the realized rows.
     public class TreeLayoutTests

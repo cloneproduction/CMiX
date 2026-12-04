@@ -6,7 +6,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // The search of the project tree: a row matches on its name or on the kind of its item. While a search runs, the parents of a match hold a match below.
     public class ProjectTreeSearchTests

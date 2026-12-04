@@ -25,7 +25,7 @@ using Composition = CMiX.Core.Compositing.Composition;
 using Echo = CMiX.Core.Texturing.Filters.Echo;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The Tree commands of the main window, with their key bindings and the text box gate.
     // Tree.Hide (H) hides or shows the target row as a click on its eye does. Tree.ShowAll (Alt+H) shows every hidden row as one
@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         public void Dispose() => windows.Dispose();
 
-        private sealed record HideScreen(IServiceProvider Provider, Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View)
+        private sealed record HideScreen(IServiceProvider Provider, MainWindow Window, MainViewModel ViewModel, PanelProjectTree View)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public UndoManager Undo => Provider.GetRequiredService<UndoManager>();
@@ -251,7 +251,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Contains(tree.CursorNode!, tree.VisibleNodes());
 
         // One composition with three layers, each with an Echo filter. Every row is open. The composition is selected.
-        private (Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View) ShowLevels()
+        private (MainWindow Window, MainViewModel ViewModel, PanelProjectTree View) ShowLevels()
         {
             var (_, mainWindow, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -271,7 +271,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return (mainWindow, viewModel, view);
         }
 
-        private static void FocusTheCursorRow(Views.MainWindow mainWindow, PanelProjectTree view, ProjectTree tree)
+        private static void FocusTheCursorRow(MainWindow mainWindow, PanelProjectTree view, ProjectTree tree)
         {
             view.Rows.RowOf(tree.CursorNode!)!.Focus();
             Settle(mainWindow);

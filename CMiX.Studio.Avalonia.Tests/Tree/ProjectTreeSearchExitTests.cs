@@ -14,7 +14,7 @@ using CMiX.UI.Panels;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // The way out of the tree search. Text in the field means the filter is on, and the rows stay dimmed until the text is cleared.
     // Escape in the tree clears an active search: the focus and the cursor row stay. Tree.ClearSearch (Alt+F) clears it from anywhere
@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
             view?.Grab.Detach();
         }
 
-        private sealed record Scene(Views.MainWindow Window, MainViewModel ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
+        private sealed record Scene(MainWindow Window, MainViewModel ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
         {
             public ProjectTree Tree => ViewModel.ProjectTree;
             public TreeNode LayerNode(int index) => Tree.CompositionNodes()[0].Children[0].Children[index];

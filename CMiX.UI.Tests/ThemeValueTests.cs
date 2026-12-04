@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using CMiX.UI.Tests.Support;
 using CMiX.UI.Themes;
 using Xunit;
 

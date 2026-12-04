@@ -6,7 +6,7 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Views;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     public class TreeRebuildQueueTests
     {

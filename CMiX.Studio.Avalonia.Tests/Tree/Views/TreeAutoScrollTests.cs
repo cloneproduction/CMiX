@@ -18,7 +18,7 @@ using Xunit;
 using CMiX.Core.Tests.Support;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The scroll of the tree at its top and bottom edges, during a drag of a row and during a drag of files.
     public class TreeAutoScrollTests : IDisposable

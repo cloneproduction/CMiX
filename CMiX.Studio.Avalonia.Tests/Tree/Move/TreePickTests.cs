@@ -15,7 +15,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The press on a row, the rule of a press, the nearest pick and its hysteresis.
     public class TreePickTests

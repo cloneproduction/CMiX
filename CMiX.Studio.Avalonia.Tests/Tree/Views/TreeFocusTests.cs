@@ -17,7 +17,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The focus of the tree stays in its rows after a click and a row button. The cursor has a frame of its own.
     public class TreeFocusTests : IDisposable

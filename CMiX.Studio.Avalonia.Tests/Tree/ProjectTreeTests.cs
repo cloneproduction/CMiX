@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree
 {
     // The tree of compositions, layers and the items of a layer follows the lists and selects through them.
     public class ProjectTreeTests

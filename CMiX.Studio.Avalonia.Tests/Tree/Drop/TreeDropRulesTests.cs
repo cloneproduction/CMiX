@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Drop
 {
     // The rules for a drag in the project tree: the same type in the same list, a layer to another composition.
     public class TreeDropRulesTests

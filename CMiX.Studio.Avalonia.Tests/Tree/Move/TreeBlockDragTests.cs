@@ -19,7 +19,7 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Entity = CMiX.Core.Compositing.Entity;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // A drag of several selected rows of the tree: the rows move as one block and one undo step.
     public class TreeBlockDragTests : IDisposable

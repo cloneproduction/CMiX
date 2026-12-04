@@ -13,7 +13,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Entity = CMiX.Core.Compositing.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
     // The snapshot of the tree, the keys of its rows, the hidden marks and the watch of the nodes.
     public class TreeSnapshotTests

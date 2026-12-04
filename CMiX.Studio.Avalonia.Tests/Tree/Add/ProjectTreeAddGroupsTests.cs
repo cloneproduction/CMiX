@@ -20,7 +20,7 @@ using Entity = CMiX.Core.Compositing.Entity;
 using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 using Project = CMiX.Core.Compositing.Project;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 {
     // ProjectTree.GetAddGroups gives the Add panel what it shows. Every node gets the same groups in the same order. An entry that the node
     // cannot take is there, not enabled. What a node can take comes from the interfaces of the node.
