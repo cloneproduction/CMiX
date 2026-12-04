@@ -271,7 +271,7 @@ The compiler does not check these names. Ask the owner before you change one.
   `dependencies/extensions/CMiX.Extensions.vl` and `dl_pm.vl` in the parent repository.
   A renamed name turns a node red.
 - Names in a project file: `$type` is the full name of the `...Model` class. When you
-  rename a model class, add a line to `LegacyTypeNames` in `IControlModelJsonConverter`.
+  rename a model class, add a line to `LegacyTypeNames` in `ControlModelJsonConverter`.
   A property name of a model is a JSON key. A new name needs `[JsonPropertyName]`.
 - Names on the wire: the type name of a message travels. An older build ignores a message
   that it does not know, without an error. Studio and engine must update together.
