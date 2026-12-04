@@ -206,12 +206,6 @@
     <StaticResource x:Key="TreeToggleGap" ResourceKey="SpacingIcons" />
     <x:Double x:Key="TreeToggleColumnWidth">68</x:Double>
 
-    <!-- A drag near the edge of a view. -->
-    <!-- The height of the zone at the top and the bottom edge that scrolls the view. -->
-    <x:Double x:Key="DragScrollEdge">28</x:Double>
-    <!-- The largest scroll of one step of the timer. -->
-    <x:Double x:Key="DragScrollStep">18</x:Double>
-
     <!-- The accent frame around the rows of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>
 
