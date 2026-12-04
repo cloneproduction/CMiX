@@ -95,8 +95,8 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             straight += HeightsToUV(flow * FlowVector(cuv));
 
         // The angle is not defined at the center, so the zoom and the spin of the center stay at the center.
-        float2 center = PositionToUV(Center.Compute());
-        float2 polar = ToPolar(cuv, center);
+        float2 center = Center.Compute();
+        float2 polar = ToPolar(UVToPosition(cuv) - center);
         if (polar.y < 1e-6)
             polar = 0;
 
@@ -111,10 +111,9 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             float t = (float(i) + 0.5) / float(samples);
             float s = t + spread - 1;
 
-            // ToPolar turns clockwise on the screen, so a counterclockwise spin subtracts.
             float2 position = cuv;
             if (around)
-                position = FromPolar(float2(polar.x - spin * s, polar.y * (1 + zoom * s)), center);
+                position = PositionToUV(FromPolar(float2(polar.x + spin * s, polar.y * (1 + zoom * s))) + center);
             position += straight * s;
 
             // lerp(1, (1 - d * d) ^ 2, Softness), with d the distance of the tap from the middle of the path as a fraction of half the path.

@@ -56,8 +56,8 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
     // PolarToCartesian. y from top to bottom is the distance 0 to Radius.
     float2 PolarPosition(float2 cuv, float2 center, float radius)
     {
-        float cycles = -(cuv.x + Angle.Compute()) - 0.25;
-        return FromPolar(float2(cycles, cuv.y * radius), center);
+        float cycles = cuv.x + Angle.Compute() + 0.25;
+        return PositionToUV(FromPolar(float2(cycles, cuv.y * radius)) + center);
     }
 
     float4 Core(float2 cuv, float4 src)
@@ -71,11 +71,11 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
             return src;
 
         float radius = max(Radius.Compute(), 1e-5);
-        float2 center = PositionToUV(Center.Compute());
+        float2 center = Center.Compute();
         float2 position = lerp(cuv, PolarPosition(cuv, center, radius), polar);
 
         // The angle is not defined at the center, so the center reads itself.
-        float2 p = ToPolar(position, center);
+        float2 p = ToPolar(UVToPosition(position) - center);
         float weight = Weight(p.y, radius);
         if (!lens || weight == 0 || p.y < 1e-6)
         {
@@ -86,7 +86,7 @@ shader CMiXLens_TextureFX : CMiXFilterBase, CMiXPolarCoords
 
         float scale = lerp(1, exp2(-magnify), weight);
         float ripple = rings * weight * sin(TwoPi * (RingCount.Compute() * p.y / radius - RingPhase.Compute()));
-        float2 warped = float2(p.x + twirl * weight, p.y * scale + ripple);
-        return SampleComposition(Texture0, FromPolar(warped, center));
+        float2 warped = float2(p.x - twirl * weight, p.y * scale + ripple);
+        return SampleComposition(Texture0, PositionToUV(FromPolar(warped) + center));
     }
 };

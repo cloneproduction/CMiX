@@ -1,19 +1,17 @@
-shader CMiXPolarCoords : CMiXTileParams, ShaderUtils
+shader CMiXPolarCoords : CMiXCompositionSpace, ShaderUtils
 {
-    // center is in composition UV, never the tile center.
-    // x: the angle in cycles, 0 to 1. y: the distance to center, with the aspect of the composition.
-    float2 ToPolar(float2 cuv, float2 center)
+    // p is a point in heights from the center of the polar frame.
+    // x: the angle in cycles, 0 to 1, counterclockwise from +x. y: the distance in heights.
+    float2 ToPolar(float2 p)
     {
-        float aspect = CompositionResolution.x / CompositionResolution.y;
-        float2 d = (cuv - center) * float2(aspect, 1);
-        return float2(frac(atan2(d.y, d.x) / TwoPi), length(d));
+        return float2(frac(atan2(p.y, p.x) / TwoPi), length(p));
     }
 
-    float2 FromPolar(float2 p, float2 center)
+    // Gives the point in heights from the center of the polar frame.
+    float2 FromPolar(float2 polar)
     {
-        float aspect = CompositionResolution.x / CompositionResolution.y;
         float s, c;
-        sincos(p.x * TwoPi, s, c);
-        return center + p.y * float2(c / aspect, s);
+        sincos(polar.x * TwoPi, s, c);
+        return polar.y * float2(c, s);
     }
 };
