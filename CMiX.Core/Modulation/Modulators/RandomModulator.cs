@@ -43,6 +43,7 @@ namespace CMiX.Core.Modulation.Modulators
         {
             var m = (RandomModulatorModel)model;
             ID = m.ID;
+            PrefabService.FromModel(m.PrefabService);
             Center.FromModel(m.Center);
             Width.FromModel(m.Width);
             Seed.FromModel(m.Seed);

@@ -25,6 +25,13 @@ namespace CMiX.Core.Tests
             "BeatStepModulator.Width",
             // A load gives the default mapping when the saved ID is not a mapping of the project.
             "Composition.SelectedOutputMappingID",
+            // LocalReflectionModel has no PrefabService key. The owner keeps its name, visibility and solo unsaved.
+            "LocalReflection.PrefabService.Name",
+            "LocalReflection.PrefabService.Visibility",
+            "LocalReflection.PrefabService.Solo",
+            "Layer.LocalReflection.PrefabService.Name",
+            "Layer.LocalReflection.PrefabService.Visibility",
+            "Layer.LocalReflection.PrefabService.Solo",
         };
 
         // OutputMappingManager gives a mapping its fixed slot ID. PrefabManager keeps the ID of its ManagerData.

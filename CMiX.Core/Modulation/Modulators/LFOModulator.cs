@@ -49,6 +49,7 @@ namespace CMiX.Core.Modulation.Modulators
         {
             var m = (LFOModulatorModel)model;
             ID = m.ID;
+            PrefabService.FromModel(m.PrefabService);
             Period.FromModel(m.Period);
             Range.FromModel(m.Range);
             WaveType.FromModel(m.WaveType);
