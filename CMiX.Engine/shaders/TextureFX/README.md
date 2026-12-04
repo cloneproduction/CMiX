@@ -35,7 +35,7 @@ The bases are in `Common`. A file inherits one base and writes `Core`.
 |---|---|---|---|
 | `CMiXFilterBase` | Input, Transform, SampleMode, BlendMode, ComputeAlpha, Mix | `Core(cuv, src)` | The core color composites at full coverage. The alpha of the result is the alpha of the core. y points up. A unit is one composition height. |
 | `CMiXSourceBase` | Transform. No Input, no Mix, no Blend. | `Core(cuv)` | A file carries `[TextureSource]`. A pattern over a picture is a Blend node after the source. |
-| `CMiXMixerBase` | The pins of the filter base, Input B and Fader | `CoreMix` | Input B must be the same tile. |
+| `CMiXMixerBase` | The pins of the filter base, Input B and Fader | `CoreMix` | Input B must be the same tile. B follows SampleMode, as A does. |
 
 ### The mixins
 

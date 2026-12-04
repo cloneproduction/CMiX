@@ -1,8 +1,0 @@
-shader CMiXFaderTwoInputs : Texturing, CMiXTileParams
-{
-    // Input B must be the same tile as input A.
-    float4 ReadB(float2 cuv)
-    {
-        return Texture1.SampleLevel(LinearClamp, CompositionToTileUV(cuv), 0);
-    }
-};

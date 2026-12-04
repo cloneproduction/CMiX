@@ -1,11 +1,17 @@
 // The base of every uber mixer: the filter base with input B and Fader. Input B must be the same tile.
-shader CMiXMixerBase : CMiXFilterBase, CMiXFaderTwoInputs
+shader CMiXMixerBase : CMiXFilterBase
 {
     // 0 shows A, 1 shows B.
     [Default(0.0f)]
     compose ComputeFloat Fader;
 
     abstract float4 CoreMix(float2 cuv, float4 a, float4 b, float fader);
+
+    // Reads input B as SampleComposition reads input A.
+    float4 ReadB(float2 cuv)
+    {
+        return SampleComposition(Texture1, cuv);
+    }
 
     float4 Core(float2 cuv, float4 src)
     {

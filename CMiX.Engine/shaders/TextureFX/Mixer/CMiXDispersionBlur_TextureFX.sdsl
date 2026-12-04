@@ -21,7 +21,7 @@ shader CMiXDispersionBlur_TextureFX : CMiXMixerBase
             sincos(float(i) * 2.3999632, s, c);
             float r = sqrt((float(i) + 0.5) / float(samples)) * radius;
             float2 position = cuv + HeightsToUV(r * float2(c, s));
-            sum += t.SampleLevel(LinearClamp, CompositionToTileUV(position), 0);
+            sum += SampleComposition(t, position);
         }
 
         return sum / float(samples);
