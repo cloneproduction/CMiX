@@ -16,7 +16,8 @@ namespace CMiX.Tests
         {
             "FactAttribute", "TheoryAttribute",
             "AvaloniaFactAttribute", "AvaloniaTheoryAttribute",
-            "WindowsFactAttribute", "WindowsTheoryAttribute",
+            "WindowsFactAttribute",
+            "SkippableFactAttribute", "SkippableTheoryAttribute",
         };
 
         private static bool IsTestAttribute(Type type)
