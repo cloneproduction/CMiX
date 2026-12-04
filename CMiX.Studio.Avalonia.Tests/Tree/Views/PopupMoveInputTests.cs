@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.UI.Drag;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
@@ -148,6 +149,50 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Equal(before + Pixels(Distance), ScreenOrigin(menu));
             Assert.True(menu.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void Drag_TheTitle_ShowsTheMoveCursorUntilTheRelease()
+        {
+            var menu = OpenTreeMenu(Show());
+            var title = TitleIn(menu);
+            var root = TopLevel.GetTopLevel(title)!;
+            var at = title.TranslatePoint(OnTheText(menu).At, root)!.Value;
+            Render(root);
+            root.MouseMove(at);
+            root.MouseDown(at, MouseButton.Left);
+            Render(root);
+
+            root.MouseMove(at + Distance, RawInputModifiers.LeftMouseButton);
+            Render(root);
+
+            Assert.Equal(StandardCursorType.SizeAll, DragCursorMoveWindow.Type);
+            Assert.NotNull(title.Cursor);
+
+            root.MouseUp(at + Distance, MouseButton.Left);
+            Render(root);
+
+            Assert.False(title.IsSet(InputElement.CursorProperty));
+        }
+
+        [AvaloniaFact]
+        public void Click_OnTheTitle_KeepsTheArrow()
+        {
+            var menu = OpenTreeMenu(Show());
+            var title = TitleIn(menu);
+            var root = TopLevel.GetTopLevel(title)!;
+            var at = title.TranslatePoint(OnTheText(menu).At, root)!.Value;
+            Render(root);
+            root.MouseMove(at);
+            root.MouseDown(at, MouseButton.Left);
+            Render(root);
+
+            Assert.False(title.IsSet(InputElement.CursorProperty));
+
+            root.MouseUp(at, MouseButton.Left);
+            Render(root);
+
+            Assert.False(title.IsSet(InputElement.CursorProperty));
         }
 
         [AvaloniaFact]

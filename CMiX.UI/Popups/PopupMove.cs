@@ -15,11 +15,13 @@ using CMiX.UI.Interaction;
 namespace CMiX.UI.Popups
 {
     // A drag of the title of a popup UnderCursor moves the popup, as a window moves by its title bar. A move of DragStartRules.Distance
-    // starts the drag: the title holds the pointer, and the open submenus of the popup close. The release ends the drag. A click does nothing.
+    // starts the drag: the title shows the move cursor and holds the pointer, and the open submenus of the popup close. The release ends the drag. A click does nothing.
     // The handlers are on PopupSurface, the control that holds the title. Install it once for the application.
     public static class PopupMove
     {
         private const string TitlePart = "PART_Title";
+
+        private static readonly Cursor moveCursor = DragCursorMoveWindow.Create();
 
         private static bool installed;
         private static IPointer? pointer;
@@ -71,6 +73,7 @@ namespace CMiX.UI.Popups
                     return;
 
                 moving = true;
+                title.Cursor = moveCursor;
                 e.Pointer.Capture(title);
                 CloseSubmenus(surface);
             }
@@ -103,6 +106,7 @@ namespace CMiX.UI.Popups
         private static void End()
         {
             pointer = null;
+            title?.ClearValue(InputElement.CursorProperty);
             title = null;
             anchoring = null;
             moving = false;
