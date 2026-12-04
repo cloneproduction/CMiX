@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.True(screen.Box.Field.IsEffectivelyVisible);
             Assert.Equal(width, screen.Box.Field.Bounds.Width, 0.51);
             Assert.Equal(width, screen.Box.Bounds.Width, 0.51);
-            Assert.False(screen.Box.Clear.IsVisible);
+            Assert.False(TreeLook.ClearButtonOf(screen.Box).IsVisible);
         }
 
         // The field is all there is: no number of matches beside it, and the clear button inside it.
@@ -82,10 +82,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.Equal("Layer", scene.Tree.SearchText);
             Assert.True(scene.Tree.SearchMatchCount > 0);
-            Assert.True(screen.Box.Clear.IsVisible);
+            Assert.True(TreeLook.ClearButtonOf(screen.Box).IsVisible);
             Assert.Empty(screen.Box.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Text == scene.Tree.SearchMatchCount.ToString()));
             var field = new Rect(screen.Box.Field.TranslatePoint(default, screen.Window)!.Value, screen.Box.Field.Bounds.Size);
-            var clear = new Rect(screen.Box.Clear.TranslatePoint(default, screen.Window)!.Value, screen.Box.Clear.Bounds.Size);
+            var clear = new Rect(TreeLook.ClearButtonOf(screen.Box).TranslatePoint(default, screen.Window)!.Value, TreeLook.ClearButtonOf(screen.Box).Bounds.Size);
             Assert.InRange(clear.Left, field.Left, field.Right);
             Assert.InRange(clear.Right, field.Left, field.Right + 0.5);
             Assert.Equal(field.Center.Y, clear.Center.Y, 0.51);
@@ -131,7 +131,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.Equal(string.Empty, scene.Tree.SearchText);
             Assert.True(screen.Input.IsFocused);
-            Assert.False(screen.Box.Clear.IsVisible);
+            Assert.False(TreeLook.ClearButtonOf(screen.Box).IsVisible);
 
             screen.Window.Press(PhysicalKey.Escape);
 
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(string.Empty, scene.Tree.SearchText);
             Assert.False(screen.Input.IsFocused);
             Assert.True(screen.View.IsKeyboardFocusWithin);
-            Assert.False(screen.Box.Clear.IsVisible);
+            Assert.False(TreeLook.ClearButtonOf(screen.Box).IsVisible);
         }
 
         // The search puts the cursor on the first match.
@@ -280,7 +280,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var (screen, scene) = Show();
             Search(screen, "Layer");
 
-            screen.Window.Click(screen.Box.Clear);
+            screen.Window.Click(TreeLook.ClearButtonOf(screen.Box));
             screen.Window.Settle();
 
             Assert.Equal(string.Empty, scene.Tree.SearchText);
@@ -300,7 +300,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.False(layers.IsExpanded);
             var cursor = scene.Tree.CursorNode!;
 
-            screen.Window.Click(screen.Box.Clear);
+            screen.Window.Click(TreeLook.ClearButtonOf(screen.Box));
             screen.Window.Settle();
 
             Assert.All(TreeWalk.ParentsOf(cursor), parent => Assert.True(parent.IsExpanded));
@@ -324,7 +324,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Window.Settle();
 
             if (byButton)
-                screen.Window.Click(screen.Box.Clear);
+                screen.Window.Click(TreeLook.ClearButtonOf(screen.Box));
             else
                 screen.Window.Press(PhysicalKey.Escape);
             screen.Window.Settle();
@@ -349,7 +349,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.False(screen.Input.IsFocused);
             Assert.Equal("Layer", scene.Tree.SearchText);
-            Assert.True(screen.Box.Clear.IsVisible);
+            Assert.True(TreeLook.ClearButtonOf(screen.Box).IsVisible);
         }
 
         // ---------------------------------------------------------------- no search during a drag
@@ -368,7 +368,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.True(changes > 0);
             Assert.False(scene.Tree.FocusSearchCommand.CanExecute(null));
             Assert.True(screen.Input.IsReadOnly);
-            Assert.False(screen.Box.Clear.IsEffectivelyEnabled);
+            Assert.False(TreeLook.ClearButtonOf(screen.Box).IsEffectivelyEnabled);
             screen.Input.Focus();
             screen.Window.KeyTextInput("x");
             screen.Window.Settle();

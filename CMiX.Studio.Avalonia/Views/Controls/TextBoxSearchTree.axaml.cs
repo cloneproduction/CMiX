@@ -30,7 +30,6 @@ namespace CMiX.Studio.Avalonia.Views.Controls
 
         // For the tests.
         internal TextBoxSearch Field => searchField;
-        internal Button Clear => searchField.GetVisualDescendants().OfType<Button>().First(button => button.Name == TextBoxSearch.ClearPartName);
 
         protected override void OnDataContextChanged(EventArgs e)
         {

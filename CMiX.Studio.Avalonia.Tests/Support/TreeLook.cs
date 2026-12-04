@@ -12,6 +12,7 @@ using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Search;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
@@ -40,5 +41,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         public static Color TextOf(RowTree row) => ColorOf(row.NameText.Foreground);
 
         public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
+
+        public static Button ClearButtonOf(TextBoxSearchTree box) =>
+            box.Field.GetVisualDescendants().OfType<Button>().First(button => button.Name == TextBoxSearch.ClearPartName);
     }
 }
