@@ -47,7 +47,8 @@ shader CMiXNoiseHash
     {
         int3 i = int3(floor(p));
         float3 f = p - floor(p);
-        float3 u = f * f * (3 - 2 * f);
+        // The quintic fade of the old valueNoise.
+        float3 u = f * f * f * (f * (f * 6 - 15) + 10);
         float slice0 = lerp(lerp(Hash3(i, seed), Hash3(i + int3(1, 0, 0), seed), u.x),
                             lerp(Hash3(i + int3(0, 1, 0), seed), Hash3(i + int3(1, 1, 0), seed), u.x), u.y);
         float slice1 = lerp(lerp(Hash3(i + int3(0, 0, 1), seed), Hash3(i + int3(1, 0, 1), seed), u.x),
