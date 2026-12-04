@@ -6,9 +6,9 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Menus;
 using CMiX.UI.Popups;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 

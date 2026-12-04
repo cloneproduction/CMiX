@@ -18,8 +18,8 @@ using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.ViewModels;
-using CMiX.UI.Interaction;
 using CMiX.UI.Themes;
+using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Studio.Avalonia
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia
             }
         }
 
-        private static CMiX.UI.Interaction.IValueDrag? BeginDragOf(object? value)
+        private static CMiX.UI.Values.IValueDrag? BeginDragOf(object? value)
         {
             if (value is not IDraggable draggable) return null;
 
@@ -129,7 +129,7 @@ namespace CMiX.Studio.Avalonia
         }
 
         // Gives the drag of a Core value to a value editor of CMiX.UI.
-        private sealed class ValueDragOfEditor : CMiX.UI.Interaction.IValueDrag
+        private sealed class ValueDragOfEditor : CMiX.UI.Values.IValueDrag
         {
             private readonly CMiX.Core.IValueDrag _drag;
 

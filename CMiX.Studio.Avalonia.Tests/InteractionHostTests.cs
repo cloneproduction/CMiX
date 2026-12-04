@@ -1,7 +1,7 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core;
 using CMiX.Core.BaseControls;
-using CMiX.UI.Interaction;
+using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Studio.Avalonia.Tests.Support;

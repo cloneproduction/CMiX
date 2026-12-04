@@ -12,8 +12,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 

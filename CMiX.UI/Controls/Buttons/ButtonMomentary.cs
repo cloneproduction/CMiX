@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.UI.Menus;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Buttons
 {

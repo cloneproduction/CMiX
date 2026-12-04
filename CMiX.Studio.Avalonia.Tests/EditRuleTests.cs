@@ -15,7 +15,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The parts of a value drag: the cursor wrap and the undo step of the drag.
         private static readonly string[] DragParts = { "new DragCursorWrap(", "InteractionHost.BeginDrag(" };
 
-        private static readonly string[] DragUsers = { "CMiX.UI/Drag/DragGesture.cs" };
+        private static readonly string[] DragUsers = { "CMiX.UI/Values/DragGesture.cs" };
 
         // The press rule of a typing mode: a left press outside commits, a right press cancels.
         private const string TypingPart = "PressEndsMode.Start(";

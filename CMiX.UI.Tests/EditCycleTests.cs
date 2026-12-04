@@ -10,6 +10,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Panels;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests

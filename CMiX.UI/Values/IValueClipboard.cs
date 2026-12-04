@@ -3,7 +3,7 @@
 
 using System.Threading.Tasks;
 
-namespace CMiX.UI.Controls.Number
+namespace CMiX.UI.Values
 {
     // The clipboard of the Copy and Paste rows of ValueMenu. By default it is the clipboard of the system.
     internal interface IValueClipboard

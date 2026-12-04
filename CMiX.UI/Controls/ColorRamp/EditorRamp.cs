@@ -14,9 +14,9 @@ using Avalonia.Styling;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Drag;
 using CMiX.UI.Menus;
 using CMiX.UI.Themes;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.ColorRamp
 {

@@ -3,7 +3,7 @@
 
 using System;
 
-namespace CMiX.UI.Interaction
+namespace CMiX.UI.Values
 {
     // The handle of a value drag. Dispose ends the drag and keeps the value. Cancel puts back the value of the start.
     public interface IValueDrag : IDisposable

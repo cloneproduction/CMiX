@@ -9,6 +9,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using CMiX.UI.Drag;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.ColorPicker
 {

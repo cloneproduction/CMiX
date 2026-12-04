@@ -5,9 +5,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CMiX.UI.Drag;
 using CMiX.UI.Interaction;
 
-namespace CMiX.UI.Drag
+namespace CMiX.UI.Values
 {
     // The drag of a value control from the press to the end: the drag start, the cursor wrap, the undo handle,
     // the right press that cancels and the cursor that goes back. One instance for each press.

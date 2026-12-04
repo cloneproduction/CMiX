@@ -5,7 +5,7 @@ using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
-using CMiX.UI.Controls.Number;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Converters
 {

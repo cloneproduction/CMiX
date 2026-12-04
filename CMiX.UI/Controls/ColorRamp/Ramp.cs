@@ -6,8 +6,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Media;
-using CMiX.UI.Controls.Number;
 using CMiX.UI.Themes;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.ColorRamp
 {

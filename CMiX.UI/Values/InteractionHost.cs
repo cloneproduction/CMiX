@@ -3,7 +3,7 @@
 
 using System;
 
-namespace CMiX.UI.Interaction
+namespace CMiX.UI.Values
 {
     // The value editors hand the value they drag to the application through this host. Without a handler nothing opens.
     public static class InteractionHost

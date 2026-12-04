@@ -10,6 +10,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.UI.Interaction;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Number
 {

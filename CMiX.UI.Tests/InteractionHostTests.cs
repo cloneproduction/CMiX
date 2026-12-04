@@ -7,8 +7,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
-using CMiX.UI.Interaction;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests

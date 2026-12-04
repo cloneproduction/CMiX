@@ -8,10 +8,10 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using CMiX.UI.Controls.Number;
 using CMiX.UI.Converters;
 using CMiX.UI.Interaction;
 using CMiX.UI.Menus;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Texts
 {

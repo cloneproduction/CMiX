@@ -6,7 +6,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Markup.Xaml;
-using CMiX.UI.Mathematics;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Converters
 {

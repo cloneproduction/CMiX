@@ -3,8 +3,9 @@
 
 using System.Globalization;
 using Avalonia.Media;
+using CMiX.UI.Controls.Number;
 
-namespace CMiX.UI.Controls.Number
+namespace CMiX.UI.Values
 {
     // The text of a number: Format for Copy and Paste, FormatDisplay for the editor, TryParse for both.
     internal static class ValueText

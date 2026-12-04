@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Input;
 
-namespace CMiX.UI.Drag
+namespace CMiX.UI.Values
 {
     // The control that a DragGesture drags. The points and the moves are in the units of the area of the gesture.
     internal interface IDragTarget

@@ -5,8 +5,8 @@ using System;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
-using CMiX.UI.Controls.Number;
 using CMiX.UI.Menus;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Toggles
 {

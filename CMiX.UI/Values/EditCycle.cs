@@ -7,7 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.Controls.Number
+namespace CMiX.UI.Values
 {
     // Tab and Shift+Tab in an edit box move the edit mode to the next or the previous value editor.
     // The loop is the nearest parent with EditCycle.IsLoop. Without one, Tab only commits the value.

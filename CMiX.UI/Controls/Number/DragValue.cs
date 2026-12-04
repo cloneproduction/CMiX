@@ -12,8 +12,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Wheel;
-using CMiX.UI.Drag;
 using CMiX.UI.Menus;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Number
 {
