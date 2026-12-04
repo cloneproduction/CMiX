@@ -40,7 +40,7 @@ shader CMiXGrain_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
         if (amount == 0)
             return src;
 
-        float seed = clamp(Seed.Compute(), 0, 65535);
+        float seed = Seed.Compute();
         int2 grain = int2(floor(cuv * CompositionResolution / max(Size.Compute(), 1e-3)));
         float3 encoded = ToPerceptual(src.rgb) + amount * GrainValues(grain, seed);
         return float4(ToLinear(encoded), src.a);

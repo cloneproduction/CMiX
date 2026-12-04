@@ -41,7 +41,7 @@ shader CMiXSpread_TextureFX : CMiXFilterBase, CMiXNoiseHash
     // A random number for copy i from Seed only, so it is the same for every pixel and on every machine. k picks one of two numbers.
     float TapHash(int i, int k)
     {
-        return Hash(int2(i, k), float(clamp(Seed, 0, 65535)));
+        return Hash(int2(i, k), Seed);
     }
 
     // The fold of the copies. The alpha of the result is the alpha of the fold.

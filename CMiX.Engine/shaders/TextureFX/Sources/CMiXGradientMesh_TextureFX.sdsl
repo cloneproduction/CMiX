@@ -68,7 +68,7 @@ shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpac
     float4 Core(float2 cuv)
     {
         float time = Time.Compute();
-        float seed = clamp(Seed.Compute(), 0, 65535);
+        float seed = Seed.Compute();
         float aspect = Aspect().x;
 
         // The position from the composition center, in parts of the composition.

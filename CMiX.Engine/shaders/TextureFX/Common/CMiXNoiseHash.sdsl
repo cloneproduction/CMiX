@@ -3,6 +3,7 @@ shader CMiXNoiseHash
     // An integer hash of a point in space and time: the same bits on every machine.
     float Hash3(int3 p, float seed)
     {
+        seed = clamp(seed, 0, 65535);
         uint h = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(p.z) * 2798796415u ^ uint(seed * 65536);
         h = (h ^ (h >> 16)) * 2246822519u;
         return float(h ^ (h >> 13)) / 4294967295.0;

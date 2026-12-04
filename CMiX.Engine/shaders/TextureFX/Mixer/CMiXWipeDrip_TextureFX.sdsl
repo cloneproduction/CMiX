@@ -52,7 +52,7 @@ shader CMiXWipeDrip_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
 
         // The noise lags the edge per place across the wipe, so the edge drips. The travel grows by Noise.
         float noise = max(Noise.Compute(), 0);
-        float lag = noise * ValueNoise(float2(dot(p, across) * NoiseScale.Compute(), 0), float(clamp(Seed, 0, 65535)));
+        float lag = noise * ValueNoise(float2(dot(p, across) * NoiseScale.Compute(), 0), Seed);
         float travel = along + lag;
         float span = extent + noise;
         float invert = Invert.Compute();

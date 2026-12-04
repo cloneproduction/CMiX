@@ -51,7 +51,7 @@ shader CMiXWipe_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
         {
             case 1:  return Sweep(along - stripe * floor(along / stripe), stripe, fader, softness, invert);                   // Blind
             case 2:  return Sweep(length(p - center), length(abs(center) + 0.5 * Aspect()), fader, softness, invert);        // Circle
-            case 3:  return Sweep(Hash(CompositionTexel(), float(clamp(Seed, 0, 65535))), 1, fader, softness, invert);       // Dissolve
+            case 3:  return Sweep(Hash(CompositionTexel(), Seed), 1, fader, softness, invert);       // Dissolve
             case 4:  return Sweep(saturate(Mask.Compute()), 1, fader, softness, invert);                                     // Mask
             default: return Sweep(along, extent, fader, softness, invert);                                                   // Linear
         }

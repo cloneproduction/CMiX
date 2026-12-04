@@ -58,7 +58,7 @@ shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
     // The colors are levels: the three lerps run on encoded values. The shade is light: it multiplies the linear color.
     float4 Core(float2 cuv)
     {
-        float seed = clamp(Seed.Compute(), 0, 65535);
+        float seed = Seed.Compute();
         float time = Time.Compute();
         float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
 

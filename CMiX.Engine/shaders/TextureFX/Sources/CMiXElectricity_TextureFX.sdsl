@@ -60,7 +60,7 @@ shader CMiXElectricity_TextureFX : CMiXSourceBase, CMiXNoiseHash
     // The glow is light: it mixes the two colors in linear light, and a glow above 1 adds more light of ColorB.
     float4 Core(float2 cuv)
     {
-        float seed = clamp(Seed.Compute(), 0, 65535);
+        float seed = Seed.Compute();
         float time = Time.Compute();
 
         // The position from the composition center, in parts of the composition width and height.

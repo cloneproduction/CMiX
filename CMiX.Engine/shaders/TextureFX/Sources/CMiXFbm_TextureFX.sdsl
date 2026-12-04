@@ -59,7 +59,7 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
     // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
     float4 Core(float2 cuv)
     {
-        float seed = clamp(Seed.Compute(), 0, 65535);
+        float seed = Seed.Compute();
         float3 p = float3(cuv * Aspect() * Scale.Compute() + Offset.Compute(), Time.Compute());
         float n = Fbm(p, seed, Kind, clamp(Octaves, 1, MaxOctaves), Lacunarity.Compute(), max(Gain.Compute(), 0), saturate(Ridged.Compute()));
         n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());

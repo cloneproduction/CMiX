@@ -81,7 +81,7 @@ shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMa
     // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
     float4 Core(float2 cuv)
     {
-        float seed = clamp(Seed.Compute(), 0, 65535);
+        float seed = Seed.Compute();
         float2 p = cuv * Aspect() * Scale.Compute() + Offset.Compute();
         float n = VoronoiseValue(p, seed);
         n = saturate((n - 0.5) * Contrast.Compute() + 0.5 + Bias.Compute());

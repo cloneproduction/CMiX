@@ -31,7 +31,7 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
         uint width, height;
         NoiseMap.GetDimensions(width, height);
         if (width == 0 || height == 0)
-            return Hash(CompositionTexel(), float(clamp(Seed, 0, 65535)));
+            return Hash(CompositionTexel(), Seed);
 
         float3 c = NoiseMap.SampleLevel(LinearClamp, MirrorInside(cuv * Frequency.Compute()), 0).rgb;
         return frac(9 * Luma(ToPerceptual(c)));

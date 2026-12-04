@@ -63,7 +63,7 @@ shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpace
     // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
     float4 Core(float2 cuv)
     {
-        float seed = clamp(Seed.Compute(), 0, 65535);
+        float seed = Seed.Compute();
         int octaves = clamp(Octaves, 1, MaxOctaves);
         float lacunarity = Lacunarity.Compute();
         float gain = max(Gain.Compute(), 0);
