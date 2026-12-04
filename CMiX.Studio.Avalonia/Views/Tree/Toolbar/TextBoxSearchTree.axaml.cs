@@ -4,6 +4,7 @@
 using System;
 using System.Linq;
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Avalonia.Input;
@@ -32,11 +33,27 @@ namespace CMiX.Studio.Avalonia.Views
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
+            Watch(DataContext as ProjectTree);
+        }
 
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Watch(DataContext as ProjectTree);
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            Watch(null);
+        }
+
+        private void Watch(ProjectTree? tree)
+        {
             if (watched != null)
                 watched.SearchFocusRequested -= OnSearchFocusRequested;
 
-            watched = DataContext as ProjectTree;
+            watched = tree;
             if (watched != null)
                 watched.SearchFocusRequested += OnSearchFocusRequested;
         }

@@ -105,6 +105,21 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Detach_FromTheWindow_StopsTheSearchFocus()
+        {
+            var (screen, scene) = Show();
+            scene.Tree.SearchText = "Layer";
+            screen.Window.Settle();
+            screen.Input.SelectionStart = screen.Input.SelectionEnd = 0;
+            ((Panel)screen.Box.Parent!).Children.Remove(screen.Box);
+
+            scene.Tree.FocusSearch();
+            screen.Window.Settle();
+
+            Assert.Equal(screen.Input.SelectionStart, screen.Input.SelectionEnd);
+        }
+
+        [AvaloniaFact]
         public void Escape_InTheField_ClearsTheTextThenGivesTheFocusBackToTheTree()
         {
             var (screen, scene) = Show();
