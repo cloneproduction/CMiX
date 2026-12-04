@@ -46,7 +46,7 @@ shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
         float amplitude = 1;
         for (int octave = 0; octave < 4; octave++)
         {
-            float n = ValueNoise(p, seed, 0);
+            float n = ValueNoise(p, seed);
             sum += amplitude * n * n;
             p *= 2;
             amplitude *= 0.5;

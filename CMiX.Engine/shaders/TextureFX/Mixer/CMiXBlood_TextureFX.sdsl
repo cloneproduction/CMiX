@@ -46,7 +46,7 @@ shader CMiXBlood_TextureFX : CMiXMixerBase, CMiXNoiseHash, CMiXWipeSweep
         float extent = abs(c) * Aspect().x + abs(s);
         float along = dot(p, float2(c, s)) + extent * 0.5;
 
-        float noise = ValueNoise(float2(dot(p, float2(-s, c)) * NoiseScale.Compute(), 0), float(clamp(Seed, 0, 65535)), 0);
+        float noise = ValueNoise(float2(dot(p, float2(-s, c)) * NoiseScale.Compute(), 0), float(clamp(Seed, 0, 65535)));
         float progress = saturate(fader * (1 + max(Drip.Compute(), 0) * noise));
         float share = Sweep(along, extent, progress, Softness.Compute(), invert);
 

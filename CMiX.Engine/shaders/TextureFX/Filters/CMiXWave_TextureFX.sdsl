@@ -75,7 +75,7 @@ shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
     {
         float t = frequency * position - phase;
         if (noise != 0)
-            t += noise * (2 * ValueNoise(float2(position * noiseScale, 0), seed, 0) - 1);
+            t += noise * (2 * ValueNoise(float2(position * noiseScale, 0), seed) - 1);
         return Shape(t, sharpness, peak);
     }
 

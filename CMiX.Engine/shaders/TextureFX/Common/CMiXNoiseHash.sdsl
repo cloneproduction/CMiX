@@ -1,18 +1,22 @@
 shader CMiXNoiseHash
 {
-    // An integer hash: the same bits on every machine. Seed it with CompositionTexel() or a cell index.
-    float Hash(int2 p, float seed)
+    // An integer hash of a point in space and time: the same bits on every machine.
+    float Hash3(int3 p, float seed)
     {
-        uint h = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(seed * 65536);
+        uint h = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(p.z) * 2798796415u ^ uint(seed * 65536);
         h = (h ^ (h >> 16)) * 2246822519u;
         return float(h ^ (h >> 13)) / 4294967295.0;
     }
 
-    // p in composition space, for example cuv * Scale. The cell corners are integer, so they hash the same everywhere.
-    // time is the shared time pin, never a local clock.
-    float ValueNoise(float2 p, float seed, float time)
+    // An integer hash: the same bits on every machine. Seed it with CompositionTexel() or a cell index.
+    float Hash(int2 p, float seed)
     {
-        p += time;
+        return Hash3(int3(p, 0), seed);
+    }
+
+    // p in composition space, for example cuv * Scale. The cell corners are integer, so they hash the same everywhere.
+    float ValueNoise(float2 p, float seed)
+    {
         float2 f = frac(p);
         float2 u = f * f * (3 - 2 * f);
         int2 i = int2(floor(p));
@@ -33,14 +37,6 @@ shader CMiXNoiseHash
 
     // The most octaves of Fbm.
     static const int MaxOctaves = 8;
-
-    // An integer hash of a point in space and time: the same bits on every machine. z 0 gives the value of Hash.
-    float Hash3(int3 p, float seed)
-    {
-        uint h = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(p.z) * 2798796415u ^ uint(seed * 65536);
-        h = (h ^ (h >> 16)) * 2246822519u;
-        return float(h ^ (h >> 13)) / 4294967295.0;
-    }
 
     // A value noise from 0 to 1. p.xy in composition space, p.z is the shared time pin. The cell corners are integer.
     float ValueNoise3(float3 p, float seed)

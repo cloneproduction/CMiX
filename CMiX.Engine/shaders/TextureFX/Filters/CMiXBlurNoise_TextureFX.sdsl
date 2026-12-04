@@ -55,7 +55,7 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
     {
         p.x += 0.1 * sin(time + 2 * p.y);
         p.y += 0.1 * sin(time + 2 * p.x);
-        float angle = ValueNoise(p * size + sin(0.1 * time), 0, 0) * TwoPi - time;
+        float angle = ValueNoise(p * size + sin(0.1 * time), 0) * TwoPi - time;
         return float2(cos(angle), sin(angle));
     }
 
