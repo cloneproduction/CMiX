@@ -105,14 +105,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public IReadOnlyList<TreeAdd> TargetAdds => targetAdds;
 
-        private TargetPlace? PlaceOfTarget()
-        {
-            if (TargetNode is not { Owner: { } list, Item: { } item })
-                return null;
-
-            var index = list.ManagerData.Items.IndexOf(item);
-            return index < 0 ? null : new TargetPlace(list, item, index);
-        }
+        private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
 
         void TreeNodeHost.ListChanged()
         {

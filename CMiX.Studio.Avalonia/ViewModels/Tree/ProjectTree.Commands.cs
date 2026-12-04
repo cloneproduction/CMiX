@@ -27,19 +27,19 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
         private void MoveItemUp()
         {
             if (PlaceOfTarget() is { } place)
-                edit.MoveUp(place);
+                ListEdit.MoveItemUp(place);
         }
 
-        private bool CanMoveItemUp() => PlaceOfTarget() is { } place && edit.CanMoveUp(place);
+        private bool CanMoveItemUp() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemUp(place);
 
         [RelayCommand(CanExecute = nameof(CanMoveItemDown))]
         private void MoveItemDown()
         {
             if (PlaceOfTarget() is { } place)
-                edit.MoveDown(place);
+                ListEdit.MoveItemDown(place);
         }
 
-        private bool CanMoveItemDown() => PlaceOfTarget() is { } place && edit.CanMoveDown(place);
+        private bool CanMoveItemDown() => PlaceOfTarget() is { } place && ListEdit.CanMoveItemDown(place);
 
         [RelayCommand(CanExecute = nameof(HasTargetPlace))]
         private void RemoveItem()

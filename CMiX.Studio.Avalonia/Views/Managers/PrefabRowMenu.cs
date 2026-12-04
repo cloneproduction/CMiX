@@ -13,6 +13,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
+using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.String;
@@ -44,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private const string CardMenuKey = "card";
 
         private readonly Func<TextBoxEditable?> _nameBox;
-        private readonly Func<(PrefabManager Manager, IControl Item)?> _target;
+        private readonly Func<TargetPlace?> _target;
         private readonly IReadOnlyList<RowMenuAdd> _adds;
         private readonly AddMenuRow? _addRow;
         private readonly Func<string, KeyGesture?>? _gestureOf;
@@ -60,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         private ContextMenu? _menu;
         private AddPanelHover? _hover;
 
-        private PrefabRowMenu(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<(PrefabManager Manager, IControl Item)?> target,
+        private PrefabRowMenu(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
                               IReadOnlyList<RowMenuAdd> adds, Func<string>? title, AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             _nameBox = nameBox;
@@ -144,7 +145,7 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
         // Makes the menu of a row that is not in a list box, such as a row of the project tree. The target says which item
         // the menu acts on, and in which list it is. The adds are the rows at the top. The title is the first line of the menu.
-        public static ContextMenu Create(Control row, RowMenuKind kind, Func<(PrefabManager Manager, IControl Item)?> target,
+        public static ContextMenu Create(Control row, RowMenuKind kind, Func<TargetPlace?> target,
                                          IReadOnlyList<RowMenuAdd> adds, Func<string> title, Func<TextBoxEditable?>? nameBox = null,
                                          AddMenuRow? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
@@ -260,9 +261,9 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             foreach (var (row, command) in _shortcutRows)
                 row.InputGesture = _gestureOf(command);
         }
-        private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", (manager, item) => manager.DuplicateItem(item)), "List.Duplicate");
+        private void Duplicate() => ShowShortcut(Row(DuplicateId, "Duplicate", "Duplicate", place => place.List.DuplicateItem(place.Item)), "List.Duplicate");
 
-        private void Rename() => _renameRow = ShowShortcut(Row(RenameId, "Rename", "Rename", (_, _) =>
+        private void Rename() => _renameRow = ShowShortcut(Row(RenameId, "Rename", "Rename", _ =>
         {
             if (_nameBox() is { } nameBox)
                 nameBox.IsEditing = true;
@@ -270,17 +271,17 @@ namespace CMiX.Studio.Avalonia.Views.Managers
 
         private void Moves()
         {
-            _towardsTheStart.Add(ShowShortcut(Row(MoveUpId, "Move Up", "ArrowUp", (manager, item) => MoveBy(manager, item, -1)), "List.MoveUp"));
-            _towardsTheEnd.Add(ShowShortcut(Row(MoveDownId, "Move Down", "ArrowDown", (manager, item) => MoveBy(manager, item, 1)), "List.MoveDown"));
-            _towardsTheStart.Add(Row(MoveToTopId, "Move To Top", "MoveToTop", (manager, item) => manager.MoveItemTo(item, 0)));
-            _towardsTheEnd.Add(Row(MoveToBottomId, "Move To Bottom", "MoveToBottom", (manager, item) => manager.MoveItemTo(item, manager.ManagerData.Items.Count - 1)));
+            _towardsTheStart.Add(ShowShortcut(Row(MoveUpId, "Move Up", "ArrowUp", ListEdit.MoveItemUp), "List.MoveUp"));
+            _towardsTheEnd.Add(ShowShortcut(Row(MoveDownId, "Move Down", "ArrowDown", ListEdit.MoveItemDown), "List.MoveDown"));
+            _towardsTheStart.Add(Row(MoveToTopId, "Move To Top", "MoveToTop", ListEdit.MoveItemToTop));
+            _towardsTheEnd.Add(Row(MoveToBottomId, "Move To Bottom", "MoveToBottom", ListEdit.MoveItemToBottom));
         }
 
         private void Remove(string header) =>
-            MenuAnchor.SetReplacesData(ShowShortcut(Row(RemoveId, header, "Remove", (manager, item) => manager.RemoveItem(item)), "List.Remove"), true);
+            MenuAnchor.SetReplacesData(ShowShortcut(Row(RemoveId, header, "Remove", place => place.List.RemoveItem(place.Item)), "List.Remove"), true);
 
         private void RemoveEverywhere(string header) =>
-            MenuAnchor.SetReplacesData(Row(RemoveEverywhereId, header, "Remove", (manager, item) => manager.RemoveEverywhere(item)), true);
+            MenuAnchor.SetReplacesData(Row(RemoveEverywhereId, header, "Remove", place => place.List.RemoveEverywhere(place.Item)), true);
 
         private void Line() => _builder.Line();
 
@@ -322,13 +323,17 @@ namespace CMiX.Studio.Avalonia.Views.Managers
             };
         }
 
-        private MenuItem Row(string id, string header, string icon, Action<PrefabManager, IControl> action)
+        private MenuItem Row(string id, string header, string icon, Action<TargetPlace> action)
         {
             Action run = () =>
             {
                 if (Target() is not { } target) return;
-                // Posted so the popup closes before the bound list changes.
-                Dispatcher.UIThread.Post(() => action(target.Manager, target.Item));
+                // Posted so the popup closes before the bound list changes. The place of the item is read again then.
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (TargetPlace.Of(target.List, target.Item) is { } place)
+                        action(place);
+                });
             };
             var row = Iconed(_builder.Action(id, header, run), icon);
             _runs[row] = run;
@@ -345,18 +350,10 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         }
 
         // The item of a row of a list, and the manager of the list.
-        private static (PrefabManager Manager, IControl Item)? ListTarget(Control row) =>
-            row.DataContext is IControl item && row.FindAncestorOfType<ItemsControl>()?.DataContext is PrefabManager manager
-                ? (manager, item)
-                : null;
+        private static TargetPlace? ListTarget(Control row) =>
+            TargetPlace.Of(row.FindAncestorOfType<ItemsControl>()?.DataContext as PrefabManager, row.DataContext as IControl);
 
-        private (PrefabManager Manager, IControl Item)? Target() => _target();
-
-        private static void MoveBy(PrefabManager manager, IControl item, int step)
-        {
-            var index = manager.ManagerData.Items.IndexOf(item);
-            if (index >= 0) manager.MoveItemTo(item, index + step);
-        }
+        private TargetPlace? Target() => _target();
 
         private void RefreshRows()
         {
@@ -375,13 +372,11 @@ namespace CMiX.Studio.Avalonia.Views.Managers
         // A move row that cannot move the item is disabled.
         private void RefreshMoveRows()
         {
-            var target = Target();
-            var index = target is { } t ? t.Manager.ManagerData.Items.IndexOf(t.Item) : -1;
-            var last = target is { } l ? l.Manager.ManagerData.Items.Count - 1 : -1;
+            var place = Target();
             foreach (var row in _towardsTheStart)
-                row.IsEnabled = index > 0;
+                row.IsEnabled = place != null && ListEdit.CanMoveItemUp(place);
             foreach (var row in _towardsTheEnd)
-                row.IsEnabled = index >= 0 && index < last;
+                row.IsEnabled = place != null && ListEdit.CanMoveItemDown(place);
         }
     }
 }

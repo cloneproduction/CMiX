@@ -6,5 +6,19 @@ using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree
 {
-    public sealed record TargetPlace(PrefabManager List, IControl Item, int Index);
+    public sealed record TargetPlace(PrefabManager List, IControl Item, int Index)
+    {
+        // The place of the item in the list, or null when the list does not hold the item.
+        public static TargetPlace? Of(PrefabManager? list, IControl? item)
+        {
+            if (list == null || item == null)
+                return null;
+
+            var index = list.ManagerData.Items.IndexOf(item);
+            if (index < 0)
+                return null;
+
+            return new TargetPlace(list, item, index);
+        }
+    }
 }

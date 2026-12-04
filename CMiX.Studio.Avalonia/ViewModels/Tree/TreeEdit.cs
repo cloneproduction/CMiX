@@ -14,15 +14,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree
 
         public TreeEdit(UndoManager undoManager) => this.undoManager = undoManager;
 
-        public bool CanMoveUp(TargetPlace place) => place.Index > 0;
-
-        public bool CanMoveDown(TargetPlace place) => place.Index < place.List.ManagerData.Items.Count - 1;
-
         public void Duplicate(TargetPlace place) => place.List.DuplicateItem(place.Item);
-
-        public void MoveUp(TargetPlace place) => place.List.MoveItemTo(place.Item, place.Index - 1);
-
-        public void MoveDown(TargetPlace place) => place.List.MoveItemTo(place.Item, place.Index + 1);
 
         public void Remove(TargetPlace place) => place.List.RemoveItem(place.Item);
 
