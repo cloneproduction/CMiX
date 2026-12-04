@@ -5,13 +5,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Rendering.Cameras;
-using CMiX.Core.Rendering.Lights;
+using CMiX.Studio.Avalonia.ViewModels.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.ViewModels.Tree.Add
 {
@@ -74,12 +72,11 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Add
             return ControlFactory.StringHelper.PascalCaseToDisplay(name);
         }
 
-        public static AddEntry ContentEntryOf(Type type) =>
-            type == typeof(FullscreenQuad) ? new AddEntry(TreeAddIds.FullscreenQuad, "Fullscreen Quad")
-                : type == typeof(TextEntity) ? new AddEntry(TreeAddIds.TextEntity, "Text")
-                : type == typeof(Camera) ? new AddEntry(TreeAddIds.Camera, "Camera")
-                : type == typeof(LightEntity) ? new AddEntry(TreeAddIds.Light, "Light")
-                : new AddEntry(TreeAddIds.Entity, "Entity");
+        public static AddEntry ContentEntryOf(Type type)
+        {
+            var kind = TreeKinds.OfContent(type);
+            return new AddEntry(kind.AddId, kind.Label);
+        }
 
         private static bool IsModifierOrModulator(Type type) =>
             typeof(IModifier).IsAssignableFrom(type)

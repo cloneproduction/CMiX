@@ -135,8 +135,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Add
         private static IEnumerable<TreeGroup> HeldGroupsOf(IControl item) =>
             TreeGroup.GroupsOf(item).Where(group => group is not (LayerGroup or StructureGroup));
 
-        private static TreeCategory ContentCategoryOf(Type type) =>
-            type == typeof(Camera) ? TreeCategory.Camera : type == typeof(LightEntity) ? TreeCategory.Light : TreeCategory.Entity;
+        private static TreeCategory ContentCategoryOf(Type type) => TreeKinds.OfContent(type).Category;
 
         private static IReadOnlyList<TreeAdd> AddsOfTypes(TreeGroup group) =>
             group.AddableTypes

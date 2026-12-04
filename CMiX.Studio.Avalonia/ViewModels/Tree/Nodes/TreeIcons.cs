@@ -3,11 +3,8 @@
 
 using System;
 using CMiX.Core;
-using CMiX.Core.Compositing;
 using CMiX.Core.Modifiers;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Rendering.Cameras;
-using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 
@@ -28,20 +25,14 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
         public const string ModulatorKey = "Modulator";
 
         // A filter, a modifier or a texture has only the icon of its kind, so the Add panel shows no icon for it.
-        public static string? OfType(Type type)
-        {
-            if (type == typeof(Composition)) return CompositionKey;
-            if (type == typeof(Layer)) return LayerKey;
-            if (type == typeof(Entity)) return EntityKey;
-            if (type == typeof(FullscreenQuad)) return FullscreenQuadKey;
-            if (type == typeof(TextEntity)) return TextEntityKey;
-            if (type == typeof(Camera)) return CameraKey;
-            if (type == typeof(LightEntity)) return LightKey;
-            return null;
-        }
+        public static string? OfType(Type type) => TreeKinds.Of(type)?.IconKey;
 
-        public static string OfItem(IControl? item) =>
-            (item == null ? null : OfType(item.GetType())) ?? item switch
+        public static string OfItem(IControl? item)
+        {
+            if (item != null && OfType(item.GetType()) is { } key)
+                return key;
+
+            return item switch
             {
                 IModifier => ModifierKey,
                 IModulator => ModulatorKey,
@@ -49,6 +40,7 @@ namespace CMiX.Studio.Avalonia.ViewModels.Tree.Nodes
                 ITextureSource => TextureKey,
                 _ => EntityKey
             };
+        }
 
         public static string OfCategory(TreeCategory category) => category switch
         {
