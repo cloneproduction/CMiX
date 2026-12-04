@@ -238,6 +238,20 @@ namespace CMiX.UI.Tests
             Assert.True(screen.Menu.IsOpen);
         }
 
+        // A flyout uses one popup for each open, so the popup must keep the light dismiss that the flyout gave it.
+        [AvaloniaFact]
+        public void Close_APopupBesideARow_GivesBackItsLightDismiss()
+        {
+            var screen = ShowFlyoutBesideARow();
+            var popup = ((Control)screen.Flyout.Content!).GetVisualAncestors().OfType<OverlayPopupHost>().Select(host => host.Parent).OfType<Popup>().First();
+            Assert.False(popup.IsLightDismissEnabled);
+
+            screen.Flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(popup.IsLightDismissEnabled);
+        }
+
         // ---------------------------------------------------------------- the rename of a name
 
         private static (Window Window, TextBoxEditable Name, Button Other, Func<int> MenuRequests) ShowName()

@@ -27,6 +27,9 @@ namespace CMiX.UI.Popups
         private static readonly List<Popup> open = new();
         private static bool installed;
 
+        // The open popups whose light dismiss OutsideClick turned off. A flyout uses its popup again, so the popup gets it back at the close.
+        private static readonly List<Popup> lightDismissOff = new();
+
         // The pointer of a press that was taken. Its release is taken too.
         private static IPointer? taken;
 
@@ -42,10 +45,12 @@ namespace CMiX.UI.Popups
                 if (popup.IsOpen)
                 {
                     open.Add(popup);
-                    if (RowOf(popup) != null)
-                        popup.IsLightDismissEnabled = false;
+                    TurnOffLightDismiss(popup);
+                    return;
                 }
-                else if (wasOpen && Counts(popup, ignoreOpen: true))
+
+                GiveBackLightDismiss(popup);
+                if (wasOpen && Counts(popup, ignoreOpen: true))
                     ClosedNow(popup);
             });
             InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -177,6 +182,21 @@ namespace CMiX.UI.Popups
                 return null;
 
             return row;
+        }
+
+        private static void TurnOffLightDismiss(Popup popup)
+        {
+            if (RowOf(popup) == null || !popup.IsLightDismissEnabled)
+                return;
+
+            popup.IsLightDismissEnabled = false;
+            lightDismissOff.Add(popup);
+        }
+
+        private static void GiveBackLightDismiss(Popup popup)
+        {
+            if (lightDismissOff.Remove(popup))
+                popup.IsLightDismissEnabled = true;
         }
 
         private static bool OpensFromRowAt(Popup popup, PixelPoint point) =>
