@@ -1,4 +1,4 @@
-shader CMiXNoiseHash
+shader CMiXNoiseHash : ShaderUtils
 {
     // An integer hash of a point in space and time: the same bits on every machine.
     float Hash3(int3 p, float seed)
@@ -23,6 +23,15 @@ shader CMiXNoiseHash
         int2 i = int2(floor(p));
         return lerp(lerp(Hash(i, seed), Hash(i + int2(1, 0), seed), u.x),
                     lerp(Hash(i + int2(0, 1), seed), Hash(i + 1, seed), u.x), u.y);
+    }
+
+    // The point of the cell: a hashed center in the cell and a turn of radius 0.25 around it. It stays in the cell.
+    float2 FeaturePoint(int2 cell, float seed, float time, float jitter)
+    {
+        float2 center = float2(Hash3(int3(cell, 0), seed), Hash3(int3(cell, 1), seed)) - 0.5;
+        float angle = TwoPi * (Hash3(int3(cell, 2), seed) + time);
+        float2 turn = float2(cos(angle), sin(angle));
+        return float2(cell) + 0.5 + jitter * (0.5 * center + 0.25 * turn);
     }
 
     // The 12 edge directions of the improved Perlin noise.
