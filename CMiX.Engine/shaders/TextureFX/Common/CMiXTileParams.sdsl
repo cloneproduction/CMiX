@@ -27,7 +27,7 @@ shader CMiXTileParams
     // Composition UV to tile UV.
     float2 CompositionToTileUV(float2 compositionUV)
     {
-        return (compositionUV - TileOffset) / TileSize;
+        return (compositionUV - TileOffset) / max(TileSize, 1e-6);
     }
 
     // Tile UV to a position in composition texels.

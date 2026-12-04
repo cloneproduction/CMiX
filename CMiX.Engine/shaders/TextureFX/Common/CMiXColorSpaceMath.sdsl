@@ -7,9 +7,10 @@ shader CMiXColorSpaceMath : AddonColorUtility
         return AddonColorUtility.LinearToSRgbPrecise(float4(max(c, 0), 1)).rgb;
     }
 
+    // SRgbToLinearPrecise gives NaN for a negative channel.
     float3 ToLinear(float3 c)
     {
-        return AddonColorUtility.SRgbToLinearPrecise(float4(c, 1)).rgb;
+        return AddonColorUtility.SRgbToLinearPrecise(float4(max(c, 0), 1)).rgb;
     }
 
     // Rec.709.

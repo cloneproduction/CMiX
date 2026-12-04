@@ -67,7 +67,11 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float3 p = ToPerceptual(c);
 
         float inLow = InLow.Compute();
-        p = (p - inLow) / max(InHigh.Compute() - inLow, 1e-5);
+        // An In High below In Low inverts the range. Only a range near 0 is guarded.
+        float inRange = InHigh.Compute() - inLow;
+        if (abs(inRange) < 1e-5)
+            inRange = 1e-5;
+        p = (p - inLow) / inRange;
         p = lerp(OutLow.Compute(), OutHigh.Compute(), p);
 
         // The color pins arrive linear. The wheels encode them back to the color the user picks.
