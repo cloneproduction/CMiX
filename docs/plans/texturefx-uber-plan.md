@@ -601,3 +601,19 @@ Collected while the shader steps ran (2026-12-02). Each one is a small change of
 | 7 E | TexCoord writes R32G32B32A32_Float (a 16 bit float cannot hold a texel position at 4K); Grain defaults to a grey grain | as built |
 | 7 F | DisplaceEcho moves B by Speed times (1 - Fader) so Fader 1 gives B exactly; at a long trail the trails move slowly. The other choice is Speed at every Fader, as the old node, which breaks the exact B rule for this feedback file only | exact B |
 | 7 F | ThresholdDiscard shows B where the key is (the old node kept A there; the preset uses Invert 1); DisplaceEcho reads its map as data; Blood with Drip 0 equals Slide; WaveScrawler has no pin for the old moving pole | as built |
+
+### 5.1 Open after the simplify plan (2026-12-04)
+
+The simplify plan of the shader library is done (13 steps, 2026-12-04). These items change a picture or need a design. Each one is a question for the owner.
+
+| Item | Question |
+|---|---|
+| Polar form | CartesianToPolar, Droste, Kaleidoscope and Tunnels write their own `atan2` with four zero angles and units. One shared polar form through `CMiXPolarCoords`? |
+| Hue code | The blends Hue, Saturation, Color and Value of `CMiXBlendModes` use `RGBtoHSV` of AddonColorUtility. `RgbToHsv` of `CMiXColorSpaceMath` is a second hue code. One code changes the picture |
+| Wrap | ColorWaveShaper `Wrap` is a vector ternary, copies `CMiXGradientLookup.Repeat` (differs at a negative whole number) and shares its name with `CMiXShapeDistance.Wrap` |
+| ValueRead | Value and Max give the same number. The enum positions are pinned by a test |
+| Gradient, Electricity | Gradient lerps its alpha with `pow(n, 2.2)`; Electricity lerps linear with an overshoot. Outside the one color rule |
+| Turns | `CMiXLatticeCells` (one angle, three uses), WipeRadial `Warp` and GradientMesh `Rotation` keep an inline turn; `Turn` fits |
+| Cost only | BlurNoise with one walk and `ddx_fine`; Kuwahara with the tap weight once per sample; `CMiXLatticeCells` with a 2 by 2 search; CRT with point reads; `CMiXValueRead` with the HSV work inside the cases; BarrelBlurChroma `pow` per tap; KuwaharaSquare shared taps; the B read of a mixer when the fader does not need it; `InTex0` plus `SampleComposition` at the identity Transform |
+| Mode pins | The 23 plain int mode pins against one enum per mode (row 6.4) |
+| SPDX | The header on the `.sdsl` files: the rule names `.cs` only |
