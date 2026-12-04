@@ -602,7 +602,7 @@ A test that opens a menu at the pointer must put the pointer at the left of the 
 
 ## The project tree
 
-The tree shows the project: compositions, layers, entities, cameras, lights, textures, filters and modifiers as rows. The modulators are not rows: the inspector of their owner shows and adds them. The user selects, searches, adds, removes, moves and drags rows. The design of the view is in `docs/tree-port-plan.md`.
+The tree shows the project: compositions, layers, entities, cameras, lights, textures, filters and modifiers as rows. The modulators are not rows: the inspector of their owner shows and adds them. The user selects, searches, adds, removes, moves and drags rows.
 
 ### The two hubs
 

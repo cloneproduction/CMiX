@@ -10,7 +10,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The tokens of the tree have the values of the spec in docs/tree-port-plan.md.
+    // The tokens of the tree keep the values of the tree design.
     public class TreeTokensTests
     {
         private static Color BrushColor(string key) => Tokens.Get<ISolidColorBrush>(key).Color;
