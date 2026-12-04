@@ -157,8 +157,8 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/TexArrayBlend_CMiX_TextureFX.sdsl` | G8, per pixel | Rename only. No code change. | 0 | Yes. All array slices must be the same tile. |
 | `Filters/Texturize_CMiX_TextureFX.sdsl` | G4, grid at the tile origin | Rename only. No code change. | n/a | No, unless its input `Texture0` is a shared static texture. |
 | `Utils/SetAlpha_CMiX_TextureFX.sdsl` | G2 | CMiX copy. A graph on the `AlphaMask` pin must be tile safe. | 0 | Yes |
-| `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
-| `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | `2 ^ Blur` texels, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | `2 ^ Blur` texels, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXSetAlpha_TextureFX.sdsl` | G2 | New. The file of SetAlpha, UnPremultiply and Premultiply. Alpha From reads the same tile or a whole picture | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXKeying_TextureFX.sdsl` | G2 | New. The file of Keying_Chroma | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXColorGrading_TextureFX.sdsl` | G2 | New. The file of ColorGrading, HSCB, Vibrance, Levels, Bias and Clamp | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
@@ -267,13 +267,14 @@ The alpha of the result is the alpha of the strip. A key preset puts its matte i
 
 | Preset | Read | Low | High | Softness | Blur | Invert | Ramp | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Threshold | Luma | 0.5 | 2 | 0 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Reads the luma, not only the red channel. No `fwidth` antialiasing, so the tiles need no 2^L alignment. Softness gives a smoothstep edge in place of the linear ramp |
-| Pulse | Luma | 0.4 | 0.6 | 0.02 | 0 | 0 | `#101830` to `#FFB000` | Normal | (1, 1, 1, 1) | The band stays from 0 to 1. The old notch was negative inside the plateau and 0 outside, also when inverted |
-| Shadows | Luma | -1 | 0.33 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | A smoothstep band on encoded luma replaces the pow 4 luma weight. The curve differs |
+| Threshold | Luma | 0.5 | 2 | 0.02 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Reads the luma, not only the red channel. No `fwidth` antialiasing, so the tiles need no 2^L alignment. Softness 0.02 is the old Smooth, with a smoothstep edge in place of the linear ramp. The alpha is the strip alpha times the input alpha: the old alpha was 1 |
+| Pulse | Red | 0.5 | 1.5 | 1 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | The band stays from 0 to 1. The old notch was negative inside the plateau and 0 outside, also when inverted. Center, SlopeWidth, CenterWidth and ChannelType of the old node have no pin |
+| Pulse_Amber | Luma | 0.4 | 0.6 | 0.02 | 0 | 0 | `#101830` to `#FFB000` | Normal | (1, 1, 1, 1) | New. An amber band on dark blue, from the luma |
+| Shadows | Luma | -1 | 0.33 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | A smoothstep band on encoded luma replaces the pow 4 luma weight. The curve differs. The saturation push of the old iLerp is gone. The alpha is the strip alpha times the input alpha |
 | Midtones | Luma | 0.33 | 0.66 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | As Shadows |
 | Highlights | Luma | 0.66 | 2 | 0.15 | 0 | 0 | black to white | Multiply | (1, 1, 1, 1) | As Shadows |
-| Keying_Luma | Luma | 0.2 | 2 | 0.05 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Writes RGBA, a mask. A smoothstep replaces the linear ramp. Rec.709 luma on encoded values replaces Rec.601 |
-| Keying_Channel | Hue | 0.22 | 0.45 | 0.04 | the AlphaBlur value of the old node | 1 | (1, 1, 1, 0) to (1, 1, 1, 1) | Normal | (0, 0, 0, 1) | The matte is in the alpha of the strip, and Mix changes only the alpha. No sqrt premultiply |
+| Keying_Luma | Luma | 0.42 | 2 | 0.16 | 0 | 0 | black to white | Normal | (1, 1, 1, 1) | Writes RGBA, a mask. A smoothstep replaces the linear ramp. Rec.709 luma on encoded values replaces Rec.601. The edge runs from encoded luma 0.26 to 0.42, the old linear luma 0.055 to 0.15 |
+| Keying_Channel | The Type of the old node, Alpha by default | 0.4 | 2 | 0.2 | `AlphaBlur * log2(max R)` of the old node | 0 | (1, 1, 1, 0) to (1, 1, 1, 1) | Normal | (0, 0, 0, 1) | The matte is in the alpha of the strip, and Mix changes only the alpha. No sqrt premultiply. Blur is a mip level in place of a fraction of the mip chain. SourceAlpha of the old node has no pin |
 
 ### GradientMap
 
@@ -282,14 +283,14 @@ A value above High gives the last color of the strip, and a value below Low give
 | Preset | Read | Low | High | Blur | Ramp | Cycles | Phase | Soften | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | GradientMap | Luma | 0 | 1 | 0 | ColorA to ColorB | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the luma on linear values, and a luma above 1 gives ColorB in place of an extrapolated color |
-| Wave_Display | Luma | 0 | 1 | 0 | Background color to Wave color | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The alpha is the strip alpha times the input alpha in place of the alpha of the Wave color |
-| Colorama | Luma | 0 | 1 | 0 | the strip baked from the Colors and Positions buffers of the old node | 1 | the Phase of the old node | 0 | Normal | (1, 1, 1, 1) | One read of the strip replaces the loop over the buffers, and a luma outside the stops gives the edge color in place of transparent black |
-| Colorize | Length | 0 | 1 | 0 | A at 0, B at 0.5, C at 1 | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The alpha is the strip alpha times the input alpha in place of 1, and the read uses a clamp sampler in place of a wrapping sampler |
-| TriColor | Luma | 0 | 1 | 0 | A at 0, B at the Center value of the old node, C at 1 | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The strip is linear between the stops in place of the Smooth curve, which the old node gives only at Center 0.5 and Smooth 0.5 |
-| MapColor Luma | Luma | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the weights 0.33, 0.59 and 0.11 on linear values, which add up to 1.03 |
-| MapColor Red | Red | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The red channel gives the whole strip color in place of the red channel of the strip in the old RGBA mode |
-| MapColor Green | Green | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the green channel |
-| MapColor Blue | Blue | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the blue channel |
+| Wave_Display | Luma | 0 | 1 | 0 | Background color to Wave color | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The alpha is the strip alpha times the input alpha in place of the alpha of the Wave color. The read runs on encoded values |
+| Colorama | Luma | 0 | 1 | 0 | the strip baked from the Colors and Positions buffers of the old node | 1 | the Phase of the old node | 0 | Normal | (1, 1, 1, 1) | One read of the strip replaces the loop over the buffers, and a luma outside the stops gives the edge color in place of transparent black. The read runs on encoded values |
+| Colorize | Length | 0 | 1 | 0 | A at 0, B at 0.5, C at 1 | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The alpha is the strip alpha times the input alpha in place of 1, and the read uses a clamp sampler in place of a wrapping sampler. The read runs on encoded values |
+| TriColor | Luma | 0 | 1 | 0 | A at 0, B at the Center value of the old node, C at 1 | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The strip is linear between the stops in place of the Smooth curve, which the old node gives only at Center 0.5 and Smooth 0.5. The read runs on encoded values. SingleChannel and ClampColor of the old node have no pin |
+| MapColor Luma | Luma | `-Start / End` of the old node | `(1 - Start) / End` of the old node | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the weights 0.33, 0.59 and 0.11 on linear values, which add up to 1.03 |
+| MapColor Red | Red | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The red channel gives the whole strip color in place of the red channel of the strip in the old RGBA mode. The read runs on encoded values |
+| MapColor Green | Green | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the green channel. The read runs on encoded values |
+| MapColor Blue | Blue | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the blue channel. The read runs on encoded values |
 | MapColor Alpha | Alpha | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | As MapColor Red, for the alpha channel |
 | MapColor Hue | Hue | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The hue of the encoded color replaces the hue of the linear color, and Soften is a mip level of the strip in place of a level from the size of the view |
 | MapColor Saturation | Saturation | 0 | 1 | 0 | the strip on Input 2 of the old node | 1 | 0 | 0 | Normal | (1, 1, 1, 1) | The HSV saturation of the encoded color replaces the HSL saturation of the linear color |
@@ -302,8 +303,8 @@ The patch must check this: a default texture that the node binds has a size, and
 
 | Preset | Alpha From Space | Read | Invert | Opacity | Alpha Blend | Premultiply | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|
-| SetAlpha | Tile, a mask on Input 2 | Luma | 0 | 1 | Normal | 0 | Normal | (1, 1, 1, 1) | Rec.709 luma on encoded values replaces the HSL lightness on linear values, and Invert is 0 in place of the old default true. The old node multiplied the alpha: Alpha Blend Multiply gives the old look, Normal replaces the alpha |
-| UnPremultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | -1 | Normal | (1, 1, 1, 1) | A pixel with alpha 0 keeps its color, so it gives no division by zero |
+| SetAlpha | Tile, a mask on Input 2 | The Alpha Channel of the old node, Red by default. Value for Lightness | 0 | 1 | Normal | 0 | Normal | (1, 1, 1, 1) | The read runs on encoded values in place of linear values. The old Lightness was the max of the channels, which is Value. Invert is 0 in place of the old default true. The old node multiplied the alpha: Alpha Blend Multiply gives the old look, Normal replaces the alpha |
+| UnPremultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | -0.5 | Normal | (1, 1, 1, 1) | A pixel with alpha 0 keeps its color, so it gives no division by zero. The old Power 0.5 divided by the square root of the alpha: Premultiply -0.5 gives it |
 | Premultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | 1 | Normal | (1, 1, 1, 1) | The color is multiplied by the final alpha only when the user asks, so the layer composite gets straight alpha by default |
 
 ### Keying
@@ -314,8 +315,8 @@ distance is about 0.6 times the YUV distance of the old node.
 
 | Preset | Key Color | Luma Weight | Low | High | Softness | Invert | Despill | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Keying_Chroma | (0.05, 0.63, 0.14, 1) | 0 | 0 | 0.06 | 0.02 | 0 | 0 | Normal | (1, 1, 1, 1) | Writes the input color with the matte in the alpha in place of a one channel mask, and a smoothstep edge in an Oklab distance replaces the linear ramp in a YUV distance |
-| Keying_Chroma_Blue | (0.16, 0.31, 0.71, 1) | 0 | 0 | 0.06 | 0.02 | 0 | 0 | Normal | (1, 1, 1, 1) | As Keying_Chroma, for a blue screen |
+| Keying_Chroma | (0.05, 0.64, 0.14, 1), the linear value of the old ChromaKey (0.25, 0.82, 0.41) | 0 | 0 | 0.003 | 0.057 | 0 | 0 | Normal | (1, 1, 1, 1) | Writes the input color with the matte in the alpha in place of a one channel mask, and a smoothstep edge in an Oklab distance replaces the linear ramp in a YUV distance. The edge runs from the Oklab distance 0.003 to 0.06, the old YUV distance 0.005 to 0.1 |
+| Keying_Chroma_Blue | (0.16, 0.31, 0.71, 1) | 0 | 0 | 0.003 | 0.057 | 0 | 0 | Normal | (1, 1, 1, 1) | As Keying_Chroma, for a blue screen |
 | Keep_Color | (0, 1, 0, 1) | 0 | 0 | 0.2 | 0.05 | 1 | 0 | Normal | (1, 1, 1, 1) | New. Invert keeps the pixels near the key color and removes the rest |
 
 ### ColorGrading
@@ -330,8 +331,8 @@ Color of the old node.
 |---|---|---|
 | Vibrance | Vibrance ((the VibranceRGB of the old node) + 1) / 2 per channel: the old default (1, 1, 1) is white | The vibrance runs on encoded values around the Rec.709 luma in place of linear values. Grey is neutral, and the alpha passes through |
 | Clamp | Clip 1 | The same result as the old node at Min 0 and Max 1, and the alpha passes through. Other Min and Max values have no pin: Out Low and Out High remap, they do not clamp |
-| ColorGrading | By the Grading Function of the old node. Brightness: Out Low s, Out High 1 + s. Contrast: Contrast s. Saturation: Vibrance grey (s + 1) / 2. Hue: Hue s. Gamma: Gamma (s * C + 1) / 2. Exposure: Exposure s. Gain: Gain (s * C + 1) / 2. Lift: Lift (s * C + 1) / 2 | One node holds every function in place of one function per node. The Adjustment Weight goes: a Threshold file into Mix weights the grade per pixel. The levels run on encoded values and Exposure on linear values. Gain multiplies the encoded value: for the old linear gain, use Exposure log2(s + 1). The old operations changed the alpha, now it passes through |
-| HSCB | Hue: the Hue of the old node. Saturation: the Saturation of the old node. Contrast 2 ^ (the Contrast of the old node) - 1. Exposure: the Brightness of the old node | Brightness was a multiply by 2 ^ Brightness, which is Exposure. A linear contrast around Pivot replaces the power contrast on the length of the color vector. Saturation scales the distance from the Rec.709 luma in place of the HSV saturation. HueCycles and the saturation gamma (SaturationBalance) go: Vibrance boosts the dull colors |
+| ColorGrading | By the Grading Function of the old node. Brightness: Lift s * C + 0.5, Gain (1 + s * C) / 2. Contrast: Contrast (s + 1) * C.r - 1. Saturation: Vibrance grey (s + 1) / 2. Hue: Hue s. Gamma: Gamma (s * C + 1) / 2. Exposure: Exposure s. Gain: Gain (s * C + 1) / 2. Lift: Lift (s * C + 1) / 2 | One node holds every function in place of one function per node. Exposure drops the Color C of the old node. The hue wraps around: the old hue did not wrap. The Adjustment Weight goes: a Threshold file into Mix weights the grade per pixel. The levels run on encoded values and Exposure on linear values. Gain multiplies the encoded value: for the old linear gain, use Exposure log2(s + 1). The old operations changed the alpha, now it passes through |
+| HSCB | Hue: the Hue of the old node. Saturation: the Saturation of the old node. Contrast 2 ^ (the Contrast of the old node) - 1. Exposure: the Brightness of the old node | Brightness was a multiply by 2 ^ Brightness, which is Exposure. A linear contrast around Pivot replaces the power contrast on the length of the color vector. Saturation scales the distance from the Rec.709 luma in place of the HSV saturation. HueCycles and the saturation gamma (SaturationBalance) go: Vibrance boosts the dull colors. Exposure runs before the contrast, by the fixed order of the chain |
 | Levels | In Low, In High, Out Low and Out High: the grey value of FromBlack, FromWhite, ToBlack and ToWhite. Gamma grey 1 / (2 * the Gamma of the old node). Clip 1 for the Type Both or Top, 0 for None or Bottom | The old exponent was Gamma, so a Gamma above 1 made the image darker. The wheel uses 1 / (2 * Gamma), as Resolve. One level for the three channels replaces the levels per channel, and the alpha stays. The gamma runs after the output range in place of before it, and the clamp is at the end of the chain. A negative value decodes as 0, so None and Bottom give the same result |
 | Bias | Gamma grey ln(0.5) / (2 * ln(Amount)) per channel, for an Amount from 0 to 0.7. Amount 0.5 gives grey | A gamma curve replaces the Schlick curve x / ((1 / Amount - 2) * (1 - x) + 1). Both curves map 0.5 to Amount, the shoulders differ. The old default Amount 1 gave white, now grey is neutral. A negative Amount inverted the result: use Invert 1 |
 | Invert | Invert 1, or the Factor of the old node | Replaces the RGB mode of Invert_CMiX. The invert runs on the encoded value and decodes after it. The old mode encoded with a 2.2 gamma and wrote the inverted value without a decode, so the result was too light. InvertAlpha has no pin: the alpha passes through |
@@ -348,7 +349,7 @@ The alpha of the input passes through.
 | Dither | Levels 2, Dither 1 | The compare runs on the encoded value, and the limit is (index + 0.5) / 64 in place of index / (Threshold * 10), which reached 6.4 and made the image almost black. The 8 by 8 Bayer matrix replaces the old table, which repeated one 4 by 4 quadrant three times. Threshold has no pin: Bias moves the limit. DitherXY has no pin: Offset moves the pattern |
 | Dither PS1 | Levels 32, Bias 0, Dither 1 | The 8 by 8 Bayer matrix replaces the 4 by 4 PS1 table, and the top level is 1 in place of 248 / 255. The amplitude is one level, with no division by Threshold |
 | Posterize | Levels: the Levels of the old node + 1. Softness: the Smooth of the old node | The steps run on encoded values. One Levels for the three channels replaces the Levels per channel. The old Dithering read the tile UV, not a pixel pattern: Dither replaces it. Phase and the HSV, HSL and CMYK color spaces have no pin |
-| NoiseDithering | Levels 256, Dither 1, Dither Noise 1 | The integer hash of the composition texel replaces the sine hash of the tile pixel, so the noise is the same on every machine. One noise value for the three channels replaces one per channel. The grain exponent and the Uniform mode go. Time has no pin: Offset moves the noise |
+| NoiseDithering | Levels 256, Dither 1, Dither Noise 1 | The integer hash of the composition texel replaces the sine hash of the tile pixel, so the noise is the same on every machine. One noise value for the three channels replaces one per channel. The grain exponent and the Uniform mode go. Time has no pin: Offset moves the noise. The old output was not quantized |
 
 ### ColorMatrix
 
@@ -359,7 +360,7 @@ A row names only the pins that it sets. The other pins keep their defaults, Spac
 (1, 1, 1, 1).
 
 For the Factor f of the old Invert, each -1 of a row becomes 1 - 2f and each 1 of Offset becomes f. For Invert Hue, the
-offset is 0.5 f. InvertAlpha of the old node had no effect: the code dropped its result. Row3 (0, 0, 0, -1) with the
+offset is 0.5 f. In HSV, HSL and CMYK, and for Invert Hue, this rule lerps the component by f. InvertAlpha of the old node had no effect: the code dropped its result. Row3 (0, 0, 0, -1) with the
 Offset w 1 inverts the alpha in every space except CMYK. A matrix with an offset gives all 16 modes of the old Invert.
 
 | Preset | Pins | What the preset corrects |
@@ -1029,7 +1030,7 @@ The alpha of the input passes through. A row names only the pins that it sets. T
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| SiftHSV | Key Color: ReferenceColor of the old node. Hue Range, Saturation Range and Value Range: HueTol, SatTol and ValTol of the old node. Match Color: ReplaceMatchRefColor. Other Color: ReplaceNONmatchRefColor. A texture on Input 2 or Input 3 for SwitchMatchColTex or SwitchNONmatchColTex. Match Amount 1, Other Amount 1 | One Key Color for both sides: the old node matched the match side to ReferenceColor and the other side to RefCol, so a pixel could be in both or in none. The hue distance wraps, so a red near 0 matches a red near 1. The match runs on the encoded HSV in place of the linear HSV. The alpha of the input passes through: the old alpha was the alpha of the replacements |
+| SiftHSV | Key Color: ReferenceColor of the old node. Hue Range, Saturation Range and Value Range: HueTol, SatTol and ValTol of the old node. Match Color: the sRGB encode of ReplaceMatchRefColor. Other Color: the sRGB encode of ReplaceNONmatchRefColor. A texture on Input 2 or Input 3 for SwitchMatchColTex or SwitchNONmatchColTex. Match Amount 1, Other Amount 1 | One Key Color for both sides: the old node matched the match side to ReferenceColor and the other side to RefCol, so a pixel could be in both or in none. The hue distance wraps, so a red near 0 matches a red near 1. The match runs on the encoded HSV in place of the linear HSV. The alpha of the input passes through: the old alpha was the alpha of the replacements. The old replacement colors were raw values, shown as their sRGB encode. NONMatch of the old node has no pin |
 
 ### BackgroundSubtraction
 
@@ -1067,7 +1068,7 @@ the pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Lomograph | Kind: the Type of the old node. Effect 0.5. Color 0.6. Contrast 0.5. Level 0.5. Vignette Start 0.1. Vignette Amount 0.25. Vignette Dodge 0.1. Iterations 4 | The values are the defaults that the old file meant: its attribute `[Defaul]` has a typo, so the old node started at 0 on every pin. The vignette is centered on the composition in place of the tile. BlackWhite and the pre mix of E6C41 follow Effect: the old node applied them at full strength. A negative channel decodes as 0, and tanh takes a clamped value, so no pixel gives NaN |
+| Lomograph | Kind: the Type of the old node. Effect, Color, Contrast, Level, Vignette Start, Vignette Amount, Vignette Dodge and Iterations: the values of the old node | The old VL node has its own defaults (Effect 1), not the defaults of the old file, so each pin takes the value of the old node. The vignette is centered on the composition in place of the tile. BlackWhite and the pre mix of E6C41 follow Effect: the old node applied them at full strength. A negative channel decodes as 0, and tanh takes a clamped value, so no pixel gives NaN |
 
 ### ColorEncoderLUTZ
 
@@ -1109,7 +1110,7 @@ defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Hatch_FromTexture | The hatch texture on Input 2. Amount 1. Color and Brightness of the old node. Size `2 / Scale` of the old node (8) | The tone is the Rec.709 luma of the encoded color: the old tone was `dot(col, 0.33)` with the alpha in it. The light tones stop at the paper color: the old band extrapolated past it up to 4.5 times the color. The input is read with a clamp sampler, and the hatch repeats on the composition position in place of a Repeat sampler on the tile. The alpha passes through: the old node multiplied it by the alpha of Color |
+| Hatch_FromTexture | The hatch texture on Input 2. Amount 1. Color: the sRGB encode of the Color of the old node (0.735 for 0.5). Brightness of the old node. Size `2 / Scale` of the old node (8) | The tone is the Rec.709 luma of the encoded color: the old tone was `dot(col, 0.33)` with the alpha in it. The light tones stop at the paper color: the old band extrapolated past it up to 4.5 times the color. The input is read with a clamp sampler, and the hatch repeats on the composition position in place of a Repeat sampler on the tile. The alpha passes through: the old node multiplied it by the alpha of Color. The old Color was a raw value, shown as its sRGB encode |
 
 ### ToneMappingDrago
 
@@ -1163,7 +1164,7 @@ The alpha of the input passes through. A row names only the pins that it sets. T
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| ConvertColorSpace | By the type of the old node. GammaToLinear: Mode Decode, Curve Gamma, Gamma 2.2. SRgbToLinear and SRgbToLinearPrecise: Mode Decode, Curve SRgb. LinearToGamma: Mode Encode, Curve Gamma, Gamma 2.2. LinearToSRgb and LinearToSRgbPrecise: Mode Encode, Curve SRgb | GammaToLinear decodes with `pow(c, Gamma)` and LinearToGamma encodes with `pow(c, 1 / Gamma)`: the old code swapped the two powers, so each mode did the opposite of its name. The fast sRGB curves give the exact curve, which costs little more. The node sets no output format: the old node forced a 16 bit float output, so the patch sets a float output for an encoded result. A negative channel gives 0 in place of NaN |
+| ConvertColorSpace | By the type of the old node. GammaToLinear: Mode Decode, Curve Gamma, Gamma: the Gamma of the old node. SRgbToLinear and SRgbToLinearPrecise: Mode Decode, Curve SRgb. LinearToGamma: Mode Encode, Curve Gamma, Gamma: the Gamma of the old node. LinearToSRgb and LinearToSRgbPrecise: Mode Encode, Curve SRgb | GammaToLinear decodes with `pow(c, Gamma)` and LinearToGamma encodes with `pow(c, 1 / Gamma)`: the old code swapped the two powers, so each mode did the opposite of its name. The fast sRGB curves give the exact curve, which costs little more. The node sets no output format: the old node forced a 16 bit float output, so the patch sets a float output for an encoded result. A negative channel gives 0 in place of NaN |
 
 ### Lego
 
