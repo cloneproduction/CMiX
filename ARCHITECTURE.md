@@ -60,7 +60,7 @@ The view `Blur.axaml` in the Studio binds straight to the Core `Blur`. There is 
 |---|---|
 | Model | All 125 `...Model` records: `ProjectModel`, `CompositionModel`, `LayerModel`, `EntityModel`, `GenericValueModel<T>`, `ModulatableValueModel<T>`, `PrefabManagerModel`, `ManagerDataModel`, each filter, source, modifier and modulator model. Also `SyncOptions`, `SyncTimings`, `StreamPosition`, `PeerInfo`. |
 | Message | `MessageValueChanged`, `MessageAddItem`, `MessageRemoveItem`, `MessageMoveItem`, `MessageSelectItem`, `MessageClearSelection`, `MessageOnClick` (tests only), `MessageProjectSnapshot`, and the wrapper `MessageEnvelope` (all in `Networking/Messages/Messages.cs`). |
-| Service | `UndoManager`, `ControlFactory`, `ControlRepository`, `ControlMessenger`, `ModulatorHost` (the modulator list of one control, with the lookup and the unbinding), `MessageCollectionManagerHandler`, `ControlRegistry` (the registry of every receivable control, with `Find` by id), `AssetRepository`, the five processors (`VisibilityProcessor`, `VisibleItemsProcessor`, `UpdateOrderProcessor`, `RenderListProcessor`, `AssetListProcessor`), `ProjectSyncTarget`, `RedisSyncStore`, `OutgoingQueue`, `StreamFollower`, `SnapshotCompactor`, `Presence`, `MainloopQueue`, `EngineHost`, `WindowsCredentialStore`. |
+| Service | `UndoManager`, `ControlFactory`, `ControlRepository`, `ControlMessenger`, `ModulatorHost` (the modulator list of one control, with the lookup and the unbinding), `ListMessageApplier`, `ControlRegistry` (the registry of every receivable control, with `Find` by id), `AssetRepository`, the five processors (`VisibilityProcessor`, `VisibleItemsProcessor`, `UpdateOrderProcessor`, `RenderListProcessor`, `AssetListProcessor`), `ProjectSyncTarget`, `RedisSyncStore`, `OutgoingQueue`, `StreamFollower`, `SnapshotCompactor`, `Presence`, `MainloopQueue`, `EngineHost`, `WindowsCredentialStore`. |
 | ViewModel | None that is only a ViewModel. |
 | View | None. |
 
@@ -121,7 +121,7 @@ A click of a `CMiXButton` follows the same path: `Send` puts a `MessageValueChan
 
 ### A list changes (add, remove, move, select)
 
-The view calls a command of `PrefabManager`, for example `AddItemCommand`. `PrefabManager` makes an undo step (`AddItemUndoCommand`) with its `IItemList`, runs it and pushes it. The step calls one verb, `Insert`. `CollectionSync` implements the verb: it changes the list through `CollectionManager` (which also updates `ControlRepository`) and then sends `MessageAddItem`. `PrefabManager` gets its `IItemList` from `ItemListFactory`, which the DI binds to the messenger. On the engine, `ControlRegistry` finds the manager by its `ManagerData.ID`, and `PrefabManager.Receive` gives the message to `MessageCollectionManagerHandler`.
+The view calls a command of `PrefabManager`, for example `AddItemCommand`. `PrefabManager` makes an undo step (`AddItemUndoCommand`) with its `IItemList`, runs it and pushes it. The step calls one verb, `Insert`. `CollectionSync` implements the verb: it changes the list through `CollectionManager` (which also updates `ControlRepository`) and then sends `MessageAddItem`. `PrefabManager` gets its `IItemList` from `ItemListFactory`, which the DI binds to the messenger. On the engine, `ControlRegistry` finds the manager by its `ManagerData.ID`, and `PrefabManager.Receive` gives the message to `ListMessageApplier`.
 
 ### The way back
 

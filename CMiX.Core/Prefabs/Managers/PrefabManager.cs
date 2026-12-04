@@ -6,7 +6,6 @@ using System.Collections.Specialized;
 using System.Windows.Input;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Prefabs.Messages;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,7 +16,7 @@ namespace CMiX.Core.Prefabs.Managers
     {
         public PrefabManager(CollectionManager collection,
                              ControlFactory controlFactory,
-                             MessageCollectionManagerHandler messageHandler,
+                             ListMessageApplier messageHandler,
                              ItemListFactory listFor,
                              ControlRegistry registry,
                              GenericValue<bool> hidden,
@@ -60,7 +59,7 @@ namespace CMiX.Core.Prefabs.Managers
         }
 
         private readonly ControlFactory _controlFactory;
-        private readonly MessageCollectionManagerHandler _messageHandler;
+        private readonly ListMessageApplier _messageHandler;
         private readonly ItemListFactory _listFor;
         private readonly IItemList _list;
 
@@ -314,7 +313,7 @@ namespace CMiX.Core.Prefabs.Managers
 
         public override void Receive(IMessage message)
         {
-            if (message is not IMessageManager)
+            if (message is not IListMessage)
                 return;
             using (SuppressSending())
                 _messageHandler.Handle(Collection, message);
