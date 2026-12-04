@@ -54,7 +54,7 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     [Default(0.0f)]
     compose ComputeFloat Response;
 
-    // The color out of the shape.
+    // The color out of the shape. Its alpha multiplies the alpha of the cell, as the old nodes kept the cell alpha.
     [Color]
     [Default(0.0f, 0.0f, 0.0f, 0.0f)]
     compose ComputeColor Outside;
@@ -123,6 +123,7 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
         float coverage = saturate(1 - edge / max(Softness.Compute(), 1e-4));
 
         float4 outsideColor = Outside.Compute();
+        outsideColor.a *= color.a;
         if (coverage >= 1)
             return color;
         if (coverage <= 0)
