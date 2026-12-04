@@ -23,13 +23,12 @@ namespace CMiX.Core.Processors
         public VisibilityProcessor(ControlRepository repository)
         {
             this.repository = repository;
-
-            foreach (var prefab in repository.Controls.OfType<IPrefab>())
-                Add(prefab);
+            tracker = new CollectionTracker<IPrefab>(repository.Controls, Add, Remove, Refresh);
+            tracker.Start();
             Refresh();
-
-            repository.Controls.CollectionChanged += OnControlsChanged;
         }
+
+        private readonly CollectionTracker<IPrefab> tracker;
 
         public IReadOnlyList<Guid> VisibleIds { get; private set; } = Array.Empty<Guid>();
 
@@ -45,32 +44,6 @@ namespace CMiX.Core.Processors
 
         // True when a sibling is soloed and the control is not. The Visibility of the control does not change.
         public bool IsMutedBySolo(Guid controlId) => mutedBySolo.Contains(controlId);
-
-        private void OnControlsChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            if (e.Action == NotifyCollectionChangedAction.Reset)
-            {
-                foreach (var component in components.Values)
-                {
-                    component.Visible.PropertyChanged -= OnVisibleChanged;
-                    component.Solo.PropertyChanged -= OnVisibleChanged;
-                }
-                components.Clear();
-
-                foreach (var prefab in repository.Controls.OfType<IPrefab>())
-                    Add(prefab);
-            }
-
-            if (e.OldItems != null)
-                foreach (var prefab in e.OldItems.OfType<IPrefab>())
-                    Remove(prefab);
-
-            if (e.NewItems != null)
-                foreach (var prefab in e.NewItems.OfType<IPrefab>())
-                    Add(prefab);
-
-            Refresh();
-        }
 
         private void Add(IPrefab prefab)
         {

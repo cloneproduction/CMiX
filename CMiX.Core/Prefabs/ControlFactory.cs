@@ -1,7 +1,6 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Collections.Specialized;
 using System.ComponentModel;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modifiers;
@@ -23,39 +22,22 @@ namespace CMiX.Core.Prefabs
             _serviceProvider = services;
             _registry = registry;
             _controlRepository = controlRepository;
-            _controlRepository.Controls.CollectionChanged += OnControlsChanged;
+            _tracker = new CollectionTracker<IPrefab>(controlRepository.Controls, Track, Untrack);
+            _tracker.Start();
         }
+
+        private readonly CollectionTracker<IPrefab> _tracker;
 
         // Names of the prefabs currently in the repository, kept so Create does not rebuild the
         // whole set on every call. Adds fill it directly; anything that could invalidate an entry,
         // a removal or a rename through the editable text box, only marks it stale so the next
         // Create rebuilds once. Correctness therefore never depends on tracking a rename precisely.
         private readonly HashSet<string> _names = new();
-        private readonly HashSet<IPrefab> _tracked = new();
         private bool _namesAreStale;
         private bool _applyingName;
 
-        private void OnControlsChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            if (e.OldItems != null)
-                foreach (var item in e.OldItems)
-                    if (item is IPrefab prefab) Untrack(prefab);
-
-            if (e.NewItems != null)
-                foreach (var item in e.NewItems)
-                    if (item is IPrefab prefab) Track(prefab);
-
-            if (e.Action == NotifyCollectionChangedAction.Reset)
-            {
-                foreach (var prefab in _tracked.ToList())
-                    Untrack(prefab);
-                _namesAreStale = true;
-            }
-        }
-
         private void Track(IPrefab prefab)
         {
-            if (!_tracked.Add(prefab)) return;
             prefab.PrefabService.Name.PropertyChanged += OnTrackedNameChanged;
             var name = prefab.PrefabService.Name.Value;
             if (name != null) _names.Add(name);
@@ -63,7 +45,6 @@ namespace CMiX.Core.Prefabs
 
         private void Untrack(IPrefab prefab)
         {
-            if (!_tracked.Remove(prefab)) return;
             prefab.PrefabService.Name.PropertyChanged -= OnTrackedNameChanged;
             _namesAreStale = true;
         }
