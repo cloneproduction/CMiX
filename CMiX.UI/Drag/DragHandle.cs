@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 
 namespace CMiX.UI.Drag
 {
-    public static class DragHandle
+    internal static class DragHandle
     {
         public static readonly AttachedProperty<bool> IsPressedProperty =
             AvaloniaProperty.RegisterAttached<Control, bool>(

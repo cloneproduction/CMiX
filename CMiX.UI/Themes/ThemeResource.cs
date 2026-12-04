@@ -6,7 +6,7 @@ using Avalonia.Controls;
 namespace CMiX.UI.Themes
 {
     // Reads a token of the theme from a control, in the theme variant of the control.
-    public static class ThemeResource
+    internal static class ThemeResource
     {
         public static T? Find<T>(Control control, string key) where T : class =>
             control.TryFindResource(key, control.ActualThemeVariant, out var value) && value is T found ? found : null;

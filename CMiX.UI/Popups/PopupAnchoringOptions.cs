@@ -7,7 +7,7 @@ using Avalonia.Controls;
 namespace CMiX.UI.Popups
 {
     // The attached properties of PopupAnchoring. The XAML and the code use them through PopupAnchoring.
-    public static class PopupAnchoringOptions
+    internal static class PopupAnchoringOptions
     {
         // The side of the anchor where the card of a popup is, on the popup and on its child. A frame and a toggle read it.
         public static readonly AttachedProperty<PopupSide> SideProperty =

@@ -4,7 +4,7 @@
 namespace CMiX.UI.Controls.Pickers
 {
     // What the keys of a search list need from the list: its rows, its highlight and its search.
-    public interface IPickerRows
+    internal interface IPickerRows
     {
         int Count { get; }
         int Highlighted { get; }

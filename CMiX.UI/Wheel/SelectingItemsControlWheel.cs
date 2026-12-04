@@ -11,7 +11,7 @@ using Avalonia.VisualTree;
 namespace CMiX.UI.Wheel
 {
     // Ctrl and the wheel over an item of a ListBox or a TabControl move its selection by one item per wheel event.
-    public static class SelectingItemsControlWheel
+    internal static class SelectingItemsControlWheel
     {
         public static readonly AttachedProperty<bool> IsSteppableProperty =
             AvaloniaProperty.RegisterAttached<SelectingItemsControl, bool>("IsSteppable", typeof(SelectingItemsControlWheel), false);

@@ -4,7 +4,7 @@
 namespace CMiX.UI.Values
 {
     // A value editor with an edit box. EditCycle moves the edit mode from one such editor to the next.
-    public interface IEditableValue
+    internal interface IEditableValue
     {
         bool IsEditing { get; set; }
 

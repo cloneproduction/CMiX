@@ -10,7 +10,7 @@ using CMiX.UI.Values;
 
 namespace CMiX.UI.Converters
 {
-    public class DoubleRemapConverter : MarkupExtension, IValueConverter
+    internal class DoubleRemapConverter : MarkupExtension, IValueConverter
     {
         public double FromMin { get; set; }
         public double FromMax { get; set; }

@@ -9,7 +9,7 @@ using CMiX.UI.Values;
 
 namespace CMiX.UI.Converters
 {
-    public class DoubleToStringConverter : IValueConverter
+    internal class DoubleToStringConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

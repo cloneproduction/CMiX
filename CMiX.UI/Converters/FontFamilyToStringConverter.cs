@@ -8,7 +8,7 @@ using Avalonia.Media;
 
 namespace CMiX.UI.Converters
 {
-    public class FontFamilyToStringConverter : IValueConverter
+    internal class FontFamilyToStringConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

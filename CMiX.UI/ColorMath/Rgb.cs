@@ -4,5 +4,5 @@
 namespace CMiX.UI.ColorMath
 {
     // Red, green and blue, each 0 to 1.
-    public readonly record struct Rgb(double R, double G, double B);
+    internal readonly record struct Rgb(double R, double G, double B);
 }

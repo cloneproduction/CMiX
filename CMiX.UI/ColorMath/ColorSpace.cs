@@ -6,7 +6,7 @@ using System;
 namespace CMiX.UI.ColorMath
 {
     // H is null when the colour has no hue. S is null for black, and HsvToHsl also gives a null S for white.
-    public static class ColorSpace
+    internal static class ColorSpace
     {
         public static Hsv RgbToHsv(Rgb rgb)
         {

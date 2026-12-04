@@ -4,7 +4,7 @@
 namespace CMiX.UI.Values
 {
     // Maps a value from one range to another range.
-    public static class NumberRemap
+    internal static class NumberRemap
     {
         public static double Map(double value, double fromLow, double fromHigh, double toLow, double toHigh)
         {

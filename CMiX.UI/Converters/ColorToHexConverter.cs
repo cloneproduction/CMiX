@@ -12,7 +12,7 @@ using CMiX.UI.Values;
 namespace CMiX.UI.Converters
 {
     // A Color to its hex text, for a text box. A text that is not a color leaves the source as it is.
-    public class ColorToHexConverter : IValueConverter
+    internal class ColorToHexConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

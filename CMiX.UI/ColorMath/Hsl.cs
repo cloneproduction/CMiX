@@ -4,5 +4,5 @@
 namespace CMiX.UI.ColorMath
 {
     // Hue 0 to 360, saturation and lightness 0 to 1.
-    public readonly record struct Hsl(double? H, double? S, double L);
+    internal readonly record struct Hsl(double? H, double? S, double L);
 }

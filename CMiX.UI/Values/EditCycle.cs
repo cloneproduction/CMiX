@@ -13,7 +13,7 @@ namespace CMiX.UI.Values
     // The loop is the nearest parent with EditCycle.IsLoop. Without one, Tab only commits the value.
     // A loop does not include the editors of a loop inside it. The order is the order of the visual tree.
     // The search wraps at both ends.
-    public static class EditCycle
+    internal static class EditCycle
     {
         public static readonly AttachedProperty<bool> IsLoopProperty =
             AvaloniaProperty.RegisterAttached<Control, bool>("IsLoop", typeof(EditCycle));

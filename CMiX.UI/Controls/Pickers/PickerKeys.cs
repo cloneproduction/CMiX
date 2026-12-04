@@ -8,7 +8,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Pickers
 {
     // The cursor over the rows of a search list and the keys of its search field. The list keeps the highlighted row.
-    public sealed class PickerKeys
+    internal sealed class PickerKeys
     {
         private readonly IPickerRows rows;
 

@@ -10,7 +10,7 @@ using Avalonia.Interactivity;
 namespace CMiX.UI.Wheel
 {
     // Switches the wheel handler of a Ctrl and wheel step on and off with its IsSteppable property.
-    public static class WheelStepSwitch
+    internal static class WheelStepSwitch
     {
         // Adds the wheel handler to a control while its IsSteppable is true, and removes it when it turns false.
         public static void Follow<TControl>(AttachedProperty<bool> isSteppable, EventHandler<PointerWheelEventArgs> handler, RoutingStrategies routes)

@@ -9,7 +9,7 @@ using Avalonia.Media;
 
 namespace CMiX.UI.Converters
 {
-    public class ColorToBrushConverter : IValueConverter
+    internal class ColorToBrushConverter : IValueConverter
     {
         SolidColorBrush _red = new SolidColorBrush(),
                         _green = new SolidColorBrush(),

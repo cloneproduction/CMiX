@@ -11,7 +11,7 @@ using Avalonia.Media;
 namespace CMiX.UI.Controls.ColorRamp
 {
     // A horizontal LinearGradientBrush with one stop per stop of the gradient.
-    public class RampToBrushConverter : IValueConverter
+    internal class RampToBrushConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

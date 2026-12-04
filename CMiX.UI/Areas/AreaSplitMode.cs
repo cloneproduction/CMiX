@@ -9,7 +9,7 @@ using CMiX.UI.Modes;
 namespace CMiX.UI.Areas
 {
     // The placement of a split, as in Blender: a line follows the pointer in the area under it. A commit splits that area at the line.
-    public sealed class AreaSplitMode : IModeTemporary
+    internal sealed class AreaSplitMode : IModeTemporary
     {
         private const double Half = 0.5;
 

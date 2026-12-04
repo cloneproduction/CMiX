@@ -13,7 +13,7 @@ using Avalonia.LogicalTree;
 namespace CMiX.UI.Wheel
 {
     // Ctrl and the wheel over a RadioButton check the next or the previous RadioButton of its group. A plain wheel goes on to the panel around.
-    public static class RadioButtonWheel
+    internal static class RadioButtonWheel
     {
         public static readonly AttachedProperty<bool> IsSteppableProperty =
             AvaloniaProperty.RegisterAttached<RadioButton, bool>("IsSteppable", typeof(RadioButtonWheel), false);

@@ -6,7 +6,7 @@ using Avalonia;
 namespace CMiX.UI.Popups
 {
     // What the rule needs to place a card, in the coordinates of the window, in device independent pixels.
-    public readonly record struct PlacementRequest(
+    internal readonly record struct PlacementRequest(
         // What the card stays away from: a control or a row.
         Rect Anchor,
         // The size of the visible card, without the room of the shadow.

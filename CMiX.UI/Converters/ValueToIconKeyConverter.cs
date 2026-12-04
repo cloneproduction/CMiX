@@ -9,7 +9,7 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Converters
 {
     // Returns the icon key of a value from Icons.KeyOfValue. A null value has no key.
-    public sealed class ValueToIconKeyConverter : IValueConverter
+    internal sealed class ValueToIconKeyConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

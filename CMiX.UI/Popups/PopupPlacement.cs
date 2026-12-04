@@ -10,7 +10,7 @@ namespace CMiX.UI.Popups
     // The card goes on the wanted side, Gap away from the anchor. When it does not fit there it goes on the opposite side. When it fits on
     // neither side it goes on the side with more room. Along the side, the card follows the point Along and stops at the margin.
     // The tip keeps pointing at Along, inside the inset of the corners.
-    public static class PopupPlacement
+    internal static class PopupPlacement
     {
         public static PlacementResult Place(PlacementRequest request)
         {

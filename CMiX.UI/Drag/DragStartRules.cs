@@ -7,7 +7,7 @@ using Avalonia;
 namespace CMiX.UI.Drag
 {
     // A press becomes a drag when the pointer moves Distance pixels or more. A shorter move is a click.
-    public static class DragStartRules
+    internal static class DragStartRules
     {
         public const double Distance = 4.0;
 

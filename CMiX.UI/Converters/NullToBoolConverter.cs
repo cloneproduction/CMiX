@@ -8,7 +8,7 @@ using Avalonia.Data.Converters;
 namespace CMiX.UI.Converters
 {
     // Returns a bool for IsVisible bindings.
-    public sealed class NullToBoolConverter : IValueConverter
+    internal sealed class NullToBoolConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

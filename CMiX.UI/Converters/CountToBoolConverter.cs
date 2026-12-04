@@ -10,7 +10,7 @@ namespace CMiX.UI.Converters
     // Returns a bool for IsVisible/IsEnabled bindings. ConverterParameter sets the threshold
     // (count > threshold); defaults to 1 when omitted, matching every usage that predates the
     // parameter.
-    public class CountToBoolConverter : IValueConverter
+    internal class CountToBoolConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {

@@ -11,7 +11,7 @@ using CMiX.UI.Values;
 namespace CMiX.UI.Controls.ColorRamp
 {
     // The stops of a gradient as text, for Copy and Paste: one #AARRGGBB@position per stop, comma separated.
-    public static class RampText
+    internal static class RampText
     {
         private const char StopSeparator = ',';
         private const char PositionSeparator = '@';
