@@ -14,10 +14,11 @@
                     <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
 
                     <ui:DragValueInteger
+                        DataContext="{Binding Tessellation}"
                         Caption="Tessellation"
                         Minimum="1"
-                        Value="{Binding Tessellation.Value}"
-                        ResetCommand="{Binding Tessellation.ResetCommand}" />
+                        Value="{Binding Value}"
+                        ResetCommand="{Binding ResetCommand}" />
 
                 </StackPanel>
             </ControlTemplate>
