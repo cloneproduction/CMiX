@@ -14,7 +14,7 @@ namespace CMiX.Core.Networking
         private readonly Func<IReadOnlyList<StreamEntry>, Task> _apply;
         private readonly Func<Task> _checkGap;
         private readonly SyncTimings _timings;
-        private readonly SemaphoreSlim _wakeSignal = new(0, 1);
+        private readonly WakeSignal _wake = new();
 
         // When the last read returned. A pause without a store error leaves no other trace.
         private long _lastRead = Stopwatch.GetTimestamp();
@@ -32,16 +32,7 @@ namespace CMiX.Core.Networking
         // out a long backoff while the store is back.
         public void Wake()
         {
-            if (_wakeSignal.CurrentCount > 0)
-                return;
-
-            try
-            {
-                _wakeSignal.Release();
-            }
-            catch (SemaphoreFullException)
-            {
-            }
+            _wake.Set();
         }
 
         public async Task RunAsync(CancellationToken ct)
@@ -95,7 +86,7 @@ namespace CMiX.Core.Networking
             {
                 try
                 {
-                    await _wakeSignal.WaitAsync(backoff, ct).ConfigureAwait(false);
+                    await _wake.WaitAsync(backoff, ct).ConfigureAwait(false);
                     await _checkGap().ConfigureAwait(false);
                     _lastRead = Stopwatch.GetTimestamp();
                     return true;

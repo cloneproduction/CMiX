@@ -25,7 +25,7 @@ namespace CMiX.Core.Networking
         private readonly string _tailKey;
         private readonly string _peerKeyPrefix;
         private readonly RedisChannel _wakeChannel;
-        private readonly SemaphoreSlim _wakeSignal = new(0, 1);
+        private readonly WakeSignal _wake = new();
 
         private ConnectionMultiplexer _multiplexer;
         private ISubscriber _subscriber;
@@ -172,16 +172,7 @@ namespace CMiX.Core.Networking
 
         private void Wake()
         {
-            if (_wakeSignal.CurrentCount > 0)
-                return;
-
-            try
-            {
-                _wakeSignal.Release();
-            }
-            catch (SemaphoreFullException)
-            {
-            }
+            _wake.Set();
         }
 
         private IDatabase Database()
@@ -295,7 +286,7 @@ namespace CMiX.Core.Networking
 
             // XREAD BLOCK is not used. StackExchange.Redis multiplexes one connection, so a blocking
             // command would stall every other caller. A pub/sub wake-up does the same job.
-            var signaled = await _wakeSignal.WaitAsync(timeout, ct).ConfigureAwait(false);
+            var signaled = await _wake.WaitAsync(timeout, ct).ConfigureAwait(false);
             if (!signaled)
                 return Array.Empty<StreamEntry>();
 

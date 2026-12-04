@@ -13,7 +13,7 @@ namespace CMiX.Core.Tests
         private readonly object _gate = new();
         private readonly List<StreamEntry> _entries = new();
         private readonly Dictionary<string, (Dictionary<string, string> Fields, DateTime Expires)> _peers = new();
-        private readonly SemaphoreSlim _wakeSignal = new(0, 1);
+        private readonly WakeSignal _wake = new();
 
         private Snapshot _snapshot;
         // The last ID given out. A trim does not lower it, like the tail key of the Redis store.
@@ -121,16 +121,7 @@ namespace CMiX.Core.Tests
 
         private void Wake()
         {
-            if (_wakeSignal.CurrentCount > 0)
-                return;
-
-            try
-            {
-                _wakeSignal.Release();
-            }
-            catch (SemaphoreFullException)
-            {
-            }
+            _wake.Set();
         }
 
         public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
@@ -157,7 +148,7 @@ namespace CMiX.Core.Tests
             if (entries.Count > 0)
                 return entries;
 
-            var signaled = await _wakeSignal.WaitAsync(timeout, ct);
+            var signaled = await _wake.WaitAsync(timeout, ct);
             if (!signaled)
                 return Array.Empty<StreamEntry>();
 
