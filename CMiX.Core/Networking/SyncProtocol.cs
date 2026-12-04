@@ -7,5 +7,8 @@ namespace CMiX.Core.Networking
     public static class SyncProtocol
     {
         public const int Version = 1;
+
+        // The name of the version field in the snapshot hash and in the heartbeat.
+        public const string Field = "protocol";
     }
 }

@@ -15,7 +15,6 @@ namespace CMiX.Core.Networking
         private const string SnapshotStreamIdField = "streamId";
         private const string SnapshotWrittenByField = "writtenBy";
         private const string SnapshotWrittenAtField = "writtenAt";
-        private const string SnapshotProtocolField = "protocol";
         private const string EnvelopeField = "env";
 
         private readonly SyncOptions _options;
@@ -212,7 +211,7 @@ namespace CMiX.Core.Networking
                     case SnapshotWrittenAtField:
                         DateTime.TryParse(entry.Value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out writtenAt);
                         break;
-                    case SnapshotProtocolField:
+                    case SyncProtocol.Field:
                         protocol = ProtocolOf(entry.Value);
                         break;
                 }
@@ -247,7 +246,7 @@ namespace CMiX.Core.Networking
                 new HashEntry(SnapshotStreamIdField, snapshot.StreamId.ToString()),
                 new HashEntry(SnapshotWrittenByField, snapshot.WrittenBy ?? string.Empty),
                 new HashEntry(SnapshotWrittenAtField, snapshot.WrittenAt.ToString("o", CultureInfo.InvariantCulture)),
-                new HashEntry(SnapshotProtocolField, SyncProtocol.Version)
+                new HashEntry(SyncProtocol.Field, SyncProtocol.Version)
             };
 
             // The delete and the set run as one step, so no field of an earlier writer stays in the hash.
@@ -385,7 +384,7 @@ namespace CMiX.Core.Networking
                         if (!StreamPosition.TryParse(entry.Value, out lastAppliedId))
                             lastAppliedId = StreamPosition.Zero;
                         break;
-                    case "protocol":
+                    case SyncProtocol.Field:
                         protocol = ProtocolOf(entry.Value);
                         break;
                 }

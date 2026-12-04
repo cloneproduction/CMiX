@@ -230,7 +230,7 @@ namespace CMiX.Core.Tests
         // A missing field or a field that is not a number reads as version 1, as in the Redis store.
         private static int ProtocolOf(Dictionary<string, string> fields)
         {
-            if (fields.TryGetValue("protocol", out var raw) && int.TryParse(raw, out var protocol))
+            if (fields.TryGetValue(SyncProtocol.Field, out var raw) && int.TryParse(raw, out var protocol))
                 return protocol;
 
             return 1;

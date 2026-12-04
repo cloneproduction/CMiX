@@ -13,7 +13,7 @@ namespace CMiX.Core.Networking
             ["role"] = Role,
             ["host"] = Environment.MachineName,
             ["lastAppliedId"] = LastAppliedId.ToString(),
-            ["protocol"] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
+            [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
         };
 
         private async Task OnPresenceTickAsync(SyncRun run, PresenceTick tick)
