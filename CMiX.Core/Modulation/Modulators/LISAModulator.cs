@@ -22,13 +22,13 @@ namespace CMiX.Core.Modulation.Modulators
         public override IControlModel ToModel()
         {
             var model = new LISAModulatorModel();
-            PopulateBaseModel(model);
+            PopulateTrackingModel(model);
             return model;
         }
 
         public override void FromModel(IControlModel model)
         {
-            LoadBaseModel((LISAModulatorModel)model);
+            LoadTrackingModel((LISAModulatorModel)model);
         }
     }
 }

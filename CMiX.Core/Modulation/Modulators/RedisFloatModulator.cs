@@ -22,14 +22,14 @@ namespace CMiX.Core.Modulation.Modulators
         public override IControlModel ToModel()
         {
             var model = new RedisFloatModulatorModel { Range = (FloatRangeModel)Range.ToModel() };
-            PopulateBaseModel(model);
+            PopulateRedisModel(model);
             return model;
         }
 
         public override void FromModel(IControlModel model)
         {
             var m = (RedisFloatModulatorModel)model;
-            LoadBaseModel(m);
+            LoadRedisModel(m);
             Range.FromModel(m.Range);
         }
     }

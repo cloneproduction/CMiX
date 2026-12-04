@@ -38,9 +38,9 @@ namespace CMiX.Core.Modulation.Modulators
         public FloatRange XRange { get; set; }
         public FloatRange YRange { get; set; }
 
-        protected void PopulateBaseModel(TrackingModulatorModelBase model)
+        protected void PopulateTrackingModel(TrackingModulatorModelBase model)
         {
-            base.PopulateBaseModel(model);
+            PopulateBaseModel(model);
             model.Count = (GenericValueModel<int>)Count.ToModel();
             model.X = (GenericValueModel<float>)X.ToModel();
             model.Y = (GenericValueModel<float>)Y.ToModel();
@@ -48,9 +48,9 @@ namespace CMiX.Core.Modulation.Modulators
             model.YRange = (FloatRangeModel)YRange.ToModel();
         }
 
-        protected void LoadBaseModel(TrackingModulatorModelBase model)
+        protected void LoadTrackingModel(TrackingModulatorModelBase model)
         {
-            base.LoadBaseModel(model);
+            LoadBaseModel(model);
             Count.FromModel(model.Count);
             X.FromModel(model.X);
             Y.FromModel(model.Y);
