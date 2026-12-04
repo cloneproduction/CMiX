@@ -19,7 +19,7 @@
                         <ui:BorderPositioned
                             Name="PART_Surface"
                             ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
-                            MinWidth="{TemplateBinding SurfaceMinWidth}"
+                            MinWidth="{TemplateBinding PanelMinWidth}"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"

@@ -8,7 +8,7 @@ using Avalonia.Xaml.Interactivity;
 namespace CMiX.UI.Scroll
 {
     // Keeps the scroll offset when the content grows. The behavior does not change the visibility of the bars.
-    public class ScrollViewerBehavior : Behavior<ScrollViewer>
+    public class ScrollOffsetKeep : Behavior<ScrollViewer>
     {
         private double _savedOffset = 0;
         private bool _isRestoring = false;

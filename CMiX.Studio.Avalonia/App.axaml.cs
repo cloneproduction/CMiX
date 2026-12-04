@@ -29,7 +29,7 @@ namespace CMiX.Studio.Avalonia
         // The rule for ambient statics in this app, so the two that exist do not become a
         // habit. A static is acceptable only when the consumer has no injection point at all:
         // either XAML constructs it and its code behind cannot take constructor arguments
-        // (InteractionHost, reached from the value editors), or it runs at process level after the
+        // (ValueDragSource, reached from the value editors), or it runs at process level after the
         // container is gone (_crashSaveProject and _crashSaveSettings, read by the unhandled exception handler).
         // Anything a container builds takes a constructor dependency instead, which is why the
         // view models, the managers and the messenger are all injected rather than reachable
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia
             StudioIcons.Register();
             AvaloniaXamlLoader.Load(this);
             // A value editor hands its value; the value opens its own drag.
-            InteractionHost.BeginDragHandler = BeginDragOf;
+            ValueDragSource.BeginDragHandler = BeginDragOf;
             // A press outside the open popups only closes them (see OutsideClick).
             CMiX.UI.Popups.OutsideClick.Install();
             // A press, a drag to a row of the popup and the release pick the row (see PopupPressDrag).

@@ -50,7 +50,7 @@ namespace CMiX.UI.Values
         private static DragGesture Begin(Control owner, Control area, IDragTarget target, PointerPressedEventArgs e)
         {
             var press = e.GetPosition(area);
-            var gesture = new DragGesture(area, target, new DragCursorWrap(area, press, area), InteractionHost.BeginDrag(owner.DataContext), press);
+            var gesture = new DragGesture(area, target, new DragCursorWrap(area, press, area), ValueDragSource.BeginDrag(owner.DataContext), press);
             gesture._pressEnds = PressEndsMode.StartTakingClick(owner, gesture);
             gesture.Hook();
             e.Pointer.Capture(area);

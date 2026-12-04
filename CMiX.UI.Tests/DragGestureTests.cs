@@ -25,7 +25,7 @@ namespace CMiX.UI.Tests
     {
         private sealed class Scene : IDisposable
         {
-            private readonly Func<object?, IValueDrag?>? _saved = InteractionHost.BeginDragHandler;
+            private readonly Func<object?, IValueDrag?>? _saved = ValueDragSource.BeginDragHandler;
             private readonly CursorSpy _cursor = new();
 
             public Window Window { get; }
@@ -34,7 +34,7 @@ namespace CMiX.UI.Tests
             // The press is at the center of the part of the control that takes the drag.
             public Scene(Control control, string areaName)
             {
-                InteractionHost.BeginDragHandler = null;
+                ValueDragSource.BeginDragHandler = null;
                 Window = TestWindow.ShowWithoutClips(control, 400, 200);
                 var border = Parts.Find<Border>(control, areaName);
                 Press = border.TranslatePoint(new Point(border.Bounds.Width / 2, border.Bounds.Height / 2), Window)!.Value;
@@ -74,7 +74,7 @@ namespace CMiX.UI.Tests
 
             public void Dispose()
             {
-                InteractionHost.BeginDragHandler = _saved;
+                ValueDragSource.BeginDragHandler = _saved;
                 _cursor.Dispose();
             }
         }
@@ -213,8 +213,8 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void RightPress_DuringAWheelDrag_PutsBackTheColorOfThePressWithoutAnUndoHost()
         {
-            var saved = InteractionHost.BeginDragHandler;
-            InteractionHost.BeginDragHandler = null;
+            var saved = ValueDragSource.BeginDragHandler;
+            ValueDragSource.BeginDragHandler = null;
             using var cursor = new CursorSpy();
             try
             {
@@ -239,7 +239,7 @@ namespace CMiX.UI.Tests
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
@@ -262,8 +262,8 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void RightPress_DuringARampStopDrag_PutsBackTheStartPositionWithoutAnUndoHost()
         {
-            var saved = InteractionHost.BeginDragHandler;
-            InteractionHost.BeginDragHandler = null;
+            var saved = ValueDragSource.BeginDragHandler;
+            ValueDragSource.BeginDragHandler = null;
             using var cursor = new CursorSpy();
             try
             {
@@ -289,7 +289,7 @@ namespace CMiX.UI.Tests
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
@@ -356,7 +356,7 @@ namespace CMiX.UI.Tests
         // A control bound to a model, with an undo host that gives a StartValueDrag for each drag.
         private sealed class UndoScene : IDisposable
         {
-            private readonly Func<object?, IValueDrag?>? _saved = InteractionHost.BeginDragHandler;
+            private readonly Func<object?, IValueDrag?>? _saved = ValueDragSource.BeginDragHandler;
             private readonly CursorSpy _cursor = new();
 
             public NumberValue Model { get; } = new(0.5);
@@ -367,7 +367,7 @@ namespace CMiX.UI.Tests
 
             public UndoScene()
             {
-                InteractionHost.BeginDragHandler = value =>
+                ValueDragSource.BeginDragHandler = value =>
                 {
                     Drag = new StartValueDrag((NumberValue)value!);
                     return Drag;
@@ -414,7 +414,7 @@ namespace CMiX.UI.Tests
 
             public void Dispose()
             {
-                InteractionHost.BeginDragHandler = _saved;
+                ValueDragSource.BeginDragHandler = _saved;
                 _cursor.Dispose();
             }
         }

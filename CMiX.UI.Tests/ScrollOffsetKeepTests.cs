@@ -12,16 +12,16 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The theme ScrollViewerOverlayKeepOffset attaches ScrollViewerBehavior, which keeps the offset when the content grows.
-    public class ScrollViewerBehaviorTests
+    // The theme ScrollViewerOverlayKeepOffset attaches ScrollOffsetKeep, which keeps the offset when the content grows.
+    public class ScrollOffsetKeepTests
     {
         [AvaloniaFact]
-        public void Theme_OnAScrollViewerInAWindow_AttachesOneScrollViewerBehavior()
+        public void Theme_OnAScrollViewerInAWindow_AttachesOneScrollOffsetKeep()
         {
             var viewer = new ScrollViewer { Theme = Tokens.Theme("ScrollViewerOverlayKeepOffset") };
             TestWindow.Show(viewer, 300, 200);
 
-            Assert.IsType<ScrollViewerBehavior>(Assert.Single(Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(viewer)));
+            Assert.IsType<ScrollOffsetKeep>(Assert.Single(Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(viewer)));
         }
     }
 }

@@ -94,7 +94,7 @@ folder. A view can move to another folder without a change to its namespace or i
 
 The names of the views and the controls follow the order rule in `.claude/CLAUDE.md`, section Names: the kind first, then the thing.
 
-The `DataContext` of a value editor is the value it edits. On pointer down the editor hands it to `InteractionHost.BeginDrag`, and the handler maps it to `IDraggable.BeginDrag`.
+The `DataContext` of a value editor is the value it edits. On pointer down the editor hands it to `ValueDragSource.BeginDrag`, and the handler maps it to `IDraggable.BeginDrag`.
 The test `EditorDataContextTests` pins this rule. The one exception is the `BPM` editor of `PanelTempo`.
 
 The folders of CMiX.Studio.Avalonia have the name of a job. The rules for a new type
@@ -421,12 +421,12 @@ scrolls on its own: `ScrollViewer.BringIntoViewOnFocusChange` (a click gives foc
 scrolls to the control) and `ListBox.AutoScrollToSelectedItem` (a pick scrolls the list and the
 views around it). A text box keeps its own setting. One ScrollViewer can turn the first one on
 again with `BringIntoViewOnFocusChange="True"`. A change of the total height, for example a
-panel above the click that grows or collapses, still moves the content. `ScrollViewerBehavior`
+panel above the click that grows or collapses, still moves the content. `ScrollOffsetKeep`
 restores the offset when the height grows. The theme `ScrollViewerOverlayKeepOffset` applies it. `ScrollStabilityTests` shows both behaviors.
 
 The application connects three things to the library:
 
-- `InteractionHost.BeginDragHandler`, set in `App.Initialize`. It needs no container. See above.
+- `ValueDragSource.BeginDragHandler`, set in `App.Initialize`. It needs no container. See above.
 - `Icons.Register`. The library has the generic icon keys. The Studio adds its
   own in `StudioIcons.Register`, also in `App.Initialize`, before the XAML loads.
   `IconKeyTests` fails when an `IconKey` in the AXAML is not registered.
@@ -449,7 +449,7 @@ styles and `CMiXTheme`. `PointerInput` is in `CMiX.UI.Tests/Support` and is link
 into the Studio tests.
 
 The headless renderer cannot hit-test through a geometry clip. A test that presses an
-editor with the mouse clears the clips first. See `InteractionHostTests`.
+editor with the mouse clears the clips first. See `ValueDragSourceTests`.
 
 ## Menus and popups
 

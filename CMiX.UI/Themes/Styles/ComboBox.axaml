@@ -106,8 +106,8 @@
         <Style Selector="^ /template/ Popup#PART_Popup">
             <Setter Property="ui:PopupAnchoring.Place" Value="UnderButton" />
         </Style>
-        <!-- The list is as wide as the box. A theme with ComboBoxList.FollowsBoxWidth false sizes it by its rows (see PopupWidth). -->
-        <Style Selector="^[(ui|ComboBoxList.FollowsBoxWidth)=True] /template/ Popup#PART_Popup">
+        <!-- The list is as wide as the box. A theme with ComboBoxListWidth.FollowsBoxWidth false sizes it by its rows (see PopupWidth). -->
+        <Style Selector="^[(ui|ComboBoxListWidth.FollowsBoxWidth)=True] /template/ Popup#PART_Popup">
             <Setter Property="ui:PopupWidth.MatchesButton" Value="True" />
         </Style>
         <Style Selector="^:empty /template/ ui|DropdownFrame#DropDownBorder">
@@ -130,7 +130,7 @@
     <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemCMiX}" />
 
     <ControlTheme x:Key="ComboBoxWithButton" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-        <Setter Property="ui:ComboBoxList.FollowsBoxWidth" Value="False" />
+        <Setter Property="ui:ComboBoxListWidth.FollowsBoxWidth" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel Name="templateRoot">
@@ -175,7 +175,7 @@
 
     <!-- The picker of a panel: the box shows the icon of the choice, the list opens at the left edge and is as wide as a popup. -->
     <ControlTheme x:Key="ComboBoxIcon" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-        <Setter Property="ui:ComboBoxList.FollowsBoxWidth" Value="False" />
+        <Setter Property="ui:ComboBoxListWidth.FollowsBoxWidth" Value="False" />
         <Setter Property="Padding" Value="{DynamicResource IconCellMargin}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="HorizontalAlignment" Value="Left" />

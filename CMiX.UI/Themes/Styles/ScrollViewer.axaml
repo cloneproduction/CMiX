@@ -48,7 +48,7 @@
         <Setter Property="(i:Interaction.Behaviors)">
             <i:BehaviorCollectionTemplate>
                 <i:BehaviorCollection>
-                    <ui:ScrollViewerBehavior />
+                    <ui:ScrollOffsetKeep />
                 </i:BehaviorCollection>
             </i:BehaviorCollectionTemplate>
         </Setter>

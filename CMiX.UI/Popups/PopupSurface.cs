@@ -22,13 +22,13 @@ namespace CMiX.UI.Popups
         }
 
         // The smallest width of the fill.
-        public static readonly StyledProperty<double> SurfaceMinWidthProperty =
-            AvaloniaProperty.Register<PopupSurface, double>(nameof(SurfaceMinWidth));
+        public static readonly StyledProperty<double> PanelMinWidthProperty =
+            AvaloniaProperty.Register<PopupSurface, double>(nameof(PanelMinWidth));
 
-        public double SurfaceMinWidth
+        public double PanelMinWidth
         {
-            get => GetValue(SurfaceMinWidthProperty);
-            set => SetValue(SurfaceMinWidthProperty, value);
+            get => GetValue(PanelMinWidthProperty);
+            set => SetValue(PanelMinWidthProperty, value);
         }
 
         // The text of the title row above the content. No text, no title row. See PopupTitle.

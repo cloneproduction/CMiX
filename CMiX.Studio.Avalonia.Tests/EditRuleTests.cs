@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Tests
     public class EditRuleTests
     {
         // The parts of a value drag: the cursor wrap and the undo step of the drag.
-        private static readonly string[] DragParts = { "new DragCursorWrap(", "InteractionHost.BeginDrag(" };
+        private static readonly string[] DragParts = { "new DragCursorWrap(", "ValueDragSource.BeginDrag(" };
 
         private static readonly string[] DragUsers = { "CMiX.UI/Values/DragGesture.cs" };
 

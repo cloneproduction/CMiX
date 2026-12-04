@@ -13,8 +13,8 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The value editors open one drag per gesture, through the InteractionHost.
-    public class InteractionHostTests
+    // The value editors open one drag per gesture, through the ValueDragSource.
+    public class ValueDragSourceTests
     {
         private sealed class Counter
         {
@@ -46,7 +46,7 @@ namespace CMiX.UI.Tests
         private static Counter Install()
         {
             var counter = new Counter();
-            InteractionHost.BeginDragHandler = value =>
+            ValueDragSource.BeginDragHandler = value =>
             {
                 counter.Begun++;
                 counter.LastValue = value;
@@ -61,7 +61,7 @@ namespace CMiX.UI.Tests
         // Presses a DragValue with this DataContext and gives the counter of the handler.
         private static Counter PressWith(object? dataContext)
         {
-            var saved = InteractionHost.BeginDragHandler;
+            var saved = ValueDragSource.BeginDragHandler;
             try
             {
                 var counter = Install();
@@ -78,30 +78,30 @@ namespace CMiX.UI.Tests
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
         [AvaloniaFact]
         public void Drag_WithoutAHandler_OpensNoScope()
         {
-            var saved = InteractionHost.BeginDragHandler;
+            var saved = ValueDragSource.BeginDragHandler;
             try
             {
-                InteractionHost.BeginDragHandler = null;
+                ValueDragSource.BeginDragHandler = null;
 
-                Assert.Null(InteractionHost.BeginDrag(null));
+                Assert.Null(ValueDragSource.BeginDrag(null));
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
         [AvaloniaFact]
         public void DragValue_Drag_OpensOneScopeAndEndsItOnRelease()
         {
-            var saved = InteractionHost.BeginDragHandler;
+            var saved = ValueDragSource.BeginDragHandler;
             try
             {
                 var counter = Install();
@@ -117,14 +117,14 @@ namespace CMiX.UI.Tests
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
         [AvaloniaFact]
         public void SliderCMiX_Drag_OpensOneScopeAndEndsItOnRelease()
         {
-            var saved = InteractionHost.BeginDragHandler;
+            var saved = ValueDragSource.BeginDragHandler;
             try
             {
                 var counter = Install();
@@ -138,7 +138,7 @@ namespace CMiX.UI.Tests
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
@@ -154,7 +154,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Drag_WhenTheDragValueLeavesTheTree_EndsTheDrag()
         {
-            var saved = InteractionHost.BeginDragHandler;
+            var saved = ValueDragSource.BeginDragHandler;
             try
             {
                 var counter = Install();
@@ -175,14 +175,14 @@ namespace CMiX.UI.Tests
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
         [AvaloniaFact]
         public void Drag_WhenTheSliderLeavesTheTree_EndsTheDrag()
         {
-            var saved = InteractionHost.BeginDragHandler;
+            var saved = ValueDragSource.BeginDragHandler;
             try
             {
                 var counter = Install();
@@ -201,7 +201,7 @@ namespace CMiX.UI.Tests
             }
             finally
             {
-                InteractionHost.BeginDragHandler = saved;
+                ValueDragSource.BeginDragHandler = saved;
             }
         }
 
