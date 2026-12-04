@@ -24,14 +24,15 @@ namespace CMiX.UI.Tests
     public class AreaOptionsMenuTests
     {
         private const double TreeRatio = 0.3;
+        private const double WindowWidth = 1440;
+        private const double WindowHeight = 960;
+        private const double DragDistance = 120;
 
-        // The window is large enough that the Inspector can split in both directions, and the Tabs only side by side.
         private static AreaScreen Show()
         {
-            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
             var areas = new AreaScreen(TreeRatio);
             areas.Panel.LeafTemplate = new FuncDataTemplate<AreaLeaf>((leaf, _) => new Panel { Background = Brushes.Transparent });
-            areas.Show(least * 6, least * 4);
+            areas.Show(WindowWidth, WindowHeight);
             return areas;
         }
 
@@ -75,7 +76,7 @@ namespace CMiX.UI.Tests
             using var areas = Show();
             var edge = areas.EdgeOf(areas.Root);
             var start = PointerInput.CenterOf(areas.Window, edge);
-            var end = new Point(start.X + Tokens.Get<double>(PanelAreas.AreaMinSizeKey) / 2, start.Y);
+            var end = new Point(start.X + DragDistance, start.Y);
 
             areas.Window.MouseMove(start);
             Dispatcher.UIThread.RunJobs();
@@ -117,7 +118,7 @@ namespace CMiX.UI.Tests
             var drags = 0;
             edge.DragStarted += (s, e) => drags++;
             var start = PointerInput.CenterOf(areas.Window, edge);
-            var end = new Point(start.X + Tokens.Get<double>(PanelAreas.AreaMinSizeKey) / 2, start.Y);
+            var end = new Point(start.X + DragDistance, start.Y);
 
             areas.Window.MouseMove(start);
             Dispatcher.UIThread.RunJobs();
@@ -136,7 +137,7 @@ namespace CMiX.UI.Tests
             using var areas = Show();
             var edge = areas.EdgeOf(areas.Root);
             var start = PointerInput.CenterOf(areas.Window, edge);
-            var end = new Point(start.X + Tokens.Get<double>(PanelAreas.AreaMinSizeKey) / 2, start.Y);
+            var end = new Point(start.X + DragDistance, start.Y);
 
             areas.Window.MouseMove(start);
             Dispatcher.UIThread.RunJobs();
@@ -237,18 +238,6 @@ namespace CMiX.UI.Tests
             Assert.Same(areas.Inspector, areas.Panel.AreaUnderPointer);
             Assert.True(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId).IsEnabled);
             Assert.True(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitHorizontalId).IsEnabled);
-        }
-
-        [AvaloniaFact]
-        public void Open_OverAnAreaTooLowToCut_DisablesHorizontalSplit()
-        {
-            using var areas = Show();
-            areas.MoveOver(areas.Tabs);
-
-            var menu = Open(areas, areas.Inner);
-
-            Assert.True(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId).IsEnabled);
-            Assert.False(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitHorizontalId).IsEnabled);
         }
 
         [AvaloniaFact]
@@ -418,17 +407,6 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void BuildForArea_AnAreaTooLowToCut_DisablesHorizontalSplit()
-        {
-            using var areas = Show();
-
-            var menu = OpenArea(areas, areas.Tabs);
-
-            Assert.True(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId).IsEnabled);
-            Assert.False(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitHorizontalId).IsEnabled);
-        }
-
-        [AvaloniaFact]
         public void ToggleMaximizeArea_Clicked_MaximizesThatArea()
         {
             using var areas = Show();
@@ -477,11 +455,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void CloseArea_OnTheRootArea_IsDisabled()
         {
-            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
             var leaf = new AreaLeaf("Tree");
             var tree = new AreaTree(leaf);
             var panel = new PanelAreas { Tree = tree };
-            TestWindow.Show(panel, least * 4, least * 4);
+            TestWindow.Show(panel, WindowHeight, WindowHeight);
             TestWindow.Render();
 
             var menu = AreaOptionsMenu.BuildForArea(panel, leaf, panel.HostOf(leaf)!);
@@ -492,11 +469,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void VerticalSplit_OnASingleRootArea_SplitsIt()
         {
-            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
             var leaf = new AreaLeaf("Tree");
             var tree = new AreaTree(leaf);
             var panel = new PanelAreas { Tree = tree };
-            var window = TestWindow.Show(panel, least * 4, least * 4);
+            var window = TestWindow.Show(panel, WindowHeight, WindowHeight);
             TestWindow.Render();
 
             Click(AreaOptionsMenu.BuildForArea(panel, leaf, panel.HostOf(leaf)!), AreaOptionsMenu.SplitVerticalId);
@@ -575,11 +551,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void AreaRows_OnASingleRootArea_DisablesCloseAndSplits()
         {
-            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
             var leaf = new AreaLeaf("Tree");
             var tree = new AreaTree(leaf);
             var panel = new PanelAreas { Tree = tree };
-            var window = TestWindow.Show(panel, least * 4, least * 4);
+            var window = TestWindow.Show(panel, WindowHeight, WindowHeight);
             TestWindow.Render();
             var rows = AreaOptionsMenu.AreaRows(panel, leaf);
 

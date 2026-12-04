@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.UI.Menus;
-using CMiX.UI.Themes;
 
 namespace CMiX.UI.Areas
 {
@@ -23,7 +22,6 @@ namespace CMiX.UI.Areas
         public const string MaximizeId = "area.maximize";
         public const string CloseId = "area.close";
         private const string MenuKey = "area";
-        private const int AreasOfASplit = 2;
 
         // The rows of an edge. The split rows split the area under the pointer.
         internal static ContextMenu BuildForEdge(PanelAreas panel, AreaSplit split, Control edge)
@@ -99,11 +97,11 @@ namespace CMiX.UI.Areas
         // A Vertical Split makes a vertical edge: the two areas stack side by side. A split row starts the split mode, and a left press places the split.
         private static List<MenuItem> SplitRows(PanelAreas panel, AreaLeaf? target)
         {
-            var least = ThemeResource.Get<double>(panel, PanelAreas.AreaMinSizeKey, 0);
+            var canSplit = CanSplit(panel, target);
             var splitVertical = Row(SplitVerticalId, "Vertical Split", "SplitVertical", () => panel.StartSplit(target!, SplitDirection.Horizontal));
-            splitVertical.IsEnabled = CanSplit(panel, target, SplitDirection.Horizontal, least);
+            splitVertical.IsEnabled = canSplit;
             var splitHorizontal = Row(SplitHorizontalId, "Horizontal Split", "SplitHorizontal", () => panel.StartSplit(target!, SplitDirection.Vertical));
-            splitHorizontal.IsEnabled = CanSplit(panel, target, SplitDirection.Vertical, least);
+            splitHorizontal.IsEnabled = canSplit;
             return new List<MenuItem> { splitVertical, splitHorizontal };
         }
 
@@ -136,27 +134,8 @@ namespace CMiX.UI.Areas
         }
 
         // An area can split when it is shown and each new area gets the least size of an area.
-        private static bool CanSplit(PanelAreas panel, AreaLeaf? target, SplitDirection direction, double least)
-        {
-            if (target == null)
-            {
-                return false;
-            }
-
-            var host = panel.HostOf(target);
-            if (host == null)
-            {
-                return false;
-            }
-
-            var length = host.Bounds.Height;
-            if (direction == SplitDirection.Horizontal)
-            {
-                length = host.Bounds.Width;
-            }
-
-            return length >= AreasOfASplit * least;
-        }
+        // Only an area with a host in the panel can split.
+        private static bool CanSplit(PanelAreas panel, AreaLeaf? target) => target != null && panel.HostOf(target) != null;
 
         // Posted so the menu closes before the tree changes.
         private static void Run(Action change) => Dispatcher.UIThread.Post(change);

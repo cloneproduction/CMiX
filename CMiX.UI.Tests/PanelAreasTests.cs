@@ -26,6 +26,7 @@ namespace CMiX.UI.Tests
         private const double WindowHeight = 600;
         private const double Tolerance = 1;
         private const double LineOffset = 40;
+        private const double LeastHeight = 40;
 
         // The edge of a split of columns keeps the gap of the column splitter of the main window.
         private static double ColumnTolerance => Tokens.SpacingSM;
@@ -48,6 +49,14 @@ namespace CMiX.UI.Tests
             areas.Show(WindowWidth, WindowHeight);
             return areas;
         }
+
+        // Each leaf shows a content that sets the least height of its area.
+        private static AreaScreen ShowWithLeastHeight() => ShowWithContent(() =>
+        {
+            var content = new Panel { Background = Brushes.Transparent };
+            AreaLeastHeight.SetValue(content, LeastHeight);
+            return content;
+        });
 
         [AvaloniaFact]
         public void Show_ThreeAreas_TheBoundsFollowTheRatios()
@@ -196,20 +205,6 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Show_ASmallRatio_KeepsTheHostAtTheLeastSize()
-        {
-            using var areas = Show(0.1);
-            var least = Tokens.Get<double>(PanelAreas.AreaMinSizeKey);
-
-            foreach (var leaf in new[] { areas.Tree, areas.Inspector, areas.Tabs })
-            {
-                var bounds = areas.HostOf(leaf).Bounds;
-                Assert.True(bounds.Width >= least - Tolerance, $"{leaf.Key} is {bounds.Width} wide.");
-                Assert.True(bounds.Height >= least - Tolerance, $"{leaf.Key} is {bounds.Height} high.");
-            }
-        }
-
-        [AvaloniaFact]
         public void LeafTemplate_Set_BuildsTheContentOfEachLeaf()
         {
             using var areas = new AreaScreen(0.3);
@@ -298,7 +293,7 @@ namespace CMiX.UI.Tests
             var tree = areas.HostOf(areas.Tree);
             var inspector = areas.HostOf(areas.Inspector);
             var cells = tree.Bounds.Width + inspector.Bounds.Width;
-            var distance = Tokens.Get<double>(PanelAreas.AreaMinSizeKey) / 2;
+            var distance = WindowWidth / 8;
             var expected = (tree.Bounds.Width + distance) / cells;
             var start = PointerInput.CenterOf(window, edge);
 
@@ -315,6 +310,59 @@ namespace CMiX.UI.Tests
             Assert.Equal(split.Ratio, ((Grid)edge.Parent!).ColumnDefinitions[0].Width.Value, 0.0001);
             Assert.Equal(cells * split.Ratio, tree.Bounds.Width, Tolerance);
             Assert.Equal(cells * (1 - split.Ratio), inspector.Bounds.Width, Tolerance);
+        }
+
+        [AvaloniaFact]
+        public void Drag_TheEdgeOfAStackedSplitFarDown_StopsAtTheLeastHeightOfTheLowerArea()
+        {
+            using var areas = ShowWithLeastHeight();
+            var window = areas.Window;
+            var start = PointerInput.CenterOf(window, areas.EdgeOf(areas.Inner));
+            var end = new Point(start.X, WindowHeight - 1);
+
+            window.MouseMove(start);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseDown(start, MouseButton.Left);
+            window.MouseMove(end);
+            Dispatcher.UIThread.RunJobs();
+            window.MouseUp(end, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            var tabs = areas.HostOf(areas.Tabs).Bounds;
+            Assert.True(tabs.Height >= LeastHeight - Tolerance, $"The Tabs are {tabs.Height} high.");
+        }
+
+        [AvaloniaFact]
+        public void LeastHeight_ANestedStackedSplit_SumsTheTwoAreasAndTheEdge()
+        {
+            using var areas = ShowWithLeastHeight();
+            var overlap = Tokens.Get<Thickness>("SplitterRowOverlap");
+            var edge = Tokens.Get<double>("SplitterSize") + overlap.Top + overlap.Bottom;
+
+            areas.Root.Direction = SplitDirection.Vertical;
+            Dispatcher.UIThread.RunJobs();
+
+            var grid = Assert.IsType<Grid>(areas.EdgeOf(areas.Root).Parent);
+            Assert.Equal(LeastHeight, grid.RowDefinitions[0].MinHeight, Tolerance);
+            Assert.Equal(2 * LeastHeight + edge, grid.RowDefinitions[2].MinHeight, Tolerance);
+        }
+
+        [AvaloniaFact]
+        public void LeastHeight_ASideBySideSplit_SetsNoMinHeight()
+        {
+            using var areas = ShowWithLeastHeight();
+
+            areas.Inner.Direction = SplitDirection.Horizontal;
+            Dispatcher.UIThread.RunJobs();
+
+            foreach (var split in new[] { areas.Root, areas.Inner })
+            {
+                var grid = Assert.IsType<Grid>(areas.EdgeOf(split).Parent);
+                Assert.Empty(grid.RowDefinitions);
+                Assert.Equal(0, grid.MinHeight);
+            }
+
+            Assert.Equal(areas.Panel.Bounds.Height, areas.HostOf(areas.Tabs).Bounds.Height, Tolerance);
         }
 
         [AvaloniaFact]

@@ -23,8 +23,6 @@
     <Thickness x:Key="SplitterRowOverlap">0,-4</Thickness>
     <!-- A vertical splitter fills a gap column of SpacingSM: it goes past each side by half of SplitterSize less SpacingSM. -->
     <Thickness x:Key="SplitterColumnOverlap">-2,0</Thickness>
-    <!-- The least width and height of one area of a PanelAreas. -->
-    <x:Double x:Key="AreaMinSize">240</x:Double>
     <!-- The room of a scroll bar: ScrollBarThickness plus the two sides of ScrollBarMargin. A test pins the sum. -->
     <x:Double x:Key="ScrollBarSize">8</x:Double>
     <!-- The width of the vertical bar itself. -->

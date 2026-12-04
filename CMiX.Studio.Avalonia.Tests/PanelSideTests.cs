@@ -140,5 +140,15 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(PanelChoice.Tabs, screen.LeftChoice);
         }
+
+        [AvaloniaFact]
+        public void LeastHeight_OfAPanelSide_IsTheHeightOfItsBar()
+        {
+            var screen = Show(PanelChoice.Tabs);
+            var bar = screen.Left.FindControl<Border>("bar")!;
+
+            Assert.True(bar.Bounds.Height > 0, $"The bar is {bar.Bounds.Height} high.");
+            Assert.Equal(bar.Bounds.Height, AreaLeastHeight.GetValue(screen.Left));
+        }
     }
 }

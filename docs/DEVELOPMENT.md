@@ -838,10 +838,12 @@ of the split. The styles in `Themes/Styles/PanelAreas.axaml` give it the theme `
 no room: the overlap tokens cover it. The end of a drag writes the ratio into the split. The leaf is the data context of
 its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
 `NameToPanelChoiceConverter`. The `PanelSide` binds its `Context` to `$parent[Window].DataContext`, the `MainViewModel`.
-The host never leaves the window, so this binding, the focus and the attach hooks of the content stay. Each cell of a
-grid has the token `AreaMinSize` as its minimum size. `PanelAreas` reads the token once and sets it on the cells of
-every split. A change of the tree rebuilds only the part of the grid layer that changed. A leaf that stays keeps its
-host and its control.
+The host never leaves the window, so this binding, the focus and the attach hooks of the content stay. An area is never
+lower than the bar of its content, as in Blender, so the picker of the panel stays visible. The content sets
+`AreaLeastHeight.Value`: `PanelSide` sets it to the height of its bar. `PanelAreas` sets the `MinHeight` of each cell of a
+stacked split to the least height of the area in that cell: the sum of the stacked areas and their edges, or the larger
+of two areas side by side. The width is free: a drag of an edge can close an area to nothing. A change of the tree rebuilds only the part
+of the grid layer that changed. A leaf that stays keeps its host and its control.
 
 #### The Area Options of an edge
 
@@ -856,8 +858,7 @@ Join Left / Join Up     keeps the second child, which grows left or up
 Swap Areas
 ```
 
-The words of the join rows follow the direction of the split. A split row is disabled when the area is smaller than
-two `AreaMinSize`. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So the edge is a
+The words of the join rows follow the direction of the split. A `GridSplitter` is a `Thumb`, and a `Thumb` handles every press. So the edge is a
 `GridSplitterEdge`: it gives only a left press to the `Thumb`, and a left press drags the edge. A right press stays
 not handled, so `PopupPressDrag` raises `ContextRequested` on the edge. `PanelAreas` handles it as on a host: it builds
 the menu and opens it.
@@ -866,7 +867,9 @@ A split row does not split at once. It calls `PanelAreas.StartSplit`, and the sp
 follows the pointer. The mode starts on the area of the row. The pointer can then move into any area: the area under the
 pointer becomes the target, it gets lighter, and the line goes into it. Over an edge or a gap, the mode keeps its last
 area and line. `AreaSplitMode` (an `IModeTemporary`) holds the target area, the bounds of its host and the position of
-the line, and keeps `AreaMinSize` on both sides. An area too small for two parts gets the line in its middle. The line
+the line, inside the bounds of the area. A line on an edge of the area gives no split. For a split top to bottom, the line
+keeps the least height of the area from the top edge and from the bottom edge. In an area lower than two least heights,
+the line is in the middle. The line
 starts at the last pointer position that the panel saw, or in the middle of the area. `PressEndsMode.StartTakingClick`
 ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` on the target area with the ratio of the line, and the
 content under the pointer does not get the click. A right press or Escape cancels, and no menu opens. The highlight and

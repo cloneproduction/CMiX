@@ -9,10 +9,11 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The split mode of one area: the line follows a point, keeps the least size on both sides, and a commit splits at the line.
+    // The split mode of one area: the line follows a point inside the bounds of the area, and a commit splits at the line.
     public class AreaSplitModeTests
     {
-        private const double Least = 100;
+        private const double Outside = 100;
+        private const double LeastHeight = 40;
         private static readonly Rect HostBounds = new(100, 50, 600, 400);
 
         private sealed class Scene
@@ -29,7 +30,9 @@ namespace CMiX.UI.Tests
                 Panel = new PanelAreas { Tree = Tree };
             }
 
-            public AreaSplitMode Start(SplitDirection direction) => new(Panel, Leaf, direction, HostBounds, Least);
+            public AreaSplitMode Start(SplitDirection direction) => new(Panel, Leaf, direction, HostBounds, 0);
+
+            public AreaSplitMode StartTopToBottom(double leastHeight) => new(Panel, Leaf, SplitDirection.Vertical, HostBounds, leastHeight);
         }
 
         [AvaloniaFact]
@@ -55,26 +58,27 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void MoveTo_PointsOutsideTheLeastSize_ClampsAtBothEnds()
+        public void MoveTo_PointsOutsideTheArea_ClampsAtBothEdges()
         {
             var mode = new Scene().Start(SplitDirection.Horizontal);
 
-            mode.MoveTo(new Point(HostBounds.X, 0));
-            Assert.Equal(HostBounds.X + Least, mode.Position);
+            mode.MoveTo(new Point(HostBounds.X - Outside, 0));
+            Assert.Equal(HostBounds.X, mode.Position);
 
-            mode.MoveTo(new Point(HostBounds.Right + Least, 0));
-            Assert.Equal(HostBounds.Right - Least, mode.Position);
+            mode.MoveTo(new Point(HostBounds.Right + Outside, 0));
+            Assert.Equal(HostBounds.Right, mode.Position);
         }
 
         [AvaloniaFact]
-        public void MoveTo_AnAreaTooSmallForTwoParts_PutsTheLineInTheMiddle()
+        public void CommitMode_WithTheLineOnAnEdge_SplitsNothing()
         {
             var scene = new Scene();
-            var mode = new AreaSplitMode(scene.Panel, scene.Leaf, SplitDirection.Horizontal, new Rect(0, 0, Least, Least), Least);
+            var mode = scene.Start(SplitDirection.Horizontal);
+            mode.MoveTo(new Point(HostBounds.X - Outside, 0));
 
-            mode.MoveTo(new Point(10, 10));
+            mode.CommitMode();
 
-            Assert.Equal(0.5, mode.Ratio, 0.0001);
+            Assert.Same(scene.Leaf, scene.Tree.Root);
         }
 
         [AvaloniaFact]
@@ -84,7 +88,7 @@ namespace CMiX.UI.Tests
             var other = new AreaLeaf("Tabs");
             var otherBounds = new Rect(700, 50, 400, 400);
 
-            mode.MoveTo(other, otherBounds, new Point(1000, 999));
+            mode.MoveTo(other, otherBounds, 0, new Point(1000, 999));
 
             Assert.Same(other, mode.Area);
             Assert.Equal(otherBounds, mode.Bounds);
@@ -93,15 +97,37 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void MoveTo_AnotherAreaAtAPointOutsideTheLeastSize_ClampsInItsBounds()
+        public void MoveTo_AnotherAreaAtAPointOutsideIt_ClampsInItsBounds()
         {
             var mode = new Scene().Start(SplitDirection.Vertical);
             var other = new AreaLeaf("Tabs");
             var otherBounds = new Rect(100, 500, 600, 300);
 
-            mode.MoveTo(other, otherBounds, new Point(0, 0));
+            mode.MoveTo(other, otherBounds, 0, new Point(0, 0));
 
-            Assert.Equal(otherBounds.Y + Least, mode.Position);
+            Assert.Equal(otherBounds.Y, mode.Position);
+        }
+
+        [AvaloniaFact]
+        public void MoveTo_TopToBottomNearTheTopEdge_KeepsTheLeastHeight()
+        {
+            var mode = new Scene().StartTopToBottom(LeastHeight);
+
+            mode.MoveTo(new Point(0, HostBounds.Y + 1));
+            Assert.Equal(HostBounds.Y + LeastHeight, mode.Position);
+
+            mode.MoveTo(new Point(0, HostBounds.Bottom - 1));
+            Assert.Equal(HostBounds.Bottom - LeastHeight, mode.Position);
+        }
+
+        [AvaloniaFact]
+        public void MoveTo_TopToBottomInAnAreaLowerThanTwoLeastHeights_PutsTheLineInTheMiddle()
+        {
+            var mode = new Scene().StartTopToBottom(HostBounds.Height * 0.6);
+
+            mode.MoveTo(new Point(0, HostBounds.Y + 1));
+
+            Assert.Equal(HostBounds.Center.Y, mode.Position);
         }
 
         [AvaloniaFact]

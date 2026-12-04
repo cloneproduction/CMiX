@@ -15,14 +15,15 @@ namespace CMiX.UI.Areas
 
         private readonly PanelAreas panel;
         private bool ended;
+        private double leastHeight;
 
-        public AreaSplitMode(PanelAreas panel, AreaLeaf area, SplitDirection direction, Rect bounds, double least)
+        public AreaSplitMode(PanelAreas panel, AreaLeaf area, SplitDirection direction, Rect bounds, double leastHeight)
         {
             this.panel = panel;
             Area = area;
             Direction = direction;
             Bounds = bounds;
-            Least = least;
+            this.leastHeight = leastHeight;
         }
 
         // The area that a commit splits. It follows the pointer across the areas.
@@ -32,9 +33,6 @@ namespace CMiX.UI.Areas
 
         // The bounds of the host of the area, in the panel.
         public Rect Bounds { get; private set; }
-
-        // The least size of each of the two new areas.
-        public double Least { get; }
 
         // The position of the line in the panel: an X when the areas go side by side, else a Y.
         public double Position { get; private set; }
@@ -95,31 +93,34 @@ namespace CMiX.UI.Areas
             }
         }
 
-        // Puts the line at the point. Each of the two parts keeps the least size. An area too small for two parts gets the line in its middle.
+        // Puts the line at the point, inside the bounds of the area. A line on an edge of the area gives no split.
+        // A line across the area keeps the least height of the area from the top edge and from the bottom edge, so each new area can show its bar.
+        // An area lower than two least heights gets the line in its middle.
         public void MoveTo(Point pointInPanel)
         {
-            var low = Start + Least;
-            var high = Start + Length - Least;
+            if (Direction == SplitDirection.Horizontal)
+            {
+                Position = Math.Clamp(pointInPanel.X, Start, Start + Length);
+                return;
+            }
+
+            var low = Start + leastHeight;
+            var high = Start + Length - leastHeight;
             if (low > high)
             {
                 Position = Start + Length * Half;
                 return;
             }
 
-            var position = pointInPanel.Y;
-            if (Direction == SplitDirection.Horizontal)
-            {
-                position = pointInPanel.X;
-            }
-
-            Position = Math.Clamp(position, low, high);
+            Position = Math.Clamp(pointInPanel.Y, low, high);
         }
 
         // Makes the area the target of the split and puts the line at the point in its host.
-        public void MoveTo(AreaLeaf area, Rect hostBounds, Point pointInPanel)
+        public void MoveTo(AreaLeaf area, Rect hostBounds, double areaLeastHeight, Point pointInPanel)
         {
             Area = area;
             Bounds = hostBounds;
+            leastHeight = areaLeastHeight;
             MoveTo(pointInPanel);
         }
 

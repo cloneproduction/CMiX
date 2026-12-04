@@ -26,7 +26,6 @@ namespace CMiX.UI.Areas
     // Each host takes the bounds of the placeholder of its leaf. A change of the tree rebuilds only the part of the grid layer that changed.
     public class PanelAreas : Panel
     {
-        public const string AreaMinSizeKey = "AreaMinSize";
         internal const string EdgeClass = "edge";
         private const string HorizontalClass = "horizontal";
         private const string VerticalClass = "vertical";
@@ -46,6 +45,7 @@ namespace CMiX.UI.Areas
         private const string SplitterColumnOverlapKey = "SplitterColumnOverlap";
         private const string SplitterRowOverlapKey = "SplitterRowOverlap";
         private const string SplitterIndicatorSizeKey = "SplitterIndicatorSize";
+        private const string SplitterSizeKey = "SplitterSize";
         private const string SplitLineBrushKey = "OutlineWidgetHoverBrush";
         internal const string SplitHighlightBrushKey = "RowHoverBrush";
         private const string SplitHighlightCornerRadiusKey = "CornerRadiusAll";
@@ -53,8 +53,8 @@ namespace CMiX.UI.Areas
         private static readonly StyledProperty<double> SplitterIndicatorSizeTokenProperty =
             AvaloniaProperty.Register<PanelAreas, double>("SplitterIndicatorSizeToken");
 
-        private static readonly StyledProperty<double> AreaMinSizeTokenProperty =
-            AvaloniaProperty.Register<PanelAreas, double>("AreaMinSizeToken");
+        private static readonly StyledProperty<double> SplitterSizeTokenProperty =
+            AvaloniaProperty.Register<PanelAreas, double>("SplitterSizeToken");
 
         private static readonly StyledProperty<Thickness> SplitterColumnOverlapTokenProperty =
             AvaloniaProperty.Register<PanelAreas, Thickness>("SplitterColumnOverlapToken");
@@ -159,7 +159,7 @@ namespace CMiX.UI.Areas
                 return;
             }
 
-            var mode = new AreaSplitMode(this, area, direction, host.Bounds, GetValue(AreaMinSizeTokenProperty));
+            var mode = new AreaSplitMode(this, area, direction, host.Bounds, LeastHeightOf(area));
             var press = PressEndsMode.StartTakingClick(host, mode);
             if (press == null)
             {
@@ -207,23 +207,34 @@ namespace CMiX.UI.Areas
             MoveSplitTo(splitMode, point);
         }
 
-        // The split mode takes the area under the pointer. Over an edge or a gap, the mode keeps its last area and line.
+        // The split mode takes the area at the point. Over an edge or a gap, the mode keeps its last area and line.
+        // The highlight of the target covers its host, so the panel finds the area by its bounds and not by the pointer events of the host.
         private void MoveSplitTo(AreaSplitMode mode, Point point)
         {
-            var area = AreaUnderPointer;
-            if (area == null)
+            var all = new Rect(Bounds.Size);
+            foreach (var leaf in LeavesShown())
             {
+                var hostBounds = HostBoundsOf(leaf, all);
+                if (!hostBounds.Contains(point))
+                {
+                    continue;
+                }
+
+                mode.MoveTo(leaf, hostBounds, LeastHeightOf(leaf), point);
+                InvalidateArrange();
                 return;
             }
+        }
 
-            var hostBounds = HostBoundsOf(area, new Rect(Bounds.Size));
-            if (!hostBounds.Contains(point))
+        // The maximized area alone, or every area of the tree.
+        private IEnumerable<AreaLeaf> LeavesShown()
+        {
+            if (Tree?.Maximized != null)
             {
-                return;
+                return new[] { Tree.Maximized };
             }
 
-            mode.MoveTo(area, hostBounds, point);
-            InvalidateArrange();
+            return hosts.Keys;
         }
 
         // The line goes across the area at the position of the mode, centered on it.
@@ -260,13 +271,14 @@ namespace CMiX.UI.Areas
             {
                 RebuildLeafContents();
             }
-            else if (change.Property == AreaMinSizeTokenProperty)
-            {
-                ApplyAreaMinSizes();
-            }
             else if (change.Property == SplitterColumnOverlapTokenProperty || change.Property == SplitterRowOverlapTokenProperty)
             {
                 ApplyOverlaps();
+                ApplyLeastHeights();
+            }
+            else if (change.Property == SplitterSizeTokenProperty)
+            {
+                ApplyLeastHeights();
             }
             else if (change.Property == SplitterIndicatorSizeTokenProperty)
             {
@@ -383,10 +395,10 @@ namespace CMiX.UI.Areas
             splitLine.IsVisible = false;
             splitLine.IsHitTestVisible = false;
             Children.Add(splitLine);
-            this.Bind(AreaMinSizeTokenProperty, this.GetResourceObservable(AreaMinSizeKey));
             this.Bind(SplitterColumnOverlapTokenProperty, this.GetResourceObservable(SplitterColumnOverlapKey));
             this.Bind(SplitterRowOverlapTokenProperty, this.GetResourceObservable(SplitterRowOverlapKey));
             this.Bind(SplitterIndicatorSizeTokenProperty, this.GetResourceObservable(SplitterIndicatorSizeKey));
+            this.Bind(SplitterSizeTokenProperty, this.GetResourceObservable(SplitterSizeKey));
             splitLine.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitLineBrushKey));
             splitHighlight.Bind(Border.BackgroundProperty, this.GetResourceObservable(SplitHighlightBrushKey));
             splitHighlight.Bind(Border.CornerRadiusProperty, this.GetResourceObservable(SplitHighlightCornerRadiusKey));
@@ -425,6 +437,7 @@ namespace CMiX.UI.Areas
 
             ShowRoot(tree);
             ShowHosts();
+            ApplyLeastHeights();
         }
 
         private void Unwatch(AreaTree? tree)
@@ -452,6 +465,7 @@ namespace CMiX.UI.Areas
                 ShowRoot(Tree);
                 Prune();
                 ShowHosts();
+                ApplyLeastHeights();
             }
             else if (e.PropertyName == nameof(AreaTree.Maximized))
             {
@@ -536,6 +550,7 @@ namespace CMiX.UI.Areas
                 PlaceCells(split, grid);
                 Prune();
                 ShowHosts();
+                ApplyLeastHeights();
             }
             else if (e.PropertyName == nameof(AreaSplit.Ratio))
             {
@@ -730,7 +745,7 @@ namespace CMiX.UI.Areas
             }
 
             ApplyRatio(split, grid);
-            ApplyAreaMinSize(split, grid);
+            ApplyLeastHeight(split, grid);
             TurnEdge(split, grid.Edge);
             PositionCell(split, grid.CellAt(AreaSide.First), AreaSide.First);
             PositionCell(split, grid.CellAt(AreaSide.Second), AreaSide.Second);
@@ -754,30 +769,6 @@ namespace CMiX.UI.Areas
             }
 
             return new RowDefinition();
-        }
-
-        private void ApplyAreaMinSizes()
-        {
-            foreach (var pair in grids)
-            {
-                ApplyAreaMinSize(pair.Key, pair.Value);
-            }
-        }
-
-        // Each of the two cells of the split is at least AreaMinSize long in the direction of the split.
-        private void ApplyAreaMinSize(AreaSplit split, SplitGrid grid)
-        {
-            var least = GetValue(AreaMinSizeTokenProperty);
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                grid.Grid.ColumnDefinitions[FirstCell].MinWidth = least;
-                grid.Grid.ColumnDefinitions[SecondCell].MinWidth = least;
-            }
-            else
-            {
-                grid.Grid.RowDefinitions[FirstCell].MinHeight = least;
-                grid.Grid.RowDefinitions[SecondCell].MinHeight = least;
-            }
         }
 
         private void TurnEdge(AreaSplit split, GridSplitter edge)
@@ -851,6 +842,63 @@ namespace CMiX.UI.Areas
             }
         }
 
+        // Each cell of a stacked split is never lower than the least height of the area that it shows.
+        internal void ApplyLeastHeights()
+        {
+            foreach (var pair in grids)
+            {
+                ApplyLeastHeight(pair.Key, pair.Value);
+            }
+        }
+
+        // A split side by side keeps the height of its cells free.
+        private void ApplyLeastHeight(AreaSplit split, SplitGrid grid)
+        {
+            if (split.Direction == SplitDirection.Horizontal)
+            {
+                return;
+            }
+
+            grid.Grid.RowDefinitions[FirstCell].MinHeight = LeastHeightOf(split.First);
+            grid.Grid.RowDefinitions[SecondCell].MinHeight = LeastHeightOf(split.Second);
+        }
+
+        // A leaf needs the least height of its content. A stacked split needs its two areas and its edge. A split side by side needs its higher area.
+        private double LeastHeightOf(AreaNode node)
+        {
+            if (node is AreaLeaf leaf)
+            {
+                return LeastHeightOfContent(leaf);
+            }
+
+            var split = (AreaSplit)node;
+            var first = LeastHeightOf(split.First);
+            var second = LeastHeightOf(split.Second);
+            if (split.Direction == SplitDirection.Horizontal)
+            {
+                return Math.Max(first, second);
+            }
+
+            return first + EdgeRowHeight() + second;
+        }
+
+        private double LeastHeightOfContent(AreaLeaf leaf)
+        {
+            if (!hosts.TryGetValue(leaf, out var host) || host.Child == null)
+            {
+                return 0;
+            }
+
+            return AreaLeastHeight.GetValue(host.Child);
+        }
+
+        // The height of the row of the edge: the edge goes past its row by the overlap on each side.
+        private double EdgeRowHeight()
+        {
+            var overlap = GetValue(SplitterRowOverlapTokenProperty);
+            return Math.Max(0, GetValue(SplitterSizeTokenProperty) + overlap.Top + overlap.Bottom);
+        }
+
         // The splitter leaves the sizes of the two cells as star lengths. Their share is the new ratio.
         private static void WriteRatio(AreaSplit split, SplitGrid grid)
         {
@@ -921,6 +969,8 @@ namespace CMiX.UI.Areas
             {
                 pair.Value.Child = BuildContent(pair.Key);
             }
+
+            ApplyLeastHeights();
         }
 
         // A host whose leaf left the tree leaves the panel.
