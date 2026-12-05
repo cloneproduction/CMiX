@@ -11,7 +11,7 @@ namespace CMiX.Core.Prefabs
     // Makes a deep copy of a model with new ids. A reference inside the copy follows the new id, one outside it stays.
     public static class ControlCloner
     {
-        private const string GuidPattern = @"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
+        internal const string GuidPattern = @"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 
         public static T CloneWithNewGuids<T>(T model) where T : IControlModel =>
             (T)CloneWithNewGuids((IControlModel)model);

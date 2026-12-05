@@ -213,13 +213,34 @@ namespace CMiX.Core.Prefabs.Managers
         // Swaps in a fresh instance at the same position as one undoable remove and add.
         public void ResetItem(IControl control)
         {
-            if (control == null) return;
-            if (UndoManager.IsApplying) return;
-
-            var index = Collection.ManagerData.Items.IndexOf(control);
+            var index = IndexToReplace(control);
             if (index < 0) return;
 
-            var replacement = _controlFactory.Create(control.GetType());
+            SwapAt(index, control, _controlFactory.Create(control.GetType()));
+        }
+
+        // Swaps in an instance built from the model at the same position, as one undoable remove and add.
+        public void ReplaceItem(IControl control, IControlModel model)
+        {
+            if (model == null) return;
+
+            var index = IndexToReplace(control);
+            if (index < 0) return;
+
+            SwapAt(index, control, _controlFactory.Create(model));
+        }
+
+        // Gives -1 when the control is not in this list or when an undo or a redo runs.
+        private int IndexToReplace(IControl control)
+        {
+            if (control == null) return -1;
+            if (UndoManager.IsApplying) return -1;
+
+            return Collection.ManagerData.Items.IndexOf(control);
+        }
+
+        private void SwapAt(int index, IControl control, IControl replacement)
+        {
             if (replacement == null) return;
 
             Run(new ReplaceItemUndoCommand(_list, control, replacement, index));
