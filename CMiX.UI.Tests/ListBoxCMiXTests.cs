@@ -46,15 +46,38 @@ namespace CMiX.UI.Tests
             }
 
             // Presses the handle and moves the pointer three rows down.
-            public void ResizeThreeRowsDown()
+            public void ResizeThreeRowsDown() => Resize(Tokens.RowPitch * 3);
+
+            // Presses the handle and moves the pointer by dy.
+            public void Resize(double dy)
             {
                 TestWindow.Render();
                 HeightAtPress = Bd.Height;
                 Window.MouseMove(HandleAt(0));
                 Window.MouseDown(HandleAt(0), MouseButton.Left);
-                Window.MouseMove(HandleAt(Tokens.RowPitch * 3), RawInputModifiers.LeftMouseButton);
+                Window.MouseMove(HandleAt(dy), RawInputModifiers.LeftMouseButton);
                 Dispatcher.UIThread.RunJobs();
             }
+        }
+
+        [AvaloniaFact]
+        public void Resize_ThreeRowsDown_SnapsToWholeRows()
+        {
+            var scene = new Scene();
+
+            scene.ResizeThreeRowsDown();
+
+            Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems + 3), scene.Bd.Height);
+        }
+
+        [AvaloniaFact]
+        public void Resize_FarUp_StopsAtTheMinimum()
+        {
+            var scene = new Scene();
+
+            scene.Resize(-scene.Bd.Height * 2);
+
+            Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems), scene.Bd.Height);
         }
 
         [AvaloniaFact]

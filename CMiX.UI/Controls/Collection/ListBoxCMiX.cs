@@ -87,8 +87,8 @@ namespace CMiX.UI.Controls.Collection
         {
             if (TryGetMetrics(out var rowHeight, out var spacing, out var verticalMargin) && rowHeight > 0)
             {
-                var rows = Math.Max(0, Math.Round((height - verticalMargin + spacing) / (rowHeight + spacing)));
-                height = rows * (rowHeight + spacing) - spacing + verticalMargin;
+                var rows = (int)Math.Max(0, Math.Round((height - verticalMargin + spacing) / (rowHeight + spacing)));
+                height = HeightOfRows(rows, rowHeight, spacing, verticalMargin);
             }
 
             return Math.Max(height, minimum);
