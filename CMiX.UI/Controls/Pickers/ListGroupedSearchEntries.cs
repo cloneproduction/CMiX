@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -15,7 +17,7 @@ namespace CMiX.UI.Controls.Pickers
     internal sealed class ListGroupedSearchEntries
     {
         // The tokens of the entries.
-        private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double ItemIndent)
+        private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent)
         {
             // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
             public static EntryLook Read(ListGroupedSearch list)
@@ -29,6 +31,7 @@ namespace CMiX.UI.Controls.Pickers
                 return new EntryLook(
                     ThemeResource.Find<ControlTheme>(list, "ContentControlEntry"),
                     iconSpacing,
+                    iconSize,
                     itemIndent);
             }
         }
@@ -36,13 +39,21 @@ namespace CMiX.UI.Controls.Pickers
         private readonly ListGroupedSearch list;
         private readonly EntryLook look;
 
-        private ListGroupedSearchEntries(ListGroupedSearch list, EntryLook look)
+        // True when a group of the list has a kind icon. Then a group without one keeps an empty cell, so every text starts at the same place.
+        private readonly bool hasKindIcons;
+
+        private ListGroupedSearchEntries(ListGroupedSearch list, EntryLook look, bool hasKindIcons)
         {
             this.list = list;
             this.look = look;
+            this.hasKindIcons = hasKindIcons;
         }
 
-        internal static ListGroupedSearchEntries For(ListGroupedSearch list) => new(list, EntryLook.Read(list));
+        internal static ListGroupedSearchEntries For(ListGroupedSearch list)
+        {
+            var groups = list.Groups ?? Array.Empty<PickerGroup>();
+            return new(list, EntryLook.Read(list), groups.Any(group => HasKindIcon(list, group)));
+        }
 
         // The chevron of a header. A list that is not collapsible shows the name of the category only, with no chevron.
         internal Chevron? ChevronOf(PickerGroup group)
@@ -90,12 +101,25 @@ namespace CMiX.UI.Controls.Pickers
 
         private void AddKindAndHeader(DockPanel panel, PickerGroup group)
         {
-            var brush = list.KindBrush?.Invoke(group.Kind);
-            var iconKey = list.KindIconKey?.Invoke(group.Kind);
-            if (brush != null && iconKey != null)
-                panel.Children.Add(new AppIcon { IconKey = iconKey, CategoryBrush = brush, VerticalAlignment = VerticalAlignment.Center });
+            var icon = KindIconOf(list, group);
+            if (icon != null)
+                panel.Children.Add(icon);
+            else if (hasKindIcons)
+                panel.Children.Add(new Control { Width = look.IconSize });
 
             panel.Children.Add(new TextBlock { Text = group.Header, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        }
+
+        // A group has a kind icon when the list gives a brush and a key for its kind.
+        private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) =>
+            list.KindBrush?.Invoke(group.Kind) != null && list.KindIconKey?.Invoke(group.Kind) != null;
+
+        private static AppIcon? KindIconOf(ListGroupedSearch list, PickerGroup group)
+        {
+            if (!HasKindIcon(list, group))
+                return null;
+
+            return new AppIcon { IconKey = list.KindIconKey!(group.Kind)!, CategoryBrush = list.KindBrush!(group.Kind), VerticalAlignment = VerticalAlignment.Center };
         }
 
         private static void DimWhenEmpty(ContentControl entry, PickerGroup group)

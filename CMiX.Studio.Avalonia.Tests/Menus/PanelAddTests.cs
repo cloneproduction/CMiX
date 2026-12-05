@@ -145,6 +145,27 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             }
         }
 
+        // The left of the text of each row of the top level, in the window.
+        private static double[] TextStartsOf(Shown setup)
+        {
+            var texts = setup.Panel.List.VisibleTexts;
+            return setup.Panel.List.EntryVisuals
+                .Select((entry, index) => entry.GetVisualDescendants().OfType<TextBlock>().First(block => block.Text == texts[index]))
+                .Select(block => block.TranslatePoint(default, setup.Window)!.Value.X)
+                .ToArray();
+        }
+
+        [AvaloniaFact]
+        public void Open_TheRowsOfTheTopLevel_StartTheirTextAtTheSameX()
+        {
+            var setup = Show();
+
+            OpenBeside(setup);
+
+            var starts = TextStartsOf(setup);
+            Assert.All(starts, start => Assert.Equal(starts[0], start, 0.5));
+        }
+
         [AvaloniaFact]
         public void Open_AtATargetWhereAnEntryCannotBeAdded_ShowsTheEntryGreyed()
         {
