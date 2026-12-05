@@ -197,7 +197,7 @@ A control never sets the space around itself. Its parent sets it.
 - A new type goes into the folder of its job. When no folder fits, make a folder with the
   name of the job. Do not put it into a folder because it is "a service".
 - The same holds for CMiX.UI. An attached property, a behavior and a converter go into the
-  folder of their job, next to the types they serve: `PopupClose` is in `Popups`.
+  folder of their job, next to the types they serve: `PopupClose` is in `Popups/Input`.
   There is no AttachedProperties, Behaviors or Resources folder. A converter that serves
   the views of many folders (`ColorToBrushConverter`) stays in `Converters`.
 - One type per file. A file has the name of its type. A private nested type is allowed. A public

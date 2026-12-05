@@ -226,9 +226,11 @@ An application uses the library in two steps:
 The folders and namespaces follow each other. Each folder has the name of one job. The top folders are
 `Controls`, `Panels`, `Popups`, `Menus`, `Modes`, `Drag`, `Wheel`, `Search`, `KeyHints`, `Rows`, `FileDrop`,
 `Scroll`, `Converters`, `Values`, `ColorMath`, `Positioning`, `Areas`, `Themes` and `VisualTree`. An attached property or a behavior is in
-the folder of the types it serves, for example `PopupClose` in `Popups`. `Popups` holds the popup
-logic and the popup frames: `OutsideClick`, `PointerAwayCloser`, `PopupAnchoring`, `PopupPlacement` and
-`TipContent`. `Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.
+the folder of the types it serves, for example `PopupClose` in `Popups/Input`. `Popups` has three folders.
+`Popups/Placement` holds where a popup opens: the anchor, the place and the rule (`PopupAnchoring`, `PopupPlacement`).
+`Popups/Frames` holds what a popup looks like: the frame, the card, the tip and the title (`PopupFrame`, `TipContent`).
+`Popups/Input` holds what a press does: open, close, move and pick (`OutsideClick`, `PointerAwayCloser`, `PopupPressDrag`).
+`Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.
 `Themes` holds `Tokens` (the colors, the sizes, the brushes and the typography), `Styles`, `ControlThemes` (with
 `Menu` and `Popups`) and `Templates` (the shared data templates and items panels).
 
@@ -259,7 +261,7 @@ come from the value editors of vvvv:
 - An attached property, a behavior and a converter go into the folder of their job, next to the
   types they serve. In CMiX.UI and in CMiX.Studio.Avalonia there is no `AttachedProperties` or `Behaviors` folder. A converter
   that serves the views of many folders stays in `Converters`.
-- Popup logic with no XAML face is in `CMiX.UI/Popups`.
+- Popup logic with no XAML face is in `CMiX.UI/Popups`: `Popups/Placement`, `Popups/Frames` and `Popups/Input`.
 - An attached property that serves one control family stays with that family, as `IpAddressOnly` in `Controls/Number`.
 - A state that a control is in reaches a style through a pseudo class. The owner that knows the state sets it.
 - When the owner is outside the control, it sets the pseudo class through `IPseudoClasses`.
@@ -752,7 +754,7 @@ The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`Mat
 `PopupMaxWidth`), `PopupTip.Shows` (a tip that points at the anchor; the gap grows by `PopupTip.Depth`) and the close
 rule of `PopupClose`. An `UnderButton` popup has the width of its content, from `LeastWidth` (`PopupMinWidth` when not set) to
 `PopupMaxWidth`. `PopupWidth.MatchesButton` makes the popup as wide as its button, for a list. It is the default of a `ToggleButtonPopup`; a toggle with a narrow button sets it to false. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
-on a `new Popup`, `new Flyout` or `new ContextMenu` outside `CMiX.UI/Popups`, `CMiX.UI/Menus` and `PanelAdd`, and on a
+on a `new Popup`, `new Flyout` or `new ContextMenu` outside the three folders of `CMiX.UI/Popups`, `CMiX.UI/Menus` and `PanelAdd`, and on a
 `Placement` or an offset on a popup.
 
 The rules that the shared parts keep:
