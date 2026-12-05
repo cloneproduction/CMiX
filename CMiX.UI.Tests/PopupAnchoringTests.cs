@@ -634,7 +634,7 @@ namespace CMiX.UI.Tests
 
             Assert.NotEqual(PlacementMode.Custom, flyout.Placement);
             Assert.Null(flyout.CustomPopupPlacementCallback);
-            Assert.False(PopupClose.Governs(flyout));
+            Assert.Null(PopupAnchoring.RuleOf(flyout));
         }
 
         // The default ComboBox gets its place from a style setter of its theme on its template popup. Near the bottom of the screen its list opens above.

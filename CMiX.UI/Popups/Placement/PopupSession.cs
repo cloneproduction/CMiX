@@ -2,11 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
@@ -15,7 +21,8 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Popups.Placement
 {
-    // One open popup at a place. It keeps the anchor, the bounds and the side of the open, and Dispose takes back all that it set.
+    // One open popup at a place. It keeps the anchor, the bounds and the side of the open, and the close rules (the options are in
+    // PopupClose). Dispose takes back all that it set.
     internal sealed class PopupSession : IDisposable
     {
         private readonly PopupSource source;
@@ -27,6 +34,7 @@ namespace CMiX.UI.Popups.Placement
         private readonly double gap;
         private readonly double margin;
         private readonly Thickness shadow;
+        private readonly CloseRules closeRules;
 
         private PopupSide? lockedSide;
         private PlacementRequest? used;
@@ -53,6 +61,7 @@ namespace CMiX.UI.Popups.Placement
             this.gap = gap;
             this.margin = margin;
             this.shadow = shadow;
+            closeRules = new CloseRules(source);
         }
 
         // The last result. It is null before the popup is placed.
@@ -60,6 +69,9 @@ namespace CMiX.UI.Popups.Placement
 
         // The popup that shows the card. It is null until the popup has its content.
         public Popup? Popup => followed;
+
+        // The popup that the close rules watch. It is null while the rules do not run.
+        public Popup? WatchedPopup => closeRules.Hosted;
 
         // Reads the anchor, the bounds and the gap once, when the popup opens.
         public static PopupSession Open(PopupSource source, PopupPlace place, PopupAnchor anchor, Control target, double margin, Thickness shadow)
@@ -101,7 +113,20 @@ namespace CMiX.UI.Popups.Placement
                 Show(result);
 
             SettleTheEntryOffset();
+            closeRules.Start();
         }
+
+        // The popup closed: its child popups close too, and the focus goes back to its opener.
+        public void OnClosed()
+        {
+            ClearPlacement();
+            closeRules.OnClosed();
+        }
+
+        public void StartPointerAway() => closeRules.StartPointerAway();
+
+        // A press outside ended an edit of the popup (see OutsideClick). Only the next press outside closes the popup.
+        public void StopPointerAway() => closeRules.StopPointerAway();
 
         // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
         // The move starts at the shown position, so a move back from an edge starts at once.
@@ -116,6 +141,12 @@ namespace CMiX.UI.Popups.Placement
         }
 
         public void Dispose()
+        {
+            ClearPlacement();
+            closeRules.Stop();
+        }
+
+        private void ClearPlacement()
         {
             if (followed != null)
             {
@@ -325,6 +356,218 @@ namespace CMiX.UI.Popups.Placement
                 popup.PlacementRect = null;
 
             popup.PlacementRect = rect;
+        }
+
+        // The close rules of the open popup: the pointer away, a pick, Escape, a click in another application, and the child popups.
+        private sealed class CloseRules
+        {
+            private readonly PopupSource source;
+            private readonly AvaloniaObject host;
+            private readonly PointerAwayCloser closer;
+            private readonly List<CloseRules> children = new();
+            private CloseRules? parent;
+            private Control? openedBy;
+            private Control? watchedContent;
+            private Window? watchedWindow;
+
+            // A ContextMenu is not IsOpen yet when it raises Opened, so the rules keep their own state.
+            private bool watching;
+
+            public CloseRules(PopupSource source)
+            {
+                this.source = source;
+                host = source.Options;
+                closer = new PointerAwayCloser(() => PopupClose.GetPointerAwayDistance(host), () => PopupClose.GetClosesOnPointerAway(host),
+                    () => source.Content, () => openedBy, Close, NearParts);
+            }
+
+            public Popup? Hosted { get; private set; }
+
+            public void Start()
+            {
+                watching = true;
+                openedBy = source.Opener;
+                Hosted = source.Popup;
+                parent = ParentOf(openedBy);
+                parent?.children.Add(this);
+                WatchContent();
+                StartPointerAway();
+                WatchWindow();
+            }
+
+            public void OnClosed()
+            {
+                foreach (var child in children.ToList())
+                    child.Close();
+
+                Stop();
+                FocusOpener();
+                openedBy = null;
+            }
+
+            public void Stop()
+            {
+                watching = false;
+                closer.Stop();
+                UnwatchContent();
+                UnwatchWindow();
+                parent?.children.Remove(this);
+                parent = null;
+                Hosted = null;
+            }
+
+            public void StartPointerAway()
+            {
+                if (!watching)
+                    return;
+
+                var source = openedBy ?? host as Visual;
+                closer.Start(source == null ? null : TopLevel.GetTopLevel(source));
+            }
+
+            public void StopPointerAway() => closer.Stop();
+
+            // The children close first, so the focus ends on the opener of this popup.
+            private void Close()
+            {
+                foreach (var child in children.ToList())
+                    child.Close();
+
+                if (source.IsOpen)
+                    source.Close();
+            }
+
+            // The root is read now: a menu closes itself on a click before the posted close runs, and then it has no parent.
+            private void PostCloseChain()
+            {
+                var root = this;
+                while (root.parent != null)
+                    root = root.parent;
+
+                Dispatcher.UIThread.Post(root.Close);
+            }
+
+            // The rules of the nearest open popup that holds the opener.
+            private CloseRules? ParentOf(Control? control)
+            {
+                if (control == null)
+                    return null;
+
+                foreach (var popup in control.GetSelfAndLogicalAncestors().OfType<Popup>())
+                {
+                    if (RulesOf(popup) is { } found && found != this)
+                        return found;
+                }
+
+                // An entry of the dropdown of a menu bar has the bar item as its logical parent. The popup that shows the entry is the parent.
+                if (ShownBy(control) is { } shown && RulesOf(shown) is { } host && host != this)
+                    return host;
+
+                return null;
+            }
+
+            private static CloseRules? RulesOf(Popup popup) => PopupAnchoring.SessionOf(popup)?.closeRules;
+
+            // The popup whose host holds the control, or null when the control is not in a popup.
+            private static Popup? ShownBy(Control control)
+            {
+                if (control.GetVisualAncestors().OfType<IPopupHost>().FirstOrDefault() is StyledElement { Parent: Popup popup })
+                    return popup;
+
+                return null;
+            }
+
+            private IEnumerable<Control?> ChildContents() =>
+                children.SelectMany(child => child.ChildContents().Prepend(child.source.Content));
+
+            private IEnumerable<Control?> NearParts() => ChildContents().Append(source.Bar);
+
+            private void WatchContent()
+            {
+                UnwatchContent();
+                watchedContent = source.Content;
+                if (watchedContent == null)
+                    return;
+
+                watchedContent.AddHandler(Button.ClickEvent, OnClick);
+                watchedContent.AddHandler(MenuItem.ClickEvent, OnMenuItemClick, RoutingStrategies.Bubble, handledEventsToo: true);
+                watchedContent.AddHandler(PopupClose.PickedEvent, OnPicked);
+                watchedContent.AddHandler(InputElement.KeyDownEvent, OnKeyDown);
+                watchedContent.PointerEntered += OnPointerEntered;
+            }
+
+            private void UnwatchContent()
+            {
+                if (watchedContent == null)
+                    return;
+
+                watchedContent.RemoveHandler(Button.ClickEvent, OnClick);
+                watchedContent.RemoveHandler(MenuItem.ClickEvent, OnMenuItemClick);
+                watchedContent.RemoveHandler(PopupClose.PickedEvent, OnPicked);
+                watchedContent.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
+                watchedContent.PointerEntered -= OnPointerEntered;
+                watchedContent = null;
+            }
+
+            // A press, a drag and a release on an entry also raise the click (see PopupPressDrag).
+            private void OnClick(object? sender, RoutedEventArgs e)
+            {
+                if (e.Source is Button and not ToggleButton and not RepeatButton)
+                    PostCloseChain();
+            }
+
+            private void OnMenuItemClick(object? sender, RoutedEventArgs e)
+            {
+                if (e.Source is MenuItem { HasSubMenu: false, StaysOpenOnClick: false })
+                    PostCloseChain();
+            }
+
+            private void OnPicked(object? sender, RoutedEventArgs e) => PostCloseChain();
+
+            private void OnKeyDown(object? sender, KeyEventArgs e)
+            {
+                if (e.Handled || e.Key != Key.Escape)
+                    return;
+
+                e.Handled = true;
+                Close();
+            }
+
+            // The pointer is back in the content, so the pointer going away closes the popup again.
+            private void OnPointerEntered(object? sender, PointerEventArgs e) => StartPointerAway();
+
+            // A popup is a window of its own on top of every other. A click in another application must not leave it above that application.
+            private void WatchWindow()
+            {
+                UnwatchWindow();
+                var source = openedBy ?? host as Visual;
+                var topLevel = source == null ? null : TopLevel.GetTopLevel(source);
+                while (topLevel is PopupRoot { ParentTopLevel: { } below })
+                    topLevel = below;
+
+                watchedWindow = topLevel as Window;
+                if (watchedWindow != null)
+                    watchedWindow.Deactivated += OnWindowDeactivated;
+            }
+
+            private void UnwatchWindow()
+            {
+                if (watchedWindow != null)
+                    watchedWindow.Deactivated -= OnWindowDeactivated;
+
+                watchedWindow = null;
+            }
+
+            private void OnWindowDeactivated(object? sender, EventArgs e) => Close();
+
+            private void FocusOpener()
+            {
+                if (openedBy is { IsEffectivelyVisible: true } control && TopLevel.GetTopLevel(control) != null && control.Focus())
+                    return;
+
+                var mainWindow = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+                mainWindow?.Focus();
+            }
         }
     }
 }

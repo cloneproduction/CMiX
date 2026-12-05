@@ -169,6 +169,7 @@ namespace CMiX.UI.Popups.Placement
         {
             PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
             PlaceProperty.Changed.AddClassHandler<PopupFlyoutBase>((flyout, _) => FollowPlace(flyout));
+            PopupClose.ClosesOnPointerAwayProperty.Changed.AddClassHandler<AvaloniaObject>((host, _) => RuleOf(host)?.session?.StartPointerAway());
             InputElement.PointerPressedEvent.AddClassHandler<Button>(OnButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
             InputElement.PointerReleasedEvent.AddClassHandler<Button>((button, _) => button.ClearValue(PressPointProperty),
                 RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -205,7 +206,6 @@ namespace CMiX.UI.Popups.Placement
             source.UseCustomPlacement(anchoring.PlaceAtThePlace);
             source.Opened += anchoring.OnOpened;
             source.Closed += anchoring.OnClosed;
-            PopupClose.Attach(source);
             return anchoring;
         }
 
@@ -278,7 +278,6 @@ namespace CMiX.UI.Popups.Placement
             source.Closed -= old.OnClosed;
             old.EndSession();
             placed.Remove(host);
-            PopupClose.Detach(host);
             return source;
         }
 
@@ -309,6 +308,27 @@ namespace CMiX.UI.Popups.Placement
             return null;
         }
 
+        // The session whose close rules watch an open popup. It is null for another popup.
+        internal static PopupSession? SessionOf(Popup popup)
+        {
+            foreach (var pair in placed)
+            {
+                if (pair.Value.session is { } session && session.WatchedPopup == popup)
+                    return session;
+            }
+
+            return null;
+        }
+
+        // The rule of a place on a host, or null when the host has none.
+        internal static PopupAnchoring? RuleOf(AvaloniaObject host)
+        {
+            if (placed.TryGetValue(host, out var rule))
+                return rule;
+
+            return null;
+        }
+
         // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
         internal void MoveBy(Vector distance) => session?.MoveBy(distance);
 
@@ -331,7 +351,11 @@ namespace CMiX.UI.Popups.Placement
 
         private void OnOpened(object? sender, EventArgs e) => session?.OnOpened();
 
-        private void OnClosed(object? sender, EventArgs e) => EndSession();
+        private void OnClosed(object? sender, EventArgs e)
+        {
+            session?.OnClosed();
+            session = null;
+        }
 
         private void EndSession()
         {

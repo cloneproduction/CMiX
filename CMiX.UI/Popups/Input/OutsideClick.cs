@@ -117,7 +117,7 @@ namespace CMiX.UI.Popups.Input
                 endModes = PointerAwayCloser.CancelModes;
             var editing = outside.Where(popup => endModes(popup.Child)).ToList();
             foreach (var popup in editing)
-                PopupClose.EditEndedOutside(popup);
+                PopupAnchoring.SessionOf(popup)?.StopPointerAway();
 
             if (editing.Count == 0)
             {

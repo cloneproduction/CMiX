@@ -134,7 +134,7 @@ namespace CMiX.UI.Tests
             Assert.Same(toggle, popup.PlacementTarget);
             Assert.False(popup.IsLightDismissEnabled);
             Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
-            Assert.True(PopupClose.Governs(popup));
+            Assert.NotNull(PopupAnchoring.RuleOf(popup));
         }
 
         [AvaloniaFact]
@@ -145,7 +145,7 @@ namespace CMiX.UI.Tests
             TogglePopup.SetToggle(popup, null);
 
             Assert.Null(PopupAnchoring.GetPlace(popup));
-            Assert.False(PopupClose.Governs(popup));
+            Assert.Null(PopupAnchoring.RuleOf(popup));
         }
 
         [AvaloniaFact]
@@ -168,7 +168,7 @@ namespace CMiX.UI.Tests
             TogglePopup.SetToggle(popup, toggle);
 
             Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
-            Assert.True(PopupClose.Governs(popup));
+            Assert.NotNull(PopupAnchoring.RuleOf(popup));
         }
 
         [AvaloniaFact]
