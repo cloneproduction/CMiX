@@ -339,6 +339,19 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
+        public void Open_TheAddPanel_ShowsAnIconOnEveryGroupRow()
+        {
+            var setup = Show();
+
+            OpenBeside(setup);
+
+            var groupRows = setup.Panel.List.EntryVisuals.Where(visual => visual.Classes.Contains("opens")).ToList();
+
+            Assert.NotEmpty(groupRows);
+            Assert.All(groupRows, row => Assert.Single(((Panel)row.Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>()));
+        }
+
+        [AvaloniaFact]
         public void Pick_AnEntry_ClosesThePanelThenAddsTheItem()
         {
             var setup = Show();

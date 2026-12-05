@@ -212,7 +212,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.Equal(
                 new TreeCategory?[] { TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Entity, TreeCategory.Camera, TreeCategory.Light },
                 GroupOf(groups, "Content").Items.Select(item => item.Category));
-            Assert.Null(GroupOf(groups, "Content").Category);
+            Assert.Equal(TreeCategory.Entity, GroupOf(groups, "Content").Category);
             Assert.All(GroupOf(groups, "Filter").Items, item => Assert.Equal(TreeCategory.Filter, item.Category));
             Assert.All(GroupOf(groups, "Modifier").Items, item => Assert.Equal(TreeCategory.Modifier, item.Category));
             Assert.All(GroupOf(groups, "Texture").Items, item => Assert.Equal(TreeCategory.Texture, item.Category));

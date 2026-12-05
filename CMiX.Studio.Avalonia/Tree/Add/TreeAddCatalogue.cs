@@ -57,7 +57,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                     Entry(TreeAddIds.Layer, "Layer", TreeCategory.Composable),
                     Entry(TreeAddIds.Composition, "Composition", TreeCategory.Composable),
                 }),
-                new TreeAddGroup("group.content", "Content", null, content),
+                new TreeAddGroup("group.content", "Content", TreeCategory.Entity, content),
                 Held(TreeCategory.Texture, AddableTypes.ForInterface(typeof(ITextureSource))),
                 Held(TreeCategory.Filter, AddableTypes.ForInterface(typeof(ITextureFilter))),
                 Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
