@@ -5,6 +5,8 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transformation;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -18,6 +20,8 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<bool> SingleChannel { get; set; } = new(true);
         public GenericValueModel<bool> ClampColor { get; set; } = new(true);
         public BlendModel Blend { get; set; } = new();
+        public Transform2DModel Transform2D { get; set; } = new();
+        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
         public ModulatableValueModel<float> Smooth { get; set; } = ModulatableValueModel<float>.Of("Smooth", 0.5f);
         public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of("Center", 0.5f);

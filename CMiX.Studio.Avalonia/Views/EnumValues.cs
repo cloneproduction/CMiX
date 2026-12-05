@@ -99,6 +99,9 @@ namespace CMiX.Studio.Avalonia.Views
         public static CMiX.Shaders.Read[] Read { get; } =
             Enum.GetValues<CMiX.Shaders.Read>();
 
+        public static CMiX.Shaders.SampleMode[] SampleMode { get; } =
+            Enum.GetValues<CMiX.Shaders.SampleMode>();
+
         public static CMiX.Core.Texturing.Filters.HalftoneMode[] HalftoneMode { get; } =
             Enum.GetValues<CMiX.Core.Texturing.Filters.HalftoneMode>();
 

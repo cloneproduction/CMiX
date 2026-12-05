@@ -4,6 +4,8 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Transformation;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -18,8 +20,10 @@ namespace CMiX.Core.Texturing.Filters
                         GenericValue<bool> singleChannel,
                         GenericValue<bool> clampColor,
                         Blend blend,
+                        Transform2D transform2D,
+                        GenericValue<SampleMode> sampleMode,
                         ModulatorHost modulators)
-            : base(prefabService, blend, modulators)
+            : base(prefabService, blend, transform2D, sampleMode, modulators)
         {
             ColorA = colorA;
             ColorB = colorB;

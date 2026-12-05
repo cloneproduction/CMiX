@@ -6,6 +6,7 @@ using CMiX.Core.Colors;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -16,6 +17,8 @@ namespace CMiX.Core.Texturing.Filters
         public PrefabServiceModel PrefabService { get; set; } = new();
         public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);
         public BlendModel Blend { get; set; } = new();
+        public Transform2DModel Transform2D { get; set; } = new();
+        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
         public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of("Low", 0.5f);
         public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of("High", 2.0f);

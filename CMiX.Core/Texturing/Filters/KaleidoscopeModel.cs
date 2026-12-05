@@ -5,6 +5,8 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transformation;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -15,6 +17,8 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<int> Divisions { get; set; } = new(2);
         public GenericValueModel<int> Iterations { get; set; } = new(2);
         public BlendModel Blend { get; set; } = new();
+        public Transform2DModel Transform2D { get; set; } = new();
+        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
         public ModulatableValueModel<float> IterationZoom { get; set; } = ModulatableValueModel<float>.Of("Iteration Zoom", 0.0f);
         public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of("Rotation", 0.0f);

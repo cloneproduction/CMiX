@@ -5,6 +5,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
@@ -14,6 +15,8 @@ namespace CMiX.Core.Texturing.Filters
         public Guid ID { get; set; } = Guid.NewGuid();
         public PrefabServiceModel PrefabService { get; set; } = new();
         public BlendModel Blend { get; set; } = new();
+        public Transform2DModel Transform2D { get; set; } = new();
+        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
         public ModulatableValueModel<float> CellWidth { get; set; } = ModulatableValueModel<float>.Of("Cell Width", 32.0f);
         public ModulatableValueModel<float> CellHeight { get; set; } = ModulatableValueModel<float>.Of("Cell Height", 32.0f);

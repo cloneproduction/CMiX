@@ -48,8 +48,27 @@
                     SelectedItem="{Binding Blend.BlendMode.Value}" />
 
               </StackPanel>
-            
+
             </ui:ExpanderIndented>
+
+          <ui:ExpanderIndented
+            Background="{DynamicResource SurfaceCardBrush}"
+            Header="Transform"
+            IsExpanded="{Binding TransformIsExpanded}">
+
+            <StackPanel Spacing="{DynamicResource SpacingMD}">
+
+              <Views:Transform2D DataContext="{Binding Transform2D}" />
+
+              <ui:ComboBoxCaptioned
+                  Caption="Sample Mode"
+                  ItemsSource="{x:Static Views:EnumValues.SampleMode}"
+                  ResetCommand="{Binding SampleMode.ResetCommand}"
+                  SelectedItem="{Binding SampleMode.Value}" />
+
+            </StackPanel>
+
+          </ui:ExpanderIndented>
 
           <Layer:ListCardModifier
             Caption="Add Modulator"

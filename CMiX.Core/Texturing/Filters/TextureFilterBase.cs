@@ -2,20 +2,25 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Specialized;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transformation;
+using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters
 {
     public abstract partial class TextureFilterBase : ObservableObject, IPrefab, ITextureFilter, IModulatable, IHasCompositionID, IDisposable
     {
-        protected TextureFilterBase(PrefabService prefabService, Blend blend, ModulatorHost modulators)
+        protected TextureFilterBase(PrefabService prefabService, Blend blend, Transform2D transform2D, GenericValue<SampleMode> sampleMode, ModulatorHost modulators)
         {
             PrefabService = prefabService;
             Blend = blend;
+            Transform2D = transform2D;
+            SampleMode = sampleMode;
             Modulators = modulators;
         }
 
@@ -36,6 +41,8 @@ namespace CMiX.Core.Texturing.Filters
 
         public PrefabService PrefabService { get; set; }
         public Blend Blend { get; set; }
+        public Transform2D Transform2D { get; set; }
+        public GenericValue<SampleMode> SampleMode { get; set; }
         public string PresetName { get; set; }
         public ModulatorHost Modulators { get; }
         public PrefabManager ModulatorManager => Modulators.Manager;
@@ -46,6 +53,9 @@ namespace CMiX.Core.Texturing.Filters
         [ObservableProperty]
         private bool blendIsExpanded;
 
+        [ObservableProperty]
+        private bool transformIsExpanded;
+
         public List<ModulatableValue<float>> Bindables { get; set; } = new();
 
         protected void PopulateBaseModel(ITextureFilterModel model)
@@ -53,6 +63,8 @@ namespace CMiX.Core.Texturing.Filters
             model.ID = ID;
             model.PrefabService = (PrefabServiceModel)PrefabService.ToModel();
             model.Blend = (BlendModel)Blend.ToModel();
+            model.Transform2D = (Transform2DModel)Transform2D.ToModel();
+            model.SampleMode = (GenericValueModel<SampleMode>)SampleMode.ToModel();
             model.PresetName = PresetName;
             model.ModulatorManager = (PrefabManagerModel)ModulatorManager.ToModel();
         }
@@ -62,6 +74,8 @@ namespace CMiX.Core.Texturing.Filters
             ID = model.ID;
             PrefabService.FromModel(model.PrefabService);
             Blend.FromModel(model.Blend);
+            Transform2D.FromModel(model.Transform2D);
+            SampleMode.FromModel(model.SampleMode);
             PresetName = model.PresetName;
 
             // The subclass makes its own bindables after the base constructor runs.

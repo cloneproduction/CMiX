@@ -5,6 +5,8 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Transformation;
+using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters
 {
@@ -14,6 +16,8 @@ namespace CMiX.Core.Texturing.Filters
         public GenericValueModel<KuwaharaType> Type { get; set; } = new(KuwaharaType.Standard);
         public PrefabServiceModel PrefabService { get; set; } = new();
         public BlendModel Blend { get; set; } = new();
+        public Transform2DModel Transform2D { get; set; } = new();
+        public GenericValueModel<SampleMode> SampleMode { get; set; } = new(Shaders.SampleMode.Linear);
         public string PresetName { get; set; }
         public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of("Radius", 1.0f);
         public PrefabManagerModel ModulatorManager { get; set; } = new();
