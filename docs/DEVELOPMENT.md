@@ -226,7 +226,7 @@ come from the value editors of vvvv:
 |---|---|---|
 | `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue` |
 | `Vectors` | several numbers | `EditorVector2`, `EditorVector3`, `EditorInteger2`, `SelectorAxis3` |
-| `Toggles` | on or off | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ToggleButtonPopup`, `CheckMark` |
+| `Toggles` | on or off; `ToggleButtonPopup` is a `ToggleButton` that owns its dropdown | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ToggleButtonPopup`, `CheckMark` |
 | `Buttons` | a press | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary`, `ButtonSurface` |
 | `Choices` | one item of a fixed list | `ComboBoxCaptioned`, `ComboBoxCMiX`, `ComboBoxSearch`, `ListBoxCaptioned` |
 | `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
@@ -675,14 +675,20 @@ A `MenuFlyout` whose rows come from a list needs one `ObservableCollection` that
 
 ### Open a popup with a toggle button
 
-A `Popup` that a `ToggleButton` opens uses the attached property `TogglePopup.Toggle`:
+A toggle that opens a dropdown is a `ToggleButtonPopup`. Its `Theme` and its `Content` give its look. Its `PopupContent` is the content of the dropdown:
 
 ```xml
-<ToggleButton x:Name="MyToggle" />
-<Popup ui:TogglePopup.Toggle="{Binding ElementName=MyToggle}">
+<ui:ToggleButtonPopup x:Name="swapToggle" Theme="{DynamicResource ToggleButtonIconBoxed}" ui:PopupWidth.MatchesButton="False">
+    <ui:AppIcon IconKey="Swap" />
+    <ui:ToggleButtonPopup.PopupContent>
+        <ui:ListPickerSearch ... />
+    </ui:ToggleButtonPopup.PopupContent>
+</ui:ToggleButtonPopup>
 ```
 
-The popup is open while the toggle is checked. The property sets the placement target, switches the light dismiss off and sets the place `UnderButton`, so `PopupClose` closes the popup. Do not set these by hand. `ToggleButtonPopup` is a ready-made toggle with a popup. `PopupWiringGuardTests` fails when a `Popup` outside the Themes folder does not use the property.
+The per-use options are set on the toggle, and the popup takes them: the width (`PopupWidth.MatchesButton`, true by default), the alignment (`PopupAnchoring.Alignment`), the title (`PopupTitle.Text`) and the close rule (`PopupClose`). `TogglePopup.DropdownOf` builds the popup with a `DropdownFrame`. The popup is a logical and a visual child of the toggle, so the events of its content reach the toggle and the window. Input from inside the dropdown does not toggle the button, as in a ComboBox.
+
+The popup is open while the toggle is checked. `TogglePopup.Toggle` sets the placement target, switches the light dismiss off and sets the place `UnderButton`, so `PopupClose` closes the popup. A theme that holds its own popup (ComboBox, Menu, ContextMenu) uses `TogglePopup.Toggle` or `PopupAnchoring.Place`. `PopupWiringGuardTests` fails on a `Popup` written by hand in a view outside the Themes folder.
 
 ### A click outside only closes
 
@@ -733,7 +739,7 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
 `PopupMaxWidth`), `PopupTip.Shows` (a tip that points at the anchor; the gap grows by `PopupTip.Depth`) and the close
 rule of `PopupClose`. An `UnderButton` popup has the width of its content, from `LeastWidth` (`PopupMinWidth` when not set) to
-`PopupMaxWidth`. `PopupWidth.MatchesButton` is for lists: the popup is then as wide as its button. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
+`PopupMaxWidth`. `PopupWidth.MatchesButton` makes the popup as wide as its button, for a list. It is the default of a `ToggleButtonPopup`; a toggle with a narrow button sets it to false. A new place is a question for the owner. `PopupWiringGuardTests` fails on a popup with no place,
 on a `new Popup`, `new Flyout` or `new ContextMenu` outside `CMiX.UI/Popups`, `CMiX.UI/Menus` and `PanelAdd`, and on a
 `Placement` or an offset on a popup.
 
