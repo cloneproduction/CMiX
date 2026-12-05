@@ -96,9 +96,9 @@ namespace CMiX.UI.Popups.Placement
         private static readonly AttachedProperty<Point?> PressPointProperty =
             AvaloniaProperty.RegisterAttached<Button, Point?>("PressPoint", typeof(PopupAnchoring));
 
-        // True on a button that is the target of a popup UnderCursor, so its press keeps the point.
-        private static readonly AttachedProperty<bool> OpensUnderCursorProperty =
-            AvaloniaProperty.RegisterAttached<Button, bool>("OpensUnderCursor", typeof(PopupAnchoring));
+        // The number of popups UnderCursor that have the button as their target. A press on a button with one or more keeps the point.
+        private static readonly AttachedProperty<int> PopupsUnderCursorProperty =
+            AvaloniaProperty.RegisterAttached<Button, int>("PopupsUnderCursor", typeof(PopupAnchoring));
 
         // The one rule of a place on each host. A new Use replaces it.
         private static readonly ConditionalWeakTable<AvaloniaObject, PopupAnchoring> placed = new();
@@ -111,13 +111,14 @@ namespace CMiX.UI.Popups.Placement
         // The open popup. It is null while the popup is closed.
         private PopupSession? session;
 
-        // The button that has OpensUnderCursor from this rule, or null.
+        // The button that counts this rule in PopupsUnderCursor, or null.
         private Button? opensUnderCursor;
 
         static PopupAnchoring()
         {
             PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
             PlaceProperty.Changed.AddClassHandler<PopupFlyoutBase>((flyout, _) => FollowPlace(flyout));
+            Popup.PlacementTargetProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlacementTarget(popup));
             PopupClose.ClosesOnPointerAwayProperty.Changed.AddClassHandler<AvaloniaObject>((host, _) => RuleOf(host)?.session?.StartPointerAway());
             InputElement.PointerPressedEvent.AddClassHandler<Button>(OnButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
             InputElement.PointerReleasedEvent.AddClassHandler<Button>((button, _) => button.ClearValue(PressPointProperty),
@@ -148,16 +149,30 @@ namespace CMiX.UI.Popups.Placement
             Release(source.Options);
             var anchoring = new PopupAnchoring(place, anchor, source);
             placed.Add(source.Options, anchoring);
-            if (place == PopupPlace.UnderCursor && source.Options is Popup { PlacementTarget: Button button })
-            {
-                anchoring.opensUnderCursor = button;
-                button.SetValue(OpensUnderCursorProperty, true);
-            }
+            if (place == PopupPlace.UnderCursor && source.Options is Popup popup)
+                anchoring.CountUnderCursorOn(popup.PlacementTarget as Button);
 
             source.UseCustomPlacement(anchoring.PlaceAtThePlace);
             source.Opened += anchoring.OnOpened;
             source.Closed += anchoring.OnClosed;
             return anchoring;
+        }
+
+        private static void FollowPlacementTarget(Popup popup)
+        {
+            if (RuleOf(popup) is { place: PopupPlace.UnderCursor } rule)
+                rule.CountUnderCursorOn(popup.PlacementTarget as Button);
+        }
+
+        // Moves the count of this rule from its old button to a new button, or to no button.
+        private void CountUnderCursorOn(Button? button)
+        {
+            if (opensUnderCursor != null)
+                opensUnderCursor.SetValue(PopupsUnderCursorProperty, opensUnderCursor.GetValue(PopupsUnderCursorProperty) - 1);
+
+            opensUnderCursor = button;
+            if (button != null)
+                button.SetValue(PopupsUnderCursorProperty, button.GetValue(PopupsUnderCursorProperty) + 1);
         }
 
         private static void FollowPlace(Popup popup)
@@ -201,7 +216,7 @@ namespace CMiX.UI.Popups.Placement
 
         private static void OnButtonPressed(Button button, PointerPressedEventArgs e)
         {
-            if (HasAPlacedFlyout(button) || button.GetValue(OpensUnderCursorProperty))
+            if (HasAPlacedFlyout(button) || button.GetValue(PopupsUnderCursorProperty) > 0)
                 button.SetValue(PressPointProperty, CursorPoint.OfPointer(e.GetPosition(button), button));
         }
 
@@ -217,7 +232,7 @@ namespace CMiX.UI.Popups.Placement
             var source = old.source;
             source.Opened -= old.OnOpened;
             source.Closed -= old.OnClosed;
-            old.opensUnderCursor?.ClearValue(OpensUnderCursorProperty);
+            old.CountUnderCursorOn(null);
             old.EndSession();
             placed.Remove(host);
             return source;

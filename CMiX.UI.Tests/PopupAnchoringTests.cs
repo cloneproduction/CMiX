@@ -643,6 +643,63 @@ namespace CMiX.UI.Tests
             Close(popup);
         }
 
+        // A button that opens a popup on its press, with no placement target yet. The middle entry of the card is the anchor entry.
+        private static (Window Window, Button Button, Popup Popup, Control Entry) ButtonWithAPopup()
+        {
+            var button = new Button
+            {
+                Content = "Add", Width = 80, Height = 24, ClickMode = ClickMode.Press,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, 100, 0, 0),
+            };
+            var entry = new Border { Height = 30 };
+            MenuAnchor.SetIsAnchor(entry, true);
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, entry, new Border { Height = 20 } } };
+            var popup = new Popup { Child = Framed(card), IsLightDismissEnabled = false };
+            var window = TestWindow.Show(new Panel { Children = { button, popup } }, 300, 300);
+            button.Click += (_, _) => popup.Open();
+            return (window, button, popup, entry);
+        }
+
+        [AvaloniaFact]
+        public void Press_AButtonSetAsTargetAfterThePlace_OpensTheMenuAtThePointer()
+        {
+            var (window, button, popup, entry) = ButtonWithAPopup();
+            PopupAnchoring.SetPlace(popup, PopupPlace.UnderCursor);
+            popup.PlacementTarget = button;
+            var press = new Point(50, 105);
+
+            PointerInput.Press(window, button, MouseButton.Left, press);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(popup.IsOpen);
+            Assert.Equal(press.Y, RectIn(window, entry).Center.Y, 0.51);
+            PointerInput.Release(window, button, MouseButton.Left, press);
+            Close(popup);
+        }
+
+        [AvaloniaFact]
+        public void Release_OneOfTwoPopupsUnderCursorOfOneButton_KeepsThePressPointOfTheOther()
+        {
+            var (window, button, popup, entry) = ButtonWithAPopup();
+            var other = new Popup { Child = Framed(new Border { Height = 40 }), PlacementTarget = button, IsLightDismissEnabled = false };
+            ((Panel)button.Parent!).Children.Add(other);
+            popup.PlacementTarget = button;
+            PopupAnchoring.SetPlace(popup, PopupPlace.UnderCursor);
+            PopupAnchoring.SetPlace(other, PopupPlace.UnderCursor);
+            var press = new Point(50, 105);
+
+            PopupAnchoring.SetPlace(other, null);
+            PointerInput.Press(window, button, MouseButton.Left, press);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(popup.IsOpen);
+            Assert.Equal(press.Y, RectIn(window, entry).Center.Y, 0.51);
+            PointerInput.Release(window, button, MouseButton.Left, press);
+            Close(popup);
+        }
+
         [AvaloniaFact]
         public void Place_ClearedOnAFlyout_GivesTheFlyoutItsOwnPlacementBack()
         {
