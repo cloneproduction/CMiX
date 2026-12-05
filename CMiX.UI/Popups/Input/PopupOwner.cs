@@ -3,7 +3,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -26,23 +25,18 @@ namespace CMiX.UI.Popups.Input
         public static void SetIsEnabled(Control control, bool value) => control.SetValue(IsEnabledProperty, value);
         public static bool GetIsEnabled(Control control) => control.GetValue(IsEnabledProperty);
 
-        // The owners that each open popup marks. A popup can leave the logical tree before it closes, so the close clears these owners.
-        private static readonly ConditionalWeakTable<Popup, List<Control>> owners = new();
+        // The owners that an open popup marks, on the popup. A popup can leave the logical tree before it closes, so the close clears these owners.
+        private static readonly AttachedProperty<List<Control>?> OwnersProperty =
+            AvaloniaProperty.RegisterAttached<Popup, List<Control>?>("Owners", typeof(PopupOwner));
 
-        // The open popups of each owner.
-        private static readonly ConditionalWeakTable<Control, HashSet<Popup>> openPopups = new();
+        // The open popups of an owner, on the owner.
+        private static readonly AttachedProperty<HashSet<Popup>?> OpenPopupsProperty =
+            AvaloniaProperty.RegisterAttached<Control, HashSet<Popup>?>("OpenPopups", typeof(PopupOwner));
 
         static PopupOwner()
         {
-            Popup.IsOpenProperty.Changed.AddClassHandler<Popup>(OnIsOpenChanged);
-        }
-
-        private static void OnIsOpenChanged(Popup popup, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.GetNewValue<bool>())
-                Mark(popup);
-            else
-                Unmark(popup);
+            PopupSessions.OpenedEvent.AddClassHandler<TopLevel>((_, e) => Mark(e.Popup));
+            PopupSessions.ClosedEvent.AddClassHandler<TopLevel>((_, e) => Unmark(e.Popup));
         }
 
         private static void Mark(Popup popup)
@@ -53,10 +47,10 @@ namespace CMiX.UI.Popups.Input
             if (found.Count == 0)
                 return;
 
-            owners.AddOrUpdate(popup, found);
+            popup.SetValue(OwnersProperty, found);
             foreach (var owner in found)
             {
-                var set = openPopups.GetOrCreateValue(owner);
+                var set = OpenPopupsOf(owner);
                 set.Add(popup);
                 Update(owner, set);
             }
@@ -64,16 +58,26 @@ namespace CMiX.UI.Popups.Input
 
         private static void Unmark(Popup popup)
         {
-            if (!owners.TryGetValue(popup, out var found))
+            if (popup.GetValue(OwnersProperty) is not { } found)
                 return;
 
-            owners.Remove(popup);
+            popup.ClearValue(OwnersProperty);
             foreach (var owner in found)
             {
-                var set = openPopups.GetOrCreateValue(owner);
+                var set = OpenPopupsOf(owner);
                 set.Remove(popup);
                 Update(owner, set);
             }
+        }
+
+        private static HashSet<Popup> OpenPopupsOf(Control owner)
+        {
+            if (owner.GetValue(OpenPopupsProperty) is { } set)
+                return set;
+
+            set = new HashSet<Popup>();
+            owner.SetValue(OpenPopupsProperty, set);
+            return set;
         }
 
         private static IEnumerable<Control> OwnersOf(Popup popup)
