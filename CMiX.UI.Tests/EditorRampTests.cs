@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -42,9 +43,11 @@ namespace CMiX.UI.Tests
 
         private static T Part<T>(EditorRamp editor, string name) where T : Control => Parts.Find<T>(editor, name);
 
+        private static Popup PopupOf(EditorRamp editor) => Part<ToggleButton>(editor, "PART_Color").GetLogicalDescendants().OfType<Popup>().Single();
+
         // The picker is in the popup, out of the visual tree while the popup is closed.
         private static ColorPickerFull Picker(EditorRamp editor) =>
-            (ColorPickerFull)((DropdownFrame)Part<Popup>(editor, "PART_Popup").Child!).Content!;
+            (ColorPickerFull)((DropdownFrame)PopupOf(editor).Child!).Content!;
 
         private static ToggleButton[] Handles(EditorRamp editor) =>
             Part<Canvas>(editor, "PART_Handles").Children.OfType<ToggleButton>().ToArray();
@@ -455,7 +458,7 @@ namespace CMiX.UI.Tests
         {
             var shown = Show();
             var button = Part<ToggleButton>(shown.Editor, "PART_Color");
-            var popup = Part<Popup>(shown.Editor, "PART_Popup");
+            var popup = PopupOf(shown.Editor);
 
             button.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
@@ -473,7 +476,7 @@ namespace CMiX.UI.Tests
             var editor = new EditorRamp { Ramp = RampEdit.Default(), ResetCommand = new RelayCommand(() => { }) };
             TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 800, 1000);
             var button = Part<ToggleButton>(editor, "PART_Color");
-            var popup = Part<Popup>(editor, "PART_Popup");
+            var popup = PopupOf(editor);
 
             button.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
@@ -488,7 +491,7 @@ namespace CMiX.UI.Tests
             var editor = new EditorRamp { Ramp = RampEdit.Default(), ResetCommand = new RelayCommand(() => { }), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom };
             TestWindow.Show(new Border { Padding = new Thickness(20), Child = editor }, 340, 1280);
             var button = Part<ToggleButton>(editor, "PART_Color");
-            var popup = Part<Popup>(editor, "PART_Popup");
+            var popup = PopupOf(editor);
 
             button.IsChecked = true;
             Dispatcher.UIThread.RunJobs();

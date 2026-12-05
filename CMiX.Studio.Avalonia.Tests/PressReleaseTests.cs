@@ -412,7 +412,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var editor = new EditorRamp { Ramp = RampEdit.Default(), ResetCommand = new RelayCommand(() => { }), VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top };
             var window = ShowWindow(new Border { Padding = new Thickness(20), Child = editor }, 340, 700);
             var toggle = editor.GetVisualDescendants().OfType<ToggleButton>().Single(part => part.Name == "PART_Color");
-            var popup = editor.GetVisualDescendants().OfType<Popup>().Single(part => part.Name == "PART_Popup");
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
 
             return new Shown { Window = window, Opener = toggle, IsOpen = () => popup.IsOpen };
         }

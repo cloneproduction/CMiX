@@ -58,19 +58,15 @@
                             Height="{DynamicResource ControlHeightXS}" />
                     </Grid>
 
-                    <Panel>
-                        <ToggleButton
-                            Name="PART_Color"
-                            Height="{DynamicResource ControlHeightMD}"
-                            Theme="{DynamicResource ToggleButtonColor}" />
-                        <Popup
-                            Name="PART_Popup"
-                            ui:TogglePopup.Toggle="{Binding ElementName=PART_Color}">
-                            <ui:DropdownFrame>
-                                <ui:ColorPickerFull Name="PART_Picker" />
-                            </ui:DropdownFrame>
-                        </Popup>
-                    </Panel>
+                    <ui:ToggleButtonPopup
+                        Name="PART_Color"
+                        Height="{DynamicResource ControlHeightMD}"
+                        ui:PopupWidth.MatchesButton="False"
+                        Theme="{DynamicResource ToggleButtonColor}">
+                        <ui:ToggleButtonPopup.PopupContent>
+                            <ui:ColorPickerFull Name="PART_Picker" />
+                        </ui:ToggleButtonPopup.PopupContent>
+                    </ui:ToggleButtonPopup>
 
                 </StackPanel>
             </ControlTemplate>

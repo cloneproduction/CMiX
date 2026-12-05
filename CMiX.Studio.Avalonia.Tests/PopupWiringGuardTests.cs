@@ -267,8 +267,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var scan = HostsWithoutAPlace();
             var wrong = NotAllowed(scan);
 
-            // The views have menu flyouts. The themes of ComboBox, Menu, ContextMenu and Ramp have five popups.
-            Assert.True(scan.Count >= 8, $"The scan found only {scan.Count} tags. The scan is broken.");
+            // The views have menu flyouts. The themes of ComboBox, Menu and ContextMenu have four popups.
+            Assert.True(scan.Count >= 7, $"The scan found only {scan.Count} tags. The scan is broken.");
             Assert.True(wrong.Count == 0,
                 "Set a place with TogglePopup.Toggle or PopupAnchoring.Place, or add the popup to the list with its reason:"
                 + Environment.NewLine + string.Join(Environment.NewLine, wrong));
