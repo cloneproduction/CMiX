@@ -18,6 +18,15 @@ server, so composing and rendering can run on separate machines.
 - CMiX.Engine: the vvvv gamma patch that renders the composition output. The
   patch references CMiX.Core with a project dependency, so vvvv builds the
   project and gets its packages from it.
+  - The folders of CMiX.Core follow the namespaces. Two places keep a namespace that differs from the
+    folder, by decision D8 of the organisation plan. The engine patches name these types by their full
+    name, so the namespace does not change:
+    - `CMiX.Core/Assets/Mesh`: `Mesh`, `MeshModel` and `MeshType` have the namespace `CMiX.Core`.
+      The patch names `CMiX.Core.Mesh` 24 times.
+    - `CMiX.Core/Modulation/Modifiers/<Kind>` (Camera, Color, Compositing, Layer, Text, Transform; 39 files)
+      have the namespace `CMiX.Core.Modulation.Modifiers`. That namespace is the `$type` of every modifier
+      in the saved projects.
+    `EnginePatchNamesTests` fails when a Core name of the patch stops resolving.
   - `CMiX.Engine/shaders`: the shaders of the engine. `shaders/TextureFX` holds the
     tile aware TextureFX shaders and the uber shaders.
   - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The
