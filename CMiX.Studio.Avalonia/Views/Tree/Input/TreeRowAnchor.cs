@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
-using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views

@@ -11,7 +11,6 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree.Rows;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
-using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views

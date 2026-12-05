@@ -9,7 +9,6 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
     xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
