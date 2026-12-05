@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -49,7 +48,8 @@ namespace CMiX.UI.Popups.Input
             return popup;
         }
 
-        private static readonly ConditionalWeakTable<Popup, Hook> hooks = new();
+        private static readonly AttachedProperty<Hook?> HookProperty =
+            AvaloniaProperty.RegisterAttached<Popup, Hook?>("Hook", typeof(TogglePopup));
 
         static TogglePopup()
         {
@@ -58,17 +58,17 @@ namespace CMiX.UI.Popups.Input
 
         private static void OnToggleChanged(Popup popup, AvaloniaPropertyChangedEventArgs e)
         {
-            if (hooks.TryGetValue(popup, out var oldHook))
+            if (popup.GetValue(HookProperty) is { } oldHook)
             {
                 oldHook.Detach();
-                hooks.Remove(popup);
+                popup.ClearValue(HookProperty);
             }
 
             if (e.GetNewValue<ToggleButton?>() is { } toggle)
-                hooks.Add(popup, new Hook(popup, toggle));
+                popup.SetValue(HookProperty, new Hook(popup, toggle));
         }
 
-        // Keeps one popup and one toggle in step. The table of hooks keeps it as long as the popup lives.
+        // Keeps one popup and one toggle in step. The popup keeps it in HookProperty as long as it lives.
         private sealed class Hook
         {
             private readonly Popup popup;
