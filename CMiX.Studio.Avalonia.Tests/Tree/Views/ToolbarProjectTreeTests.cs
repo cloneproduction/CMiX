@@ -64,8 +64,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             public ToolbarProjectTree Toolbar => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First();
             public PanelAdd Panel => View.MenuAddPanel;
 
-            // The headers of the groups in the panel of the Add button that have an entry the target can take.
-            public string[] GroupHeaders() => Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToArray();
+            // The names of the groups in the panel of the Add button that have an entry the target can take.
+            public string[] GroupHeaders() => Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(PanelAddEntries.NameOf).ToArray();
 
             // The box of the card of the panel, in the window.
             public Rect CardBox()
@@ -80,10 +80,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
                 Window.UpdateLayout();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 Dispatcher.UIThread.RunJobs();
-                // A header can have the same text as its only entry, such as Layer, so the entry is the first one that is not a header.
-                var texts = Panel.List.VisibleTexts;
-                var entry = Panel.List.EntryVisuals.Where((visual, index) => !visual.Classes.Contains("header") && texts[index] == text).First();
-                // Every group is open, so the list can be longer than the panel: the entry scrolls into view first.
+                var entry = PanelAddEntries.Reveal(Window, Panel, text);
                 entry.BringIntoView();
                 Window.UpdateLayout();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
@@ -151,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Click(screen.ButtonOf("addButton"));
 
             Assert.True(screen.Panel.IsOpen);
-            Assert.Equal(new[] { "Layer", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Layer", "Filter", "Modifier", "Composition" }, screen.GroupHeaders());
             Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
@@ -186,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Click(screen.ButtonOf("addButton"));
 
             Assert.True(screen.Panel.IsOpen);
-            Assert.Equal(new[] { "Texture", "Modifier", "Project" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Texture", "Modifier", "Composition" }, screen.GroupHeaders());
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
         }
 
@@ -212,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Click(screen.ButtonOf("addButton"));
 
             Assert.True(screen.Panel.IsOpen);
-            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Composition" }, screen.GroupHeaders());
             Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
             Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
@@ -312,7 +309,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
             ClickAdd(screen, fromTheKeyboard: false);
 
-            // Entity is highlighted first. Camera is the fourth entry of Content.
+            // Content is highlighted first. Enter opens its card on Entity. Camera is the fourth entry of Content.
+            PressOnPanelFocus(screen.Panel, Key.Enter);
             PressOnPanelFocus(screen.Panel, Key.Down);
             PressOnPanelFocus(screen.Panel, Key.Down);
             PressOnPanelFocus(screen.Panel, Key.Down);
@@ -409,7 +407,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             screen.Click(screen.ButtonOf("addButton"));
 
-            Assert.Equal(new[] { "Content", "Project" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Content", "Composition" }, screen.GroupHeaders());
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
         }
 

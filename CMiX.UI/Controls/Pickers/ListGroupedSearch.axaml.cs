@@ -157,6 +157,9 @@ namespace CMiX.UI.Controls.Pickers
         // The entry of an item, or null when the list has not shown it. The list builds its entries again each time it shows.
         public Control? EntryOf(PickerItem item) => allEntries.FirstOrDefault(entry => ReferenceEquals(entry.Item, item))?.Visual;
 
+        // The header of a group or the entry that opens it beside, or null when the group has no header.
+        public Control? EntryOf(PickerGroup group) => allEntries.FirstOrDefault(entry => entry.Item == null && ReferenceEquals(entry.Group, group))?.Visual;
+
         // The state of a group: open or closed, as the user sees it.
         public bool IsOpen(PickerGroup group) => !Collapsible || !group.HasHeader || Searching || StartsOpen(group) != flipped.Contains(group);
 
@@ -316,10 +319,10 @@ namespace CMiX.UI.Controls.Pickers
             highlighted = -1;
         }
 
-        // The first entry that can be picked, else the first header.
+        // The first entry that can be picked or that opens a group with an entry that can be picked, else the first header.
         private int FirstStart()
         {
-            var start = entries.FindIndex(entry => entry.Item is { IsEnabled: true });
+            var start = entries.FindIndex(entry => entry.Item is { IsEnabled: true } || (entry.Item == null && OpensBeside(entry.Group) && entry.Group.HasEnabledItems));
             return start < 0 && entries.Count > 0 ? 0 : start;
         }
 

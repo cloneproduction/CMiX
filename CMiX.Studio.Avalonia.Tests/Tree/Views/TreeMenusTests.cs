@@ -116,11 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.False(view.IsPointerOver);
         }
 
-        private static Control AddEntry(Scene screen, string text)
-        {
-            var list = screen.View.MenuAddPanel.List;
-            return list.EntryVisuals[list.VisibleTexts.ToList().IndexOf(text)];
-        }
+        private static Control AddEntry(Scene screen, string text) => PanelAddEntries.Reveal(screen.Window, screen.View.MenuAddPanel, text);
 
         private static Point SearchFieldMiddle(Scene screen)
         {
@@ -209,7 +205,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             PointOnTree(screen);
             screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
             Settle(screen.Window);
-            screen.Window.Click(AddEntry(screen, "Camera"));
+            screen.Window.Click(AddEntry(screen, "Composition"));
             Settle(screen.Window);
             Assert.False(screen.View.MenuAddPanel.IsOpen);
             screen.Tree.SelectedNode = screen.LayerNode(0);
@@ -220,9 +216,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Settle(screen.Window);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
-            var camera = AddEntry(screen, "Camera");
-            Assert.Same(camera, screen.View.MenuAddPanel.AnchorEntry);
-            var middle = screen.Window.CenterOf(camera);
+            var composition = AddEntry(screen, "Composition");
+            Assert.Same(composition, screen.View.MenuAddPanel.AnchorEntry);
+            var middle = screen.Window.CenterOf(composition);
             Assert.Equal(pointer.Y, middle.Y, 1.5);
         }
 

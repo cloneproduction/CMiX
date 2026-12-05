@@ -426,7 +426,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             TestServiceProviderFactory.Pump();
             Assert.True(view.MenuAddPanel.IsOpen);
             var groups = view.MenuAddPanel.List.Groups!.ToList();
-            Assert.Equal("Project", groups[^1].Header);
+            Assert.Equal("Composition", Assert.Single(groups[^1].Items).Text);
 
             // It is the panel of the selected entry (a layer takes content), not of the project, and it has the title Add.
             Assert.Contains(groups, group => group.Header == "Content");

@@ -643,6 +643,26 @@ namespace CMiX.UI.Tests
             Assert.Equal(Content.Append("Filter"), list.VisibleTexts);
         }
 
+        // The highlight starts on the first group entry with an entry that can be picked, not on a pickable entry further down.
+        [AvaloniaFact]
+        public void Show_GroupsOpenBesideAfterEntriesThatAreNotEnabled_HighlightsTheFirstGroupEntryThatCanPick()
+        {
+            var list = NewList();
+            list.Collapsible = false;
+            list.GroupsOpenBeside = true;
+            list.Groups = new[]
+            {
+                new PickerGroup(string.Empty, new[] { new PickerItem("Layer", "Layer", IsEnabled: false) }),
+                new PickerGroup("Texture", new[] { new PickerItem("Noise", "Noise", IsEnabled: false) }),
+                Group("Filter", Filters, "filter"),
+                new PickerGroup(string.Empty, new[] { new PickerItem("Composition", "Composition") }),
+            };
+            Show(list);
+
+            Assert.Equal(new[] { "Layer", "Texture", "Filter", "Composition" }, list.VisibleTexts);
+            Assert.Equal(2, list.HighlightedIndex);
+        }
+
         [AvaloniaFact]
         public void Press_AGroupEntry_OpensTheCardBesideTheListWithItsFirstEntryAtTheEntry()
         {

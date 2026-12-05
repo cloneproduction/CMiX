@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
         private PopupAnchoring? anchoring;
         private readonly PopupCard card = new() { Classes = { "entries" } };
-        private readonly ListGroupedSearch list = new() { Collapsible = false };
+        private readonly ListGroupedSearch list = new() { Collapsible = false, GroupsOpenBeside = true };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
         private readonly CategoryToneConverter tone = new();
 
@@ -72,20 +72,27 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         internal string? ShownTitle => PopupTitle.GetText(card);
 
         // The entry that goes under the pointer: the entry of the add picked last, else the search field (D1).
+        // An add of a submenu gives the entry of its group, as Blender does.
         // The list builds its entries each time it shows, so the entry is known only while the panel is open.
         internal Control? AnchorEntry
         {
             get
             {
-                var picked = (list.Groups ?? Enumerable.Empty<PickerGroup>())
-                    .SelectMany(group => group.Items)
-                    .FirstOrDefault(item => item.Value is TreeAdd add && add.Id == lastPickedId);
-                if (picked != null && list.EntryOf(picked) is { } entry)
-                    return entry;
+                var group = (list.Groups ?? Enumerable.Empty<PickerGroup>()).FirstOrDefault(candidate => candidate.Items.Any(IsPickedLast));
+                if (group == null)
+                    return SearchField;
 
-                return SearchField;
+                Control? entry;
+                if (group.HasHeader)
+                    entry = list.EntryOf(group);
+                else
+                    entry = list.EntryOf(group.Items.First(IsPickedLast));
+
+                return entry ?? SearchField;
             }
         }
+
+        private bool IsPickedLast(PickerItem item) => item.Value is TreeAdd add && add.Id == lastPickedId;
 
         private Control SearchField => list.SearchField;
 
@@ -162,8 +169,16 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
 
         // An add that the target cannot take shows greyed, so the panel has the same entries for every target.
-        private static PickerGroup ToPicker(TreeAddGroup group) =>
-            new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item, item.Enabled)).ToList(), group.Category);
+        // A group of one add has no header, so the add shows at the top and not in a submenu.
+        private static PickerGroup ToPicker(TreeAddGroup group)
+        {
+            var items = group.Items.Select(item => new PickerItem(item.Header, item, item.Enabled)).ToList();
+            var header = group.Header;
+            if (items.Count == 1)
+                header = string.Empty;
+
+            return new PickerGroup(header, items, group.Category);
+        }
 
         // The same palette as the kind squares of a collapsed entry, so the two never drift apart.
         internal static string? IconKeyOf(object? kind)

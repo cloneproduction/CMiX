@@ -238,6 +238,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void Drag_TheTitleThenScroll_KeepsTheMovedCard()
         {
             var screen = Show();
+            // The top level has fewer entries than the list shows, so the list shows fewer to scroll.
+            screen.View.MenuAddPanel.List.VisibleEntries = 3;
             var panel = OpenAddPanelUnderTheCursor(screen);
             var scroll = panel.List.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "PART_Scroll");
             Drag(OnTheText(panel.Card), Distance);
