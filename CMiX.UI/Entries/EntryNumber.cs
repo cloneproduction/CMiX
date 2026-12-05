@@ -4,16 +4,16 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Rows
+namespace CMiX.UI.Entries
 {
     // The place of a row in the list, from 1. Track on an ItemsControl sets Value on each container,
     // so the template of the item can show it, for example Step 1. The number follows the moves.
-    public static class RowNumber
+    public static class EntryNumber
     {
         public static readonly AttachedProperty<bool> TrackProperty =
             AvaloniaProperty.RegisterAttached<ItemsControl, bool>(
                 "Track",
-                typeof(RowNumber));
+                typeof(EntryNumber));
 
         public static bool GetTrack(ItemsControl obj) => obj.GetValue(TrackProperty);
         public static void SetTrack(ItemsControl obj, bool value) => obj.SetValue(TrackProperty, value);
@@ -21,12 +21,12 @@ namespace CMiX.UI.Rows
         public static readonly AttachedProperty<int> ValueProperty =
             AvaloniaProperty.RegisterAttached<Control, int>(
                 "Value",
-                typeof(RowNumber));
+                typeof(EntryNumber));
 
         public static int GetValue(Control obj) => obj.GetValue(ValueProperty);
         public static void SetValue(Control obj, int value) => obj.SetValue(ValueProperty, value);
 
-        static RowNumber()
+        static EntryNumber()
         {
             TrackProperty.Changed.AddClassHandler<ItemsControl>(OnTrackChanged);
         }

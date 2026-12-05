@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Rows;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Tree
@@ -139,7 +139,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
             var node = DataContext as TreeNode;
             IsSelected = marks.IsSelected(node);
             PseudoClasses.Set(DropTargetClass, marks.IsDropTarget(node));
-            RowState.SetIsHidden(content, marks.IsHidden(node));
+            EntryState.SetIsHidden(content, marks.IsHidden(node));
         }
 
         public void ShowLight(TreeRowLight light)
@@ -157,13 +157,13 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 
         public void StopFlash() => PseudoClasses.Set(FlashClass, false);
 
-        internal RowPart PressPartOf(object? source) => content.PartOf(source);
+        internal EntryPart PressPartOf(object? source) => content.PartOf(source);
 
         // A click on the disclosure opens or closes the row.
         // Avalonia sends the second click of a double click as a double tap and not as a tap, so a double click on the disclosure opens or closes the row once.
         private void OnRowTapped(object? sender, TappedEventArgs e)
         {
-            if (!RowPressRules.ClickOpensAndCloses(PressPartOf(e.Source)))
+            if (!EntryPressRules.ClickOpensAndCloses(PressPartOf(e.Source)))
                 return;
 
             ToggleCard();
@@ -175,10 +175,10 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
         private void OnRowDoubleTapped(object? sender, TappedEventArgs e)
         {
             var part = PressPartOf(e.Source);
-            if (!RowPressRules.DoubleClickOpensAndCloses(part))
+            if (!EntryPressRules.DoubleClickOpensAndCloses(part))
                 return;
 
-            if (part == RowPart.Empty && TreeRowDrag.ChangesTheSelection(e.KeyModifiers))
+            if (part == EntryPart.Empty && TreeRowDrag.ChangesTheSelection(e.KeyModifiers))
                 return;
 
             ToggleCard();

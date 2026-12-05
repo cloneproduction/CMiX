@@ -569,7 +569,7 @@ namespace CMiX.Studio.Avalonia.Tests
         // The right click of a user raises ContextRequested on the header of the card.
         private static List<MenuItem> OpenRowMenu(Card card)
         {
-            var header = card.GetVisualDescendants().OfType<CMiX.UI.Rows.RowContent>().First(row => row.Name == "PART_Header");
+            var header = card.GetVisualDescendants().OfType<CMiX.UI.Entries.EntryContent>().First(row => row.Name == "PART_Header");
             header.RaiseEvent(new ContextRequestedEventArgs { Source = header });
             Dispatcher.UIThread.RunJobs();
             return card.ContextMenu!.Items.OfType<MenuItem>().ToList();

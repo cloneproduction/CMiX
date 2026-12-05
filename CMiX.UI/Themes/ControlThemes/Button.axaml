@@ -192,7 +192,7 @@
     </ControlTheme>
 
     <!-- A row of a list to pick from. The look of the row is Entry. -->
-    <ControlTheme x:Key="ButtonItem" TargetType="Button" BasedOn="{StaticResource EntryContent}">
+    <ControlTheme x:Key="ButtonItem" TargetType="Button" BasedOn="{StaticResource EntryWithContent}">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />

@@ -35,18 +35,18 @@
     </UserControl.Resources>
 
     <UserControl.Styles>
-        <Style Selector="ui|RowContent#content">
+        <Style Selector="ui|EntryContent#content">
             <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeMD}" />
             <Setter Property="TextElement.FontWeight" Value="Normal" />
             <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
-        <Style Selector="Tree|RowTree:pointerover ui|RowContent#content">
+        <Style Selector="Tree|RowTree:pointerover ui|EntryContent#content">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="Tree|RowTree:selected ui|RowContent#content">
+        <Style Selector="Tree|RowTree:selected ui|EntryContent#content">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-        <Style Selector="Tree|RowTree.inspected ui|RowContent#content,
+        <Style Selector="Tree|RowTree.inspected ui|EntryContent#content,
                          Tree|RowTree.inspected Tree|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
@@ -123,7 +123,7 @@
         <Style Selector="Tree|RowTree:dimmed Border#band">
             <Setter Property="Background" Value="{DynamicResource TreeEntryDimmedBandBrush}" />
         </Style>
-        <Style Selector="Tree|RowTree:dimmed ui|RowContent#content">
+        <Style Selector="Tree|RowTree:dimmed ui|EntryContent#content">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Tree|RowTree:dimmed Tree|TogglesRow ToggleButton">
@@ -133,12 +133,12 @@
             <Style Selector="^ Border#band">
                 <Setter Property="Background" Value="{DynamicResource TreeEntryDimmedBandBrush}" />
             </Style>
-            <Style Selector="^ ui|RowContent#content, ^ Tree|TogglesRow ToggleButton">
+            <Style Selector="^ ui|EntryContent#content, ^ Tree|TogglesRow ToggleButton">
                 <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             </Style>
         </Style>
 
-        <!-- A dimmed or search parent row greys every Category icon in it, the badges too. RowState.IsHidden greys a hidden row. -->
+        <!-- A dimmed or search parent row greys every Category icon in it, the badges too. EntryState.IsHidden greys a hidden row. -->
         <Style Selector="Tree|RowTree:dimmed, Tree|RowTree.searchparent:not(:selected):not(.inspected)">
             <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>
@@ -150,8 +150,8 @@
         <Style Selector="Tree|RowTree:dragged Border#band">
             <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="Tree|RowTree:dragged ui|RowContent#content,
-                         Tree|RowTree:dragged ui|RowContent#content /template/ ui|TextBoxEditable#PART_Name">
+        <Style Selector="Tree|RowTree:dragged ui|EntryContent#content,
+                         Tree|RowTree:dragged ui|EntryContent#content /template/ ui|TextBoxEditable#PART_Name">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
@@ -183,7 +183,7 @@
             CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
             Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
             ToolTip.Tip="{Binding DropBlockReason}">
-            <ui:RowContent
+            <ui:EntryContent
                 x:Name="content"
                 IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
                 IconBrush="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
@@ -194,16 +194,16 @@
                 HighlightText="{Binding SearchHighlight}"
                 Text="{Binding Header, Mode=TwoWay}">
                 <!-- The badges of a closed card follow the name. During a search, the matched letters of the name have the highlight colour. -->
-                <ui:RowContent.Suffix>
+                <ui:EntryContent.Suffix>
                     <Tree:BadgesKindCount
                         IsVisible="{Binding ShowsBadges}"
                         IsHovered="{Binding $parent[Tree:RowTree].IsPointerOver}"
                         IsSelected="{Binding $parent[Tree:RowTree].IsSelected}" />
-                </ui:RowContent.Suffix>
-                <ui:RowContent.Toggles>
+                </ui:EntryContent.Suffix>
+                <ui:EntryContent.Toggles>
                     <Tree:TogglesRow x:Name="toggles" />
-                </ui:RowContent.Toggles>
-            </ui:RowContent>
+                </ui:EntryContent.Toggles>
+            </ui:EntryContent>
         </Border>
 
         <!-- Each row is its own box with four edges. -->

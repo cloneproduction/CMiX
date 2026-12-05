@@ -248,7 +248,7 @@ come from the value editors of vvvv:
 | `Paths` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
 | `ColorRamp` | the stops of a gradient | `EditorRamp`, `RampEdit`, `RampStop` |
-| `Collection` | a list of items | `Card`, `ListCard`, `RowIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
+| `Collection` | a list of items | `Card`, `ListCard`, `EntryIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
 | `Pickers` | one item of a long list, with a search | `ListPicker`, `ListPickerSearch`, `ListGroupedSearch` |
 | `Parts` | nothing: what every editor is made of | `AppIcon`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `SelectorCaptioned`, `UserControlCaptioned` |
 
@@ -324,9 +324,9 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
 `CollectionPanelContractTests` fails when a binding in these files reads the DataContext.
 
 - `Card` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
-  button. The header has no drag handle. A press on it follows `RowPressRules`
-  (`CMiX.UI/Rows`), the same table as a row of the tree (`RowTree`, through `TreeRowPressRule`):
-  a press has a `RowPart` and the table says what it does. One difference: a click anywhere on the header
+  button. The header has no drag handle. A press on it follows `EntryPressRules`
+  (`CMiX.UI/Entries`), the same table as a row of the tree (`RowTree`, through `TreeRowPressRule`):
+  a press has an `EntryPart` and the table says what it does. One difference: a click anywhere on the header
   of a `Card` opens and closes it, as a panel header in Blender.
 
   | Part | Click | Double click | Drag past the threshold |
@@ -348,7 +348,7 @@ own XAML, for example `Title="{Binding PrefabService.Name.Value}"`. The test
   knows no kind: the Studio sets the properties from the kind of the node.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
   icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes.
-  `RowIcon` is a row with an icon, a name and a toggle. `ListBoxRepository` is a list
+  `EntryIcon` is a row with an icon, a name and a toggle. `ListBoxRepository` is a list
   with a delete button, an add area and the detail of the selected item.
 - A variant of a panel is a theme, not a switch. The default theme of `Card` has a
   body that collapses, an eye and a close button. An application writes
@@ -598,7 +598,7 @@ These names do not follow the grammar yet. The new names are a proposal: no rena
 | `TreeEntryCursorFrame` | `OutlineRowCursor` (open: Cursor is not in a list yet) |
 | `TextQuiet` | `TextRow`: the text of a row at rest (tree, list, Expander header) |
 | (new) | `TextRowSelected`: the text of the selected row and of the cursor row, now `TextOn` |
-| `TextMuted` on a hidden row (`RowTree`, `RowIcon`) | `TextRowMuted` |
+| `TextMuted` on a hidden row (`RowTree`, `EntryIcon`) | `TextRowMuted` |
 | `TextMuted` on a shortcut, a tooltip, a key hint, a menu title | `TextHint` |
 | `TextQuiet` on the footer and the no-match line of `PanelProjectTree` | `TextHint` |
 | `ShortcutTextHoverBrush` | `TextHintHover` |
@@ -906,8 +906,8 @@ Each row has a kind: composable (a composition and a layer), entity, camera, lig
 
 - The colors of the kinds are in `Colors.axaml`, with the names `Category` and the kind. A composable inside a composable has one more color for each level, `CategoryComposableLevel1` to `CategoryComposableLevel3`.
 - A row has one of four looks. At rest it is a faint white band from its indent, and only its icon has the color of its kind. Under the pointer the band is brighter and a 3 px mark at the left has the color of the kind at 45 %. A selected row has a brighter surface, a 3 px mark at the left in the full color of the kind, and a white name. The cursor row has a white frame of 1 px. An inspected row (the row that the inspector shows) has the color of its kind at 18 % as its surface, and 25 % under the pointer. The bands are the tokens `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover`. `CategoryPalette` holds the strengths of the kind color, and a test checks the contrast of the text on every kind, level and state.
-- A row is `ControlHeightMD` high, and every icon of a row is `IconSize`. An icon has a cell with the margin `IconCellMargin`, and two icons of a row are `SpacingIcons` apart. The rows of the lists, the menus and the headers of the groups and the cards of the inspector have the same height, icon size and bands as the rows of the tree. `RowContent` (`CMiX.UI/Rows`) draws the content of a row: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end. The rows of the tree, the title of the inspector, the composable rows and the headers of the cards use it, and the host draws the surface around it.
-- A click on the triangle of a card opens and closes the card. A click on the name selects the row, and a double click on the name renames it. A click on the empty area after the name selects the row. A double click on the icon or on the empty area opens or closes the card. A drag from the name or from the empty area moves the row. A press on the eye, the mask or the triangle starts no drag. The header of a card in the inspector follows the same rule and has no drag handle (`RowPressRules`).
+- A row is `ControlHeightMD` high, and every icon of a row is `IconSize`. An icon has a cell with the margin `IconCellMargin`, and two icons of a row are `SpacingIcons` apart. The rows of the lists, the menus and the headers of the groups and the cards of the inspector have the same height, icon size and bands as the rows of the tree. `EntryContent` (`CMiX.UI/Entries`) draws the content of a row: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end. The rows of the tree, the title of the inspector, the composable rows and the headers of the cards use it, and the host draws the surface around it.
+- A click on the triangle of a card opens and closes the card. A click on the name selects the row, and a double click on the name renames it. A click on the empty area after the name selects the row. A double click on the icon or on the empty area opens or closes the card. A drag from the name or from the empty area moves the row. A press on the eye, the mask or the triangle starts no drag. The header of a card in the inspector follows the same rule and has no drag handle (`EntryPressRules`).
 - The fill of a row starts at its indent, so no fill touches the left border of the tree. The space between two rows is 1 pixel (the token `SpacingItem`).
 - A collapsed row shows what it holds: a small square for each kind, in the color of the kind, with the number of items. An open row shows none. A new row, made by the user, starts open, and the rows above it open too. When a project opens, every row starts collapsed.
 - The toggles are icons inside the colored row, at its right end, with no fill behind them. The mask toggle is the first, on a composition and a layer. The visibility toggle is the last, at the right end. A place without a toggle (a group, or the mask of an entity) stays empty, so the icons of every row line up. A new toggle is a new slot in `TogglesRow`. A group row (Entities, Filters, Cameras and so on) has a hide button in the place of the visibility toggle. It hides the whole list in the engine (`PrefabManager.Hidden`, applied in `VisibleItemsProcessor`). The items keep their own visibility, so showing the list again brings back what was shown. While a list is hidden, the visibility toggles of every row below it look greyed, as if disabled, but they still work (`TreeNode.IsUnderHiddenParent`). The state is saved in the project file (`PrefabManagerModel.Hidden`) and sent to the peers; a file without it opens with the list visible.
@@ -1054,7 +1054,7 @@ Each part of the view is a `TreeBehavior : Behavior<PanelProjectTree>`. `PanelPr
 
 ### The clicks
 
-The shared rule of a row header is `RowPressRules` in CMiX.UI. The keys of the tree are in `TreeRowPressRule`.
+The shared rule of a row header is `EntryPressRules` in CMiX.UI. The keys of the tree are in `TreeRowPressRule`.
 
 - A click on the name selects the row.
 - A click on the empty area after the name or the badges selects the row. A double click there opens or closes a card once.

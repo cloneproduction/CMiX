@@ -11,10 +11,10 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // RowIcon is a row with an icon, a name and a toggle. It reads only its own properties.
-    public class RowIconTests
+    // EntryIcon is a row with an icon, a name and a toggle. It reads only its own properties.
+    public class EntryIconTests
     {
-        private static RowIcon Show(RowIcon item)
+        private static EntryIcon Show(EntryIcon item)
         {
             TestWindow.Show(item, 300, 60);
             return item;
@@ -23,7 +23,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AnIconKey_ShowsTheIcon()
         {
-            var item = Show(new RowIcon { Icon = "Folder" });
+            var item = Show(new EntryIcon { Icon = "Folder" });
 
             Assert.Equal("Folder", item.GetVisualDescendants().OfType<AppIcon>().First().IconKey);
         }
@@ -31,7 +31,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void TheTitle_IsShownInTheEditableName_AndWrittenBack()
         {
-            var item = Show(new RowIcon { Title = "Beach" });
+            var item = Show(new EntryIcon { Title = "Beach" });
             var name = item.GetVisualDescendants().OfType<TextBoxEditable>().Single();
             Assert.Equal("Beach", name.Text);
 
@@ -44,7 +44,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void TheToggle_FollowsIsChecked_AndWritesIt()
         {
-            var item = Show(new RowIcon());
+            var item = Show(new EntryIcon());
             var toggle = item.GetVisualDescendants().OfType<ToggleButton>().First();
 
             item.IsChecked = true;

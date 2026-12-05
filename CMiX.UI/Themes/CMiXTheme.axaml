@@ -37,7 +37,7 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentControlSlots.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Chevron.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Entry.axaml" />
-                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/RowContent.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EntryContent.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Button.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ToggleButtonColor.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ToggleButton.axaml" />

@@ -7,17 +7,17 @@
 
     <!-- The row of a composable: the kind icon when IconKey is set, the name, then the mask toggle and the visibility toggle at the right end.
          The Background takes the press on the empty area. -->
-    <ui:RowContent
+    <ui:EntryContent
         x:Name="content"
         Background="Transparent"
         IconKey="{Binding $parent[Composable:RowComposable].IconKey}"
         IconBrush="{Binding $parent[Composable:RowComposable].IconBrush}"
         PointerPressed="Content_PointerPressed"
         PointerReleased="Content_PointerReleased"
-        ui:RowState.IsHidden="{Binding PrefabService.Visibility.Value}"
+        ui:EntryState.IsHidden="{Binding PrefabService.Visibility.Value}"
         Text="{Binding PrefabService.Name.Value, Mode=TwoWay}">
-        <ui:RowContent.Toggles>
+        <ui:EntryContent.Toggles>
             <Composable:TogglesComposable />
-        </ui:RowContent.Toggles>
-    </ui:RowContent>
+        </ui:EntryContent.Toggles>
+    </ui:EntryContent>
 </UserControl>

@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Menus;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Composable
 {
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Composable
         private void Content_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
             if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-                DragHandleIsPressed = RowPressRules.DragMoves(content.PartOf(e.Source));
+                DragHandleIsPressed = EntryPressRules.DragMoves(content.PartOf(e.Source));
         }
 
         private void Content_PointerReleased(object? sender, PointerReleasedEventArgs e)

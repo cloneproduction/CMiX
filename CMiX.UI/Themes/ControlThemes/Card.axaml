@@ -41,7 +41,7 @@
                     </Expander.Styles>
 
                     <Expander.Header>
-                        <ui:RowContent
+                        <ui:EntryContent
                             Name="PART_Header"
                             HasDisclosureCell="True"
                             CanOpen="True"
@@ -51,14 +51,14 @@
                             IsReadOnly="{TemplateBinding IsNameEditable, Converter={x:Static BoolConverters.Not}}"
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             Toggles="{TemplateBinding Toggles}"
-                            ui:RowState.IsUnderHiddenParent="{TemplateBinding IsListHidden}">
-                            <ui:RowState.IsHidden>
+                            ui:EntryState.IsUnderHiddenParent="{TemplateBinding IsListHidden}">
+                            <ui:EntryState.IsHidden>
                                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                     <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
                                     <Binding Path="IsListHidden" RelativeSource="{RelativeSource TemplatedParent}" />
                                 </MultiBinding>
-                            </ui:RowState.IsHidden>
-                        </ui:RowContent>
+                            </ui:EntryState.IsHidden>
+                        </ui:EntryContent>
                     </Expander.Header>
 
                     <!-- Tab and Shift+Tab in an edit box go from value to value inside the body. -->

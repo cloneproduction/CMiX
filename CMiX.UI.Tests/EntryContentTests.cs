@@ -9,27 +9,27 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
 namespace CMiX.UI.Tests
 {
     // The content of a row: the parts, the one rule that names the pressed part, and the gap before the name.
-    public class RowContentTests
+    public class EntryContentTests
     {
-        private static RowContent Show(RowContent content)
+        private static EntryContent Show(EntryContent content)
         {
             TestWindow.Show(content, 400, 100);
             return content;
         }
 
-        private static RowContent ShowACard() =>
-            Show(new RowContent { HasDisclosureCell = true, CanOpen = true, IconKey = "Close", Text = "Layer 1", Toggles = new ToggleButton() });
+        private static EntryContent ShowACard() =>
+            Show(new EntryContent { HasDisclosureCell = true, CanOpen = true, IconKey = "Close", Text = "Layer 1", Toggles = new ToggleButton() });
 
-        private static TextBlock TextOf(RowContent content) => Parts.Find<TextBlock>(content, "textDisplay");
+        private static TextBlock TextOf(EntryContent content) => Parts.Find<TextBlock>(content, "textDisplay");
 
-        private static Border IconsOf(RowContent content) => Parts.Find<Border>(content, "PART_Icons");
+        private static Border IconsOf(EntryContent content) => Parts.Find<Border>(content, "PART_Icons");
 
         [AvaloniaFact]
         public void Show_ACard_HasTheChevronTheIconTheNameAndTheTogglesInThisOrder()
@@ -50,12 +50,12 @@ namespace CMiX.UI.Tests
             var content = ShowACard();
             var chevron = content.GetVisualDescendants().OfType<Chevron>().Single();
 
-            Assert.Equal(RowPart.Toggle, content.PartOf(content.Toggles));
-            Assert.Equal(RowPart.Disclosure, content.PartOf(chevron));
-            Assert.Equal(RowPart.KindIcon, content.PartOf(content.KindIcon));
-            Assert.Equal(RowPart.Name, content.PartOf(TextOf(content)));
-            Assert.Equal(RowPart.Empty, content.PartOf(content.NameBox));
-            Assert.Equal(RowPart.Empty, content.PartOf(null));
+            Assert.Equal(EntryPart.Toggle, content.PartOf(content.Toggles));
+            Assert.Equal(EntryPart.Disclosure, content.PartOf(chevron));
+            Assert.Equal(EntryPart.KindIcon, content.PartOf(content.KindIcon));
+            Assert.Equal(EntryPart.Name, content.PartOf(TextOf(content)));
+            Assert.Equal(EntryPart.Empty, content.PartOf(content.NameBox));
+            Assert.Equal(EntryPart.Empty, content.PartOf(null));
         }
 
         [AvaloniaFact]
@@ -64,15 +64,15 @@ namespace CMiX.UI.Tests
             var content = ShowACard();
             content.CanOpen = false;
 
-            Assert.Equal(RowPart.Empty, content.PartOf(content.DisclosureCell));
-            Assert.Equal(RowPart.Empty, content.PartOf(content.KindIcon));
-            Assert.Equal(RowPart.Name, content.PartOf(TextOf(content)));
+            Assert.Equal(EntryPart.Empty, content.PartOf(content.DisclosureCell));
+            Assert.Equal(EntryPart.Empty, content.PartOf(content.KindIcon));
+            Assert.Equal(EntryPart.Name, content.PartOf(TextOf(content)));
         }
 
         [AvaloniaFact]
         public void Show_ARowWithoutACellAndWithoutAnIcon_HasNoGapBeforeTheName()
         {
-            var content = Show(new RowContent { Text = "Blur" });
+            var content = Show(new EntryContent { Text = "Blur" });
 
             Assert.False(IconsOf(content).IsVisible);
             Assert.Equal(0, content.NameBox!.TranslatePoint(new Point(0, 0), content)!.Value.X);
@@ -81,7 +81,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_AnIconKey_ShowsTheIconCellAndHidesItAgainWithoutTheKey()
         {
-            var content = Show(new RowContent { Text = "Blur" });
+            var content = Show(new EntryContent { Text = "Blur" });
 
             content.IconKey = "Close";
             Dispatcher.UIThread.RunJobs();

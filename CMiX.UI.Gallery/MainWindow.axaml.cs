@@ -20,7 +20,7 @@ using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 
 namespace CMiX.UI.Gallery
 {
@@ -219,11 +219,11 @@ namespace CMiX.UI.Gallery
             return Frame("Chevrons", "chevrons", row);
         }
 
-        // The header of an ExpanderItem is a RowContent: it draws the chevron cell, as a row of the tree.
+        // The header of an ExpanderItem is an EntryContent: it draws the chevron cell, as a row of the tree.
         private static Expander ExpanderItem(Control content, bool open)
         {
             var card = new Expander { Theme = Theme("ExpanderItem"), Content = content, IsExpanded = open };
-            card.Header = new RowContent { Text = "Header", IsReadOnly = true, HasDisclosureCell = true, CanOpen = true, [!RowContent.IsOpenProperty] = card[!Expander.IsExpandedProperty] };
+            card.Header = new EntryContent { Text = "Header", IsReadOnly = true, HasDisclosureCell = true, CanOpen = true, [!EntryContent.IsOpenProperty] = card[!Expander.IsExpandedProperty] };
             return card;
         }
 

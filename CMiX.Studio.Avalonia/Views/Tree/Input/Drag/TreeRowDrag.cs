@@ -13,7 +13,7 @@ using CMiX.Studio.Avalonia.Tree.Rows;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.UI.Modes;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 
 namespace CMiX.Studio.Avalonia.Views
 {
@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void CommitMode() => Session.DropOrCancel();
 
-        // A press that TreeRowClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that RowPressRules does not move from, starts no drag.
+        // A press that TreeRowClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that EntryPressRules does not move from, starts no drag.
         private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
         {
             pressed = null;
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Views
                 || ChangesTheSelection(e.KeyModifiers) || TreeRowClick.IsEditor(e.Source))
                 return;
 
-            if (RowTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && RowPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
+            if (RowTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && EntryPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
                 pressed = new PressedRow(node, TreePress.At(PointOf(e), place));
         }
 

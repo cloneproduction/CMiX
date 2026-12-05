@@ -11,7 +11,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 
 namespace CMiX.UI.Controls.Collection
 {
@@ -19,12 +19,12 @@ namespace CMiX.UI.Controls.Collection
     // It knows nothing about the model: the application sets the properties. A theme chooses which
     // parts of the header exist, so a variant is a theme and not a switch. The default theme has
     // a body that collapses, the IsChecked toggle as an eye and a close button.
-    // A press on the header follows RowPressRules, as a row of the tree.
+    // A press on the header follows EntryPressRules, as a row of the tree.
     public class Card : ContentControl
     {
         private Expander? _expander;
-        private RowContent? _header;
-        private RowPart? _pressedPart;
+        private EntryContent? _header;
+        private EntryPart? _pressedPart;
 
         static Card()
         {
@@ -197,7 +197,7 @@ namespace CMiX.UI.Controls.Collection
         {
             base.OnApplyTemplate(e);
             _expander = e.NameScope.Find<Expander>("PART_Expander");
-            _header = e.NameScope.Find<RowContent>("PART_Header");
+            _header = e.NameScope.Find<EntryContent>("PART_Header");
             UpdatePanelBackground();
         }
 
@@ -208,7 +208,7 @@ namespace CMiX.UI.Controls.Collection
             if (!IsHeaderToggle(e.Source))
                 return;
 
-            if (_pressedPart is { } part && !RowPressRules.ClickSelects(part))
+            if (_pressedPart is { } part && !EntryPressRules.ClickSelects(part))
                 return;
 
             RaiseEvent(new RoutedEventArgs(HeaderClickedEvent, this));
@@ -223,7 +223,7 @@ namespace CMiX.UI.Controls.Collection
 
             var part = HeaderPartOf((Visual)e.Source!, e);
             _pressedPart = part;
-            SetCurrentValue(DragHandleIsPressedProperty, RowPressRules.DragMoves(part));
+            SetCurrentValue(DragHandleIsPressedProperty, EntryPressRules.DragMoves(part));
         }
 
         // A click on the title selects and does not open or close, so the header toggle does not see the release.
@@ -233,7 +233,7 @@ namespace CMiX.UI.Controls.Collection
                 return;
 
             SetCurrentValue(DragHandleIsPressedProperty, false);
-            var selectsOnly = part == RowPart.Name;
+            var selectsOnly = part == EntryPart.Name;
             if (!selectsOnly || e.Handled)
                 return;
 
@@ -246,13 +246,13 @@ namespace CMiX.UI.Controls.Collection
         }
 
         // The triangle is the toggle of the Expander, before the content of the header. The content names the other parts.
-        private RowPart HeaderPartOf(Visual source, PointerEventArgs e)
+        private EntryPart HeaderPartOf(Visual source, PointerEventArgs e)
         {
             if (_header == null)
-                return RowPart.Empty;
+                return EntryPart.Empty;
 
             if (e.GetPosition(_header).X < 0)
-                return RowPart.Disclosure;
+                return EntryPart.Disclosure;
 
             return _header.PartOf(source);
         }

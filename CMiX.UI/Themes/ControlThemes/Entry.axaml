@@ -25,7 +25,7 @@
     </ControlTheme>
 
     <!-- The one template of a row that shows content: ButtonItem, the theme of the type ComboBoxItem and ContentControlEntry. -->
-    <ControlTheme x:Key="EntryContent" TargetType="ContentControl" BasedOn="{StaticResource Entry}">
+    <ControlTheme x:Key="EntryWithContent" TargetType="ContentControl" BasedOn="{StaticResource Entry}">
         <Setter Property="ui:PopupPressDrag.IsRow" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
@@ -50,7 +50,7 @@
     </ControlTheme>
 
     <!-- A row that only shows its content. Its owner moves the highlight. -->
-    <ControlTheme x:Key="ContentControlEntry" TargetType="ContentControl" BasedOn="{StaticResource EntryContent}">
+    <ControlTheme x:Key="ContentControlEntry" TargetType="ContentControl" BasedOn="{StaticResource EntryWithContent}">
         <!-- The pointer does not light the row. Only the highlight does. -->
         <Style Selector="^:pointerover:not(.highlighted) /template/ Border#root">
             <Setter Property="Background" Value="Transparent" />

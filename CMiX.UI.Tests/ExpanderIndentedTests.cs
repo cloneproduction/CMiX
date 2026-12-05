@@ -12,7 +12,7 @@ using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -264,7 +264,7 @@ namespace CMiX.UI.Tests
             var title = HeaderBorder(expander).GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "Filters");
             var titleLeft = title.TranslatePoint(new Point(title.Padding.Left, 0), HeaderBorder(expander))!.Value.X;
 
-            var row = new RowContent { HasDisclosureCell = true, Text = "Filters" };
+            var row = new EntryContent { HasDisclosureCell = true, Text = "Filters" };
             TestWindow.Show(row, 400, 100);
             var rowText = row.GetVisualDescendants().OfType<TextBlockHighlighted>().Single();
             var rowTextLeft = rowText.TranslatePoint(new Point(rowText.Padding.Left, 0), row)!.Value.X;

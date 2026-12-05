@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
@@ -87,23 +87,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Same(Layer, Tree.SelectedNode);
         }
 
-        private Point PointOf(RowTree row, RowPart part)
+        private Point PointOf(RowTree row, EntryPart part)
         {
-            if (part == RowPart.Disclosure)
+            if (part == EntryPart.Disclosure)
                 return window.CenterOf(row.ChevronHit);
-            if (part == RowPart.KindIcon)
+            if (part == EntryPart.KindIcon)
                 return window.CenterOf(row.IconHit);
             return BlankOf(row);
         }
 
         [AvaloniaTheory]
-        [InlineData(RowPart.Disclosure, false)]
-        [InlineData(RowPart.Disclosure, true)]
-        [InlineData(RowPart.KindIcon, false)]
-        [InlineData(RowPart.KindIcon, true)]
-        [InlineData(RowPart.Empty, false)]
-        [InlineData(RowPart.Empty, true)]
-        public void DoubleClick_APartThatOpensAndClosesACard_OpensOrClosesItOnce(RowPart part, bool isExpanded)
+        [InlineData(EntryPart.Disclosure, false)]
+        [InlineData(EntryPart.Disclosure, true)]
+        [InlineData(EntryPart.KindIcon, false)]
+        [InlineData(EntryPart.KindIcon, true)]
+        [InlineData(EntryPart.Empty, false)]
+        [InlineData(EntryPart.Empty, true)]
+        public void DoubleClick_APartThatOpensAndClosesACard_OpensOrClosesItOnce(EntryPart part, bool isExpanded)
         {
             Layer.IsExpanded = isExpanded;
             window.Settle();

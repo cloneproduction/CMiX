@@ -80,7 +80,7 @@
         </Style>
 
         <!-- An eye under a hidden parent looks disabled in every state and still works. This style is the last one, so it wins under the pointer. -->
-        <Style Selector="^[(ui|RowState.IsUnderHiddenParent)=True] /template/ ui|AppIcon#icon">
+        <Style Selector="^[(ui|EntryState.IsUnderHiddenParent)=True] /template/ ui|AppIcon#icon">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
     </ControlTheme>

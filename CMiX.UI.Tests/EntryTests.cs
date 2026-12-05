@@ -12,7 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Input;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -52,7 +52,7 @@ namespace CMiX.UI.Tests
             Assert.DoesNotContain(row.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsRow);
         }
 
-        // ButtonItem, ComboBoxItem and ContentControlEntry use the one template of EntryContent.
+        // ButtonItem, ComboBoxItem and ContentControlEntry use the one template of EntryWithContent.
         [AvaloniaFact]
         public void Show_TheThreeContentRows_PutTheRootAndTheTextAtTheSamePlace()
         {
@@ -139,7 +139,7 @@ namespace CMiX.UI.Tests
         {
             var size = Tokens.Get<double>("IconSize");
             var menuRow = new MenuItem { Theme = Tokens.Theme("MenuItemContext"), Header = "Row", Icon = new AppIcon { IconKey = "Close", Size = size }, Width = 200 };
-            var treeRow = new RowContent { IconKey = "Close", Text = "Row", Width = 200 };
+            var treeRow = new EntryContent { IconKey = "Close", Text = "Row", Width = 200 };
             TestWindow.Show(menuRow, 300, 100);
             TestWindow.Show(treeRow, 300, 100);
 

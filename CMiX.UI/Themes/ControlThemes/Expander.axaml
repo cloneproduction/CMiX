@@ -172,7 +172,7 @@
 
       </ControlTheme>
 
-    <!-- The header shows the fill of the card, open or closed. Its content is a RowContent with the chevron cell, as a row of the tree. -->
+    <!-- The header shows the fill of the card, open or closed. Its content is an EntryContent with the chevron cell, as a row of the tree. -->
     <ControlTheme x:Key="ToggleButtonExpanderItem" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonExpanderIndented}">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Background" Value="Transparent" />

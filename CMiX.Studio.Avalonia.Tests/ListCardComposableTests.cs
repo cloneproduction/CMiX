@@ -23,7 +23,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Drag;
 using CMiX.UI.Positioning;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (layers, view) = Show(1);
             var card = Cards(view).Single();
 
-            var header = card.GetVisualDescendants().OfType<RowContent>().Single(row => row.Name == "PART_Header");
+            var header = card.GetVisualDescendants().OfType<EntryContent>().Single(row => row.Name == "PART_Header");
             var toggles = Assert.IsType<TogglesComposable>(header.Toggles);
 
             Assert.True(toggles.IsEffectivelyVisible);

@@ -15,39 +15,39 @@
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type Compositing:TextEntity}">
-        <ui:RowIcon Icon="TextIcon" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="TextIcon" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type Compositing:Entity}">
-        <ui:RowIcon Icon="Geometry" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="Geometry" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
   <DataTemplate DataType="{x:Type Compositing:FullscreenQuad}">
-    <ui:RowIcon Icon="FullscreenQuad" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+    <ui:EntryIcon Icon="FullscreenQuad" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
   </DataTemplate>
   
     <DataTemplate DataType="{x:Type Lights:LightEntity}">
-        <ui:RowIcon Icon="MeshLight" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="MeshLight" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type Cameras:Camera}">
-        <ui:RowIcon Icon="Camera" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="Camera" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type TextureSources:TextureSourceBase}">
-        <ui:RowIcon Icon="Texture" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="Texture" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type Materials:Material}">
-        <ui:RowIcon Icon="World" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="World" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type Modulators:TrackingModulatorBase}">
-        <ui:RowIcon Icon="Camera" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="Camera" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type ColorModifiers:ColorPaletteModifier}">
-        <ui:RowIcon Icon="Coloration" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
+        <ui:EntryIcon Icon="Coloration" Title="{Binding PrefabService.Name.Value, Mode=TwoWay}" IsChecked="{Binding PrefabService.Visibility.Value, Mode=TwoWay}" />
     </DataTemplate>
 
 </DataTemplates>

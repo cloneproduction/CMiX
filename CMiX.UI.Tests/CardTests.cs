@@ -12,14 +12,14 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Panels;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
 namespace CMiX.UI.Tests
 {
     // Card is an item of a list. It reads only its own properties, and its default theme
-    // is the collapsible look with an eye and a close button. A press on the header follows RowPressRules.
+    // is the collapsible look with an eye and a close button. A press on the header follows EntryPressRules.
     public class CardTests
     {
         private static (Window window, Card item) Show(Card? item = null)
@@ -147,11 +147,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void TheHeader_IsARowContent_ChevronTitleEyeClose()
+        public void TheHeader_IsAnEntryContent_ChevronTitleEyeClose()
         {
             var (_, item) = Show();
             var header = HeaderOf(item);
-            var row = Assert.IsType<RowContent>(header.Content);
+            var row = Assert.IsType<EntryContent>(header.Content);
             var buttons = Assert.IsType<StackPanelIcons>(row.Toggles);
             var chevron = header.GetVisualDescendants().OfType<Chevron>().Single(found => found.IsVisible);
 
@@ -177,13 +177,13 @@ namespace CMiX.UI.Tests
             Assert.Same(Brushes.Crimson, icon.Foreground);
         }
 
-        private static RowContent ShowCard(Card item)
+        private static EntryContent ShowCard(Card item)
         {
             item.Title = "Grid";
             item.IconKey = "Close";
             item.IconBrush = Brushes.Crimson;
             Show(item);
-            return Parts.Find<RowContent>(item, "PART_Header");
+            return Parts.Find<EntryContent>(item, "PART_Header");
         }
 
         [AvaloniaFact]
@@ -265,7 +265,7 @@ namespace CMiX.UI.Tests
         public void IsNameEditable_False_KeepsTheNameReadOnly()
         {
             var (_, item) = Show();
-            var header = Parts.Find<RowContent>(item, "PART_Header");
+            var header = Parts.Find<EntryContent>(item, "PART_Header");
 
             header.StartRename();
             Dispatcher.UIThread.RunJobs();
@@ -278,7 +278,7 @@ namespace CMiX.UI.Tests
         public void IsNameEditable_True_LetsTheNameRename()
         {
             var (_, item) = Show(new Card { Title = "Grid", IsNameEditable = true });
-            var header = Parts.Find<RowContent>(item, "PART_Header");
+            var header = Parts.Find<EntryContent>(item, "PART_Header");
 
             header.StartRename();
             Dispatcher.UIThread.RunJobs();
@@ -291,7 +291,7 @@ namespace CMiX.UI.Tests
         public void Title_AnEditInTheNameBox_WritesTheTitle()
         {
             var (_, item) = Show();
-            var header = Parts.Find<RowContent>(item, "PART_Header");
+            var header = Parts.Find<EntryContent>(item, "PART_Header");
 
             header.NameBox!.Text = "Renamed";
             Dispatcher.UIThread.RunJobs();

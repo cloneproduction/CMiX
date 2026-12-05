@@ -46,9 +46,9 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             public ListBoxCMiX List { get; init; } = null!;
             public UndoManager Undo { get; init; } = null!;
 
-            public List<RowIcon> Rows => List.GetVisualDescendants().OfType<RowIcon>().ToList();
+            public List<EntryIcon> Rows => List.GetVisualDescendants().OfType<EntryIcon>().ToList();
 
-            public RowIcon RowOf(IControl item) => Rows.Single(row => ReferenceEquals(row.DataContext, item));
+            public EntryIcon RowOf(IControl item) => Rows.Single(row => ReferenceEquals(row.DataContext, item));
 
             // Every item of the kind in the project, in a layer or in the list of the tab.
             public IEnumerable<IControl> ItemsOfTheProject => Kind == typeof(Camera) ? ViewModel.ControlRepository.Cameras

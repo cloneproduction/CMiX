@@ -21,7 +21,7 @@
 
     <UserControl.Styles>
         <!-- The name of the title bar is the name of a selected card of the tree. -->
-        <Style Selector="ui|RowContent#headerContent">
+        <Style Selector="ui|EntryContent#headerContent">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
@@ -47,19 +47,19 @@
             IsVisible="{Binding InspectedNode, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
             <!-- The name of an item can be edited here, as in the tree. A group has a name that can not be changed, and no toggle.
                  The toggles have the cells of the tree row (ControlHeightXS). -->
-            <ui:RowContent
+            <ui:EntryContent
                 Name="headerContent"
                 IconKey="{Binding InspectedNode.RowIconKey}"
                 IconBrush="{Binding InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
                 IsReadOnly="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}"
                 Text="{Binding InspectedNode.Header, Mode=TwoWay}">
-                <ui:RowContent.Toggles>
+                <ui:EntryContent.Toggles>
                     <Composable:TogglesComposable
                         Name="headerToggles"
                         DataContext="{Binding InspectedNode.Item}"
                         IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </ui:RowContent.Toggles>
-            </ui:RowContent>
+                </ui:EntryContent.Toggles>
+            </ui:EntryContent>
         </Border>
 
         <TextBlock

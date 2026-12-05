@@ -11,11 +11,11 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Rows
+namespace CMiX.UI.Entries
 {
     // The content of a one line item: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end.
     // A row of the tree, the title of the inspector, a composable row and the header of a card draw it. The host draws the surface around it.
-    public class RowContent : TemplatedControl
+    public class EntryContent : TemplatedControl
     {
         private Control? _icons;
         private Control? _disclosure;
@@ -25,41 +25,41 @@ namespace CMiX.UI.Rows
         private Control? _toggles;
 
         public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<RowContent, string?>(nameof(IconKey));
+            AvaloniaProperty.Register<EntryContent, string?>(nameof(IconKey));
 
         public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<RowContent, IBrush?>(nameof(IconBrush));
+            AvaloniaProperty.Register<EntryContent, IBrush?>(nameof(IconBrush));
 
         public static readonly StyledProperty<string?> TextProperty =
-            AvaloniaProperty.Register<RowContent, string?>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<EntryContent, string?>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
 
         public static readonly StyledProperty<bool> IsReadOnlyProperty =
-            AvaloniaProperty.Register<RowContent, bool>(nameof(IsReadOnly));
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsReadOnly));
 
         public static readonly StyledProperty<string?> HighlightTextProperty =
-            AvaloniaProperty.Register<RowContent, string?>(nameof(HighlightText));
+            AvaloniaProperty.Register<EntryContent, string?>(nameof(HighlightText));
 
         // A row of a tree has the cell also when it can not open, so the icons of all rows line up.
         public static readonly StyledProperty<bool> HasDisclosureCellProperty =
-            AvaloniaProperty.Register<RowContent, bool>(nameof(HasDisclosureCell));
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(HasDisclosureCell));
 
         public static readonly StyledProperty<bool> CanOpenProperty =
-            AvaloniaProperty.Register<RowContent, bool>(nameof(CanOpen));
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(CanOpen));
 
         public static readonly StyledProperty<bool> IsOpenProperty =
-            AvaloniaProperty.Register<RowContent, bool>(nameof(IsOpen), defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsOpen), defaultBindingMode: BindingMode.TwoWay);
 
         public static readonly StyledProperty<object?> SuffixProperty =
-            AvaloniaProperty.Register<RowContent, object?>(nameof(Suffix));
+            AvaloniaProperty.Register<EntryContent, object?>(nameof(Suffix));
 
         public static readonly StyledProperty<object?> TogglesProperty =
-            AvaloniaProperty.Register<RowContent, object?>(nameof(Toggles));
+            AvaloniaProperty.Register<EntryContent, object?>(nameof(Toggles));
 
         // A suffix or toggles control is a logical child of the row, so the presenter that shows it leaves its template parent alone.
-        static RowContent()
+        static EntryContent()
         {
-            SuffixProperty.Changed.AddClassHandler<RowContent>((row, e) => row.ReplaceLogicalChild(e));
-            TogglesProperty.Changed.AddClassHandler<RowContent>((row, e) => row.ReplaceLogicalChild(e));
+            SuffixProperty.Changed.AddClassHandler<EntryContent>((row, e) => row.ReplaceLogicalChild(e));
+            TogglesProperty.Changed.AddClassHandler<EntryContent>((row, e) => row.ReplaceLogicalChild(e));
         }
 
         public string? IconKey
@@ -152,33 +152,33 @@ namespace CMiX.UI.Rows
         }
 
         // One rule for every row. A row that can not open has no disclosure, and its icon cell is a part of the empty area.
-        public RowPart PartOf(object? source)
+        public EntryPart PartOf(object? source)
         {
             if (source is not Visual visual)
-                return RowPart.Empty;
+                return EntryPart.Empty;
 
             if (_toggles != null && VisualContainment.Contains(_toggles, visual))
-                return RowPart.Toggle;
+                return EntryPart.Toggle;
 
             if (_icons != null && VisualContainment.Contains(_icons, visual))
                 return IconPartOf(visual);
 
             if (_name != null && _name.IsOnText(visual))
-                return RowPart.Name;
+                return EntryPart.Name;
 
-            return RowPart.Empty;
+            return EntryPart.Empty;
         }
 
         // The press is in the icon cell. The chevron cell is the disclosure, the rest of the cell is the kind icon.
-        private RowPart IconPartOf(Visual visual)
+        private EntryPart IconPartOf(Visual visual)
         {
             if (!CanOpen)
-                return RowPart.Empty;
+                return EntryPart.Empty;
 
             if (_disclosure != null && VisualContainment.Contains(_disclosure, visual))
-                return RowPart.Disclosure;
+                return EntryPart.Disclosure;
 
-            return RowPart.KindIcon;
+            return EntryPart.KindIcon;
         }
 
         public void StartRename()

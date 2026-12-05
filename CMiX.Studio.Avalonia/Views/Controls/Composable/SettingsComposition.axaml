@@ -16,7 +16,7 @@
             </ui:ListBoxCaptioned.Styles>
             <ui:ListBoxCaptioned.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock Text="{Binding $parent[ListBoxItem].(ui:RowNumber.Value)}" />
+                    <TextBlock Text="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}" />
                 </DataTemplate>
             </ui:ListBoxCaptioned.ItemTemplate>
         </ui:ListBoxCaptioned>

@@ -27,7 +27,7 @@
             <ui:ListBoxEditable.ItemTemplate>
                 <DataTemplate DataType="{x:Type Animations:BeatStep}">
                     <ui:DragValue
-                        Caption="{Binding $parent[ListBoxItem].(ui:RowNumber.Value), StringFormat='Step {0}'}"
+                        Caption="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value), StringFormat='Step {0}'}"
                         ResetCommand="{Binding ResetCommand}"
                         Value="{Binding Value}" />
                 </DataTemplate>

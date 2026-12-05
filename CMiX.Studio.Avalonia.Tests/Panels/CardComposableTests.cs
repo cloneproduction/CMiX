@@ -13,7 +13,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Layer = CMiX.Core.Compositing.Layer;
@@ -42,8 +42,8 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             return card;
         }
 
-        private static RowContent HeaderOf(Card card) =>
-            card.GetVisualDescendants().OfType<RowContent>().Single(row => row.Name == "PART_Header");
+        private static EntryContent HeaderOf(Card card) =>
+            card.GetVisualDescendants().OfType<EntryContent>().Single(row => row.Name == "PART_Header");
 
         [AvaloniaFact]
         public void Show_ACard_HasTheMaskAndTheEyeAndNoCloseButton()

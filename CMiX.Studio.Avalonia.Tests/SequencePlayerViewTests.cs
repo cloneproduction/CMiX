@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Build_TheListRow_RealizesAsRowIcon()
+        public void Build_TheListRow_RealizesAsEntryIcon()
         {
             var provider = TestServiceProviderFactory.Create();
             var player = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.SequencePlayer));
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var container = listBox.ContainerFromItem(player);
             Assert.NotNull(container);
-            Assert.NotEmpty(container.GetVisualDescendants().OfType<RowIcon>());
+            Assert.NotEmpty(container.GetVisualDescendants().OfType<EntryIcon>());
         }
     }
 }

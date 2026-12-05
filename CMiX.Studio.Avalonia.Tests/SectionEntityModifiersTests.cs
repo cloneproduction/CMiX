@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -104,14 +104,14 @@ namespace CMiX.Studio.Avalonia.Tests
             add.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             var card = section.GetVisualDescendants().OfType<Card>().Single();
-            var header = card.GetVisualDescendants().OfType<RowContent>().First(row => row.Name == "PART_Header");
-            Assert.False(RowState.GetIsHidden(header));
+            var header = card.GetVisualDescendants().OfType<EntryContent>().First(row => row.Name == "PART_Header");
+            Assert.False(EntryState.GetIsHidden(header));
 
             entity.ModifierManager.Hidden.Value = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.True(RowState.GetIsHidden(header));
-            Assert.True(header.Classes.Contains(RowState.HiddenClass));
+            Assert.True(EntryState.GetIsHidden(header));
+            Assert.True(header.Classes.Contains(EntryState.HiddenClass));
             Assert.False(card.IsChecked);
             Assert.False(((IPrefab)entity.ModifierManager.ManagerData.Items.Single()).PrefabService.Visibility.Value);
         }

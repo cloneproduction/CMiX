@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Collection;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
@@ -45,8 +45,8 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             return (window, card);
         }
 
-        private static RowContent HeaderOf(Card card) =>
-            card.GetVisualDescendants().OfType<RowContent>().Single(row => row.Name == "PART_Header");
+        private static EntryContent HeaderOf(Card card) =>
+            card.GetVisualDescendants().OfType<EntryContent>().Single(row => row.Name == "PART_Header");
 
         private static double LeftOf(Control part, Visual edge) => part.TranslatePoint(new Point(0, 0), edge)!.Value.X;
 

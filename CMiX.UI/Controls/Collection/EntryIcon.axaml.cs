@@ -10,14 +10,14 @@ namespace CMiX.UI.Controls.Collection
 {
     // A row of a list: an icon, a name that can be edited, and a toggle on the right (an eye).
     // The application sets the properties. The row knows nothing about the model.
-    public partial class RowIcon : UserControl
+    public partial class EntryIcon : UserControl
     {
-        static RowIcon()
+        static EntryIcon()
         {
-            IsCheckedProperty.Changed.AddClassHandler<RowIcon>((item, _) => item.UpdatePseudoClasses());
+            IsCheckedProperty.Changed.AddClassHandler<EntryIcon>((item, _) => item.UpdatePseudoClasses());
         }
 
-        public RowIcon()
+        public EntryIcon()
         {
             InitializeComponent();
         }
@@ -28,7 +28,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<string> IconProperty =
-            AvaloniaProperty.Register<RowIcon, string>(nameof(Icon));
+            AvaloniaProperty.Register<EntryIcon, string>(nameof(Icon));
 
         // The key of the icon, see Icons.
         public string Icon
@@ -38,7 +38,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<string?> TitleProperty =
-            AvaloniaProperty.Register<RowIcon, string?>(nameof(Title), defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<EntryIcon, string?>(nameof(Title), defaultBindingMode: BindingMode.TwoWay);
 
         public string? Title
         {
@@ -47,7 +47,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<bool> IsCheckedProperty =
-            AvaloniaProperty.Register<RowIcon, bool>(nameof(IsChecked), false, defaultBindingMode: BindingMode.TwoWay);
+            AvaloniaProperty.Register<EntryIcon, bool>(nameof(IsChecked), false, defaultBindingMode: BindingMode.TwoWay);
 
         // The toggle on the right. The default theme shows an eye.
         public bool IsChecked
@@ -57,7 +57,7 @@ namespace CMiX.UI.Controls.Collection
         }
 
         public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<RowIcon, IBrush?>(nameof(IconBrush));
+            AvaloniaProperty.Register<EntryIcon, IBrush?>(nameof(IconBrush));
 
         // The kind colour of the icon. By default the ItemIconBrush of the ListBoxCMiX. Null keeps the grey icon.
         public IBrush? IconBrush

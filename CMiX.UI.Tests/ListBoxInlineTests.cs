@@ -11,7 +11,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Positioning;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -26,10 +26,10 @@ namespace CMiX.UI.Tests
             list.ItemTemplate = new FuncDataTemplate<string>((_, _) =>
             {
                 var text = new TextBlock();
-                text.Bind(TextBlock.TextProperty, new Binding("(RowNumber.Value)")
+                text.Bind(TextBlock.TextProperty, new Binding("(EntryNumber.Value)")
                 {
                     RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(ListBoxItem) },
-                    TypeResolver = (_, _) => typeof(RowNumber),
+                    TypeResolver = (_, _) => typeof(EntryNumber),
                 });
                 return text;
             });

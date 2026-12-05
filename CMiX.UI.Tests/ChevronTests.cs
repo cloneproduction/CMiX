@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Themes;
 using Xunit;
@@ -118,11 +118,11 @@ namespace CMiX.UI.Tests
 
         public static TheoryData<string> Expanders => new() { "default", "ExpanderItem", "indented" };
 
-        // The header of an ExpanderItem is a RowContent: it draws the chevron cell, as a row of the tree.
+        // The header of an ExpanderItem is an EntryContent: it draws the chevron cell, as a row of the tree.
         private static Expander ExpanderItem()
         {
             var card = new Expander { Theme = Tokens.Theme("ExpanderItem"), Content = new TextBlock { Text = "Content" } };
-            card.Header = new RowContent { Text = "Header", IsReadOnly = true, HasDisclosureCell = true, CanOpen = true, [!RowContent.IsOpenProperty] = card[!Avalonia.Controls.Expander.IsExpandedProperty] };
+            card.Header = new EntryContent { Text = "Header", IsReadOnly = true, HasDisclosureCell = true, CanOpen = true, [!EntryContent.IsOpenProperty] = card[!Avalonia.Controls.Expander.IsExpandedProperty] };
             return card;
         }
 

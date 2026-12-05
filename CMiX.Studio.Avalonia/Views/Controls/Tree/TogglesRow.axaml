@@ -18,9 +18,9 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- RowState.IsUnderHiddenParent goes down to the eyes: ToggleButtonVisibility fades them. -->
+    <!-- EntryState.IsUnderHiddenParent goes down to the eyes: ToggleButtonVisibility fades them. -->
     <StackPanel
-        ui:RowState.IsUnderHiddenParent="{Binding IsUnderHiddenParent}"
+        ui:EntryState.IsUnderHiddenParent="{Binding IsUnderHiddenParent}"
         Width="{DynamicResource TreeToggleWidth}"
         Background="Transparent"
         HorizontalAlignment="Left"

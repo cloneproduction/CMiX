@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Drag;
 using CMiX.UI.Positioning;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -433,7 +433,7 @@ namespace CMiX.UI.Tests
             {
                 var rows = box.GetVisualDescendants().OfType<ListBoxItem>().ToList();
                 Assert.Equal(3, rows.Count);
-                Assert.All(rows, row => Assert.Equal(box.IndexFromContainer(row) + 1, RowNumber.GetValue(row)));
+                Assert.All(rows, row => Assert.Equal(box.IndexFromContainer(row) + 1, EntryNumber.GetValue(row)));
             }
 
             AssertNumbers();

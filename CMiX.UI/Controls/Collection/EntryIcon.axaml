@@ -1,5 +1,5 @@
 <UserControl
-    x:Class="CMiX.UI.Controls.Collection.RowIcon"
+    x:Class="CMiX.UI.Controls.Collection.EntryIcon"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -8,13 +8,13 @@
 
     <!-- An IconBrush gives the icon its category colour. A hidden item mutes its name and its category icon. -->
     <UserControl.Styles>
-        <Style Selector="ui|RowIcon">
+        <Style Selector="ui|EntryIcon">
             <Setter Property="IconBrush" Value="{Binding $parent[ui:ListBoxCMiX].ItemIconBrush, FallbackValue={x:Null}}" />
         </Style>
-        <Style Selector="ui|RowIcon:hidden">
+        <Style Selector="ui|EntryIcon:hidden">
             <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>
-        <Style Selector="ui|RowIcon:hidden ui|TextBoxEditable#nameBox">
+        <Style Selector="ui|EntryIcon:hidden ui|TextBoxEditable#nameBox">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
     </UserControl.Styles>

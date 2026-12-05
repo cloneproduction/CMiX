@@ -6,25 +6,25 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Rows;
+using CMiX.UI.Entries;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // RowNumber.Track gives each container of a list its place in the list, from 1.
-    public class RowNumberTests
+    // EntryNumber.Track gives each container of a list its place in the list, from 1.
+    public class EntryNumberTests
     {
         private static ListBox Show(ObservableCollection<string> items)
         {
             var list = new ListBox { ItemsSource = items };
-            RowNumber.SetTrack(list, true);
+            EntryNumber.SetTrack(list, true);
             TestWindow.Show(list);
             return list;
         }
 
         private static int[] Numbers(ListBox list) =>
-            list.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(list.IndexFromContainer).Select(RowNumber.GetValue).ToArray();
+            list.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(list.IndexFromContainer).Select(EntryNumber.GetValue).ToArray();
 
         private static string[] Texts(ListBox list) =>
             list.GetVisualDescendants().OfType<ListBoxItem>().OrderBy(list.IndexFromContainer).Select(item => (string)item.DataContext!).ToArray();
