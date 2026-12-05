@@ -35,7 +35,7 @@ namespace CMiX.UI.Gallery
         private static readonly string[] Surfaces =
         {
             "SurfaceWindowBrush", "SurfaceSideBrush", "SurfacePanelBrush", "SurfaceCardBrush", "SurfaceToolbarBrush", "SurfaceInputBrush",
-            "SurfaceRaisedBrush", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush", "SurfaceOnBrush", "SurfaceSelectedBrush", "RowHoverBrush",
+            "SurfaceRaisedBrush", "SurfaceRaisedHoverBrush", "SurfaceRaisedPressedBrush", "SurfaceOnBrush", "SurfaceSelectedBrush", "EntryHoverBrush",
         };
 
         private static readonly State[] States = { State.Idle, State.Hover, State.Pressed, State.On, State.OnHover };
@@ -52,12 +52,12 @@ namespace CMiX.UI.Gallery
             Bind(idleBox, "SurfaceRaisedBrush");
             Bind(hoverBox, "SurfaceRaisedHoverBrush");
             Bind(pressedBox, "SurfaceRaisedPressedBrush");
-            Bind(rowBox, "RowHoverBrush");
+            Bind(entryBox, "EntryHoverBrush");
 
             sections.Children.Add(Chevrons());
             sections.Children.Add(Stacked());
             sections.Children.Add(Section("Surface controls", "surface", SurfaceSamples()));
-            sections.Children.Add(Section("Rows", "row", RowSamples()));
+            sections.Children.Add(Section("Entries", "entry", EntrySamples()));
             sections.Children.Add(Tabs());
             sections.Children.Add(Section("Icon only (the rule is already this one)", "icon", IconSamples()));
             sections.Children.Add(KeyboardStates());
@@ -91,9 +91,9 @@ namespace CMiX.UI.Gallery
             yield return new("SliderCMiX", () => new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.4, Width = 140 }, false);
         }
 
-        private static IEnumerable<Sample> RowSamples()
+        private static IEnumerable<Sample> EntrySamples()
         {
-            yield return new("List row", () => new ListBox { ItemsSource = new[] { "Row" }, Width = 140, Height = 34 }, true);
+            yield return new("List entry", () => new ListBox { ItemsSource = new[] { "Entry" }, Width = 140, Height = 34 }, true);
             yield return new("Combo item", () => new ComboBoxItem { Content = "Item", Width = 140 }, true);
         }
 
@@ -279,7 +279,7 @@ namespace CMiX.UI.Gallery
             for (var column = 0; column < KeyStates.Length; column++)
                 grid.Children.Add(At(Header(KeyStates[column].Header), 0, column + 1));
 
-            var kinds = new (string Name, Func<KeyState, Control?> Make)[] { ("List row", ListRow), ("Menu row", MenuRow) };
+            var kinds = new (string Name, Func<KeyState, Control?> Make)[] { ("List entry", ListEntry), ("Menu entry", MenuEntry) };
             for (var row = 0; row < kinds.Length; row++)
             {
                 grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
@@ -293,7 +293,7 @@ namespace CMiX.UI.Gallery
             holder.Children.Add(grid);
             holder.Children.Add(new TextBlock
             {
-                Text = "The tree row is in the Studio. This section shows the list row and the menu row only.",
+                Text = "The tree entry is in the Studio. This section shows the list entry and the menu entry only.",
                 Opacity = 0.7,
                 Margin = new Thickness(8, 0, 8, 8),
             });
@@ -301,12 +301,12 @@ namespace CMiX.UI.Gallery
         }
 
         // A list row (the theme of the type ListBoxItem). A list row has no cursor.
-        private static Control? ListRow(KeyState state)
+        private static Control? ListEntry(KeyState state)
         {
             if (state is KeyState.Cursor or KeyState.CursorSelected or KeyState.CursorUnfocused)
                 return null;
 
-            var item = new ListBoxItem { Content = "Row" };
+            var item = new ListBoxItem { Content = "Entry" };
             var list = new ListBox { Width = 140, Height = 34, HorizontalAlignment = HorizontalAlignment.Left };
             list.Items.Add(item);
 
@@ -324,12 +324,12 @@ namespace CMiX.UI.Gallery
         }
 
         // A context menu row with a shortcut. A menu has no selection and no unfocused cursor.
-        private static Control? MenuRow(KeyState state)
+        private static Control? MenuEntry(KeyState state)
         {
             if (state is KeyState.CursorSelected or KeyState.CursorUnfocused)
                 return null;
 
-            var row = MenuRowSample();
+            var row = MenuEntrySample();
             switch (state)
             {
                 case KeyState.Hover:
@@ -346,7 +346,7 @@ namespace CMiX.UI.Gallery
             return OnCard(row);
         }
 
-        private static MenuItem MenuRowSample() => new()
+        private static MenuItem MenuEntrySample() => new()
         {
             Theme = Theme("MenuItemContext"),
             Header = "Duplicate",
@@ -410,13 +410,13 @@ namespace CMiX.UI.Gallery
                 return pair;
             }
 
-            var hovered = MenuRowSample();
+            var hovered = MenuEntrySample();
             Force(hovered, ":pointerover");
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Margin = new Thickness(8) };
             row.Children.Add(Pair("Tooltip", new ToolTip { Content = new TipContent("Add", "Shift+A") }, "Shift+A"));
-            row.Children.Add(Pair("Menu row, resting", OnCard(MenuRowSample()), "Ctrl+D"));
-            row.Children.Add(Pair("Menu row, hovered", OnCard(hovered), "Ctrl+D"));
+            row.Children.Add(Pair("Menu entry, resting", OnCard(MenuEntrySample()), "Ctrl+D"));
+            row.Children.Add(Pair("Menu entry, hovered", OnCard(hovered), "Ctrl+D"));
             return Frame("Key caps and shortcut text", "keycaps", row);
         }
 

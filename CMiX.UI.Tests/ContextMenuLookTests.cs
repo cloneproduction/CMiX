@@ -66,7 +66,7 @@ namespace CMiX.UI.Tests
             ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("SurfacePopup"), band.A / 255.0);
 
         private static bool HasHoverFill(MenuItem row) =>
-            FillOf(row) is ISolidColorBrush brush && brush.Color == Tokens.Color("RowHoverBrush");
+            FillOf(row) is ISolidColorBrush brush && brush.Color == Tokens.Color("EntryHoverBrush");
 
         private static TextBlock GestureOf(MenuItem row) => Parts.Find<TextBlock>(row, "PART_InputGestureText");
 

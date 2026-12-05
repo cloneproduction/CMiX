@@ -237,7 +237,7 @@ namespace CMiX.UI.Tests
             Assert.False(toggle.IsChecked);
         }
 
-        // The rows of ListGroupedSearch are ContentControlRow. The release raises PickEvent on the row, and the list picks its item.
+        // The rows of ListGroupedSearch are ContentControlEntry. The release raises PickEvent on the row, and the list picks its item.
         [AvaloniaFact]
         public void ListGroupedSearch_PressDragRelease_PicksTheItem()
         {

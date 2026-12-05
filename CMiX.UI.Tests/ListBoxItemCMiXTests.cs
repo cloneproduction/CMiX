@@ -72,7 +72,7 @@ namespace CMiX.UI.Tests
         {
             var row = ContainerAt(ShowList(Kind, Rows()), 0);
 
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(row, "root").Background));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("TextQuietBrush"), TextOf(row));
         }
 
@@ -83,7 +83,7 @@ namespace CMiX.UI.Tests
 
             Hover(row);
 
-            Assert.Equal(Tokens.Color("RowHoverBrush"), ColorOf(Part(row, "root").Background));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("ForegroundBrush"), TextOf(row));
         }
 
@@ -95,7 +95,7 @@ namespace CMiX.UI.Tests
 
             Select(list, 0);
 
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "root").Background));
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ColorOf(Part(row, "root").Background));
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextOf(row));
             Assert.DoesNotContain(row.GetVisualDescendants().OfType<Border>(), border => border.Name == "bar");
         }
@@ -109,7 +109,7 @@ namespace CMiX.UI.Tests
 
             Hover(row);
 
-            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), ColorOf(Part(row, "root").Background));
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), ColorOf(Part(row, "root").Background));
         }
 
         [AvaloniaFact]
@@ -120,7 +120,7 @@ namespace CMiX.UI.Tests
 
             Select(list, 0);
 
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(row, "root").Background));
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ColorOf(Part(row, "root").Background));
         }
 
         [AvaloniaFact]
@@ -136,8 +136,8 @@ namespace CMiX.UI.Tests
 
             Select(list, 0);
 
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Part(rest, "root").Background));
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), ColorOf(Part(ContainerAt(list, 0), "root").Background));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), ColorOf(Part(rest, "root").Background));
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), ColorOf(Part(ContainerAt(list, 0), "root").Background));
         }
 
         private static ListBox ShowAssetList()
@@ -268,9 +268,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Theme_OfTheTypeListBoxItem_IsBasedOnTheRowTheme()
+        public void Theme_OfTheTypeListBoxItem_IsBasedOnTheEntryTheme()
         {
-            Assert.Same(Tokens.Theme("RowItem"), Tokens.Theme(typeof(ListBoxItem)).BasedOn);
+            Assert.Same(Tokens.Theme("Entry"), Tokens.Theme(typeof(ListBoxItem)).BasedOn);
         }
 
         [AvaloniaFact]

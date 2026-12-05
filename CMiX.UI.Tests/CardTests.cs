@@ -341,7 +341,7 @@ namespace CMiX.UI.Tests
         {
             var (_, selected, other) = ShowTwo();
 
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), HeaderFill(selected));
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), HeaderFill(selected));
             Assert.Equal(Colors.Transparent, HeaderFill(other));
         }
 
@@ -352,8 +352,8 @@ namespace CMiX.UI.Tests
             selected.IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), HeaderFill(selected));
-            Assert.Single(selected.GetVisualDescendants().OfType<BorderPositioned>(), part => part.Name == "mainBorder" && part.Background is ISolidColorBrush { Color: var color } && color == Tokens.Color("RowSelectedBrush"));
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), HeaderFill(selected));
+            Assert.Single(selected.GetVisualDescendants().OfType<BorderPositioned>(), part => part.Name == "mainBorder" && part.Background is ISolidColorBrush { Color: var color } && color == Tokens.Color("EntrySelectedBrush"));
         }
 
         private static List<object?> HeaderClicks(params Card[] items)
@@ -523,7 +523,7 @@ namespace CMiX.UI.Tests
         public void PanelBackground_NotSet_ShowsTheThemeBackground()
         {
             var (_, item) = Show();
-            var theme = Tokens.Color("RowRestBandBrush");
+            var theme = Tokens.Color("EntryRestBandBrush");
 
             Assert.Equal(theme, ((ISolidColorBrush)ExpanderOf(item).Background!).Color);
         }

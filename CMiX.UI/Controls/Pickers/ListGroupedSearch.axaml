@@ -8,14 +8,14 @@
     <!-- The row under the highlight is lit. The mouse moves the highlight, as in ListPicker. A header is quieter than a row.
          A row of a group that opens beside it has the class opens. The styles also give the look to the rows of its card. -->
     <UserControl.Styles>
-        <!-- The look of a row is ContentControlRow. -->
-        <Style Selector="ContentControl.row.disabled">
+        <!-- The look of a row is ContentControlEntry. -->
+        <Style Selector="ContentControl.entry.disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
-        <Style Selector="ContentControl.row.header.dimmed, ContentControl.row.opens.dimmed">
+        <Style Selector="ContentControl.entry.header.dimmed, ContentControl.entry.opens.dimmed">
             <Setter Property="Opacity" Value="{DynamicResource OpacityHeaderDimmed}" />
         </Style>
-        <Style Selector="ContentControl.row.header TextBlock">
+        <Style Selector="ContentControl.entry.header TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
     </UserControl.Styles>
@@ -36,7 +36,7 @@
             ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
             ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
             ui:ScrollStep.VisibleItemCount="{Binding VisibleRows, ElementName=listGroupedSearch}">
-            <StackPanel x:Name="PART_Rows" Spacing="{DynamicResource SpacingItem}" />
+            <StackPanel x:Name="PART_Entries" Spacing="{DynamicResource SpacingItem}" />
         </ScrollViewer>
 
         <TextBlock x:Name="PART_NoMatch" Classes="noMatch" IsVisible="False" />

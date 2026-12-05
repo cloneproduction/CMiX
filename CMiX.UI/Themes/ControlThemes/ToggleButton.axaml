@@ -170,7 +170,7 @@
                         </ui:StackPanelIcons>
                         <ContentPresenter
                             Name="PART_ContentPresenter"
-                            Padding="{DynamicResource RowNamePadding}"
+                            Padding="{DynamicResource EntryNamePadding}"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />

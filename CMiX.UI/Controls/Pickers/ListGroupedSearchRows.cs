@@ -27,7 +27,7 @@ namespace CMiX.UI.Controls.Pickers
                     itemIndent = iconSize + iconSpacing;
 
                 return new RowLook(
-                    ThemeResource.Find<ControlTheme>(list, "ContentControlRow"),
+                    ThemeResource.Find<ControlTheme>(list, "ContentControlEntry"),
                     iconSpacing,
                     itemIndent);
             }
@@ -119,13 +119,13 @@ namespace CMiX.UI.Controls.Pickers
             return row;
         }
 
-        // A row has the look of RowItem. The classes row, header, highlighted, disabled and dimmed are for the styles of this list.
+        // A row has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list.
         private ContentControl Row(Control content)
         {
             var row = new ContentControl { Content = content };
             if (look.Theme != null)
                 row.Theme = look.Theme;
-            row.Classes.Add("row");
+            row.Classes.Add("entry");
             return row;
         }
     }

@@ -8,7 +8,7 @@
         <Setter Property="Margin" Value="0" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Style Selector="^:pointerover">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
     </ControlTheme>
 
@@ -33,7 +33,7 @@
     <ControlTheme x:Key="ListBoxComposable" TargetType="ListBox">
         <Setter Property="Background" Value="{DynamicResource SurfaceWindowBrush}" />
         <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemComposable}" />
-        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
+        <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
         <Setter Property="Template">
             <ControlTemplate>
               <Border Background="{TemplateBinding Background}">

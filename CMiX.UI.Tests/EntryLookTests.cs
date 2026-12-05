@@ -14,7 +14,7 @@ namespace CMiX.UI.Tests
 {
     // The look of a row in every list: the fill states, the height, the inset of the content and the corners.
     // The row of the editable list is ListBoxItemBasic. The row of the standard list has the surfaces of a tree row.
-    public class RowLookTests
+    public class EntryLookTests
     {
         // A row of the editable list is transparent, grey with the pointer over, and blue when selected.
 
@@ -53,7 +53,7 @@ namespace CMiX.UI.Tests
 
             Pointer(row, true);
 
-            Assert.Equal(Tokens.Color("RowHoverBrush"), Background(row));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), Background(row));
         }
 
         [AvaloniaFact]
@@ -83,17 +83,17 @@ namespace CMiX.UI.Tests
         public void Show_ARowOfTheStandardList_HasTheSurfacesOfATreeRow()
         {
             var row = FirstRow(new ListBox());
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), Band(row));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), Band(row));
 
             Pointer(row, true);
-            Assert.Equal(Tokens.Color("RowHoverBrush"), Band(row));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), Band(row));
 
             row.IsSelected = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), Band(row));
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), Band(row));
 
             Pointer(row, false);
-            Assert.Equal(Tokens.Color("RowSelectedBrush"), Band(row));
+            Assert.Equal(Tokens.Color("EntrySelectedBrush"), Band(row));
         }
 
         [AvaloniaFact]

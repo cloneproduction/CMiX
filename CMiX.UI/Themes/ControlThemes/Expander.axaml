@@ -98,14 +98,14 @@
                 <ContentPresenter
                     Name="PART_Toggles"
                     DockPanel.Dock="Right"
-                    Padding="{DynamicResource RowContentMargin}"
+                    Padding="{DynamicResource EntryContentMargin}"
                     VerticalAlignment="Center"
                     Content="{Binding $parent[ui:ExpanderIndented].Toggles}"
                     IsVisible="{Binding $parent[ui:ExpanderIndented].Toggles, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock
                     Name="summary"
                     DockPanel.Dock="Right"
-                    Padding="{DynamicResource RowNamePadding}"
+                    Padding="{DynamicResource EntryNamePadding}"
                     FontSize="{DynamicResource FontSizeMD}"
                     Foreground="{DynamicResource TextQuietBrush}"
                     Text="{Binding $parent[ui:ExpanderIndented].Summary}">
@@ -122,7 +122,7 @@
                       Name="PART_ContentPresenter"
                       Content="{TemplateBinding Content}"
                       ContentTemplate="{TemplateBinding ContentTemplate}"
-                      Padding="{DynamicResource RowNamePadding}"
+                      Padding="{DynamicResource EntryNamePadding}"
                       RecognizesAccessKey="True"
                       VerticalAlignment="Center" />
                   <Panel
@@ -158,10 +158,10 @@
           <Setter Property="(ui:PositionedControl.Position)" Value="Top" />
         </Style>
         <Style Selector="^:unchecked /template/ :is(Border)#mainBorder">
-          <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
+          <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         </Style>
         <Style Selector="^:unchecked:pointerover /template/ :is(Border)#mainBorder">
-          <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+          <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
         <Style Selector="^:checked">
           <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
@@ -216,19 +216,19 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="^:pointerover /template/ ui|BorderPositioned#mainBorder">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
         <Style Selector="^.selected /template/ ui|BorderPositioned#mainBorder">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedBrush}" />
         </Style>
         <Style Selector="^.selected:pointerover /template/ ui|BorderPositioned#mainBorder">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedHoverBrush}" />
         </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="ExpanderItem" TargetType="Expander">
         <Setter Property="IsExpanded" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
+        <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />

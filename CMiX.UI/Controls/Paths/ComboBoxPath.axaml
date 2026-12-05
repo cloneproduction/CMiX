@@ -16,7 +16,7 @@
             </Button>
             <ui:ComboBoxCMiX
                 x:Name="pathComboBox"
-                ItemsPanel="{StaticResource ItemsPanelRows}"
+                ItemsPanel="{StaticResource ItemsPanelEntries}"
                 ItemsSource="{Binding ItemsSource, ElementName=comboBoxPath}"
                 SelectedItem="{Binding SelectedItem, ElementName=comboBoxPath}">
                 <ui:ComboBoxCMiX.ItemTemplate>

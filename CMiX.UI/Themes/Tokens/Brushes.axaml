@@ -22,15 +22,15 @@
     <!-- A Category icon in a muted row or card. -->
     <SolidColorBrush x:Key="IconMutedBrush" Color="{DynamicResource IconMuted}" />
 
-    <!-- The rows of the tree, the lists, the menus and the cards. RowHoverBrush is with the state brushes. -->
-    <SolidColorBrush x:Key="RowRestBandBrush" Color="{DynamicResource RowRestBand}" />
-    <SolidColorBrush x:Key="RowSelectedBrush" Color="{DynamicResource RowSelected}" />
-    <SolidColorBrush x:Key="RowSelectedHoverBrush" Color="{DynamicResource RowSelectedHover}" />
+    <!-- The rows of the tree, the lists, the menus and the cards. EntryHoverBrush is with the state brushes. -->
+    <SolidColorBrush x:Key="EntryRestBandBrush" Color="{DynamicResource EntryRestBand}" />
+    <SolidColorBrush x:Key="EntrySelectedBrush" Color="{DynamicResource EntrySelected}" />
+    <SolidColorBrush x:Key="EntrySelectedHoverBrush" Color="{DynamicResource EntrySelectedHover}" />
 
     <!-- The tree. -->
-    <SolidColorBrush x:Key="TreeRowDraggedBrush" Color="{DynamicResource TreeRowDragged}" />
-    <SolidColorBrush x:Key="TreeRowDimmedBandBrush" Color="{DynamicResource TreeRowDimmedBand}" />
-    <SolidColorBrush x:Key="TreeRowCursorFrameBrush" Color="{DynamicResource TreeRowCursorFrame}" />
+    <SolidColorBrush x:Key="TreeEntryDraggedBrush" Color="{DynamicResource TreeEntryDragged}" />
+    <SolidColorBrush x:Key="TreeEntryDimmedBandBrush" Color="{DynamicResource TreeEntryDimmedBand}" />
+    <SolidColorBrush x:Key="TreeEntryCursorFrameBrush" Color="{DynamicResource TreeEntryCursorFrame}" />
     <SolidColorBrush x:Key="TreeCardDropTargetBrush" Color="{DynamicResource TreeCardDropTarget}" />
 
     <!-- The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest,
@@ -38,8 +38,8 @@
          read SurfaceInputBrush and its Hover and Pressed brushes in the same way. ThemeBrushes derives the
          hover and pressed brushes of every role with HoverRules. The on state is SurfaceOnBrush, under the pointer too,
          with ActiveForegroundBrush text.
-         Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha. -->
-    <SolidColorBrush x:Key="RowHoverBrush" Color="{DynamicResource RowHover}" />
+         Rows (the tree, list items, menu items, tabs): transparent, then EntryHover under the pointer, a white band with alpha. -->
+    <SolidColorBrush x:Key="EntryHoverBrush" Color="{DynamicResource EntryHover}" />
 
     <!-- A muted warning: the frame of a target that refuses a drop, the mark of a conflict. -->
     <SolidColorBrush x:Key="WarningMutedBrush" Color="{DynamicResource WarningMuted}" />
@@ -70,7 +70,7 @@
         </DrawingBrush.Drawing>
     </DrawingBrush>
 
-    <!-- The text of a shortcut on a hovered or selected menu row (RowHoverBrush). -->
+    <!-- The text of a shortcut on a hovered or selected menu row (EntryHoverBrush). -->
     <SolidColorBrush x:Key="ShortcutTextHoverBrush" Color="{DynamicResource TextQuiet}" />
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->

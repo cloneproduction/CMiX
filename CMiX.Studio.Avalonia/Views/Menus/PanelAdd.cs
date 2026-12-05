@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
         private PopupAnchoring? anchoring;
-        private readonly PopupCard card = new() { Classes = { "rows" } };
+        private readonly PopupCard card = new() { Classes = { "entries" } };
         private readonly ListGroupedSearch list = new() { Collapsible = false };
         private readonly Dictionary<TreeCategory, IBrush?> brushes = new();
         private readonly CategoryToneConverter tone = new();

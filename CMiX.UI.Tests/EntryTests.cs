@@ -18,18 +18,18 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The rows of the menus, of the lists to pick from and of the search lists have one look: RowItem.
-    public class RowItemTests
+    // The rows of the menus, of the lists to pick from and of the search lists have one look: Entry.
+    public class EntryTests
     {
         [AvaloniaTheory]
         [InlineData("MenuItemContext")]
         [InlineData("ButtonItem")]
-        [InlineData("ContentControlRow")]
+        [InlineData("ContentControlEntry")]
         [InlineData("ComboBoxItem")]
         [InlineData("ListBoxItem")]
-        public void Theme_EveryRow_IsBasedOnRowItem(string key)
+        public void Theme_EveryEntry_IsBasedOnEntry(string key)
         {
-            var rowItem = Tokens.Theme("RowItem");
+            var rowItem = Tokens.Theme("Entry");
             var theme = ThemeOf(key).BasedOn;
             while (theme is not null && theme != rowItem)
                 theme = theme.BasedOn;
@@ -40,7 +40,7 @@ namespace CMiX.UI.Tests
         [AvaloniaTheory]
         [InlineData("MenuItemContext")]
         [InlineData("ButtonItem")]
-        [InlineData("ContentControlRow")]
+        [InlineData("ContentControlEntry")]
         [InlineData("ComboBoxItem")]
         [InlineData("ListBoxItem")]
         public void Show_EveryRow_IsARowAndItsPartsAreNot(string theme)
@@ -52,11 +52,11 @@ namespace CMiX.UI.Tests
             Assert.DoesNotContain(row.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsRow);
         }
 
-        // ButtonItem, ComboBoxItem and ContentControlRow use the one template of RowItemContent.
+        // ButtonItem, ComboBoxItem and ContentControlEntry use the one template of EntryContent.
         [AvaloniaFact]
         public void Show_TheThreeContentRows_PutTheRootAndTheTextAtTheSamePlace()
         {
-            var places = new[] { "ButtonItem", "ComboBoxItem", "ContentControlRow" }.Select(theme =>
+            var places = new[] { "ButtonItem", "ComboBoxItem", "ContentControlEntry" }.Select(theme =>
             {
                 var row = Row(theme);
                 row.Width = 200;
@@ -79,7 +79,7 @@ namespace CMiX.UI.Tests
                 return new ComboBoxItem { Content = "Row" };
             if (theme == "ListBoxItem")
                 return new ListBoxItem { Content = "Row" };
-            if (theme == "ContentControlRow")
+            if (theme == "ContentControlEntry")
                 return new ContentControl { Theme = Tokens.Theme(theme), Content = "Row" };
             return new MenuItem { Theme = Tokens.Theme(theme), Header = "Row" };
         }
@@ -105,10 +105,10 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("ButtonItem", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
-        [InlineData("ComboBoxItem", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
-        [InlineData("ListBoxItem", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
-        [InlineData("MenuItemContext", "RowHoverBrush", "RowHoverBrush", "RowHoverBrush")]
+        [InlineData("ButtonItem", "EntryHoverBrush", "EntrySelectedBrush", "EntrySelectedHoverBrush")]
+        [InlineData("ComboBoxItem", "EntryHoverBrush", "EntrySelectedBrush", "EntrySelectedHoverBrush")]
+        [InlineData("ListBoxItem", "EntryHoverBrush", "EntrySelectedBrush", "EntrySelectedHoverBrush")]
+        [InlineData("MenuItemContext", "EntryHoverBrush", "EntryHoverBrush", "EntryHoverBrush")]
         public void Background_HoverSelectedAndBoth_IsTheBrushOfTheState(string theme, string hover, string selected, string selectedHover)
         {
             Assert.Equal(Tokens.Color(hover), FillIn(theme, ":pointerover"));
@@ -116,18 +116,18 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color(selectedHover), FillIn(theme, ":selected", ":pointerover"));
         }
 
-        // The owner of a ContentControlRow moves the highlight. The pointer alone does not light it.
+        // The owner of a ContentControlEntry moves the highlight. The pointer alone does not light it.
         [AvaloniaFact]
-        public void Background_ContentControlRow_IsLitByTheHighlightOnly()
+        public void Background_ContentControlEntry_IsLitByTheHighlightOnly()
         {
-            Assert.Equal(Colors.Transparent, FillIn("ContentControlRow", ":pointerover"));
+            Assert.Equal(Colors.Transparent, FillIn("ContentControlEntry", ":pointerover"));
 
-            var row = Row("ContentControlRow");
+            var row = Row("ContentControlEntry");
             TestWindow.Show(row, 300, 100);
             row.Classes.Add("highlighted");
             PseudoClassInput.Set(row, ":pointerover");
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("RowHoverBrush"), ((ISolidColorBrush)Parts.Find<Border>(row, "root").Background!).Color);
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), ((ISolidColorBrush)Parts.Find<Border>(row, "root").Background!).Color);
         }
 
         private static double LeftIn(Visual row, Visual part) => part.TranslatePoint(new Point(0, 0), row)!.Value.X;

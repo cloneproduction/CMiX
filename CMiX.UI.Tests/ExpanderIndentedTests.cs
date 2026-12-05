@@ -168,7 +168,7 @@ namespace CMiX.UI.Tests
             first.IsExpanded = false;
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), Header(first));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), Header(first));
             Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)HeaderToggle(first).Foreground!).Color);
         }
 
@@ -305,7 +305,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Get<double>("FontSizeMD"), summary.FontSize);
             Assert.Equal(FontWeight.Normal, summary.FontWeight);
             Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)summary.Foreground!).Color);
-            Assert.Equal(Tokens.Get<Thickness>("RowNamePadding").Right, summary.Padding.Right);
+            Assert.Equal(Tokens.Get<Thickness>("EntryNamePadding").Right, summary.Padding.Right);
         }
 
         [AvaloniaFact]
@@ -361,7 +361,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(count.IsEffectivelyVisible);
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), ((ISolidColorBrush)count.OutlineBrush!).Color);
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), ((ISolidColorBrush)count.OutlineBrush!).Color);
         }
 
         [AvaloniaFact]

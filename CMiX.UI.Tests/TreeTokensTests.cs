@@ -32,10 +32,10 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Space_EachKey_HasTheValueOfTheSpec()
         {
-            Assert.Equal(new Thickness(0, 0, Tokens.Get<double>("SpacingIcons"), 0), Tokens.Get<Thickness>("RowContentMargin"));
+            Assert.Equal(new Thickness(0, 0, Tokens.Get<double>("SpacingIcons"), 0), Tokens.Get<Thickness>("EntryContentMargin"));
             Assert.Equal(new Thickness(5, 0), Tokens.Get<Thickness>("IconCellMargin"));
-            Assert.Equal(new Thickness(4, 0, 6, 0), Tokens.Get<Thickness>("RowNamePadding"));
-            Assert.Equal(new Thickness(0, 0, 6, 0), Tokens.Get<Thickness>("RowNameBoxPadding"));
+            Assert.Equal(new Thickness(4, 0, 6, 0), Tokens.Get<Thickness>("EntryNamePadding"));
+            Assert.Equal(new Thickness(0, 0, 6, 0), Tokens.Get<Thickness>("EntryNameBoxPadding"));
             Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));
             Assert.Equal(new Thickness(4), Tokens.Get<Thickness>("TreeToolbarPadding"));
         }
@@ -50,7 +50,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("TreeRowDraggedBrush", 0.16)]
+        [InlineData("TreeEntryDraggedBrush", 0.16)]
         [InlineData("TreeCardDropTargetBrush", 0.05)]
         public void Surface_EachOpaqueKey_IsWhiteOverTheTreeBackground(string key, double strength)
         {
@@ -58,13 +58,13 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaTheory]
-        [InlineData("RowRestBandBrush", "#0DFFFFFF")]
-        [InlineData("RowHoverBrush", "#17FFFFFF")]
-        [InlineData("RowSelectedBrush", "#1FFFFFFF")]
-        [InlineData("RowSelectedHoverBrush", "#29FFFFFF")]
-        [InlineData("TreeRowDraggedBrush", "#FF424242")]
-        [InlineData("TreeRowDimmedBandBrush", "#05FFFFFF")]
-        [InlineData("TreeRowCursorFrameBrush", "#73FFFFFF")]
+        [InlineData("EntryRestBandBrush", "#0DFFFFFF")]
+        [InlineData("EntryHoverBrush", "#17FFFFFF")]
+        [InlineData("EntrySelectedBrush", "#1FFFFFFF")]
+        [InlineData("EntrySelectedHoverBrush", "#29FFFFFF")]
+        [InlineData("TreeEntryDraggedBrush", "#FF424242")]
+        [InlineData("TreeEntryDimmedBandBrush", "#05FFFFFF")]
+        [InlineData("TreeEntryCursorFrameBrush", "#73FFFFFF")]
         public void Brush_EachKey_HasTheColourOfTheSpec(string key, string expected)
         {
             Assert.Equal(Color.Parse(expected), BrushColor(key));

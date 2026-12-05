@@ -81,7 +81,7 @@ namespace CMiX.UI.Tests
         private static Color OverTheCard(Color band) =>
             ColorMix.Over(Color.FromRgb(band.R, band.G, band.B), Tokens.Get<Color>("SurfacePopup"), band.A / 255.0);
 
-        private static Color HoverFill => Tokens.Color("RowHoverBrush");
+        private static Color HoverFill => Tokens.Color("EntryHoverBrush");
 
         [AvaloniaFact]
         public void Open_ARowOfTheMenuBar_ShowsContextMenuRowsInAPopupFrame()
@@ -184,7 +184,7 @@ namespace CMiX.UI.Tests
             Hover(open);
 
             Assert.True(open.IsSelected);
-            Assert.Equal(Tokens.Color("RowHoverBrush"), FillOf(open));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), FillOf(open));
             Assert.NotEqual(HoverFill, FillOf(save));
         }
 
@@ -199,7 +199,7 @@ namespace CMiX.UI.Tests
 
             Assert.True(save.IsSelected);
             Assert.False(open.IsSelected);
-            Assert.Equal(Tokens.Color("RowHoverBrush"), FillOf(save));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), FillOf(save));
             Assert.NotEqual(HoverFill, FillOf(open));
         }
 

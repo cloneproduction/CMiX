@@ -26,7 +26,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(raised, Tokens.Color("SurfaceRaisedBrush"));
             Assert.Equal(HoverRules.Fill(raised), Tokens.Color("SurfaceRaisedHoverBrush"));
             Assert.Equal(HoverRules.Pressed(raised), Tokens.Color("SurfaceRaisedPressedBrush"));
-            Assert.Equal(Tokens.Get<Color>("RowHover"), Tokens.Color("RowHoverBrush"));
+            Assert.Equal(Tokens.Get<Color>("EntryHover"), Tokens.Color("EntryHoverBrush"));
         }
 
         private static (Control control, Border border) Show(Control control, string part)
@@ -267,7 +267,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("TextQuietBrush"), TextColorOf(rows[1]));
 
             PseudoClassInput.Force(rows[0], ":pointerover");
-            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), FillOf(rows[0], "root"));
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), FillOf(rows[0], "root"));
         }
 
         [AvaloniaFact]
@@ -282,7 +282,7 @@ namespace CMiX.UI.Tests
             Assert.Equal(Tokens.Color("ActiveForegroundBrush"), TextColorOf(item));
 
             PseudoClassInput.Force(item, ":pointerover");
-            Assert.Equal(Tokens.Color("RowSelectedHoverBrush"), FillOf(item, "root"));
+            Assert.Equal(Tokens.Color("EntrySelectedHoverBrush"), FillOf(item, "root"));
         }
 
         // The header of an expander is a toggle that is checked while the expander is open. It is not on the accent: its text does not change.

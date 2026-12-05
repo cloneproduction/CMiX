@@ -57,17 +57,17 @@
         </Style>
 
         <Style Selector="Tree|RowTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
         <Style Selector="Tree|RowTree:selected">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedBrush}" />
         </Style>
         <Style Selector="Tree|RowTree:selected:pointerover:not(:dimmed)">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedHoverBrush}" />
         </Style>
         <!-- The cursor row with no other state has the rest band at full width. -->
         <Style Selector="Tree|RowTree.cursor:not(:pointerover):not(:selected):not(.inspected):not(:dimmed):not(.searchparent)">
-            <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         </Style>
         <!-- The inspected row has the tint of its kind, also when it is selected. -->
         <Style Selector="Tree|RowTree.inspected">
@@ -83,7 +83,7 @@
         </Style>
 
         <Style Selector="Border#band">
-            <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntryRestBandBrush}" />
         </Style>
         <Style Selector="Tree|RowTree:pointerover Border#band, Tree|RowTree:selected Border#band,
                          Tree|RowTree.cursor Border#band, Tree|RowTree.inspected Border#band">
@@ -96,7 +96,7 @@
         </Style>
         <Style Selector="Tree|RowTree.cursor Border#cursorFrame">
             <Setter Property="IsVisible" Value="True" />
-            <Setter Property="BorderBrush" Value="{DynamicResource TreeRowCursorFrameBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TreeEntryCursorFrameBrush}" />
         </Style>
         <Style Selector="Panels|PanelProjectTree.dragging Tree|RowTree Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
@@ -121,7 +121,7 @@
         <!-- During a drag, a row that can not take the drop is a readable grey, never an opacity.
              During a search, a parent shown only for a match has the same look, unless it is selected or inspected. -->
         <Style Selector="Tree|RowTree:dimmed Border#band">
-            <Setter Property="Background" Value="{DynamicResource TreeRowDimmedBandBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TreeEntryDimmedBandBrush}" />
         </Style>
         <Style Selector="Tree|RowTree:dimmed ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
@@ -131,7 +131,7 @@
         </Style>
         <Style Selector="Tree|RowTree.searchparent:not(:selected):not(.inspected)">
             <Style Selector="^ Border#band">
-                <Setter Property="Background" Value="{DynamicResource TreeRowDimmedBandBrush}" />
+                <Setter Property="Background" Value="{DynamicResource TreeEntryDimmedBandBrush}" />
             </Style>
             <Style Selector="^ ui|RowContent#content, ^ Tree|TogglesRow ToggleButton">
                 <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
@@ -145,7 +145,7 @@
 
         <!-- The dragged row sits at its landing place: a full width surface, white text, the icon in its kind colour. -->
         <Style Selector="Tree|RowTree:dragged">
-            <Setter Property="Background" Value="{DynamicResource TreeRowDraggedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TreeEntryDraggedBrush}" />
         </Style>
         <Style Selector="Tree|RowTree:dragged Border#band">
             <Setter Property="Background" Value="Transparent" />

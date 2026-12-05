@@ -161,7 +161,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Click(EntityAt(2), RawInputModifiers.Control);
             var row = RowOf(EntityAt(0));
 
-            Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
+            Assert.Equal(Token("EntrySelectedBrush"), FillOf(row.Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
             Assert.Equal(Colors.Transparent, FillOf(RowOf(EntityAt(1)).Background));
         }
@@ -173,7 +173,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Click(EntityOfLayer2, RawInputModifiers.Control);
 
             Assert.Same(EntityOfLayer2, Tree.SelectedNode);
-            Assert.Equal(Token("RowSelectedBrush"), FillOf(RowOf(Layer).Background));
+            Assert.Equal(Token("EntrySelectedBrush"), FillOf(RowOf(Layer).Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
             Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(EntityAt(0))));
         }

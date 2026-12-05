@@ -173,18 +173,18 @@
 
     <!-- The rows of the tree, the lists, the menus and the cards. -->
     <!-- The last icon of a row ends SpacingIcons before the end of the row. -->
-    <Thickness x:Key="RowContentMargin">0,0,4,0</Thickness>
+    <Thickness x:Key="EntryContentMargin">0,0,4,0</Thickness>
     <!-- A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon. -->
-    <Thickness x:Key="RowNamePadding">4,0,6,0</Thickness>
+    <Thickness x:Key="EntryNamePadding">4,0,6,0</Thickness>
     <!-- A name box after the icon cell: the box has its own SpacingSM before the text. -->
-    <Thickness x:Key="RowNameBoxPadding">0,0,6,0</Thickness>
+    <Thickness x:Key="EntryNameBoxPadding">0,0,6,0</Thickness>
 
     <!-- The tree. A row is ControlHeightMD high. The corners are CornerRadiusAll. -->
     <x:Double x:Key="TreeIndent">16</x:Double>
     <!-- The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property. -->
     <x:Int32 x:Key="ExpanderIndent">4</x:Int32>
     <!-- An alias of SpacingItem between two rows of the tree. Each row takes half of the gap above and below its box. -->
-    <StaticResource x:Key="TreeRowGap" ResourceKey="SpacingItem" />
+    <StaticResource x:Key="TreeEntryGap" ResourceKey="SpacingItem" />
     <!-- The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right. -->
     <Thickness x:Key="TreeMargin">8,8,0,8</Thickness>
     <!-- The space inside the toolbar: SpacingSM. -->

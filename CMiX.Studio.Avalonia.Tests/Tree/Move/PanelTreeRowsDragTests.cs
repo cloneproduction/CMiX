@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.Equal(look.Candidate.Place.Indent, dragged.IndentPadding.Left);
             Assert.Equal(TreeLayers.DraggedRow, dragged.ZIndex);
             Assert.Null(dragged.Transitions);
-            Assert.Equal(Token("TreeRowDraggedBrush"), ColorOf(dragged.Background));
+            Assert.Equal(Token("TreeEntryDraggedBrush"), ColorOf(dragged.Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(dragged));
         }
 
@@ -118,7 +118,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var modifier = RowOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
             Assert.Equal(TreeRowLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
-            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
+            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(modifier.Band.Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
             Assert.Equal(Token("IconMutedBrush"), IconOf(modifier));
             Assert.All(modifier.Toggles.GetVisualDescendants().OfType<ToggleButton>(),
@@ -142,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             PointAt(dragged);
 
             Assert.True(dragged.IsPointerOver);
-            Assert.Equal(Token("TreeRowDraggedBrush"), ColorOf(dragged.Background));
+            Assert.Equal(Token("TreeEntryDraggedBrush"), ColorOf(dragged.Background));
         }
 
         [AvaloniaFact]
@@ -155,7 +155,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             Assert.True(modifier.IsPointerOver);
             Assert.Equal(Colors.Transparent, ColorOf(modifier.Background));
-            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(modifier.Band.Background));
+            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(modifier.Band.Background));
         }
 
         [AvaloniaFact]
@@ -165,7 +165,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var sibling = RowOf(TreeKeys.Of(Entity(1)));
 
             Assert.Equal(TreeRowLight.Rest, look.LightOf(TreeKeys.Of(Entity(1))));
-            Assert.Equal(Token("RowRestBandBrush"), ColorOf(sibling.Band.Background));
+            Assert.Equal(Token("EntryRestBandBrush"), ColorOf(sibling.Band.Background));
             Assert.Equal(Token("TextQuietBrush"), TextOf(sibling));
         }
 

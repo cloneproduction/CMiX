@@ -41,7 +41,7 @@ namespace CMiX.UI.Areas
         private const string SplitterIndicatorSizeKey = "SplitterIndicatorSize";
         private const string SplitterSizeKey = "SplitterSize";
         private const string SplitLineBrushKey = "OutlineWidgetHoverBrush";
-        internal const string SplitHighlightBrushKey = "RowHoverBrush";
+        internal const string SplitHighlightBrushKey = "EntryHoverBrush";
         private const string SplitHighlightCornerRadiusKey = "CornerRadiusAll";
 
         private static readonly StyledProperty<double> SplitterIndicatorSizeTokenProperty =

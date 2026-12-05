@@ -204,7 +204,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Color Fill(Card card) => Assert.IsAssignableFrom<ISolidColorBrush>(
                 card.GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "mainBorder").Background).Color;
 
-            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("RowSelectedBrush")!).Color, Fill(cards[1]));
+            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("EntrySelectedBrush")!).Color, Fill(cards[1]));
             Assert.Equal(Colors.Transparent, Fill(cards[0]));
         }
 

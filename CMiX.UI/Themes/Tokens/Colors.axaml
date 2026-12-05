@@ -35,15 +35,15 @@
     <Color x:Key="ActiveText">#FFFFFFFF</Color>
 
     <!-- The rows of the tree, the lists, the menus and the cards. A row is a white band with alpha over its surface. -->
-    <Color x:Key="RowRestBand">#0DFFFFFF</Color>
-    <Color x:Key="RowHover">#17FFFFFF</Color>
-    <Color x:Key="RowSelected">#1FFFFFFF</Color>
-    <Color x:Key="RowSelectedHover">#29FFFFFF</Color>
+    <Color x:Key="EntryRestBand">#0DFFFFFF</Color>
+    <Color x:Key="EntryHover">#17FFFFFF</Color>
+    <Color x:Key="EntrySelected">#1FFFFFFF</Color>
+    <Color x:Key="EntrySelectedHover">#29FFFFFF</Color>
 
     <!-- The tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it. -->
-    <Color x:Key="TreeRowDragged">#FF424242</Color>
-    <Color x:Key="TreeRowDimmedBand">#05FFFFFF</Color>
-    <Color x:Key="TreeRowCursorFrame">#73FFFFFF</Color>
+    <Color x:Key="TreeEntryDragged">#FF424242</Color>
+    <Color x:Key="TreeEntryDimmedBand">#05FFFFFF</Color>
+    <Color x:Key="TreeEntryCursorFrame">#73FFFFFF</Color>
     <Color x:Key="TreeCardDropTarget">#FF292929</Color>
 
     <!-- The roles of the theme. A style and a view read a role, never a grey. -->
@@ -67,7 +67,7 @@
     <!-- The fill of an open drop down and of an open menu title. -->
     <Color x:Key="SurfaceOpen">#FF555555</Color>
     <!-- The fill of a selected row of a list: the band of a selected row. -->
-    <StaticResource x:Key="SurfaceSelected" ResourceKey="RowSelected" />
+    <StaticResource x:Key="SurfaceSelected" ResourceKey="EntrySelected" />
     <Color x:Key="OutlineWidget">#FF3D3D3D</Color>
     <Color x:Key="OutlineInput">#FF353535</Color>
     <Color x:Key="OutlinePopup">#FF3A3A3A</Color>

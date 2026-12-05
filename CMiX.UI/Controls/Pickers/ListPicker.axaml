@@ -19,7 +19,7 @@
 
         <ItemsControl
             x:Name="PART_Items"
-            ItemsPanel="{StaticResource ItemsPanelRows}"
+            ItemsPanel="{StaticResource ItemsPanelEntries}"
             ItemsSource="{Binding ItemsSource, ElementName=listPicker}" />
 
     </ScrollViewer>

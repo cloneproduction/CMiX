@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Pointer(row, true);
 
-            Assert.Equal(Brush("RowHoverBrush"), Background(row));
+            Assert.Equal(Brush("EntryHoverBrush"), Background(row));
         }
 
         [AvaloniaFact]

@@ -24,8 +24,8 @@
             <TextBlock Text="Surface pressed" />
             <ComboBox x:Name="pressedBox" HorizontalAlignment="Stretch" />
 
-            <TextBlock Text="Row hover" />
-            <ComboBox x:Name="rowBox" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Entry hover" />
+            <ComboBox x:Name="entryBox" HorizontalAlignment="Stretch" />
 
             <TextBlock
                 Margin="0,12,0,0"

@@ -18,9 +18,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         }
 
         [AvaloniaFact]
-        public void Default_Gap_IsTheTokenTreeRowGap()
+        public void Default_Gap_IsTheTokenTreeEntryGap()
         {
-            Assert.Equal((double)Application.Current!.FindResource("TreeRowGap")!, TreeSizes.Default.Gap);
+            Assert.Equal((double)Application.Current!.FindResource("TreeEntryGap")!, TreeSizes.Default.Gap);
         }
     }
 }

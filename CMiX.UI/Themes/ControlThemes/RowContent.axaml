@@ -6,7 +6,7 @@
     <!-- The content of a row: the chevron cell and the kind icon in one icon cell, the name box with its suffix, the toggles at the right end.
          The geometry is the one of a row of the tree. The host draws the surface, the indent and the state around it. -->
     <ControlTheme x:Key="{x:Type ui:RowContent}" TargetType="ui:RowContent">
-        <Setter Property="Padding" Value="{DynamicResource RowContentMargin}" />
+        <Setter Property="Padding" Value="{DynamicResource EntryContentMargin}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
@@ -60,7 +60,7 @@
 
                         <ui:TextBoxEditable
                             Name="PART_Name"
-                            Padding="{DynamicResource RowNameBoxPadding}"
+                            Padding="{DynamicResource EntryNameBoxPadding}"
                             VerticalAlignment="Center"
                             HighlightText="{TemplateBinding HighlightText}"
                             IsReadOnly="{TemplateBinding IsReadOnly}"

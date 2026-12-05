@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- The panel of every list of rows: a list, a menu and a drop down. The rows are SpacingItem apart. -->
-    <ItemsPanelTemplate x:Key="ItemsPanelRows">
+    <ItemsPanelTemplate x:Key="ItemsPanelEntries">
         <StackPanel Spacing="{DynamicResource SpacingItem}" />
     </ItemsPanelTemplate>
 

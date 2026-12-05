@@ -245,7 +245,7 @@ namespace CMiX.UI.Controls.Pickers
 
         private void BuildRows()
         {
-            PART_Rows.Children.Clear();
+            PART_Entries.Children.Clear();
             allRows.Clear();
 
             var build = ListGroupedSearchRows.For(this);
@@ -324,7 +324,7 @@ namespace CMiX.UI.Controls.Pickers
         private void Add(RowRef row)
         {
             allRows.Add(row);
-            PART_Rows.Children.Add(row.Visual);
+            PART_Entries.Children.Add(row.Visual);
             row.Visual.PointerEntered += (_, _) =>
             {
                 var index = rows.IndexOf(row);

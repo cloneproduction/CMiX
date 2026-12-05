@@ -4,28 +4,28 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The one look of a row: a menu row, a row of a list to pick from, a row of a search list. A template names its root Border#root. -->
-    <!-- RowItem has no setters: Avalonia gives them to every TemplatedControl in the template of the row. Each row theme sets its size and PopupPressDrag.IsRow. -->
-    <ControlTheme x:Key="RowItem" TargetType="TemplatedControl">
+    <!-- Entry has no setters: Avalonia gives them to every TemplatedControl in the template of the row. Each row theme sets its size and PopupPressDrag.IsRow. -->
+    <ControlTheme x:Key="Entry" TargetType="TemplatedControl">
         <!-- The row that Enter picks while the keyboard focus is elsewhere. It looks like a hovered row. -->
         <Style Selector="^.highlighted /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />
         </Style>
         <Style Selector="^:selected /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedBrush}" />
         </Style>
         <Style Selector="^:selected:pointerover /template/ Border#root">
-            <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EntrySelectedHoverBrush}" />
         </Style>
         <Style Selector="^:disabled /template/ Border#root">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
     </ControlTheme>
 
-    <!-- The one template of a row that shows content: ButtonItem, the theme of the type ComboBoxItem and ContentControlRow. -->
-    <ControlTheme x:Key="RowItemContent" TargetType="ContentControl" BasedOn="{StaticResource RowItem}">
+    <!-- The one template of a row that shows content: ButtonItem, the theme of the type ComboBoxItem and ContentControlEntry. -->
+    <ControlTheme x:Key="EntryContent" TargetType="ContentControl" BasedOn="{StaticResource Entry}">
         <Setter Property="ui:PopupPressDrag.IsRow" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
@@ -50,7 +50,7 @@
     </ControlTheme>
 
     <!-- A row that only shows its content. Its owner moves the highlight. -->
-    <ControlTheme x:Key="ContentControlRow" TargetType="ContentControl" BasedOn="{StaticResource RowItemContent}">
+    <ControlTheme x:Key="ContentControlEntry" TargetType="ContentControl" BasedOn="{StaticResource EntryContent}">
         <!-- The pointer does not light the row. Only the highlight does. -->
         <Style Selector="^:pointerover:not(.highlighted) /template/ Border#root">
             <Setter Property="Background" Value="Transparent" />

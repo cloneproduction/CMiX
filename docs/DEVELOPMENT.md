@@ -461,11 +461,11 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Kind | Controls | Idle | Under the pointer | Pressed | On |
 |---|---|---|---|---|---|
 | Surface | button, toggle, combo box, drag value, slider, scroll bar, radio button | `SurfaceRaisedBrush` | `SurfaceRaisedHoverBrush` | `SurfaceRaisedPressedBrush` | `AccentMutedBrush`, under the pointer too |
-| Row | list item, combo item, menu item, composable item | transparent | `RowHoverBrush` | none | selected: `AccentMutedBrush`, under the pointer too |
+| Row | list item, combo item, menu item, composable item | transparent | `EntryHoverBrush` | none | selected: `AccentMutedBrush`, under the pointer too |
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | opacity 1 |
-| Row of the tree | row of `PanelProjectTree` | `RowRestBandBrush`, a band from the indent | `RowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `RowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
+| Row of the tree | row of `PanelProjectTree` | `EntryRestBandBrush`, a band from the indent | `EntryHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `EntrySelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
-Every row of CMiX shares one look, from the `Row...` tokens: `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (the theme of the type `ListBoxItem`, based on `RowItem`), the menu rows, the headers of `ExpanderIndented` and the headers of `Card` use them.
+Every row of CMiX shares one look, from the `Entry...` tokens: `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (the theme of the type `ListBoxItem`, based on `Entry`), the menu rows, the headers of `ExpanderIndented` and the headers of `Card` use them.
 
 The row of the tree has three more states. Selected: the selected surface and a 3 px left border in the kind color (`RowLeftBorderWidth`). Cursor: a white frame of 1 px. Inspected: the kind color at 18 % as the surface, 25 % under the pointer (`CategoryPalette.ListTreeRowInspectedStrength`). Its text is `TextQuietBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
 
@@ -586,16 +586,16 @@ These names do not follow the grammar yet. The new names are a proposal: no rena
 | `SurfaceOpen` | `SurfaceControlOpen` |
 | `SurfaceSelected` | `SurfaceRowSelected` |
 | `SurfaceSubBand` | `SurfaceSection` |
-| `RowRestBand` | `SurfaceRow` |
-| `RowHover` | `SurfaceRowHover` |
-| `RowSelected` | `SurfaceRowSelected` |
-| `RowSelectedHover` | `SurfaceRowSelectedHover` |
-| `TreeRowDragged` | `SurfaceRowDragged` |
-| `TreeRowDimmedBand` | `SurfaceRowMuted` |
+| `EntryRestBand` | `SurfaceRow` |
+| `EntryHover` | `SurfaceRowHover` |
+| `EntrySelected` | `SurfaceRowSelected` |
+| `EntrySelectedHover` | `SurfaceRowSelectedHover` |
+| `TreeEntryDragged` | `SurfaceRowDragged` |
+| `TreeEntryDimmedBand` | `SurfaceRowMuted` |
 | `SliderFill` | `SurfaceFill` |
 | `OutlineWidget` | `OutlineControl` |
 | `Separator` | `OutlineSeparator` |
-| `TreeRowCursorFrame` | `OutlineRowCursor` (open: Cursor is not in a list yet) |
+| `TreeEntryCursorFrame` | `OutlineRowCursor` (open: Cursor is not in a list yet) |
 | `TextQuiet` | `TextRow`: the text of a row at rest (tree, list, Expander header) |
 | (new) | `TextRowSelected`: the text of the selected row and of the cursor row, now `TextOn` |
 | `TextMuted` on a hidden row (`RowTree`, `RowIcon`) | `TextRowMuted` |
@@ -714,7 +714,7 @@ The popup is open while the toggle is checked. `TogglePopup.Toggle` sets the pla
 
 A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. The property sets `ClickMode.Press`. The hook of `Button.Flyout`, `TogglePopup` and the style of the ComboBox use it. A press opens the popup. A release after a move of `PickDistance` (4) picks the row under the pointer. A release before that keeps the popup open.
 
-A row of a popup has `PopupPressDrag.IsRow` (the theme `RowItem` sets it). A release on a row raises `PopupPressDrag.PickEvent` on it, and the owner of the row handles the pick.
+A row of a popup has `PopupPressDrag.IsRow` (the theme `Entry` sets it). A release on a row raises `PopupPressDrag.PickEvent` on it, and the owner of the row handles the pick.
 
 `PressReleaseTests` keeps the contract. It opens every opener of the Studio, presses it, drags to a row and releases, and clicks it twice. A new opener goes into `OpenerNames` of the test. `PopupWiringGuardTests` finds each `PopupAnchor.Button(name)` in C# and fails when the control of that `x:Name` does not set `PopupPressDrag.Opens`.
 
@@ -905,7 +905,7 @@ The tree shows the project as rows. The one row at the top is the group Composit
 Each row has a kind: composable (a composition and a layer), entity, camera, light, texture, filter or modifier. A group has the kind of its items. The kind sets the color of the row.
 
 - The colors of the kinds are in `Colors.axaml`, with the names `Category` and the kind. A composable inside a composable has one more color for each level, `CategoryComposableLevel1` to `CategoryComposableLevel3`.
-- A row has one of four looks. At rest it is a faint white band from its indent, and only its icon has the color of its kind. Under the pointer the band is brighter and a 3 px mark at the left has the color of the kind at 45 %. A selected row has a brighter surface, a 3 px mark at the left in the full color of the kind, and a white name. The cursor row has a white frame of 1 px. An inspected row (the row that the inspector shows) has the color of its kind at 18 % as its surface, and 25 % under the pointer. The bands are the tokens `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover`. `CategoryPalette` holds the strengths of the kind color, and a test checks the contrast of the text on every kind, level and state.
+- A row has one of four looks. At rest it is a faint white band from its indent, and only its icon has the color of its kind. Under the pointer the band is brighter and a 3 px mark at the left has the color of the kind at 45 %. A selected row has a brighter surface, a 3 px mark at the left in the full color of the kind, and a white name. The cursor row has a white frame of 1 px. An inspected row (the row that the inspector shows) has the color of its kind at 18 % as its surface, and 25 % under the pointer. The bands are the tokens `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover`. `CategoryPalette` holds the strengths of the kind color, and a test checks the contrast of the text on every kind, level and state.
 - A row is `ControlHeightMD` high, and every icon of a row is `IconSize`. An icon has a cell with the margin `IconCellMargin`, and two icons of a row are `SpacingIcons` apart. The rows of the lists, the menus and the headers of the groups and the cards of the inspector have the same height, icon size and bands as the rows of the tree. `RowContent` (`CMiX.UI/Rows`) draws the content of a row: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end. The rows of the tree, the title of the inspector, the composable rows and the headers of the cards use it, and the host draws the surface around it.
 - A click on the triangle of a card opens and closes the card. A click on the name selects the row, and a double click on the name renames it. A click on the empty area after the name selects the row. A double click on the icon or on the empty area opens or closes the card. A drag from the name or from the empty area moves the row. A press on the eye, the mask or the triangle starts no drag. The header of a card in the inspector follows the same rule and has no drag handle (`RowPressRules`).
 - The fill of a row starts at its indent, so no fill touches the left border of the tree. The space between two rows is 1 pixel (the token `SpacingItem`).
@@ -1033,7 +1033,7 @@ The look of a row is in `Views/Controls/Tree/RowTree.axaml`. The converters `Cat
 
 - Rest: a faint band from the indent. Only the icon has the kind colour.
 - Hover: the hover surface and a 3 px left mark in the kind colour at 45 %. A card header gets the same marks as an item. The children of a card stay at rest.
-- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`TreeRowCursorFrameBrush`), also on a selected row. The frame and the drop outline frame the box of the row, not the gap. The frame hides while the view has the class `dragging`.
+- Cursor (`TreeNode.IsCursor`): the rest band at full width and a neutral frame of 1 px inside the row (`TreeEntryCursorFrameBrush`), also on a selected row. The frame and the drop outline frame the box of the row, not the gap. The frame hides while the view has the class `dragging`.
 - Selected: the selected surface, a 3 px left mark in the full kind colour, and a white name.
 - Inspected (`TreeNode.IsInspected`): the kind colour at 18 % as the surface, 25 % on hover, and white text and toggles. A selected inspected row keeps its left mark. The header of `PanelInspector` has the same tint.
 - Search parent (`TreeNode.IsSearchParent`): a parent that the search shows only for a match below it has the dimmed look of a drag. A selected or inspected parent keeps its own look.
@@ -1418,7 +1418,7 @@ ends the mode: a left press anywhere calls `AreaTree.SplitAreaAt` on the target 
 content under the pointer does not get the click. A right press or Escape cancels, and no menu opens. The highlight and
 the line are two `Border` children of `PanelAreas` over the grid layer, the line last. The line takes no pointer.
 While the mode runs, the highlight takes the pointer and shows the resize cursor of the edge that the click creates
-(`AreaSplitMode.CursorType`). The highlight covers the host of the target area. Its brush is `RowHoverBrush`, the hover band of a row, and its corners
+(`AreaSplitMode.CursorType`). The highlight covers the host of the target area. Its brush is `EntryHoverBrush`, the hover band of a row, and its corners
 are `CornerRadiusAll`. The size of the line is `SplitterIndicatorSize` and its brush is `OutlineWidgetHoverBrush`, the
 brush of an edge under the pointer.
 

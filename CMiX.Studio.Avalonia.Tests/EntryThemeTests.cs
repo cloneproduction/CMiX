@@ -12,14 +12,14 @@ using CMiX.Studio.Avalonia.Views.Controls.Composable;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A row of a popup says that it is a row: its theme derives from RowItem, and a theme of its BasedOn chain sets PopupPressDrag.IsRow.
+    // A row of a popup says that it is a row: its theme derives from Entry, and a theme of its BasedOn chain sets PopupPressDrag.IsRow.
     // PopupPressDrag picks only such a row on the release, and PopupAnchoring puts a BesideRow card at the first one.
-    public class RowThemeTests
+    public class EntryThemeTests
     {
         // The start of the key of every theme of a row kind that a popup holds.
-        private static readonly string[] RowKinds = { "MenuItem", "ButtonItem", "ContentControlRow", "ComboBoxItem", "ListBoxItem" };
+        private static readonly string[] RowKinds = { "MenuItem", "ButtonItem", "ContentControlEntry", "ComboBoxItem", "ListBoxItem" };
 
-        private static readonly string[] RowRoots = { "RowItem", "RowItemContent" };
+        private static readonly string[] EntryRoots = { "Entry", "EntryContent" };
 
         // A theme key and why it is not a row of a popup. The test fails for an entry that is a row of a popup now.
         private static readonly (string Key, string Reason)[] Allowed =
@@ -90,7 +90,7 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static bool IsRowKind(string key) => RowKinds.Any(kind => key.StartsWith(kind, StringComparison.Ordinal));
 
-        // The theme derives from RowItem or RowItemContent, and a theme of its chain sets IsRow.
+        // The theme derives from Entry or EntryContent, and a theme of its chain sets IsRow.
         private static bool IsRow(ThemeEntry theme, IReadOnlyDictionary<string, ThemeEntry> byKey)
         {
             var setsIsRow = false;
@@ -100,7 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
             while (current != null && seen.Add(current.Key))
             {
                 setsIsRow |= current.SetsIsRow;
-                if (RowRoots.Contains(current.Key))
+                if (EntryRoots.Contains(current.Key))
                     reachesRoot = true;
 
                 current = current.BasedOn != null && byKey.TryGetValue(current.BasedOn, out var next) ? next : null;
@@ -117,12 +117,12 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void ControlTheme_EveryRowOfAPopup_DerivesFromRowItemAndSetsIsRow()
+        public void ControlTheme_EveryRowOfAPopup_DerivesFromEntryAndSetsIsRow()
         {
             var allowed = Allowed.Select(entry => entry.Key).ToHashSet();
             var breaks = Breaks().Where(key => !allowed.Contains(key)).ToList();
 
-            Assert.True(breaks.Count == 0, "These row themes do not derive from RowItem or set no PopupPressDrag.IsRow: " + string.Join(", ", breaks));
+            Assert.True(breaks.Count == 0, "These row themes do not derive from Entry or set no PopupPressDrag.IsRow: " + string.Join(", ", breaks));
         }
 
         [Fact]

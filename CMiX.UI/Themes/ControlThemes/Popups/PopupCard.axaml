@@ -11,7 +11,7 @@
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
         <Setter Property="Padding" Value="{DynamicResource PopupCardPadding}" />
         <!-- A card that holds rows, such as the Add panel, has the space of every popup of rows. A card of text keeps PopupCardPadding. -->
-        <Style Selector="^.rows">
+        <Style Selector="^.entries">
             <Setter Property="Padding" Value="{DynamicResource PaddingPopup}" />
         </Style>
         <Setter Property="Template">

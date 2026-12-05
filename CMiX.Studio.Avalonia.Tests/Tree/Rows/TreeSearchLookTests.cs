@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
             var row = RowOf(Layer);
 
             Assert.Contains("searchparent", row.Classes);
-            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
+            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
             Assert.Equal(Token("IconMutedBrush"), IconOf(row));
             Assert.NotEmpty(TogglesOf(row));
@@ -152,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
             var row = RowOf(Match);
 
             Assert.DoesNotContain("searchparent", row.Classes);
-            Assert.Equal(Token("RowRestBandBrush"), ColorOf(Named(row, "band").Background));
+            Assert.Equal(Token("EntryRestBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.Equal(Token("TextQuietBrush"), TextOf(row));
             Assert.NotEqual(Token("IconMutedBrush"), IconOf(row));
         }
@@ -166,7 +166,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
             var row = RowOf(Layer);
 
             Assert.Contains("searchparent", row.Classes);
-            Assert.Equal(Token("RowSelectedBrush"), FillOf(row.Background));
+            Assert.Equal(Token("EntrySelectedBrush"), FillOf(row.Background));
             Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
             Assert.NotEqual(Token("IconMutedBrush"), IconOf(row));
@@ -198,7 +198,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Rows
         private static void AssertDimmedSurface(RowTree row)
         {
             Assert.Equal(Colors.Transparent, FillOf(row.Background));
-            Assert.Equal(Token("TreeRowDimmedBandBrush"), ColorOf(Named(row, "band").Background));
+            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(Named(row, "band").Background));
             Assert.Equal(Token("TextMutedBrush"), TextOf(row));
         }
 

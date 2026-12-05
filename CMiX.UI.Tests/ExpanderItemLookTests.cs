@@ -34,7 +34,7 @@ namespace CMiX.UI.Tests
             var card = Show(isExpanded);
             var outline = Parts.Find<Border>(card, "outline");
 
-            Assert.Equal(Tokens.Color("RowRestBandBrush"), ColorOf(Parts.Find<Border>(card, "border").Background));
+            Assert.Equal(Tokens.Color("EntryRestBandBrush"), ColorOf(Parts.Find<Border>(card, "border").Background));
             Assert.Equal(Tokens.Color("OutlineWidgetBrush"), ColorOf(outline.BorderBrush));
             Assert.Equal(Tokens.Get<Avalonia.Thickness>("OutlineThickness"), outline.BorderThickness);
             Assert.False(outline.IsHitTestVisible);
@@ -62,7 +62,7 @@ namespace CMiX.UI.Tests
             PseudoClassInput.Set(toggle, ":pointerover");
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(Tokens.Color("RowHoverBrush"), ColorOf(Parts.Find<Border>(card, "mainBorder").Background));
+            Assert.Equal(Tokens.Color("EntryHoverBrush"), ColorOf(Parts.Find<Border>(card, "mainBorder").Background));
         }
     }
 }
