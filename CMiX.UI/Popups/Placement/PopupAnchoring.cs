@@ -116,6 +116,7 @@ namespace CMiX.UI.Popups.Placement
 
         static PopupAnchoring()
         {
+            PopupSessions.Start();
             PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
             PlaceProperty.Changed.AddClassHandler<PopupFlyoutBase>((flyout, _) => FollowPlace(flyout));
             Popup.PlacementTargetProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlacementTarget(popup));

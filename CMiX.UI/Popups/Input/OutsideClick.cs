@@ -9,7 +9,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
@@ -64,7 +63,7 @@ namespace CMiX.UI.Popups.Input
         // The input of the window under the top level. It is made on the first use.
         private static Input? InputOf(TopLevel? topLevel)
         {
-            if (WindowOf(topLevel) is not { } window)
+            if (PopupSessions.WindowOf(topLevel) is not { } window)
                 return null;
 
             if (window.GetValue(InputProperty) is { } input)
@@ -81,7 +80,7 @@ namespace CMiX.UI.Popups.Input
                 return;
 
             var point = ScreenOf.Pointer(e, root);
-            var window = WindowOf(root);
+            var window = PopupSessions.WindowOf(root);
 
             // A menu closes itself on the press, before the press reaches the windows. The press closed it, so it does nothing else.
             if (input.ClosedNow)
@@ -90,7 +89,7 @@ namespace CMiX.UI.Popups.Input
                 return;
             }
 
-            var popups = (PopupSessions.In(root)?.Open ?? []).Where(popup => Counts(popup) && ReferenceEquals(WindowOf(popup), window)).ToList();
+            var popups = (PopupSessions.In(root)?.Open ?? []).Where(popup => Counts(popup) && ReferenceEquals(PopupSessions.WindowOf(popup), window)).ToList();
             var inside = popups.FindLastIndex(popup => Holds(popup, point) || OpensFromEntryAt(popup, point));
             var outside = popups.Skip(inside + 1).ToList();
             if (outside.Count == 0)
@@ -139,23 +138,6 @@ namespace CMiX.UI.Popups.Input
 
             input.Taken = null;
             e.Handled = true;
-        }
-
-        // The window of a popup. A popup of a context menu or a flyout is not in the tree of a window: its target, its content or its
-        // logical parent tells. Avalonia opens a popup without a target at its logical parent.
-        internal static TopLevel? WindowOf(Popup popup) =>
-            WindowOf(TopLevel.GetTopLevel(popup) ?? (popup.PlacementTarget is { } target ? TopLevel.GetTopLevel(target) : null)
-                ?? (popup.Child is { } child ? TopLevel.GetTopLevel(child) : null)
-                ?? (popup.FindLogicalAncestorOfType<Control>() is { } parent ? TopLevel.GetTopLevel(parent) : null));
-
-        // The window under a top level: the top level itself, or the window that opened a popup, through every popup of the chain.
-        // Only the popups of the window that got the press count, so a popup of a window that closed does not.
-        internal static TopLevel? WindowOf(TopLevel? topLevel)
-        {
-            while (topLevel is PopupRoot { ParentTopLevel: { } parent })
-                topLevel = parent;
-
-            return topLevel;
         }
 
         // A tooltip and a popup that takes no pointer do not count.

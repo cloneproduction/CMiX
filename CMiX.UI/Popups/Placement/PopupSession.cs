@@ -405,7 +405,7 @@ namespace CMiX.UI.Popups.Placement
         private static Rect WindowAreaOf(Visual visual)
         {
             var top = TopLevel.GetTopLevel(visual);
-            var window = OutsideClick.WindowOf(top);
+            var window = PopupSessions.WindowOf(top);
             if (top == null || window == null)
                 return default;
 

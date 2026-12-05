@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.Popups.Input
@@ -48,10 +49,32 @@ namespace CMiX.UI.Popups.Input
         // The open popups of the window, in the order that they opened.
         public IReadOnlyList<Popup> Open => open;
 
+        // Runs the static constructor, so the class handler exists before the first popup opens.
+        internal static void Start()
+        {
+        }
+
+        // The window of a popup. A popup of a context menu or a flyout is not in the tree of a window: its target, its content or its
+        // logical parent tells. Avalonia opens a popup without a target at its logical parent.
+        internal static TopLevel? WindowOf(Popup popup) =>
+            WindowOf(TopLevel.GetTopLevel(popup) ?? (popup.PlacementTarget is { } target ? TopLevel.GetTopLevel(target) : null)
+                ?? (popup.Child is { } child ? TopLevel.GetTopLevel(child) : null)
+                ?? (popup.FindLogicalAncestorOfType<Control>() is { } parent ? TopLevel.GetTopLevel(parent) : null));
+
+        // The window under a top level: the top level itself, or the window that opened a popup, through every popup of the chain.
+        // Only the popups of the window that got the press count, so a popup of a window that closed does not.
+        internal static TopLevel? WindowOf(TopLevel? topLevel)
+        {
+            while (topLevel is PopupRoot { ParentTopLevel: { } parent })
+                topLevel = parent;
+
+            return topLevel;
+        }
+
         // The open popups of the window under the top level. They are made on the first use.
         public static PopupSessions? In(TopLevel? topLevel)
         {
-            if (OutsideClick.WindowOf(topLevel) is not { } window)
+            if (WindowOf(topLevel) is not { } window)
                 return null;
 
             if (window.GetValue(SessionsProperty) is { } sessions)
@@ -80,7 +103,7 @@ namespace CMiX.UI.Popups.Input
             popup.ClearValue(OpenInProperty);
             if (popup.IsOpen)
             {
-                if (In(OutsideClick.WindowOf(popup)) is { } sessions)
+                if (In(WindowOf(popup)) is { } sessions)
                 {
                     sessions.open.Add(popup);
                     popup.SetValue(OpenInProperty, sessions);

@@ -112,7 +112,7 @@ namespace CMiX.UI.Popups.Input
         // The press of the window under the top level. It is made on the first use.
         private static Press? PressOf(TopLevel? topLevel)
         {
-            if (OutsideClick.WindowOf(topLevel) is not { } window)
+            if (PopupSessions.WindowOf(topLevel) is not { } window)
                 return null;
 
             if (window.GetValue(PressProperty) is { } press)

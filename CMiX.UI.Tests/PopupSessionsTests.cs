@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.UI.Popups.Input;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -30,6 +31,23 @@ namespace CMiX.UI.Tests
 
             Assert.Contains(popup, PopupSessions.In(window)!.Open);
             Assert.True(owner.Classes.Contains(PopupOwner.PopupOpenPseudoClass));
+
+            popup.IsOpen = false;
+        }
+
+        // PopupAnchoring starts PopupSessions, so the first placed popup is listed without OutsideClick or PopupOwner.
+        [AvaloniaFact]
+        public void Open_APopupUnderCursor_ListsIt()
+        {
+            var button = new Button { Content = "Add", Width = 80, Height = 24 };
+            var popup = new Popup { Child = new Border { Width = 100, Height = 60 }, PlacementTarget = button, IsLightDismissEnabled = false };
+            var window = TestWindow.Show(new StackPanel { Children = { button, popup } });
+            PopupAnchoring.SetPlace(popup, PopupPlace.UnderCursor);
+
+            popup.IsOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains(popup, PopupSessions.In(window)!.Open);
 
             popup.IsOpen = false;
         }
