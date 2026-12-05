@@ -138,7 +138,8 @@ namespace CMiX.UI.Popups.Placement
         public static void SetAlignment(AvaloniaObject host, PopupAlignment value) => PopupAnchoringOptions.SetAlignment(host, value);
         public static PopupAlignment GetAlignment(AvaloniaObject host) => PopupAnchoringOptions.GetAlignment(host);
 
-        // The point of the press on a button whose flyout has a place, in the coordinates of the window. It is null without a press.
+        // The point of the press on a button whose flyout has a place or that is the target of a popup UnderCursor, in the coordinates of the
+        // window. It is null without a press.
         private static readonly AttachedProperty<Point?> PressPointProperty =
             AvaloniaProperty.RegisterAttached<Button, Point?>("PressPoint", typeof(PopupAnchoring));
 
@@ -279,8 +280,21 @@ namespace CMiX.UI.Popups.Placement
 
         private static void OnButtonPressed(Button button, PointerPressedEventArgs e)
         {
-            if (button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) != null)
+            if (HasAPlacedFlyout(button) || IsTargetOfAPopupUnderCursor(button))
                 button.SetValue(PressPointProperty, CursorPoint.OfPointer(e.GetPosition(button), button));
+        }
+
+        private static bool HasAPlacedFlyout(Button button) => button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) != null;
+
+        private static bool IsTargetOfAPopupUnderCursor(Button button)
+        {
+            foreach (var pair in placed)
+            {
+                if (pair.Key is Popup popup && popup.PlacementTarget == button && pair.Value.place == PopupPlace.UnderCursor)
+                    return true;
+            }
+
+            return false;
         }
 
         // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns false when the host has no such rule.
@@ -391,10 +405,14 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // A popup with no anchor opens at its placement target. A target entry in a popup card gives a BesideEntry anchor the width of that card.
+        // UnderCursor opens at the press on the target, else at the middle of the focused control.
         private PopupAnchor AnchorAtTarget(Control target)
         {
             if (place == PopupPlace.BesideEntry && CardAround(target) is { } card)
                 return PopupAnchor.Entry(target, card);
+
+            if (place == PopupPlace.UnderCursor)
+                return AnchorOnOpen(place, target);
 
             return PopupAnchor.Button(target);
         }

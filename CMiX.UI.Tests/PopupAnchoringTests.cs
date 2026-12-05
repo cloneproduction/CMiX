@@ -517,6 +517,92 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
         }
 
+        // A toggle in a window with a popup at a place. The popup opens on the press of the toggle. The middle entry of the card is the anchor entry.
+        private static (Window Window, ToggleButton Toggle, Popup Popup, Control Entry) ToggleWithAPopup(PopupPlace place)
+        {
+            var toggle = new ToggleButton
+            {
+                Content = "Add", Width = 80, Height = 24,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(40, 100, 0, 0),
+            };
+            var entry = new Border { Height = 30 };
+            MenuAnchor.SetIsAnchor(entry, true);
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, entry, new Border { Height = 20 } } };
+            var popup = new Popup { Child = Framed(card) };
+            var window = TestWindow.Show(new Panel { Children = { toggle, popup } }, 300, 300);
+            TogglePopup.SetToggle(popup, toggle);
+            PopupAnchoring.SetPlace(popup, place);
+            return (window, toggle, popup, entry);
+        }
+
+        private static void Close(Popup popup)
+        {
+            popup.IsOpen = false;
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Open_APopupUnderCursorByAPressOnItsToggle_PutsTheAnchorEntryOnThePress()
+        {
+            var (window, toggle, popup, entry) = ToggleWithAPopup(PopupPlace.UnderCursor);
+            var press = new Point(50, 105);
+
+            PointerInput.Press(window, toggle, MouseButton.Left, press);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(popup.IsOpen);
+            Assert.Equal(press.Y, RectIn(window, entry).Center.Y, 0.51);
+            PointerInput.Release(window, toggle, MouseButton.Left, press);
+            Close(popup);
+        }
+
+        [AvaloniaFact]
+        public void Open_APopupUnderCursorAfterTheRelease_StillOpensAtThePress()
+        {
+            var (window, toggle, popup, entry) = ToggleWithAPopup(PopupPlace.UnderCursor);
+            var press = new Point(50, 105);
+
+            PointerInput.Press(window, toggle, MouseButton.Left, press);
+            PointerInput.Release(window, toggle, MouseButton.Left, press);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(popup.IsOpen);
+            Assert.Equal(press.Y, RectIn(window, entry).Center.Y, 0.51);
+            Close(popup);
+        }
+
+        [AvaloniaFact]
+        public void Open_APopupUnderCursorByAKey_PutsTheAnchorEntryOnTheMiddleOfTheToggle()
+        {
+            var (window, toggle, popup, entry) = ToggleWithAPopup(PopupPlace.UnderCursor);
+            toggle.Focus();
+
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(popup.IsOpen);
+            Assert.Equal(PointerInput.CenterOf(window, toggle).Y, RectIn(window, entry).Center.Y, 0.51);
+            Close(popup);
+        }
+
+        [AvaloniaFact]
+        public void Open_APopupUnderButton_StaysUnderTheToggle()
+        {
+            var (window, toggle, popup, _) = ToggleWithAPopup(PopupPlace.UnderButton);
+            var press = new Point(50, 105);
+
+            PointerInput.Press(window, toggle, MouseButton.Left, press);
+            Dispatcher.UIThread.RunJobs();
+
+            var card = RectIn(window, popup.Child!).Deflate(PopupFrame.ShadowMargin);
+            Assert.True(popup.IsOpen);
+            Assert.Equal(new Point(40, 100 + 24 + Stitched), card.TopLeft);
+            PointerInput.Release(window, toggle, MouseButton.Left, press);
+            Close(popup);
+        }
+
         [AvaloniaFact]
         public void Place_ClearedOnAFlyout_GivesTheFlyoutItsOwnPlacementBack()
         {
