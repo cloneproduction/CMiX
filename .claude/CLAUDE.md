@@ -182,8 +182,10 @@ A control never sets the space around itself. Its parent sets it.
   picks, a click keeps the popup open. An entry of a popup uses `Entry` (it sets `PopupPressDrag.IsEntry`). A tooltip closes
   when the pointer enters it. `PressReleaseTests` keeps it so.
 - A toggle that opens a dropdown is a `ToggleButtonPopup`. Its content is `PopupContent`; the width (`PopupWidth.MatchesButton`),
-  the alignment (`PopupAnchoring.Alignment`), the title (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the
-  toggle. No view writes a `Popup` by hand: `PopupWiringGuardTests` keeps it so.
+  the alignment (`PopupAnchoring.Alignment`), the place (`PopupAnchoring.Place`, `UnderButton` by default), the title
+  (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the toggle. No view writes a `Popup` by hand:
+  `PopupWiringGuardTests` keeps it so. An add menu (`PanelAddTypes`) opens `UnderCursor`, with the caption as its title and
+  the search field under the pointer. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
 - A popup UnderCursor with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, an open submenu closes, and the next open is at the cursor. `PopupMoveTests` keeps it so.
 - `PopupWiringGuardTests` keeps it so. The rules and the design are in docs/DEVELOPMENT.md.
 
