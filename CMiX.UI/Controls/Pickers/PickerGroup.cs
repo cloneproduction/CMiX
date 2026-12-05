@@ -12,5 +12,8 @@ namespace CMiX.UI.Controls.Pickers
     {
         // True when at least one row of the group can be picked. A group with none starts closed and its header is greyed.
         public bool HasEnabledItems => Items.Any(item => item.IsEnabled);
+
+        // False when the header is empty. The list then shows no header row, and the group is always open.
+        public bool HasHeader => !string.IsNullOrEmpty(Header);
     }
 }

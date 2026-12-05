@@ -341,7 +341,7 @@ namespace CMiX.Studio.Avalonia.Tests
             return new Shown { Window = window, Opener = selector.FindControl<ToggleButton>("popupToggle")!, IsOpen = () => popup.IsOpen };
         }
 
-        // A ToggleButtonPopup with two rows in its popup. A row of a popup is a ButtonItem, as in PanelAddTypes.
+        // A ToggleButtonPopup with two rows in its popup. A row of a popup is a ButtonItem.
         private Shown ShowToggleButtonPopup()
         {
             var runs = 0;

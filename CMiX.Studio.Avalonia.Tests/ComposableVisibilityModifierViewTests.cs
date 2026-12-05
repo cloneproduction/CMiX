@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Tests
             window.Show();
             Dispatcher.UIThread.RunJobs();
 
-            var labels = panel.GetVisualDescendants().OfType<Button>().Select(b => b.Content as string).ToList();
+            var labels = panel.List.VisibleTexts;
 
             Assert.Contains("Alpha", labels);
             Assert.Contains("Visibility", labels);

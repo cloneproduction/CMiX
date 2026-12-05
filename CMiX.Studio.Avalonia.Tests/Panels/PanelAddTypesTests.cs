@@ -3,24 +3,27 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
-using Avalonia.Layout;
+using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Transformation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Panels;
+using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
-    // The add panel puts its buttons in one, two or three equal columns. The add menus do not offer a type with HiddenInMenu,
+    // The add panel shows the types in a grouped search list. The add menus do not offer a type with HiddenInMenu,
     // nor the types that do not work yet. A project can still hold them.
     public class PanelAddTypesTests : IDisposable
     {
@@ -60,14 +63,6 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         {
         }
 
-        public interface IFiveAddables
-        {
-        }
-
-        public interface ITenAddables
-        {
-        }
-
         public class ThreeAddableA : IThreeAddables
         {
         }
@@ -80,97 +75,12 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         {
         }
 
-        public class FiveAddableA : IFiveAddables
-        {
-        }
-
-        public class FiveAddableB : IFiveAddables
-        {
-        }
-
-        public class FiveAddableC : IFiveAddables
-        {
-        }
-
-        public class FiveAddableD : IFiveAddables
-        {
-        }
-
-        public class FiveAddableE : IFiveAddables
-        {
-        }
-
-        public class TenAddableA : ITenAddables
-        {
-        }
-
-        public class TenAddableB : ITenAddables
-        {
-        }
-
-        public class TenAddableC : ITenAddables
-        {
-        }
-
-        public class TenAddableD : ITenAddables
-        {
-        }
-
-        public class TenAddableE : ITenAddables
-        {
-        }
-
-        public class TenAddableF : ITenAddables
-        {
-        }
-
-        public class TenAddableG : ITenAddables
-        {
-        }
-
-        public class TenAddableH : ITenAddables
-        {
-        }
-
-        public class TenAddableI : ITenAddables
-        {
-        }
-
-        public class TenAddableJ : ITenAddables
-        {
-        }
-
-        private readonly ITestOutputHelper output;
-
-        public PanelAddTypesTests(ITestOutputHelper output)
-        {
-            this.output = output;
-        }
-
         private PanelAddTypes ShowInWindow(Type interfaceType)
         {
             var panel = new PanelAddTypes { Interface = interfaceType };
             windows.Add(new Window { Content = panel, Width = 400, Height = 400 }).Show();
             Dispatcher.UIThread.RunJobs();
             return panel;
-        }
-
-        private PanelAddTypes ShowInARow(Type interfaceType)
-        {
-            var panel = new PanelAddTypes { Interface = interfaceType };
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { panel } };
-            windows.Add(new Window { Content = row, Width = 400, Height = 400 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return panel;
-        }
-
-        private string BoundsOf(PanelAddTypes panel)
-        {
-            var bounds = panel.GetVisualDescendants().OfType<Button>()
-                .Select(button => $"{button.Content}={new Rect(button.TranslatePoint(default, panel)!.Value, button.Bounds.Size)}");
-            var text = $"{panel.Bounds.Size}|{string.Join("|", bounds)}";
-            output.WriteLine(text);
-            return text;
         }
 
         [AvaloniaFact]
@@ -182,59 +92,62 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_ThreeTypesInAWindow_PutsTheButtonsInTheirColumnsAndRows()
+        public void Show_ThreeTypes_ShowsTheSearchAndOneRowPerTypeWithNoHeader()
         {
             var panel = ShowInWindow(typeof(IThreeAddables));
 
-            Assert.Equal("400, 400|Three Addable A=0, 0, 400, 24|Three Addable B=0, 26, 400, 24|Three Addable C=0, 52, 400, 24", BoundsOf(panel));
+            Assert.True(panel.List.ShowsSearch);
+            Assert.False(panel.List.Collapsible);
+            Assert.Equal(new[] { "Three Addable A", "Three Addable B", "Three Addable C" }, panel.List.VisibleTexts);
+            Assert.DoesNotContain(panel.List.RowVisuals, row => row.Classes.Contains("header"));
         }
 
         [AvaloniaFact]
-        public void Show_FiveTypesInAWindow_PutsTheButtonsInTheirColumnsAndRows()
+        public void Show_AnyTypes_HasTheWidthOfTheAddPanel()
         {
-            var panel = ShowInWindow(typeof(IFiveAddables));
+            var panel = ShowInWindow(typeof(IThreeAddables));
 
-            Assert.Equal("400, 400|Five Addable A=0, 0, 200, 24|Five Addable B=0, 26, 200, 24|Five Addable C=0, 52, 200, 24|Five Addable D=200, 0, 200, 24|Five Addable E=200, 26, 200, 24", BoundsOf(panel));
+            Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, panel.List.Bounds.Width);
         }
 
         [AvaloniaFact]
-        public void Show_TenTypesInAWindow_PutsTheButtonsInTheirColumnsAndRows()
+        public void Show_TheModulators_ShowsTheInternalThenTheExternalHeader()
         {
-            var panel = ShowInWindow(typeof(ITenAddables));
+            var panel = ShowInWindow(typeof(IModulator));
 
-            Assert.Equal("400, 400|Ten Addable A=0, 0, 134, 24|Ten Addable B=0, 26, 134, 24|Ten Addable C=0, 52, 134, 24|Ten Addable D=0, 78, 134, 24|Ten Addable E=134, 0, 133, 24|Ten Addable F=134, 26, 133, 24|Ten Addable G=134, 52, 133, 24|Ten Addable H=134, 78, 133, 24|Ten Addable I=267, 0, 133, 24|Ten Addable J=267, 26, 133, 24", BoundsOf(panel));
+            var texts = panel.List.VisibleTexts.ToList();
+
+            Assert.Equal(2, panel.List.RowVisuals.Count(row => row.Classes.Contains("header")));
+            Assert.Equal("Internal", texts[0]);
+            Assert.True(texts.IndexOf("LFO") < texts.IndexOf("External"));
+            Assert.True(texts.IndexOf("External") < texts.IndexOf("Redis Float"));
         }
 
+        // A pick runs the AddItemCommand of the PrefabManager, and the dropdown closes, as a click on a ButtonItem did.
         [AvaloniaFact]
-        public void Show_ThreeTypesInARow_PutsTheButtonsInTheirColumnsAndRows()
+        public void Click_ARowInTheDropdown_AddsTheTypeAndClosesTheDropdown()
         {
-            var panel = ShowInARow(typeof(IThreeAddables));
+            var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
+            var panel = new PanelAddTypes { Interface = typeof(IModulator) };
+            var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = panel, DataContext = blur.ModulatorManager };
+            var window = windows.Add(new Window { Content = toggle, Width = 400, Height = 600 });
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var popup = toggle.GetLogicalDescendants().OfType<Popup>().Single();
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(popup.IsOpen);
 
-            Assert.Equal("105, 400|Three Addable A=0, 0, 105, 24|Three Addable B=0, 26, 105, 24|Three Addable C=0, 52, 105, 24", BoundsOf(panel));
-        }
+            var row = panel.List.RowVisuals[panel.List.VisibleTexts.ToList().IndexOf("LFO")];
+            PointerInput.Click(window, row, MouseButton.Left);
+            TestServiceProviderFactory.Pump();
 
-        [AvaloniaFact]
-        public void Show_FiveTypesInARow_PutsTheButtonsInTheirColumnsAndRows()
-        {
-            var panel = ShowInARow(typeof(IFiveAddables));
-
-            Assert.Equal("192, 400|Five Addable A=0, 0, 96, 24|Five Addable B=0, 26, 96, 24|Five Addable C=0, 52, 96, 24|Five Addable D=96, 0, 96, 24|Five Addable E=96, 26, 96, 24", BoundsOf(panel));
-        }
-
-        [AvaloniaFact]
-        public void Show_TenTypesInARow_PutsTheButtonsInTheirColumnsAndRows()
-        {
-            var panel = ShowInARow(typeof(ITenAddables));
-
-            Assert.Equal("278, 400|Ten Addable A=0, 0, 94, 24|Ten Addable B=0, 26, 94, 24|Ten Addable C=0, 52, 94, 24|Ten Addable D=0, 78, 94, 24|Ten Addable E=94, 0, 94, 24|Ten Addable F=94, 26, 94, 24|Ten Addable G=94, 52, 94, 24|Ten Addable H=94, 78, 94, 24|Ten Addable I=188, 0, 90, 24|Ten Addable J=188, 26, 90, 24", BoundsOf(panel));
+            Assert.Contains(blur.ModulatorManager.ManagerData.Items, item => item is LFOModulator);
+            Assert.False(popup.IsOpen);
         }
 
         private static List<object?> Offered(PanelAddTypes panel) =>
-            ((Grid)panel.Content!).Children
-                .OfType<StackPanel>()
-                .SelectMany(stack => stack.Children.OfType<Button>())
-                .Select(button => button.CommandParameter)
-                .ToList();
+            panel.List.Groups!.SelectMany(group => group.Items).Select(item => item.Value).ToList();
 
         [AvaloniaFact]
         public void Offer_ATypeOfThePanelOwner_OffersIt()

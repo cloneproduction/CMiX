@@ -1,6 +1,13 @@
 ﻿<UserControl
     x:Class="CMiX.Studio.Avalonia.Views.Panels.PanelAddTypes"
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-<!-- Check the code behind for the mechanism. -->
+    <!-- The code behind fills the groups from PanelOwner or Interface. -->
+    <ui:ListGroupedSearch
+        x:Name="list"
+        Collapsible="False"
+        Width="{DynamicResource AddPanelWidth}" />
+
+</UserControl>

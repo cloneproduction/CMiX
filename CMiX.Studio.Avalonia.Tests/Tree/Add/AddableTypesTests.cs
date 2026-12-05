@@ -47,27 +47,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void Columns_FourItems_GivesOneColumnOfFour()
+        public void GroupsOf_TypesWithNoCategory_GivesOneGroupWithNoHeaderInTheOrderOfTheTypes()
         {
-            var columns = AddableTypes.Columns(Enumerable.Range(0, 4).ToList());
+            var group = Assert.Single(AddableTypes.GroupsOf(new[] { typeof(TranslateModifier), typeof(Image) }));
 
-            Assert.Equal(new[] { new[] { 0, 1, 2, 3 } }, columns.Select(column => column.ToArray()));
+            Assert.False(group.HasHeader);
+            Assert.Equal(new[] { "Translate", "Image" }, group.Items.Select(item => item.Text));
+            Assert.Equal(new object[] { typeof(TranslateModifier), typeof(Image) }, group.Items.Select(item => item.Value));
         }
 
         [Fact]
-        public void Columns_NineItems_GivesTwoColumnsFilledTopDown()
+        public void GroupsOf_TheModulators_GivesOneGroupPerCategoryInternalFirst()
         {
-            var columns = AddableTypes.Columns(Enumerable.Range(0, 9).ToList());
+            var groups = AddableTypes.GroupsOf(new[] { typeof(LFOModulator), typeof(RedisFloatModulator), typeof(RandomModulator) });
 
-            Assert.Equal(new[] { new[] { 0, 1, 2, 3, 4 }, new[] { 5, 6, 7, 8 } }, columns.Select(column => column.ToArray()));
-        }
-
-        [Fact]
-        public void Columns_TenItems_GivesThreeColumnsFilledTopDown()
-        {
-            var columns = AddableTypes.Columns(Enumerable.Range(0, 10).ToList());
-
-            Assert.Equal(new[] { new[] { 0, 1, 2, 3 }, new[] { 4, 5, 6, 7 }, new[] { 8, 9 } }, columns.Select(column => column.ToArray()));
+            Assert.Equal(new[] { "Internal", "External" }, groups.Select(group => group.Header));
+            Assert.Equal(new[] { "LFO", "Random" }, groups[0].Items.Select(item => item.Text));
+            Assert.Equal(new[] { "Redis Float" }, groups[1].Items.Select(item => item.Text));
         }
 
         private sealed class PlainModifier

@@ -3,6 +3,7 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
@@ -13,6 +14,8 @@ using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Session;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Lists;
+using CMiX.Studio.Avalonia.Views.Panels;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -40,9 +43,9 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             return tab;
         }
 
-        // The type picker buttons live in a popup, which is hosted next to the window content rather
-        // than inside the panel that opened it, so they are matched by the manager they bound to
-        // instead of by their position in the tree. That match is also the assertion that the button
+        // The add panel lives in a popup, which is hosted next to the window content rather
+        // than inside the panel that opened it, so it is matched by the manager of its DataContext
+        // instead of by its position in the tree. That match is also the assertion that the pick
         // reaches the intended manager and not some other instance of the transient PrefabManager.
         private static void CreateThroughPopup(Views.Windows.MainWindow window, PrefabManager manager, string caption, Type prefabType)
         {
@@ -51,9 +54,10 @@ namespace CMiX.Studio.Avalonia.Tests.Integration
             toggle.IsChecked = true;
             TestServiceProviderFactory.Pump();
 
-            var button = window.GetVisualDescendants().OfType<Button>()
-                .Single(b => (b.CommandParameter as Type) == prefabType && ReferenceEquals(b.DataContext, manager));
-            button.Command!.Execute(button.CommandParameter);
+            var panel = window.GetVisualDescendants().OfType<PanelAddTypes>()
+                .Single(p => ReferenceEquals(p.DataContext, manager));
+            var item = panel.List.Groups!.SelectMany(group => group.Items).Single(i => (i.Value as Type) == prefabType);
+            PointerInput.Click(window, panel.List.RowOf(item)!, MouseButton.Left);
             TestServiceProviderFactory.Pump();
         }
 

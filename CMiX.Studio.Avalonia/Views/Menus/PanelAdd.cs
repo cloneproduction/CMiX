@@ -169,7 +169,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                   .ToList();
 
         // The same palette as the kind squares of a collapsed row, so the two never drift apart.
-        private static string? IconKeyOf(object? kind)
+        internal static string? IconKeyOf(object? kind)
         {
             if (kind is not TreeCategory category)
                 return null;
@@ -184,11 +184,14 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             if (!brushes.TryGetValue(category, out var brush))
             {
-                brush = tone.Convert(new KindCount(category, 0), typeof(IBrush), nameof(ToneRole.KindSelected), System.Globalization.CultureInfo.InvariantCulture) as IBrush;
+                brush = KindBrushOf(tone, category);
                 brushes[category] = brush;
             }
 
             return brush;
         }
+
+        internal static IBrush? KindBrushOf(CategoryToneConverter tone, TreeCategory category) =>
+            tone.Convert(new KindCount(category, 0), typeof(IBrush), nameof(ToneRole.KindSelected), System.Globalization.CultureInfo.InvariantCulture) as IBrush;
     }
 }

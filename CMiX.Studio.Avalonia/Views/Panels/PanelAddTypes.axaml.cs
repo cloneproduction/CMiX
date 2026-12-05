@@ -2,20 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
-using Avalonia.Data;
-using Avalonia.Markup.Xaml.MarkupExtensions;
+using Avalonia.Media;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Add;
-using CMiX.Studio.Avalonia.ViewModels.Tree;
-using AvaloniaGrid = Avalonia.Controls.Grid;
+using CMiX.Studio.Avalonia.Tree.Kinds;
+using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.UI.Controls.Pickers;
 
 namespace CMiX.Studio.Avalonia.Views.Panels
 {
+    // The types that the user can add, in a grouped search list. A pick adds the type to the PrefabManager of the DataContext.
     public partial class PanelAddTypes : UserControl
     {
         public static readonly StyledProperty<Type> PanelOwnerProperty =
@@ -23,6 +21,8 @@ namespace CMiX.Studio.Avalonia.Views.Panels
 
         public static readonly StyledProperty<Type> InterfaceProperty =
             AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(Interface));
+
+        private readonly CategoryToneConverter tone = new();
 
         public Type PanelOwner
         {
@@ -45,50 +45,34 @@ namespace CMiX.Studio.Avalonia.Views.Panels
         public PanelAddTypes()
         {
             InitializeComponent();
+            list.KindIconKey = PanelAdd.IconKeyOf;
+            list.KindBrush = BrushOf;
+            list.Picked += OnPicked;
         }
+
+        // For the tests.
+        internal ListGroupedSearch List => list;
 
         private void Discover()
         {
-            var key = PanelOwner ?? Interface;
-            if (key == null) return;
-
-            // AddableTypes keeps the list of each owner and interface.
-            var entries = (PanelOwner != null
-                    ? AddableTypes.ForOwner(PanelOwner)
-                    : AddableTypes.ForInterface(Interface))
-                .Select(type => new ModifierEntry { Type = type })
-                .ToList();
-
-            var columns = AddableTypes.Columns(entries);
-
-            var grid = new AvaloniaGrid();
-
-            for (int i = 0; i < columns.Count; i++)
-                grid.ColumnDefinitions.Add(new ColumnDefinition());
-
-            for (int col = 0; col < columns.Count; col++)
-            {
-                var stack = new StackPanel();
-                stack[!StackPanel.SpacingProperty] = new DynamicResourceExtension("SpacingItem");
-                AvaloniaGrid.SetColumn(stack, col);
-
-                foreach (var entry in columns[col])
-                {
-                    var button = new Button
-                    {
-                        Content = entry.Label,
-                        CommandParameter = entry.Type
-                    };
-                    button[!TemplatedControl.ThemeProperty] = new DynamicResourceExtension("ButtonItem");
-                    button.Bind(Button.CommandProperty, new Binding("AddItemCommand"));
-                    stack.Children.Add(button);
-                }
-
-                grid.Children.Add(stack);
-            }
-
-            Content = grid;
+            if (PanelOwner != null)
+                list.Groups = AddableTypes.GroupsOf(AddableTypes.ForOwner(PanelOwner));
+            else if (Interface != null)
+                list.Groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(Interface));
         }
 
+        private void OnPicked(object? sender, PickerPickedEventArgs e)
+        {
+            if (DataContext is PrefabManager manager && e.Item.Value is Type type)
+                manager.AddItemCommand.Execute(type);
+        }
+
+        private IBrush? BrushOf(object? kind)
+        {
+            if (kind is not TreeCategory category)
+                return null;
+
+            return PanelAdd.KindBrushOf(tone, category);
+        }
     }
 }

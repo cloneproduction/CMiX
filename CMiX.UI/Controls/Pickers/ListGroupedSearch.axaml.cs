@@ -134,7 +134,7 @@ namespace CMiX.UI.Controls.Pickers
         public Control? RowOf(PickerItem item) => allRows.FirstOrDefault(row => ReferenceEquals(row.Item, item))?.Visual;
 
         // The state of a group: open or closed, as the user sees it.
-        public bool IsOpen(PickerGroup group) => !Collapsible || Searching || StartsOpen(group) != flipped.Contains(group);
+        public bool IsOpen(PickerGroup group) => !Collapsible || !group.HasHeader || Searching || StartsOpen(group) != flipped.Contains(group);
 
         // A group starts open when it is small and has a row that can be picked.
         private bool StartsOpen(PickerGroup group) => group.Items.Count <= CollapseFrom && group.HasEnabledItems;
@@ -208,8 +208,12 @@ namespace CMiX.UI.Controls.Pickers
             var build = ListGroupedSearchRows.For(this);
             foreach (var group in Groups ?? Array.Empty<PickerGroup>())
             {
-                var chevron = build.ChevronOf(group);
-                Add(new RowRef(group, null, build.HeaderRow(group, chevron), chevron));
+                if (group.HasHeader)
+                {
+                    var chevron = build.ChevronOf(group);
+                    Add(new RowRef(group, null, build.HeaderRow(group, chevron), chevron));
+                }
+
                 foreach (var item in group.Items)
                     Add(new RowRef(group, item, build.ItemRow(item), null));
             }

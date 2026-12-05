@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -9,17 +10,19 @@ using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
 using CMiX.Studio.Avalonia.Views.Lists;
+using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 using CMiX.UI.Rows;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The Modifiers section of an entity: its add button opens a popup with one button for each modifier
+    // The Modifiers section of an entity: its add button opens a popup with one row for each modifier
     // that fits the entity, and a click on one adds that modifier to the entity.
     public class SectionEntityModifiersTests : IDisposable
     {
@@ -45,10 +48,17 @@ namespace CMiX.Studio.Avalonia.Tests
             return (entity, section, add, popup);
         }
 
-        private static List<Button> ButtonsOf(Popup popup) => popup.Child!.GetVisualDescendants().OfType<Button>().ToList();
+        private static IReadOnlyList<ContentControl> RowsOf(Popup popup) =>
+            popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List.RowVisuals;
+
+        private static void Click(SectionEntityModifiers section, Control row)
+        {
+            PointerInput.Click((Window)TopLevel.GetTopLevel(section)!, row, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
 
         [AvaloniaFact]
-        public void TheAddButton_OpensThePopup_WithAButtonForEachModifierThatFitsTheEntity()
+        public void TheAddButton_OpensThePopup_WithARowForEachModifierThatFitsTheEntity()
         {
             var (_, _, add, popup) = Show();
 
@@ -56,21 +66,18 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(popup.IsOpen);
-            Assert.NotEmpty(ButtonsOf(popup));
+            Assert.NotEmpty(RowsOf(popup));
         }
 
         [AvaloniaFact]
-        public void Click_AModifierButton_AddsItToTheEntity()
+        public void Click_AModifierRow_AddsItToTheEntity()
         {
-            var (entity, _, add, popup) = Show();
+            var (entity, section, add, popup) = Show();
             add.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            var button = ButtonsOf(popup).First();
             Assert.Empty(entity.ModifierManager.ManagerData.Items);
 
-            Assert.True(button.Command!.CanExecute(button.CommandParameter));
-            button.Command.Execute(button.CommandParameter);
-            Dispatcher.UIThread.RunJobs();
+            Click(section, RowsOf(popup).First());
 
             Assert.Single(entity.ModifierManager.ManagerData.Items);
         }
@@ -93,8 +100,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (entity, section, add, popup) = Show();
             add.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            var button = ButtonsOf(popup).First();
-            button.Command!.Execute(button.CommandParameter);
+            Click(section, RowsOf(popup).First());
             add.IsChecked = false;
             Dispatcher.UIThread.RunJobs();
             var card = section.GetVisualDescendants().OfType<Card>().Single();

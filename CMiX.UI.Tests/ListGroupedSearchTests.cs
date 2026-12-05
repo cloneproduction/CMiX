@@ -121,6 +121,21 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
+        public void Show_AGroupWithAnEmptyHeader_ShowsNoHeaderRowAndEveryRow()
+        {
+            var list = NewList();
+            list.Groups = new[] { Group(string.Empty, Filters, "filter") };
+            var (window, _, picks) = Show(list);
+
+            Assert.Equal(Filters, list.VisibleTexts);
+            Assert.DoesNotContain(list.RowVisuals, row => row.Classes.Contains("header"));
+            Assert.Equal(0, list.HighlightedIndex);
+
+            Click(window, list.RowVisuals[1]);
+            Assert.Equal("Ascii", Assert.Single(picks).Item.Text);
+        }
+
+        [AvaloniaFact]
         public void Show_TheGroups_MarksEachHeaderWithAChevronThatShowsItsState()
         {
             var (_, list, _) = Show();

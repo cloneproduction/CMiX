@@ -11,6 +11,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.UI.Controls.Pickers;
 
 namespace CMiX.Studio.Avalonia.Tree.Add
 {
@@ -38,16 +39,22 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 .Where(IsAddable)
                 .Where(interfaceType.IsAssignableFrom));
 
-        // One column up to 4 items, two up to 9, else three. Each column fills top down.
-        public static IReadOnlyList<IReadOnlyList<T>> Columns<T>(IReadOnlyList<T> items)
+        // The modulators give one group for each category, in the order of ModulatorCategory. Other types give one group with no header.
+        // The value of a row is its type. The rows keep the order of the types.
+        public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
         {
-            int columns = items.Count switch { <= 4 => 1, <= 9 => 2, _ => 3 };
-            int rows = (int)Math.Ceiling((double)items.Count / columns);
+            if (types.Count == 0 || !types.All(typeof(IModulator).IsAssignableFrom))
+                return new[] { GroupOf(string.Empty, types, null) };
 
-            return Enumerable.Range(0, columns)
-                .Select(column => (IReadOnlyList<T>)items.Skip(column * rows).Take(rows).ToList())
+            return types
+                .GroupBy(ModulatorCategoryAttribute.Of)
+                .OrderBy(group => group.Key)
+                .Select(group => GroupOf(group.Key.ToString(), group, TreeCategory.Modulator))
                 .ToList();
         }
+
+        private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind) =>
+            new(header, types.Select(type => new PickerItem(LabelOf(type), type)).ToList(), kind);
 
         private static readonly string[] Suffixes = { "Modifier", "Modulator" };
 
