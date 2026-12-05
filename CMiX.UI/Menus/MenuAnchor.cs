@@ -6,7 +6,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using CMiX.UI.Popups.Frames;
 
 namespace CMiX.UI.Menus
 {
@@ -62,11 +61,5 @@ namespace CMiX.UI.Menus
         // The entry of the content that goes under the pointer: the anchor entry. An entry that replaces data is never chosen.
         internal static Control? EntryIn(Visual content) =>
             content.GetVisualDescendants().OfType<Control>().FirstOrDefault(entry => entry.IsVisible && !GetReplacesData(entry) && GetIsAnchor(entry));
-
-        static MenuAnchor()
-        {
-            // A new anchor moves the menu, so the frame around the entry arranges again.
-            IsAnchorProperty.Changed.AddClassHandler<Control>((entry, _) => entry.FindAncestorOfType<PopupFrame>()?.InvalidateArrange());
-        }
     }
 }
