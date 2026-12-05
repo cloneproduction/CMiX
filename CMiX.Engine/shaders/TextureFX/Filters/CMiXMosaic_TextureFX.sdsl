@@ -18,7 +18,7 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     [Default(0.0f)]
     compose ComputeFloat GridAngle;
 
-    // Sides is rounded. Below 3 gives a circle. A large value goes toward a circle.
+    // Sides is rounded. Below 3 gives a circle. A circle is Roundness 1.
     [Default(4.0f)]
     compose ComputeFloat Sides;
 
@@ -30,9 +30,9 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     [Default(0.0f)]
     compose ComputeFloat Star;
 
-    // The width of the shape divided by its height.
-    [Default(1.0f)]
-    compose ComputeFloat ShapeAspect;
+    // 0 keeps the shape, 1 makes it 16 times wider, -1 16 times taller. 1 with a thin Edge gives a line.
+    [Default(0.0f)]
+    compose ComputeFloat ShapeStretch;
 
     // Turns the shape in its cell, in cycles.
     [Default(0.0f)]
@@ -63,23 +63,19 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
     [Default(0.0f, 0.0f, 0.0f, 0.0f)]
     compose ComputeColor Background;
 
-    // 1 gives each cell one color, read at its center. 0 reads the picture at the pixel.
+    // 1 flattens each cell to one color, read at its center. 0 reads the picture at the pixel.
     [Default(1.0f)]
-    compose ComputeFloat CellColor;
+    compose ComputeFloat Flatten;
 
     // Moves the read of each cell by a random offset, up to half of Jitter cells.
     [Default(0.0f)]
     compose ComputeFloat Jitter;
 
-    // 1 shows a copy of the image in each cell. The copy reads across the composition: single machine.
+    // 0 is off. 1 repeats the whole picture in each cell, 8 an eighth of it. The repeat reads across the composition: single machine.
     [Default(0.0f)]
-    compose ComputeFloat Copy;
+    compose ComputeFloat Repeat;
 
-    // 1 fits the whole image into one cell.
-    [Default(1.0f)]
-    compose ComputeFloat CopyScale;
-
-    // 1 flips every second cell: its shape and its copy.
+    // 1 flips every second cell: its shape and its repeat.
     [Default(0.0f)]
     compose ComputeFloat Mirror;
 
@@ -95,14 +91,16 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
         float2 flip = 1 - 2 * float2(hit.Index & 1);
         float2 local = lerp(hit.Local, hit.Local * flip, Mirror.Compute());
 
-        // The copy spans the cell at Copy Scale 1.
-        float2 copyUV = 0.5 + local / float2(size, size * rowHeight) / max(CopyScale.Compute(), 1e-3);
-        float2 pixelUV = lerp(cuv, copyUV, Copy.Compute());
+        // The whole picture spans the cell at Repeat 1.
+        float2 pixelUV = cuv;
+        float repeat = Repeat.Compute();
+        if (repeat > 0)
+            pixelUV = 0.5 + local / float2(size, size * rowHeight) / repeat;
 
         // The cell read is at the center of the composition texel that holds the cell center.
         float2 jitter = (float2(Hash(hit.Index, 1), Hash(hit.Index, 2)) - 0.5) * Jitter.Compute() * size;
         float2 centerUV = TexelCenterUV(hit.Center + jitter);
-        float4 color = SampleComposition(Texture0, lerp(pixelUV, centerUV, CellColor.Compute()));
+        float4 color = SampleComposition(Texture0, lerp(pixelUV, centerUV, Flatten.Compute()));
 
         // The read value is a level, so it reads the encoded color.
         float response = SizeResponse.Compute();
@@ -118,7 +116,7 @@ shader CMiXMosaic_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXShapeDistanc
             roundness = 1;
 
         // One shape unit is half the cell width at Shape Size 1. The shape distance is 1 at the edge.
-        float shapeAspect = max(ShapeAspect.Compute(), 1e-3);
+        float shapeAspect = pow(16, ShapeStretch.Compute());
         float unit = size * 0.5 * fill;
         float d = Shape(local / unit, sides, Star.Compute(), roundness, shapeAspect, ShapeAngle.Compute());
 
