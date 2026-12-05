@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
 
         // The shortcut map of the main window.
-        private static ShortcutMap? ShortcutsOf(Control row) => StudioServices.Of(row)?.Shortcuts;
+        private static ShortcutMap? ShortcutsOf(Control row) => WindowContext.Of(row)?.Shortcuts;
 
         // Only a key on the header runs a row. A key in a text box, or while a mode of the card or of its list runs, does nothing.
         private void RunRowOfKey(Card card, KeyEventArgs e)

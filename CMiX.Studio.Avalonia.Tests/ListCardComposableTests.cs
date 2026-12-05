@@ -292,7 +292,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (PrefabManager Layers, ListCardComposable View) ShowWithKeys(int count, out Window window)
         {
             var (layers, view) = Show(count, out window);
-            Views.Windows.StudioServices.SetServices(window, TestServiceProviderFactory.Create().GetRequiredService<Views.Windows.StudioServices>());
+            Views.Windows.WindowContext.SetContext(window, TestServiceProviderFactory.Create().GetRequiredService<Views.Windows.WindowContext>());
             Dispatcher.UIThread.RunJobs();
             return (layers, view);
         }

@@ -31,14 +31,14 @@ namespace CMiX.Studio.Avalonia.FileDrop
         public static readonly StyledProperty<PathDropRules?> PathDropRulesProperty =
             AvaloniaProperty.Register<PrefabFileDropBehavior, PathDropRules?>(nameof(PathDropRules));
 
-        // The rules. When this is not set, the behavior uses the rules of the window (see StudioServices).
+        // The rules. When this is not set, the behavior uses the rules of the window (see WindowContext).
         public PathDropRules? PathDropRules
         {
             get => GetValue(PathDropRulesProperty);
             set => SetValue(PathDropRulesProperty, value);
         }
 
-        protected PathDropRules? Rules => PathDropRules ?? StudioServices.Of(AssociatedObject)?.PathDropRules;
+        protected PathDropRules? Rules => PathDropRules ?? WindowContext.Of(AssociatedObject)?.PathDropRules;
 
         // True when Add makes an item from this path. DragOver uses it, once per path and drag.
         protected abstract override bool Accepts(string path);

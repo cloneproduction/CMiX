@@ -41,12 +41,12 @@ namespace CMiX.Studio.Avalonia.Views.Windows
 
         private readonly WindowCloseRules? closeRules;
 
-        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, StudioServices services, WindowCloseRules closeRules)
+        public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules)
         {
             PanelFocus = panelFocus;
             this.closeRules = closeRules;
             textGuard = Build();
-            StudioServices.SetServices(this, services);
+            WindowContext.SetContext(this, context);
             Closed += (_, _) => settingsFile.SaveCurrent();
         }
 

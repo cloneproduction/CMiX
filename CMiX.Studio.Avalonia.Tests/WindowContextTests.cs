@@ -12,36 +12,36 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The behaviors and the menus of the views find the services through the window, not through its view model.
-    public class StudioServicesTests : IDisposable
+    // The behaviors and the menus of the views find the context through the window, not through its view model.
+    public class WindowContextTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
         public void Dispose() => windows.Dispose();
 
         [AvaloniaFact]
-        public void Of_AControlInTheMainWindow_GivesTheServicesOfTheContainer()
+        public void Of_AControlInTheMainWindow_GivesTheContextOfTheContainer()
         {
             var (provider, window, _) = windows.ShowMainWindow();
             var control = window.GetVisualDescendants().OfType<Control>().Last();
 
-            Assert.Same(provider.GetRequiredService<StudioServices>(), StudioServices.Of(control));
+            Assert.Same(provider.GetRequiredService<WindowContext>(), WindowContext.Of(control));
         }
 
         [AvaloniaFact]
-        public void Of_AControlInAWindowWithoutServices_GivesNull()
+        public void Of_AControlInAWindowWithoutContext_GivesNull()
         {
             var control = new Border();
             windows.Add(new Window { Content = control }).Show();
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Null(StudioServices.Of(control));
+            Assert.Null(WindowContext.Of(control));
         }
 
         [AvaloniaFact]
         public void Of_AControlOutsideAWindow_GivesNull()
         {
-            Assert.Null(StudioServices.Of(new Border()));
+            Assert.Null(WindowContext.Of(new Border()));
         }
     }
 }

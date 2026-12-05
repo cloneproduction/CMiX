@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
             DragEffectsProperty.OverrideDefaultValue<AssetDropBehavior>(DragDropEffects.Copy | DragDropEffects.Move);
         }
 
-        private IMessageNotice? MessageNotice => StudioServices.Of(AssociatedObject)?.MessageNotice;
+        private IMessageNotice? MessageNotice => WindowContext.Of(AssociatedObject)?.MessageNotice;
 
         protected override void OnPathsDropped(IReadOnlyList<string> paths)
         {
