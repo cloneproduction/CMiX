@@ -4,7 +4,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
@@ -15,6 +17,7 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -273,6 +276,142 @@ namespace CMiX.UI.Tests
 
             Assert.Same(shown.Button, TogglePopup.GetToggle(shown.Popup));
             Assert.Equal(320, PanelOf(shown.Popup).Bounds.Width);
+        }
+
+        // XAML sets the place after the constructor of the toggle, so the hook of the popup already exists.
+        private static void UnderCursor(ToggleButtonPopup toggle) => PopupAnchoring.SetPlace(toggle, PopupPlace.UnderCursor);
+
+        private static Rect RectIn(Window window, Control control) =>
+            new(control.TranslatePoint(default, window)!.Value, control.Bounds.Size);
+
+        private static void Close(Shown shown)
+        {
+            shown.Button.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // The headless mouse of the window presses the toggle at a point and opens its popup.
+        private static Point PressTheToggle(Shown shown)
+        {
+            var press = new Point(300, PointerInput.CenterOf(shown.Window, shown.Button).Y);
+            shown.Window.MouseMove(press);
+            shown.Window.MouseDown(press, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            return press;
+        }
+
+        private static void Render(TopLevel root)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            root.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Open_AToggleUnderCursor_GivesTheCardTheWidthOfItsContent()
+        {
+            var content = new Border { Width = 250, Height = 40 };
+            var shown = ShowOpen(content, configure: UnderCursor);
+
+            var padding = Tokens.Get<Thickness>("PaddingPopup");
+            var outline = Tokens.Get<Thickness>("OutlineThickness");
+            var width = 250 + padding.Left + padding.Right + outline.Left + outline.Right;
+            Assert.Equal(width, PanelOf(shown.Popup).Bounds.Width);
+            Close(shown);
+        }
+
+        [AvaloniaFact]
+        public void Open_AToggleUnderCursor_KeepsAllTheCornersOfTheToggleAndTheCard()
+        {
+            var shown = ShowOpen(configure: UnderCursor);
+
+            Assert.DoesNotContain(TogglePopup.DropdownClass, shown.Button.Classes);
+            Assert.DoesNotContain(TogglePopup.DropdownUpClass, shown.Button.Classes);
+            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(shown.Popup.Child!));
+            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(PanelOf(shown.Popup)));
+            Close(shown);
+        }
+
+        [AvaloniaFact]
+        public void Open_AToggleUnderCursor_OpensAtThePress()
+        {
+            var shown = Show(new Border { Width = 250, Height = 40 }, configure: UnderCursor);
+
+            var press = PressTheToggle(shown);
+
+            Assert.True(shown.Popup.IsOpen);
+            var card = RectIn(shown.Window, PanelOf(shown.Popup));
+            Assert.Equal(press.X, card.Center.X, 0.51);
+            Assert.Equal(press.Y, card.Center.Y, 0.51);
+            shown.Window.MouseUp(press, MouseButton.Left);
+            Close(shown);
+        }
+
+        [AvaloniaFact]
+        public void Open_AToggleWithNoPlace_StaysADropdownUnderTheToggle()
+        {
+            var shown = ShowOpen();
+
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(shown.Popup));
+            Assert.Contains(TogglePopup.DropdownClass, shown.Button.Classes);
+            Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(shown.Popup.Child!));
+            var toggle = OnScreen(shown.Button);
+            var panel = OnScreen(PanelOf(shown.Popup));
+            Assert.Equal(toggle.Left, panel.Left);
+            Assert.Equal(toggle.Width, panel.Width);
+            Assert.Equal(toggle.Top + shown.Button.Bounds.Height + SpacingStitched, panel.Top);
+        }
+
+        [AvaloniaFact]
+        public void Drag_TheTitleOfAToggleUnderCursor_MovesThePopup()
+        {
+            var shown = Show(new Border { Width = 250, Height = 40 }, configure: toggle =>
+            {
+                UnderCursor(toggle);
+                PopupTitle.SetText(toggle, "Add Modifier");
+            });
+            var press = PressTheToggle(shown);
+            shown.Window.MouseUp(press, MouseButton.Left);
+            Render(shown.Window);
+            var text = shown.Popup.Child!.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "PART_TitleText" && part.IsEffectivelyVisible);
+            var before = PanelOf(shown.Popup).PointToScreen(default);
+            var at = text.TranslatePoint(new Point(text.Padding.Left + 8, text.Bounds.Height / 2), shown.Window)!.Value;
+            var distance = new Vector(40, 30);
+
+            shown.Window.MouseMove(at);
+            Render(shown.Window);
+            shown.Window.MouseDown(at, MouseButton.Left);
+            Render(shown.Window);
+            shown.Window.MouseMove(at + distance / 4, RawInputModifiers.LeftMouseButton);
+            Render(shown.Window);
+            shown.Window.MouseMove(at + distance, RawInputModifiers.LeftMouseButton);
+            Render(shown.Window);
+            shown.Window.MouseUp(at + distance, MouseButton.Left);
+            Render(shown.Window);
+
+            Assert.True(shown.Popup.IsOpen);
+            Assert.Equal(before + new PixelVector((int)distance.X, (int)distance.Y), PanelOf(shown.Popup).PointToScreen(default));
+            Close(shown);
+        }
+
+        [AvaloniaFact]
+        public void Change_ThePlaceOfAToggleAfterItsHook_UsesTheNewPlace()
+        {
+            var shown = Show();
+
+            UnderCursor(shown.Button);
+
+            Assert.Equal(PopupPlace.UnderCursor, PopupAnchoring.GetPlace(shown.Popup));
+            Assert.DoesNotContain(TogglePopup.DropdownClass, shown.Button.Classes);
+            Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(shown.Popup.Child!));
+
+            shown.Button.ClearValue(PopupAnchoring.PlaceProperty);
+
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(shown.Popup));
+            Assert.Contains(TogglePopup.DropdownClass, shown.Button.Classes);
+            Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(shown.Popup.Child!));
         }
     }
 }

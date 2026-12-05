@@ -15,7 +15,8 @@ using CMiX.UI.Wheel;
 
 namespace CMiX.UI.Controls.Toggles
 {
-    // A toggle that opens PopupContent in a dropdown under it. Its Theme and its Content give its look.
+    // A toggle that opens PopupContent in a dropdown under it, or at the place that PopupAnchoring.Place sets on it.
+    // Its Theme and its Content give its look.
     public class ToggleButtonPopup : ToggleButton
     {
         // The template apply takes the visual children, so the popup goes back after it: its events must route through the toggle.
