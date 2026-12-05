@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
 
-            var rowItem = MenuMainRows.OpenRow(window, top, row);
+            var rowItem = MenuMainEntries.OpenEntry(window, top, row);
 
             Assert.Same(ExpectedCommand(viewModel, top, row), rowItem.Command);
         }
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var (_, window, _) = windows.ShowMainWindow();
 
-            var headers = MenuMainRows.RowsOf(window, top).Select(item => (string?)item.Header);
+            var headers = MenuMainEntries.EntriesOf(window, top).Select(item => (string?)item.Header);
 
             Assert.Equal(rows.Split(','), headers);
         }
@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var (_, window, _) = windows.ShowMainWindow();
 
-            var rowItem = MenuMainRows.OpenRow(window, top, row);
+            var rowItem = MenuMainEntries.OpenEntry(window, top, row);
 
             Assert.Equal(iconKey, (rowItem.Icon as AppIcon)?.IconKey);
         }
@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var (_, window, _) = windows.ShowMainWindow();
 
-            var icon = Assert.IsType<AppIcon>(MenuMainRows.OpenRow(window, "File", "Open").Icon);
+            var icon = Assert.IsType<AppIcon>(MenuMainEntries.OpenEntry(window, "File", "Open").Icon);
             TestServiceProviderFactory.Pump();
 
             Assert.True(icon.IsEffectivelyVisible);
@@ -127,14 +127,14 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             var (_, window, viewModel) = windows.ShowMainWindow();
 
             // The command sets IsEffectivelyEnabled. IsEnabled stays true.
-            Assert.False(MenuMainRows.OpenRow(window, "Edit", "Undo").IsEffectivelyEnabled);
-            Assert.False(MenuMainRows.OpenRow(window, "Edit", "Redo").IsEffectivelyEnabled);
+            Assert.False(MenuMainEntries.OpenEntry(window, "Edit", "Undo").IsEffectivelyEnabled);
+            Assert.False(MenuMainEntries.OpenEntry(window, "Edit", "Redo").IsEffectivelyEnabled);
 
             viewModel.TextureManager.AddItem(typeof(CheckerBoard));
             TestServiceProviderFactory.Pump();
 
-            Assert.True(MenuMainRows.OpenRow(window, "Edit", "Undo").IsEffectivelyEnabled);
-            Assert.False(MenuMainRows.OpenRow(window, "Edit", "Redo").IsEffectivelyEnabled);
+            Assert.True(MenuMainEntries.OpenEntry(window, "Edit", "Undo").IsEffectivelyEnabled);
+            Assert.False(MenuMainEntries.OpenEntry(window, "Edit", "Redo").IsEffectivelyEnabled);
         }
 
         [AvaloniaFact]

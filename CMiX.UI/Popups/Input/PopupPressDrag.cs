@@ -27,12 +27,12 @@ namespace CMiX.UI.Popups.Input
         public const double PickDistance = 4;
 
         // True on a row of a popup. The row themes set it: EntryWithContent, the theme of the type ListBoxItem and MenuItemContext.
-        public static readonly AttachedProperty<bool> IsRowProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>("IsRow", typeof(PopupPressDrag));
+        public static readonly AttachedProperty<bool> IsEntryProperty =
+            AvaloniaProperty.RegisterAttached<Control, bool>("IsEntry", typeof(PopupPressDrag));
 
-        public static bool GetIsRow(Control control) => control.GetValue(IsRowProperty);
+        public static bool GetIsEntry(Control control) => control.GetValue(IsEntryProperty);
 
-        public static void SetIsRow(Control control, bool value) => control.SetValue(IsRowProperty, value);
+        public static void SetIsEntry(Control control, bool value) => control.SetValue(IsEntryProperty, value);
 
         // True on a control that opens a popup on a press. It puts a Button in ClickMode.Press.
         // The Button.Flyout hook, TogglePopup and the ComboBox style set it. A button that opens a popup in code sets it in its XAML.
@@ -54,7 +54,7 @@ namespace CMiX.UI.Popups.Input
             button.SetCurrentValue(Button.ClickModeProperty, Button.ClickModeProperty.GetDefaultValue(button.GetType()));
         }
 
-        // The release raises it on a row with IsRow that Pick does not know. The list that holds the row runs it.
+        // The release raises it on a row with IsEntry that Pick does not know. The list that holds the row runs it.
         public static readonly RoutedEvent<RoutedEventArgs> PickEvent =
             RoutedEvent.Register<RoutedEventArgs>("Pick", RoutingStrategies.Bubble, typeof(PopupPressDrag));
 
@@ -134,7 +134,7 @@ namespace CMiX.UI.Popups.Input
 
         private static void OnReleased(TopLevel root, PointerReleasedEventArgs e) => PressOf(root)?.OnReleased(root, e);
 
-        // A row has IsRow. A text box of the popup and a disabled row are no row.
+        // A row has IsEntry. A text box of the popup and a disabled row are no row.
         private static Control? RowOf(Visual hit, Control popupContent)
         {
             foreach (var visual in hit.GetSelfAndVisualAncestors())
@@ -142,7 +142,7 @@ namespace CMiX.UI.Popups.Input
                 if (visual is TextBox)
                     return null;
 
-                if (visual is Control row && GetIsRow(row))
+                if (visual is Control row && GetIsEntry(row))
                 {
                     if (row.IsEffectivelyEnabled)
                         return row;
@@ -331,7 +331,7 @@ namespace CMiX.UI.Popups.Input
                     moved = true;
 
                 if (moved)
-                    Light(RowAt(screen));
+                    Light(EntryAt(screen));
             }
 
             // The press captures the pointer to the toggle, so the wheel over a popup is raised again on the control under it.
@@ -358,7 +358,7 @@ namespace CMiX.UI.Popups.Input
                     raisingWheel = false;
                 }
 
-                Dispatcher.UIThread.Post(() => Light(RowAt(screen)), DispatcherPriority.Render);
+                Dispatcher.UIThread.Post(() => Light(EntryAt(screen)), DispatcherPriority.Render);
             }
 
             public void OnReleased(TopLevel root, PointerReleasedEventArgs e)
@@ -366,7 +366,7 @@ namespace CMiX.UI.Popups.Input
                 if (pointerId != e.Pointer.Id)
                     return;
 
-                var row = moved ? RowAt(ScreenOf.Pointer(e, root)) : null;
+                var row = moved ? EntryAt(ScreenOf.Pointer(e, root)) : null;
                 End();
                 Dispatcher.UIThread.Post(() => contextRequestedOnPress = false);
 
@@ -393,7 +393,7 @@ namespace CMiX.UI.Popups.Input
             }
 
             // The row under the point in the popups that opened during the press, the last one first.
-            private Control? RowAt(PixelPoint screen)
+            private Control? EntryAt(PixelPoint screen)
             {
                 if (HitAt(screen, out var content) is not { } hit)
                     return null;

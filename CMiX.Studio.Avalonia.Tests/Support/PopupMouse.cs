@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         }
 
         // A left click on a row, in the top level that holds the row.
-        public static void ClickRow(Control row)
+        public static void ClickEntry(Control row)
         {
             var host = TopLevel.GetTopLevel(row)!;
             var point = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), host)!.Value;

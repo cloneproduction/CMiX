@@ -714,7 +714,7 @@ The popup is open while the toggle is checked. `TogglePopup.Toggle` sets the pla
 
 A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. The property sets `ClickMode.Press`. The hook of `Button.Flyout`, `TogglePopup` and the style of the ComboBox use it. A press opens the popup. A release after a move of `PickDistance` (4) picks the row under the pointer. A release before that keeps the popup open.
 
-A row of a popup has `PopupPressDrag.IsRow` (the theme `Entry` sets it). A release on a row raises `PopupPressDrag.PickEvent` on it, and the owner of the row handles the pick.
+A row of a popup has `PopupPressDrag.IsEntry` (the theme `Entry` sets it). A release on a row raises `PopupPressDrag.PickEvent` on it, and the owner of the row handles the pick.
 
 `PressReleaseTests` keeps the contract. It opens every opener of the Studio, presses it, drags to a row and releases, and clicks it twice. A new opener goes into `OpenerNames` of the test. `PopupWiringGuardTests` finds each `PopupAnchor.Button(name)` in C# and fails when the control of that `x:Name` does not set `PopupPressDrag.Opens`.
 
@@ -747,7 +747,7 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 |---|---|---|---|
 | `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the + of the tree, the modulator dot (with a tip) |
 | `UnderCursor` | `PopupAnchor.Point` | The anchor row on the point: the row used last (`MenuAnchor`), else the default row. | Context menus, Shift+A, W, Resolve Sync |
-| `BesideRow` | `PopupAnchor.Row` | Beside the card that holds the row, the first row (or the search field) at the height of the row. Left when there is no room on the right. | Submenus, the Add panel of a row, Ctrl+Right |
+| `BesideEntry` | `PopupAnchor.Entry` | Beside the card that holds the row, the first row (or the search field) at the height of the row. Left when there is no room on the right. | Submenus, the Add panel of a row, Ctrl+Right |
 | `CenterOfWindow` | `PopupAnchor.Button` | The middle of the card on the middle of the window of the anchor. For a control in a popup, the window is the window that opened the popup. A press outside closes it and does nothing else (`OutsideClick`). | The About screen |
 
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
@@ -816,7 +816,7 @@ Every panel ends with the group Project, so a composition can be added under any
 - The key `List.Add` is bound in the main window to `ProjectTree.AddAtTargetCommand`. It runs on the condition of every tree key (`CanRunTreeKey`, see The keys of the tree), and it calls the hook `AddAtTarget` of the active view (`TreeViewHooks`). The view opens the Add panel of the target row (`TargetNode`) `UnderCursor`, with the title Add. The add picked last is on the point, else the search field. The point is the pointer while the pointer is over the tree (`TreeLastPointer.IsOverTree`), else the middle of the target row, else the middle of the focused control.
 - The key `Tree.Menu` (W) is bound in the main window to `ProjectTree.OpenMenuAtTargetCommand`. It runs on the same condition. The view opens the menu of the target row, or the menu of the project when there is no target, `UnderCursor` on the same point as `List.Add`. The row used last is on the point. The Menu key raises `ContextRequested` with no pointer place, and the menu of the focused row opens on the middle of the row. A right click opens the menu with the row used last on the pointer and puts the cursor on the clicked row. The key `Tree.Expand` (E) runs `ProjectTree.ToggleExpandTargetCommand` on the same condition.
 - `ListGroupedSearch` shows a search field and the groups with their number of rows. A group with more than 8 rows starts closed. The search opens every group that has a match. It knows no type of the app: the owner gives `PickerGroup` and `PickerItem` and gets the picked row back. The keys of the search field and the cursor over the rows are in `PickerKeys`, the part that `ListGroupedSearch` and `ListPickerSearch` share.
-- `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. `BesideRow` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `PanelAddOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
+- `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. `BesideEntry` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `PanelAddOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
 - `PanelAddOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add row and Ctrl+Right show the search field at the top.
 - Three places open it: the Add row of the menu of a row (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
 - The Add row of a menu is made by `ContextMenuPrefab` from a `MenuItemAddPanel`. The pointer on the row for a short time, a click, Enter and the Right key open the panel. The pointer on another row closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
@@ -1433,7 +1433,7 @@ With one area there is no edge. So the rows of the Area menu are in the context 
 
 `PanelAreas` puts the rows in two places. The content needs no attribute.
 
-1. A menu of `ContextMenuTitled` raises the bubbling event `ContextMenuTitled.RowsRequestedEvent` on its owner each
+1. A menu of `ContextMenuTitled` raises the bubbling event `ContextMenuTitled.EntriesRequestedEvent` on its owner each
    time it opens. The menu watches its own `IsOpen`, because `Open` raises no `Opening`. Each host handles the event:
    it adds a line and the row Area, with the rows as its submenu. The next opening removes these rows first, so the
    menu has one Area row. A menu that is not built with `ContextMenuTitled` gets no Area row. The Area menu of the

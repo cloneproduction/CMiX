@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         // The row that goes under the pointer: the row of the add picked last, else the search field (D1).
         // The list builds its rows each time it shows, so the row is known only while the panel is open.
-        internal Control? AnchorRow
+        internal Control? AnchorEntry
         {
             get
             {
@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // The rows are new each time the list shows, so the anchor is marked again then.
         private void MarkAnchor()
         {
-            var anchor = hasAnchorRow ? AnchorRow : null;
+            var anchor = hasAnchorEntry ? AnchorEntry : null;
             foreach (var row in list.RowVisuals)
                 MenuAnchor.SetIsAnchor(row, row == anchor);
 
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 return;
 
             list.ShowsSearch = options.ShowsSearch;
-            hasAnchorRow = place == PopupPlace.UnderCursor;
+            hasAnchorEntry = place == PopupPlace.UnderCursor;
             PopupTip.SetShows(flyout, options.ShowsTip);
             anchoring = PopupAnchoring.Use(flyout, place, anchor);
 
@@ -131,8 +131,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             return true;
         }
 
-        // True when the panel marks a row to go on the point (see AnchorRow).
-        private bool hasAnchorRow = true;
+        // True when the panel marks a row to go on the point (see AnchorEntry).
+        private bool hasAnchorEntry = true;
 
         // The pass through keeps the pointer on the menu that opened the panel, in the overlay mode of the popups.
         private void ShowAt(Control anchor, IInputElement? passThrough)

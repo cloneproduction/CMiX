@@ -42,7 +42,7 @@ namespace CMiX.UI.Popups.Input
         public static void OpenBeside(Popup popup, Control row, Control holder)
         {
             popup.PlacementTarget = row;
-            PopupAnchoring.Use(popup, PopupPlace.BesideRow, PopupAnchor.Row(row, PopupAnchoring.CardAround(row) ?? holder));
+            PopupAnchoring.Use(popup, PopupPlace.BesideEntry, PopupAnchor.Entry(row, PopupAnchoring.CardAround(row) ?? holder));
             popup.IsOpen = true;
         }
     }

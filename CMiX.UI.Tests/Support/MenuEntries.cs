@@ -7,7 +7,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.UI.Tests.Support
 {
-    internal static class MenuRows
+    internal static class MenuEntries
     {
         // Returns the one row of the menu that has the id.
         public static MenuItem ById(IEnumerable rows, string id) =>

@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests.Dialogs
             TestServiceProviderFactory.Pump();
 
             Assert.False(flyout.IsOpen);
-            Assert.False(MenuMainRows.TopItem(window, "File").IsSubMenuOpen);
+            Assert.False(MenuMainEntries.TopItem(window, "File").IsSubMenuOpen);
         }
 
         [AvaloniaFact]

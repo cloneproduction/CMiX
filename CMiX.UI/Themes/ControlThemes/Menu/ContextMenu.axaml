@@ -7,7 +7,7 @@
     <!-- A row of a context menu. A row with children opens a submenu: its panel is a PopupFrame like the panel of the menu,
          and its rows have this theme too. -->
     <ControlTheme x:Key="MenuItemContext" TargetType="MenuItem" BasedOn="{StaticResource Entry}">
-        <Setter Property="ui:PopupPressDrag.IsRow" Value="True" />
+        <Setter Property="ui:PopupPressDrag.IsEntry" Value="True" />
         <Setter Property="ItemContainerTheme" Value="{DynamicResource MenuItemContext}" />
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
@@ -70,7 +70,7 @@
                         <!-- The submenu opens beside the card of the menu, with its first row at the height of this row. -->
                         <Popup
                             Name="PART_Popup"
-                            ui:PopupAnchoring.Place="BesideRow"
+                            ui:PopupAnchoring.Place="BesideEntry"
                             IsLightDismissEnabled="False"
                             IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
                             PlacementTarget="{TemplateBinding}">

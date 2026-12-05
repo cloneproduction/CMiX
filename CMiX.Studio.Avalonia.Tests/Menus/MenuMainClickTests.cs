@@ -28,7 +28,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         private (Window Window, MenuItem File) Show()
         {
             var (window, _) = ShowWithViewModel();
-            return (window, MenuMainRows.TopItem(window, "File"));
+            return (window, MenuMainEntries.TopItem(window, "File"));
         }
 
         private (Window Window, ViewModels.Main ViewModel) ShowWithViewModel()
@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         public void Click_SettingsInTheEditMenu_ShowsTheSettingsAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();
-            var edit = MenuMainRows.TopItem(window, "Edit");
+            var edit = MenuMainEntries.TopItem(window, "Edit");
             Click(window, edit);
             var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
 
@@ -107,7 +107,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         public void Click_AboutInTheEditMenu_OpensTheAboutAndClosesTheMenu()
         {
             var (window, _) = ShowWithViewModel();
-            var edit = MenuMainRows.TopItem(window, "Edit");
+            var edit = MenuMainEntries.TopItem(window, "Edit");
             Click(window, edit);
             var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "About CMiX");
 
@@ -125,7 +125,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         public void Enter_OnShortcutsInTheEditMenu_ShowsTheShortcutsAndClosesTheMenu()
         {
             var (window, viewModel) = ShowWithViewModel();
-            var edit = MenuMainRows.TopItem(window, "Edit");
+            var edit = MenuMainEntries.TopItem(window, "Edit");
             Click(window, edit);
             var row = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Shortcuts");
             row.Focus();

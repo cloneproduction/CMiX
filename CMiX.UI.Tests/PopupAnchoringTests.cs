@@ -188,7 +188,7 @@ namespace CMiX.UI.Tests
 
             PopupAnchoring.Use(popup, PopupPlace.UnderButton, anchor);
             PopupAnchoring.Use(menu, PopupPlace.UnderCursor, anchor);
-            PopupAnchoring.Use(flyout, PopupPlace.BesideRow, anchor);
+            PopupAnchoring.Use(flyout, PopupPlace.BesideEntry, anchor);
 
             Assert.Equal(PlacementMode.Custom, popup.Placement);
             Assert.NotNull(popup.CustomPopupPlacementCallback);
@@ -253,7 +253,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_UnderCursorWithAnAnchorRow_PutsTheMiddleOfTheRowOnThePoint()
+        public void Use_UnderCursorWithAnAnchorEntry_PutsTheMiddleOfTheRowOnThePoint()
         {
             var (window, button) = Show();
             var row = new Border { Height = 30 };
@@ -267,7 +267,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_UnderCursorAndARowIsAddedAboveTheAnchorRow_PlacesTheCardAgain()
+        public void Use_UnderCursorAndARowIsAddedAboveTheAnchorEntry_PlacesTheCardAgain()
         {
             var (window, button) = Show();
             var row = new Border { Height = 30 };
@@ -281,7 +281,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_BesideRow_PutsTheCardAtTheRightOfTheCardAndTheFirstRowOnTheRow()
+        public void Use_BesideEntry_PutsTheCardAtTheRightOfTheCardAndTheFirstRowOnTheRow()
         {
             var row = new Border { Height = 24 };
             var holder = new StackPanel
@@ -296,7 +296,7 @@ namespace CMiX.UI.Tests
             var first = new ListBoxItem { Content = "First" };
             var card = new StackPanel { Children = { new TextBlock { Text = "Title" }, first } };
 
-            var popup = OpenAt(window, button, card, PopupPlace.BesideRow, PopupAnchor.Row(row, holder));
+            var popup = OpenAt(window, button, card, PopupPlace.BesideEntry, PopupAnchor.Entry(row, holder));
 
             Assert.Equal(20 + 120, RectIn(window, card).X, 0.51);
             Assert.Equal(50 + 30, RectIn(window, first).Y, 0.51);
@@ -304,7 +304,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Use_BesideRowWithATip_PutsTheCardTheDepthOfTheTipAwayAndThePlacedTipOnTheRow()
+        public void Use_BesideEntryWithATip_PutsTheCardTheDepthOfTheTipAwayAndThePlacedTipOnTheRow()
         {
             var row = new Border { Height = 24 };
             var holder = new StackPanel
@@ -320,7 +320,7 @@ namespace CMiX.UI.Tests
             var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
             ((Panel)button.Parent!).Children.Add(popup);
             PopupTip.SetShows(popup, true);
-            var anchoring = PopupAnchoring.Use(popup, PopupPlace.BesideRow, PopupAnchor.Row(row, holder));
+            var anchoring = PopupAnchoring.Use(popup, PopupPlace.BesideEntry, PopupAnchor.Entry(row, holder));
             PlacementResult? placed = null;
             anchoring.Placed += result => placed = result;
 
@@ -474,7 +474,7 @@ namespace CMiX.UI.Tests
         }
 
         // A flyout with three rows. The middle row is the anchor row.
-        private static (Flyout Flyout, Control Row) FlyoutWithAnAnchorRow(Button button)
+        private static (Flyout Flyout, Control Row) FlyoutWithAnAnchorEntry(Button button)
         {
             var row = new Border { Height = 30 };
             MenuAnchor.SetIsAnchor(row, true);
@@ -485,10 +485,10 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Place_UnderCursorOnTheFlyoutOfAButton_OpensItWithTheAnchorRowOnThePress()
+        public void Place_UnderCursorOnTheFlyoutOfAButton_OpensItWithTheAnchorEntryOnThePress()
         {
             var (window, button) = Show(top: 100, height: 300);
-            var (flyout, row) = FlyoutWithAnAnchorRow(button);
+            var (flyout, row) = FlyoutWithAnAnchorEntry(button);
             var press = new Point(50, 105);
 
             PointerInput.Press(window, button, Avalonia.Input.MouseButton.Left, press);
@@ -502,10 +502,10 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Place_UnderCursorOnTheFlyoutOfAButtonWithNoPress_OpensItWithTheAnchorRowOnTheMiddleOfTheButton()
+        public void Place_UnderCursorOnTheFlyoutOfAButtonWithNoPress_OpensItWithTheAnchorEntryOnTheMiddleOfTheButton()
         {
             var (window, button) = Show(top: 100, height: 300);
-            var (flyout, row) = FlyoutWithAnAnchorRow(button);
+            var (flyout, row) = FlyoutWithAnAnchorEntry(button);
             button.Focus();
 
             flyout.ShowAt(button);
@@ -521,7 +521,7 @@ namespace CMiX.UI.Tests
         public void Place_ClearedOnAFlyout_GivesTheFlyoutItsOwnPlacementBack()
         {
             var (_, button) = Show(top: 100, height: 300);
-            var (flyout, _) = FlyoutWithAnAnchorRow(button);
+            var (flyout, _) = FlyoutWithAnAnchorEntry(button);
             flyout.ShowAt(button);
             Dispatcher.UIThread.RunJobs();
             flyout.Hide();

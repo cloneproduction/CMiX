@@ -24,8 +24,8 @@ namespace CMiX.UI.Menus
         public const string LineHeader = "-";
 
         // Raised on the owner each time the menu opens. The rows that the handlers add go at the end of the menu until the next opening.
-        public static readonly RoutedEvent<MenuRowsRequestedEventArgs> RowsRequestedEvent =
-            RoutedEvent.Register<ContextMenuTitled, MenuRowsRequestedEventArgs>("RowsRequested", RoutingStrategies.Bubble);
+        public static readonly RoutedEvent<MenuEntriesRequestedEventArgs> EntriesRequestedEvent =
+            RoutedEvent.Register<ContextMenuTitled, MenuEntriesRequestedEventArgs>("EntriesRequested", RoutingStrategies.Bubble);
 
         // The builder of a menu, so a context request can place the menu.
         private static readonly AttachedProperty<ContextMenuTitled?> BuilderProperty =
@@ -37,7 +37,7 @@ namespace CMiX.UI.Menus
         private readonly string? defaultAnchorId;
         private readonly AvaloniaList<object> items = new();
         private readonly List<MenuItem> actionRows = new();
-        private readonly List<MenuItem> requestedRows = new();
+        private readonly List<MenuItem> requestedEntries = new();
 
         // The tunnel runs before the menu of Avalonia opens on the bubble.
         static ContextMenuTitled()
@@ -96,7 +96,7 @@ namespace CMiX.UI.Menus
                 {
                     PopupTitle.SetText(menu, title());
                     MarkAnchor();
-                    RequestRows();
+                    RequestEntries();
                 }
             };
 
@@ -139,18 +139,18 @@ namespace CMiX.UI.Menus
         }
 
         // The rows of the opening before go first.
-        private void RequestRows()
+        private void RequestEntries()
         {
-            foreach (var row in requestedRows)
+            foreach (var row in requestedEntries)
             {
                 items.Remove(row);
             }
 
-            requestedRows.Clear();
-            var args = new MenuRowsRequestedEventArgs(RowsRequestedEvent);
+            requestedEntries.Clear();
+            var args = new MenuEntriesRequestedEventArgs(EntriesRequestedEvent);
             owner.RaiseEvent(args);
-            requestedRows.AddRange(args.Rows);
-            items.AddRange(args.Rows);
+            requestedEntries.AddRange(args.Entries);
+            items.AddRange(args.Entries);
         }
     }
 }

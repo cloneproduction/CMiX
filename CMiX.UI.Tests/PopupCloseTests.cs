@@ -310,7 +310,7 @@ namespace CMiX.UI.Tests
 
             var panelPick = new Button { Content = "Sphere", Width = 80, Height = 24 };
             var panel = new Flyout { Content = new Border { Width = 300, Height = 400, Background = Brushes.Gray, Child = panelPick } };
-            PopupAnchoring.Use(panel, PopupPlace.BesideRow, PopupAnchor.Row(addRow, menu));
+            PopupAnchoring.Use(panel, PopupPlace.BesideEntry, PopupAnchor.Entry(addRow, menu));
             panel.ShowAt(addRow);
             Dispatcher.UIThread.RunJobs();
             return new MenuScreen { Window = window, Menu = menu, AddRow = addRow, Panel = panel, PanelPick = panelPick };

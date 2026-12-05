@@ -61,7 +61,7 @@ namespace CMiX.UI.Tests
 
             var frame = Open(box);
 
-            Assert.Same(RowOf(box, "Copy"), MenuAnchor.RowIn(frame));
+            Assert.Same(RowOf(box, "Copy"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -75,7 +75,7 @@ namespace CMiX.UI.Tests
             Use(first, "Reset");
             var frame = Open(second);
 
-            Assert.Same(RowOf(second, "Reset"), MenuAnchor.RowIn(frame));
+            Assert.Same(RowOf(second, "Reset"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -90,7 +90,7 @@ namespace CMiX.UI.Tests
 
             Assert.Null(MenuAnchor.GetLastUsed(window, "value"));
             Assert.False(MenuAnchor.GetIsAnchor(RowOf(withAll, "Reset All")));
-            Assert.Same(RowOf(withAll, "Copy"), MenuAnchor.RowIn(frame));
+            Assert.Same(RowOf(withAll, "Copy"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -107,7 +107,7 @@ namespace CMiX.UI.Tests
 
             var frame = Open(second);
 
-            Assert.Same(RowOf(second, "Copy"), MenuAnchor.RowIn(frame));
+            Assert.Same(RowOf(second, "Copy"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -123,7 +123,7 @@ namespace CMiX.UI.Tests
             RowOf(second, "Reset").Header = "Réinitialiser";
             var frame = Open(second);
 
-            Assert.Same(RowOf(second, "Réinitialiser"), MenuAnchor.RowIn(frame));
+            Assert.Same(RowOf(second, "Réinitialiser"), MenuAnchor.EntryIn(frame));
         }
 
         [AvaloniaFact]
@@ -141,12 +141,12 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void RowIn_WithoutAnAnchor_IsNull()
+        public void EntryIn_WithoutAnAnchor_IsNull()
         {
             var frame = new PopupFrame { Content = new TextBlock { Text = "Item" } };
             TestWindow.Show(frame, 300, 200);
 
-            Assert.Null(MenuAnchor.RowIn(frame));
+            Assert.Null(MenuAnchor.EntryIn(frame));
         }
     }
 }

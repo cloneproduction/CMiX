@@ -7,13 +7,13 @@ using Avalonia.VisualTree;
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // Finds the items of the main menu of a window by their header.
-    public static class MenuMainRows
+    public static class MenuMainEntries
     {
         public static MenuItem TopItem(Window window, string header) =>
             window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().Single(item => (string?)item.Header == header);
 
         // Opens the top item and returns its rows, the separators too.
-        public static List<MenuItem> RowsOf(Window window, string top)
+        public static List<MenuItem> EntriesOf(Window window, string top)
         {
             var item = TopItem(window, top);
             item.Open();
@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         }
 
         // Opens the top item and returns one of its rows.
-        public static MenuItem OpenRow(Window window, string top, string row) =>
-            RowsOf(window, top).Single(menuItem => (string?)menuItem.Header == row);
+        public static MenuItem OpenEntry(Window window, string top, string row) =>
+            EntriesOf(window, top).Single(menuItem => (string?)menuItem.Header == row);
     }
 }

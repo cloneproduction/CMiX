@@ -258,7 +258,7 @@ namespace CMiX.UI.Tests
             Assert.True(popup.IsOpen);
 
             var row = list.RowOf(items[2])!;
-            Assert.True(PopupPressDrag.GetIsRow(row));
+            Assert.True(PopupPressDrag.GetIsEntry(row));
             var target = Center(window, row);
             Drag(window, target);
             window.MouseUp(target, MouseButton.Left);

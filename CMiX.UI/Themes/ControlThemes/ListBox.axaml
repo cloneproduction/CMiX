@@ -148,7 +148,7 @@
 
     <!-- A row of one control height, with the surfaces of a tree row. The space between the rows is the token SpacingItem. -->
     <ControlTheme x:Key="{x:Type ListBoxItem}" BasedOn="{StaticResource Entry}" TargetType="ListBoxItem">
-        <Setter Property="ui:PopupPressDrag.IsRow" Value="True" />
+        <Setter Property="ui:PopupPressDrag.IsEntry" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

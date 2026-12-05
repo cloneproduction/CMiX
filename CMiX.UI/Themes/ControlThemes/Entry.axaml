@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The one look of a row: a menu row, a row of a list to pick from, a row of a search list. A template names its root Border#root. -->
-    <!-- Entry has no setters: Avalonia gives them to every TemplatedControl in the template of the row. Each row theme sets its size and PopupPressDrag.IsRow. -->
+    <!-- Entry has no setters: Avalonia gives them to every TemplatedControl in the template of the row. Each row theme sets its size and PopupPressDrag.IsEntry. -->
     <ControlTheme x:Key="Entry" TargetType="TemplatedControl">
         <!-- The row that Enter picks while the keyboard focus is elsewhere. It looks like a hovered row. -->
         <Style Selector="^.highlighted /template/ Border#root">
@@ -26,7 +26,7 @@
 
     <!-- The one template of a row that shows content: ButtonItem, the theme of the type ComboBoxItem and ContentControlEntry. -->
     <ControlTheme x:Key="EntryWithContent" TargetType="ContentControl" BasedOn="{StaticResource Entry}">
-        <Setter Property="ui:PopupPressDrag.IsRow" Value="True" />
+        <Setter Property="ui:PopupPressDrag.IsEntry" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />

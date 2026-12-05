@@ -104,7 +104,7 @@ namespace CMiX.UI.Popups.Input
             }
 
             var popups = input.Open.Where(popup => Counts(popup) && ReferenceEquals(WindowOf(popup), window)).ToList();
-            var inside = popups.FindLastIndex(popup => Holds(popup, point) || OpensFromRowAt(popup, point));
+            var inside = popups.FindLastIndex(popup => Holds(popup, point) || OpensFromEntryAt(popup, point));
             var outside = popups.Skip(inside + 1).ToList();
             if (outside.Count == 0)
                 return;
@@ -216,7 +216,7 @@ namespace CMiX.UI.Popups.Input
             popup.IsLightDismissEnabled = true;
         }
 
-        private static bool OpensFromRowAt(Popup popup, PixelPoint point) =>
+        private static bool OpensFromEntryAt(Popup popup, PixelPoint point) =>
             RowOf(popup) is { } row && ScreenOf.Rect(row).Contains(point);
 
         // The press input of one window and of its popups.

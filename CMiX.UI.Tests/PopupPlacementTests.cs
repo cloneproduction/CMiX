@@ -218,9 +218,9 @@ namespace CMiX.UI.Tests
         private static Rect PointAt(double x, double y) => new(x, y, 0, 0);
 
         [Fact]
-        public void Place_UnderCursorInTheMiddle_PutsTheMiddleOfTheAnchorRowOnThePoint()
+        public void Place_UnderCursorInTheMiddle_PutsTheMiddleOfTheAnchorEntryOnThePoint()
         {
-            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 300)) with { AnchorRowOffset = 30 });
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 300)) with { AnchorEntryOffset = 30 });
 
             Assert.Equal(new Point(400, 270), result.Position);
             Assert.Equal(PopupSide.Bottom, result.Side);
@@ -268,7 +268,7 @@ namespace CMiX.UI.Tests
         [InlineData(1, 599)]
         public void Place_UnderCursorAPointInTheMargin_KeepsThePointInsideTheCardAndTheCardInsideTheBounds(double x, double y)
         {
-            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(x, y)) with { AnchorRowOffset = 30 });
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(x, y)) with { AnchorEntryOffset = 30 });
 
             var rect = new Rect(result.Position, Menu);
             Assert.True(rect.Contains(new Point(x, y)));
@@ -278,7 +278,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Place_UnderCursorNearTheBottomEdge_SlidesUpAndDoesNotFlip()
         {
-            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 590)) with { AnchorRowOffset = 30 });
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 590)) with { AnchorEntryOffset = 30 });
 
             Assert.Equal(600 - 8 - 150, result.Position.Y);
             Assert.Equal(PopupSide.Bottom, result.Side);
@@ -288,7 +288,7 @@ namespace CMiX.UI.Tests
         [Fact]
         public void Place_UnderCursorNearTheTopEdge_SlidesDownToTheMargin()
         {
-            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 10)) with { AnchorRowOffset = 30 });
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(500, 10)) with { AnchorEntryOffset = 30 });
 
             Assert.Equal(8, result.Position.Y);
         }
@@ -310,7 +310,7 @@ namespace CMiX.UI.Tests
         public void Place_UnderCursorAWideCard_KeepsThePointInsideTheCard(double x)
         {
             var card = new Size(600, 200);
-            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(x, 300), card: card) with { AnchorRowOffset = 10 });
+            var result = PopupPlacement.Place(PopupPlace.UnderCursor, At(PointAt(x, 300), card: card) with { AnchorEntryOffset = 10 });
 
             var rect = new Rect(result.Position, card);
             Assert.True(rect.Contains(new Point(x, 300)));
@@ -412,9 +412,9 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Place_BesideRowWithRoomOnTheRight_PutsTheTopOfTheCardAtTheTopOfTheRow()
+        public void Place_BesideEntryWithRoomOnTheRight_PutsTheTopOfTheCardAtTheTopOfTheRow()
         {
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 200, 220, 24)));
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, At(new Rect(100, 200, 220, 24)));
 
             Assert.Equal(new Point(328, 200), result.Position);
             Assert.Equal(PopupSide.Right, result.Side);
@@ -423,20 +423,20 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Place_BesideRowWithAFirstRowOffset_PointsTheTipAtTheMiddleOfTheRow()
+        public void Place_BesideEntryWithAFirstRowOffset_PointsTheTipAtTheMiddleOfTheRow()
         {
-            var request = At(new Rect(100, 200, 220, 24)) with { AnchorRowOffset = 30 };
+            var request = At(new Rect(100, 200, 220, 24)) with { AnchorEntryOffset = 30 };
 
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, request);
 
             Assert.Equal(PopupSide.Left, result.TipEdge);
             Assert.Equal(212 - result.Position.Y, result.TipOffset);
         }
 
         [Fact]
-        public void Place_BesideRowNearTheTopEdge_KeepsTheTipInsideTheInset()
+        public void Place_BesideEntryNearTheTopEdge_KeepsTheTipInsideTheInset()
         {
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, -40, 220, 24)));
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, At(new Rect(100, -40, 220, 24)));
 
             Assert.Equal(6, result.TipOffset);
         }
@@ -467,19 +467,19 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Place_BesideRowWithAFirstRowOffset_LinesUpTheFirstRowWithTheRow()
+        public void Place_BesideEntryWithAFirstRowOffset_LinesUpTheFirstRowWithTheRow()
         {
-            var request = At(new Rect(100, 200, 220, 24)) with { AnchorRowOffset = 12 };
+            var request = At(new Rect(100, 200, 220, 24)) with { AnchorEntryOffset = 12 };
 
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, request);
 
             Assert.Equal(200 - 12, result.Position.Y);
         }
 
         [Fact]
-        public void Place_BesideRowNearTheRightEdge_OpensOnTheLeft()
+        public void Place_BesideEntryNearTheRightEdge_OpensOnTheLeft()
         {
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(700, 200, 220, 24)));
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, At(new Rect(700, 200, 220, 24)));
 
             Assert.Equal(PopupSide.Left, result.Side);
             Assert.True(result.Flipped);
@@ -487,48 +487,48 @@ namespace CMiX.UI.Tests
         }
 
         [Fact]
-        public void Place_BesideRowALockedSideOnTheLeftNearTheLeftEdge_DoesNotFlipAndStopsAtTheMargin()
+        public void Place_BesideEntryALockedSideOnTheLeftNearTheLeftEdge_DoesNotFlipAndStopsAtTheMargin()
         {
             var request = At(new Rect(0, 200, 220, 24)) with { LockedSide = PopupSide.Left };
 
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, request);
 
             Assert.Equal(PopupSide.Left, result.Side);
             Assert.Equal(8, result.Position.X);
         }
 
         [Fact]
-        public void Place_BesideRowALockedSideOnTheRightNearTheRightEdge_DoesNotFlip()
+        public void Place_BesideEntryALockedSideOnTheRightNearTheRightEdge_DoesNotFlip()
         {
             var request = At(new Rect(700, 200, 220, 24)) with { LockedSide = PopupSide.Right };
 
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, request);
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, request);
 
             Assert.Equal(PopupSide.Right, result.Side);
             Assert.Equal(1000 - 8 - 200, result.Position.X);
         }
 
         [Fact]
-        public void Place_BesideRowNearTheBottomEdge_SlidesUp()
+        public void Place_BesideEntryNearTheBottomEdge_SlidesUp()
         {
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 550, 220, 24)));
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, At(new Rect(100, 550, 220, 24)));
 
             Assert.Equal(600 - 8 - 150, result.Position.Y);
         }
 
         [Fact]
-        public void Place_BesideRowNearTheTopEdge_SlidesDownToTheMargin()
+        public void Place_BesideEntryNearTheTopEdge_SlidesDownToTheMargin()
         {
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 2, 220, 24)));
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, At(new Rect(100, 2, 220, 24)));
 
             Assert.Equal(8, result.Position.Y);
         }
 
         [Fact]
-        public void Place_BesideRowACardTallerThanTheBounds_StartsAtTheMarginAndTakesTheBoundsHeight()
+        public void Place_BesideEntryACardTallerThanTheBounds_StartsAtTheMarginAndTakesTheBoundsHeight()
         {
             var bounds = new Rect(0, 0, 1000, 100);
-            var result = PopupPlacement.Place(PopupPlace.BesideRow, At(new Rect(100, 50, 220, 24), bounds));
+            var result = PopupPlacement.Place(PopupPlace.BesideEntry, At(new Rect(100, 50, 220, 24), bounds));
 
             Assert.Equal(8, result.Position.Y);
             Assert.Equal(100 - 16, result.MaxHeight);

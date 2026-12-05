@@ -60,7 +60,7 @@ namespace CMiX.UI.Menus
         }
 
         // The row of the content that goes under the pointer: the anchor row. A row that replaces data is never chosen.
-        internal static Control? RowIn(Visual content) =>
+        internal static Control? EntryIn(Visual content) =>
             content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && !GetReplacesData(row) && GetIsAnchor(row));
 
         static MenuAnchor()

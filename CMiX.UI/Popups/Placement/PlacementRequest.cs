@@ -24,8 +24,8 @@ namespace CMiX.UI.Popups.Placement
         double? AlignOffset = null,
         // The least distance between the tip and a corner of the card.
         double TipInset = 6,
-        // From the top of the card to the middle of the anchor row (UnderCursor), or to the top of the first row (BesideRow).
-        double AnchorRowOffset = 0,
+        // From the top of the card to the middle of the anchor row (UnderCursor), or to the top of the first row (BesideEntry).
+        double AnchorEntryOffset = 0,
         // The side chosen on open. When it is set, the side is not chosen again.
         PopupSide? LockedSide = null,
         // The edge of the button that the card lines up with (UnderButton).

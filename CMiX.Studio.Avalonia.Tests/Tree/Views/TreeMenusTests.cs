@@ -221,7 +221,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
             var camera = AddRow(screen, "Camera");
-            Assert.Same(camera, screen.View.MenuAddPanel.AnchorRow);
+            Assert.Same(camera, screen.View.MenuAddPanel.AnchorEntry);
             var middle = screen.Window.CenterOf(camera);
             Assert.Equal(pointer.Y, middle.Y, 1.5);
         }

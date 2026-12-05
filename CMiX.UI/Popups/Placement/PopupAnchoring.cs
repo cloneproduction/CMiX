@@ -336,7 +336,7 @@ namespace CMiX.UI.Popups.Placement
                 Math.Max(0, placement.PopupSize.Width - Shadow.Left - Shadow.Right),
                 Math.Max(0, placement.PopupSize.Height - Shadow.Top - Shadow.Bottom));
             var request = new PlacementRequest(frozenAnchor.Value, card, frozenBounds, PopupSide.Bottom, frozenGap, Margin,
-                AnchorRowOffset: RowOffset(popup?.Child, card), LockedSide: lockedSide, Alignment: AlignmentOf());
+                AnchorEntryOffset: EntryOffset(popup?.Child, card), LockedSide: lockedSide, Alignment: AlignmentOf());
             var result = PopupPlacement.Place(place, request);
             if (lockedSide == null && card.Height > 0)
                 lockedSide = result.Side;
@@ -390,11 +390,11 @@ namespace CMiX.UI.Popups.Placement
             return result with { Position = position };
         }
 
-        // A popup with no anchor opens at its placement target. A target row in a popup card gives a BesideRow anchor the width of that card.
+        // A popup with no anchor opens at its placement target. A target row in a popup card gives a BesideEntry anchor the width of that card.
         private PopupAnchor AnchorAtTarget(Control target)
         {
-            if (place == PopupPlace.BesideRow && CardAround(target) is { } card)
-                return PopupAnchor.Row(target, card);
+            if (place == PopupPlace.BesideEntry && CardAround(target) is { } card)
+                return PopupAnchor.Entry(target, card);
 
             return PopupAnchor.Button(target);
         }
@@ -471,24 +471,24 @@ namespace CMiX.UI.Popups.Placement
             return 0;
         }
 
-        // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideRow.
-        // The first row of a BesideRow card is a control with PopupPressDrag.IsRow or a search field. The other places have no anchor row.
-        private double RowOffset(Control? content, Size card)
+        // The distance from the top of the card to the anchor row: to its middle for UnderCursor, to the top of the first row for BesideEntry.
+        // The first row of a BesideEntry card is a control with PopupPressDrag.IsEntry or a search field. The other places have no anchor row.
+        private double EntryOffset(Control? content, Size card)
         {
             if (content == null || place is PopupPlace.UnderButton or PopupPlace.CenterOfWindow)
                 return 0;
 
-            if (place == PopupPlace.BesideRow)
+            if (place == PopupPlace.BesideEntry)
             {
-                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && (PopupPressDrag.GetIsRow(row) || row is TextBox));
+                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(row => row.IsVisible && (PopupPressDrag.GetIsEntry(row) || row is TextBox));
                 if (first?.TranslatePoint(default, content) is { } top)
                     return top.Y - Shadow.Top;
 
                 return 0;
             }
 
-            var anchorRow = anchor?.AnchorRow ?? MenuAnchor.RowIn(content);
-            if (anchorRow?.TranslatePoint(new Point(0, anchorRow.Bounds.Height / 2), content) is { } middle)
+            var anchorEntry = anchor?.AnchorEntry ?? MenuAnchor.EntryIn(content);
+            if (anchorEntry?.TranslatePoint(new Point(0, anchorEntry.Bounds.Height / 2), content) is { } middle)
                 return middle.Y - Shadow.Top;
 
             return card.Height / 2;
@@ -540,7 +540,7 @@ namespace CMiX.UI.Popups.Placement
             if (Last is { } result)
                 Publish(popupOf(), result);
 
-            PlaceAgainWhenTheRowMoved();
+            PlaceAgainWhenTheEntryMoved();
         }
 
         private void OnClosed(object? sender, EventArgs e)
@@ -589,15 +589,15 @@ namespace CMiX.UI.Popups.Placement
             followedChild = null;
         }
 
-        private void OnLayoutUpdated(object? sender, EventArgs e) => PlaceAgainWhenTheRowMoved();
+        private void OnLayoutUpdated(object? sender, EventArgs e) => PlaceAgainWhenTheEntryMoved();
 
         // The offset of the anchor row is known only after the content is arranged. A change of the offset places the popup again.
-        private void PlaceAgainWhenTheRowMoved()
+        private void PlaceAgainWhenTheEntryMoved()
         {
             if (used is not { } request || followed == null)
                 return;
 
-            if (RowOffset(followedChild, request.Card).Equals(request.AnchorRowOffset))
+            if (EntryOffset(followedChild, request.Card).Equals(request.AnchorEntryOffset))
                 return;
 
             PlaceAgain(followed);

@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests
 {
-    // The submenu of a context menu opens BesideRow: beside the card of the menu, with its first row at the height of its row.
+    // The submenu of a context menu opens BesideEntry: beside the card of the menu, with its first row at the height of its row.
     // A pick in the submenu closes the whole chain. A move into the submenu keeps the menu open.
     public class ContextMenuSubmenuTests
     {

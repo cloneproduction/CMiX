@@ -38,7 +38,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             var options = new PanelAddOptions(PanelAdd.Title) { ShowsTip = true };
-            addPanel.Open(PopupPlace.BesideRow, PopupAnchor.Row(row, row.Box), tree.GetAddGroups(node), options);
+            addPanel.Open(PopupPlace.BesideEntry, PopupAnchor.Entry(row, row.Box), tree.GetAddGroups(node), options);
             openedBesideTheCursor = addPanel.IsOpen;
         }
 

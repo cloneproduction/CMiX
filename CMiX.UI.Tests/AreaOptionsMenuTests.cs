@@ -44,7 +44,7 @@ namespace CMiX.UI.Tests
             return Assert.IsType<ContextMenu>(areas.Panel.OpenMenuOf(edge));
         }
 
-        private static void Click(ContextMenu menu, string id) => Click(MenuRows.ById(menu.ItemsSource!, id));
+        private static void Click(ContextMenu menu, string id) => Click(MenuEntries.ById(menu.ItemsSource!, id));
 
         // A left press in the middle of the host places the split of the split mode.
         private static void Place(Window window, Control host) => PointerInput.Click(window, PointerInput.CenterOf(window, host));
@@ -96,7 +96,7 @@ namespace CMiX.UI.Tests
             using var areas = Show();
             var edge = areas.EdgeOf(areas.Root);
             var first = Open(areas, areas.Root);
-            Assert.False(MenuRows.ById(first.ItemsSource!, AreaOptionsMenu.SplitHorizontalId).IsEnabled);
+            Assert.False(MenuEntries.ById(first.ItemsSource!, AreaOptionsMenu.SplitHorizontalId).IsEnabled);
             areas.MoveOver(areas.Tree);
 
             var second = Open(areas, areas.Root);
@@ -105,7 +105,7 @@ namespace CMiX.UI.Tests
             Assert.True(second.IsOpen);
             Assert.False(first.IsOpen);
             Assert.Same(areas.Tree, areas.Panel.AreaUnderPointer);
-            Assert.True(MenuRows.ById(second.ItemsSource!, AreaOptionsMenu.SplitHorizontalId).IsEnabled);
+            Assert.True(MenuEntries.ById(second.ItemsSource!, AreaOptionsMenu.SplitHorizontalId).IsEnabled);
             Assert.Null(edge.ContextMenu);
             second.Close();
         }
@@ -164,9 +164,9 @@ namespace CMiX.UI.Tests
                 rows.Select(row => row.Header));
             Assert.Equal(new[] { "area.split-vertical", "area.split-horizontal", "area.join-first", "area.join-second", "area.swap" },
                 rows.Select(MenuAnchor.GetId).OfType<string>());
-            Assert.Equal("Join Right", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
-            Assert.Equal("Join Left", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
-            Assert.True(MenuAnchor.GetIsAnchor(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId)));
+            Assert.Equal("Join Right", MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
+            Assert.Equal("Join Left", MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
+            Assert.True(MenuAnchor.GetIsAnchor(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId)));
         }
 
         private static string?[] IconKeysOf(System.Collections.IEnumerable rows) =>
@@ -183,7 +183,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_AVerticalSplit_GivesTheJoinRowsTheUpAndDownIcons()
+        public void Open_AVerticalSplit_GivesTheJoinEntriesTheUpAndDownIcons()
         {
             using var areas = Show();
 
@@ -209,26 +209,26 @@ namespace CMiX.UI.Tests
 
             var menu = Open(areas, areas.Inner);
 
-            Assert.Equal("Join Down", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
-            Assert.Equal("Join Up", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
-            Assert.Equal("Swap Areas", MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SwapId).Header);
+            Assert.Equal("Join Down", MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).Header);
+            Assert.Equal("Join Up", MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.JoinSecondId).Header);
+            Assert.Equal("Swap Areas", MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.SwapId).Header);
         }
 
         [AvaloniaFact]
-        public void Open_WithNoAreaUnderThePointer_DisablesTheSplitRows()
+        public void Open_WithNoAreaUnderThePointer_DisablesTheSplitEntries()
         {
             using var areas = Show();
 
             var menu = Open(areas, areas.Root);
 
             Assert.Null(areas.Panel.AreaUnderPointer);
-            Assert.False(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId).IsEnabled);
-            Assert.False(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitHorizontalId).IsEnabled);
-            Assert.True(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).IsEnabled);
+            Assert.False(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId).IsEnabled);
+            Assert.False(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.SplitHorizontalId).IsEnabled);
+            Assert.True(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.JoinFirstId).IsEnabled);
         }
 
         [AvaloniaFact]
-        public void Open_AfterThePointerWasOverAnArea_EnablesTheSplitRows()
+        public void Open_AfterThePointerWasOverAnArea_EnablesTheSplitEntries()
         {
             using var areas = Show();
             areas.MoveOver(areas.Inspector);
@@ -236,8 +236,8 @@ namespace CMiX.UI.Tests
             var menu = Open(areas, areas.Root);
 
             Assert.Same(areas.Inspector, areas.Panel.AreaUnderPointer);
-            Assert.True(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId).IsEnabled);
-            Assert.True(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.SplitHorizontalId).IsEnabled);
+            Assert.True(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.SplitVerticalId).IsEnabled);
+            Assert.True(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.SplitHorizontalId).IsEnabled);
         }
 
         [AvaloniaFact]
@@ -336,15 +336,15 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Open_TheMenuOfAnEdge_MarksTheJoinRowsAsRowsThatReplaceData()
+        public void Open_TheMenuOfAnEdge_MarksTheJoinEntriesAsRowsThatReplaceData()
         {
             using var areas = Show();
 
             var menu = Open(areas, areas.Root);
 
-            Assert.True(MenuAnchor.GetReplacesData(MenuRows.ById(menu.ItemsSource!, AreaOptionsMenu.JoinFirstId)));
-            Assert.True(MenuAnchor.GetReplacesData(MenuRows.ById(menu.ItemsSource!, AreaOptionsMenu.JoinSecondId)));
-            Assert.False(MenuAnchor.GetReplacesData(MenuRows.ById(menu.ItemsSource!, AreaOptionsMenu.SwapId)));
+            Assert.True(MenuAnchor.GetReplacesData(MenuEntries.ById(menu.ItemsSource!, AreaOptionsMenu.JoinFirstId)));
+            Assert.True(MenuAnchor.GetReplacesData(MenuEntries.ById(menu.ItemsSource!, AreaOptionsMenu.JoinSecondId)));
+            Assert.False(MenuAnchor.GetReplacesData(MenuEntries.ById(menu.ItemsSource!, AreaOptionsMenu.SwapId)));
         }
 
         private static ContextMenu OpenArea(AreaScreen areas, AreaLeaf leaf) =>
@@ -374,7 +374,7 @@ namespace CMiX.UI.Tests
 
             var menu = OpenArea(areas, areas.Inspector);
 
-            Assert.Equal(gesture, MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.MaximizeId).InputGesture);
+            Assert.Equal(gesture, MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.MaximizeId).InputGesture);
         }
 
         [AvaloniaFact]
@@ -463,7 +463,7 @@ namespace CMiX.UI.Tests
 
             var menu = AreaOptionsMenu.BuildForArea(panel, leaf, panel.HostOf(leaf)!);
 
-            Assert.False(MenuRows.ById(menu.ItemsSource!,AreaOptionsMenu.CloseId).IsEnabled);
+            Assert.False(MenuEntries.ById(menu.ItemsSource!,AreaOptionsMenu.CloseId).IsEnabled);
         }
 
         [AvaloniaFact]
@@ -490,11 +490,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void AreaRows_AnArea_ReturnsTheRowsWithTheirIds()
+        public void AreaEntries_AnArea_ReturnsTheRowsWithTheirIds()
         {
             using var areas = Show();
 
-            var rows = AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector);
+            var rows = AreaOptionsMenu.AreaEntries(areas.Panel, areas.Inspector);
 
             Assert.Equal(new object?[] { "Vertical Split", "Horizontal Split", "-", "Toggle Maximize Area", "Close Area" },
                 rows.Select(row => row.Header));
@@ -503,11 +503,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void AreaRows_VerticalSplitClicked_SplitsThatArea()
+        public void AreaEntries_VerticalSplitClicked_SplitsThatArea()
         {
             using var areas = Show();
 
-            Click(MenuRows.ById(AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitVerticalId));
+            Click(MenuEntries.ById(AreaOptionsMenu.AreaEntries(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitVerticalId));
             Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
@@ -516,11 +516,11 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void AreaRows_HorizontalSplitClicked_SplitsThatAreaTopToBottom()
+        public void AreaEntries_HorizontalSplitClicked_SplitsThatAreaTopToBottom()
         {
             using var areas = Show();
 
-            Click(MenuRows.ById(AreaOptionsMenu.AreaRows(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitHorizontalId));
+            Click(MenuEntries.ById(AreaOptionsMenu.AreaEntries(areas.Panel, areas.Inspector), AreaOptionsMenu.SplitHorizontalId));
             Place(areas.Window, areas.HostOf(areas.Inspector));
 
             var split = Assert.IsType<AreaSplit>(areas.Inner.First);
@@ -528,38 +528,38 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void AreaRows_ToggleMaximizeClicked_MaximizesThatArea()
+        public void AreaEntries_ToggleMaximizeClicked_MaximizesThatArea()
         {
             using var areas = Show();
 
-            Click(MenuRows.ById(AreaOptionsMenu.AreaRows(areas.Panel, areas.Tabs), AreaOptionsMenu.MaximizeId));
+            Click(MenuEntries.ById(AreaOptionsMenu.AreaEntries(areas.Panel, areas.Tabs), AreaOptionsMenu.MaximizeId));
 
             Assert.Same(areas.Tabs, areas.Areas.Maximized);
         }
 
         [AvaloniaFact]
-        public void AreaRows_CloseClicked_KeepsTheOtherArea()
+        public void AreaEntries_CloseClicked_KeepsTheOtherArea()
         {
             using var areas = Show();
             var root = areas.Root;
 
-            Click(MenuRows.ById(AreaOptionsMenu.AreaRows(areas.Panel, areas.Tabs), AreaOptionsMenu.CloseId));
+            Click(MenuEntries.ById(AreaOptionsMenu.AreaEntries(areas.Panel, areas.Tabs), AreaOptionsMenu.CloseId));
 
             Assert.Same(areas.Inspector, root.Second);
         }
 
         [AvaloniaFact]
-        public void AreaRows_OnASingleRootArea_DisablesCloseAndSplits()
+        public void AreaEntries_OnASingleRootArea_DisablesCloseAndSplits()
         {
             var leaf = new AreaLeaf("Tree");
             var tree = new AreaTree(leaf);
             var panel = new PanelAreas { Tree = tree };
             var window = TestWindow.Show(panel, WindowHeight, WindowHeight);
             TestWindow.Render();
-            var rows = AreaOptionsMenu.AreaRows(panel, leaf);
+            var rows = AreaOptionsMenu.AreaEntries(panel, leaf);
 
-            Assert.False(MenuRows.ById(rows, AreaOptionsMenu.CloseId).IsEnabled);
-            Click(MenuRows.ById(rows, AreaOptionsMenu.SplitHorizontalId));
+            Assert.False(MenuEntries.ById(rows, AreaOptionsMenu.CloseId).IsEnabled);
+            Click(MenuEntries.ById(rows, AreaOptionsMenu.SplitHorizontalId));
             Place(window, panel.HostOf(leaf)!);
 
             var split = Assert.IsType<AreaSplit>(tree.Root);

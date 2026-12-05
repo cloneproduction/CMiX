@@ -52,11 +52,11 @@ namespace CMiX.UI.Tests
             var parent = new StackPanel { Children = { owner } };
             var window = new Window { Content = parent, Width = 400, Height = 300 };
             var shown = new Shown(window, owner, menu);
-            parent.AddHandler(ContextMenuTitled.RowsRequestedEvent, (_, e) =>
+            parent.AddHandler(ContextMenuTitled.EntriesRequestedEvent, (_, e) =>
             {
                 shown.Requests++;
                 e.AddLine();
-                e.AddRow(new MenuItem { Header = "Extra" });
+                e.Add(new MenuItem { Header = "Extra" });
             });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -200,7 +200,7 @@ namespace CMiX.UI.Tests
             Assert.True(MenuAnchor.GetIsAnchor(two));
             Assert.False(MenuAnchor.GetIsAnchor(one));
             var frame = menu.GetVisualDescendants().OfType<PopupFrame>().Single();
-            Assert.Same(two, MenuAnchor.RowIn(frame));
+            Assert.Same(two, MenuAnchor.EntryIn(frame));
             menu.Close();
             window.Close();
         }
@@ -345,7 +345,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void ContextRequest_FromAKey_PutsTheAnchorRowOnTheMiddleOfTheFocusedControl()
+        public void ContextRequest_FromAKey_PutsTheAnchorEntryOnTheMiddleOfTheFocusedControl()
         {
             var (window, owner) = ShowWideOwner();
             var builder = new ContextMenuTitled(owner, "test", () => "Owner");

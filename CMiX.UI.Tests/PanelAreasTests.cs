@@ -519,7 +519,7 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void RightClick_AnAreaWithNoMenu_OpensTheAreaMenuWithItsAnchorRowOnThePointer()
+        public void RightClick_AnAreaWithNoMenu_OpensTheAreaMenuWithItsAnchorEntryOnThePointer()
         {
             using var shown = ShowWithPointer();
             var host = shown.HostOf(shown.Inspector);

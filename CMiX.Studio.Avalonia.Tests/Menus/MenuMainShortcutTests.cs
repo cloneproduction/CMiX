@@ -18,7 +18,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             TestServiceProviderFactory.Pump();
-            var rowItem = MenuMainRows.OpenRow(window, top, row);
+            var rowItem = MenuMainEntries.OpenEntry(window, top, row);
             return (rowItem.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_InputGestureText"), viewModel);
         }
 

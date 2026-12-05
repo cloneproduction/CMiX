@@ -59,7 +59,7 @@ namespace CMiX.UI.Popups.Placement
         public static PlacementResult Place(PopupPlace place, PlacementRequest request) => place switch
         {
             PopupPlace.UnderButton => PlaceUnderButton(request),
-            PopupPlace.BesideRow => PlaceBesideRow(request),
+            PopupPlace.BesideEntry => PlaceBesideEntry(request),
             PopupPlace.CenterOfWindow => PlaceCenterOfWindow(request),
             _ => PlaceUnderCursor(request),
         };
@@ -67,7 +67,7 @@ namespace CMiX.UI.Popups.Placement
         // The anchor is the window. The middle of the card goes on the middle of the window, as UnderCursor with the middle of the card
         // as the anchor row.
         private static PlacementResult PlaceCenterOfWindow(PlacementRequest request) =>
-            PlaceUnderCursor(request with { AnchorRowOffset = Math.Min(request.Card.Height, InnerHeight(request)) / 2 });
+            PlaceUnderCursor(request with { AnchorEntryOffset = Math.Min(request.Card.Height, InnerHeight(request)) / 2 });
 
         // The middle of the anchor row goes on the point, the card is centered on it, then slides into the bounds. It never flips.
         // A point in the margin keeps the card on the point, so the cursor stays inside the card.
@@ -80,7 +80,7 @@ namespace CMiX.UI.Popups.Placement
             var height = Math.Min(card.Height, maxHeight);
 
             var x = Limit(point.X - card.Width / 2, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
-            var y = Limit(point.Y - request.AnchorRowOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
+            var y = Limit(point.Y - request.AnchorEntryOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
             x = KeepOnPoint(x, card.Width, point.X, bounds.Left, bounds.Right);
             y = KeepOnPoint(y, height, point.Y, bounds.Top, bounds.Bottom);
             return new PlacementResult(new Point(x, y), PopupSide.Bottom, 0, false, maxHeight);
@@ -135,7 +135,7 @@ namespace CMiX.UI.Popups.Placement
 
         // On the right of the row, or on the left when there is no room on the right and more on the left. The card slides vertically.
         // The top of the first row of the card lines up with the top of the row. The tip points at the middle of the row.
-        private static PlacementResult PlaceBesideRow(PlacementRequest request)
+        private static PlacementResult PlaceBesideEntry(PlacementRequest request)
         {
             var side = PopupSide.Right;
             if (request.LockedSide is PopupSide.Left or PopupSide.Right)
@@ -157,7 +157,7 @@ namespace CMiX.UI.Popups.Placement
             if (side == PopupSide.Left)
                 x = anchor.Left - request.Gap - card.Width;
             x = Limit(x, bounds.Left + request.Margin, bounds.Right - request.Margin - card.Width);
-            var y = Limit(anchor.Top - request.AnchorRowOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
+            var y = Limit(anchor.Top - request.AnchorEntryOffset, bounds.Top + request.Margin, bounds.Bottom - request.Margin - height);
             var tip = TipAt(anchor.Center.Y - y, height, request.TipInset);
 
             return new PlacementResult(new Point(x, y), side, tip, side != PopupSide.Right, maxHeight);

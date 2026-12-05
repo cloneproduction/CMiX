@@ -198,7 +198,7 @@ namespace CMiX.UI.Tests
             Dispatcher.UIThread.RunJobs();
 
             var flyout = new Flyout { Content = new Border { Width = 300, Height = 400, Background = Avalonia.Media.Brushes.Gray } };
-            PopupAnchoring.Use(flyout, PopupPlace.BesideRow, PopupAnchor.Row(addRow, card));
+            PopupAnchoring.Use(flyout, PopupPlace.BesideEntry, PopupAnchor.Entry(addRow, card));
             flyout.ShowAt(addRow);
             Dispatcher.UIThread.RunJobs();
             return new FlyoutScreen { Window = window, Menu = menu, AddRow = addRow, RenameRow = renameRow, Flyout = flyout };

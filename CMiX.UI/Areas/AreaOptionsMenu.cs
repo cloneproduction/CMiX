@@ -30,7 +30,7 @@ namespace CMiX.UI.Areas
         internal static void AttachToHost(PanelAreas panel, AreaLeaf leaf, Border host)
         {
             host.AddHandler(Control.ContextRequestedEvent, (s, e) => OpenOnRequest(panel, host, e, () => BuildForArea(panel, leaf, host)));
-            host.AddHandler(ContextMenuTitled.RowsRequestedEvent, (s, e) => AddAreaEntry(panel, host, leaf, e));
+            host.AddHandler(ContextMenuTitled.EntriesRequestedEvent, (s, e) => AddAreaEntry(panel, host, leaf, e));
         }
 
         // A right click on the edge opens the Area menu of the edge.
@@ -60,7 +60,7 @@ namespace CMiX.UI.Areas
 
         // A menu of a control inside the area gets, each time it opens, a line and the Area row with the rows of the area.
         // The Area menu of the host has these rows already.
-        private static void AddAreaEntry(PanelAreas panel, Border host, AreaLeaf leaf, MenuRowsRequestedEventArgs e)
+        private static void AddAreaEntry(PanelAreas panel, Border host, AreaLeaf leaf, MenuEntriesRequestedEventArgs e)
         {
             if (panel.Tree == null || e.Source == host)
             {
@@ -68,9 +68,9 @@ namespace CMiX.UI.Areas
             }
 
             e.AddLine();
-            var entry = new MenuItem { Header = Title, ItemsSource = AreaRows(panel, leaf) };
+            var entry = new MenuItem { Header = Title, ItemsSource = AreaEntries(panel, leaf) };
             MenuAnchor.SetId(entry, EntryId);
-            e.AddRow(entry);
+            e.Add(entry);
             e.Handled = true;
         }
 
@@ -79,11 +79,11 @@ namespace CMiX.UI.Areas
         {
             var tree = TreeOf(panel);
             var builder = new ContextMenuTitled(edge, MenuKey, () => Title, SplitVerticalId);
-            AddRows(builder, SplitRows(panel, panel.AreaUnderPointer));
+            AddEntries(builder, SplitEntries(panel, panel.AreaUnderPointer));
             builder.Line();
             // A join removes an area, as Close Area does.
-            MenuAnchor.SetReplacesData(builder.Action(JoinFirstId, JoinRow(JoinFirstId, tree, split, AreaSide.First)), true);
-            MenuAnchor.SetReplacesData(builder.Action(JoinSecondId, JoinRow(JoinSecondId, tree, split, AreaSide.Second)), true);
+            MenuAnchor.SetReplacesData(builder.Action(JoinFirstId, JoinEntry(JoinFirstId, tree, split, AreaSide.First)), true);
+            MenuAnchor.SetReplacesData(builder.Action(JoinSecondId, JoinEntry(JoinSecondId, tree, split, AreaSide.Second)), true);
             builder.Action(SwapId, Row(SwapId, "Swap Areas", "Swap", () => tree.SwapAreas(split)));
             return builder.Build();
         }
@@ -92,15 +92,15 @@ namespace CMiX.UI.Areas
         internal static ContextMenu BuildForArea(PanelAreas panel, AreaLeaf area, Control owner)
         {
             var builder = new ContextMenuTitled(owner, MenuKey, () => Title, SplitVerticalId);
-            AddRows(builder, AreaRows(panel, area));
+            AddEntries(builder, AreaEntries(panel, area));
             return builder.Build();
         }
 
         // The rows of one area, with their ids. A row with the header of a line is a line. The split rows split this area.
-        internal static List<MenuItem> AreaRows(PanelAreas panel, AreaLeaf area)
+        internal static List<MenuItem> AreaEntries(PanelAreas panel, AreaLeaf area)
         {
             var tree = TreeOf(panel);
-            var rows = SplitRows(panel, area);
+            var rows = SplitEntries(panel, area);
             rows.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
             var maximize = Row(MaximizeId, "Toggle Maximize Area", "Maximize", () => tree.ToggleMaximizeArea(area));
             maximize.InputGesture = panel.MaximizeGesture;
@@ -112,7 +112,7 @@ namespace CMiX.UI.Areas
             return rows;
         }
 
-        private static void AddRows(ContextMenuTitled builder, List<MenuItem> rows)
+        private static void AddEntries(ContextMenuTitled builder, List<MenuItem> rows)
         {
             foreach (var row in rows)
             {
@@ -146,7 +146,7 @@ namespace CMiX.UI.Areas
         }
 
         // A Vertical Split makes a vertical edge: the two areas stack side by side. A split row starts the split mode, and a left press places the split.
-        private static List<MenuItem> SplitRows(PanelAreas panel, AreaLeaf? target)
+        private static List<MenuItem> SplitEntries(PanelAreas panel, AreaLeaf? target)
         {
             var canSplit = CanSplit(panel, target);
             var splitVertical = Row(SplitVerticalId, "Vertical Split", "SplitVertical", () => panel.StartSplit(target!, SplitDirection.Horizontal));
@@ -157,7 +157,7 @@ namespace CMiX.UI.Areas
         }
 
         // The header "Join Left" has the icon key "JoinLeft".
-        private static MenuItem JoinRow(string id, AreaTree tree, AreaSplit split, AreaSide keep)
+        private static MenuItem JoinEntry(string id, AreaTree tree, AreaSplit split, AreaSide keep)
         {
             var side = JoinSide(split, keep);
             return Row(id, "Join " + side, "Join" + side, () => tree.JoinArea(split, keep));

@@ -8,7 +8,7 @@ namespace CMiX.UI.Popups.Placement
     {
         UnderCursor,
         UnderButton,
-        BesideRow,
+        BesideEntry,
         CenterOfWindow,
     }
 }

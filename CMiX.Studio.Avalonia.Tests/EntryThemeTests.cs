@@ -12,8 +12,8 @@ using CMiX.Studio.Avalonia.Views.Controls.Composable;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // A row of a popup says that it is a row: its theme derives from Entry, and a theme of its BasedOn chain sets PopupPressDrag.IsRow.
-    // PopupPressDrag picks only such a row on the release, and PopupAnchoring puts a BesideRow card at the first one.
+    // A row of a popup says that it is a row: its theme derives from Entry, and a theme of its BasedOn chain sets PopupPressDrag.IsEntry.
+    // PopupPressDrag picks only such a row on the release, and PopupAnchoring puts a BesideEntry card at the first one.
     public class EntryThemeTests
     {
         // The start of the key of every theme of a row kind that a popup holds.
@@ -37,9 +37,9 @@ namespace CMiX.Studio.Avalonia.Tests
         private static readonly Regex BasedOn = new(@"\bBasedOn\s*=\s*""([^""]*)""", RegexOptions.Compiled);
         private static readonly Regex TypeKey = new(@"^\{x:Type\s+(?:\w+:)?(\w+)\s*\}$", RegexOptions.Compiled);
         private static readonly Regex ResourceKey = new(@"^\{\s*(?:StaticResource|DynamicResource)\s+(.+)\}$", RegexOptions.Compiled);
-        private static readonly Regex SetsIsRow = new(@"Property\s*=\s*""ui:PopupPressDrag\.IsRow""\s+Value\s*=\s*""True""", RegexOptions.Compiled);
+        private static readonly Regex SetsIsEntry = new(@"Property\s*=\s*""ui:PopupPressDrag\.IsEntry""\s+Value\s*=\s*""True""", RegexOptions.Compiled);
 
-        private sealed record ThemeEntry(string Key, string? BasedOn, bool SetsIsRow);
+        private sealed record ThemeEntry(string Key, string? BasedOn, bool SetsIsEntry);
 
         // A key of a type, {x:Type ComboBoxItem}, is the name of the type.
         private static string Keyname(string key)
@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Tests
                     }
 
                     var basedOn = BasedOn.Match(match.Groups[1].Value);
-                    themes.Add(new ThemeEntry(Keyname(key.Groups[1].Value), basedOn.Success ? BasedOnname(basedOn.Groups[1].Value) : null, SetsIsRow.IsMatch(body)));
+                    themes.Add(new ThemeEntry(Keyname(key.Groups[1].Value), basedOn.Success ? BasedOnname(basedOn.Groups[1].Value) : null, SetsIsEntry.IsMatch(body)));
                 }
             }
 
@@ -90,39 +90,39 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private static bool IsRowKind(string key) => RowKinds.Any(kind => key.StartsWith(kind, StringComparison.Ordinal));
 
-        // The theme derives from Entry or EntryWithContent, and a theme of its chain sets IsRow.
-        private static bool IsRow(ThemeEntry theme, IReadOnlyDictionary<string, ThemeEntry> byKey)
+        // The theme derives from Entry or EntryWithContent, and a theme of its chain sets IsEntry.
+        private static bool IsEntry(ThemeEntry theme, IReadOnlyDictionary<string, ThemeEntry> byKey)
         {
-            var setsIsRow = false;
+            var setsIsEntry = false;
             var reachesRoot = false;
             var current = theme;
             var seen = new HashSet<string>();
             while (current != null && seen.Add(current.Key))
             {
-                setsIsRow |= current.SetsIsRow;
+                setsIsEntry |= current.SetsIsEntry;
                 if (EntryRoots.Contains(current.Key))
                     reachesRoot = true;
 
                 current = current.BasedOn != null && byKey.TryGetValue(current.BasedOn, out var next) ? next : null;
             }
 
-            return reachesRoot && setsIsRow;
+            return reachesRoot && setsIsEntry;
         }
 
         private static List<string> Breaks()
         {
             var themes = Themes();
             var byKey = themes.GroupBy(theme => theme.Key).ToDictionary(group => group.Key, group => group.First());
-            return themes.Where(theme => IsRowKind(theme.Key) && !IsRow(theme, byKey)).Select(theme => theme.Key).Distinct().ToList();
+            return themes.Where(theme => IsRowKind(theme.Key) && !IsEntry(theme, byKey)).Select(theme => theme.Key).Distinct().ToList();
         }
 
         [Fact]
-        public void ControlTheme_EveryRowOfAPopup_DerivesFromEntryAndSetsIsRow()
+        public void ControlTheme_EveryRowOfAPopup_DerivesFromEntryAndSetsIsEntry()
         {
             var allowed = Allowed.Select(entry => entry.Key).ToHashSet();
             var breaks = Breaks().Where(key => !allowed.Contains(key)).ToList();
 
-            Assert.True(breaks.Count == 0, "These row themes do not derive from Entry or set no PopupPressDrag.IsRow: " + string.Join(", ", breaks));
+            Assert.True(breaks.Count == 0, "These row themes do not derive from Entry or set no PopupPressDrag.IsEntry: " + string.Join(", ", breaks));
         }
 
         [Fact]

@@ -173,13 +173,13 @@ A control never sets the space around itself. Its parent sets it.
     button and the popup never covers it.
   - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu, Shift+A or Resolve Sync.
     The row used last is under the pointer. A row that replaces data (`MenuAnchor.ReplacesData`) is never under it.
-  - `BesideRow`: beside the row that opens it, as a submenu or the Add panel of a row.
+  - `BesideEntry`: beside the row that opens it, as a submenu or the Add panel of a row.
   - `CenterOfWindow`: a popup in the middle of the window, as the About screen. A press outside closes it and does nothing else.
 - A new place is a question for the owner.
 - The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
   and the close rule (`PopupClose`). Never a `Placement` or an offset on a popup.
 - A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. A press opens, a release after a move
-  picks, a click keeps the popup open. A row of a popup uses `RowItem` (it sets `PopupPressDrag.IsRow`). A tooltip closes
+  picks, a click keeps the popup open. A row of a popup uses `RowItem` (it sets `PopupPressDrag.IsEntry`). A tooltip closes
   when the pointer enters it. `PressReleaseTests` keeps it so.
 - A toggle that opens a dropdown is a `ToggleButtonPopup`. Its content is `PopupContent`; the width (`PopupWidth.MatchesButton`),
   the alignment (`PopupAnchoring.Alignment`), the title (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the

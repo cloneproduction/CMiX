@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
             if (row == null)
                 return "the popup has no row away from the press";
 
-            PopupMouse.ClickRow(row);
+            PopupMouse.ClickEntry(row);
             if (!shown.Picked())
                 return "the click on the row does not pick it";
             return null;
@@ -422,7 +422,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             window.Settle();
-            var edit = MenuMainRows.TopItem(window, "Edit");
+            var edit = MenuMainEntries.TopItem(window, "Edit");
             var settings = edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Settings");
             closes.Add(edit.Close);
 

@@ -48,8 +48,8 @@ namespace CMiX.UI.Tests
             var row = Row(theme);
             TestWindow.Show(row, 300, 100);
 
-            Assert.True(PopupPressDrag.GetIsRow(row));
-            Assert.DoesNotContain(row.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsRow);
+            Assert.True(PopupPressDrag.GetIsEntry(row));
+            Assert.DoesNotContain(row.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsEntry);
         }
 
         // ButtonItem, ComboBoxItem and ContentControlEntry use the one template of EntryWithContent.

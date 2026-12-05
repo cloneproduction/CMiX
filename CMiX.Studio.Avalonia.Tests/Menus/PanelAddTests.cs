@@ -64,7 +64,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         // Beside the anchor with a tip, as Ctrl+Right opens it beside a row of the tree. The anchor is its own card.
         private static void OpenBeside(Shown setup, string? title = null, TreeNode? node = null)
         {
-            Open(setup, PopupPlace.BesideRow, PopupAnchor.Row(setup.Anchor, setup.Anchor), new PanelAddOptions(title) { ShowsTip = true }, node);
+            Open(setup, PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), new PanelAddOptions(title) { ShowsTip = true }, node);
         }
 
         private static void Open(Shown setup, PopupPlace place, PopupAnchor anchor, PanelAddOptions options, TreeNode? node = null)
@@ -144,7 +144,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var setup = Show();
 
-            Open(setup, PopupPlace.BesideRow, PopupAnchor.Row(setup.Anchor, setup.Anchor), new PanelAddOptions(null));
+            Open(setup, PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), new PanelAddOptions(null));
 
             Assert.False(setup.Panel.Card.ShowsTip);
             Assert.Equal(40 + 80, BoxOf(setup).X, 0.51);
@@ -221,7 +221,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         {
             var setup = Show();
 
-            setup.Panel.Open(PopupPlace.BesideRow, PopupAnchor.Row(setup.Anchor, setup.Anchor), Array.Empty<TreeAddGroup>(), new PanelAddOptions(null));
+            setup.Panel.Open(PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), Array.Empty<TreeAddGroup>(), new PanelAddOptions(null));
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(setup.Panel.IsOpen);
@@ -272,13 +272,13 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void AnchorRow_BeforeAndAfterAPick_IsTheSearchFieldThenThePickedRow()
+        public void AnchorEntry_BeforeAndAfterAPick_IsTheSearchFieldThenThePickedRow()
         {
             var setup = Show();
             OpenUnderCursor(setup);
             var search = setup.Panel.List.GetVisualDescendants().OfType<Control>().First(control => control.Name == "PART_Search");
 
-            Assert.Same(search, setup.Panel.AnchorRow);
+            Assert.Same(search, setup.Panel.AnchorEntry);
             Assert.True(MenuAnchor.GetIsAnchor(search));
 
             var index = setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera");
@@ -287,7 +287,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             OpenUnderCursor(setup);
 
             var camera = setup.Panel.List.RowVisuals[setup.Panel.List.VisibleTexts.ToList().IndexOf("Camera")];
-            Assert.Same(camera, setup.Panel.AnchorRow);
+            Assert.Same(camera, setup.Panel.AnchorEntry);
             Assert.True(MenuAnchor.GetIsAnchor(camera));
             Assert.False(MenuAnchor.GetIsAnchor(search));
         }
