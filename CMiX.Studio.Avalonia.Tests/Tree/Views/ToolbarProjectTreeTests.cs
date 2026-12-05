@@ -19,6 +19,7 @@ using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;

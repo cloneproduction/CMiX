@@ -35,6 +35,7 @@ using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Wheel;

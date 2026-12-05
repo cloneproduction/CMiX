@@ -8,7 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // Gives a control the place of its tooltip when it gets a tip (the rule is in docs/DEVELOPMENT.md).
     public static class ToolTipDefaults

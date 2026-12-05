@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using Xunit;
 

@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Areas

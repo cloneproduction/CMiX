@@ -9,6 +9,7 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.Menus
 {

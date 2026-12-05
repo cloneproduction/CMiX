@@ -9,6 +9,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views

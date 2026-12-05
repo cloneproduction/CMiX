@@ -3,7 +3,7 @@
 
 using Avalonia;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // The width options of a popup at a place. Set them on the Popup, the ContextMenu or the flyout that PopupAnchoring.Use gets.
     // PopupAnchoring gives the visible card its width:

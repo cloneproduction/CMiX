@@ -18,7 +18,7 @@ using CMiX.UI.Themes;
 using CMiX.UI.VisualTree;
 using PositionerAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // Puts a tooltip, a popup or a context menu where PopupPlacement says (the rule is in docs/DEVELOPMENT.md).
     public sealed class PopupAnchoring

@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Xunit;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests

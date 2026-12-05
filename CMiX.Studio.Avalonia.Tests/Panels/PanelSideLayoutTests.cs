@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.Themes;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -174,7 +175,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             Assert.Equal("Tree", ToolTip.GetTip(picker));
             Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(picker));
-            Assert.Equal(CMiX.UI.Popups.PopupSide.Bottom, CMiX.UI.Popups.ToolTipDefaults.GetSide(picker));
+            Assert.Equal(CMiX.UI.Popups.Placement.PopupSide.Bottom, CMiX.UI.Popups.Placement.ToolTipDefaults.GetSide(picker));
 
             TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Assets, PanelSidePosition.Left);
             Assert.Equal("Assets", ToolTip.GetTip(picker));

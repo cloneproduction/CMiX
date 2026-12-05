@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.Popups
 {

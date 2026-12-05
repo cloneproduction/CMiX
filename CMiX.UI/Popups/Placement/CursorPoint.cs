@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // The point of a popup that opens under the cursor, in the coordinates of the window of the reference control.
     // Give the point to PopupAnchor.Point.

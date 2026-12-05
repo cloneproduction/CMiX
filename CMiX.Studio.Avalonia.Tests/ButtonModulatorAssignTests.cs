@@ -18,6 +18,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -167,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests
             var (_, _, inner) = ShowForTooltip();
 
             Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(inner));
-            Assert.Equal(CMiX.UI.Popups.PopupSide.Bottom, CMiX.UI.Popups.ToolTipDefaults.GetSide(inner));
+            Assert.Equal(CMiX.UI.Popups.Placement.PopupSide.Bottom, CMiX.UI.Popups.Placement.ToolTipDefaults.GetSide(inner));
         }
 
         [Fact]

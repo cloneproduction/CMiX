@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Dialogs

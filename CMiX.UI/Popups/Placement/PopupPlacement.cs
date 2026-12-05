@@ -4,7 +4,7 @@
 using System;
 using Avalonia;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // The one rule that places a card next to an anchor, for the tooltips and the panels. It has no UI in it, so a test can check numbers.
     // The card goes on the wanted side, Gap away from the anchor. When it does not fit there it goes on the opposite side. When it fits on

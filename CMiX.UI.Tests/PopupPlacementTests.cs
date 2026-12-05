@@ -1,5 +1,6 @@
 using Avalonia;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using Xunit;
 
 namespace CMiX.UI.Tests

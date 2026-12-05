@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Popups;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

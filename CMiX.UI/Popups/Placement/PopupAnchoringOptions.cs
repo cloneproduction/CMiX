@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // The attached properties of PopupAnchoring. The XAML and the code use them through PopupAnchoring.
     internal static class PopupAnchoringOptions

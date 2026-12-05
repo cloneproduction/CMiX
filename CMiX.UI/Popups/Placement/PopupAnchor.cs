@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // What a popup opens at: a point, a button, or a row of a card. PopupAnchoring reads the rectangle once, when the popup opens.
     // The rectangle is in the coordinates of the window, in device independent pixels.

@@ -3,7 +3,7 @@
 
 using Avalonia;
 
-namespace CMiX.UI.Popups
+namespace CMiX.UI.Popups.Placement
 {
     // What the rule needs to place a card, in the coordinates of the window, in device independent pixels.
     internal readonly record struct PlacementRequest(
