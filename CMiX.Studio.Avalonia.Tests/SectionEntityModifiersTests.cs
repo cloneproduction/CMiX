@@ -92,6 +92,23 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
+        public void Press_TheAddToggle_PutsTheSearchFieldUnderThePress()
+        {
+            var (_, section, add, popup) = Show();
+            var window = (Window)TopLevel.GetTopLevel(section)!;
+            // The toggle moves down, so the top of the window does not push the menu down.
+            window.Padding = new Thickness(0, window.Bounds.Height / 2, 0, 0);
+            Dispatcher.UIThread.RunJobs();
+
+            var press = PressTheAddToggle(section, add);
+
+            var menu = popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List;
+            var search = RectIn(window, menu.SearchField);
+            Assert.InRange(search.Center.Y, press.Y - search.Height / 2, press.Y + search.Height / 2);
+            Assert.InRange(press.X, search.Left, search.Right);
+        }
+
+        [AvaloniaFact]
         public void Press_TheAddToggle_ShowsNoFrameWiderThanTheAddMenu()
         {
             var (_, section, add, popup) = Show();

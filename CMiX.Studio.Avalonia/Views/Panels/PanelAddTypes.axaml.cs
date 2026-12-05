@@ -10,6 +10,7 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Panels
 {
@@ -48,6 +49,7 @@ namespace CMiX.Studio.Avalonia.Views.Panels
             list.KindIconKey = PanelAdd.IconKeyOf;
             list.KindBrush = BrushOf;
             list.Picked += OnPicked;
+            MenuAnchor.SetIsAnchor(list.SearchField, true);
         }
 
         // For the tests.

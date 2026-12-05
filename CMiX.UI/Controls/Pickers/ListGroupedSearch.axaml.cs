@@ -148,6 +148,9 @@ namespace CMiX.UI.Controls.Pickers
 
         public IReadOnlyList<ContentControl> EntryVisuals => entries.Select(entry => entry.Visual).ToList();
 
+        // The list keeps the search field while it builds its entries again, so a mark on it holds.
+        public Control SearchField => PART_Search;
+
         // The card that opens beside a group entry. A test reads it.
         internal ListGroupedSearchCard Card => card;
 

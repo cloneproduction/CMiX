@@ -87,7 +87,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             }
         }
 
-        private Control? SearchField => list.FindControl<Control>("PART_Search");
+        private Control SearchField => list.SearchField;
 
         // The entries are new each time the list shows, so the anchor is marked again then.
         private void MarkAnchor()
