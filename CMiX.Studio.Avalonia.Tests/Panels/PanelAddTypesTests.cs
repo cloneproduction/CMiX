@@ -104,6 +104,16 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
+        public void Show_AnEntry_EndsAtTheRightEdgeOfTheSearchField()
+        {
+            var panel = ShowInWindow(typeof(IThreeAddables));
+            var search = panel.List.SearchField;
+            var searchRight = search.TranslatePoint(new Point(search.Bounds.Width, 0), panel)!.Value.X;
+
+            Assert.All(panel.List.EntryVisuals, entry => Assert.Equal(searchRight, entry.TranslatePoint(new Point(entry.Bounds.Width, 0), panel)!.Value.X, 0.5));
+        }
+
+        [AvaloniaFact]
         public void Show_AnyTypes_HasTheWidthOfTheAddPanel()
         {
             var panel = ShowInWindow(typeof(IThreeAddables));

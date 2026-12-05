@@ -20,7 +20,8 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- The search field, then the groups. The entries scroll when there are more than VisibleEntries. A hidden field takes its gap with it. -->
+    <!-- The search field, then the groups. The entries scroll when there are more than VisibleEntries. A hidden field takes its gap with it.
+         The scroll viewer keeps no gutter, so the entries are as wide as the search field. The bar lies over the right padding of the entries. -->
     <StackPanel Spacing="{DynamicResource SpacingSM}">
 
         <ui:TextBoxSearch
@@ -31,6 +32,7 @@
 
         <ScrollViewer
             x:Name="PART_Scroll"
+            Padding="0"
             Theme="{DynamicResource ScrollViewerOverlayVertical}"
             VerticalScrollBarVisibility="Auto"
             ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"

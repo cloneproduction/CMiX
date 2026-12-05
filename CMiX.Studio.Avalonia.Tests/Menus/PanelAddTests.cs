@@ -166,6 +166,18 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             Assert.All(starts, start => Assert.Equal(starts[0], start, 0.5));
         }
 
+        // The search field is the widest part of the list, so a row that ends at its right edge takes the full width of the card.
+        [AvaloniaFact]
+        public void Open_ARowOfTheTopLevel_EndsAtTheRightEdgeOfTheSearchField()
+        {
+            var setup = Show();
+
+            OpenBeside(setup);
+
+            var search = SearchOf(setup);
+            Assert.All(setup.Panel.List.EntryVisuals, entry => Assert.Equal(search.Right, entry.TranslatePoint(new Point(entry.Bounds.Width, 0), setup.Window)!.Value.X, 0.5));
+        }
+
         [AvaloniaFact]
         public void Open_AtATargetWhereAnEntryCannotBeAdded_ShowsTheEntryGreyed()
         {
