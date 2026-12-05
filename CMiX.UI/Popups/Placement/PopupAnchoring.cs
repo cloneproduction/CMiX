@@ -6,7 +6,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Diagnostics;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
@@ -148,10 +147,9 @@ namespace CMiX.UI.Popups.Placement
 
         private readonly PopupPlace place;
         private readonly PopupAnchor? anchor;
-        private readonly Func<Popup?> popupOf;
 
-        // The object that holds the PopupWidth options: the popup, the flyout or the context menu.
-        private readonly AvaloniaObject? options;
+        // The host of the popup. It is null for the rule of a tooltip.
+        private readonly PopupSource? source;
 
         // The state of one open popup: the frozen anchor, the locked side, and the last request.
         private Rect? frozenAnchor;
@@ -178,15 +176,13 @@ namespace CMiX.UI.Popups.Placement
 
         public PopupAnchoring()
         {
-            popupOf = () => null;
         }
 
-        private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, Func<Popup?> popupOf, AvaloniaObject options)
+        private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, PopupSource source)
         {
             this.place = place;
             this.anchor = anchor;
-            this.popupOf = popupOf;
-            this.options = options;
+            this.source = source;
         }
 
         // Makes a popup open at a place.
@@ -195,13 +191,7 @@ namespace CMiX.UI.Popups.Placement
         // Makes a flyout open at a place.
         public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupPlace place, PopupAnchor anchor)
         {
-            Release(flyout);
-            var anchoring = new PopupAnchoring(place, anchor, () => HostedPopup(flyout), flyout);
-            placed.Add(flyout, anchoring);
-            flyout.Placement = PlacementMode.Custom;
-            flyout.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
-            flyout.Opened += anchoring.OnOpened;
-            flyout.Closed += anchoring.OnClosed;
+            var anchoring = Attach(new PopupSourceFlyout(flyout), place, anchor);
             PopupClose.Attach(flyout);
             return anchoring;
         }
@@ -209,13 +199,7 @@ namespace CMiX.UI.Popups.Placement
         // Makes a context menu open at a place.
         public static PopupAnchoring Use(ContextMenu menu, PopupPlace place, PopupAnchor anchor)
         {
-            Release(menu);
-            var anchoring = new PopupAnchoring(place, anchor, () => menu.Parent as Popup, menu);
-            placed.Add(menu, anchoring);
-            menu.Placement = PlacementMode.Custom;
-            menu.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
-            menu.Opened += anchoring.OnOpened;
-            menu.Closed += anchoring.OnClosed;
+            var anchoring = Attach(new PopupSourceMenu(menu), place, anchor);
             PopupClose.Attach(menu);
             return anchoring;
         }
@@ -223,24 +207,26 @@ namespace CMiX.UI.Popups.Placement
         // A popup without an anchor opens at its placement target, as a button.
         private static PopupAnchoring Attach(Popup popup, PopupPlace place, PopupAnchor? anchor)
         {
-            Release(popup);
-            var anchoring = new PopupAnchoring(place, anchor, () => popup, popup);
-            placed.Add(popup, anchoring);
-            popup.Placement = PlacementMode.Custom;
-            popup.CustomPopupPlacementCallback = anchoring.PlaceAtThePlace;
-            popup.Opened += anchoring.OnOpened;
-            popup.Closed += anchoring.OnClosed;
+            var anchoring = Attach(new PopupSourcePopup(popup), place, anchor);
             PopupClose.Attach(popup);
+            return anchoring;
+        }
+
+        private static PopupAnchoring Attach(PopupSource source, PopupPlace place, PopupAnchor? anchor)
+        {
+            Release(source.Options);
+            var anchoring = new PopupAnchoring(place, anchor, source);
+            placed.Add(source.Options, anchoring);
+            source.UseCustomPlacement(anchoring.PlaceAtThePlace);
+            source.Opened += anchoring.OnOpened;
+            source.Closed += anchoring.OnClosed;
             return anchoring;
         }
 
         private static void FollowPlace(Popup popup)
         {
-            if (Release(popup))
-            {
-                popup.ClearValue(Popup.PlacementProperty);
-                popup.ClearValue(Popup.CustomPopupPlacementCallbackProperty);
-            }
+            if (Release(popup) is { } old)
+                old.ClearCustomPlacement();
 
             if (GetPlace(popup) is { } place)
                 Attach(popup, place, null);
@@ -250,11 +236,8 @@ namespace CMiX.UI.Popups.Placement
         private static void FollowPlace(PopupFlyoutBase flyout)
         {
             flyout.Opening -= OnPlacedFlyoutOpening;
-            if (Release(flyout))
-            {
-                flyout.ClearValue(PopupFlyoutBase.PlacementProperty);
-                flyout.ClearValue(PopupFlyoutBase.CustomPopupPlacementCallbackProperty);
-            }
+            if (Release(flyout) is { } old)
+                old.ClearCustomPlacement();
 
             if (GetPlace(flyout) != null)
                 flyout.Opening += OnPlacedFlyoutOpening;
@@ -298,39 +281,20 @@ namespace CMiX.UI.Popups.Placement
             return false;
         }
 
-        // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns false when the host has no such rule.
-        private static bool Release(AvaloniaObject host)
+        // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns the source of the rule, or null when
+        // the host has no such rule.
+        private static PopupSource? Release(AvaloniaObject host)
         {
-            if (!placed.TryGetValue(host, out var old))
-                return false;
+            if (!placed.TryGetValue(host, out var old) || old.source is not { } source)
+                return null;
 
-            switch (host)
-            {
-                case Popup popup:
-                    popup.Opened -= old.OnOpened;
-                    popup.Closed -= old.OnClosed;
-                    break;
-
-                case PopupFlyoutBase flyout:
-                    flyout.Opened -= old.OnOpened;
-                    flyout.Closed -= old.OnClosed;
-                    break;
-
-                case ContextMenu menu:
-                    menu.Opened -= old.OnOpened;
-                    menu.Closed -= old.OnClosed;
-                    break;
-            }
-
+            source.Opened -= old.OnOpened;
+            source.Closed -= old.OnClosed;
             old.OnClosed(host, EventArgs.Empty);
             placed.Remove(host);
             PopupClose.Detach(host);
-            return true;
+            return source;
         }
-
-        // The popup of a flyout, while the flyout is open.
-        private static Popup? HostedPopup(PopupFlyoutBase flyout) =>
-            (flyout as IPopupHostProvider)?.PopupHost?.Presenter?.Child?.Parent as Popup;
 
         // The anchor and the bounds are read once, on open. The side is chosen once, when the card has a size.
         private void PlaceAtThePlace(CustomPopupPlacement placement)
@@ -346,7 +310,7 @@ namespace CMiX.UI.Popups.Placement
                 frozenGap = GapOf(target);
             }
 
-            var popup = popupOf();
+            var popup = source?.Popup;
             var card = new Size(
                 Math.Max(0, placement.PopupSize.Width - Shadow.Left - Shadow.Right),
                 Math.Max(0, placement.PopupSize.Height - Shadow.Top - Shadow.Bottom));
@@ -456,7 +420,7 @@ namespace CMiX.UI.Popups.Placement
             return null;
         }
 
-        private bool ShowsTip() => PopupDecorations.ShowsTip(options);
+        private bool ShowsTip() => PopupDecorations.ShowsTip(source?.Options);
 
         // The button shows the join: the class DropdownUpClass while the card is above it.
         private void JoinButton(Control button, PlacementResult result)
@@ -472,10 +436,10 @@ namespace CMiX.UI.Popups.Placement
 
         private PopupAlignment AlignmentOf()
         {
-            if (options == null)
+            if (source == null)
                 return PopupAlignment.Start;
 
-            return GetAlignment(options);
+            return GetAlignment(source.Options);
         }
 
         // A card with a tip is the depth of the tip away from its anchor, so the tip touches the anchor. Else UnderButton is joined to its
@@ -538,9 +502,9 @@ namespace CMiX.UI.Popups.Placement
             if (!child.MaxHeight.Equals(maxHeight))
                 child.MaxHeight = maxHeight;
 
-            PopupDecorations.ApplyWidth(child, place, frozenAnchor, options, Shadow);
-            PopupDecorations.GiveTitle(child, options);
-            PopupDecorations.GiveTip(child, result, options);
+            PopupDecorations.ApplyWidth(child, place, frozenAnchor, source?.Options, Shadow);
+            PopupDecorations.GiveTitle(child, source?.Options);
+            PopupDecorations.GiveTip(child, result, source?.Options);
 
             if (followedChild != child)
             {
@@ -553,12 +517,8 @@ namespace CMiX.UI.Popups.Placement
 
         private void OnOpened(object? sender, EventArgs e)
         {
-            // Avalonia opens the ContextMenu of a key request with the placement Bottom, so the place is set again.
-            if (options is ContextMenu && popupOf() is { } keyed && keyed.Placement != PlacementMode.Custom)
-                keyed.Placement = PlacementMode.Custom;
-
             if (Last is { } result)
-                Publish(popupOf(), result);
+                Publish(source?.Popup, result);
 
             SettleTheEntryOffset();
         }

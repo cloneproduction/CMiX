@@ -10,6 +10,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Input
@@ -139,7 +140,7 @@ namespace CMiX.UI.Popups.Input
         // whole menu, so the bar leaves its open mode.
         private static void Close(Popup popup)
         {
-            if (PopupClose.BarOf(popup) is { } bar)
+            if (PopupSourcePopup.BarOf(popup) is { } bar)
             {
                 bar.Close();
                 if (!popup.IsOpen)

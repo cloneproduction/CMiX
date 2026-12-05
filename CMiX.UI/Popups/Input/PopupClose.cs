@@ -15,6 +15,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Popups.Placement;
 
 namespace CMiX.UI.Popups.Input
 {
@@ -55,7 +56,7 @@ namespace CMiX.UI.Popups.Input
         {
             Detach(popup);
             var watch = new Watch(popup, () => popup.Child, () => popup.PlacementTarget ?? popup.Parent as Control, () => popup,
-                () => popup.IsOpen, () => ClosePopup(popup), () => BarOf(popup));
+                () => popup.IsOpen, () => ClosePopup(popup), () => PopupSourcePopup.BarOf(popup));
             watches.Add(popup, watch);
             popup.Opened += watch.OnOpened;
             popup.Closed += watch.OnClosed;
@@ -127,20 +128,11 @@ namespace CMiX.UI.Popups.Input
         // The presenter that holds the content of an open flyout.
         private static Control? ContentOf(PopupFlyoutBase flyout) => (flyout as IPopupHostProvider)?.PopupHost?.Presenter?.Child;
 
-        // The menu bar of the window that holds the item of a popup, or null.
-        internal static Menu? BarOf(Popup popup)
-        {
-            if (popup.TemplatedParent is MenuItem item)
-                return item.FindLogicalAncestorOfType<Menu>();
-
-            return null;
-        }
-
         // The binding of the template of a ComboBox keeps working when the value is set as the current value.
         // A popup of the menu bar closes the whole bar, so the bar leaves its open mode.
         private static void ClosePopup(Popup popup)
         {
-            if (BarOf(popup) is { } bar)
+            if (PopupSourcePopup.BarOf(popup) is { } bar)
             {
                 bar.Close();
                 if (!popup.IsOpen)
