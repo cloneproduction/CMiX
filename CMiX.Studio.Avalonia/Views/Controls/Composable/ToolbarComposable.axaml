@@ -1,9 +1,9 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.ToolbarComposable"
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Composable.ToolbarComposable"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls">
+    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable">
 
     <DockPanel 
 
@@ -11,7 +11,7 @@
 
         <ui:ButtonIcon
             Command="{Binding AddItemCommand}"
-            CommandParameter="{Binding $parent[Controls:ListComposable].ItemType}"
+            CommandParameter="{Binding $parent[Composable:ListComposable].ItemType}"
             IconKey="Add" />
 
         <ui:ButtonIcon

@@ -8,6 +8,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Controls.Composable;
 using CMiX.Studio.Avalonia.Views.Lists;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views;

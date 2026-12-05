@@ -78,7 +78,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_TheComposableToolbar_HoldsTheAddMoveAndRemoveCommands()
         {
             var manager = LayerManagerWithItems(2);
-            var view = new Views.Controls.ToolbarComposable { DataContext = manager };
+            var view = new Views.Controls.Composable.ToolbarComposable { DataContext = manager };
             Show(view);
             var reorder = (ManagerReorder)manager.ManagerReorder;
 
@@ -106,7 +106,7 @@ namespace CMiX.Studio.Avalonia.Tests
         public void ListCardComposable_AddButton_HoldsTheAddCommandWithTheItemType()
         {
             var manager = LayerManagerWithItems(1);
-            var view = new Views.Controls.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
+            var view = new Views.Controls.Composable.ListCardComposable { ItemType = typeof(Layer), DataContext = manager };
             Show(view);
 
             var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");

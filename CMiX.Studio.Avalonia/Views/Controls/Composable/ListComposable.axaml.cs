@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Composable
 {
     public partial class ListComposable : UserControl
     {

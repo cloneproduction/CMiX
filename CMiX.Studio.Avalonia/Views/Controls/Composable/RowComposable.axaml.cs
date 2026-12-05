@@ -9,7 +9,7 @@ using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Rows;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Composable
 {
     public partial class RowComposable : UserControl
     {

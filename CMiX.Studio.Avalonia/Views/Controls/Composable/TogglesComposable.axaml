@@ -1,9 +1,9 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.TogglesComposable"
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Composable.TogglesComposable"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Texturing="clr-namespace:CMiX.Core.Texturing;assembly=CMiX.Core">
 
@@ -19,11 +19,11 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
         </Style>
-        <Style Selector="Controls|TogglesComposable.card Border.slot.filters">
+        <Style Selector="Composable|TogglesComposable.card Border.slot.filters">
             <Setter Property="IsVisible" Value="{Binding TextureModifierManager.ManagerData.Items.Count, Converter={StaticResource CountToBool}, ConverterParameter=0, FallbackValue=False}" />
         </Style>
-        <Style Selector="Controls|TogglesComposable.card Border.slot.mask">
-            <Setter Property="IsVisible" Value="{Binding $parent[Controls:TogglesComposable].Composable, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Style Selector="Composable|TogglesComposable.card Border.slot.mask">
+            <Setter Property="IsVisible" Value="{Binding $parent[Composable:TogglesComposable].Composable, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </Style>
     </UserControl.Styles>
 
@@ -31,7 +31,7 @@
 
         <!-- Checked means that the filters are off: the same value as the hide button of the Filters row. -->
         <Border Classes="slot filters">
-            <ContentControl Content="{Binding $parent[Controls:TogglesComposable].TextureModifiable}">
+            <ContentControl Content="{Binding $parent[Composable:TogglesComposable].TextureModifiable}">
                 <ContentControl.DataTemplates>
                     <DataTemplate DataType="{x:Type Texturing:ITextureModifiable}">
                         <ToggleButton
@@ -51,13 +51,13 @@
                 x:Name="soloToggle"
                 Focusable="False"
                 IsChecked="{Binding PrefabService.Solo.Value}"
-                IsVisible="{Binding $parent[Controls:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
+                IsVisible="{Binding $parent[Composable:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Theme="{DynamicResource ToggleButtonSolo}"
                 ToolTip.Tip="Solo" />
         </Border>
 
         <Border Classes="slot mask">
-            <ContentControl Content="{Binding $parent[Controls:TogglesComposable].Composable}">
+            <ContentControl Content="{Binding $parent[Composable:TogglesComposable].Composable}">
                 <ContentControl.DataTemplates>
                     <DataTemplate DataType="{x:Type Compositing:IComposable}">
                         <ToggleButton
@@ -76,7 +76,7 @@
                 x:Name="visibilityToggle"
                 Focusable="False"
                 IsChecked="{Binding PrefabService.Visibility.Value}"
-                IsVisible="{Binding $parent[Controls:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
+                IsVisible="{Binding $parent[Composable:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Theme="{DynamicResource ToggleButtonVisibility}" />
         </Border>
 

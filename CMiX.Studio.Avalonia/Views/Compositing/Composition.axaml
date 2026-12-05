@@ -6,6 +6,7 @@
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -27,7 +28,7 @@
         <ui:ExpanderIndented
             Header="Settings"
             IsExpanded="{Binding OutputSettingsIsExpanded}">
-            <Controls:SettingsComposition DataContext="{Binding}" />
+            <Composable:SettingsComposition DataContext="{Binding}" />
         </ui:ExpanderIndented>
 
     </StackPanel>

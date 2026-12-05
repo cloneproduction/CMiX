@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.Studio.Avalonia.Views.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Composable
 {
     // The items of a manager of composables as cards, then a button that adds an item of ItemType.
     public partial class ListCardComposable : UserControl

@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var provider = TestServiceProviderFactory.Create();
             var project = provider.GetRequiredService<Project>();
             project.CompositionManager.AddItem(typeof(Composition));
-            var view = new Views.Controls.SettingsComposition { DataContext = project.CompositionManager.SelectedItem };
+            var view = new Views.Controls.Composable.SettingsComposition { DataContext = project.CompositionManager.SelectedItem };
             Show(view);
 
             var list = view.GetVisualDescendants().OfType<ListBox>().Single();
@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var project = provider.GetRequiredService<Project>();
             project.CompositionManager.AddItem(typeof(Composition));
             var composition = (Composition)project.CompositionManager.SelectedItem;
-            var view = new Views.Controls.SettingsComposition { DataContext = composition };
+            var view = new Views.Controls.Composable.SettingsComposition { DataContext = composition };
             Show(view);
 
             var items = view.GetVisualDescendants().OfType<ListBoxItem>().ToList();

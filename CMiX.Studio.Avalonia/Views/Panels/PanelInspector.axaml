@@ -9,6 +9,7 @@
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -25,12 +26,12 @@
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <!-- The toggles of the title bar are the toggles of the inspected row of the tree: white on the tint. -->
-        <Style Selector="Controls|TogglesComposable#headerToggles ToggleButton">
+        <Style Selector="Composable|TogglesComposable#headerToggles ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
         <!-- The icon of a card of a structure group has the tone of the inspected row. -->
-        <Style Selector="Controls|ListCardComposable">
+        <Style Selector="Composable|ListCardComposable">
             <Setter Property="IconBrush" Value="{Binding $parent[Panels:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
         </Style>
     </UserControl.Styles>
@@ -53,7 +54,7 @@
                 IsReadOnly="{Binding InspectedNode.Item, Converter={x:Static ObjectConverters.IsNull}}"
                 Text="{Binding InspectedNode.Header, Mode=TwoWay}">
                 <ui:RowContent.Toggles>
-                    <Controls:TogglesComposable
+                    <Composable:TogglesComposable
                         Name="headerToggles"
                         DataContext="{Binding InspectedNode.Item}"
                         IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -84,7 +85,7 @@
                     <DataTemplate DataType="{x:Type Compositing:Composition}">
                         <StackPanel>
                             <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource SurfacePanelBrush}">
-                                <Controls:SettingsComposable />
+                                <Composable:SettingsComposable />
                             </Border>
                             <Views:Composition />
                         </StackPanel>
@@ -93,7 +94,7 @@
                     <DataTemplate DataType="{x:Type Compositing:Layer}">
                         <StackPanel>
                             <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource SurfacePanelBrush}">
-                                <Controls:SettingsComposable />
+                                <Composable:SettingsComposable />
                             </Border>
                             <Controls:TabLayerPostFX />
                         </StackPanel>
@@ -142,7 +143,7 @@
                     <!-- The structure groups show a card per item. -->
                     <DataTemplate DataType="{x:Type TreeNodes:StructureGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
-                            <Controls:ListCardComposable
+                            <Composable:ListCardComposable
                                 AddCaption="{Binding $parent.DataContext.AddCaption}"
                                 ItemType="{Binding $parent.DataContext.AddableTypes[0]}"
                                 IconKey="{Binding $parent.DataContext.IconKey}"

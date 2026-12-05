@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Composable
 {
     // The filters, solo, mask and visibility toggles of an item. The DataContext is the item.
     public partial class TogglesComposable : UserControl

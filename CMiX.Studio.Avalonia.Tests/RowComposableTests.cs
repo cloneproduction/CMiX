@@ -18,6 +18,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Controls.Composable;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
@@ -141,7 +142,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (Window Window, TextBoxEditable Name) ShowName()
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var row = new Views.Controls.RowComposable { DataContext = layer };
+            var row = new Views.Controls.Composable.RowComposable { DataContext = layer };
             var window = windows.Add(new Window { Content = row, Width = 400, Height = 60 });
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -151,7 +152,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private (RowComposable Row, AppIcon Icon, TextBoxEditable Name) ShowIcon(Action<RowComposable> set)
         {
             var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-            var row = new Views.Controls.RowComposable { DataContext = layer };
+            var row = new Views.Controls.Composable.RowComposable { DataContext = layer };
             set(row);
             windows.Add(new Window { Content = row, Width = 400, Height = 60 }).Show();
             Dispatcher.UIThread.RunJobs();

@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Composable
 {
-    public partial class ToolbarComposable : UserControl
+    public partial class SettingsComposable : UserControl
     {
-        public ToolbarComposable()
+        public SettingsComposable()
         {
             InitializeComponent();
         }

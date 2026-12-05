@@ -1,9 +1,9 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.ListCardComposable"
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Composable.ListCardComposable"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="450">
@@ -11,9 +11,9 @@
     <ui:ListCard
         x:Name="cards"
         ReorderTarget="{Binding ManagerReorder}"
-        AddCaption="{Binding $parent[Controls:ListCardComposable].AddCaption}"
+        AddCaption="{Binding $parent[Composable:ListCardComposable].AddCaption}"
         AddCommand="{Binding AddItemCommand}"
-        AddCommandParameter="{Binding $parent[Controls:ListCardComposable].ItemType}"
+        AddCommandParameter="{Binding $parent[Composable:ListCardComposable].ItemType}"
         ItemsSource="{Binding ManagerData.Items}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
@@ -26,11 +26,11 @@
                     Title="{Binding PrefabService.Name.Value, Mode=TwoWay}"
                     IsExpanded="True"
                     IsChecked="{Binding PrefabService.Visibility.Value, Mode=OneWay}"
-                    IconKey="{Binding $parent[Controls:ListCardComposable].IconKey}"
-                    IconBrush="{Binding $parent[Controls:ListCardComposable].IconBrush}"
+                    IconKey="{Binding $parent[Composable:ListCardComposable].IconKey}"
+                    IconBrush="{Binding $parent[Composable:ListCardComposable].IconBrush}"
                     DragHandleIsPressed="{Binding $parent[ItemsControl].DataContext.ManagerReorder.DragHandleIsPressed, Mode=TwoWay}">
 
-                    <Controls:SettingsComposable />
+                    <Composable:SettingsComposable />
 
                 </ui:Card>
 

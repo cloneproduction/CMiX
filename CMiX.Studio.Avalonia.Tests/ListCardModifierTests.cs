@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests
         private static Point EmptyAreaOf(Window window, Card item)
         {
             var header = HeaderOf(item);
-            var toggles = item.GetVisualDescendants().OfType<Views.Controls.TogglesComposable>().Single().TranslatePoint(new Point(0, 0), header)!.Value.X;
+            var toggles = item.GetVisualDescendants().OfType<Views.Controls.Composable.TogglesComposable>().Single().TranslatePoint(new Point(0, 0), header)!.Value.X;
             return header.TranslatePoint(new Point(toggles - 10, header.Bounds.Height / 2), window)!.Value;
         }
 
