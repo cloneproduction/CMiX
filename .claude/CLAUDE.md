@@ -187,6 +187,7 @@ A control never sets the space around itself. Its parent sets it.
   `PopupWiringGuardTests` keeps it so. An add menu (`PanelAddTypes`) opens `UnderCursor`, with the caption as its title and
   the search field under the pointer. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
 - A popup UnderCursor with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, an open submenu closes, and the next open is at the cursor. `PopupMoveTests` keeps it so.
+- A popup stays where it opens. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
 - `PopupWiringGuardTests` keeps it so. The rules and the design are in docs/DEVELOPMENT.md.
 
 ## Folders and names of the Studio
