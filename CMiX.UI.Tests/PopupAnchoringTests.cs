@@ -282,6 +282,29 @@ namespace CMiX.UI.Tests
             Assert.Equal(100 + 40, RectIn(window, entry).Center.Y, 0.51);
         }
 
+        // The entries are still built in the first layout after the open: the card follows the anchor entry until the open is complete.
+        [AvaloniaFact]
+        public void Use_UnderCursorAndAnEntryIsAddedAboveTheAnchorEntryInTheFirstLayout_PutsTheAnchorEntryOnThePoint()
+        {
+            var (window, button) = Show();
+            var entry = new Border { Height = 30 };
+            var card = new StackPanel { Width = 100, Children = { new Border { Height = 20 }, entry } };
+            var popup = new Popup { Child = Framed(card), PlacementTarget = button, IsLightDismissEnabled = false };
+            ((Panel)button.Parent!).Children.Add(popup);
+            PopupAnchoring.Use(popup, PopupPlace.UnderCursor, PopupAnchor.Point(new Point(150, 100), entry));
+            void AddAnEntry(object? sender, System.EventArgs e)
+            {
+                popup.Child!.LayoutUpdated -= AddAnEntry;
+                card.Children.Insert(0, new Border { Height = 40 });
+            }
+            popup.Child!.LayoutUpdated += AddAnEntry;
+
+            popup.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(100, RectIn(window, entry).Center.Y, 0.51);
+        }
+
         [AvaloniaFact]
         public void Use_BesideEntryAndAnEntryIsAddedAboveTheFirstEntry_KeepsTheCard()
         {

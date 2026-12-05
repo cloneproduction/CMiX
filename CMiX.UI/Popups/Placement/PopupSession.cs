@@ -145,6 +145,7 @@ namespace CMiX.UI.Popups.Placement
             if (Last is not { } last || used is not { } request)
                 return;
 
+            SettleAsShown();
             keptAt = KeepInside(last.Position + distance, request.Card, last);
             if (followed != null)
                 PlaceAgain(followed);
@@ -228,7 +229,7 @@ namespace CMiX.UI.Popups.Placement
             Unfollow();
             followed = popup;
             followedChild = child;
-            child.LayoutUpdated += OnLayoutUpdated;
+            StartFollowing(child);
             PopupDecorations.ApplyWidth(child, place, anchorRect, source.Options, shadow);
             PopupDecorations.GiveTitle(child, source.Options);
             shownSide = null;
@@ -264,7 +265,7 @@ namespace CMiX.UI.Popups.Placement
         private void Unfollow()
         {
             if (followedChild != null)
-                followedChild.LayoutUpdated -= OnLayoutUpdated;
+                StopFollowing(followedChild);
 
             followed = null;
             followedChild = null;
@@ -272,23 +273,75 @@ namespace CMiX.UI.Popups.Placement
 
         private void OnLayoutUpdated(object? sender, EventArgs e) => SettleTheEntryOffset();
 
-        // The offset of the anchor entry is known only after the first arrange of the content. Then it is kept until the close, so a scroll,
-        // a filter or a collapsed group moves the entries and not the card. A changed offset places the popup once more.
+        private void OnUserInput(object? sender, RoutedEventArgs e) => SettleAsShown();
+
+        private void StartFollowing(Control child)
+        {
+            child.LayoutUpdated += OnLayoutUpdated;
+            child.AddHandler(InputElement.PointerPressedEvent, OnUserInput, RoutingStrategies.Tunnel, handledEventsToo: true);
+            child.AddHandler(InputElement.PointerWheelChangedEvent, OnUserInput, RoutingStrategies.Tunnel, handledEventsToo: true);
+            child.AddHandler(InputElement.KeyDownEvent, OnUserInput, RoutingStrategies.Tunnel, handledEventsToo: true);
+        }
+
+        private void StopFollowing(Control child)
+        {
+            child.LayoutUpdated -= OnLayoutUpdated;
+            child.RemoveHandler(InputElement.PointerPressedEvent, OnUserInput);
+            child.RemoveHandler(InputElement.PointerWheelChangedEvent, OnUserInput);
+            child.RemoveHandler(InputElement.KeyDownEvent, OnUserInput);
+        }
+
+        // The offset of the anchor entry is kept when the open is complete. Then a scroll, a filter or a collapsed group moves the entries
+        // and not the card. A changed offset places the popup once more. Until then the card follows the anchor entry.
         // A popup UnderCursor then keeps its position, so a card that gets shorter does not move to the pointer.
         private void SettleTheEntryOffset()
         {
-            if (settledOffset != null || used is not { } request || followed == null)
+            if (settledOffset != null || used is not { } request || followed == null || followedChild is not { } child)
                 return;
 
-            if (followedChild is not { IsArrangeValid: true } child || request.Card.Height <= 0)
+            if (!IsOpenComplete(child, request))
+            {
+                if (!EntryOffset(child, request.Card).Equals(request.AnchorEntryOffset))
+                    PlaceAgain(followed);
+
                 return;
+            }
 
             settledOffset = EntryOffset(child, request.Card);
-            child.LayoutUpdated -= OnLayoutUpdated;
+            StopFollowing(child);
             if (!settledOffset.Value.Equals(request.AnchorEntryOffset))
                 PlaceAgain(followed);
             else if (place == PopupPlace.UnderCursor && keptAt == null && Last is { } last)
                 keptAt = last.Position;
+        }
+
+        // A press, a scroll, a key or a move of the user ends the open: the card keeps the offset and the position that it shows.
+        private void SettleAsShown()
+        {
+            if (settledOffset != null || used is not { } request)
+                return;
+
+            settledOffset = request.AnchorEntryOffset;
+            if (followedChild != null)
+                StopFollowing(followedChild);
+
+            if (place == PopupPlace.UnderCursor && keptAt == null && Last is { } last)
+                keptAt = last.Position;
+        }
+
+        // The open is complete when the popup has the size of the last place, and the anchor entry and its parents have their layout.
+        private bool IsOpenComplete(Control child, PlacementRequest request)
+        {
+            if (request.Card.Height <= 0 || followed?.Host is not Visual host)
+                return false;
+
+            var placedWidth = request.Card.Width + shadow.Left + shadow.Right;
+            var placedHeight = request.Card.Height + shadow.Top + shadow.Bottom;
+            if (Math.Abs(host.Bounds.Width - placedWidth) > 0.5 || Math.Abs(host.Bounds.Height - placedHeight) > 0.5)
+                return false;
+
+            var laidOut = AnchorEntryOf(child)?.GetSelfAndVisualAncestors().TakeWhile(part => part != child) ?? Enumerable.Empty<Visual>();
+            return laidOut.Append(child).OfType<Layoutable>().All(part => part.IsMeasureValid && part.IsArrangeValid);
         }
 
         // Moves the card into the bounds, with the height that it shows.
@@ -302,20 +355,31 @@ namespace CMiX.UI.Popups.Placement
             if (content == null || place is PopupPlace.UnderButton or PopupPlace.CenterOfWindow)
                 return 0;
 
+            var anchorEntry = AnchorEntryOf(content);
             if (place == PopupPlace.BesideEntry)
             {
-                var first = content.GetVisualDescendants().OfType<Control>().FirstOrDefault(entry => entry.IsVisible && (PopupPressDrag.GetIsEntry(entry) || entry is TextBox));
-                if (first?.TranslatePoint(default, content) is { } top)
+                if (anchorEntry?.TranslatePoint(default, content) is { } top)
                     return top.Y - shadow.Top;
 
                 return 0;
             }
 
-            var anchorEntry = anchor.AnchorEntry ?? MenuAnchor.EntryIn(content);
             if (anchorEntry?.TranslatePoint(new Point(0, anchorEntry.Bounds.Height / 2), content) is { } middle)
                 return middle.Y - shadow.Top;
 
             return card.Height / 2;
+        }
+
+        // The entry that the card puts on its anchor: the first entry for BesideEntry, the anchor entry for UnderCursor. The other places have none.
+        private Control? AnchorEntryOf(Control content)
+        {
+            if (place == PopupPlace.BesideEntry)
+                return content.GetVisualDescendants().OfType<Control>().FirstOrDefault(entry => entry.IsVisible && (PopupPressDrag.GetIsEntry(entry) || entry is TextBox));
+
+            if (place == PopupPlace.UnderCursor)
+                return anchor.AnchorEntry ?? MenuAnchor.EntryIn(content);
+
+            return null;
         }
 
         // Only UnderButton is joined to its button. A card with a tip is apart from its button, so it keeps all its corners.
