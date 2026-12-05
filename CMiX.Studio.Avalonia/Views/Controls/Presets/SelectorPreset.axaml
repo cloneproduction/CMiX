@@ -1,0 +1,36 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Presets.SelectorPreset"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    IsVisible="False">
+
+    <!-- The code behind sets a PresetSelection as the DataContext of the toggle. -->
+    <ui:ToggleButtonPopup
+        x:Name="toggle"
+        ui:PopupAnchoring.Place="UnderButton"
+        ui:PopupWidth.MatchesButton="True">
+
+        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingIcon}">
+            <TextBlock x:Name="presetName" Text="{Binding PresetName, TargetNullValue='No preset'}" />
+            <Ellipse
+                x:Name="modifiedDot"
+                Width="{DynamicResource IndicatorSize}"
+                Height="{DynamicResource IndicatorSize}"
+                Fill="{DynamicResource AccentBrush}"
+                IsVisible="{Binding IsModified}" />
+        </StackPanel>
+
+        <ui:ToggleButtonPopup.PopupContent>
+            <ui:ListGroupedSearch
+                x:Name="list"
+                Collapsible="False"
+                Groups="{Binding Groups}"
+                ShowsSearch="False" />
+        </ui:ToggleButtonPopup.PopupContent>
+
+    </ui:ToggleButtonPopup>
+
+</UserControl>

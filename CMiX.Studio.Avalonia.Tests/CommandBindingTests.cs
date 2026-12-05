@@ -239,5 +239,30 @@ namespace CMiX.Studio.Avalonia.Tests
                 new ICommand?[] { commands.CloseWindowCommand, commands.MaximizeWindowCommand, commands.MinimizeWindowCommand },
                 CommandsOf(buttons));
         }
+
+        [AvaloniaFact]
+        public void SelectorPreset_PickOfAnEntry_RunsTheApplyPresetCommand()
+        {
+            var provider = TestServiceProviderFactory.Create();
+            var compositions = provider.GetRequiredService<PrefabManager>();
+            compositions.AddItem(typeof(Composition));
+            var layers = ((Composition)compositions.SelectedItem).LayerManager;
+            layers.AddItem(typeof(Layer));
+            var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
+            filters.AddItem(typeof(Mosaic));
+            var view = new Views.Controls.Layer.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
+            var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
+            Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var selector = view.GetVisualDescendants().OfType<Views.Controls.Presets.SelectorPreset>().Single();
+            Assert.Same(selector.Selection?.Groups, selector.List.Groups);
+            var group = selector.List.Groups!.First();
+
+            selector.List.Pick(group, group.Items.Single(item => item.Text == "Dots"));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Dots", ((Mosaic)filters.ManagerData.Items[0]).PresetName);
+        }
     }
 }

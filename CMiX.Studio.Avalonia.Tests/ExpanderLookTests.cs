@@ -145,7 +145,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
             var blend = view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander => Equals(expander.Header, "Blend"));
             var sections = blend.FindAncestorOfType<StackPanelSections>()!;
-            var content = (Control)sections.Children[0];
+            // The preset selector is the first child and the Header is the last. The content is just before the Header.
+            var content = (Control)sections.Children[^2];
             var contentBottom = content.TranslatePoint(new Point(0, content.Bounds.Height), view)!.Value.Y;
             var blendTop = blend.TranslatePoint(new Point(0, 0), view)!.Value.Y;
 

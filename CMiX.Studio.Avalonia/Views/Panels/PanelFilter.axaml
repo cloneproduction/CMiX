@@ -6,6 +6,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
+    xmlns:Presets="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Presets"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignHeight="500"
@@ -70,6 +71,8 @@
         <ControlTemplate TargetType="Panels:PanelFilter">
 
             <ui:StackPanelSections>
+
+                <Presets:SelectorPreset />
 
                 <ContentPresenter
                     Content="{TemplateBinding Content}"
