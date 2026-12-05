@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Text.Json;
+using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Presets;
+using CMiX.Core.Texturing.Filters;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using CMiX.Core.Tests.Support;
+
+namespace CMiX.Core.Tests
+{
+    public class FactoryPresetsTests
+    {
+        [Fact]
+        public void For_MosaicModel_Gives18Presets()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+
+            Assert.Equal(18, presets.For(typeof(MosaicModel)).Count);
+        }
+
+        [Fact]
+        public void For_ATypeWithNoPreset_GivesAnEmptyList()
+        {
+            var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+
+            Assert.Empty(presets.For(typeof(ThresholdModel)));
+        }
+
+        [Fact]
+        public void All_EveryPreset_HasItsNameAsPresetName()
+        {
+            foreach (var preset in MosaicPresets.All())
+                Assert.Equal(preset.Name, ((MosaicModel)preset.Model).PresetName);
+        }
+
+        [Fact]
+        public void All_EveryPreset_RoundTripsThroughJson()
+        {
+            foreach (var preset in MosaicPresets.All())
+            {
+                var json = JsonSerializer.Serialize(preset.Model, typeof(IControlModel), ProjectSerializer.Options);
+                var read = JsonSerializer.Deserialize<IControlModel>(json, ProjectSerializer.Options);
+                var again = JsonSerializer.Serialize(read, typeof(IControlModel), ProjectSerializer.Options);
+
+                Assert.Equal(json, again);
+            }
+        }
+
+        [Fact]
+        public void All_EveryPreset_LoadsIntoAControl()
+        {
+            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+
+            foreach (var preset in MosaicPresets.All())
+            {
+                var control = Assert.IsType<Mosaic>(factory.Create(preset.Model));
+
+                Assert.Equal(preset.Name, ((MosaicModel)control.ToModel()).PresetName);
+            }
+        }
+    }
+}

@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.Texturing.Filters;
+
+namespace CMiX.Core.Presets
+{
+    // Holds the presets that ship with CMiX, keyed by the model type.
+    public class FactoryPresets
+    {
+        private readonly Dictionary<Type, IReadOnlyList<Preset>> _presets;
+
+        public FactoryPresets()
+        {
+            _presets = new Dictionary<Type, IReadOnlyList<Preset>>
+            {
+                [typeof(MosaicModel)] = MosaicPresets.All(),
+            };
+        }
+
+        public IReadOnlyList<Preset> For(Type modelType)
+        {
+            if (_presets.TryGetValue(modelType, out var presets))
+                return presets;
+            return Array.Empty<Preset>();
+        }
+    }
+}

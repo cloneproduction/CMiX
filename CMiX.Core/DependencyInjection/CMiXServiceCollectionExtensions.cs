@@ -9,6 +9,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Presets;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Processors;
 using CMiX.Core.Undo;
@@ -37,6 +38,7 @@ namespace CMiX.Core.DependencyInjection
 
             services.AddSingleton<ControlRegistry>();
             services.AddSingleton<ControlFactory>();
+            services.AddSingleton<FactoryPresets>();
             services.AddSingleton<ControlMessenger>();
             services.AddSingleton<ControlRepository>();
             services.AddSingleton<VisibilityProcessor>();
