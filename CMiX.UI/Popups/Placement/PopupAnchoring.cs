@@ -164,8 +164,8 @@ namespace CMiX.UI.Popups.Placement
         private Control? followedChild;
         private Control? joinedButton;
 
-        // The distance from the place of the rule to the moved card, in the coordinates of the window of the target.
-        private Vector moved;
+        // The position that the card keeps until the close: set when a popup UnderCursor settles, changed by a move of its title.
+        private Point? keptAt;
 
         static PopupAnchoring()
         {
@@ -356,8 +356,10 @@ namespace CMiX.UI.Popups.Placement
             if (lockedSide == null && card.Height > 0)
                 lockedSide = result.Side;
 
-            if (moved != default)
-                result = MovedResult(result, card);
+            if (keptAt is { } at)
+                result = result with { Position = KeepInside(at, card, result) };
+            else if (place == PopupPlace.UnderCursor && settledOffset != null)
+                keptAt = result.Position;
 
             var corner = new Point(result.Position.X - Shadow.Left, result.Position.Y - Shadow.Top);
             placement.AnchorRectangle = new Rect(corner, new Size(1, 1));
@@ -389,21 +391,20 @@ namespace CMiX.UI.Popups.Placement
         }
 
         // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
+        // The move starts at the shown position, so a move back from an edge starts at once.
         internal void MoveBy(Vector distance)
         {
-            moved += distance;
+            if (Last is not { } last || used is not { } request)
+                return;
+
+            keptAt = KeepInside(last.Position + distance, request.Card, last);
             if (followed != null)
                 PlaceAgain(followed);
         }
 
-        // The card moves by the distance and stays inside the bounds. The kept distance is the real move, so a move back starts at once.
-        private PlacementResult MovedResult(PlacementResult result, Size card)
-        {
-            var shown = new Size(card.Width, Math.Min(card.Height, result.MaxHeight));
-            var position = PopupPlacement.KeepInside(result.Position + moved, shown, frozenBounds, Margin);
-            moved = position - result.Position;
-            return result with { Position = position };
-        }
+        // Moves the card into the bounds, with the height that it shows.
+        private Point KeepInside(Point position, Size card, PlacementResult result) =>
+            PopupPlacement.KeepInside(position, new Size(card.Width, Math.Min(card.Height, result.MaxHeight)), frozenBounds, Margin);
 
         // A popup with no anchor opens at its placement target. A target entry in a popup card gives a BesideEntry anchor the width of that card.
         // UnderCursor opens at the press on the target, else at the middle of the focused control.
@@ -596,7 +597,7 @@ namespace CMiX.UI.Popups.Placement
             lockedSide = null;
             used = null;
             settledOffset = null;
-            moved = default;
+            keptAt = null;
             Last = null;
         }
 
@@ -613,6 +614,7 @@ namespace CMiX.UI.Popups.Placement
 
         // The offset of the anchor entry is known only after the first arrange of the content. Then it is kept until the close, so a scroll,
         // a filter or a collapsed group moves the entries and not the card. A changed offset places the popup once more.
+        // A popup UnderCursor then keeps its position, so a card that gets shorter does not move to the pointer.
         private void SettleTheEntryOffset()
         {
             if (settledOffset != null || used is not { } request || followed == null)
@@ -625,6 +627,8 @@ namespace CMiX.UI.Popups.Placement
             child.LayoutUpdated -= OnLayoutUpdated;
             if (!settledOffset.Value.Equals(request.AnchorEntryOffset))
                 PlaceAgain(followed);
+            else if (place == PopupPlace.UnderCursor && keptAt == null && Last is { } last)
+                keptAt = last.Position;
         }
 
         // A change of the placement rectangle makes Avalonia call the placement callback. The custom placement does not read it.

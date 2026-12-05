@@ -355,6 +355,25 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
+        public void Type_AFilterThatMakesTheCardShorter_KeepsTheCard()
+        {
+            var setup = Show(top: LowTop);
+            OpenUnderCursorAfterAPickOfCamera(setup);
+            var search = setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
+            var opened = BoxOf(setup);
+
+            setup.Window.Click(search);
+            setup.Window.KeyTextInput("Light");
+            Dispatcher.UIThread.RunJobs();
+            setup.Window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Light", search.Text);
+            Assert.True(BoxOf(setup).Height < LowTop + 12 - opened.Top, "The card is shorter than the distance to the pointer.");
+            Assert.Equal(opened.TopLeft, BoxOf(setup).TopLeft);
+        }
+
+        [AvaloniaFact]
         public void Press_EscapeInTheSearchField_ClosesThePanelAndAddsNothing()
         {
             var setup = Show();

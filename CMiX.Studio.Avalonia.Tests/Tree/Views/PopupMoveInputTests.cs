@@ -234,6 +234,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.True(panel.IsOpen);
         }
 
+        [AvaloniaFact]
+        public void Drag_TheTitleThenScroll_KeepsTheMovedCard()
+        {
+            var screen = Show();
+            var panel = OpenAddPanelUnderTheCursor(screen);
+            var scroll = panel.List.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "PART_Scroll");
+            Drag(OnTheText(panel.Card), Distance);
+            var moved = ScreenOrigin(panel.Card);
+
+            screen.Window.MouseWheel(screen.Window.CenterOf(panel.List.EntryVisuals[2]), new Vector(0, -1));
+            Render(screen.Window);
+
+            Assert.True(scroll.Offset.Y > 0, "The list scrolls.");
+            Assert.Equal(moved, ScreenOrigin(panel.Card));
+            Assert.True(panel.IsOpen);
+        }
+
         // The light dismiss of the Avalonia popup of the flyout closes the panel: the entry is not inside the flyout.
         [AvaloniaFact]
         public void Click_TheAddEntryOfTheTreeMenuWithThePanelOpen_KeepsThePanelOpen()
