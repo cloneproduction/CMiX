@@ -10,7 +10,6 @@
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ui:ListBoxCMiX}" TargetType="ui:ListBoxCMiX">
-        <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemCMiX}" />
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
@@ -59,7 +58,6 @@
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
-        <Setter Property="ItemContainerTheme" Value="{DynamicResource ListBoxItemCMiX}" />
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelRows}" />
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
@@ -149,7 +147,7 @@
     </ControlTheme>
 
     <!-- A row of one control height, with the surfaces of a tree row. The space between the rows is the token SpacingItem. -->
-    <ControlTheme x:Key="ListBoxItemCMiX" BasedOn="{StaticResource RowItem}" TargetType="ListBoxItem">
+    <ControlTheme x:Key="{x:Type ListBoxItem}" BasedOn="{StaticResource RowItem}" TargetType="ListBoxItem">
         <Setter Property="ui:PopupPressDrag.IsRow" Value="True" />
         <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
         <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />

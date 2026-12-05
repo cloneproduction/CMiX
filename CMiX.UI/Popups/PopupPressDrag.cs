@@ -26,7 +26,7 @@ namespace CMiX.UI.Popups
     {
         public const double PickDistance = 4;
 
-        // True on a row of a popup. The row themes set it: RowItemContent, ListBoxItemCMiX and MenuItemContext.
+        // True on a row of a popup. The row themes set it: RowItemContent, the theme of the type ListBoxItem and MenuItemContext.
         public static readonly AttachedProperty<bool> IsRowProperty =
             AvaloniaProperty.RegisterAttached<Control, bool>("IsRow", typeof(PopupPressDrag));
 

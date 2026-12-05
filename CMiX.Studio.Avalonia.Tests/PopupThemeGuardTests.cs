@@ -18,8 +18,8 @@ namespace CMiX.Studio.Avalonia.Tests
         // A flyout whose content has its own frame uses FlyoutPresenterCard.
         private static readonly Regex FlyoutPresenterCard = new(@"FlyoutPresenterTheme\s*=\s*""[^""]*FlyoutPresenterCard[^""]*""");
 
-        // The keys of the menu themes before they became the themes of their types.
-        private static readonly Regex MenuThemeKey = new(@"\b(ContextMenuDefault|MenuDefault|MenuFlyoutPresenterDefault)\b");
+        // The keys of the menu, item, tab and splitter themes before they became the themes of their types.
+        private static readonly Regex OldThemeKey = new(@"\b(ContextMenuDefault|MenuDefault|MenuFlyoutPresenterDefault|ListBoxItemCMiX|ComboBoxItemCMiX|TabItemCMiX|GridSplitterCMiX)\b");
 
         [Fact]
         public void Scan_EveryMenuAndFlyoutInTheAxaml_TakesTheThemeOfItsType()
@@ -61,10 +61,10 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [Fact]
-        public void Scan_TheAxamlAndTheCSharp_NameNoMenuThemeKey()
+        public void Scan_TheAxamlAndTheCSharp_NameNoOldThemeKey()
         {
             var violations = SourceTree.AxamlFiles().Concat(SourceTree.CSharpFiles())
-                .Where(file => MenuThemeKey.IsMatch(File.ReadAllText(file)))
+                .Where(file => OldThemeKey.IsMatch(File.ReadAllText(file)))
                 .Select(SourceTree.Relative)
                 .ToList();
 

@@ -36,8 +36,7 @@
           Grid.Row="0"
           Height="{DynamicResource SplitterSize}"
           Margin="{DynamicResource SplitterRowOverlap}"
-          VerticalAlignment="Bottom"
-          Theme="{StaticResource GridSplitterCMiX}" />
+          VerticalAlignment="Bottom" />
     </Grid>
   </Border>
 

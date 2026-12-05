@@ -253,7 +253,7 @@ namespace CMiX.UI.Tests
             {
                 var grid = Assert.IsType<Grid>(edge.Parent);
                 Assert.Contains(PanelAreas.EdgeClass, edge.Classes);
-                Assert.Same(Tokens.Theme("GridSplitterCMiX"), edge.Theme);
+                Assert.Same(Tokens.Theme(typeof(GridSplitter)), edge.Theme);
                 Assert.Equal(GridResizeBehavior.PreviousAndNext, edge.ResizeBehavior);
                 Assert.Same(edge, grid.Children.Last());
             }

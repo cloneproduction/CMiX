@@ -291,7 +291,7 @@ namespace CMiX.UI.Tests
                 Children = { new Border { Height = 30 }, row },
             };
             var (window, button) = Show(extra: holder);
-            var first = new ListBoxItem { Content = "First", Theme = Tokens.Theme("ListBoxItemCMiX") };
+            var first = new ListBoxItem { Content = "First" };
             var card = new StackPanel { Children = { new TextBlock { Text = "Title" }, first } };
 
             var popup = OpenAt(window, button, card, PopupPlace.BesideRow, PopupAnchor.Row(row, holder));

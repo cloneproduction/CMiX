@@ -16,12 +16,19 @@ namespace CMiX.UI.Tests
     {
         private static Color Fill(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
 
-        private static (TabControl tabs, TabItem first, TabItem second) Show(TabControl tabs, string itemTheme)
+        // The tabs name no theme: they take the theme of the type TabItem.
+        private static (TabControl tabs, TabItem first, TabItem second) Show(TabControl tabs) =>
+            Show(tabs, new TabItem { Header = "A" }, new TabItem { Header = "B" });
+
+        private static (TabControl tabs, TabItem first, TabItem second) Show(TabControl tabs, string itemTheme) =>
+            Show(tabs, new TabItem { Theme = Tokens.Theme(itemTheme), Header = "A" }, new TabItem { Theme = Tokens.Theme(itemTheme), Header = "B" });
+
+        private static (TabControl tabs, TabItem first, TabItem second) Show(TabControl tabs, TabItem first, TabItem second)
         {
             tabs.Width = 300;
             tabs.Height = 120;
-            tabs.Items.Add(new TabItem { Theme = Tokens.Theme(itemTheme), Header = "A" });
-            tabs.Items.Add(new TabItem { Theme = Tokens.Theme(itemTheme), Header = "B" });
+            tabs.Items.Add(first);
+            tabs.Items.Add(second);
             TestWindow.Show(tabs, 400, 200);
             var items = tabs.GetVisualDescendants().OfType<TabItem>().ToList();
             return (tabs, items[0], items[1]);
@@ -30,7 +37,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_ATabControl_FillsTheTabsAndTheControlWithSurfaceCard()
         {
-            var (tabs, selected, other) = Show(new TabControl(), "TabItemCMiX");
+            var (tabs, selected, other) = Show(new TabControl());
             var card = Tokens.Color("SurfaceCardBrush");
 
             Assert.Equal(card, Fill(tabs.Background));
@@ -41,7 +48,7 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void Show_TheSelectedTab_HasTheLineOfOutlineWidgetHover()
         {
-            var (_, selected, _) = Show(new TabControl(), "TabItemCMiX");
+            var (_, selected, _) = Show(new TabControl());
 
             Assert.Equal(Tokens.Color("OutlineWidgetHoverBrush"), Fill(Parts.Find<Border>(selected, "innerBorder").BorderBrush));
         }

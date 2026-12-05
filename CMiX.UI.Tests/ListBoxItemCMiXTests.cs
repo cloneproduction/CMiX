@@ -268,9 +268,9 @@ namespace CMiX.UI.Tests
         }
 
         [AvaloniaFact]
-        public void Theme_ListBoxItemCMiX_IsBasedOnTheRowTheme()
+        public void Theme_OfTheTypeListBoxItem_IsBasedOnTheRowTheme()
         {
-            Assert.Same(Tokens.Theme("RowItem"), Tokens.Theme("ListBoxItemCMiX").BasedOn);
+            Assert.Same(Tokens.Theme("RowItem"), Tokens.Theme(typeof(ListBoxItem)).BasedOn);
         }
 
         [AvaloniaFact]

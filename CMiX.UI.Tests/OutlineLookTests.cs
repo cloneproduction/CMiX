@@ -312,7 +312,7 @@ namespace CMiX.UI.Tests
             TestWindow.Show(list, 300, 200);
             var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
 
-            var tab = new TabItem { Header = "Tab", Theme = Tokens.Theme("TabItemCMiX"), Width = 100 };
+            var tab = new TabItem { Header = "Tab", Width = 100 };
             TestWindow.Show(tab, 300, 100);
             Dispatcher.UIThread.RunJobs();
 

@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests
     // The tree of the project stands in its own column, left of the tabs, and is always visible.
     // The tree has the whole height of that column. The master beat is under the tabs only.
     // The two side panels are SpacingSM apart. The splitter lies in the middle of the gap
-    // and shows the same bar as the splitters of the rows (GridSplitterCMiX).
+    // and shows the same bar as the splitters of the rows (the theme of the type GridSplitter).
     // The cards stand out from the surface behind them. That surface is the color of the main window.
     // The open window takes the panel keys.
     public class MainWindowLayoutTests : IDisposable
@@ -220,7 +220,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.Equal(gapMiddle, Left(splitter, window) + splitter.Bounds.Width / 2, 0.5);
             Assert.Same(GridResizeDirection.Columns.GetType(), splitter.ResizeDirection.GetType());
             Assert.Equal(GridResizeDirection.Columns, splitter.ResizeDirection);
-            Assert.Same(Application.Current!.FindResource("GridSplitterCMiX"), splitter.Theme);
+            Assert.Same(Application.Current!.FindResource(typeof(GridSplitter)), splitter.Theme);
 
             // It is on top: it comes after the cells of the two areas in the grid.
             Assert.Equal(grid.Children.Count - 1, grid.Children.IndexOf(splitter));

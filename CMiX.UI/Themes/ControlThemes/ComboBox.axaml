@@ -119,15 +119,13 @@
         </Style>
     </ControlTheme>
 
-    <ControlTheme x:Key="ComboBoxItemCMiX" BasedOn="{StaticResource RowItemContent}" TargetType="ComboBoxItem">
+    <ControlTheme x:Key="{x:Type ComboBoxItem}" BasedOn="{StaticResource RowItemContent}" TargetType="ComboBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="{Binding $parent[ComboBox].HorizontalContentAlignment}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
     </ControlTheme>
-
-    <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem" BasedOn="{StaticResource ComboBoxItemCMiX}" />
 
     <ControlTheme x:Key="ComboBoxWithButton" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="ui:ComboBoxListWidth.FollowsBoxWidth" Value="False" />

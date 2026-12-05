@@ -8,7 +8,7 @@ namespace CMiX.UI.Tests.Support
     // The sizes of the tests come from the same tokens as the controls, so no test holds a height as a number.
     public static class Tokens
     {
-        public static T Get<T>(string key)
+        public static T Get<T>(object key)
         {
             var application = Application.Current!;
 
@@ -21,6 +21,9 @@ namespace CMiX.UI.Tests.Support
         public static Color Color(string key) => Brush(key).Color;
 
         public static ControlTheme Theme(string key) => Get<ControlTheme>(key);
+
+        // The theme of a type: the theme that a control of that type takes when it names no theme.
+        public static ControlTheme Theme(Type type) => Get<ControlTheme>(type);
 
         public static double RowHeight => Get<double>("ControlHeightMD");
 

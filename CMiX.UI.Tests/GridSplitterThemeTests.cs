@@ -13,14 +13,13 @@ using Avalonia.Input;
 namespace CMiX.UI.Tests
 {
     // One splitter theme for the rows and for the columns. The bar that shows when the pointer is over the splitter
-    // is the same in both: 2 wide and as long as the splitter.
+    // is the same in both: 2 wide and as long as the splitter. A splitter names no theme: it takes the theme of its type.
     public class GridSplitterThemeTests
     {
         private static ResourceDictionaryHelper Theme => new();
 
         private sealed class ResourceDictionaryHelper
         {
-            public ControlTheme Splitter => Tokens.Theme("GridSplitterCMiX");
             public double IndicatorSize => Tokens.Get<double>("SplitterIndicatorSize");
             public double Size => Tokens.Get<double>("SplitterSize");
         }
@@ -32,7 +31,6 @@ namespace CMiX.UI.Tests
             grid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             var splitter = new GridSplitter
             {
-                Theme = Theme.Splitter,
                 Width = Theme.Size,
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
                 ResizeDirection = GridResizeDirection.Columns
@@ -48,7 +46,6 @@ namespace CMiX.UI.Tests
             grid.RowDefinitions.Add(new RowDefinition(1, GridUnitType.Star));
             var splitter = new GridSplitter
             {
-                Theme = Theme.Splitter,
                 Height = Theme.Size,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom
             };
@@ -69,6 +66,7 @@ namespace CMiX.UI.Tests
 
             var bar = Indicator(splitter);
 
+            Assert.False(splitter.IsSet(StyledElement.ThemeProperty));
             Assert.Equal(Theme.IndicatorSize, bar.Bounds.Width);
             Assert.Equal(splitter.Bounds.Height, bar.Bounds.Height);
         }

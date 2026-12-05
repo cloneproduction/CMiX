@@ -7,6 +7,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
@@ -24,12 +25,12 @@ namespace CMiX.UI.Tests
         [InlineData("MenuItemContext")]
         [InlineData("ButtonItem")]
         [InlineData("ContentControlRow")]
-        [InlineData("ComboBoxItemCMiX")]
-        [InlineData("ListBoxItemCMiX")]
+        [InlineData("ComboBoxItem")]
+        [InlineData("ListBoxItem")]
         public void Theme_EveryRow_IsBasedOnRowItem(string key)
         {
             var rowItem = Tokens.Theme("RowItem");
-            var theme = Tokens.Theme(key).BasedOn;
+            var theme = ThemeOf(key).BasedOn;
             while (theme is not null && theme != rowItem)
                 theme = theme.BasedOn;
             Assert.Same(rowItem, theme);
@@ -40,8 +41,8 @@ namespace CMiX.UI.Tests
         [InlineData("MenuItemContext")]
         [InlineData("ButtonItem")]
         [InlineData("ContentControlRow")]
-        [InlineData("ComboBoxItemCMiX")]
-        [InlineData("ListBoxItemCMiX")]
+        [InlineData("ComboBoxItem")]
+        [InlineData("ListBoxItem")]
         public void Show_EveryRow_IsARowAndItsPartsAreNot(string theme)
         {
             var row = Row(theme);
@@ -51,11 +52,11 @@ namespace CMiX.UI.Tests
             Assert.DoesNotContain(row.GetVisualDescendants().OfType<Control>(), PopupPressDrag.GetIsRow);
         }
 
-        // ButtonItem, ComboBoxItemCMiX and ContentControlRow use the one template of RowItemContent.
+        // ButtonItem, ComboBoxItem and ContentControlRow use the one template of RowItemContent.
         [AvaloniaFact]
         public void Show_TheThreeContentRows_PutTheRootAndTheTextAtTheSamePlace()
         {
-            var places = new[] { "ButtonItem", "ComboBoxItemCMiX", "ContentControlRow" }.Select(theme =>
+            var places = new[] { "ButtonItem", "ComboBoxItem", "ContentControlRow" }.Select(theme =>
             {
                 var row = Row(theme);
                 row.Width = 200;
@@ -74,13 +75,23 @@ namespace CMiX.UI.Tests
         {
             if (theme == "ButtonItem")
                 return new Button { Theme = Tokens.Theme(theme), Content = "Row" };
-            if (theme == "ComboBoxItemCMiX")
-                return new ComboBoxItem { Theme = Tokens.Theme(theme), Content = "Row" };
-            if (theme == "ListBoxItemCMiX")
-                return new ListBoxItem { Theme = Tokens.Theme(theme), Content = "Row" };
+            if (theme == "ComboBoxItem")
+                return new ComboBoxItem { Content = "Row" };
+            if (theme == "ListBoxItem")
+                return new ListBoxItem { Content = "Row" };
             if (theme == "ContentControlRow")
                 return new ContentControl { Theme = Tokens.Theme(theme), Content = "Row" };
             return new MenuItem { Theme = Tokens.Theme(theme), Header = "Row" };
+        }
+
+        // A ComboBoxItem and a ListBoxItem name no theme: they take the theme of their type.
+        private static ControlTheme ThemeOf(string row)
+        {
+            if (row == "ComboBoxItem")
+                return Tokens.Theme(typeof(ComboBoxItem));
+            if (row == "ListBoxItem")
+                return Tokens.Theme(typeof(ListBoxItem));
+            return Tokens.Theme(row);
         }
 
         private static Color FillIn(string theme, params string[] states)
@@ -95,8 +106,8 @@ namespace CMiX.UI.Tests
 
         [AvaloniaTheory]
         [InlineData("ButtonItem", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
-        [InlineData("ComboBoxItemCMiX", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
-        [InlineData("ListBoxItemCMiX", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
+        [InlineData("ComboBoxItem", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
+        [InlineData("ListBoxItem", "RowHoverBrush", "RowSelectedBrush", "RowSelectedHoverBrush")]
         [InlineData("MenuItemContext", "RowHoverBrush", "RowHoverBrush", "RowHoverBrush")]
         public void Background_HoverSelectedAndBoth_IsTheBrushOfTheState(string theme, string hover, string selected, string selectedHover)
         {

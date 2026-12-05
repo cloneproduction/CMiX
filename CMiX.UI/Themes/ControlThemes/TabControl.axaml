@@ -5,7 +5,7 @@
 
     <!-- Ported from CMiX.Studio\Themes\Styles\Tab.xaml using the Avalonia Simple theme TabControl and TabItem templates as structural skeleton -->
 
-    <ControlTheme x:Key="TabItemCMiX" TargetType="TabItem">
+    <ControlTheme x:Key="{x:Type TabItem}" TargetType="TabItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
@@ -57,7 +57,6 @@
         <Setter Property="ui:SelectingItemsControlWheel.IsSteppable" Value="True" />
         <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="ItemContainerTheme" Value="{StaticResource TabItemCMiX}" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>

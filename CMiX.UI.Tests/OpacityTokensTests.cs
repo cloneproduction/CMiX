@@ -128,10 +128,9 @@ namespace CMiX.UI.Tests
         [AvaloniaFact]
         public void TabItem_Disabled_HasTheDisabledOpacity()
         {
-            var theme = Tokens.Theme("TabItemCMiX");
             var tabs = new TabControl();
-            tabs.Items.Add(new TabItem { Theme = theme, Header = "A" });
-            tabs.Items.Add(new TabItem { Theme = theme, Header = "B", IsEnabled = false });
+            tabs.Items.Add(new TabItem { Header = "A" });
+            tabs.Items.Add(new TabItem { Header = "B", IsEnabled = false });
             Show(tabs);
             var off = tabs.GetVisualDescendants().OfType<TabItem>().ToList()[1];
 

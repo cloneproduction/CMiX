@@ -429,8 +429,8 @@ styles first, then what makes it different. `ButtonRounded`, `ToggleButtonInline
 `ToggleButtonExpanderIndented`.
 
 - No `Style` ending. The key is already a style.
-- `...CMiX` is the default CMiX theme of a standard control whose bare name would be
-  the Avalonia type name: `ListBoxItemCMiX`, `TabItemCMiX`, `GridSplitterCMiX`.
+- The default CMiX theme of a standard control has the type as its key: `x:Key="{x:Type ListBoxItem}"`.
+  A control of that type names no theme and takes it. A theme based on it is `BasedOn="{StaticResource {x:Type ListBoxItem}}"`.
 - A part of a control starts with the type of the part, then the control: `ToggleButtonExpanderItem`, `ThumbSliderBrightness`.
 - A style keeps no Studio word. The Studio concepts (layer, modifier, prefab) stay in
   the Studio styles.
@@ -450,7 +450,7 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 | Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | opacity 1 |
 | Row of the tree | row of `PanelProjectTree` | `RowRestBandBrush`, a band from the indent | `RowHoverBrush`, a 3 px left mark in the kind color at 45 % | none | selected: `RowSelectedBrush`, a 3 px left mark in the full kind color, a white name |
 
-Every row of CMiX shares one look, from the `Row...` tokens: `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (`ListBoxItemCMiX`, based on `RowItem`), the menu rows, the headers of `ExpanderIndented` and the headers of `Card` use them.
+Every row of CMiX shares one look, from the `Row...` tokens: `RowRestBand`, `RowHover`, `RowSelected` and `RowSelectedHover` are white bands with alpha. `ControlHeightMD` is the one row height and `IconSize` is the one icon size. The icon sits in a cell with the margin `RowIconMargin`, and two icons of a row are `SpacingIcons` apart (`StackPanelIcons`). The tree rows, the list rows (the theme of the type `ListBoxItem`, based on `RowItem`), the menu rows, the headers of `ExpanderIndented` and the headers of `Card` use them.
 
 The row of the tree has three more states. Selected: the selected surface and a 3 px left border in the kind color (`RowLeftBorderWidth`). Cursor: a white frame of 1 px. Inspected: the kind color at 18 % as the surface, 25 % under the pointer (`CategoryPalette.ListTreeRowInspectedStrength`). Its text is `TextQuietBrush` at rest, `ForegroundBrush` under the pointer, `ActiveForegroundBrush` when selected and `TextMutedBrush` when hidden or dimmed. The colors of a drag and of the cursor come from the `ListTree...` tokens, and the color of its left mark comes from the kind of the row (`CategoryPalette`). A card shows the hover and the selected surface on its whole area. A selected row shows no cursor frame. During a drag, a row that can not take the drop has a fixed grey for its text and its icon, never an opacity.
 
@@ -1359,7 +1359,7 @@ a swap and a maximize do not move a host. The grid layer lies over the hosts. In
 with the two children and the edge, and a leaf is an empty placeholder. The placeholder has no background, so a
 pointer goes through it to the host below. `ArrangeOverride` arranges the grid layer first, then gives each host the
 bounds of the placeholder of its leaf. The edge is a `GridSplitterEdge` with the class `edge`, and the class `horizontal` or `vertical` of the direction
-of the split. The styles in `Themes/Styles/GridSplitterEdge.axaml` give it the theme `GridSplitterCMiX` and its size.
+of the split. The styles in `Themes/Styles/GridSplitterEdge.axaml` give it the theme of the type `GridSplitter` and its size.
 `PanelAreas` sets its overlap as its margin, from the tokens `SplitterColumnOverlap` and `SplitterRowOverlap`. It takes
 no room: the overlap tokens cover it. The end of a drag writes the ratio into the split. The leaf is the data context of
 its host. In `MainWindow.axaml` the template makes a `PanelSide` whose `Choice` binds to `Key` through
