@@ -185,6 +185,68 @@ namespace CMiX.UI.Tests
             Assert.True(popup.IsOpen);
         }
 
+        // DropdownOf builds the popup of a toggle, and the popup takes the options that the toggle sets.
+
+        [AvaloniaFact]
+        public void DropdownOf_AToggle_PlacesADropdownFrameUnderTheToggle()
+        {
+            var toggle = new ToggleButton();
+
+            var popup = TogglePopup.DropdownOf(toggle);
+
+            Assert.Same(toggle, TogglePopup.GetToggle(popup));
+            Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
+            Assert.IsType<DropdownFrame>(popup.Child);
+        }
+
+        [AvaloniaFact]
+        public void DropdownOf_TheWidthOptionOfTheToggle_GoesToThePopup()
+        {
+            var toggle = new ToggleButton();
+            var popup = TogglePopup.DropdownOf(toggle);
+
+            PopupWidth.SetMatchesButton(toggle, true);
+            Assert.True(PopupWidth.GetMatchesButton(popup));
+
+            PopupWidth.SetMatchesButton(toggle, false);
+            Assert.False(PopupWidth.GetMatchesButton(popup));
+        }
+
+        [AvaloniaFact]
+        public void DropdownOf_TheAlignmentOfTheToggle_GoesToThePopup()
+        {
+            var toggle = new ToggleButton();
+            var popup = TogglePopup.DropdownOf(toggle);
+
+            PopupAnchoring.SetAlignment(toggle, PopupAlignment.End);
+
+            Assert.Equal(PopupAlignment.End, PopupAnchoring.GetAlignment(popup));
+        }
+
+        [AvaloniaFact]
+        public void DropdownOf_TheCloseRuleOfTheToggle_GoesToThePopup()
+        {
+            var toggle = new ToggleButton();
+            var popup = TogglePopup.DropdownOf(toggle);
+
+            PopupClose.SetClosesOnPointerAway(toggle, false);
+            PopupClose.SetPointerAwayDistance(toggle, 300);
+
+            Assert.False(PopupClose.GetClosesOnPointerAway(popup));
+            Assert.Equal(300, PopupClose.GetPointerAwayDistance(popup));
+        }
+
+        [AvaloniaFact]
+        public void DropdownOf_TheTitleOfTheToggle_GoesToTheFrame()
+        {
+            var toggle = new ToggleButton();
+            var popup = TogglePopup.DropdownOf(toggle);
+
+            PopupTitle.SetText(toggle, "Add");
+
+            Assert.Equal("Add", PopupTitle.GetText(popup.Child!));
+        }
+
         // Each popup chooses how it closes when the pointer goes away: ClosesOnPointerAway and PointerAwayDistance.
 
         [AvaloniaFact]

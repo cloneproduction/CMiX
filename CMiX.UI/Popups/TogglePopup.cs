@@ -4,7 +4,9 @@
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using CMiX.UI.Controls.Toggles;
 
 namespace CMiX.UI.Popups
 {
@@ -36,6 +38,25 @@ namespace CMiX.UI.Popups
 
         public static void SetPointerAwayDistance(Popup popup, double value) => popup.SetValue(PointerAwayDistanceProperty, value);
         public static double GetPointerAwayDistance(Popup popup) => popup.GetValue(PointerAwayDistanceProperty);
+
+        // Builds the dropdown of a toggle: a DropdownFrame that shows the PopupContent of the toggle, under the toggle.
+        // The popup takes the options that the toggle sets: the width, the alignment, the close rule and the title.
+        // The toggle adds the popup to its logical children: only the toggle can do it.
+        public static Popup DropdownOf(ToggleButton toggle)
+        {
+            var presenter = new ContentPresenter { [!ContentPresenter.ContentProperty] = toggle[!ToggleButtonPopup.PopupContentProperty] };
+            var frame = new DropdownFrame { Content = presenter, [!PopupTitle.TextProperty] = toggle[!PopupTitle.TextProperty] };
+            var popup = new Popup
+            {
+                Child = frame,
+                [!PopupWidth.MatchesButtonProperty] = toggle[!PopupWidth.MatchesButtonProperty],
+                [!PopupAnchoring.AlignmentProperty] = toggle[!PopupAnchoring.AlignmentProperty],
+                [!PopupClose.ClosesOnPointerAwayProperty] = toggle[!PopupClose.ClosesOnPointerAwayProperty],
+                [!PopupClose.PointerAwayDistanceProperty] = toggle[!PopupClose.PointerAwayDistanceProperty]
+            };
+            SetToggle(popup, toggle);
+            return popup;
+        }
 
         private static readonly ConditionalWeakTable<Popup, Hook> hooks = new();
 
