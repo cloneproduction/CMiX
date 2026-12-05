@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Texture
 {
-    public partial class SelectedTexture : UserControl
+    public partial class TextureSlot : UserControl
     {
-        public SelectedTexture()
+        public TextureSlot()
         {
             InitializeComponent();
         }

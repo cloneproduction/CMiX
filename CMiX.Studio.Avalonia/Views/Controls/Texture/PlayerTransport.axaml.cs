@@ -4,7 +4,7 @@
 using Avalonia;
 using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Texture
 {
     // The Play, Loop and Do Seek rows of a player. The DataContext is the player.
     public partial class PlayerTransport : UserControlModulatable

@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
     x:Name="liquish">
 
     <ui:StackPanelSections>
@@ -35,7 +35,7 @@
 
         </ui:StackPanelPositioned>
 
-        <Controls:TextureResolution />
+        <Texture:TextureResolution />
 
     </ui:StackPanelSections>
 

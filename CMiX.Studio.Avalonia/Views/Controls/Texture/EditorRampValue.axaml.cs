@@ -8,7 +8,7 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Studio.Avalonia.Adapters;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Texture
 {
     // Edits a ramp value with an EditorRamp. The ramp view model lives while the control is in the visual tree.
     public partial class EditorRampValue : UserControl

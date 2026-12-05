@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="gradient">
 
@@ -31,7 +31,7 @@
             IsChecked="{Binding Horizontal.Value}"
             ResetCommand="{Binding Horizontal.ResetCommand}" />
 
-        <Controls:TextureResolution />
+        <Texture:TextureResolution />
 
     </ui:StackPanelSections>
 

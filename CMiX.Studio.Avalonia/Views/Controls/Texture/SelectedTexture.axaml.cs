@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Texture
 {
-    public partial class UVTransform : UserControl
+    public partial class SelectedTexture : UserControl
     {
-        public UVTransform()
+        public SelectedTexture()
         {
             InitializeComponent();
         }

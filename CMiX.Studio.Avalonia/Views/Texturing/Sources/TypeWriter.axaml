@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Texture="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Texture"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
     <ui:StackPanelSections>
@@ -51,7 +52,7 @@
             Caption="Position"
             DataContext="{Binding Position}" />
 
-        <Controls:TextureResolution />
+        <Texture:TextureResolution />
 
     </ui:StackPanelSections>
 

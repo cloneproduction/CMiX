@@ -3,12 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Texture
 {
-    // The Use Composition Resolution toggle and the Resolution of a texture source.
-    public partial class TextureResolution : UserControl
+    public partial class UVTransform : UserControl
     {
-        public TextureResolution()
+        public UVTransform()
         {
             InitializeComponent();
         }

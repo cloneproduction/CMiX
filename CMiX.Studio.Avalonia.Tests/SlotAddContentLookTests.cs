@@ -113,7 +113,7 @@ namespace CMiX.Studio.Avalonia.Tests
             RealSlot.Lights => new Views.Controls.Layer.TabLayerLight { DataContext = factory.Create(typeof(Layer)) },
             RealSlot.Entities => new Views.Controls.Layer.TabLayerEntity { DataContext = factory.Create(typeof(Layer)) },
             RealSlot.Colors => new Views.ColorPaletteModifier { DataContext = factory.Create(typeof(ColorPaletteModifier)) },
-            _ => new Views.Controls.TextureSlot { DataContext = factory.Create(typeof(MaskTexture)) }
+            _ => new Views.Controls.Texture.TextureSlot { DataContext = factory.Create(typeof(MaskTexture)) }
         };
 
         [AvaloniaTheory]

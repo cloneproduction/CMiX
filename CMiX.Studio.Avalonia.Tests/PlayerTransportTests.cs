@@ -4,12 +4,13 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Sources;
-using PlayerTransport = CMiX.Studio.Avalonia.Views.Controls.PlayerTransport;
+using PlayerTransport = CMiX.Studio.Avalonia.Views.Controls.Texture.PlayerTransport;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.Studio.Avalonia.Views.Controls.Texture;
 
 namespace CMiX.Studio.Avalonia.Tests
 {

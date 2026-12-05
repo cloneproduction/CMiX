@@ -7,7 +7,7 @@ using CMiX.Core.Assets;
 using CMiX.Core.BaseControls;
 using CMiX.UI.Controls.Paths;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Texture
 {
     // The ComboBoxPath of the Studio. The DataContext is an AssetSelector: a path the user
     // chooses or drops becomes an asset of its repository.
