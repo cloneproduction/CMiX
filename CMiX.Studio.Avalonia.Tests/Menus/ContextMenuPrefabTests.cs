@@ -176,6 +176,23 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
         }
 
         [AvaloniaFact]
+        public void CardMenu_OfALayer_HasNoSavePresetEntry()
+        {
+            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+            compositions.AddItem(typeof(Composition));
+            var layers = ((Composition)compositions.SelectedItem).LayerManager;
+            layers.AddItem(typeof(Layer));
+            var view = new CMiX.Studio.Avalonia.Views.Controls.Composable.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
+            windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
+
+            var entries = OpenMenu(card).Where(entry => entry.IsVisible);
+
+            Assert.DoesNotContain(entries, entry => Equals(entry.Header, "Save preset"));
+        }
+
+        [AvaloniaFact]
         public void SlotMenu_OfAList_ShowsNoShortcutAndMarksTheTitleOnly()
         {
             var (_, list) = ShowSlotList(EntryMenuKind.Slot, 2);

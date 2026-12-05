@@ -11,9 +11,11 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
+using CMiX.Studio.Avalonia.Views.Controls.Presets;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
@@ -31,6 +33,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         // The ids of the entries (see MenuAnchor.Id). The labels can change without touching them.
         private const string AddId = "entry.add";
         private const string DuplicateId = "entry.duplicate";
+        private const string SavePresetId = "entry.save-preset";
         private const string RenameId = "entry.rename";
         private const string MoveUpId = "entry.move-up";
         private const string MoveDownId = "entry.move-down";
@@ -57,6 +60,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private bool _inert;
         private MenuItem? _addItem;
         private MenuItem? _renameEntry;
+        private MenuItem? _savePresetEntry;
+        private Card? _card;
         private ContextMenu? _menu;
         private PanelAddHover? _hover;
 
@@ -101,6 +106,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             var builder = new ContextMenuPrefab(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
                                             Array.Empty<MenuItemAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
+            builder._card = card;
             if (card.IsAttachedToVisualTree())
                 card.ContextMenu = builder.BuildFor(kind);
             else
@@ -176,6 +182,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 kind = EntryMenuKind.Slot;
 
             Duplicate();
+            if (_card != null && kind is EntryMenuKind.Slot or EntryMenuKind.Composable)
+                SavePreset(_card);
             Rename();
             Line();
             switch (kind)
@@ -260,6 +268,10 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                 entry.InputGesture = _gestureOf(command);
         }
         private void Duplicate() => ShowShortcut(Entry(DuplicateId, "Duplicate", "Duplicate", ListEdit.DuplicateItem), "List.Duplicate");
+
+        // The entry shows only on the card of a filter. It starts the save in the preset selector of the card.
+        private void SavePreset(Card card) => _savePresetEntry = Entry(SavePresetId, "Save preset", "Save", _ =>
+            card.GetVisualDescendants().OfType<SelectorPreset>().FirstOrDefault()?.BeginSave());
 
         private void Rename() => _renameEntry = ShowShortcut(Entry(RenameId, "Rename", "Rename", _ =>
         {
@@ -357,7 +369,14 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             RefreshMoveEntries();
             RefreshRenameEntry();
+            RefreshSavePresetEntry();
             RefreshShortcuts();
+        }
+
+        private void RefreshSavePresetEntry()
+        {
+            if (_savePresetEntry != null)
+                _savePresetEntry.IsVisible = _card?.DataContext is TextureFilterBase;
         }
 
         // The Rename entry is disabled when the name box of the entry is read only, as on a modifier card.

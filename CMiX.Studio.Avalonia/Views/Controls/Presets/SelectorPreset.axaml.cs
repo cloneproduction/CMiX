@@ -42,6 +42,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
             saveEntry.PointerReleased += OnSaveEntryReleased;
             saveEntry.AddHandler(PopupPressDrag.PickEvent, OnSaveEntryPicked);
             saveName.AddHandler(TextEdit.EndedEvent, OnSaveNameEnded);
+            toggle.IsCheckedChanged += OnToggleCheckedChanged;
         }
 
         // For the tests.
@@ -97,6 +98,26 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Presets
             toggle.DataContext = null;
             selection?.Dispose();
             selection = null;
+        }
+
+        // Shows the selector, opens the dropdown and starts the edit of a new name, as the Save preset entry does.
+        // The selector of a type with no preset shows until the dropdown closes.
+        public void BeginSave()
+        {
+            if (selection == null)
+                return;
+
+            IsVisible = true;
+            toggle.Open();
+            // The edit starts after the layout of the dropdown: a size change of the dropdown ends an edit.
+            Dispatcher.UIThread.Post(() => StartSaveEdit(), DispatcherPriority.Background);
+        }
+
+        // A closed dropdown shows the selector only when the filter type has a preset.
+        private void OnToggleCheckedChanged(object? sender, RoutedEventArgs e)
+        {
+            if (toggle.IsChecked != true && selection != null)
+                IsVisible = selection.HasPresets;
         }
 
         // The filter list above the selector: the first ListCardModifier whose manager holds the filter.

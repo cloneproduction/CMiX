@@ -97,6 +97,18 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private string FileOf(string name) => Path.Combine(presetsRoot.Path, nameof(MosaicModel), name + ".json");
 
+        // Opens the menu of the first filter card with a right click and clicks the Save preset entry.
+        private static void RunSavePresetEntry(Screen screen)
+        {
+            var card = screen.View.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
+            card.RaiseEvent(new ContextRequestedEventArgs { Source = card });
+            Dispatcher.UIThread.RunJobs();
+            var entry = card.ContextMenu!.Items.OfType<MenuItem>().Single(menuEntry => Equals(menuEntry.Header, "Save preset"));
+            Assert.True(entry.IsVisible);
+            entry.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            TestServiceProviderFactory.Pump();
+        }
+
         [AvaloniaFact]
         public void Selector_OnAMosaic_ShowsNoPresetAndTheTwoGroups()
         {
@@ -286,6 +298,51 @@ namespace CMiX.Studio.Avalonia.Tests
             Assert.False(screen.Selector.Selection!.CanRemove);
             Assert.False(screen.Selector.RemoveEntry.IsEffectivelyEnabled);
             Assert.False(screen.Selector.Selection.RemovePresetCommand.CanExecute(null));
+        }
+
+        [AvaloniaFact]
+        public void SavePresetEntry_OnABlurCard_ShowsTheSelectorAndStartsTheNameEdit()
+        {
+            var screen = Show(typeof(Blur));
+            Assert.False(screen.Selector.IsVisible);
+
+            RunSavePresetEntry(screen);
+
+            Assert.True(screen.Selector.IsVisible);
+            Assert.True(screen.Selector.Toggle.IsChecked);
+            Assert.True(screen.Selector.SaveName.IsEditing);
+        }
+
+        [AvaloniaFact]
+        public void SavePresetEntry_ThenAName_WritesTheFileAndKeepsTheSelectorVisible()
+        {
+            var screen = Show(typeof(Blur));
+
+            RunSavePresetEntry(screen);
+            TopLevel.GetTopLevel(screen.Selector.SaveName)!.KeyTextInput("Mine");
+            TestServiceProviderFactory.Pump();
+            PressEnter(screen);
+
+            Assert.Equal(new[] { "Mine" }, screen.Files.For(typeof(BlurModel)).Select(preset => preset.Name));
+            Assert.False(screen.Selector.Toggle.IsChecked);
+            Assert.True(screen.Selector.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void SavePresetEntry_ThenEscape_HidesTheSelectorAgain()
+        {
+            var screen = Show(typeof(Blur));
+
+            RunSavePresetEntry(screen);
+            var topLevel = TopLevel.GetTopLevel(screen.Selector.SaveName)!;
+            topLevel.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            TestServiceProviderFactory.Pump();
+            Assert.False(screen.Selector.SaveName.IsEditing);
+            screen.Selector.Toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Empty(screen.Files.For(typeof(BlurModel)));
+            Assert.False(screen.Selector.IsVisible);
         }
     }
 }
