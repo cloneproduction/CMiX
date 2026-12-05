@@ -24,11 +24,25 @@
         </StackPanel>
 
         <ui:ToggleButtonPopup.PopupContent>
-            <ui:ListGroupedSearch
-                x:Name="list"
-                Collapsible="False"
-                Groups="{Binding Groups}"
-                ShowsSearch="False" />
+            <StackPanel Spacing="{DynamicResource SpacingItem}">
+                <ui:ListGroupedSearch
+                    x:Name="list"
+                    Collapsible="False"
+                    Groups="{Binding Groups}"
+                    ShowsSearch="False" />
+                <!-- A click starts the edit of a new name. The code behind saves the preset when the edit commits. -->
+                <ContentControl
+                    x:Name="saveEntry"
+                    Padding="{DynamicResource PaddingControlTight}"
+                    Theme="{StaticResource EntryWithContent}">
+                    <ui:TextBoxEditable x:Name="saveName" />
+                </ContentControl>
+                <Button
+                    x:Name="removeEntry"
+                    Command="{Binding RemovePresetCommand}"
+                    Content="Remove preset"
+                    Theme="{StaticResource ButtonItem}" />
+            </StackPanel>
         </ui:ToggleButtonPopup.PopupContent>
 
     </ui:ToggleButtonPopup>

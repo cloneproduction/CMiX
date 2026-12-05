@@ -1,13 +1,19 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Presets;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls.Presets;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,16 +21,27 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests
 {
-    // The preset selector of a filter card: the name, the groups, the apply as one undo step and the modified dot.
+    // The preset selector of a filter card: the name, the groups, the apply as one undo step, the modified dot, the save and the remove.
     public class SelectorPresetTests : IDisposable
     {
         private readonly TestWindows windows = new();
 
-        public void Dispose() => windows.Dispose();
+        // The user presets of the test. Nothing is written under the folder of the user.
+        private readonly TempFolder presetsRoot = TempFolder.Create("presets");
+
+        public void Dispose()
+        {
+            windows.Dispose();
+            presetsRoot.Dispose();
+        }
 
         // The filter list of a layer, with one filter of the type, shown in a window with the context of the Studio.
-        private sealed record Screen(PrefabManager Manager, Views.Controls.Layer.ListCardModifier View, Window Window)
+        private sealed record Screen(PrefabManager Manager, Views.Controls.Layer.ListCardModifier View, Window Window, IServiceProvider Provider)
         {
+            public PresetFiles Files => Provider.GetRequiredService<PresetFiles>();
+
+            public FakePresetRemovePrompt RemovePrompt => Provider.GetRequiredService<FakePresetRemovePrompt>();
+
             public SelectorPreset Selector => View.GetVisualDescendants().OfType<SelectorPreset>().Single();
 
             public string ShownName => Selector.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "presetName").Text!;
@@ -32,7 +49,8 @@ namespace CMiX.Studio.Avalonia.Tests
 
         private Screen Show(Type filterType)
         {
-            var provider = TestServiceProviderFactory.Create();
+            var provider = TestServiceProviderFactory.Create(services =>
+                services.AddSingleton(provider => new PresetFiles(presetsRoot.Path, provider.GetRequiredService<FactoryPresets>())));
             var compositions = provider.GetRequiredService<PrefabManager>();
             compositions.AddItem(typeof(Composition));
             var composition = (Composition)compositions.SelectedItem;
@@ -45,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
             window.Show();
             Dispatcher.UIThread.RunJobs();
-            return new Screen(manager, view, window);
+            return new Screen(manager, view, window, provider);
         }
 
         // Opens the dropdown and clicks the entry of the preset with the name.
@@ -58,6 +76,26 @@ namespace CMiX.Studio.Avalonia.Tests
             PopupMouse.ClickEntry(selector.List.EntryOf(item)!);
             TestServiceProviderFactory.Pump();
         }
+
+        // Opens the dropdown, clicks the Save preset entry and types the name.
+        private static void TypeSaveName(Screen screen, string name)
+        {
+            var selector = screen.Selector;
+            selector.Toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+            PopupMouse.ClickEntry(selector.SaveEntry);
+            Assert.True(selector.SaveName.IsEditing);
+            TopLevel.GetTopLevel(selector.SaveName)!.KeyTextInput(name);
+            TestServiceProviderFactory.Pump();
+        }
+
+        private static void PressEnter(Screen screen)
+        {
+            TopLevel.GetTopLevel(screen.Selector.SaveName)!.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            TestServiceProviderFactory.Pump();
+        }
+
+        private string FileOf(string name) => Path.Combine(presetsRoot.Path, nameof(MosaicModel), name + ".json");
 
         [AvaloniaFact]
         public void Selector_OnAMosaic_ShowsNoPresetAndTheTwoGroups()
@@ -140,6 +178,114 @@ namespace CMiX.Studio.Avalonia.Tests
 
             Assert.Same(mosaic, screen.Manager.ManagerData.Items[0]);
             Assert.False(screen.Selector.Selection!.IsModified);
+        }
+
+        [AvaloniaFact]
+        public void SavePreset_WithAName_WritesTheFileAndShowsTheName()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            TypeSaveName(screen, "Mine");
+            PressEnter(screen);
+
+            Assert.Contains(screen.Files.For(typeof(MosaicModel)), preset => preset.Name == "Mine");
+            Assert.True(File.Exists(FileOf("Mine")));
+            Assert.Equal("Mine", ((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
+            Assert.Equal("Mine", screen.ShownName);
+            Assert.False(screen.Selector.Selection!.IsModified);
+            Assert.False(screen.Selector.Toggle.IsChecked);
+            Assert.Equal(new[] { "Factory", "User" }, screen.Selector.Selection.Groups.Select(group => group.Header));
+        }
+
+        [AvaloniaFact]
+        public void SavePreset_WithAFactoryName_KeepsTheBoxOpenAndWritesNothing()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            TypeSaveName(screen, "Dots");
+            PressEnter(screen);
+
+            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.False(Directory.Exists(Path.Combine(presetsRoot.Path, nameof(MosaicModel))));
+            Assert.True(screen.Selector.Toggle.IsChecked);
+            Assert.True(screen.Selector.SaveName.IsEditing);
+            Assert.Equal("Dots", screen.Selector.SaveName.Text);
+            Assert.Equal("No preset", screen.ShownName);
+        }
+
+        [AvaloniaFact]
+        public void SavePreset_RightPress_CancelsAndOpensNoMenu()
+        {
+            var screen = Show(typeof(Mosaic));
+            TypeSaveName(screen, "Mine");
+            var box = screen.Selector.SaveName;
+            var host = TopLevel.GetTopLevel(box)!;
+            var point = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), host)!.Value;
+
+            host.MouseDown(point, MouseButton.Right);
+            host.MouseUp(point, MouseButton.Right);
+            TestServiceProviderFactory.Pump();
+
+            Assert.False(box.IsEditing);
+            Assert.Equal("Save preset", box.Text);
+            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.Equal("No preset", screen.ShownName);
+            var menus = box.GetVisualAncestors().Concat(screen.Selector.GetVisualAncestors())
+                .OfType<Control>().Select(control => control.ContextMenu).Where(menu => menu != null);
+            Assert.DoesNotContain(menus, menu => menu!.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void RemovePreset_OnAUserPreset_AsksThenDeletesTheFile()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            Dispatcher.UIThread.RunJobs();
+            screen.RemovePrompt.Answer = true;
+            screen.Selector.Toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(screen.Selector.RemoveEntry.IsEffectivelyEnabled);
+
+            PopupMouse.ClickEntry(screen.Selector.RemoveEntry);
+
+            Assert.Equal(new[] { "Mine" }, screen.RemovePrompt.Asked);
+            Assert.Empty(screen.Files.For(typeof(MosaicModel)));
+            Assert.False(File.Exists(FileOf("Mine")));
+            Assert.Null(((Mosaic)screen.Manager.ManagerData.Items[0]).PresetName);
+            Assert.Equal("No preset", screen.ShownName);
+            Assert.False(screen.Selector.Selection.CanRemove);
+        }
+
+        [AvaloniaFact]
+        public void RemovePreset_WhenTheUserCancels_KeepsTheFile()
+        {
+            var screen = Show(typeof(Mosaic));
+            screen.Selector.Selection!.SavePresetCommand.Execute("Mine");
+            Dispatcher.UIThread.RunJobs();
+            screen.RemovePrompt.Answer = false;
+            screen.Selector.Toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            PopupMouse.ClickEntry(screen.Selector.RemoveEntry);
+
+            Assert.Equal(new[] { "Mine" }, screen.RemovePrompt.Asked);
+            Assert.True(File.Exists(FileOf("Mine")));
+            Assert.Equal("Mine", screen.ShownName);
+            Assert.True(screen.Selector.Selection.CanRemove);
+        }
+
+        [AvaloniaFact]
+        public void RemovePreset_OnAFactoryPreset_IsDisabled()
+        {
+            var screen = Show(typeof(Mosaic));
+
+            Pick(screen, "Dots");
+            screen.Selector.Toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(screen.Selector.Selection!.CanRemove);
+            Assert.False(screen.Selector.RemoveEntry.IsEffectivelyEnabled);
+            Assert.False(screen.Selector.Selection.RemovePresetCommand.CanExecute(null));
         }
     }
 }

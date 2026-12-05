@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -9,8 +10,11 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Presets;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.ViewModels;
 using CMiX.UI.Controls.Collection;
@@ -263,6 +267,37 @@ namespace CMiX.Studio.Avalonia.Tests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal("Dots", ((Mosaic)filters.ManagerData.Items[0]).PresetName);
+        }
+
+        [AvaloniaFact]
+        public void SelectorPreset_SaveAndRemoveEntries_RunTheSavePresetAndRemovePresetCommands()
+        {
+            using var presetsRoot = TempFolder.Create("presets");
+            var provider = TestServiceProviderFactory.Create(services =>
+                services.AddSingleton(provider => new PresetFiles(presetsRoot.Path, provider.GetRequiredService<FactoryPresets>())));
+            var compositions = provider.GetRequiredService<PrefabManager>();
+            compositions.AddItem(typeof(Composition));
+            var layers = ((Composition)compositions.SelectedItem).LayerManager;
+            layers.AddItem(typeof(Layer));
+            var filters = ((Layer)layers.SelectedItem).TextureModifierManager;
+            filters.AddItem(typeof(Mosaic));
+            var view = new Views.Controls.Layer.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
+            var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
+            Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<Views.Windows.WindowContext>());
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var selector = view.GetVisualDescendants().OfType<Views.Controls.Presets.SelectorPreset>().Single();
+            Assert.Same(selector.Selection?.RemovePresetCommand, selector.RemoveEntry.Command);
+
+            selector.Toggle.Open();
+            Dispatcher.UIThread.RunJobs();
+            PopupMouse.ClickEntry(selector.SaveEntry);
+            var input = TopLevel.GetTopLevel(selector.SaveName)!;
+            input.KeyTextInput("Mine");
+            input.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Mine", ((Mosaic)filters.ManagerData.Items[0]).PresetName);
         }
     }
 }

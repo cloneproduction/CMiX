@@ -35,6 +35,8 @@ namespace CMiX.Studio.Avalonia.Tests.Support
             serviceCollection.AddCMiXStudio(settingsPath, shortcutsPath);
             serviceCollection.AddSingleton<FakeUnsavedChangesPrompt>();
             serviceCollection.AddSingleton<IUnsavedChangesPrompt>(provider => provider.GetRequiredService<FakeUnsavedChangesPrompt>());
+            serviceCollection.AddSingleton<FakePresetRemovePrompt>();
+            serviceCollection.AddSingleton<IPresetRemovePrompt>(provider => provider.GetRequiredService<FakePresetRemovePrompt>());
             serviceCollection.AddSingleton<FakeMoveBlockedNotice>();
             serviceCollection.AddSingleton<IMoveBlockedNotice>(provider => provider.GetRequiredService<FakeMoveBlockedNotice>());
             serviceCollection.AddSingleton<FakeMessageNotice>();

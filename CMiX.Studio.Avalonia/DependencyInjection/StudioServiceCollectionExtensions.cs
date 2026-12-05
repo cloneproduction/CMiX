@@ -45,6 +45,7 @@ namespace CMiX.Studio.Avalonia.DependencyInjection
                                                             provider.GetRequiredService<StudioSettingsFile>(), Path.GetTempPath()));
             services.AddSingleton<StudioStartup>();
             services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
+            services.AddSingleton<IPresetRemovePrompt, PresetRemovePrompt>();
             services.AddSingleton<IMoveBlockedNotice, MoveBlockedNotice>();
             services.AddSingleton<IMessageNotice, MessageNotice>();
             services.AddSingleton<Views.Windows.WindowContext>();
