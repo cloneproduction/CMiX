@@ -139,7 +139,8 @@ The domain views keep the one namespace `CMiX.Studio.Avalonia.Views`, whatever t
 folder. A view can move to another folder without a change to its namespace or its
 `x:Class`. The folders are:
 
-- `Views/Modulators`: the modulator views (`LFOModulator`, ...).
+- `Views/Modulation/Modulators`: the modulator views (`LFOModulator`, ...). Their namespace is `Views`, as the
+  views in `Entities/Mesh` and `Texturing/Sources`: the folder follows `CMiX.Core/Modulation/Modulators`.
 - `Views/Modulation`: the modulatable value editors (`DragValueModulatable`, `SliderModulatable`, ...)
   with the modulator assign button. They are support controls. Their namespace is
   `CMiX.Studio.Avalonia.Views.Modulation`, which the locator skips.
