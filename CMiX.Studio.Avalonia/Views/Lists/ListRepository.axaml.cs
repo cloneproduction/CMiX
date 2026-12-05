@@ -13,7 +13,7 @@ namespace CMiX.Studio.Avalonia.Views.Lists
         public ListRepository()
         {
             InitializeComponent();
-            detailList.ContainerPrepared += (_, e) => PrefabRowMenu.AttachTo(e.Container, RowMenu);
+            detailList.ContainerPrepared += (_, e) => ContextMenuPrefab.AttachTo(e.Container, RowMenu);
         }
 
         // The menu of the rows. None, the default, gives them no menu.

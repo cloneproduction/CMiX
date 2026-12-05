@@ -16,7 +16,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests.Menus
 {
     // The menu of a row in the lists of prefabs. Each kind of list gets its own rows.
-    public class PrefabRowMenuTests : IDisposable
+    public class ContextMenuPrefabTests : IDisposable
     {
         private readonly TestWindows windows = new();
 

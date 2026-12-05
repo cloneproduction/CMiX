@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls
         public RowComposable()
         {
             InitializeComponent();
-            PrefabRowMenu.AttachTo(this, RowMenuKind.Composable, () => content.NameBox);
+            ContextMenuPrefab.AttachTo(this, RowMenuKind.Composable, () => content.NameBox);
         }
 
         public static readonly StyledProperty<bool> DragHandleIsPressedProperty =

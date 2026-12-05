@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
     // The menu of a row of a list of prefabs, in the look of ContextMenuTitled. It starts with the name of the item and acts on the item
     // of the row, not on the selected item. The data context of the items control of the row is the manager of the list.
     // The caller picks the rows and the lines between them.
-    public sealed class PrefabRowMenu
+    public sealed class ContextMenuPrefab
     {
         // The ids of the rows (see MenuAnchor.Id). The labels can change without touching them.
         private const string AddId = "row.add";
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private ContextMenu? _menu;
         private PanelAddHover? _hover;
 
-        private PrefabRowMenu(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
+        private ContextMenuPrefab(Control row, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
                               IReadOnlyList<MenuItemAdd> adds, Func<string>? title, MenuItemAddPanel? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             _nameBox = nameBox;
@@ -88,9 +88,9 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             var menuKey = kind.ToString().ToLowerInvariant();
             if (row.IsAttachedToVisualTree())
-                row.ContextMenu = new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
+                row.ContextMenu = new ContextMenuPrefab(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
             else
-                row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new PrefabRowMenu(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
+                row.AttachedToVisualTree += (_, _) => row.ContextMenu ??= new ContextMenuPrefab(row, menuKey, nameBox, () => ListTarget(row), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
         }
 
         // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             if (kind == RowMenuKind.None || card.ContextMenu != null) return;
 
-            var builder = new PrefabRowMenu(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
+            var builder = new ContextMenuPrefab(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
                                             Array.Empty<MenuItemAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
             if (card.IsAttachedToVisualTree())
                 card.ContextMenu = builder.BuildFor(kind);
@@ -151,7 +151,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
                                          MenuItemAddPanel? addRow = null, Func<string, KeyGesture?>? gestureOf = null)
         {
             nameBox ??= () => row.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
-            var builder = new PrefabRowMenu(row, TreeMenuKey, nameBox, target, adds, title, addRow, gestureOf);
+            var builder = new ContextMenuPrefab(row, TreeMenuKey, nameBox, target, adds, title, addRow, gestureOf);
             var menu = builder.BuildFor(kind);
 
             // The caller opens the menu in code, which does not raise Opening, and builds a new menu for each opening.

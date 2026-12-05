@@ -159,7 +159,7 @@ folder. A view can move to another folder without a change to its namespace or i
   and the project tree view `PanelProjectTree`.
 - `Views/Tree`: the parts of the project tree view: the panel of the rows and the shared parts. The subfolder `Input` holds the behaviors. The Add panel of a row is in `Views/Menus`. The model hub `ProjectTree` and `TreeNode` are in `ViewModels/Tree`. The rules, the layout math and the drag snapshots are in the root folder `Tree`, one subfolder and one namespace per job: `Nodes`, `Kinds`, `Drag`, `Drop`, `Add`, `Layout`, `Move`, `Rows`. `Kinds` holds the kind colours and icons and their converters.
 - `Views/Lists`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
-- `Views/Menus`: the main menu and the row menu `PrefabRowMenu`.
+- `Views/Menus`: the main menu and the row menu `ContextMenuPrefab`.
 - `Views/Settings`: the settings panels, for example `SettingsSync` and `PanelOutputMappings`.
 - `Views/Controls`: the Studio controls that are not views, for example the row of the tree
   `RowTree` and the parts of a view (`SettingsMeshBox`, `TabLayerCamera`).
@@ -805,7 +805,7 @@ Every panel ends with the group Project, so a composition can be added under any
 - `PanelAdd.Open(PopupPlace, PopupAnchor, groups, PanelAddOptions)` opens the panel at a place of `PopupAnchoring`. `BesideRow` puts the search field on the row, on the right of the card of the anchor, or on the left when there is no room. `PanelAddOptions.ShowsTip` gives the card a tip that points at the anchor (`PopupTip.Shows`). A pick closes the panel, then runs the add.
 - `PanelAddOptions.ShowsSearch` (default true) shows the search field. The + of the tree opens the panel with false, as the Add menu in the header of the Blender 3D view. Shift+A, the Add row and Ctrl+Right show the search field at the top.
 - Three places open it: the Add row of the menu of a row (to the right of the menu), the Add button of the toolbar over the tree (`UnderButton`, joined under the button, with the title Add), and the shortcut `List.Add` (Shift+A), which opens the panel at once. Nothing adds a composition at once: with nothing selected, the button and the menu of the project open a panel with the Composition entry. Every group of the panel is open.
-- The Add row of a menu is made by `PrefabRowMenu` from a `MenuItemAddPanel`. The pointer on the row for a short time, a click, Enter and the Right key open the panel. The pointer on another row closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
+- The Add row of a menu is made by `ContextMenuPrefab` from a `MenuItemAddPanel`. The pointer on the row for a short time, a click, Enter and the Right key open the panel. The pointer on another row closes it. The menu and the panel close together, except for Escape in the panel, which closes only the panel. The panel is a child of the menu in `PopupClose`, so the pointer on the panel is not away from the menu, and a pick in the panel closes the menu too.
 
 A class with the attribute `[HiddenInMenu]` is not in the add menus. A saved project can still hold it, and it still works. To show the class again, remove the attribute.
 
