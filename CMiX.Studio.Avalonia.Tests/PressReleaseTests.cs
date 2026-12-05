@@ -336,7 +336,7 @@ namespace CMiX.Studio.Avalonia.Tests
                 VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top,
             };
             var window = ShowWindow(selector, 600, 700);
-            var popup = selector.FindControl<Popup>("colorPickerPopup")!;
+            var popup = selector.FindControl<ToggleButton>("popupToggle")!.GetLogicalDescendants().OfType<Popup>().Single();
 
             return new Shown { Window = window, Opener = selector.FindControl<ToggleButton>("popupToggle")!, IsOpen = () => popup.IsOpen };
         }

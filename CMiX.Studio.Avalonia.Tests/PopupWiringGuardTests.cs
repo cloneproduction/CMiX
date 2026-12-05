@@ -267,8 +267,8 @@ namespace CMiX.Studio.Avalonia.Tests
             var scan = HostsWithoutAPlace();
             var wrong = NotAllowed(scan);
 
-            // The views have one popup (SelectorColor) and menu flyouts. The themes of ComboBox, Menu, ContextMenu and Ramp have five popups.
-            Assert.True(scan.Count >= 9, $"The scan found only {scan.Count} tags. The scan is broken.");
+            // The views have menu flyouts. The themes of ComboBox, Menu, ContextMenu and Ramp have five popups.
+            Assert.True(scan.Count >= 8, $"The scan found only {scan.Count} tags. The scan is broken.");
             Assert.True(wrong.Count == 0,
                 "Set a place with TogglePopup.Toggle or PopupAnchoring.Place, or add the popup to the list with its reason:"
                 + Environment.NewLine + string.Join(Environment.NewLine, wrong));
@@ -331,24 +331,24 @@ namespace CMiX.Studio.Avalonia.Tests
         public void Scan_EveryPopupInTheAxaml_IsOpenedWithTogglePopup()
         {
             var violations = new List<string>();
-            var tagCount = 0;
+            var fileCount = 0;
 
             var themes = Path.DirectorySeparatorChar + "Themes" + Path.DirectorySeparatorChar;
 
             foreach (var file in SourceTree.AxamlFiles().Where(f => !f.Contains(themes)))
             {
+                fileCount++;
                 var text = Comment.Replace(File.ReadAllText(file), "");
 
                 foreach (Match match in Tag.Matches(text))
                 {
-                    tagCount++;
                     if (!match.Groups[1].Value.Contains("TogglePopup.Toggle"))
                         violations.Add($"{SourceTree.Relative(file)}: a Popup does not use TogglePopup.Toggle");
                 }
             }
 
-            // SelectorColor has one popup.
-            Assert.True(tagCount >= 1, $"The scan found only {tagCount} tags. The scan is broken.");
+            // The views have no popup of their own: a toggle with a dropdown is a ToggleButtonPopup. The scan reads more than 150 files.
+            Assert.True(fileCount >= 150, $"The scan read only {fileCount} files. The scan is broken.");
             Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         }
     }

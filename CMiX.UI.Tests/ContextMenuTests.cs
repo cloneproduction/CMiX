@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
@@ -122,7 +123,7 @@ namespace CMiX.UI.Tests
 
             selector.FindControl<ToggleButton>("popupToggle")!.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            var popup = selector.FindControl<Popup>("colorPickerPopup")!;
+            var popup = selector.FindControl<ToggleButton>("popupToggle")!.GetLogicalDescendants().OfType<Popup>().Single();
             Assert.True(popup.IsOpen);
             return (selector, popup);
         }

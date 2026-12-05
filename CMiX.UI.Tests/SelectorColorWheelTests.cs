@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.ColorMath;
@@ -158,7 +159,7 @@ namespace CMiX.UI.Tests
             Wheel(shown.Swatch, KeyModifiers.Control, 1);
 
             Assert.False(shown.Swatch.IsChecked);
-            Assert.False(shown.Selector.FindControl<Popup>("colorPickerPopup")!.IsOpen);
+            Assert.False(shown.Swatch.GetLogicalDescendants().OfType<Popup>().Single().IsOpen);
         }
 
         [AvaloniaFact]
@@ -178,7 +179,7 @@ namespace CMiX.UI.Tests
             var shown = Show("#FF804020");
             shown.Swatch.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            var popup = shown.Selector.FindControl<Popup>("colorPickerPopup")!;
+            var popup = shown.Swatch.GetLogicalDescendants().OfType<Popup>().Single();
             Assert.True(popup.IsOpen);
             var frame = (Control)popup.Child!;
 

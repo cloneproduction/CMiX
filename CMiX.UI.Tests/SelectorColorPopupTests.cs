@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Popups;
@@ -34,7 +35,7 @@ namespace CMiX.UI.Tests
             };
             TestWindow.Show(selector, 1000, 800);
             var swatch = selector.FindControl<ToggleButton>("popupToggle")!;
-            var popup = selector.FindControl<Popup>("colorPickerPopup")!;
+            var popup = swatch.GetLogicalDescendants().OfType<Popup>().Single();
             swatch.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
             return (swatch, popup);

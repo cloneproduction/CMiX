@@ -11,23 +11,16 @@
 
     <ui:ContentCaptioned Caption="{Binding Caption, ElementName=selectorColor}">
 
-        <Panel>
-
-            <ToggleButton
-                x:Name="popupToggle"
-                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=selectorColor}"
-                Background="{Binding Value, Converter={StaticResource HexToBrush}}"
-                Theme="{DynamicResource ToggleButtonColor}" />
-
-            <Popup
-                x:Name="colorPickerPopup"
-                ui:TogglePopup.Toggle="{Binding ElementName=popupToggle}">
-                <ui:DropdownFrame>
-                    <ui:ColorPickerFull SelectedColor="{Binding Value, Converter={StaticResource HexToColor}, Mode=TwoWay}" />
-                </ui:DropdownFrame>
-            </Popup>
-
-        </Panel>
+        <ui:ToggleButtonPopup
+            x:Name="popupToggle"
+            ui:PopupWidth.MatchesButton="False"
+            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=selectorColor}"
+            Background="{Binding Value, Converter={StaticResource HexToBrush}}"
+            Theme="{DynamicResource ToggleButtonColor}">
+            <ui:ToggleButtonPopup.PopupContent>
+                <ui:ColorPickerFull SelectedColor="{Binding Value, Converter={StaticResource HexToColor}, Mode=TwoWay}" />
+            </ui:ToggleButtonPopup.PopupContent>
+        </ui:ToggleButtonPopup>
 
     </ui:ContentCaptioned>
 
