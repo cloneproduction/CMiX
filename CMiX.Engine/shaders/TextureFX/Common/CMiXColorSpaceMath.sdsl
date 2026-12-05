@@ -1,16 +1,22 @@
 // Linear in, linear out: a perceptual step encodes at its start and decodes at its end.
-shader CMiXColorSpaceMath : AddonColorUtility
+shader CMiXColorSpaceMath
 {
-    // LinearToSRgbPrecise gives NaN for a negative channel.
+    // The sRGB curve, as LinearToSRgbPrecise of VL.Addons. It gives NaN for a negative channel.
     float3 ToPerceptual(float3 c)
     {
-        return AddonColorUtility.LinearToSRgbPrecise(float4(max(c, 0), 1)).rgb;
+        float3 rgb = max(c, 0);
+        float3 higher = 1.055 * pow(rgb, 1.0 / 2.4) - 0.055;
+        float3 lower = rgb * 12.92;
+        return lerp(higher, lower, step(rgb, 0.0031308));
     }
 
-    // SRgbToLinearPrecise gives NaN for a negative channel.
+    // The inverse sRGB curve, as SRgbToLinearPrecise of VL.Addons. It gives NaN for a negative channel.
     float3 ToLinear(float3 c)
     {
-        return AddonColorUtility.SRgbToLinearPrecise(float4(max(c, 0), 1)).rgb;
+        float3 srgb = max(c, 0);
+        float3 higher = pow((srgb + 0.055) / 1.055, 2.4);
+        float3 lower = srgb / 12.92;
+        return lerp(higher, lower, step(srgb, 0.04045));
     }
 
     // n is a level: the color lerp runs on the encoded values, then decodes. The alpha lerps as it is.

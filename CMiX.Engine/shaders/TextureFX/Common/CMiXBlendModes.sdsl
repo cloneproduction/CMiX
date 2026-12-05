@@ -1,4 +1,4 @@
-shader CMiXBlendModes : ShaderUtils, AddonColorUtility, CMiXColorSpaceMath
+shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 {
     // The blend term is weighted by as / ar.
     // W3C Compositing and Blending Level 1, section 5.8
