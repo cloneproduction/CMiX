@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Controls.Tree;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Areas;

@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.UI.Popups;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 {
     // A press on the + button opens the Add panel of the tree under it (see PopupPressDrag.Opens).
     public partial class ToolbarProjectTree : UserControl

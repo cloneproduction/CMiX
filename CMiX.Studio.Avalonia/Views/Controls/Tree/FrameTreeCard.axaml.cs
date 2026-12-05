@@ -7,7 +7,7 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Rows;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 {
     // The area of a card of the tree, under its rows: from the top of the header to the bottom of its last shown row.
     public partial class FrameTreeCard : UserControl

@@ -10,6 +10,7 @@ using Avalonia.Data.Converters;
 using Avalonia.LogicalTree;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Controls;
+using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds
 {

@@ -1,10 +1,10 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.RowTree"
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Tree.RowTree"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Tree="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Tree"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     ClipToBounds="False"
@@ -40,53 +40,53 @@
             <Setter Property="TextElement.FontWeight" Value="Normal" />
             <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:pointerover ui|RowContent#content">
+        <Style Selector="Tree|RowTree:pointerover ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:selected ui|RowContent#content">
+        <Style Selector="Tree|RowTree:selected ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree.inspected ui|RowContent#content,
-                         Controls|RowTree.inspected Controls|TogglesRow ToggleButton">
+        <Style Selector="Tree|RowTree.inspected ui|RowContent#content,
+                         Tree|RowTree.inspected Tree|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
         <!-- The filters toggle colours its icon in its theme. A selected or inspected row makes it white as the other toggles. -->
-        <Style Selector="Controls|RowTree:selected Controls|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon,
-                         Controls|RowTree.inspected Controls|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon">
+        <Style Selector="Tree|RowTree:selected Tree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon,
+                         Tree|RowTree.inspected Tree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
-        <Style Selector="Controls|RowTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
+        <Style Selector="Tree|RowTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
             <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:selected">
+        <Style Selector="Tree|RowTree:selected">
             <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:selected:pointerover:not(:dimmed)">
+        <Style Selector="Tree|RowTree:selected:pointerover:not(:dimmed)">
             <Setter Property="Background" Value="{DynamicResource RowSelectedHoverBrush}" />
         </Style>
         <!-- The cursor row with no other state has the rest band at full width. -->
-        <Style Selector="Controls|RowTree.cursor:not(:pointerover):not(:selected):not(.inspected):not(:dimmed):not(.searchparent)">
+        <Style Selector="Tree|RowTree.cursor:not(:pointerover):not(:selected):not(.inspected):not(:dimmed):not(.searchparent)">
             <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         </Style>
         <!-- The inspected row has the tint of its kind, also when it is selected. -->
-        <Style Selector="Controls|RowTree.inspected">
+        <Style Selector="Tree|RowTree.inspected">
             <Setter Property="Background" Value="{Binding Converter={StaticResource KindMark}, ConverterParameter=Inspected}" />
         </Style>
-        <Style Selector="Controls|RowTree.inspected:pointerover:not(:dimmed)">
+        <Style Selector="Tree|RowTree.inspected:pointerover:not(:dimmed)">
             <Setter Property="Background" Value="{Binding Converter={StaticResource KindMark}, ConverterParameter=InspectedHover}" />
         </Style>
 
         <!-- A row that is the drop target and not a card: the surface of a hover and no left border. -->
-        <Style Selector="Controls|RowTree:droptarget:not(:card)">
+        <Style Selector="Tree|RowTree:droptarget:not(:card)">
             <Setter Property="Background" Value="{DynamicResource TreeCardDropTargetBrush}" />
         </Style>
 
         <Style Selector="Border#band">
             <Setter Property="Background" Value="{DynamicResource RowRestBandBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:pointerover Border#band, Controls|RowTree:selected Border#band,
-                         Controls|RowTree.cursor Border#band, Controls|RowTree.inspected Border#band">
+        <Style Selector="Tree|RowTree:pointerover Border#band, Tree|RowTree:selected Border#band,
+                         Tree|RowTree.cursor Border#band, Tree|RowTree.inspected Border#band">
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
@@ -94,25 +94,25 @@
         <Style Selector="Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="Controls|RowTree.cursor Border#cursorFrame">
+        <Style Selector="Tree|RowTree.cursor Border#cursorFrame">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="BorderBrush" Value="{DynamicResource TreeRowCursorFrameBrush}" />
         </Style>
-        <Style Selector="Panels|PanelProjectTree.dragging Controls|RowTree Border#cursorFrame">
+        <Style Selector="Panels|PanelProjectTree.dragging Tree|RowTree Border#cursorFrame">
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <Style Selector="Controls|RowTree">
+        <Style Selector="Tree|RowTree">
             <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.Row}" />
         </Style>
-        <Style Selector="Controls|RowTree.cursor">
+        <Style Selector="Tree|RowTree.cursor">
             <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.CursorRow}" />
         </Style>
-        <Style Selector="Controls|RowTree:dragged">
+        <Style Selector="Tree|RowTree:dragged">
             <Setter Property="ZIndex" Value="{x:Static Views:TreeLayers.DraggedRow}" />
         </Style>
 
-        <Style Selector="Controls|RowTree">
+        <Style Selector="Tree|RowTree">
             <Setter Property="IconForeground" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
             <!-- The tooltips of a row have the hover fill of the row. -->
             <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=FillHover}" />
@@ -120,43 +120,43 @@
 
         <!-- During a drag, a row that can not take the drop is a readable grey, never an opacity.
              During a search, a parent shown only for a match has the same look, unless it is selected or inspected. -->
-        <Style Selector="Controls|RowTree:dimmed Border#band">
+        <Style Selector="Tree|RowTree:dimmed Border#band">
             <Setter Property="Background" Value="{DynamicResource TreeRowDimmedBandBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:dimmed ui|RowContent#content">
+        <Style Selector="Tree|RowTree:dimmed ui|RowContent#content">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:dimmed Controls|TogglesRow ToggleButton">
+        <Style Selector="Tree|RowTree:dimmed Tree|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree.searchparent:not(:selected):not(.inspected)">
+        <Style Selector="Tree|RowTree.searchparent:not(:selected):not(.inspected)">
             <Style Selector="^ Border#band">
                 <Setter Property="Background" Value="{DynamicResource TreeRowDimmedBandBrush}" />
             </Style>
-            <Style Selector="^ ui|RowContent#content, ^ Controls|TogglesRow ToggleButton">
+            <Style Selector="^ ui|RowContent#content, ^ Tree|TogglesRow ToggleButton">
                 <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             </Style>
         </Style>
 
         <!-- A dimmed or search parent row greys every Category icon in it, the badges too. RowState.IsHidden greys a hidden row. -->
-        <Style Selector="Controls|RowTree:dimmed, Controls|RowTree.searchparent:not(:selected):not(.inspected)">
+        <Style Selector="Tree|RowTree:dimmed, Tree|RowTree.searchparent:not(:selected):not(.inspected)">
             <Setter Property="ui:IconState.IsMuted" Value="True" />
         </Style>
 
         <!-- The dragged row sits at its landing place: a full width surface, white text, the icon in its kind colour. -->
-        <Style Selector="Controls|RowTree:dragged">
+        <Style Selector="Tree|RowTree:dragged">
             <Setter Property="Background" Value="{DynamicResource TreeRowDraggedBrush}" />
         </Style>
-        <Style Selector="Controls|RowTree:dragged Border#band">
+        <Style Selector="Tree|RowTree:dragged Border#band">
             <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="Controls|RowTree:dragged ui|RowContent#content,
-                         Controls|RowTree:dragged ui|RowContent#content /template/ ui|TextBoxEditable#PART_Name">
+        <Style Selector="Tree|RowTree:dragged ui|RowContent#content,
+                         Tree|RowTree:dragged ui|RowContent#content /template/ ui|TextBoxEditable#PART_Name">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
 
         <!-- After a drop: the accent colour over the surface of the row fades out once. -->
-        <Style Selector="Controls|RowTree:flash Border#flash">
+        <Style Selector="Tree|RowTree:flash Border#flash">
             <Style.Animations>
                 <Animation Duration="{x:Static ui:Motion.FlashDuration}" Easing="CubicEaseOut">
                     <KeyFrame Cue="0%">
@@ -174,34 +174,34 @@
         <Border
             x:Name="flash"
             Background="{DynamicResource AccentBrush}"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Controls:RowTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
             IsHitTestVisible="False"
             Opacity="0" />
 
         <Border
             x:Name="band"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Controls:RowTree}}"
-            Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=Controls:RowTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
+            Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
             ToolTip.Tip="{Binding DropBlockReason}">
             <ui:RowContent
                 x:Name="content"
-                IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Controls:RowTree}}"
-                IconBrush="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Controls:RowTree}}"
+                IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
+                IconBrush="{Binding IconForeground, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
                 HasDisclosureCell="True"
-                CanOpen="{Binding Place.CanToggle, RelativeSource={RelativeSource AncestorType=Controls:RowTree}, FallbackValue=False}"
+                CanOpen="{Binding Place.CanToggle, RelativeSource={RelativeSource AncestorType=Tree:RowTree}, FallbackValue=False}"
                 IsOpen="{Binding IsExpanded}"
                 IsReadOnly="{Binding Item, Converter={x:Static ObjectConverters.IsNull}}"
                 HighlightText="{Binding SearchHighlight}"
                 Text="{Binding Header, Mode=TwoWay}">
                 <!-- The badges of a closed card follow the name. During a search, the matched letters of the name have the highlight colour. -->
                 <ui:RowContent.Suffix>
-                    <Controls:BadgesKindCount
+                    <Tree:BadgesKindCount
                         IsVisible="{Binding ShowsBadges}"
-                        IsHovered="{Binding $parent[Controls:RowTree].IsPointerOver}"
-                        IsSelected="{Binding $parent[Controls:RowTree].IsSelected}" />
+                        IsHovered="{Binding $parent[Tree:RowTree].IsPointerOver}"
+                        IsSelected="{Binding $parent[Tree:RowTree].IsSelected}" />
                 </ui:RowContent.Suffix>
                 <ui:RowContent.Toggles>
-                    <Controls:TogglesRow x:Name="toggles" />
+                    <Tree:TogglesRow x:Name="toggles" />
                 </ui:RowContent.Toggles>
             </ui:RowContent>
         </Border>
@@ -211,13 +211,13 @@
             x:Name="outline"
             BorderBrush="{DynamicResource OutlineWidgetBrush}"
             BorderThickness="{DynamicResource OutlineThickness}"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Controls:RowTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
             IsHitTestVisible="False" />
 
         <Border
             x:Name="cursorFrame"
             BorderThickness="{DynamicResource TreeSelectionThickness}"
-            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Controls:RowTree}}"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=Tree:RowTree}}"
             IsHitTestVisible="False" />
     </Panel>
 

@@ -1,14 +1,14 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.FrameTreeCard"
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Tree.FrameTreeCard"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Tree="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Tree"
     IsHitTestVisible="False">
 
     <!-- The area of a card, on the tree node. The panel sets the drop target state. -->
     <UserControl.Styles>
         <!-- The drop target: the surface of a hover and no left border. FrameTreeOutline draws its outline. -->
-        <Style Selector="Controls|FrameTreeCard:droptarget Border#surface">
+        <Style Selector="Tree|FrameTreeCard:droptarget Border#surface">
             <Setter Property="Background" Value="{DynamicResource TreeCardDropTargetBrush}" />
         </Style>
     </UserControl.Styles>

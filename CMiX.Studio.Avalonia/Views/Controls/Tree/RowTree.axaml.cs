@@ -17,7 +17,7 @@ using CMiX.UI.Controls.Texts;
 using CMiX.UI.Rows;
 using CMiX.UI.Themes;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 {
     public partial class RowTree : UserControl
     {

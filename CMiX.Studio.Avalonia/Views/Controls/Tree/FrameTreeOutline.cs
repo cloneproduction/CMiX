@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.ViewModels.Tree;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 {
     // The outline of the drop target of the tree, in the kind colour, inside the card or the row of the target at its edge.
     public sealed class FrameTreeOutline : Border

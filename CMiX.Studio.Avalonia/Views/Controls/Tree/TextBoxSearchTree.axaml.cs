@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Panels;
 using CMiX.UI.Search;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 {
     // The text stays when the focus goes out of the field, so the rows stay dimmed until the text is cleared.
     public partial class TextBoxSearchTree : UserControl
