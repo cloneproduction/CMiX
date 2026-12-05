@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Light
 {
-    public partial class SettingsLightPoint : UserControl
+    public partial class SettingsLightDirectional : UserControl
     {
-        public SettingsLightPoint()
+        public SettingsLightDirectional()
         {
             InitializeComponent();
         }
