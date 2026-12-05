@@ -52,14 +52,15 @@ namespace CMiX.Studio.Avalonia.Tree.Add
 
             return new[]
             {
-                new TreeAddGroup("group.layer", "Layer", TreeCategory.Composable,
-                    new[] { Entry(TreeAddIds.Layer, "Layer", TreeCategory.Composable) }),
+                new TreeAddGroup("group.add-composable", TreeCategories.Label(TreeCategory.Composable, 1), TreeCategory.Composable, new[]
+                {
+                    Entry(TreeAddIds.Layer, "Layer", TreeCategory.Composable),
+                    Entry(TreeAddIds.Composition, "Composition", TreeCategory.Composable),
+                }),
                 new TreeAddGroup("group.content", "Content", null, content),
                 Held(TreeCategory.Texture, AddableTypes.ForInterface(typeof(ITextureSource))),
                 Held(TreeCategory.Filter, AddableTypes.ForInterface(typeof(ITextureFilter))),
                 Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
-                new TreeAddGroup("group.project", "Project", TreeCategory.Composable,
-                    new[] { Entry(TreeAddIds.Composition, "Composition", TreeCategory.Composable) }),
             };
         }
 

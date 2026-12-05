@@ -169,16 +169,8 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         }
 
         // An add that the target cannot take shows greyed, so the panel has the same entries for every target.
-        // A group of one add has no header, so the add shows at the top and not in a submenu.
-        private static PickerGroup ToPicker(TreeAddGroup group)
-        {
-            var items = group.Items.Select(item => new PickerItem(item.Header, item, item.Enabled)).ToList();
-            var header = group.Header;
-            if (items.Count == 1)
-                header = string.Empty;
-
-            return new PickerGroup(header, items, group.Category);
-        }
+        private static PickerGroup ToPicker(TreeAddGroup group) =>
+            new(group.Header, group.Items.Select(item => new PickerItem(item.Header, item, item.Enabled)).ToList(), group.Category);
 
         // The same palette as the kind squares of a collapsed entry, so the two never drift apart.
         internal static string? IconKeyOf(object? kind)

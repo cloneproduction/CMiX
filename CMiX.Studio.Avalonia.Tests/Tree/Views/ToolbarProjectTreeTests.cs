@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             public PanelAdd Panel => View.MenuAddPanel;
 
             // The names of the groups in the panel of the Add button that have an entry the target can take.
-            public string[] GroupHeaders() => Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(PanelAddEntries.NameOf).ToArray();
+            public string[] GroupHeaders() => Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToArray();
 
             // The box of the card of the panel, in the window.
             public Rect CardBox()
@@ -148,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Click(screen.ButtonOf("addButton"));
 
             Assert.True(screen.Panel.IsOpen);
-            Assert.Equal(new[] { "Layer", "Filter", "Modifier", "Composition" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Composable", "Filter", "Modifier" }, screen.GroupHeaders());
             Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
@@ -183,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Click(screen.ButtonOf("addButton"));
 
             Assert.True(screen.Panel.IsOpen);
-            Assert.Equal(new[] { "Texture", "Modifier", "Composition" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Composable", "Texture", "Modifier" }, screen.GroupHeaders());
             Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
         }
 
@@ -209,7 +209,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Click(screen.ButtonOf("addButton"));
 
             Assert.True(screen.Panel.IsOpen);
-            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Composition" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, screen.GroupHeaders());
             Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
             Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
@@ -309,7 +309,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
             ClickAdd(screen, fromTheKeyboard: false);
 
-            // Content is highlighted first. Enter opens its card on Entity. Camera is the fourth entry of Content.
+            // Composable is highlighted first, and Content is under it. Enter opens the card of Content on Entity. Camera is the fourth entry of Content.
+            PressOnPanelFocus(screen.Panel, Key.Down);
             PressOnPanelFocus(screen.Panel, Key.Enter);
             PressOnPanelFocus(screen.Panel, Key.Down);
             PressOnPanelFocus(screen.Panel, Key.Down);
@@ -407,7 +408,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             screen.Click(screen.ButtonOf("addButton"));
 
-            Assert.Equal(new[] { "Content", "Composition" }, screen.GroupHeaders());
+            Assert.Equal(new[] { "Composable", "Content" }, screen.GroupHeaders());
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text" }, screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
         }
 

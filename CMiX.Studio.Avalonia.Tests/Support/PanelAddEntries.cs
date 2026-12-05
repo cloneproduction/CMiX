@@ -4,22 +4,12 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Views.Menus;
-using CMiX.UI.Controls.Pickers;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
     // The entries of the Add panel for the tests: an add is at the top level, or in the card of its group.
     internal static class PanelAddEntries
     {
-        // The name of a group at the top level: its header, or the text of its one add when it has no header.
-        public static string NameOf(PickerGroup group)
-        {
-            if (group.HasHeader)
-                return group.Header;
-
-            return group.Items.Single().Text;
-        }
-
         // The entry of an add. A click on the entry of its group opens the card first, when the add is in a submenu.
         public static Control Reveal(Window window, PanelAdd panel, string text)
         {

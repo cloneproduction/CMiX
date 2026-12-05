@@ -199,7 +199,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void ShiftA_AfterAPick_PutsThePickedEntryOnThePointer()
+        public void ShiftA_AfterAPick_PutsTheEntryOfThePickedGroupOnThePointer()
         {
             var screen = Show();
             PointOnTree(screen);
@@ -216,9 +216,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Settle(screen.Window);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
-            var composition = AddEntry(screen, "Composition");
-            Assert.Same(composition, screen.View.MenuAddPanel.AnchorEntry);
-            var middle = screen.Window.CenterOf(composition);
+            var list = screen.View.MenuAddPanel.List;
+            var composable = list.EntryOf(list.Groups!.Single(group => group.Header == "Composable"))!;
+            Assert.Same(composable, screen.View.MenuAddPanel.AnchorEntry);
+            var middle = screen.Window.CenterOf(composable);
             Assert.Equal(pointer.Y, middle.Y, 1.5);
         }
 

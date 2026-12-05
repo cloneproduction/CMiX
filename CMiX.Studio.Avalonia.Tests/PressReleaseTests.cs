@@ -27,6 +27,7 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.ColorRamp;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Pickers;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -218,10 +219,19 @@ namespace CMiX.Studio.Avalonia.Tests
                 Window = window,
                 Opener = add,
                 IsOpen = () => view.MenuAddPanel.IsOpen,
-                Entries = () => view.MenuAddPanel.List.EntryVisuals.Where(entry => !entry.Classes.Contains("header")),
+                Entries = () => ComposableEntriesOf(view.MenuAddPanel.List, window),
                 Picked = () => scene.Project.CompositionManager.ManagerData.Items.Count != compositions
                     || scene.B.LayerManager.ManagerData.Items.Count != layers,
             };
+        }
+
+        // Every add is in the card of its kind. The card of Composable opens, as a hover on its entry opens it.
+        private static IEnumerable<Control> ComposableEntriesOf(ListGroupedSearch list, Window window)
+        {
+            var composable = list.Groups!.First();
+            list.Card.Open(composable, list.EntryOf(composable)!);
+            window.Settle();
+            return list.Card.EntryVisuals;
         }
 
         // The dot of the assign button of a Blur, with a Random and an FFT modulator. A pick assigns another output.

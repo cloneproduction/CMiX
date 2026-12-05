@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
     // cannot take is there, not enabled. What a node can take comes from the interfaces of the node.
     public class ProjectTreeAddGroupsTests
     {
-        private static readonly string[] AllGroups = { "Layer", "Content", "Texture", "Filter", "Modifier", "Project" };
+        private static readonly string[] AllGroups = { "Composable", "Content", "Texture", "Filter", "Modifier" };
 
         // A composition with two layers.
         private static Scene CreateScene() => TreeFixtures.CreateScene([2]);
@@ -91,12 +91,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             var groups = scene.Tree.GetAddGroups(scene.CompositionNode);
 
-            Assert.Equal(new[] { "Layer" }, Enabled(groups, "Layer"));
+            Assert.Equal(new[] { "Layer", "Composition" }, Enabled(groups, "Composable"));
             Assert.Empty(Enabled(groups, "Content"));
             Assert.Empty(Enabled(groups, "Texture"));
             Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(groups, "Filter"));
             Assert.Equal(AddableTypes.ForOwner(typeof(Composition)).Count, EnabledCount(groups, "Modifier"));
-            Assert.Equal(new[] { "Composition" }, Enabled(groups, "Project"));
         }
 
         [Fact]
@@ -106,7 +105,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             var groups = scene.Tree.GetAddGroups(scene.LayerNode);
 
-            Assert.Empty(Enabled(groups, "Layer"));
+            Assert.Equal(new[] { "Composition" }, Enabled(groups, "Composable"));
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, Enabled(groups, "Content"));
             Assert.Empty(Enabled(groups, "Texture"));
             Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(groups, "Filter"));
@@ -188,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void GetAddGroups_EveryNode_EnablesTheProjectAndEveryEnabledEntryHasAnAction()
+        public void GetAddGroups_EveryNode_EnablesTheCompositionAndEveryEnabledEntryHasAnAction()
         {
             var scene = SceneWithContent();
 
@@ -196,7 +195,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             {
                 var groups = scene.Tree.GetAddGroups(node);
 
-                Assert.Equal(new[] { "Composition" }, Enabled(groups, "Project"));
+                Assert.Contains("Composition", Enabled(groups, "Composable"));
                 foreach (var item in groups.SelectMany(group => group.Items))
                     Assert.Equal(item.Enabled, item.Execute != null);
             }
@@ -254,15 +253,15 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void Execute_TheLayerAndTheProjectEntries_AddALayerAndAComposition()
+        public void Execute_TheEntriesOfTheComposableGroup_AddALayerAndAComposition()
         {
             var scene = CreateScene();
             var layers = scene.A.LayerManager.ManagerData.Items.Count;
             var compositions = scene.Project.CompositionManager.ManagerData.Items.Count;
             var groups = scene.Tree.GetAddGroups(scene.CompositionNode);
 
-            GroupOf(groups, "Layer").Items[0].Execute!();
-            GroupOf(groups, "Project").Items[0].Execute!();
+            GroupOf(groups, "Composable").Items[0].Execute!();
+            GroupOf(groups, "Composable").Items[1].Execute!();
 
             Assert.Equal(layers + 1, scene.A.LayerManager.ManagerData.Items.Count);
             Assert.Equal(compositions + 1, scene.Project.CompositionManager.ManagerData.Items.Count);

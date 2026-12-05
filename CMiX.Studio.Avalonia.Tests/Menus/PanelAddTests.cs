@@ -118,12 +118,31 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             OpenBeside(setup);
 
             Assert.True(setup.Panel.IsOpen);
-            Assert.Equal(new[] { "Layer", "Content", "Texture", "Filter", "Modifier", "Composition" }, setup.Panel.List.VisibleTexts);
-            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Composition" }, setup.Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(PanelAddEntries.NameOf));
+            Assert.Equal(TopLevel, setup.Panel.List.VisibleTexts);
+            Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, setup.Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header));
 
             PanelAddEntries.Reveal(setup.Window, setup.Panel, "Camera");
 
             Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light" }, setup.Panel.List.Card.Group!.Items.Select(item => item.Text));
+        }
+
+        private static readonly string[] TopLevel = { "Composable", "Content", "Texture", "Filter", "Modifier" };
+
+        [AvaloniaFact]
+        public void Open_AtAnyTarget_ShowsTheKindsAsSubmenus()
+        {
+            var setup = Show();
+
+            foreach (var node in new[] { setup.Scene.LayerNode, setup.Scene.CompositionNode, null })
+            {
+                setup.Panel.Open(PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), setup.Scene.Tree.GetAddGroups(node), new PanelAddOptions(null));
+                Dispatcher.UIThread.RunJobs();
+                setup.Window.UpdateLayout();
+
+                Assert.Equal(TopLevel, setup.Panel.List.VisibleTexts);
+                Assert.All(setup.Panel.List.EntryVisuals, entry => Assert.Contains("opens", entry.Classes));
+                Assert.Equal(new[] { "Layer", "Composition" }, setup.Panel.List.Groups!.First().Items.Select(item => item.Text));
+            }
         }
 
         [AvaloniaFact]
@@ -298,8 +317,11 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             Assert.IsType<Camera>(Assert.Single(setup.Scene.Layer.CameraManager.ManagerData.Items));
         }
 
+        private static Control? GroupEntryOf(Shown setup, string header) =>
+            setup.Panel.List.EntryOf(setup.Panel.List.Groups!.Single(group => group.Header == header));
+
         [AvaloniaFact]
-        public void AnchorEntry_BeforeAndAfterAPick_IsTheSearchFieldThenThePickedEntry()
+        public void AnchorEntry_BeforeAndAfterAPick_IsTheSearchFieldThenTheEntryOfThePickedGroup()
         {
             var setup = Show();
             OpenUnderCursor(setup);
@@ -312,9 +334,9 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             Dispatcher.UIThread.RunJobs();
             OpenUnderCursor(setup);
 
-            var composition = PanelAddEntries.Reveal(setup.Window, setup.Panel, "Composition");
-            Assert.Same(composition, setup.Panel.AnchorEntry);
-            Assert.True(MenuAnchor.GetIsAnchor(composition));
+            var composable = GroupEntryOf(setup, "Composable");
+            Assert.Same(composable, setup.Panel.AnchorEntry);
+            Assert.True(MenuAnchor.GetIsAnchor(composable!));
             Assert.False(MenuAnchor.GetIsAnchor(search));
         }
 
@@ -337,14 +359,14 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
             entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), setup.Window)!.Value.Y;
 
         [AvaloniaFact]
-        public void Open_TheAddPanelAfterAPick_PutsThePickedEntryUnderThePointer()
+        public void Open_TheAddPanelAfterAPickOfAComposition_PutsTheComposableEntryUnderThePointer()
         {
             var setup = Show(top: LowTop);
 
-            var composition = OpenUnderCursorAfterAPickOf(setup, "Composition");
+            var anchor = OpenUnderCursorAfterAPickOf(setup, "Composition");
 
-            Assert.Same(PanelAddEntries.Reveal(setup.Window, setup.Panel, "Composition"), composition);
-            Assert.Equal(LowTop + 12, MiddleYOf(setup, composition), 0.51);
+            Assert.Same(GroupEntryOf(setup, "Composable"), anchor);
+            Assert.Equal(LowTop + 12, MiddleYOf(setup, anchor), 0.51);
         }
 
         [AvaloniaFact]
@@ -354,7 +376,7 @@ namespace CMiX.Studio.Avalonia.Tests.Menus
 
             var anchor = OpenUnderCursorAfterAPickOfCamera(setup);
 
-            var content = setup.Panel.List.EntryOf(setup.Panel.List.Groups!.Single(group => group.Header == "Content"));
+            var content = GroupEntryOf(setup, "Content");
             Assert.Same(content, anchor);
             Assert.True(MenuAnchor.GetIsAnchor(anchor));
             Assert.Equal(LowTop + 12, MiddleYOf(setup, anchor), 0.51);
