@@ -964,7 +964,7 @@ A row has small types: `RowCounts` (the kind counts, the hidden count and the mi
 - `ViewModels/Tree`: the hub `ProjectTree`, `TreeNode` and the parts of the hub.
 - `Tree`: the rules, the layout math and the drag snapshots, one subfolder and one namespace for each job. `Nodes` holds the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds the drag look and the drag state. `Drop` holds the drop rules. `Layout`, `Move` and `Rows` are the pure core of the view.
 - `FileDrop`: the files from disk (`TreeFileDropRules`, `TreeFileDropInput`).
-- `Views/Panels`: the view `PanelProjectTree`. `Views/Controls/Tree`: the row `RowTree`, the toolbar and the search field. `Views/Tree`: the panel of the rows and the shared parts. `Views/Tree/Input`: the behaviors. `Views/Menus`: the Add panel.
+- `Views/Panels`: the view `PanelProjectTree`. `Views/Controls/Tree`: the row `RowTree`, the toolbar and the search field. `Views/Tree`: the panel of the rows and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of rows), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of rows); the shared parts, the menus and the hints stay at its root. `Views/Menus`: the Add panel.
 
 The hub, `ProjectTree`, in six partial files:
 
