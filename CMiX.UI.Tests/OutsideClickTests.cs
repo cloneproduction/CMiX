@@ -156,6 +156,24 @@ namespace CMiX.UI.Tests
             Assert.Equal(1, closed);
         }
 
+        // A press outside closes a flyout as its own Hide does: the toggle that opened it stays checked.
+        [AvaloniaFact]
+        public void Click_OutsideAFlyoutOfACheckedToggle_LeavesTheToggleAsHideLeavesIt()
+        {
+            var flyout = new Flyout { Content = new Border { Width = 200, Height = 100, Background = Avalonia.Media.Brushes.Gray } };
+            PopupAnchoring.SetPlace(flyout, PopupPlace.UnderButton);
+            var toggle = new ToggleButton { Content = "Open", Width = 120, HorizontalAlignment = HorizontalAlignment.Left, Flyout = flyout };
+            var window = TestWindow.Show(new StackPanel { Children = { toggle } }, 800, 600);
+            PointerInput.Click(window, PointerInput.CenterOf(window, toggle));
+            Assert.True(flyout.IsOpen);
+            Assert.True(toggle.IsChecked);
+
+            PointerInput.Click(window, new Point(600, 500));
+
+            Assert.False(flyout.IsOpen);
+            Assert.True(toggle.IsChecked);
+        }
+
         [AvaloniaFact]
         public void Click_WhileATooltipIsOpen_ReachesTheButton()
         {

@@ -151,6 +151,10 @@ namespace CMiX.UI.Popups.Placement
         private static readonly AttachedProperty<Point?> PressPointProperty =
             AvaloniaProperty.RegisterAttached<Button, Point?>("PressPoint", typeof(PopupAnchoring));
 
+        // True on a button that is the target of a popup UnderCursor, so its press keeps the point.
+        private static readonly AttachedProperty<bool> OpensUnderCursorProperty =
+            AvaloniaProperty.RegisterAttached<Button, bool>("OpensUnderCursor", typeof(PopupAnchoring));
+
         // The one rule of a place on each host. A new Use replaces it.
         private static readonly ConditionalWeakTable<AvaloniaObject, PopupAnchoring> placed = new();
 
@@ -162,6 +166,9 @@ namespace CMiX.UI.Popups.Placement
 
         // The open popup. It is null while the popup is closed.
         private PopupSession? session;
+
+        // The button that has OpensUnderCursor from this rule, or null.
+        private Button? opensUnderCursor;
 
         private PlacementResult? lastOfToolTip;
 
@@ -203,6 +210,12 @@ namespace CMiX.UI.Popups.Placement
             Release(source.Options);
             var anchoring = new PopupAnchoring(place, anchor, source);
             placed.Add(source.Options, anchoring);
+            if (place == PopupPlace.UnderCursor && source.Options is Popup { PlacementTarget: Button button })
+            {
+                anchoring.opensUnderCursor = button;
+                button.SetValue(OpensUnderCursorProperty, true);
+            }
+
             source.UseCustomPlacement(anchoring.PlaceAtThePlace);
             source.Opened += anchoring.OnOpened;
             source.Closed += anchoring.OnClosed;
@@ -250,22 +263,11 @@ namespace CMiX.UI.Popups.Placement
 
         private static void OnButtonPressed(Button button, PointerPressedEventArgs e)
         {
-            if (HasAPlacedFlyout(button) || IsTargetOfAPopupUnderCursor(button))
+            if (HasAPlacedFlyout(button) || button.GetValue(OpensUnderCursorProperty))
                 button.SetValue(PressPointProperty, CursorPoint.OfPointer(e.GetPosition(button), button));
         }
 
         private static bool HasAPlacedFlyout(Button button) => button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) != null;
-
-        private static bool IsTargetOfAPopupUnderCursor(Button button)
-        {
-            foreach (var pair in placed)
-            {
-                if (pair.Key is Popup popup && popup.PlacementTarget == button && pair.Value.place == PopupPlace.UnderCursor)
-                    return true;
-            }
-
-            return false;
-        }
 
         // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns the source of the rule, or null when
         // the host has no such rule.
@@ -276,6 +278,7 @@ namespace CMiX.UI.Popups.Placement
 
             source.Opened -= old.OnOpened;
             source.Closed -= old.OnClosed;
+            old.opensUnderCursor?.ClearValue(OpensUnderCursorProperty);
             old.EndSession();
             placed.Remove(host);
             return source;
@@ -299,23 +302,8 @@ namespace CMiX.UI.Popups.Placement
         // The rule of a place that holds an open popup: the popup of a popup, a context menu or a flyout. It is null for another popup.
         internal static PopupAnchoring? Of(Popup popup)
         {
-            foreach (var pair in placed)
-            {
-                if (pair.Value.session?.Popup == popup)
-                    return pair.Value;
-            }
-
-            return null;
-        }
-
-        // The session whose close rules watch an open popup. It is null for another popup.
-        internal static PopupSession? SessionOf(Popup popup)
-        {
-            foreach (var pair in placed)
-            {
-                if (pair.Value.session is { } session && session.WatchedPopup == popup)
-                    return session;
-            }
+            if (PopupSessions.Of(popup) is { } session && RuleOf(session.Options) is { } rule && rule.session == session)
+                return rule;
 
             return null;
         }

@@ -94,7 +94,7 @@ namespace CMiX.UI.Popups.Input
         {
             private IPointer? pointer;
             private Control? title;
-            private PopupAnchoring? anchoring;
+            private PopupSession? session;
             private PixelPoint pressedAt;
             private PixelPoint lastAt;
             private double scaling = 1;
@@ -106,12 +106,12 @@ namespace CMiX.UI.Popups.Input
                 if (!e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed || TitleUnder(surface, e.Source) is not { } pressed)
                     return;
 
-                if (PopupOf(surface) is not { } popup || PopupAnchoring.Of(popup) is not { PlaceUsed: PopupPlace.UnderCursor } rule)
+                if (PopupOf(surface) is not { } popup || PopupSessions.Of(popup) is not { PlaceUsed: PopupPlace.UnderCursor } pressedSession)
                     return;
 
                 pointer = e.Pointer;
                 title = pressed;
-                anchoring = rule;
+                session = pressedSession;
                 pressedAt = ScreenOf.Pointer(e, pressed);
                 lastAt = pressedAt;
                 scaling = TopLevel.GetTopLevel(pressed)?.RenderScaling ?? 1;
@@ -119,7 +119,7 @@ namespace CMiX.UI.Popups.Input
 
             public void OnMoved(PopupSurface surface, PointerEventArgs e)
             {
-                if (title == null || anchoring == null || !ReferenceEquals(e.Pointer, pointer) || TitleUnder(surface, title) == null)
+                if (title == null || session == null || !ReferenceEquals(e.Pointer, pointer) || TitleUnder(surface, title) == null)
                     return;
 
                 var at = ScreenOf.Pointer(e, title);
@@ -135,7 +135,7 @@ namespace CMiX.UI.Popups.Input
                 }
 
                 e.Handled = true;
-                anchoring.MoveBy(Dip(at) - Dip(lastAt));
+                session.MoveBy(Dip(at) - Dip(lastAt));
                 lastAt = at;
             }
 
@@ -164,7 +164,7 @@ namespace CMiX.UI.Popups.Input
                 pointer = null;
                 title?.ClearValue(InputElement.CursorProperty);
                 title = null;
-                anchoring = null;
+                session = null;
                 moving = false;
             }
 

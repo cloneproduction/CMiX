@@ -22,10 +22,6 @@ namespace CMiX.UI.Popups.Input
         private static readonly AttachedProperty<Input?> InputProperty =
             AvaloniaProperty.RegisterAttached<TopLevel, Input?>("Input", typeof(OutsideClick));
 
-        // The input that holds an open popup, on the popup.
-        private static readonly AttachedProperty<Input?> OpenInProperty =
-            AvaloniaProperty.RegisterAttached<Popup, Input?>("OpenIn", typeof(OutsideClick));
-
         // True on an open popup whose light dismiss OutsideClick turned off. A flyout uses its popup again, so the popup gets it back at the close.
         private static readonly AttachedProperty<bool> LightDismissOffProperty =
             AvaloniaProperty.RegisterAttached<Popup, bool>("LightDismissOff", typeof(OutsideClick));
@@ -39,28 +35,17 @@ namespace CMiX.UI.Popups.Input
                 return;
 
             installed = true;
-            Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((popup, _) =>
-            {
-                var wasOpenIn = popup.GetValue(OpenInProperty);
-                wasOpenIn?.Open.Remove(popup);
-                popup.ClearValue(OpenInProperty);
-                if (popup.IsOpen)
-                {
-                    if (InputOf(WindowOf(popup)) is { } input)
-                    {
-                        input.Open.Add(popup);
-                        popup.SetValue(OpenInProperty, input);
-                    }
-                    TurnOffLightDismiss(popup);
-                    return;
-                }
-
-                GiveBackLightDismiss(popup);
-                if (wasOpenIn != null && TakesPointer(popup))
-                    wasOpenIn.MarkClosedNow();
-            });
+            PopupSessions.OpenedEvent.AddClassHandler<TopLevel>((_, e) => TurnOffLightDismiss(e.Popup));
+            PopupSessions.ClosedEvent.AddClassHandler<TopLevel>(OnPopupClosed);
             InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
             InputElement.PointerReleasedEvent.AddClassHandler<TopLevel>(OnReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+        }
+
+        private static void OnPopupClosed(TopLevel window, PopupEventArgs e)
+        {
+            GiveBackLightDismiss(e.Popup);
+            if (TakesPointer(e.Popup))
+                InputOf(window)?.MarkClosedNow();
         }
 
         // Takes the press and its release, so no control sees them. A control uses it when a press only ends what the control does.
@@ -104,7 +89,7 @@ namespace CMiX.UI.Popups.Input
                 return;
             }
 
-            var popups = input.Open.Where(popup => Counts(popup) && ReferenceEquals(WindowOf(popup), window)).ToList();
+            var popups = (PopupSessions.In(root)?.Open ?? []).Where(popup => Counts(popup) && ReferenceEquals(WindowOf(popup), window)).ToList();
             var inside = popups.FindLastIndex(popup => Holds(popup, point) || OpensFromEntryAt(popup, point));
             var outside = popups.Skip(inside + 1).ToList();
             if (outside.Count == 0)
@@ -117,15 +102,27 @@ namespace CMiX.UI.Popups.Input
                 endModes = PointerAwayCloser.CancelModes;
             var editing = outside.Where(popup => endModes(popup.Child)).ToList();
             foreach (var popup in editing)
-                PopupAnchoring.SessionOf(popup)?.StopPointerAway();
+                PopupSessions.Of(popup)?.StopPointerAway();
 
             if (editing.Count == 0)
             {
                 for (var i = outside.Count - 1; i >= 0; i--)
-                    new PopupSourcePopup(outside[i]).Close();
+                    Close(outside[i]);
             }
 
             Take(input, e);
+        }
+
+        // A popup at a place closes through its own host: a flyout hides, a menu closes.
+        private static void Close(Popup popup)
+        {
+            if (PopupSessions.Of(popup) is { } session)
+            {
+                session.Close();
+                return;
+            }
+
+            new PopupSourcePopup(popup).Close();
         }
 
         private static void Take(Input input, PointerPressedEventArgs e)
@@ -207,9 +204,6 @@ namespace CMiX.UI.Popups.Input
         // The press input of one window and of its popups.
         private sealed class Input
         {
-            // The open popups of the window, in the order that they opened.
-            public List<Popup> Open { get; } = new();
-
             // The pointer of a press that was taken. Its release is taken too.
             public IPointer? Taken { get; set; }
 

@@ -76,7 +76,8 @@ namespace CMiX.UI.Popups.Input
 
             installed = true;
             OpensProperty.Changed.AddClassHandler<Button>(OnOpensChanged);
-            Popup.IsOpenProperty.Changed.AddClassHandler<Popup>(OnPopupIsOpenChanged);
+            PopupSessions.OpenedEvent.AddClassHandler<TopLevel>(OnPopupOpened);
+            PopupSessions.ClosedEvent.AddClassHandler<TopLevel>(OnPopupClosed);
             Button.FlyoutProperty.Changed.AddClassHandler<Button>(OnFlyoutChanged);
             InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
             InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressedAfterControls, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -92,20 +93,20 @@ namespace CMiX.UI.Popups.Input
                 button.SetCurrentValue(OpensProperty, true);
         }
 
-        private static void OnPopupIsOpenChanged(Popup popup, AvaloniaPropertyChangedEventArgs e)
+        private static void OnPopupOpened(TopLevel window, PopupEventArgs e)
         {
-            if (!popup.IsOpen)
-            {
-                popup.GetValue(OpenedDuringProperty)?.RemoveClosed(popup);
-                popup.ClearValue(OpenedDuringProperty);
-                return;
-            }
-
-            if (popup.Child is ToolTip || PressOf(OutsideClick.WindowOf(popup)) is not { IsRunning: true } press)
+            var popup = e.Popup;
+            if (popup.Child is ToolTip || PressOf(window) is not { IsRunning: true } press)
                 return;
 
             press.AddOpened(popup);
             popup.SetValue(OpenedDuringProperty, press);
+        }
+
+        private static void OnPopupClosed(TopLevel window, PopupEventArgs e)
+        {
+            e.Popup.GetValue(OpenedDuringProperty)?.RemoveClosed(e.Popup);
+            e.Popup.ClearValue(OpenedDuringProperty);
         }
 
         // The press of the window under the top level. It is made on the first use.

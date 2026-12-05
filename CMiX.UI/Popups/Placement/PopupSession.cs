@@ -70,8 +70,11 @@ namespace CMiX.UI.Popups.Placement
         // The popup that shows the card. It is null until the popup has its content.
         public Popup? Popup => followed;
 
-        // The popup that the close rules watch. It is null while the rules do not run.
-        public Popup? WatchedPopup => closeRules.Hosted;
+        // The place of the session, as UnderCursor.
+        public PopupPlace PlaceUsed => place;
+
+        // The host that holds the options of the place: the Popup, the flyout or the context menu.
+        public AvaloniaObject Options => source.Options;
 
         // Reads the anchor, the bounds and the gap once, when the popup opens.
         public static PopupSession Open(PopupSource source, PopupPlace place, PopupAnchor anchor, Control target, double margin, Thickness shadow)
@@ -114,14 +117,21 @@ namespace CMiX.UI.Popups.Placement
 
             SettleTheEntryOffset();
             closeRules.Start();
+            if (closeRules.Hosted is { } hosted)
+                PopupSessions.Link(hosted, this);
         }
 
         // The popup closed: its child popups close too, and the focus goes back to its opener.
         public void OnClosed()
         {
+            var hosted = closeRules.Hosted;
             ClearPlacement();
             closeRules.OnClosed();
+            Unlink(hosted);
         }
+
+        // Closes the popup through its host: a flyout hides, a menu closes.
+        public void Close() => source.Close();
 
         public void StartPointerAway() => closeRules.StartPointerAway();
 
@@ -142,8 +152,16 @@ namespace CMiX.UI.Popups.Placement
 
         public void Dispose()
         {
+            var hosted = closeRules.Hosted;
             ClearPlacement();
             closeRules.Stop();
+            Unlink(hosted);
+        }
+
+        private void Unlink(Popup? hosted)
+        {
+            if (hosted != null)
+                PopupSessions.Unlink(hosted, this);
         }
 
         private void ClearPlacement()
@@ -466,7 +484,7 @@ namespace CMiX.UI.Popups.Placement
                 return null;
             }
 
-            private static CloseRules? RulesOf(Popup popup) => PopupAnchoring.SessionOf(popup)?.closeRules;
+            private static CloseRules? RulesOf(Popup popup) => PopupSessions.Of(popup)?.closeRules;
 
             // The popup whose host holds the control, or null when the control is not in a popup.
             private static Popup? ShownBy(Control control)
