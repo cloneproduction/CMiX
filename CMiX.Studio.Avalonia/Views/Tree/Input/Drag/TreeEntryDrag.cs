@@ -17,11 +17,11 @@ using CMiX.UI.Entries;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The pointer drag of a row of the tree. The scroller captures the pointer, so the moves and the release come on every platform.
-    internal sealed class TreeRowDrag : TreeBehavior, IModeTemporary
+    // The pointer drag of an entry of the tree. The scroller captures the pointer, so the moves and the release come on every platform.
+    internal sealed class TreeEntryDrag : TreeBehavior, IModeTemporary
     {
         private ProjectTree? tree;
-        private PressedRow? pressed;
+        private PressedEntry? pressed;
         private IPointer? pointer;
         private Point lastInScroller;
         private PressEndsMode? pressEnds;
@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal TreeDrag? Drag => Session.Drag;
 
-        private PanelTreeRows Rows => Context.Rows;
+        private PanelTreeEntries Entries => Context.Entries;
 
         private ScrollViewer Scroller => Context.Scroller;
 
@@ -74,16 +74,16 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void CommitMode() => Session.DropOrCancel();
 
-        // A press that TreeRowClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that EntryPressRules does not move from, starts no drag.
+        // A press that TreeEntryClick stopped, a Ctrl or Shift press that changes the selection, or a press on a part that EntryPressRules does not move from, starts no drag.
         private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
         {
             pressed = null;
-            if (e.Handled || tree is not { } pressedTree || Session.IsRunning || Context.InputOwner != TreeInputOwner.None || !e.GetCurrentPoint(Rows).Properties.IsLeftButtonPressed
-                || ChangesTheSelection(e.KeyModifiers) || TreeRowClick.IsEditor(e.Source))
+            if (e.Handled || tree is not { } pressedTree || Session.IsRunning || Context.InputOwner != TreeInputOwner.None || !e.GetCurrentPoint(Entries).Properties.IsLeftButtonPressed
+                || ChangesTheSelection(e.KeyModifiers) || TreeEntryClick.IsEditor(e.Source))
                 return;
 
-            if (RowTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } row && EntryPressRules.DragMoves(row.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
-                pressed = new PressedRow(node, TreePress.At(PointOf(e), place));
+            if (EntryTree.Of(e.Source) is { DataContext: TreeNode node, Place: { } place } entry && EntryPressRules.DragMoves(entry.PressPartOf(e.Source)) && pressedTree.CanDrag(node))
+                pressed = new PressedEntry(node, TreePress.At(PointOf(e), place));
         }
 
         // The scroller holds the pointer during a drag, so its own wheel scroll does not run.
@@ -104,12 +104,12 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
             }
 
-            var point = Context.ToRows(lastInScroller);
+            var point = Context.ToEntries(lastInScroller);
             if (pressed is { } press && Session.Pick.HasPassedThreshold(press.Press, point))
                 Begin(press, e.Pointer, point);
         }
 
-        private void Begin(PressedRow press, IPointer captured, TreePoint point)
+        private void Begin(PressedEntry press, IPointer captured, TreePoint point)
         {
             pressed = null;
             if (tree is { IsSearchActive: true })
@@ -137,11 +137,11 @@ namespace CMiX.Studio.Avalonia.Views
             Session.DropOrCancel();
         }
 
-        // A scroll moves the rows under a pointer that stays still.
+        // A scroll moves the entries under a pointer that stays still.
         private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
         {
             if (IsDragging)
-                Session.Track(Context.ToRows(lastInScroller));
+                Session.Track(Context.ToEntries(lastInScroller));
         }
 
         private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => Cancel();
@@ -162,8 +162,8 @@ namespace CMiX.Studio.Avalonia.Views
         // Ctrl or Shift changes the selection instead of the card.
         public static bool ChangesTheSelection(KeyModifiers modifiers) => modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Shift);
 
-        private TreePoint PointOf(PointerEventArgs e) => Context.ToRows(e.GetPosition(Scroller));
+        private TreePoint PointOf(PointerEventArgs e) => Context.ToEntries(e.GetPosition(Scroller));
 
-        private sealed record PressedRow(TreeNode Node, TreePress Press);
+        private sealed record PressedEntry(TreeNode Node, TreePress Press);
     }
 }

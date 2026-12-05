@@ -21,7 +21,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // The focus of the tree stays in its rows after a click and a row button. The cursor has a frame of its own.
+    // The focus of the tree stays in its entries after a click and an entry button. The cursor has a frame of its own.
     public class TreeFocusTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -46,79 +46,79 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private TreeNode Entity => Entities.Children[0];
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(node));
 
         private IInputElement? Focused() => window.FocusManager!.GetFocusedElement();
 
-        private static ToggleButton VisibilityToggleOf(RowTree row) =>
-            row.Toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "visibilityToggle" && toggle.IsEffectivelyVisible);
+        private static ToggleButton VisibilityToggleOf(EntryTree entry) =>
+            entry.Toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == "visibilityToggle" && toggle.IsEffectivelyVisible);
 
-        private void FocusRow(TreeNode node)
+        private void FocusEntry(TreeNode node)
         {
-            RowOf(node).Focus();
+            EntryOf(node).Focus();
             window.Settle();
-            Assert.Same(RowOf(node), Focused());
+            Assert.Same(EntryOf(node), Focused());
         }
 
         [AvaloniaFact]
-        public void Click_ARow_SelectsItAndGivesItTheFocus()
+        public void Click_AnEntry_SelectsItAndGivesItTheFocus()
         {
-            window.Click(Named(RowOf(Entity), "band"));
+            window.Click(Named(EntryOf(Entity), "band"));
 
             Assert.Same(Entity, Tree.SelectedNode);
-            Assert.Same(RowOf(Entity), Focused());
+            Assert.Same(EntryOf(Entity), Focused());
         }
 
         [AvaloniaFact]
-        public void Click_TheToggleOfTheFocusedRow_TogglesAndKeepsTheFocusOnTheRow()
+        public void Click_TheToggleOfTheFocusedEntry_TogglesAndKeepsTheFocusOnTheEntry()
         {
-            FocusRow(Entity);
-            var toggle = VisibilityToggleOf(RowOf(Entity));
+            FocusEntry(Entity);
+            var toggle = VisibilityToggleOf(EntryOf(Entity));
             var before = toggle.IsChecked;
 
             window.Click(toggle);
 
             Assert.NotEqual(before, toggle.IsChecked);
-            Assert.Same(RowOf(Entity), Focused());
+            Assert.Same(EntryOf(Entity), Focused());
         }
 
         [AvaloniaFact]
-        public void Click_TheToggleOfAnotherRow_GivesTheFocusBackToTheFocusedRow()
+        public void Click_TheToggleOfAnotherEntry_GivesTheFocusBackToTheFocusedEntry()
         {
-            FocusRow(Entity);
-            var other = RowOf(Entities.Children[1]);
+            FocusEntry(Entity);
+            var other = EntryOf(Entities.Children[1]);
 
             window.Click(VisibilityToggleOf(other));
 
-            Assert.Same(RowOf(Entity), Focused());
+            Assert.Same(EntryOf(Entity), Focused());
         }
 
         [AvaloniaFact]
-        public void Click_BesideTheRows_GivesTheFocusToTheCursorRow()
+        public void Click_BesideTheEntries_GivesTheFocusToTheCursorEntry()
         {
             outside.Focus();
             window.Settle();
-            var bottom = view.Rows.TranslatePoint(new Point(view.Rows.Bounds.Width / 2, view.Rows.Bounds.Height - 1), window)!.Value;
+            var bottom = view.Entries.TranslatePoint(new Point(view.Entries.Bounds.Width / 2, view.Entries.Bounds.Height - 1), window)!.Value;
             var gap = new Point(bottom.X, bottom.Y + 2);
 
             window.Click(gap);
 
-            Assert.Same(RowOf(Tree.CursorNode!), Focused());
+            Assert.Same(EntryOf(Tree.CursorNode!), Focused());
         }
 
         [AvaloniaFact]
-        public void Toggles_OfARow_AreNoTabStops()
+        public void Toggles_OfAnEntry_AreNoTabStops()
         {
-            var toggles = RowOf(Entity).Toggles.GetVisualDescendants().OfType<ToggleButton>().ToArray();
+            var toggles = EntryOf(Entity).Toggles.GetVisualDescendants().OfType<ToggleButton>().ToArray();
 
             Assert.NotEmpty(toggles);
             Assert.All(toggles, toggle => Assert.False(toggle.Focusable && toggle.IsTabStop));
         }
 
         [AvaloniaFact]
-        public void Tab_FromARow_LeavesTheTreeInOneStep()
+        public void Tab_FromAnEntry_LeavesTheTreeInOneStep()
         {
-            FocusRow(Entity);
+            FocusEntry(Entity);
 
             window.Press(PhysicalKey.Tab);
 
@@ -126,9 +126,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void MiddleClick_OnARow_SelectsAndInspectsIt()
+        public void MiddleClick_OnAnEntry_SelectsAndInspectsIt()
         {
-            window.Click(Named(RowOf(Entity), "band"), MouseButton.Middle);
+            window.Click(Named(EntryOf(Entity), "band"), MouseButton.Middle);
 
             Assert.Same(Entity, Tree.SelectedNode);
             Assert.Same(Entity, Tree.InspectedNode);
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void TreeFocusRequested_TheNewViewIsActive_FocusesTheTargetRow()
+        public void TreeFocusRequested_TheNewViewIsActive_FocusesTheTargetEntry()
         {
             outside.Focus();
             window.Settle();
@@ -145,21 +145,21 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Tree.FocusTree();
             window.Settle();
 
-            Assert.Same(RowOf(Entity), Focused());
+            Assert.Same(EntryOf(Entity), Focused());
         }
 
         [AvaloniaFact]
-        public void CursorFrame_TheCursorRow_IsAThinFrameAtFullWidth()
+        public void CursorFrame_TheCursorEntry_IsAThinFrameAtFullWidth()
         {
             Tree.CursorNode = Entity;
             window.Settle();
 
-            var frame = Named(RowOf(Entity), "cursorFrame");
+            var frame = Named(EntryOf(Entity), "cursorFrame");
 
             Assert.True(frame.IsEffectivelyVisible);
             Assert.Equal((Thickness)view.FindResource("TreeSelectionThickness")!, frame.BorderThickness);
             Assert.Equal(0, frame.Bounds.X);
-            Assert.Equal(RowOf(Entity).Bounds.Width, frame.Bounds.Width);
+            Assert.Equal(EntryOf(Entity).Bounds.Width, frame.Bounds.Width);
         }
 
         [AvaloniaFact]
@@ -168,38 +168,38 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Tree.CursorNode = Entity;
             window.Settle();
 
-            Assert.Equal(Token("TreeEntryCursorFrameBrush"), ColorOf(Named(RowOf(Entity), "cursorFrame").BorderBrush));
+            Assert.Equal(Token("TreeEntryCursorFrameBrush"), ColorOf(Named(EntryOf(Entity), "cursorFrame").BorderBrush));
         }
 
         [AvaloniaFact]
-        public void CursorFrame_ASelectedCursorRow_ShowsTheFrame()
+        public void CursorFrame_ASelectedCursorEntry_ShowsTheFrame()
         {
             Tree.SelectByClick(Entity);
             Tree.CursorNode = Entity;
             window.Settle();
 
-            var frame = Named(RowOf(Entity), "cursorFrame");
+            var frame = Named(EntryOf(Entity), "cursorFrame");
 
-            Assert.True(RowOf(Entity).IsSelected);
+            Assert.True(EntryOf(Entity).IsSelected);
             Assert.True(frame.IsEffectivelyVisible);
             Assert.Equal(1, frame.Opacity);
         }
 
         [AvaloniaFact]
-        public void CursorFrame_ARowThatIsNotTheCursor_IsHidden()
+        public void CursorFrame_AnEntryThatIsNotTheCursor_IsHidden()
         {
             Tree.CursorNode = Entity;
             window.Settle();
 
-            Assert.False(Named(RowOf(Entities.Children[1]), "cursorFrame").IsEffectivelyVisible);
+            Assert.False(Named(EntryOf(Entities.Children[1]), "cursorFrame").IsEffectivelyVisible);
         }
 
-        // The view leaves the window with the focus in a row and comes back: the focus does not jump back into the rows.
+        // The view leaves the window with the focus in an entry and comes back: the focus does not jump back into the entries.
         [AvaloniaFact]
-        public void Attach_AgainAfterADetachWithTheFocusInARow_TakesNoFocus()
+        public void Attach_AgainAfterADetachWithTheFocusInAnEntry_TakesNoFocus()
         {
             var panel = (DockPanel)window.Content!;
-            RowOf(Entity).Focus();
+            EntryOf(Entity).Focus();
             window.Settle();
 
             panel.Children.Remove(view);
@@ -207,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             panel.Children.Add(view);
             window.Settle();
 
-            Assert.False(Focused() is RowTree, $"focused: {Focused()?.GetType().Name ?? "nothing"}");
+            Assert.False(Focused() is EntryTree, $"focused: {Focused()?.GetType().Name ?? "nothing"}");
         }
     }
 }

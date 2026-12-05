@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
 
         private Scene Shown => scene!;
 
-        private PanelTreeRows Rows => View.Rows;
+        private PanelTreeEntries Entries => View.Entries;
 
         // One layer with entities, a texture modifier and modifiers, every card open.
         private void Show(int[] layers)
@@ -78,13 +78,13 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             TreeTestScreen.Settle(window);
         }
 
-        private Point RowPoint(TreeNode node)
+        private Point EntryPoint(TreeNode node)
         {
-            var row = Assert.IsType<RowTree>(Rows.RowOf(node));
-            return row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window!)!.Value;
+            var entry = Assert.IsType<EntryTree>(Entries.EntryOf(node));
+            return entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), window!)!.Value;
         }
 
-        private Point UnderTheRows() => Rows.TranslatePoint(new Point(200, Rows.Layout.TotalHeight + 40), window!)!.Value;
+        private Point UnderTheEntries() => Entries.TranslatePoint(new Point(200, Entries.Layout.TotalHeight + 40), window!)!.Value;
 
         private TreeNode Entities => Shown.Group<EntitiesGroup>(0);
 
@@ -93,22 +93,22 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         private Composition CompositionAt(int index) => (Composition)Shown.Project.CompositionManager.ManagerData.Items[index];
 
         [AvaloniaFact]
-        public void Drop_FilesUnderTheRowsOfAnEmptyTree_AddsACompositionALayerAndTheEntity()
+        public void Drop_FilesUnderTheEntriesOfAnEmptyTree_AddsACompositionALayerAndTheEntity()
         {
             Show([]);
 
-            Drag(UnderTheRows(), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
+            Drag(UnderTheEntries(), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
 
             var layer = (CMiX.Core.Compositing.Layer)CompositionAt(0).LayerManager.ManagerData.Items[0];
             Assert.Single(layer.ModelEntityManager.ManagerData.Items);
         }
 
         [AvaloniaFact]
-        public void Drop_FilesOnACompositionRow_AddsALayerUnderTheComposition()
+        public void Drop_FilesOnACompositionEntry_AddsALayerUnderTheComposition()
         {
             Show([1]);
 
-            Drag(RowPoint(Shown.CompositionNode), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
+            Drag(EntryPoint(Shown.CompositionNode), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
 
             Assert.Equal(2, CompositionAt(0).LayerManager.ManagerData.Items.Count);
         }
@@ -119,32 +119,32 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             Show([1]);
             var before = Shown.Layer.ModelEntityManager.ManagerData.Items.Count;
 
-            Drag(RowPoint(TextureModifiers), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
+            Drag(EntryPoint(TextureModifiers), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
 
             Assert.Equal(before + 1, Shown.Layer.ModelEntityManager.ManagerData.Items.Count);
         }
 
         [AvaloniaFact]
-        public void DragOver_FilesOverEachRow_MarksOnlyTheRowThatTakesThem()
+        public void DragOver_FilesOverEachEntry_MarksOnlyTheEntryThatTakesThem()
         {
             Show([1]);
             var data = FilesOf(temp.File("one.png"));
 
-            Drag(RowPoint(Shown.LayerNode), data, RawDragEventType.DragOver);
-            Assert.Same(Shown.LayerNode, Rows.Surfaces.DropTarget);
+            Drag(EntryPoint(Shown.LayerNode), data, RawDragEventType.DragOver);
+            Assert.Same(Shown.LayerNode, Entries.Surfaces.DropTarget);
 
-            Drag(RowPoint(Entities), data, RawDragEventType.DragOver);
-            Assert.Same(Entities, Rows.Surfaces.DropTarget);
+            Drag(EntryPoint(Entities), data, RawDragEventType.DragOver);
+            Assert.Same(Entities, Entries.Surfaces.DropTarget);
 
-            Drag(RowPoint(TextureModifiers), data, RawDragEventType.DragOver);
-            Assert.Null(Rows.Surfaces.DropTarget);
+            Drag(EntryPoint(TextureModifiers), data, RawDragEventType.DragOver);
+            Assert.Null(Entries.Surfaces.DropTarget);
 
-            Drag(RowPoint(Shown.CompositionNode), data, RawDragEventType.DragOver);
-            Assert.Same(Shown.CompositionNode, Rows.Surfaces.DropTarget);
+            Drag(EntryPoint(Shown.CompositionNode), data, RawDragEventType.DragOver);
+            Assert.Same(Shown.CompositionNode, Entries.Surfaces.DropTarget);
 
-            Drag(UnderTheRows(), data, RawDragEventType.DragOver);
-            Assert.Null(Rows.Surfaces.DropTarget);
-            Assert.False(Rows.Surfaces.Outline.IsVisible);
+            Drag(UnderTheEntries(), data, RawDragEventType.DragOver);
+            Assert.Null(Entries.Surfaces.DropTarget);
+            Assert.False(Entries.Surfaces.Outline.IsVisible);
         }
 
         [AvaloniaFact]
@@ -153,30 +153,30 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
             Show([1]);
             var layer = Shown.LayerNode;
 
-            Drag(RowPoint(layer), FilesOf(temp.File("one.png")), RawDragEventType.DragOver);
+            Drag(EntryPoint(layer), FilesOf(temp.File("one.png")), RawDragEventType.DragOver);
 
-            var place = Rows.Layout.PlaceOf(TreeKeys.Of(layer))!;
-            var outline = Rows.Surfaces.Outline;
+            var place = Entries.Layout.PlaceOf(TreeKeys.Of(layer))!;
+            var outline = Entries.Surfaces.Outline;
             Assert.True(outline.IsVisible);
-            Assert.Equal(new Rect(0, place.Y, Rows.Bounds.Width, place.AreaHeight), outline.Bounds);
+            Assert.Equal(new Rect(0, place.Y, Entries.Bounds.Width, place.AreaHeight), outline.Bounds);
             Assert.Equal(new Thickness(1.5), outline.BorderThickness);
             var expected = CategoryPalette.FromApplication().ForListTree(layer.Category!.Value, layer.ComposableDepth).DropOutline;
             Assert.Equal(expected, ((ISolidColorBrush)outline.BorderBrush!).Color);
-            Assert.Contains(FrameTreeCard.DropTargetClass, Rows.Surfaces.CardAreaOf(TreeKeys.Of(layer))!.Classes);
+            Assert.Contains(FrameTreeCard.DropTargetClass, Entries.Surfaces.CardAreaOf(TreeKeys.Of(layer))!.Classes);
         }
 
         [AvaloniaFact]
-        public void DragLeave_AfterADragOverARow_TakesTheMarkAway()
+        public void DragLeave_AfterADragOverAnEntry_TakesTheMarkAway()
         {
             Show([1]);
             var data = FilesOf(temp.File("one.png"));
-            Drag(RowPoint(Shown.LayerNode), data, RawDragEventType.DragOver);
+            Drag(EntryPoint(Shown.LayerNode), data, RawDragEventType.DragOver);
 
             window!.DragDrop(new Point(-10, -10), RawDragEventType.DragLeave, data, DragDropEffects.Copy);
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Null(Rows.Surfaces.DropTarget);
-            Assert.False(Rows.Surfaces.Outline.IsVisible);
+            Assert.Null(Entries.Surfaces.DropTarget);
+            Assert.False(Entries.Surfaces.Outline.IsVisible);
         }
 
         [AvaloniaFact]
@@ -184,7 +184,7 @@ namespace CMiX.Studio.Avalonia.Tests.FileDrop
         {
             Show([]);
 
-            Drag(UnderTheRows(), FilesOf(temp.File("notes.xyz")), RawDragEventType.Drop);
+            Drag(UnderTheEntries(), FilesOf(temp.File("notes.xyz")), RawDragEventType.Drop);
 
             Assert.Empty(Shown.Project.CompositionManager.ManagerData.Items);
         }

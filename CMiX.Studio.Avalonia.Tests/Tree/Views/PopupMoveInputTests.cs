@@ -45,20 +45,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             return screen;
         }
 
-        private static RowTree RowOf(TreeMainScreen screen, TreeNode node) => Assert.IsType<RowTree>(screen.View.Rows.RowOf(node));
+        private static EntryTree EntryOf(TreeMainScreen screen, TreeNode node) => Assert.IsType<EntryTree>(screen.View.Entries.EntryOf(node));
 
         private static ContextMenu OpenTreeMenu(TreeMainScreen screen)
         {
-            screen.Window.RightClick(screen.Window.CenterOf(RowOf(screen, screen.LayerNode(1))));
+            screen.Window.RightClick(screen.Window.CenterOf(EntryOf(screen, screen.LayerNode(1))));
             var menu = screen.View.Menu!;
             Assert.True(menu.IsOpen);
             return menu;
         }
 
-        // Shift+A with the pointer on a row opens the Add panel under the cursor.
+        // Shift+A with the pointer on an entry opens the Add panel under the cursor.
         private static PanelAdd OpenAddPanelUnderTheCursor(TreeMainScreen screen)
         {
-            screen.Window.MouseMove(screen.Window.CenterOf(RowOf(screen, screen.LayerNode(1))));
+            screen.Window.MouseMove(screen.Window.CenterOf(EntryOf(screen, screen.LayerNode(1))));
             Settle(screen.Window);
             screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
             var panel = screen.View.MenuAddPanel;
@@ -79,7 +79,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             return (text, new Point(text.Padding.Left + 8, text.Bounds.Height / 2));
         }
 
-        // On the title row, right of the text.
+        // On the title entry, right of the text.
         private static (Control Part, Point At) OnTheEmptyPart(Visual host)
         {
             var title = TitleIn(host);
@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.True(menu.IsOpen);
         }
 
-        // The title row has no fill, so the hit test finds the surface under it, not PART_Title.
+        // The title entry has no fill, so the hit test finds the surface under it, not PART_Title.
         [AvaloniaFact]
         public void Drag_TheEmptyPartOfTheTitleOfTheTreeMenu_MovesTheMenu()
         {
@@ -234,30 +234,30 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.True(panel.IsOpen);
         }
 
-        // The light dismiss of the Avalonia popup of the flyout closes the panel: the row is not inside the flyout.
+        // The light dismiss of the Avalonia popup of the flyout closes the panel: the entry is not inside the flyout.
         [AvaloniaFact]
-        public void Click_TheAddRowOfTheTreeMenuWithThePanelOpen_KeepsThePanelOpen()
+        public void Click_TheAddEntryOfTheTreeMenuWithThePanelOpen_KeepsThePanelOpen()
         {
             var screen = Show();
             var menu = OpenTreeMenu(screen);
-            var addRow = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
-            ClickTheMiddle(addRow);
+            var addEntry = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+            ClickTheMiddle(addEntry);
             Assert.True(screen.View.MenuAddPanel.IsOpen);
 
-            ClickTheMiddle(addRow);
+            ClickTheMiddle(addEntry);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
             Assert.True(menu.IsOpen);
         }
 
-        // Escape closes the panel beside the Add row: the light dismiss of its popup is off, and the list still ends the panel.
+        // Escape closes the panel beside the Add entry: the light dismiss of its popup is off, and the list still ends the panel.
         [AvaloniaFact]
-        public void Press_EscapeWithThePanelBesideTheAddRow_ClosesThePanel()
+        public void Press_EscapeWithThePanelBesideTheAddEntry_ClosesThePanel()
         {
             var screen = Show();
             var menu = OpenTreeMenu(screen);
-            var addRow = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
-            ClickTheMiddle(addRow);
+            var addEntry = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+            ClickTheMiddle(addEntry);
             Assert.True(screen.View.MenuAddPanel.IsOpen);
 
             screen.Window.Press(PhysicalKey.Escape);

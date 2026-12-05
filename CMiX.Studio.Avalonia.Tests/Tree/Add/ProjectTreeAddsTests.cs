@@ -22,7 +22,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 {
-    // ProjectTree.GetAddGroups feeds the Add panel of the menu of a row, of the menu of the space and of the toolbar. GetAddChoices feeds the toolbar enablement.
+    // ProjectTree.GetAddGroups feeds the Add panel of the menu of an entry, of the menu of the space and of the toolbar. GetAddChoices feeds the toolbar enablement.
     public class ProjectTreeAddsTests : IDisposable
     {
         private readonly List<Window> windows = new();
@@ -53,7 +53,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             public PanelAdd Panel => View.MenuAddPanel;
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
 
-            public RowTree RowOf(TreeNode node) => View.Rows.RowOf(node)!;
+            public EntryTree EntryOf(TreeNode node) => View.Entries.EntryOf(node)!;
 
             public void Click(Control control) => Window.Click(control);
         }
@@ -74,26 +74,26 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             return new Scene { Window = window, View = view, Tree = tree, Project = project, A = a };
         }
 
-        private static List<string> Flat(IEnumerable<MenuItem> rows) =>
-            rows.SelectMany(row => Equals(row.Header, "Add") ? row.Items.OfType<MenuItem>() : new[] { row })
-                .Select(row => row.Header?.ToString() ?? string.Empty)
+        private static List<string> Flat(IEnumerable<MenuItem> entries) =>
+            entries.SelectMany(entry => Equals(entry.Header, "Add") ? entry.Items.OfType<MenuItem>() : new[] { entry })
+                .Select(entry => entry.Header?.ToString() ?? string.Empty)
                 .ToList();
 
         [AvaloniaFact]
-        public void GetAddGroups_ALayerRow_ListsTheSameGroupsInTheRowMenuAndTheToolbar()
+        public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheRowMenuAndTheToolbar()
         {
             var screen = Show();
             var node = screen.LayerNode;
             var model = screen.Tree.GetAddChoices(node).Select(add => add.Header).ToList();
 
-            // The Add row of the menu of the row opens a panel with the groups of the row.
-            var row = screen.RowOf(node);
-            row.RaiseEvent(new ContextRequestedEventArgs { Source = row });
+            // The Add entry of the menu of the entry opens a panel with the groups of the entry.
+            var entry = screen.EntryOf(node);
+            entry.RaiseEvent(new ContextRequestedEventArgs { Source = entry });
             Dispatcher.UIThread.RunJobs();
             var menu = screen.View.Menu!;
             menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
-            var rowGroups = screen.View.MenuAddPanel.List.Groups!.Select(group => group.Header).ToList();
+            var entryGroups = screen.View.MenuAddPanel.List.Groups!.Select(group => group.Header).ToList();
             menu.Close();
 
             // The panel of the toolbar: the same groups, then the project.
@@ -102,8 +102,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var groups = screen.Panel.List.Groups!.ToList();
 
             Assert.NotEmpty(model);
-            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, rowGroups);
-            Assert.Equal(rowGroups, groups.Select(group => group.Header));
+            Assert.Equal(new[] { "Content", "Filter", "Modifier", "Project" }, entryGroups);
+            Assert.Equal(entryGroups, groups.Select(group => group.Header));
             Assert.Equal(model.Take(5), groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
         }
 
@@ -117,14 +117,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             screen.View.Scroller.RaiseEvent(new ContextRequestedEventArgs { Source = screen.View.Scroller });
             Dispatcher.UIThread.RunJobs();
 
-            // The menu of the space has the Add row, which opens the panel of the project. Nothing is added by the menu itself.
+            // The menu of the space has the Add entry, which opens the panel of the project. Nothing is added by the menu itself.
             Assert.Equal(new[] { "Add" }, screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
             var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
             Assert.Equal(new[] { "Composition" }, entries);
         }
 
         [AvaloniaFact]
-        public void GetAddChoices_AnEntityRow_OffersAddCompositionOnlyLast()
+        public void GetAddChoices_AnEntityEntry_OffersAddCompositionOnlyLast()
         {
             var screen = Show();
             var entity = screen.Tree.CompositionNodes()[0].Children[0].Children[0].Children.Single(group => group.Group is EntitiesGroup).Children[0];

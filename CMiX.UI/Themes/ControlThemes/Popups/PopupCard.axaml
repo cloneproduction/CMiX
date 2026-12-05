@@ -5,7 +5,7 @@
 
     <!-- The surface is a PopupSurface. The tip lies on it, in the room around the fill. -->
     <ControlTheme x:Key="{x:Type ui:PopupCard}" TargetType="ui:PopupCard">
-        <!-- The fill of the card and of its tip. A tooltip of a row of the tree takes the colour of the row (see RowTree). -->
+        <!-- The fill of the card and of its tip. A tooltip of an entry of the tree takes the colour of the entry (see EntryTree). -->
         <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlinePopupBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />

@@ -93,7 +93,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var before = tree.Rows.RealizedRows.Count();
+            var before = tree.Entries.RealizedEntries.Count();
 
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
             var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
@@ -103,7 +103,7 @@ namespace CMiX.Studio.Avalonia.Tests
             Support.TreeTestScreen.Settle(window);
 
             // The group Compositions, the composition, its group Layers and the layer. The tree does not show an empty group.
-            Assert.Equal(before + 4, tree.Rows.RealizedRows.Count());
+            Assert.Equal(before + 4, tree.Entries.RealizedEntries.Count());
         }
 
         private (Window Window, GridSplitter Splitter, Grid Grid, PanelProjectTree Tree, TabControl Tabs) Show()
@@ -497,7 +497,7 @@ namespace CMiX.Studio.Avalonia.Tests
             viewModel.ProjectTree.SelectedNode = layerNode;
             Settle(window);
             var sides = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);
-            var layerItem = sides[0].GetVisualDescendants().OfType<PanelProjectTree>().Single().Rows.RowOf(layerNode)!;
+            var layerItem = sides[0].GetVisualDescendants().OfType<PanelProjectTree>().Single().Entries.EntryOf(layerNode)!;
             layerItem.Focus();
             Settle(window);
             sides[1].FindControl<ComboBox>("picker")!.Focus();

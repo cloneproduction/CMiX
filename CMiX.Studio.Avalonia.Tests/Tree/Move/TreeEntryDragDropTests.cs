@@ -29,10 +29,10 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // The tree after a drop of a drag: the open cards, the flash and the scroll to the dropped row.
-    public class TreeRowDragDropTests : IDisposable
+    // The tree after a drop of a drag: the open cards, the flash and the scroll to the dropped entry.
+    public class TreeEntryDragDropTests : IDisposable
     {
-        // A point on the empty area of a row at every depth: a drag from the triangle or the kind icon does not start.
+        // A point on the empty area of an entry at every depth: a drag from the triangle or the kind icon does not start.
         private const double PressX = 260;
 
         private Scene scene = null!;
@@ -58,9 +58,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             window = screen.Window;
         }
 
-        private PanelTreeRows Panel => view.Rows;
+        private PanelTreeEntries Panel => view.Entries;
 
-        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.RowDrag.Drag);
+        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.EntryDrag.Drag);
 
         private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
@@ -108,24 +108,24 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void Release_OnACandidate_FlashesTheDroppedRowInTheAccentColour()
+        public void Release_OnACandidate_FlashesTheDroppedEntryInTheAccentColour()
         {
             Show(900);
 
             DropInside(Entity(1), scene.LayerNodeOfA(1));
 
-            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.Tree.SelectedNode!));
-            Assert.Contains(RowTree.FlashClass, row.Classes);
-            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("AccentBrush")!).Color, ((ISolidColorBrush)row.FlashSurface.Background!).Color);
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.SelectedNode!));
+            Assert.Contains(EntryTree.FlashClass, entry.Classes);
+            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("AccentBrush")!).Color, ((ISolidColorBrush)entry.FlashSurface.Background!).Color);
         }
 
         [AvaloniaFact]
-        public void Flash_TheStyleOfARow_FadesFromTheTokenInTheFlashTime()
+        public void Flash_TheStyleOfAnEntry_FadesFromTheTokenInTheFlashTime()
         {
             Show(900);
-            var row = new RowTree();
+            var entry = new EntryTree();
 
-            var animation = row.Styles.OfType<Style>().SelectMany(style => style.Animations).OfType<Animation>().Single();
+            var animation = entry.Styles.OfType<Style>().SelectMany(style => style.Animations).OfType<Animation>().Single();
 
             Assert.Equal(TimeSpan.FromSeconds(0.7), Motion.FlashDuration);
             Assert.Equal(Motion.FlashDuration, animation.Duration);
@@ -133,17 +133,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void Release_OnAPlaceOutOfView_BringsTheDroppedRowIntoView()
+        public void Release_OnAPlaceOutOfView_BringsTheDroppedEntryIntoView()
         {
             Show(300);
 
             DropInside(Entity(0), scene.LayerNodeOfB(0));
 
-            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.Tree.SelectedNode!));
-            var top = Panel.Bounds.Y + PanelTreeRows.GetTop(row) - Scroller.Offset.Y;
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.SelectedNode!));
+            var top = Panel.Bounds.Y + PanelTreeEntries.GetTop(entry) - Scroller.Offset.Y;
             Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.ModelEntityManager.ManagerData.Items);
             Assert.True(Scroller.Offset.Y > 0);
-            Assert.InRange(top, 0, Scroller.Viewport.Height - row.Box.Bounds.Height);
+            Assert.InRange(top, 0, Scroller.Viewport.Height - entry.Box.Bounds.Height);
         }
     }
 }

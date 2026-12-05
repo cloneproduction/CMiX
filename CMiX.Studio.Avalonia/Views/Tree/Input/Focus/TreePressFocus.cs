@@ -10,55 +10,55 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The focus after a press in the tree: a press beside the rows focuses the cursor row, a row button gives the focus back.
+    // The focus after a press in the tree: a press beside the entries focuses the cursor entry, an entry button gives the focus back.
     internal sealed class TreePressFocus : TreeBehavior
     {
         private sealed record FocusBefore(IInputElement? Control);
 
         private ProjectTree? tree;
 
-        private bool pressWasBesideRows;
+        private bool pressWasBesideEntries;
 
-        private FocusBefore? focusBeforeRowButton;
+        private FocusBefore? focusBeforeEntryButton;
 
         protected override void OnWatch(ProjectTree attached) => tree = attached;
 
         protected override void OnUnwatch()
         {
-            pressWasBesideRows = false;
-            focusBeforeRowButton = null;
+            pressWasBesideEntries = false;
+            focusBeforeEntryButton = null;
             tree = null;
         }
 
-        public void BeginPress() => focusBeforeRowButton = null;
+        public void BeginPress() => focusBeforeEntryButton = null;
 
-        public void RememberFocusBeforeRowButton() => focusBeforeRowButton = new FocusBefore(Context.Focus.FocusedControl());
+        public void RememberFocusBeforeEntryButton() => focusBeforeEntryButton = new FocusBefore(Context.Focus.FocusedControl());
 
-        public void FocusCursorRowAfterPress() => pressWasBesideRows = true;
+        public void FocusCursorEntryAfterPress() => pressWasBesideEntries = true;
 
-        // A toggle cannot take the focus, so the focus goes back to the control before the press, else to the cursor row.
+        // A toggle cannot take the focus, so the focus goes back to the control before the press, else to the cursor entry.
         public void EndPress()
         {
-            if (pressWasBesideRows)
+            if (pressWasBesideEntries)
             {
-                pressWasBesideRows = false;
+                pressWasBesideEntries = false;
                 if (tree?.CursorNode is { } cursor)
-                    Part<TreeFocusKeeper>().FocusRowLater(cursor, DispatcherPriority.Input);
+                    Part<TreeFocusKeeper>().FocusEntryLater(cursor, DispatcherPriority.Input);
                 return;
             }
 
-            if (focusBeforeRowButton is not { } before)
+            if (focusBeforeEntryButton is not { } before)
                 return;
 
-            focusBeforeRowButton = null;
+            focusBeforeEntryButton = null;
             var focus = Context.Focus;
             if (ReferenceEquals(focus.FocusedControl(), before.Control))
                 return;
 
             if (before.Control is InputElement { IsEffectivelyVisible: true } control && focus.IsInPanel(control) && control.GetVisualRoot() != null)
-                control.Focus(control is RowTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
+                control.Focus(control is EntryTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
             else if (tree?.CursorNode is { } cursor)
-                Context.Rows.RowOf(cursor)?.Focus(NavigationMethod.Tab);
+                Context.Entries.EntryOf(cursor)?.Focus(NavigationMethod.Tab);
         }
     }
 }

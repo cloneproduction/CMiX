@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views
             this.owner = owner;
         }
 
-        public static bool IsInTextBox(object? source) => TreeRowClick.HasAncestor<TextBox>(source);
+        public static bool IsInTextBox(object? source) => TreeEntryClick.HasAncestor<TextBox>(source);
 
         public bool IsTextBoxFocused() => IsInTextBox(TopLevel.GetTopLevel(owner)?.FocusManager?.GetFocusedElement());
 

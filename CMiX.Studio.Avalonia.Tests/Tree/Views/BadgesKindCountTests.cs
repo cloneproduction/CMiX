@@ -25,7 +25,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // A collapsed row of the tree shows what it holds: the icon of each kind, in the color of the kind, with how many.
+    // A collapsed entry of the tree shows what it holds: the icon of each kind, in the color of the kind, with how many.
     public class BadgesKindCountTests : IDisposable
     {
         private readonly CategoryPalette palette = CategoryPalette.FromApplication();
@@ -59,10 +59,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             window!.Settle();
         }
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view!.Rows.RowOf(TreeKeys.Of(node)));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view!.Entries.EntryOf(TreeKeys.Of(node)));
 
-        // The badges of a row follow its name.
-        private BadgesKindCount BadgesOf(TreeNode node) => RowOf(node).GetVisualDescendants().OfType<BadgesKindCount>().Single();
+        // The badges of an entry follow its name.
+        private BadgesKindCount BadgesOf(TreeNode node) => EntryOf(node).GetVisualDescendants().OfType<BadgesKindCount>().Single();
 
         private static Color FillOf(Panel badge) => ColorOf(IconOf(badge).Foreground);
 
@@ -92,7 +92,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Show_ACollapsedRow_ShowsABadgeWithTheCountForEachKind()
+        public void Show_ACollapsedEntry_ShowsABadgeWithTheCountForEachKind()
         {
             Show();
             Close(Layer);
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Show_AnOpenOrEmptyRow_ShowsNoBadges()
+        public void Show_AnOpenOrEmptyEntry_ShowsNoBadges()
         {
             Show();
 
@@ -141,7 +141,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Expand_ARow_HidesOrShowsTheBadges()
+        public void Expand_AnEntry_HidesOrShowsTheBadges()
         {
             Show();
 
@@ -168,19 +168,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Hover_TheToggleOfARow_HoversItsBadges()
+        public void Hover_TheToggleOfAnEntry_HoversItsBadges()
         {
             Show();
             Close(Layer);
 
-            window!.Hover(RowOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>()
+            window!.Hover(EntryOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>()
                 .First(toggle => toggle.Name == "visibilityToggle" && toggle.IsEffectivelyVisible));
 
             Assert.True(BadgesOf(Layer).IsHovered);
         }
 
         [AvaloniaFact]
-        public void Select_ARow_KeepsTheBadgesTheSame()
+        public void Select_AnEntry_KeepsTheBadgesTheSame()
         {
             Show();
             Close(Layer);
@@ -189,7 +189,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
 
-            // The pointer over the row and the selection do not change the badges.
+            // The pointer over the entry and the selection do not change the badges.
             badges.IsHovered = true;
             Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
 
@@ -198,9 +198,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
         }
 
-        // The count is always white: at rest, under the pointer and on a selected row.
+        // The count is always white: at rest, under the pointer and on a selected entry.
         [AvaloniaFact]
-        public void Select_ARow_KeepsTheCountsWhite()
+        public void Select_AnEntry_KeepsTheCountsWhite()
         {
             Show();
             Close(Layer);
@@ -219,7 +219,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Select_ARow_SelectsItsBadgesAndMakesItsTogglesWhite()
+        public void Select_AnEntry_SelectsItsBadgesAndMakesItsTogglesWhite()
         {
             Show();
             Close(Layer);
@@ -228,7 +228,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             window!.Settle();
 
             Assert.True(BadgesOf(Layer).IsSelected);
-            var toggles = RowOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible).ToList();
+            var toggles = EntryOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible).ToList();
             var icons = toggles.SelectMany(toggle => toggle.GetVisualDescendants().OfType<AppIcon>().Take(1)).Select(icon => icon.Foreground);
             var letters = toggles.Where(toggle => !toggle.GetVisualDescendants().OfType<AppIcon>().Any())
                 .Select(toggle => toggle.GetVisualDescendants().OfType<TextBlock>().First().Foreground);
@@ -238,15 +238,15 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Show_ABadge_IsAKindSquareHighInTheMiddleOfTheRow()
+        public void Show_ABadge_IsAKindSquareHighInTheMiddleOfTheEntry()
         {
             Show();
             Close(Layer);
-            var row = RowOf(Layer).Band;
+            var entry = EntryOf(Layer).Band;
             var badge = KindBadgesOf(BadgesOf(Layer)).First();
 
-            var top = badge.TranslatePoint(new Point(0, 0), row)!.Value.Y;
-            var bottom = row.Bounds.Height - (top + badge.Bounds.Height);
+            var top = badge.TranslatePoint(new Point(0, 0), entry)!.Value.Y;
+            var bottom = entry.Bounds.Height - (top + badge.Bounds.Height);
 
             Assert.Equal((double)badge.FindResource("TreeKindSquareSize")!, badge.Bounds.Height);
             Assert.Equal(top, bottom, 1);
@@ -294,14 +294,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             Show();
             Close(Layer);
-            var row = RowOf(Layer);
+            var entry = EntryOf(Layer);
 
             var counts = KindBadgesOf(BadgesOf(Layer)).Select(CountOf).ToList();
 
             Assert.NotEmpty(counts);
             foreach (var count in counts)
             {
-                foreach (var ancestor in count.GetVisualAncestors().TakeWhile(visual => visual != row).OfType<Visual>())
+                foreach (var ancestor in count.GetVisualAncestors().TakeWhile(visual => visual != entry).OfType<Visual>())
                 {
                     if (!ancestor.ClipToBounds)
                         continue;
@@ -362,7 +362,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithFiveKinds_ShowsThreeBadgesAndPlusTwo()
+        public void Show_AnEntryWithFiveKinds_ShowsThreeBadgesAndPlusTwo()
         {
             Show(s =>
             {
@@ -381,7 +381,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithThreeKinds_ShowsNoPlusSquare()
+        public void Show_AnEntryWithThreeKinds_ShowsNoPlusSquare()
         {
             Show();
             Close(Layer);
@@ -390,7 +390,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Show_ARowWithoutMissingAssets_ShowsNoMissingSign()
+        public void Show_AnEntryWithoutMissingAssets_ShowsNoMissingSign()
         {
             Show();
             Close(Layer);
@@ -408,9 +408,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Close(Layer);
 
             var sign = NamedIn(BadgesOf(Layer), "MissingSign");
-            var row = Assert.IsType<StackPanel>(sign.GetVisualParent());
+            var entry = Assert.IsType<StackPanel>(sign.GetVisualParent());
 
-            Assert.Equal((double)Application.Current!.FindResource("SpacingMD")!, row.Spacing);
+            Assert.Equal((double)Application.Current!.FindResource("SpacingMD")!, entry.Spacing);
         }
 
         [AvaloniaFact]
@@ -428,11 +428,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void IsMuted_OnTheRow_KeepsTheWarningIconOrange()
+        public void IsMuted_OnTheEntry_KeepsTheWarningIconOrange()
         {
             Show();
             Close(Layer);
-            IconState.SetIsMuted(RowOf(Layer), true);
+            IconState.SetIsMuted(EntryOf(Layer), true);
             window!.Settle();
 
             var icon = NamedIn(BadgesOf(Layer), "MissingSign").GetVisualDescendants().OfType<AppIcon>().Single();
@@ -441,22 +441,22 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void IsMuted_OnTheRow_GivesTheKindIconsIconMutedBrush()
+        public void IsMuted_OnTheEntry_GivesTheKindIconsIconMutedBrush()
         {
             Show();
             Close(Layer);
-            IconState.SetIsMuted(RowOf(Layer), true);
+            IconState.SetIsMuted(EntryOf(Layer), true);
             window!.Settle();
 
             Assert.All(KindBadgesOf(BadgesOf(Layer)), badge => Assert.Equal(Token("IconMutedBrush"), FillOf(badge)));
         }
 
         [AvaloniaFact]
-        public void Show_ACollapsedRow_PutsTheBadgesRightAfterTheName()
+        public void Show_ACollapsedEntry_PutsTheBadgesRightAfterTheName()
         {
             Show();
             Close(Layer);
-            var name = RowOf(Layer).GetVisualDescendants().OfType<TextBlock>().First(text => text.Name == "textDisplay");
+            var name = EntryOf(Layer).GetVisualDescendants().OfType<TextBlock>().First(text => text.Name == "textDisplay");
             var badges = BadgesOf(Layer);
 
             var nameRight = name.TranslatePoint(new Point(name.Bounds.Width, 0), window!)!.Value.X;

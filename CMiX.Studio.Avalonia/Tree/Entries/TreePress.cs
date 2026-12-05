@@ -13,6 +13,6 @@ namespace CMiX.Studio.Avalonia.Tree.Entries
 
         // The press of a grab is at the middle of the entry, so the entry follows the pointer to the place under it.
         public static TreePress AtMiddleOf(TreePlace place, double pointerX) =>
-            new(new TreePoint(pointerX, place.Y + place.RowHeight / 2), place.RowHeight / 2, place.Depth);
+            new(new TreePoint(pointerX, place.Y + place.EntryHeight / 2), place.EntryHeight / 2, place.Depth);
     }
 }

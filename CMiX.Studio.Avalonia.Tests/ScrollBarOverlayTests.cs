@@ -132,8 +132,8 @@ namespace CMiX.Studio.Avalonia.Tests
             Support.TreeTestScreen.Settle(window);
 
             var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var row = tree.Rows.RealizedRows.First();
-            var result = (row.Bounds.Width, VerticalBarOf(tree.Scroller).IsVisible);
+            var entry = tree.Entries.RealizedEntries.First();
+            var result = (entry.Bounds.Width, VerticalBarOf(tree.Scroller).IsVisible);
             window.Close();
             return result;
         }

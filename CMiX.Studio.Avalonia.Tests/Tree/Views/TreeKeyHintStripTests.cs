@@ -57,14 +57,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private static string[] Keys(Shown screen) => screen.View.HintStrip.Hints!.SelectMany(hint => hint.Keys).ToArray();
 
-        private static void FocusRow(Shown screen, CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode node)
+        private static void FocusEntry(Shown screen, CMiX.Studio.Avalonia.ViewModels.Tree.TreeNode node)
         {
-            Assert.True(screen.View.Rows.RowOf(node)!.Focus(NavigationMethod.Tab));
+            Assert.True(screen.View.Entries.EntryOf(node)!.Focus(NavigationMethod.Tab));
             Pump(screen);
         }
 
         [AvaloniaFact]
-        public void Show_TheTree_ShowsTheIdleHintsUnderTheRows()
+        public void Show_TheTree_ShowsTheIdleHintsUnderTheEntries()
         {
             var (screen, _) = Show();
             var strip = screen.View.HintStrip;
@@ -74,10 +74,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(new[] { TreeKeyHints.Arrows, TreeKeyHints.Enter, "E", "W", "Shift+A", "Space", "Ctrl+Z" }, Keys(screen));
             Assert.True(strip.IsEffectivelyVisible);
 
-            // The strip is at the bottom of the view, under the rows.
-            var rowsArea = screen.View.Scroller;
+            // The strip is at the bottom of the view, under the entries.
+            var entriesArea = screen.View.Scroller;
             var stripTop = strip.TranslatePoint(default, screen.View)!.Value.Y;
-            Assert.True(stripTop >= rowsArea.TranslatePoint(new Point(0, rowsArea.Bounds.Height), screen.View)!.Value.Y - 0.5);
+            Assert.True(stripTop >= entriesArea.TranslatePoint(new Point(0, entriesArea.Bounds.Height), screen.View)!.Value.Y - 0.5);
             Assert.Equal(screen.View.Bounds.Height, stripTop + strip.Bounds.Height, 0.5);
         }
 
@@ -103,19 +103,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(new[] { "next", "previous", "to tree", "clear" }, Words(screen));
             Assert.Equal(new[] { TreeKeyHints.Enter, TreeKeyHints.ShiftEnter, TreeKeyHints.Down, TreeKeyHints.Escape }, Keys(screen));
 
-            FocusRow(screen, scene.NodeA);
+            FocusEntry(screen, scene.NodeA);
 
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
             Assert.Equal("move", Words(screen)[0]);
         }
 
         [AvaloniaFact]
-        public void OpenMenu_TheMenuOfARow_ShowsEscCloseThenTheIdleHintsAgain()
+        public void OpenMenu_TheMenuOfAnEntry_ShowsEscCloseThenTheIdleHintsAgain()
         {
             var (screen, scene) = Show();
             scene.Tree.SelectedNode = scene.NodeA;
             Pump(screen);
-            FocusRow(screen, scene.NodeA);
+            FocusEntry(screen, scene.NodeA);
 
             scene.Tree.OpenMenuAtTargetCommand.Execute(null);
             Pump(screen);
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void OpenAddPanel_ByTheAddKey_ShowsEscCloseThenTheIdleHintsAgain()
         {
             var (screen, scene) = Show();
-            FocusRow(screen, scene.NodeA);
+            FocusEntry(screen, scene.NodeA);
 
             scene.Tree.AddAtTargetCommand.Execute(null);
             Pump(screen);
@@ -173,10 +173,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             scene.Tree.Interface.ShowKeyHints = false;
             Pump(screen);
 
-            // The rows take the room of the strip.
+            // The entries take the room of the strip.
             Assert.False(screen.View.HintStrip.IsVisible);
-            var rowsArea = screen.View.Scroller;
-            Assert.Equal(screen.View.Bounds.Height, rowsArea.TranslatePoint(new Point(0, rowsArea.Bounds.Height), screen.View)!.Value.Y, 0.5);
+            var entriesArea = screen.View.Scroller;
+            Assert.Equal(screen.View.Bounds.Height, entriesArea.TranslatePoint(new Point(0, entriesArea.Bounds.Height), screen.View)!.Value.Y, 0.5);
 
             scene.Tree.Interface.ShowKeyHints = true;
             Pump(screen);
@@ -188,7 +188,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void Click_OnTheStrip_TakesNoFocusAndNoClick()
         {
             var (screen, scene) = Show();
-            FocusRow(screen, scene.NodeA);
+            FocusEntry(screen, scene.NodeA);
             var focused = screen.Window.FocusManager!.GetFocusedElement();
             var strip = screen.View.HintStrip;
 

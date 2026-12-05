@@ -42,9 +42,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         }
 
         [AvaloniaFact]
-        public void PointerMove_OntoARowAndAway_SetsAndClearsPointerOverTree()
+        public void PointerMove_OntoAnEntryAndAway_SetsAndClearsPointerOverTree()
         {
-            window.Hover(view.Rows.RowOf(Layer)!);
+            window.Hover(view.Entries.EntryOf(Layer)!);
             var over = State.IsPointerOverTree;
 
             window.Hover(outside);
@@ -55,9 +55,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         }
 
         [AvaloniaFact]
-        public void Focus_ARow_SetsTreeFocusedAndPanelFocused()
+        public void Focus_AnEntry_SetsTreeFocusedAndPanelFocused()
         {
-            Focus(view.Rows.RowOf(Layer)!);
+            Focus(view.Entries.EntryOf(Layer)!);
 
             Assert.True(State.IsTreeFocused);
             Assert.True(State.IsPanelFocused);
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         [AvaloniaFact]
         public void Focus_AButtonOutside_SetsFocusInOtherPanelAndClearsTreeFocused()
         {
-            Focus(view.Rows.RowOf(Layer)!);
+            Focus(view.Entries.EntryOf(Layer)!);
 
             Focus(outside);
 

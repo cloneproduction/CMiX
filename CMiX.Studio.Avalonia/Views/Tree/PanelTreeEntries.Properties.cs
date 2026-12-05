@@ -11,37 +11,37 @@ using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public sealed partial class PanelTreeRows
+    public sealed partial class PanelTreeEntries
     {
         public static readonly StyledProperty<IEnumerable<TreeNode>?> RootsProperty =
-            AvaloniaProperty.Register<PanelTreeRows, IEnumerable<TreeNode>?>(nameof(Roots));
+            AvaloniaProperty.Register<PanelTreeEntries, IEnumerable<TreeNode>?>(nameof(Roots));
 
-        public static readonly StyledProperty<double> RowHeightProperty =
-            AvaloniaProperty.Register<PanelTreeRows, double>(nameof(RowHeight), TreeSizes.Default.RowHeight);
+        public static readonly StyledProperty<double> EntryHeightProperty =
+            AvaloniaProperty.Register<PanelTreeEntries, double>(nameof(EntryHeight), TreeSizes.Default.EntryHeight);
 
-        public static readonly StyledProperty<double> RowGapProperty =
-            AvaloniaProperty.Register<PanelTreeRows, double>(nameof(RowGap), TreeSizes.Default.Gap);
+        public static readonly StyledProperty<double> EntryGapProperty =
+            AvaloniaProperty.Register<PanelTreeEntries, double>(nameof(EntryGap), TreeSizes.Default.Gap);
 
         public static readonly StyledProperty<double> IndentProperty =
-            AvaloniaProperty.Register<PanelTreeRows, double>(nameof(Indent), TreeSizes.Default.Indent);
+            AvaloniaProperty.Register<PanelTreeEntries, double>(nameof(Indent), TreeSizes.Default.Indent);
 
         public static readonly StyledProperty<TreeNode?> SelectedNodeProperty =
-            AvaloniaProperty.Register<PanelTreeRows, TreeNode?>(nameof(SelectedNode));
+            AvaloniaProperty.Register<PanelTreeEntries, TreeNode?>(nameof(SelectedNode));
 
         public static readonly StyledProperty<IReadOnlyList<TreeNode>?> SelectedNodesProperty =
-            AvaloniaProperty.Register<PanelTreeRows, IReadOnlyList<TreeNode>?>(nameof(SelectedNodes));
+            AvaloniaProperty.Register<PanelTreeEntries, IReadOnlyList<TreeNode>?>(nameof(SelectedNodes));
 
-        // During a search the rows show only the matches and their parents.
+        // During a search the entries show only the matches and their parents.
         public static readonly StyledProperty<bool> IsSearchActiveProperty =
-            AvaloniaProperty.Register<PanelTreeRows, bool>(nameof(IsSearchActive));
+            AvaloniaProperty.Register<PanelTreeEntries, bool>(nameof(IsSearchActive));
 
-        // The time of a row move. A test sets zero, so the rows are at their place at once.
+        // The time of an entry move. A test sets zero, so the entries are at their place at once.
         public static readonly StyledProperty<TimeSpan> MoveDurationProperty =
-            AvaloniaProperty.Register<PanelTreeRows, TimeSpan>(nameof(MoveDuration), Motion.Duration);
+            AvaloniaProperty.Register<PanelTreeEntries, TimeSpan>(nameof(MoveDuration), Motion.Duration);
 
-        // The top of a row in the layout. TreeRowSlide slides its render to it.
+        // The top of an entry in the layout. TreeEntrySlide slides its render to it.
         public static readonly AttachedProperty<double> TopProperty =
-            AvaloniaProperty.RegisterAttached<PanelTreeRows, Control, double>("Top");
+            AvaloniaProperty.RegisterAttached<PanelTreeEntries, Control, double>("Top");
 
         public IEnumerable<TreeNode>? Roots
         {
@@ -49,16 +49,16 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(RootsProperty, value);
         }
 
-        public double RowHeight
+        public double EntryHeight
         {
-            get => GetValue(RowHeightProperty);
-            set => SetValue(RowHeightProperty, value);
+            get => GetValue(EntryHeightProperty);
+            set => SetValue(EntryHeightProperty, value);
         }
 
-        public double RowGap
+        public double EntryGap
         {
-            get => GetValue(RowGapProperty);
-            set => SetValue(RowGapProperty, value);
+            get => GetValue(EntryGapProperty);
+            set => SetValue(EntryGapProperty, value);
         }
 
         public double Indent
@@ -91,8 +91,8 @@ namespace CMiX.Studio.Avalonia.Views
             set => SetValue(MoveDurationProperty, value);
         }
 
-        public static double GetTop(Control row) => row.GetValue(TopProperty);
+        public static double GetTop(Control entry) => entry.GetValue(TopProperty);
 
-        public static void SetTop(Control row, double top) => row.SetValue(TopProperty, top);
+        public static void SetTop(Control entry, double top) => entry.SetValue(TopProperty, top);
     }
 }

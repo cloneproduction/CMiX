@@ -15,15 +15,15 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         // Null when no closed card that can take the entry is less than one entry height from the dragged entry.
         public static TreeNode? Of(TreeDragLook look, TreePress press, TreePoint pointer)
         {
-            var center = pointer.Y - press.GrabOffsetY + look.Candidate.Place.RowHeight / 2;
+            var center = pointer.Y - press.GrabOffsetY + look.Candidate.Place.EntryHeight / 2;
             TreeNode? near = null;
-            var nearest = look.Candidate.Place.RowHeight;
+            var nearest = look.Candidate.Place.EntryHeight;
             foreach (var entry in look.Entries)
             {
                 if (!IsClosedCardWithATarget(look, entry) || look.Layout.PlaceOf(entry.Key) is not { } place)
                     continue;
 
-                var distance = Math.Abs(place.Y + place.RowHeight / 2 - center);
+                var distance = Math.Abs(place.Y + place.EntryHeight / 2 - center);
                 if (distance < nearest)
                 {
                     nearest = distance;

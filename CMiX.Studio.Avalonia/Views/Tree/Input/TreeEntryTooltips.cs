@@ -4,8 +4,8 @@
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The tooltips of the rows of the tree. It owns one TreeTooltips, made when the view first goes into the visual tree.
-    internal sealed class TreeRowTooltips : TreeBehavior
+    // The tooltips of the entries of the tree. It owns one TreeTooltips, made when the view first goes into the visual tree.
+    internal sealed class TreeEntryTooltips : TreeBehavior
     {
         private TreeTooltips? tooltips;
 
@@ -17,6 +17,6 @@ namespace CMiX.Studio.Avalonia.Views
             base.OnAttachedToVisualTree();
         }
 
-        private TreeTooltips Owned() => tooltips ??= new TreeTooltips(Context.Rows);
+        private TreeTooltips Owned() => tooltips ??= new TreeTooltips(Context.Entries);
     }
 }

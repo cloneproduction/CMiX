@@ -10,7 +10,7 @@ using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The one Add panel of the tree. Open puts it beside the cursor row.
+    // The one Add panel of the tree. Open puts it beside the cursor entry.
     internal sealed class TreeAddBeside : TreeBehavior
     {
         private ProjectTree? tree;
@@ -34,15 +34,15 @@ namespace CMiX.Studio.Avalonia.Views
         public void Open()
         {
             var addPanel = Context.PanelAdd;
-            if (tree?.CursorNode is not { } node || Context.Rows.RowOf(node) is not { } row || TopLevel.GetTopLevel(row) == null)
+            if (tree?.CursorNode is not { } node || Context.Entries.EntryOf(node) is not { } entry || TopLevel.GetTopLevel(entry) == null)
                 return;
 
             var options = new PanelAddOptions(PanelAdd.Title) { ShowsTip = true };
-            addPanel.Open(PopupPlace.BesideEntry, PopupAnchor.Entry(row, row.Box), tree.GetAddGroups(node), options);
+            addPanel.Open(PopupPlace.BesideEntry, PopupAnchor.Entry(entry, entry.Box), tree.GetAddGroups(node), options);
             openedBesideTheCursor = addPanel.IsOpen;
         }
 
-        // A panel beside the cursor row is a leaf of the tree, so the cursor row takes the focus back.
+        // A panel beside the cursor entry is a leaf of the tree, so the cursor entry takes the focus back.
         private void OnAddPanelClosed(object? sender, EventArgs e)
         {
             if (!openedBesideTheCursor)
@@ -50,7 +50,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             openedBesideTheCursor = false;
             if (tree?.CursorNode is { } cursor)
-                Part<TreeFocusKeeper>().FocusRowLater(cursor, DispatcherPriority.Input);
+                Part<TreeFocusKeeper>().FocusEntryLater(cursor, DispatcherPriority.Input);
         }
     }
 }

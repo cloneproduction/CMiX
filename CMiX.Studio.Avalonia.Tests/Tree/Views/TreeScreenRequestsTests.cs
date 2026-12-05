@@ -17,8 +17,8 @@ using Echo = CMiX.Core.Texturing.Filters.Echo;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // The screen requests of the tree in the view: the reveal brings a row to the middle, a close keeps the anchor row still,
-    // a selection by a program shows its row.
+    // The screen requests of the tree in the view: the reveal brings an entry to the middle, a close keeps the anchor entry still,
+    // a selection by a program shows its entry.
     public class TreeScreenRequestsTests : IDisposable
     {
         private readonly Scene scene;
@@ -52,9 +52,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         private TreeNode EchoOf(int layer) =>
             scene.All().Single(node => node.Item is Echo && ReferenceEquals(node.Item, scene.LayerOfA(layer).TextureModifierManager.ManagerData.Items[0]));
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(node));
 
-        private double TopOf(TreeNode node) => RowOf(node).TranslatePoint(default, Scroller)!.Value.Y;
+        private double TopOf(TreeNode node) => EntryOf(node).TranslatePoint(default, Scroller)!.Value.Y;
 
         private void ScrollTo(double offset)
         {
@@ -62,8 +62,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Settle();
         }
 
-        // The row of the node at this distance from the top of the view.
-        private void ScrollRowTo(TreeNode node, double top) => ScrollTo(Scroller.Offset.Y + TopOf(node) - top);
+        // The entry of the node at this distance from the top of the view.
+        private void ScrollEntryTo(TreeNode node, double top) => ScrollTo(Scroller.Offset.Y + TopOf(node) - top);
 
         private void CloseTheParentsUnderTheComposition(TreeNode node)
         {
@@ -73,7 +73,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void RevealSelected_ARowUnderClosedCardsFarBelow_ScrollsTheRowToTheMiddle()
+        public void RevealSelected_AnEntryUnderClosedCardsFarBelow_ScrollsTheEntryToTheMiddle()
         {
             var target = EchoOf(8);
             Tree.SelectedNode = target;
@@ -85,16 +85,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Settle();
 
             Assert.True(Scroller.Offset.Y > 0);
-            var middle = TopOf(target) + RowOf(target).Bounds.Height / 2;
+            var middle = TopOf(target) + EntryOf(target).Bounds.Height / 2;
             Assert.Equal(Scroller.Viewport.Height / 2, middle, 1.0);
         }
 
         [AvaloniaFact]
-        public void CollapseOthers_ATargetInView_StaysAtItsPlaceWhileTheRowsAboveClose()
+        public void CollapseOthers_ATargetInView_StaysAtItsPlaceWhileTheEntriesAboveClose()
         {
             var target = scene.LayerNodeOfA(8);
             Tree.SelectedNode = target;
-            ScrollRowTo(target, 120);
+            ScrollEntryTo(target, 120);
             var before = TopOf(target);
             Assert.InRange(before, 0, Scroller.Viewport.Height - 24);
 
@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void ClearSearch_ACursorRowFarBelow_BringsItIntoView()
+        public void ClearSearch_ACursorEntryFarBelow_BringsItIntoView()
         {
             var target = EchoOf(11);
             Tree.Select(scene.NodeA, SelectionOrigin.Pointer);
@@ -136,7 +136,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Select_ByAProgramARowFarBelow_BringsTheRowIntoView()
+        public void Select_ByAProgramAnEntryFarBelow_BringsTheEntryIntoView()
         {
             var target = EchoOf(11);
             Tree.Select(scene.NodeA, SelectionOrigin.Pointer);
@@ -149,7 +149,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Select_ByThePointerARowFarBelow_DoesNotScroll()
+        public void Select_ByThePointerAnEntryFarBelow_DoesNotScroll()
         {
             var target = EchoOf(11);
             Tree.Select(scene.NodeA, SelectionOrigin.Pointer);

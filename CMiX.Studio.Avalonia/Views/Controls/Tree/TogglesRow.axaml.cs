@@ -14,6 +14,6 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
             InitializeComponent();
         }
 
-        public static double WidthFor(double rowHeight, double spacing) => Slots * (rowHeight + spacing);
+        public static double WidthFor(double entryHeight, double spacing) => Slots * (entryHeight + spacing);
     }
 }

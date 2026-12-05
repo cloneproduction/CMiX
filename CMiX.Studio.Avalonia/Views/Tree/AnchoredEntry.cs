@@ -5,5 +5,5 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public sealed record AnchoredRow(TreeNode Node, double Top);
+    public sealed record AnchoredEntry(TreeNode Node, double Top);
 }

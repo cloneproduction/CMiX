@@ -13,7 +13,7 @@ using CMiX.UI.Modes;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The grab of a row (Tree.Grab): the keys step through the candidates, a pointer move past MouseTakeOver takes the mark.
+    // The grab of an entry (Tree.Grab): the keys step through the candidates, a pointer move past MouseTakeOver takes the mark.
     internal sealed class TreeGrab : TreeBehavior, IModeTemporary
     {
         // The distance in pixels that the pointer moves before it takes the mark from the keys.
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Views
         // While the grab holds the input, no press starts a pointer drag.
         private bool HoldsTheInput => Context.InputOwner == TreeInputOwner.Grab;
 
-        private PanelTreeRows Rows => Context.Rows;
+        private PanelTreeEntries Entries => Context.Entries;
 
         protected override void OnWatch(ProjectTree attached)
         {
@@ -63,7 +63,7 @@ namespace CMiX.Studio.Avalonia.Views
                 || TopLevel.GetTopLevel(Context.Owner) is not { } window || PlaceOf(node) is not { } place)
                 return;
 
-            var pointer = Context.ToRows(Part<TreeLastPointer>().Last);
+            var pointer = Context.ToEntries(Part<TreeLastPointer>().Last);
             Session.Begin(node, TreePress.AtMiddleOf(place, pointer.X));
             if (!Session.IsRunning)
                 return;
@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Views
                 Cancel();
         }
 
-        // The rows can move between the last move and the click, so the drop reads the shown place. With no drop place the grab goes on.
+        // The entries can move between the last move and the click, so the drop reads the shown place. With no drop place the grab goes on.
         public void CommitMode()
         {
             if (Session.HasDropPlace)
@@ -121,9 +121,9 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void TrackPointer(Point inScroller)
         {
-            var inRows = Context.ToRows(inScroller);
-            lastPointer = inRows;
-            if (isMarkFromKey && TreePick.IsNearer(keyMovePoint, inRows, MouseTakeOver))
+            var inEntries = Context.ToEntries(inScroller);
+            lastPointer = inEntries;
+            if (isMarkFromKey && TreePick.IsNearer(keyMovePoint, inEntries, MouseTakeOver))
                 return;
 
             isMarkFromKey = false;
@@ -136,8 +136,8 @@ namespace CMiX.Studio.Avalonia.Views
 
         private TreePlace? PlaceOf(TreeNode node)
         {
-            Rows.ApplyTreeChanges();
-            return Rows.RowOf(node)?.Place;
+            Entries.ApplyTreeChanges();
+            return Entries.EntryOf(node)?.Place;
         }
 
         private void StepTo(int index)
@@ -154,7 +154,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             var candidate = drag.Candidates[index];
             Session.ShowCandidate(candidate);
-            Part<TreeRowReveal>().RevealPlace(candidate.Place);
+            Part<TreeEntryReveal>().RevealPlace(candidate.Place);
         }
 
         // A drop, a cancel and a cancel from the tree all end the session.

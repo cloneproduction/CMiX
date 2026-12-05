@@ -25,7 +25,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // The menus of the tree: a key opens at the cursor row, a right click at the pointer. The kind of a row gives its menu.
+    // The menus of the tree: a key opens at the cursor entry, a right click at the pointer. The kind of an entry gives its menu.
     public class TreeMenusTests : IDisposable
     {
         private sealed record Scene : TreeMainScreen
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             public Scene(TreeMainScreen shown) : base(shown) { }
 
             public ContextMenu? Menu => View.Menu;
-            public RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(View.Rows.RowOf(node));
+            public EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(View.Entries.EntryOf(node));
         }
 
         private Scene? screen;
@@ -50,21 +50,21 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Dispatcher.UIThread.RunJobs();
         }
 
-        // One composition with three layers. The first layer is selected. The focus is on its row.
+        // One composition with three layers. The first layer is selected. The focus is on its entry.
         private Scene Show()
         {
             screen = new Scene(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
             screen.Tree.SelectedNode = screen.LayerNode(0);
             Settle(screen.Window);
-            screen.RowOf(screen.LayerNode(0)).Focus();
+            screen.EntryOf(screen.LayerNode(0)).Focus();
             Settle(screen.Window);
             return screen;
         }
 
-        // Down moves the cursor away from the selected row. The pointer rests on the last layer, away from the cursor row.
+        // Down moves the cursor away from the selected entry. The pointer rests on the last layer, away from the cursor entry.
         private static TreeNode MoveCursorDown(Scene screen)
         {
-            screen.Window.MouseMove(screen.Window.CenterOf(screen.RowOf(screen.LayerNode(2))));
+            screen.Window.MouseMove(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(2))));
             screen.Window.Press(PhysicalKey.ArrowDown);
             var cursor = screen.Tree.CursorNode!;
             Assert.NotSame(screen.Tree.SelectedNode, cursor);
@@ -84,19 +84,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private static string? MenuTitle(Scene screen) => PopupTitle.GetText(screen.Menu!);
 
-        // A key opens the menu under the cursor: the anchor row of the menu is on the middle of the tree row.
-        private static void AssertMenuOnRow(Scene screen, TreeNode node)
+        // A key opens the menu under the cursor: the anchor entry of the menu is on the middle of the tree entry.
+        private static void AssertMenuOnEntry(Scene screen, TreeNode node)
         {
             Assert.True(screen.Menu?.IsOpen);
             Assert.Equal(node.Header, MenuTitle(screen));
-            var middle = TreeRowAnchor.CenterOf(screen.RowOf(node), screen.Window)!.Value;
+            var middle = TreeEntryAnchor.CenterOf(screen.EntryOf(node), screen.Window)!.Value;
             var anchor = screen.Menu!.Items.OfType<MenuItem>().Single(MenuAnchor.GetIsAnchor);
             var anchorMiddle = anchor.TranslatePoint(new Point(anchor.Bounds.Width / 2, anchor.Bounds.Height / 2), screen.Window)!.Value;
             Assert.Equal(middle.Y, anchorMiddle.Y, 0.51);
             Assert.True(MenuBox(screen).Contains(middle));
         }
 
-        // The pointer on the middle of the tree, under the rows.
+        // The pointer on the middle of the tree, under the entries.
         private static Point PointOnTree(Scene screen)
         {
             var view = screen.View;
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.False(view.IsPointerOver);
         }
 
-        private static Control AddRow(Scene screen, string text)
+        private static Control AddEntry(Scene screen, string text)
         {
             var list = screen.View.MenuAddPanel.List;
             return list.EntryVisuals[list.VisibleTexts.ToList().IndexOf(text)];
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             return screen.Window.CenterOf(search);
         }
 
-        // The anchor row of the menu is on the point, and the point is inside the menu.
+        // The anchor entry of the menu is on the point, and the point is inside the menu.
         private static void AssertMenuOnPoint(Scene screen, TreeNode node, Point point)
         {
             Assert.True(screen.Menu?.IsOpen);
@@ -164,7 +164,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             screen.View.MenuAddPanel.Close();
             Settle(screen.Window);
-            screen.RowOf(screen.LayerNode(0)).Focus();
+            screen.EntryOf(screen.LayerNode(0)).Focus();
             Settle(screen.Window);
         }
 
@@ -192,7 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_TheAddRowOfTheMenuAfterThePanelOfThePlus_ShowsTheSearchFieldAtTheTop()
+        public void Click_TheAddEntryOfTheMenuAfterThePanelOfThePlus_ShowsTheSearchFieldAtTheTop()
         {
             var screen = Show();
             OpenAndCloseThePanelOfThePlus(screen);
@@ -203,13 +203,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void ShiftA_AfterAPick_PutsThePickedRowOnThePointer()
+        public void ShiftA_AfterAPick_PutsThePickedEntryOnThePointer()
         {
             var screen = Show();
             PointOnTree(screen);
             screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
             Settle(screen.Window);
-            screen.Window.Click(AddRow(screen, "Camera"));
+            screen.Window.Click(AddEntry(screen, "Camera"));
             Settle(screen.Window);
             Assert.False(screen.View.MenuAddPanel.IsOpen);
             screen.Tree.SelectedNode = screen.LayerNode(0);
@@ -220,14 +220,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Settle(screen.Window);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
-            var camera = AddRow(screen, "Camera");
+            var camera = AddEntry(screen, "Camera");
             Assert.Same(camera, screen.View.MenuAddPanel.AnchorEntry);
             var middle = screen.Window.CenterOf(camera);
             Assert.Equal(pointer.Y, middle.Y, 1.5);
         }
 
         [AvaloniaFact]
-        public void ShiftA_PointerOutsideTheTree_PutsTheSearchFieldOnTheMiddleOfTheTargetRow()
+        public void ShiftA_PointerOutsideTheTree_PutsTheSearchFieldOnTheMiddleOfTheTargetEntry()
         {
             var screen = Show();
             MoveCursorDown(screen);
@@ -237,7 +237,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Settle(screen.Window);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
-            var middle = TreeRowAnchor.CenterOf(screen.RowOf(screen.Tree.TargetNode!), screen.Window)!.Value;
+            var middle = TreeEntryAnchor.CenterOf(screen.EntryOf(screen.Tree.TargetNode!), screen.Window)!.Value;
             var field = SearchFieldMiddle(screen);
             Assert.Equal(middle.X, field.X, 1.5);
             Assert.Equal(middle.Y, field.Y, 1.5);
@@ -255,7 +255,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void W_PointerOutsideTheTree_OpensTheMenuOnTheTargetRow()
+        public void W_PointerOutsideTheTree_OpensTheMenuOnTheTargetEntry()
         {
             var screen = Show();
             MoveCursorDown(screen);
@@ -263,28 +263,28 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             screen.Window.Press(PhysicalKey.W);
 
-            AssertMenuOnRow(screen, screen.Tree.TargetNode!);
+            AssertMenuOnEntry(screen, screen.Tree.TargetNode!);
         }
 
         [AvaloniaFact]
-        public void ContextMenuKey_AfterDown_OpensTheMenuOnTheFocusedRow()
+        public void ContextMenuKey_AfterDown_OpensTheMenuOnTheFocusedEntry()
         {
             var screen = Show();
             var cursor = MoveCursorDown(screen);
-            Assert.True(screen.RowOf(cursor).IsFocused);
+            Assert.True(screen.EntryOf(cursor).IsFocused);
 
             screen.Window.Press(PhysicalKey.ContextMenu);
 
-            AssertMenuOnRow(screen, cursor);
+            AssertMenuOnEntry(screen, cursor);
         }
 
         [AvaloniaFact]
-        public void RightClick_SelectedRowAfterDown_OpensTheMenuAtThePointerAndMovesTheCursorThere()
+        public void RightClick_SelectedEntryAfterDown_OpensTheMenuAtThePointerAndMovesTheCursorThere()
         {
             var screen = Show();
             var selected = screen.Tree.SelectedNode!;
             MoveCursorDown(screen);
-            var point = screen.Window.CenterOf(screen.RowOf(selected));
+            var point = screen.Window.CenterOf(screen.EntryOf(selected));
 
             screen.Window.RightClick(point);
 
@@ -296,10 +296,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void RightClick_UnderTheRows_OpensTheMenuOfTheProject()
+        public void RightClick_UnderTheEntries_OpensTheMenuOfTheProject()
         {
             var screen = Show();
-            var last = screen.RowOf(screen.LayerNode(2));
+            var last = screen.EntryOf(screen.LayerNode(2));
             var under = last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height * 3), screen.Window)!.Value;
 
             screen.Window.RightClick(under);
@@ -309,24 +309,24 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_TheAddRowOfTheMenu_OpensTheAddPanelOfTheView()
+        public void Click_TheAddEntryOfTheMenu_OpensTheAddPanelOfTheView()
         {
             var screen = Show();
             screen.Window.Press(PhysicalKey.W);
-            var addRow = screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
-            addRow.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            var addEntry = screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+            addEntry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Settle(screen.Window);
 
             Assert.True(screen.View.MenuAddPanel.IsOpen);
             Assert.True(screen.Menu.IsOpen);
         }
 
-        private static MenuItem AddRowOfMenu(Scene screen) => screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
+        private static MenuItem AddEntryOfMenu(Scene screen) => screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
 
         private static void OpenAddPanelOfMenu(Scene screen)
         {
             screen.Window.Press(PhysicalKey.W);
-            AddRowOfMenu(screen).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            AddEntryOfMenu(screen).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Settle(screen.Window);
         }
 
@@ -337,31 +337,31 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_TheAddRowOfTheMenu_OpensThePanelRightOfTheMenuWithTheSearchFieldAndTheTipOnTheRow()
+        public void Click_TheAddEntryOfTheMenu_OpensThePanelRightOfTheMenuWithTheSearchFieldAndTheTipOnTheEntry()
         {
             var screen = Show();
 
             OpenAddPanelOfMenu(screen);
 
             var search = screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
-            var row = AddRowOfMenu(screen);
-            var rowTop = row.TranslatePoint(default, screen.Window)!.Value.Y;
+            var entry = AddEntryOfMenu(screen);
+            var entryTop = entry.TranslatePoint(default, screen.Window)!.Value.Y;
             var panel = PanelBox(screen);
             var card = screen.View.MenuAddPanel.Card;
             Assert.Equal(MenuBox(screen).Right + PopupTip.Depth, panel.X, 0.51);
-            Assert.Equal(rowTop, search.TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
+            Assert.Equal(entryTop, search.TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
             Assert.True(card.ShowsTip);
             Assert.Equal(PopupSide.Left, card.TipEdge);
-            Assert.Equal(rowTop + row.Bounds.Height / 2 - panel.Y, card.TipOffset, 0.51);
+            Assert.Equal(entryTop + entry.Bounds.Height / 2 - panel.Y, card.TipOffset, 0.51);
         }
 
         [AvaloniaFact]
-        public void PointerMove_FromTheAddRowIntoThePanel_KeepsTheMenuAndThePanelOpen()
+        public void PointerMove_FromTheAddEntryIntoThePanel_KeepsTheMenuAndThePanelOpen()
         {
             var screen = Show();
             OpenAddPanelOfMenu(screen);
 
-            screen.Window.MouseMove(screen.Window.CenterOf(AddRowOfMenu(screen)));
+            screen.Window.MouseMove(screen.Window.CenterOf(AddEntryOfMenu(screen)));
             screen.Window.MouseMove(SearchFieldMiddle(screen));
             var panel = PanelBox(screen);
             screen.Window.MouseMove(new Point(panel.Center.X, panel.Bottom + 20));
@@ -377,7 +377,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var screen = Show();
             OpenAddPanelOfMenu(screen);
 
-            screen.Window.Click(AddRow(screen, "Camera"));
+            screen.Window.Click(AddEntry(screen, "Camera"));
             Settle(screen.Window);
 
             Assert.False(screen.View.MenuAddPanel.IsOpen);
@@ -385,25 +385,25 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void CtrlRight_OnTheCursorRow_OpensThePanelBesideTheRowWithItsTipOnTheRow()
+        public void CtrlRight_OnTheCursorEntry_OpensThePanelBesideTheEntryWithItsTipOnTheEntry()
         {
             var screen = Show();
-            var box = screen.RowOf(screen.Tree.CursorNode!).Box;
-            var row = new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);
+            var box = screen.EntryOf(screen.Tree.CursorNode!).Box;
+            var entry = new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);
 
             screen.Window.Press(PhysicalKey.ArrowRight, RawInputModifiers.Control);
             Settle(screen.Window);
 
             var panel = PanelBox(screen);
             var card = screen.View.MenuAddPanel.Card;
-            Assert.Equal(row.Right + PopupTip.Depth, panel.X, 0.51);
+            Assert.Equal(entry.Right + PopupTip.Depth, panel.X, 0.51);
             Assert.True(card.ShowsTip);
             Assert.Equal(PopupSide.Left, card.TipEdge);
-            Assert.Equal(row.Center.Y - panel.Y, card.TipOffset, 0.51);
+            Assert.Equal(entry.Center.Y - panel.Y, card.TipOffset, 0.51);
         }
 
         [AvaloniaFact]
-        public void Close_TheAddPanelBesideTheCursor_GivesTheFocusBackToTheCursorRow()
+        public void Close_TheAddPanelBesideTheCursor_GivesTheFocusBackToTheCursorEntry()
         {
             var screen = Show();
             var cursor = screen.Tree.CursorNode!;
@@ -413,23 +413,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.View.MenuAddPanel.Close();
             Settle(screen.Window);
 
-            Assert.Same(screen.RowOf(cursor), screen.Window.FocusManager!.GetFocusedElement());
+            Assert.Same(screen.EntryOf(cursor), screen.Window.FocusManager!.GetFocusedElement());
         }
 
         [AvaloniaFact]
-        public void Show_TheNewTree_HasTheToolbarOverTheRowsAndTheIdleHintsUnderThem()
+        public void Show_TheNewTree_HasTheToolbarOverTheEntriesAndTheIdleHintsUnderThem()
         {
             var screen = Show();
             var toolbar = screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single();
-            var rows = screen.View.Rows;
+            var entries = screen.View.Entries;
 
             Assert.True(toolbar.TranslatePoint(new Point(0, toolbar.Bounds.Height), screen.Window)!.Value.Y
-                        <= rows.TranslatePoint(default, screen.Window)!.Value.Y);
+                        <= entries.TranslatePoint(default, screen.Window)!.Value.Y);
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
             Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" },
                 screen.View.HintStrip.Hints!.Select(hint => hint.Words).ToArray());
             Assert.True(screen.View.HintStrip.TranslatePoint(default, screen.Window)!.Value.Y
-                        >= rows.TranslatePoint(new Point(0, rows.Bounds.Height), screen.Window)!.Value.Y);
+                        >= entries.TranslatePoint(new Point(0, entries.Bounds.Height), screen.Window)!.Value.Y);
         }
 
         [AvaloniaFact]
@@ -449,7 +449,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [Fact]
-        public void MenuKindOf_AGroupRow_IsGroup()
+        public void MenuKindOf_AGroupEntry_IsGroup()
         {
             var scene = CreateScene([2], s => AddKinds(s.Layer));
 

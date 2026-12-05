@@ -16,51 +16,51 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The rows of the tree, each one a direct child, placed by TreeLayout. Only the rows near the view of the scroller have a control.
-    public sealed partial class PanelTreeRows : Panel
+    // The entries of the tree, each one a direct child, placed by TreeLayout. Only the entries near the view of the scroller have a control.
+    public sealed partial class PanelTreeEntries : Panel
     {
         private readonly TreeNodeWatch watch = new();
         private readonly TreeSurfaces surfaces;
-        private readonly TreeRowControls rowControls;
+        private readonly TreeEntryControls entryControls;
         private readonly TreeShownLayout shown;
         private readonly TreeRebuildQueue rebuildQueue;
 
         private bool isAttached;
         private ScrollViewer? scroller;
 
-        static PanelTreeRows()
+        static PanelTreeEntries()
         {
-            AffectsParentArrange<PanelTreeRows>(TopProperty);
+            AffectsParentArrange<PanelTreeEntries>(TopProperty);
         }
 
-        public PanelTreeRows()
+        public PanelTreeEntries()
         {
             surfaces = new TreeSurfaces(this);
-            rowControls = new TreeRowControls(this, surfaces);
-            shown = new TreeShownLayout(rowControls, surfaces);
+            entryControls = new TreeEntryControls(this, surfaces);
+            shown = new TreeShownLayout(entryControls, surfaces);
             rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
         }
 
         public TreeLayout Layout => shown.LiveLayout;
 
-        // The shown rows of the live tree, in tree order, with their children.
-        public IReadOnlyList<TreeEntry> LiveRows => shown.LiveRows;
+        // The shown entries of the live tree, in tree order, with their children.
+        public IReadOnlyList<TreeEntry> LiveEntries => shown.LiveEntries;
 
-        public TreeSizes Sizes => new(RowHeight, RowGap, Indent);
+        public TreeSizes Sizes => new(EntryHeight, EntryGap, Indent);
 
-        public RowTree? RowOf(TreeEntryKey key) => rowControls.RowOf(key);
+        public EntryTree? EntryOf(TreeEntryKey key) => entryControls.EntryOf(key);
 
-        public RowTree? RowOf(TreeNode node) => rowControls.RowOf(node);
+        public EntryTree? EntryOf(TreeNode node) => entryControls.EntryOf(node);
 
-        // Null for a row outside the row window: no control is made.
-        public RowTree? RealizedRowOf(TreeEntryKey key) => rowControls.RealizedRowOf(key);
+        // Null for an entry outside the entry window: no control is made.
+        public EntryTree? RealizedEntryOf(TreeEntryKey key) => entryControls.RealizedEntryOf(key);
 
-        public IEnumerable<RowTree> RealizedRows => rowControls.RealizedRows;
+        public IEnumerable<EntryTree> RealizedEntries => entryControls.RealizedEntries;
 
-        public TreePlace? ShownPlaceOf(TreeNode node) => rowControls.PlaceOf(node);
+        public TreePlace? ShownPlaceOf(TreeNode node) => entryControls.PlaceOf(node);
 
-        // With no scroller, every row has a control.
-        public TreeEntryWindow RowWindow => scroller == null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
+        // With no scroller, every entry has a control.
+        public TreeEntryWindow EntryWindow => scroller == null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
 
         private double ViewTop => (scroller?.Offset.Y ?? 0) - Bounds.Y;
 
@@ -119,8 +119,8 @@ namespace CMiX.Studio.Avalonia.Views
 
             if (change.Property == IsSearchActiveProperty)
                 rebuildQueue.Post();
-            else if (isAttached && (change.Property == RootsProperty || change.Property == RowHeightProperty
-                || change.Property == RowGapProperty || change.Property == IndentProperty))
+            else if (isAttached && (change.Property == RootsProperty || change.Property == EntryHeightProperty
+                || change.Property == EntryGapProperty || change.Property == IndentProperty))
                 Rebuild();
             else if (change.Property == SelectedNodeProperty)
                 surfaces.Select(SelectedNode);
@@ -134,20 +134,20 @@ namespace CMiX.Studio.Avalonia.Views
 
         private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
         {
-            if (!rowControls.Window.Holds(ViewTop, ViewHeight))
+            if (!entryControls.Window.Holds(ViewTop, ViewHeight))
                 ShowArrangement();
         }
 
         public void ApplyTreeChanges() => rebuildQueue.Run();
 
-        // The shown rows, after a posted rebuild.
-        public IReadOnlyList<TreeEntry> ShownRows()
+        // The shown entries, after a posted rebuild.
+        public IReadOnlyList<TreeEntry> ShownEntries()
         {
             ApplyTreeChanges();
-            return LiveRows;
+            return LiveEntries;
         }
 
-        public IReadOnlyList<TreeNode> ShownNodes() => ShownRows().Select(row => row.Node).OfType<TreeNode>().ToArray();
+        public IReadOnlyList<TreeNode> ShownNodes() => ShownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
 
         private void RebuildWhenAttached()
         {
@@ -199,24 +199,24 @@ namespace CMiX.Studio.Avalonia.Views
 
         private static double TopOf(Control child) => child is FrameTreeCard { Place: { } place } ? place.Y : GetTop(child);
 
-        // A row takes half of the gap above its box and half below it.
-        private double ArrangeTopOf(Control child) => child is RowTree ? TopOf(child) - RowGap / 2 : TopOf(child);
+        // An entry takes half of the gap above its box and half below it.
+        private double ArrangeTopOf(Control child) => child is EntryTree ? TopOf(child) - EntryGap / 2 : TopOf(child);
 
-        // A row made outside a layout pass gets its bounds at once.
-        internal void PlaceRowNow(RowTree row)
+        // An entry made outside a layout pass gets its bounds at once.
+        internal void PlaceEntryNow(EntryTree entry)
         {
-            row.Measure(new Size(Bounds.Width, HeightOf(row)));
-            row.Arrange(new Rect(0, ArrangeTopOf(row), Bounds.Width, HeightOf(row)));
+            entry.Measure(new Size(Bounds.Width, HeightOf(entry)));
+            entry.Arrange(new Rect(0, ArrangeTopOf(entry), Bounds.Width, HeightOf(entry)));
         }
 
         private double HeightOf(Control child)
         {
             if (child is FrameTreeCard { Place: { } place })
                 return place.AreaHeight;
-            if (child is RowTree)
-                return RowHeight + RowGap;
+            if (child is EntryTree)
+                return EntryHeight + EntryGap;
 
-            return RowHeight;
+            return EntryHeight;
         }
     }
 }

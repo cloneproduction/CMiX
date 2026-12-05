@@ -14,9 +14,9 @@ namespace CMiX.Studio.Avalonia.Views
     {
         private ProjectTree? tree;
 
-        private PanelTreeRows Rows => Context.Rows;
+        private PanelTreeEntries Entries => Context.Entries;
 
-        private TreeRowReveal Reveal => Part<TreeRowReveal>();
+        private TreeEntryReveal Reveal => Part<TreeEntryReveal>();
 
         private TreeScrollAnchor ScrollAnchor => Part<TreeScrollAnchor>();
 
@@ -43,11 +43,11 @@ namespace CMiX.Studio.Avalonia.Views
                 Part<TreeMenus>().OpenMenuAtTarget(active);
         }
 
-        public void RevealEntry(TreeNode node) => Reveal.RevealRowToMiddle(node);
+        public void RevealEntry(TreeNode node) => Reveal.RevealEntryToMiddle(node);
 
         public void StartGrab(TreeNode node) => Part<TreeGrab>().Start(node);
 
-        public void StartRename(TreeNode node) => Rows.RowOf(node)?.StartRename();
+        public void StartRename(TreeNode node) => Entries.EntryOf(node)?.StartRename();
 
         public void FocusTree()
         {
@@ -55,32 +55,32 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             var node = active.TargetNode ?? active.VisibleNodes().FirstOrDefault();
-            if (node != null && Rows.RowOf(node) is { } row && row.Focus(NavigationMethod.Tab))
+            if (node != null && Entries.EntryOf(node) is { } entry && entry.Focus(NavigationMethod.Tab))
                 return;
 
-            Rows.RealizedRows.FirstOrDefault()?.Focus(NavigationMethod.Tab);
+            Entries.RealizedEntries.FirstOrDefault()?.Focus(NavigationMethod.Tab);
         }
 
-        // The first row in view cannot be the anchor, because it can close away under a parent.
+        // The first entry in view cannot be the anchor, because it can close away under a parent.
         public void CollapseOthers()
         {
             if (tree is not { } active || active.TargetNode is not { } target)
                 return;
 
-            if (ScrollAnchor.CaptureRow(target) is { } anchor)
+            if (ScrollAnchor.CaptureEntry(target) is { } anchor)
             {
                 ScrollAnchor.KeepStill(anchor, active.CloseOtherEntries);
                 return;
             }
 
             active.CloseOtherEntries();
-            Reveal.RevealRow(target);
+            Reveal.RevealEntry(target);
         }
 
-        // The hook CloseEntriesInView of the view: the row of the node stays still when it is in view, else the first row in view.
+        // The hook CloseEntriesInView of the view: the entry of the node stays still when it is in view, else the first entry in view.
         public void CloseEntriesInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close)
         {
-            var anchor = (node != null ? ScrollAnchor.CaptureRow(node) : null) ?? ScrollAnchor.CaptureFirstRowInView();
+            var anchor = (node != null ? ScrollAnchor.CaptureEntry(node) : null) ?? ScrollAnchor.CaptureFirstEntryInView();
             ScrollAnchor.KeepStill(anchor, close);
         }
     }

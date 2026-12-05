@@ -21,8 +21,8 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // The pointer drag of a row of the tree: the start, the pick, the cancel and the drop. The points are in the panel of the rows.
-    public class TreeRowDragTests : IDisposable
+    // The pointer drag of an entry of the tree: the start, the pick, the cancel and the drop. The points are in the panel of the entries.
+    public class TreeEntryDragTests : IDisposable
     {
         private const double PressX = 120;
         private const double PixelsPerLevel = 24;
@@ -34,8 +34,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private double pressY;
         private Point last;
 
-        // Layer 1 of A has two entities, a filter and modifiers. Layer 2 of A is empty. Every card with rows is open.
-        public TreeRowDragTests()
+        // Layer 1 of A has two entities, a filter and modifiers. Layer 2 of A is empty. Every card with entries is open.
+        public TreeEntryDragTests()
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);
@@ -46,9 +46,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         public void Dispose() => window.Close();
 
-        private PanelTreeRows Panel => view.Rows;
+        private PanelTreeEntries Panel => view.Entries;
 
-        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.RowDrag.Drag);
+        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.EntryDrag.Drag);
 
         private TreeCandidate Picked => Drag.Look!.Candidate;
 
@@ -89,16 +89,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private TreeCandidate InsideOf(TreeNode card) =>
             Drag.Candidates.First(candidate => candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, card.Item));
 
-        private void AssertRowsAt(TreeLayout layout) =>
-            Assert.All(layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(Assert.IsType<RowTree>(Panel.RowOf(place.Key)))));
+        private void AssertEntriesAt(TreeLayout layout) =>
+            Assert.All(layout.Places, place => Assert.Equal(place.Y, PanelTreeEntries.GetTop(Assert.IsType<EntryTree>(Panel.EntryOf(place.Key)))));
 
         [AvaloniaFact]
-        public void Move_PastTheThreshold_StartsTheDragAndShowsTheDraggedRow()
+        public void Move_PastTheThreshold_StartsTheDragAndShowsTheDraggedEntry()
         {
             Start(Entity(0));
 
             Assert.True(scene.Tree.IsDragging);
-            Assert.Contains(RowTree.DraggedClass, Panel.RowOf(Drag.Look!.Dragged)!.Classes);
+            Assert.Contains(EntryTree.DraggedClass, Panel.EntryOf(Drag.Look!.Dragged)!.Classes);
             Assert.True(view.DragNote.IsVisible);
         }
 
@@ -110,7 +110,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             Start(Entity(0));
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
         }
 
@@ -120,12 +120,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Press(Entity(0));
             MoveTo(PressX + 2, pressY + 2);
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
         }
 
         [AvaloniaFact]
-        public void Move_OverACandidate_PutsTheRowsAtTheirPlacesInItAndNamesTheTarget()
+        public void Move_OverACandidate_PutsTheEntriesAtTheirPlacesInItAndNamesTheTarget()
         {
             Start(Entity(0));
             var target = InsideOf(scene.LayerNodeOfA(1));
@@ -133,7 +133,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             MoveTo(target);
 
             Assert.Same(target, Picked);
-            AssertRowsAt(target.Layout);
+            AssertEntriesAt(target.Layout);
             Assert.Equal($"Move into {scene.LayerNodeOfA(1).Header}. Grey rows can not take it.", view.DragNote.Text);
         }
 
@@ -173,19 +173,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void Move_OverTheRows_ShowsNoHoverAndNoSelection()
+        public void Move_OverTheEntries_ShowsNoHoverAndNoSelection()
         {
             Start(Entity(0));
 
             MoveTo(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0)))!.Y + 16);
 
-            Assert.DoesNotContain(Panel.RealizedRows, row => row.IsPointerOver);
+            Assert.DoesNotContain(Panel.RealizedEntries, entry => entry.IsPointerOver);
             Assert.NotNull(scene.Tree.SelectedNode);
-            Assert.DoesNotContain(Panel.RealizedRows, row => row.IsSelected);
+            Assert.DoesNotContain(Panel.RealizedEntries, entry => entry.IsSelected);
         }
 
         [AvaloniaFact]
-        public void Escape_DuringADrag_PutsEveryRowBackAndMovesNothing()
+        public void Escape_DuringADrag_PutsEveryEntryBackAndMovesNothing()
         {
             var before = Panel.Layout;
             Start(Entity(0));
@@ -196,7 +196,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             Assert.False(scene.Tree.IsDragging);
             Assert.False(view.DragNote.IsVisible);
-            AssertRowsAt(before);
+            AssertEntriesAt(before);
             Assert.Equal(2, scene.Layer.ModelEntityManager.ManagerData.Items.Count);
         }
 
@@ -211,17 +211,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             window.MouseUp(last, MouseButton.Right);
             TreeTestScreen.Settle(window);
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
             Assert.False(view.DragNote.IsVisible);
             Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
-            AssertRowsAt(before);
+            AssertEntriesAt(before);
             Assert.Equal(2, scene.Layer.ModelEntityManager.ManagerData.Items.Count);
             Assert.NotEqual(true, view.Menu?.IsOpen);
         }
 
         [AvaloniaFact]
-        public void RightClick_OnARowAfterADragEndedByARightPress_OpensTheMenuOfTheRow()
+        public void RightClick_OnAnEntryAfterADragEndedByARightPress_OpensTheMenuOfTheEntry()
         {
             Start(Entity(0));
             window.MouseDown(last, MouseButton.Right);
@@ -234,19 +234,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.True(view.Menu?.IsOpen);
         }
 
-        // The other entity is a bright row: it is neither dimmed nor dragged.
+        // The other entity is a bright entry: it is neither dimmed nor dragged.
         [AvaloniaFact]
-        public void CursorFrame_DuringARowDrag_Hides()
+        public void CursorFrame_DuringAnEntryDrag_Hides()
         {
             Start(Entity(0));
             scene.Tree.CursorNode = Entity(1);
             TreeDragMouse.Render(window);
-            var bright = Assert.IsType<RowTree>(Panel.RowOf(Entity(1)));
+            var bright = Assert.IsType<EntryTree>(Panel.EntryOf(Entity(1)));
 
             Assert.Contains(PanelProjectTree.DraggingClass, view.Classes);
             Assert.Contains("cursor", bright.Classes);
-            Assert.DoesNotContain(RowTree.DimmedClass, bright.Classes);
-            Assert.DoesNotContain(RowTree.DraggedClass, bright.Classes);
+            Assert.DoesNotContain(EntryTree.DimmedClass, bright.Classes);
+            Assert.DoesNotContain(EntryTree.DraggedClass, bright.Classes);
             Assert.False(TreeLook.Named(bright, "cursorFrame").IsEffectivelyVisible);
         }
 
@@ -260,7 +260,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             TreeTestScreen.Settle(window);
 
             Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
-            Assert.True(TreeLook.Named(Assert.IsType<RowTree>(Panel.RowOf(Entity(1))), "cursorFrame").IsEffectivelyVisible);
+            Assert.True(TreeLook.Named(Assert.IsType<EntryTree>(Panel.EntryOf(Entity(1))), "cursorFrame").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -276,7 +276,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.False(scene.Tree.IsDragging);
             Assert.Contains(entity, scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
             Assert.Same(entity, scene.Tree.SelectedNode?.Item);
-            AssertRowsAt(Panel.Layout);
+            AssertEntriesAt(Panel.Layout);
 
             scene.Undo.Undo();
 
@@ -302,7 +302,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             scene.Tree.Views.CancelDrag();
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
         }
 
@@ -315,7 +315,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             pointer!.Capture(null);
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
         }
 
@@ -330,7 +330,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
             MoveTo(PressX, pressY + 8);
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
         }
 
         [AvaloniaFact]
@@ -338,16 +338,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         {
             TreeDragMouse.Render(window);
             var layer = scene.LayerNodeOfA(0);
-            var row = Assert.IsType<RowTree>(Panel.RowOf(layer));
-            var blank = row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(layer));
+            var blank = entry.TranslatePoint(new Point(entry.Bounds.Width - 100, entry.Bounds.Height / 2), window)!.Value;
             var before = layer.IsExpanded;
             window.MouseDown(blank, MouseButton.Left);
 
             TreeDragMouse.MoveTo(window, new Point(blank.X, blank.Y + 2));
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
             TreeDragMouse.MoveTo(window, new Point(blank.X, blank.Y + 8));
 
-            Assert.True(view.RowDrag.IsDragging);
+            Assert.True(view.EntryDrag.IsDragging);
             window.Press(PhysicalKey.Escape);
             window.MouseUp(new Point(blank.X, blank.Y + 8), MouseButton.Left);
             window.Settle();
@@ -358,31 +358,31 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         public void Press_OnTheTriangleOfACardThenMovePastTheThreshold_StartsNoDrag()
         {
             TreeDragMouse.Render(window);
-            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.LayerNodeOfA(0)));
 
-            AssertNoDragFrom(window.CenterOf(row.ChevronHit));
+            AssertNoDragFrom(window.CenterOf(entry.ChevronHit));
         }
 
         [AvaloniaFact]
         public void Press_OnTheKindIconOfACardThenMovePastTheThreshold_StartsNoDrag()
         {
             TreeDragMouse.Render(window);
-            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.LayerNodeOfA(0)));
 
-            AssertNoDragFrom(window.CenterOf(row.IconHit));
+            AssertNoDragFrom(window.CenterOf(entry.IconHit));
         }
 
         [AvaloniaFact]
         public void Press_OnTheNameOfACardThenMovePastTheThreshold_StartsADrag()
         {
             TreeDragMouse.Render(window);
-            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
-            var name = row.NameText.TranslatePoint(new Point(10, row.NameText.Bounds.Height / 2), window)!.Value;
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.LayerNodeOfA(0)));
+            var name = entry.NameText.TranslatePoint(new Point(10, entry.NameText.Bounds.Height / 2), window)!.Value;
             window.MouseDown(name, MouseButton.Left);
 
             TreeDragMouse.MoveTo(window, new Point(name.X, name.Y + 8));
 
-            Assert.True(view.RowDrag.IsDragging);
+            Assert.True(view.EntryDrag.IsDragging);
             window.Press(PhysicalKey.Escape);
             window.MouseUp(new Point(name.X, name.Y + 8), MouseButton.Left);
         }
@@ -396,7 +396,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             window.MouseUp(new Point(press.X, press.Y + 40), MouseButton.Left);
             window.Settle();
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
             Assert.False(scene.Undo.CanUndo);
         }
@@ -405,13 +405,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         public void Press_WithCtrlOnTheIconOfACardThenMove_StartsNoDrag()
         {
             TreeDragMouse.Render(window);
-            var row = Assert.IsType<RowTree>(Panel.RowOf(scene.LayerNodeOfA(0)));
-            var icon = row.IconHit.TranslatePoint(new Point(row.IconHit.Bounds.Width / 2, row.IconHit.Bounds.Height / 2), window)!.Value;
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.LayerNodeOfA(0)));
+            var icon = entry.IconHit.TranslatePoint(new Point(entry.IconHit.Bounds.Width / 2, entry.IconHit.Bounds.Height / 2), window)!.Value;
             window.MouseDown(icon, MouseButton.Left, RawInputModifiers.Control);
 
             TreeDragMouse.MoveTo(window, new Point(icon.X, icon.Y + 8));
 
-            Assert.False(view.RowDrag.IsDragging);
+            Assert.False(view.EntryDrag.IsDragging);
         }
     }
 }

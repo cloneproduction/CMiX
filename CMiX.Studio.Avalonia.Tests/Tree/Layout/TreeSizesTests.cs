@@ -12,9 +12,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
     public class TreeSizesTests
     {
         [AvaloniaFact]
-        public void Default_RowHeight_IsTheTokenControlHeightMD()
+        public void Default_EntryHeight_IsTheTokenControlHeightMD()
         {
-            Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, TreeSizes.Default.RowHeight);
+            Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, TreeSizes.Default.EntryHeight);
         }
 
         [AvaloniaFact]

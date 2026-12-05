@@ -15,8 +15,8 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // A big tree: only the rows near the view of the scroller have a control.
-    public class PanelTreeRowsWindowTests : IDisposable
+    // A big tree: only the entries near the view of the scroller have a control.
+    public class PanelTreeEntriesWindowTests : IDisposable
     {
         private const int Layers = 200;
 
@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        public PanelTreeRowsWindowTests()
+        public PanelTreeEntriesWindowTests()
         {
             TestServiceProviderFactory.ExpandAll(scene.Tree);
             var screen = TreeTestScreen.Show(scene.Tree, 400, 600);
@@ -34,43 +34,43 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         public void Dispose() => window.Close();
 
-        private PanelTreeRows Panel => view.Rows;
+        private PanelTreeEntries Panel => view.Entries;
 
         private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
         private TreePlace LastPlace => Panel.Layout.Places[^1];
 
         // The window is the view and half a view above and below it.
-        private int MostRowsInTheWindow => (int)Math.Ceiling(2 * Scroller.Viewport.Height / Panel.Sizes.Pitch) + 2;
+        private int MostEntriesInTheWindow => (int)Math.Ceiling(2 * Scroller.Viewport.Height / Panel.Sizes.Pitch) + 2;
 
         [AvaloniaFact]
-        public void RealizedRows_ABigTreeInASmallView_HaveOnlyTheRowsNearTheView()
+        public void RealizedEntries_ABigTreeInASmallView_HaveOnlyTheEntriesNearTheView()
         {
             Assert.True(Panel.Layout.Places.Count > Layers);
-            Assert.InRange(Panel.RealizedRows.Count(), 1, MostRowsInTheWindow);
-            Assert.NotNull(Panel.RealizedRowOf(Panel.Layout.Places[0].Key));
-            Assert.Null(Panel.RealizedRowOf(LastPlace.Key));
+            Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
+            Assert.NotNull(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
+            Assert.Null(Panel.RealizedEntryOf(LastPlace.Key));
         }
 
         [AvaloniaFact]
-        public void RowOf_ARowOutsideTheWindow_MakesItsControlAtItsPlace()
+        public void EntryOf_AnEntryOutsideTheWindow_MakesItsControlAtItsPlace()
         {
-            var row = Assert.IsType<RowTree>(Panel.RowOf(LastPlace.Key));
+            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(LastPlace.Key));
 
-            Assert.Same(row, Panel.RealizedRowOf(LastPlace.Key));
-            Assert.Equal(LastPlace.Y, row.Box.TranslatePoint(default, Panel)!.Value.Y);
-            Assert.Equal(LastPlace, row.Place);
+            Assert.Same(entry, Panel.RealizedEntryOf(LastPlace.Key));
+            Assert.Equal(LastPlace.Y, entry.Box.TranslatePoint(default, Panel)!.Value.Y);
+            Assert.Equal(LastPlace, entry.Place);
         }
 
         [AvaloniaFact]
-        public void OnScrollChanged_AScrollToTheEnd_MovesTheControlsToTheRowsInView()
+        public void OnScrollChanged_AScrollToTheEnd_MovesTheControlsToTheEntriesInView()
         {
             Scroller.Offset = new Vector(0, Scroller.Extent.Height);
             window.Settle();
 
-            Assert.NotNull(Panel.RealizedRowOf(LastPlace.Key));
-            Assert.Null(Panel.RealizedRowOf(Panel.Layout.Places[0].Key));
-            Assert.InRange(Panel.RealizedRows.Count(), 1, MostRowsInTheWindow);
+            Assert.NotNull(Panel.RealizedEntryOf(LastPlace.Key));
+            Assert.Null(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
+            Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
         }
     }
 }

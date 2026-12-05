@@ -3,10 +3,10 @@
 
 namespace CMiX.Studio.Avalonia.Tree.Layout
 {
-    public sealed record TreeSizes(double RowHeight, double Gap, double Indent)
+    public sealed record TreeSizes(double EntryHeight, double Gap, double Indent)
     {
         public static TreeSizes Default { get; } = new(24, 2, 16);
 
-        public double Pitch => RowHeight + Gap;
+        public double Pitch => EntryHeight + Gap;
     }
 }

@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
 
         private TreeEntry ClosedCard(int node, int depth, params TreeEntry[] children) => new(KeyOf(node), nodes[node], depth, true, false, false, children);
 
-        private static readonly double RowHeight = TreeSizes.Default.RowHeight;
+        private static readonly double EntryHeight = TreeSizes.Default.EntryHeight;
 
         private static readonly double Gap = TreeSizes.Default.Gap;
 
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
 
             Assert.Equal(new[] { KeyOf(0), KeyOf(1), KeyOf(2), KeyOf(3) }, layout.Places.Select(place => place.Key));
             Assert.Equal(new[] { 0, Pitch, 2 * Pitch, 3 * Pitch }, layout.Places.Select(place => place.Y));
-            Assert.All(layout.Places, place => Assert.Equal(RowHeight, place.RowHeight));
+            Assert.All(layout.Places, place => Assert.Equal(EntryHeight, place.EntryHeight));
         }
 
         [Fact]
@@ -60,10 +60,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             var layout = LayoutOf(OpenCard(0, 0, Item(1, 1), Item(2, 1)), Item(3, 0));
 
             var card = PlaceOf(layout, 0);
-            Assert.Equal(2 * Pitch + RowHeight, card.AreaHeight);
-            Assert.Equal(PlaceOf(layout, 2).Y + RowHeight, card.Y + card.AreaHeight);
+            Assert.Equal(2 * Pitch + EntryHeight, card.AreaHeight);
+            Assert.Equal(PlaceOf(layout, 2).Y + EntryHeight, card.Y + card.AreaHeight);
             Assert.True(card.CanToggle);
-            Assert.Equal(RowHeight, PlaceOf(layout, 1).AreaHeight);
+            Assert.Equal(EntryHeight, PlaceOf(layout, 1).AreaHeight);
         }
 
         [Fact]
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
         {
             var layout = LayoutOf(OpenCard(0, 0, Item(1, 1), OpenCard(2, 1, Item(3, 2), Item(4, 2))), Item(5, 0));
 
-            var bottom = PlaceOf(layout, 4).Y + RowHeight;
+            var bottom = PlaceOf(layout, 4).Y + EntryHeight;
             var outer = PlaceOf(layout, 0);
             var inner = PlaceOf(layout, 2);
             Assert.Equal(bottom, outer.Y + outer.AreaHeight);
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             var layout = LayoutOf(ClosedCard(0, 0, Item(1, 1), OpenCard(2, 1, Item(3, 2))), Item(4, 0));
 
             var card = PlaceOf(layout, 0);
-            Assert.Equal(RowHeight, card.AreaHeight);
+            Assert.Equal(EntryHeight, card.AreaHeight);
             Assert.True(card.CanToggle);
             Assert.Null(layout.PlaceOf(KeyOf(1)));
             Assert.Null(layout.PlaceOf(KeyOf(2)));
@@ -99,7 +99,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
             var layout = LayoutOf(OpenCard(0, 0), Item(1, 0));
 
             var card = PlaceOf(layout, 0);
-            Assert.Equal(RowHeight, card.AreaHeight);
+            Assert.Equal(EntryHeight, card.AreaHeight);
             Assert.False(card.CanToggle);
             Assert.False(PlaceOf(layout, 1).CanToggle);
             Assert.Equal(Pitch, PlaceOf(layout, 1).Y);

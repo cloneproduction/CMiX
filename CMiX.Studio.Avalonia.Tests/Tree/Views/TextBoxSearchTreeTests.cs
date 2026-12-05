@@ -22,8 +22,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The search field of the tree: always shown in the bar of the panel, at the right, as wide as TreeSearchWidth. Tree.Search gives it
     // the focus. The clear button shows while it holds text. Escape clears the text, and Escape in an empty field
-    // gives the focus back to the rows. Enter and Shift+Enter move the cursor from match to match, and Down gives the focus to the cursor
-    // row. There is no search during a drag.
+    // gives the focus back to the entries. Enter and Shift+Enter move the cursor from match to match, and Down gives the focus to the cursor
+    // entry. There is no search during a drag.
     public class TextBoxSearchTreeTests : IDisposable
     {
         private sealed record Shown(Window Window, TextBoxSearchTree Box, PanelProjectTree View)
@@ -218,7 +218,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Enter_OnAMatchUnderACollapsedRow_MovesTheCursorToItsShownRow()
+        public void Enter_OnAMatchUnderACollapsedEntry_MovesTheCursorToItsShownEntry()
         {
             var (screen, scene) = Show();
             scene.Tree.SelectedNode = null;
@@ -232,7 +232,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
                 screen.Window.Press(PhysicalKey.Enter);
 
             Assert.False(layer.Parent!.IsExpanded);
-            Assert.NotNull(screen.View.Rows.RowOf(layer));
+            Assert.NotNull(screen.View.Entries.EntryOf(layer));
             Assert.Null(scene.Tree.SelectedNode);
         }
 
@@ -252,7 +252,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Same(scene.NodeA, scene.Tree.SelectedNode);
         }
 
-        // Down puts the focus on the row of the match that Enter found. Enter there selects that row.
+        // Down puts the focus on the entry of the match that Enter found. Enter there selects that entry.
         [AvaloniaFact]
         public void Down_InTheFieldAfterEnter_FocusesTheTreeOnTheMatch()
         {
@@ -266,7 +266,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Window.Press(PhysicalKey.ArrowDown);
 
             Assert.False(screen.Input.IsFocused);
-            Assert.Same(screen.View.Rows.RowOf(match), screen.Window.FocusManager!.GetFocusedElement());
+            Assert.Same(screen.View.Entries.EntryOf(match), screen.Window.FocusManager!.GetFocusedElement());
             Assert.Same(match, scene.Tree.CursorNode);
             Assert.Same(scene.NodeA, scene.Tree.SelectedNode);
 
@@ -287,9 +287,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.True(screen.Input.IsFocused);
         }
 
-        // The clear button ends the search as Escape does: the parents of the cursor row open.
+        // The clear button ends the search as Escape does: the parents of the cursor entry open.
         [AvaloniaFact]
-        public void Click_TheClearButton_OpensTheParentsOfTheCursorRow()
+        public void Click_TheClearButton_OpensTheParentsOfTheCursorEntry()
         {
             var (screen, scene) = Show();
             scene.Tree.SelectedNode = null;
@@ -306,11 +306,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.All(TreeWalk.ParentsOf(cursor), parent => Assert.True(parent.IsExpanded));
         }
 
-        // With a selected match, the clear button and Escape end the search, the parents of the match stay open, and its row is in view.
+        // With a selected match, the clear button and Escape end the search, the parents of the match stay open, and its entry is in view.
         [AvaloniaTheory]
         [InlineData(true)]
         [InlineData(false)]
-        public void Clear_WithASelectedMatch_KeepsItsParentsOpenAndItsRowInView(bool byButton)
+        public void Clear_WithASelectedMatch_KeepsItsParentsOpenAndItsEntryInView(bool byButton)
         {
             var (screen, scene) = Show();
             var layers = scene.LayerNodeOfA(0).Parent!;
@@ -331,10 +331,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             Assert.Equal(string.Empty, scene.Tree.SearchText);
             Assert.True(layers.IsExpanded);
-            var row = screen.View.Rows.RowOf(layer)!;
+            var entry = screen.View.Entries.EntryOf(layer)!;
             var scroller = screen.View.Scroller;
-            var top = row.TranslatePoint(new Point(0, 0), scroller)!.Value.Y;
-            Assert.InRange(top, 0, scroller.Viewport.Height - row.Bounds.Height);
+            var top = entry.TranslatePoint(new Point(0, 0), scroller)!.Value.Y;
+            Assert.InRange(top, 0, scroller.Viewport.Height - entry.Bounds.Height);
         }
 
         // The text stays when the focus goes back to the tree.
@@ -344,7 +344,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var (screen, scene) = Show();
             Search(screen, "Layer");
 
-            screen.View.Rows.RowOf(scene.LayerNodeOfA(0))!.Focus();
+            screen.View.Entries.EntryOf(scene.LayerNodeOfA(0))!.Focus();
             screen.Window.Settle();
 
             Assert.False(screen.Input.IsFocused);
@@ -428,26 +428,26 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal("Layer 0", scene.Tree.SearchText);
         }
 
-        // The field has the focus during a pointer drag of a row: Escape ends the drag without a drop, as it does in the tree.
+        // The field has the focus during a pointer drag of an entry: Escape ends the drag without a drop, as it does in the tree.
         [AvaloniaFact]
         public void Escape_InTheFieldDuringAPointerDrag_EndsTheDragWithoutADrop()
         {
             var (screen, scene) = Show();
-            var rows = scene.Tree.CompositionNodes()[0].Children[0].Children;
-            var before = rows.Select(node => node.Item).ToList();
-            RowTree RowOf(TreeNode node) => screen.View.Rows.RowOf(node)!;
+            var entries = scene.Tree.CompositionNodes()[0].Children[0].Children;
+            var before = entries.Select(node => node.Item).ToList();
+            EntryTree EntryOf(TreeNode node) => screen.View.Entries.EntryOf(node)!;
 
-            TreeDragMouse.Over(screen.Window, screen.Window.CenterOf(RowOf(rows[0])), screen.Window.CenterOf(RowOf(rows[2])));
-            Assert.True(screen.View.RowDrag.IsDragging);
+            TreeDragMouse.Over(screen.Window, screen.Window.CenterOf(EntryOf(entries[0])), screen.Window.CenterOf(EntryOf(entries[2])));
+            Assert.True(screen.View.EntryDrag.IsDragging);
             screen.Input.Focus();
             screen.Window.Settle();
 
             screen.Input.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
             screen.Window.Settle();
 
-            Assert.False(screen.View.RowDrag.IsDragging);
+            Assert.False(screen.View.EntryDrag.IsDragging);
             Assert.False(scene.Tree.IsDragging);
-            Assert.Equal(before, rows.Select(node => node.Item).ToList());
+            Assert.Equal(before, entries.Select(node => node.Item).ToList());
             Assert.False(scene.Tree.IsSearchActive);
         }
 

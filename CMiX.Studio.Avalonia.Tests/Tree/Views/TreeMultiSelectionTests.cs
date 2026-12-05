@@ -21,7 +21,7 @@ using Entity = CMiX.Core.Compositing.Entity;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // Ctrl and Shift clicks of the tree: the selected rows, the selected node, and their look.
+    // Ctrl and Shift clicks of the tree: the selected entries, the selected node, and their look.
     public class TreeMultiSelectionTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], AddEntities);
@@ -55,24 +55,24 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private ProjectTree Tree => scene.Tree;
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(TreeKeys.Of(node)));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(TreeKeys.Of(node)));
 
-        private FrameTreeCard AreaOf(TreeNode node) => Assert.IsType<FrameTreeCard>(view.Rows.Surfaces.CardAreaOf(TreeKeys.Of(node)));
+        private FrameTreeCard AreaOf(TreeNode node) => Assert.IsType<FrameTreeCard>(view.Entries.Surfaces.CardAreaOf(TreeKeys.Of(node)));
 
-        private Point BlankOf(RowTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
+        private Point BlankOf(EntryTree entry) => entry.TranslatePoint(new Point(entry.Bounds.Width - 100, entry.Bounds.Height / 2), window)!.Value;
 
         private void Click(TreeNode node, RawInputModifiers modifiers = RawInputModifiers.None) =>
-            window.Click(BlankOf(RowOf(node)), modifiers: modifiers);
+            window.Click(BlankOf(EntryOf(node)), modifiers: modifiers);
 
-        // A click on the name selects the row.
+        // A click on the name selects the entry.
         private void ClickTheName(TreeNode node)
         {
-            var name = RowOf(node).NameText;
+            var name = EntryOf(node).NameText;
             window.Click(name.TranslatePoint(new Point(10, name.Bounds.Height / 2), window)!.Value);
         }
 
         [AvaloniaFact]
-        public void Click_CtrlOnTwoMoreRows_SelectsAllThreeAndTheLastIsTheSelectedNode()
+        public void Click_CtrlOnTwoMoreEntries_SelectsAllThreeAndTheLastIsTheSelectedNode()
         {
             Click(EntityAt(0));
             Click(EntityAt(2), RawInputModifiers.Control);
@@ -84,7 +84,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_CtrlOnTheSelectedNodeOfASet_TakesItOutAndTheRowBeforeItBecomesTheSelectedNode()
+        public void Click_CtrlOnTheSelectedNodeOfASet_TakesItOutAndTheEntryBeforeItBecomesTheSelectedNode()
         {
             Click(EntityAt(0));
             Click(EntityAt(1), RawInputModifiers.Control);
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_CtrlOnTheOnlySelectedRow_KeepsTheRowSelected()
+        public void Click_CtrlOnTheOnlySelectedEntry_KeepsTheEntrySelected()
         {
             Click(EntityAt(1));
 
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_ShiftAfterAPlainClick_SelectsTheShownRowsFromTheAnchor()
+        public void Click_ShiftAfterAPlainClick_SelectsTheShownEntriesFromTheAnchor()
         {
             Click(EntityAt(3));
 
@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_ShiftAfterACtrlClick_StartsTheRangeAtTheCtrlClickedRow()
+        public void Click_ShiftAfterACtrlClick_StartsTheRangeAtTheCtrlClickedEntry()
         {
             Click(EntityAt(0));
             Click(EntityAt(1), RawInputModifiers.Control);
@@ -132,7 +132,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Click_APlainClickOnARowOfASet_SelectsOnlyThatRow()
+        public void Click_APlainClickOnAnEntryOfASet_SelectsOnlyThatEntry()
         {
             Click(EntityAt(0));
             Click(EntityAt(2), RawInputModifiers.Control);
@@ -149,33 +149,33 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Click(EntityAt(0));
             Click(EntityAt(2), RawInputModifiers.Control);
 
-            window.Click(RowOf(scene.LayerNodeOfA(1)).IconHit);
+            window.Click(EntryOf(scene.LayerNodeOfA(1)).IconHit);
 
             Assert.Equal(new[] { EntityAt(0), EntityAt(2) }, Tree.SelectedNodes);
         }
 
         [AvaloniaFact]
-        public void Show_ARowOfTheSetThatIsNotTheSelectedNode_HasTheSelectedColours()
+        public void Show_AnEntryOfTheSetThatIsNotTheSelectedNode_HasTheSelectedColours()
         {
             Click(EntityAt(0));
             Click(EntityAt(2), RawInputModifiers.Control);
-            var row = RowOf(EntityAt(0));
+            var entry = EntryOf(EntityAt(0));
 
-            Assert.Equal(Token("EntrySelectedBrush"), FillOf(row.Background));
-            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
-            Assert.Equal(Colors.Transparent, FillOf(RowOf(EntityAt(1)).Background));
+            Assert.Equal(Token("EntrySelectedBrush"), FillOf(entry.Background));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(entry));
+            Assert.Equal(Colors.Transparent, FillOf(EntryOf(EntityAt(1)).Background));
         }
 
         [AvaloniaFact]
-        public void Show_ACardOfTheSet_LightsItsHeaderRowOnly()
+        public void Show_ACardOfTheSet_LightsItsHeaderEntryOnly()
         {
             ClickTheName(Layer);
             Click(EntityOfLayer2, RawInputModifiers.Control);
 
             Assert.Same(EntityOfLayer2, Tree.SelectedNode);
-            Assert.Equal(Token("EntrySelectedBrush"), FillOf(RowOf(Layer).Background));
+            Assert.Equal(Token("EntrySelectedBrush"), FillOf(EntryOf(Layer).Background));
             Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
-            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(EntityAt(0))));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(EntityAt(0))));
         }
 
         [AvaloniaFact]
@@ -188,7 +188,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             window.Settle();
 
             Assert.Equal(new[] { EntityAt(3) }, Tree.SelectedNodes);
-            Assert.Equal(Colors.Transparent, FillOf(RowOf(EntityAt(0)).Background));
+            Assert.Equal(Colors.Transparent, FillOf(EntryOf(EntityAt(0)).Background));
         }
 
         [AvaloniaFact]

@@ -15,8 +15,8 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // A press selects the node of a row: Ctrl toggles, Shift selects from the anchor, middle click also inspects, and a plain press in a selection waits for the release so a drag can take all.
-    internal sealed class TreeRowClick : TreeBehavior
+    // A press selects the node of an entry: Ctrl toggles, Shift selects from the anchor, middle click also inspects, and a plain press in a selection waits for the release so a drag can take all.
+    internal sealed class TreeEntryClick : TreeBehavior
     {
         private ProjectTree? tree;
         private TreeNode? pressedInSelection;
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (tree == null)
                 return;
 
-            var properties = e.GetCurrentPoint(Context.Rows).Properties;
+            var properties = e.GetCurrentPoint(Context.Entries).Properties;
             if (properties.IsMiddleButtonPressed)
                 InspectByMiddleClick(tree, e);
             else if (properties.IsLeftButtonPressed)
@@ -60,7 +60,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private static void InspectByMiddleClick(ProjectTree clicked, PointerPressedEventArgs e)
         {
-            if (IsEditor(e.Source) || RowTree.Of(e.Source) is not { DataContext: TreeNode node })
+            if (IsEditor(e.Source) || EntryTree.Of(e.Source) is not { DataContext: TreeNode node })
                 return;
 
             clicked.SelectByClick(node);
@@ -73,25 +73,25 @@ namespace CMiX.Studio.Avalonia.Views
             if (IsEditor(e.Source))
             {
                 if (HasAncestor<ToggleButton>(e.Source))
-                    PressFocus.RememberFocusBeforeRowButton();
+                    PressFocus.RememberFocusBeforeEntryButton();
                 return;
             }
 
-            var row = RowTree.Of(e.Source);
-            if (row?.DataContext is not TreeNode node)
+            var entry = EntryTree.Of(e.Source);
+            if (entry?.DataContext is not TreeNode node)
             {
-                PressBesideRows(clicked);
+                PressBesideEntries(clicked);
                 return;
             }
 
             var keys = new TreeEntryPressKeys(e.KeyModifiers.HasFlag(KeyModifiers.Control), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
-            var action = TreeEntryPressRule.ActionOf(keys, row.PressPartOf(e.Source));
+            var action = TreeEntryPressRule.ActionOf(keys, entry.PressPartOf(e.Source));
             if (action == TreeEntryPressAction.Select)
                 SelectByPress(clicked, node);
             else if (action == TreeEntryPressAction.AddOrRemove)
                 clicked.AddOrRemoveFromSelection(node);
             else if (action == TreeEntryPressAction.SelectRange)
-                clicked.SelectRange(node, Context.Rows.ShownNodes());
+                clicked.SelectRange(node, Context.Entries.ShownNodes());
             else if (action == TreeEntryPressAction.Stop)
                 e.Handled = true;
         }
@@ -116,11 +116,11 @@ namespace CMiX.Studio.Avalonia.Views
         }
 
         // The focus moves after the press, because the default handling of the press would take it back.
-        private void PressBesideRows(ProjectTree clicked)
+        private void PressBesideEntries(ProjectTree clicked)
         {
             clicked.EnsureCursor();
             if (clicked.CursorNode != null)
-                PressFocus.FocusCursorRowAfterPress();
+                PressFocus.FocusCursorEntryAfterPress();
         }
 
         internal static bool IsEditor(object? source) => HasAncestor<ToggleButton>(source) || HasAncestor<TextBox>(source);

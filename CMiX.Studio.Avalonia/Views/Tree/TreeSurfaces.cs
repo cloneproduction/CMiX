@@ -14,10 +14,10 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The card areas and the marks on rows and areas (selection, hover, drop target), in tree order.
+    // The card areas and the marks on entries and areas (selection, hover, drop target), in tree order.
     internal sealed class TreeSurfaces
     {
-        private readonly PanelTreeRows panel;
+        private readonly PanelTreeEntries panel;
         private readonly List<FrameTreeCard> areas = new();
         private readonly TreeSpareControls<FrameTreeCard> spareAreas = new();
         private readonly FrameTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = TreeLayers.DropOutline };
@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Views
         private TreeNode? dropTarget;
         private bool isDragging;
 
-        public TreeSurfaces(PanelTreeRows panel)
+        public TreeSurfaces(PanelTreeEntries panel)
         {
             this.panel = panel;
         }
@@ -40,17 +40,17 @@ namespace CMiX.Studio.Avalonia.Views
 
         public FrameTreeCard? CardAreaOf(TreeEntryKey key) => areas.FirstOrDefault(area => area.Place?.Key == key);
 
-        public void Show(IReadOnlyList<TreeEntry> rows, TreeLayout shown)
+        public void Show(IReadOnlyList<TreeEntry> entries, TreeLayout shown)
         {
-            var window = panel.RowWindow;
-            var cards = new List<(TreeEntry Row, TreePlace Place)>();
+            var window = panel.EntryWindow;
+            var cards = new List<(TreeEntry Entry, TreePlace Place)>();
             var cardKeys = new HashSet<TreeEntryKey>();
-            foreach (var row in rows)
+            foreach (var entry in entries)
             {
-                if (shown.PlaceOf(row.Key) is { CanToggle: true } place && window.Overlaps(place.Y, place.AreaHeight))
+                if (shown.PlaceOf(entry.Key) is { CanToggle: true } place && window.Overlaps(place.Y, place.AreaHeight))
                 {
-                    cards.Add((row, place));
-                    cardKeys.Add(row.Key);
+                    cards.Add((entry, place));
+                    cardKeys.Add(entry.Key);
                 }
             }
 
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             areas.Clear();
             foreach (var card in cards)
-                areas.Add(AreaOf(kept, card.Row, card.Place));
+                areas.Add(AreaOf(kept, card.Entry, card.Place));
 
             if (!panel.Children.Contains(outline))
                 panel.Children.Add(outline);
@@ -109,24 +109,24 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void ShowMarks()
         {
-            var rows = panel.RealizedRows.ToList();
+            var entries = panel.RealizedEntries.ToList();
             var marks = isDragging ? new TreeMarks(null, dropTarget) : new TreeMarks(selected, dropTarget) { AlsoSelected = alsoSelected };
-            foreach (var row in rows)
-                row.ShowMarks(marks);
+            foreach (var entry in entries)
+                entry.ShowMarks(marks);
             foreach (var area in areas)
                 area.ShowMarks(marks);
             outline.Show(dropTarget, dropTarget == null ? null : panel.ShownPlaceOf(dropTarget));
         }
 
         // An area that stays in the window keeps its control. A card that comes into the window takes a spare control first.
-        private FrameTreeCard AreaOf(Dictionary<TreeEntryKey, FrameTreeCard> kept, TreeEntry row, TreePlace place)
+        private FrameTreeCard AreaOf(Dictionary<TreeEntryKey, FrameTreeCard> kept, TreeEntry entry, TreePlace place)
         {
             if (!kept.Remove(place.Key, out var area))
                 area = spareAreas.Take() ?? AddArea();
 
             area.ZIndex = TreeLayers.CardArea + place.Depth;
             area.Place = place;
-            area.DataContext = row.Node;
+            area.DataContext = entry.Node;
             return area;
         }
 

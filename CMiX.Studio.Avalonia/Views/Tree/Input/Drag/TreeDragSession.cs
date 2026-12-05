@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.Views.Panels;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The running drag of a row of the tree: its candidates, the look of the rows, the near card and the note.
+    // The running drag of an entry of the tree: its candidates, the look of the entries, the near card and the note.
     internal sealed class TreeDragSession : TreeBehavior
     {
         private readonly TreePick pick = new(TreeDragNumbers.Default);
@@ -38,10 +38,10 @@ namespace CMiX.Studio.Avalonia.Views
 
         internal TreeDrag? Drag => drag;
 
-        // The slot of the row itself moves nothing, so it is no drop place.
+        // The slot of the entry itself moves nothing, so it is no drop place.
         public bool HasDropPlace => drag is { Look: not null } running && !running.IsAtItsOwnPlace();
 
-        private PanelTreeRows Rows => Context.Rows;
+        private PanelTreeEntries Entries => Context.Entries;
 
         private TreeDragScreen Screen => screen ??= new TreeDragScreen(Context.Scroller, Context.DragNote);
 
@@ -65,7 +65,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (drag != null || tree is not { } dragged)
                 return;
 
-            drag = TreeDrag.Start(dragged, node, press, pick, Rows.Sizes);
+            drag = TreeDrag.Start(dragged, node, press, pick, Entries.Sizes);
             openBefore = drag.Nodes.Nodes.Select(TreeCardOpenState.Of).ToArray();
             dragged.BeginDrag(drag.Nodes.Nodes);
             Screen.ShowMoveCursor();
@@ -80,14 +80,14 @@ namespace CMiX.Studio.Avalonia.Views
             var shown = drag?.Look;
             if (drag is not { } dragging || dragging.PickAt(point) is not { } look)
             {
-                Rows.ShowLiveTree();
+                Entries.ShowLiveTree();
                 Rest.Rest(null);
                 Screen.ShowNote(null);
                 return;
             }
 
             if (!ReferenceEquals(look, shown))
-                Rows.ShowDrag(look);
+                Entries.ShowDrag(look);
 
             var near = TreeNearCard.Of(look, dragging.Press, point);
             Rest.Rest(near);
@@ -96,7 +96,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void TrackPointer(Point inScroller)
         {
-            Track(Context.ToRows(inScroller));
+            Track(Context.ToEntries(inScroller));
             Part<TreeAutoScroll>().Track(inScroller.Y);
         }
 
@@ -116,7 +116,7 @@ namespace CMiX.Studio.Avalonia.Views
             keyedSlot = candidate.Slot;
             Rest.Rest(null);
             if (!ReferenceEquals(look, shown))
-                Rows.ShowDrag(look);
+                Entries.ShowDrag(look);
 
             Screen.ShowNote(NoteOf(look, KeyNearCard()));
         }
@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
 
             card.IsExpanded = isOpen;
-            Rows.ApplyTreeChanges();
+            Entries.ApplyTreeChanges();
             running.MakeCandidates(TreeSnapshot.Of(opened.Roots));
             ShowAgain(running);
         }
@@ -189,9 +189,9 @@ namespace CMiX.Studio.Avalonia.Views
             if (!HasDropPlace || drag is not { Look: { } look } ended || tree is not { } project)
                 return;
 
-            var dropping = Part<TreeDroppedRows>().Start(project, ended.Nodes, look.Candidate.Slot, openBefore);
+            var dropping = Part<TreeDroppedEntries>().Start(project, ended.Nodes, look.Candidate.Slot, openBefore);
             Finish();
-            Part<TreeDroppedRows>().Show(dropping);
+            Part<TreeDroppedEntries>().Show(dropping);
         }
 
         public void DropOrCancel()
@@ -202,7 +202,7 @@ namespace CMiX.Studio.Avalonia.Views
                 Cancel();
         }
 
-        // Every row goes back to its place, and nothing moves.
+        // Every entry goes back to its place, and nothing moves.
         public void Cancel()
         {
             if (drag != null)
@@ -217,7 +217,7 @@ namespace CMiX.Studio.Avalonia.Views
             openedByDrag.Clear();
             Rest.Rest(null);
             Part<TreeAutoScroll>().Stop();
-            Rows.ShowLiveTree();
+            Entries.ShowLiveTree();
             Screen.ShowNote(null);
             tree?.EndDrag();
             Screen.RestoreCursor();

@@ -21,7 +21,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // The scroll of the tree at its top and bottom edges, during a drag of a row and during a drag of files.
+    // The scroll of the tree at its top and bottom edges, during a drag of an entry and during a drag of files.
     public class TreeAutoScrollTests : IDisposable
     {
         private const double PressX = 120;
@@ -31,7 +31,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        // Every card is open, and the window shows only a part of the rows.
+        // Every card is open, and the window shows only a part of the entries.
         public TreeAutoScrollTests()
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             temp.Dispose();
         }
 
-        private PanelTreeRows Panel => view.Rows;
+        private PanelTreeEntries Panel => view.Entries;
 
         private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
@@ -109,7 +109,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             TreeTestScreen.Settle(window);
 
             Assert.True(Scroller.Offset.Y > 0);
-            Assert.True(view.RowDrag.IsDragging);
+            Assert.True(view.EntryDrag.IsDragging);
         }
 
         [AvaloniaFact]
@@ -127,13 +127,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             StartDrag();
             TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
-            var before = view.RowDrag.Drag!.Look!.Candidate.Place.Y;
+            var before = view.EntryDrag.Drag!.Look!.Candidate.Place.Y;
 
             for (var i = 0; i < 20; i++)
                 view.AutoScroll.ScrollStep();
             TreeTestScreen.Settle(window);
 
-            Assert.True(view.RowDrag.Drag!.Look!.Candidate.Place.Y > before);
+            Assert.True(view.EntryDrag.Drag!.Look!.Candidate.Place.Y > before);
         }
 
         [AvaloniaFact]

@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Keeps one row still on the screen while cards close above it, and puts the anchor back in each frame of the slide.
+    // Keeps one entry still on the screen while cards close above it, and puts the anchor back in each frame of the slide.
     internal sealed class TreeScrollAnchor : TreeBehavior
     {
         // At a scale of 125% or 150% the scroll rounds to pixels, so a smaller change would scroll again at each frame.
@@ -18,35 +18,35 @@ namespace CMiX.Studio.Avalonia.Views
 
         private readonly FrameHold hold = new();
 
-        private PanelTreeRows Rows => Context.Rows;
+        private PanelTreeEntries Entries => Context.Entries;
 
         private ScrollViewer Scroller => Context.Scroller;
 
-        // The row of the node, when the whole row is in view.
-        public AnchoredRow? CaptureRow(TreeNode node)
+        // The entry of the node, when the whole entry is in view.
+        public AnchoredEntry? CaptureEntry(TreeNode node)
         {
-            if (Rows.RowOf(node) is not { } row)
+            if (Entries.EntryOf(node) is not { } entry)
                 return null;
 
-            var top = TopInView(row);
-            return top >= 0 && top + row.Box.Bounds.Height <= Scroller.Viewport.Height ? new AnchoredRow(node, top) : null;
+            var top = TopInView(entry);
+            return top >= 0 && top + entry.Box.Bounds.Height <= Scroller.Viewport.Height ? new AnchoredEntry(node, top) : null;
         }
 
-        // The first row with its top in view.
-        public AnchoredRow? CaptureFirstRowInView()
+        // The first entry with its top in view.
+        public AnchoredEntry? CaptureFirstEntryInView()
         {
-            foreach (var row in RowsInOrder())
-                if (row.DataContext is TreeNode node && TopInView(row) >= 0)
-                    return new AnchoredRow(node, TopInView(row));
+            foreach (var entry in EntriesInOrder())
+                if (entry.DataContext is TreeNode node && TopInView(entry) >= 0)
+                    return new AnchoredEntry(node, TopInView(entry));
 
             return null;
         }
 
-        public void KeepStill(AnchoredRow? anchor, Func<IReadOnlyList<TreeNode>> close)
+        public void KeepStill(AnchoredEntry? anchor, Func<IReadOnlyList<TreeNode>> close)
         {
             hold.Stop();
             var closed = close();
-            Rows.ApplyTreeChanges();
+            Entries.ApplyTreeChanges();
             if (anchor is not { } kept)
                 return;
 
@@ -58,24 +58,24 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void EndHold() => hold.Stop();
 
-        private void Place(AnchoredRow kept)
+        private void Place(AnchoredEntry kept)
         {
-            if (Rows.RowOf(kept.Node) is not { } row)
+            if (Entries.EntryOf(kept.Node) is not { } entry)
                 return;
 
-            var top = TopInView(row);
+            var top = TopInView(entry);
             var offset = Context.ClampOffset(Scroller.Offset.Y + top - kept.Top);
             if (Math.Abs(offset - Scroller.Offset.Y) >= MinMove)
                 Context.ScrollTo(offset);
         }
 
-        private bool IsSliding(AnchoredRow kept) =>
-            Rows.RowOf(kept.Node) is { Place: { } place } row && Math.Abs(TreeRowSlide.ShownTopOf(row) - place.Y) >= MinMove;
+        private bool IsSliding(AnchoredEntry kept) =>
+            Entries.EntryOf(kept.Node) is { Place: { } place } entry && Math.Abs(TreeEntrySlide.ShownTopOf(entry) - place.Y) >= MinMove;
 
-        private IEnumerable<RowTree> RowsInOrder() =>
-            Rows.Layout.Places.Select(place => Rows.RealizedRowOf(place.Key)).OfType<RowTree>();
+        private IEnumerable<EntryTree> EntriesInOrder() =>
+            Entries.Layout.Places.Select(place => Entries.RealizedEntryOf(place.Key)).OfType<EntryTree>();
 
-        // From the top of the row and the offset, not from the screen, so a step before the next layout reads the new offset.
-        private double TopInView(RowTree row) => Rows.Bounds.Y + TreeRowSlide.ShownTopOf(row) - Scroller.Offset.Y;
+        // From the top of the entry and the offset, not from the screen, so a step before the next layout reads the new offset.
+        private double TopInView(EntryTree entry) => Entries.Bounds.Y + TreeEntrySlide.ShownTopOf(entry) - Scroller.Offset.Y;
     }
 }

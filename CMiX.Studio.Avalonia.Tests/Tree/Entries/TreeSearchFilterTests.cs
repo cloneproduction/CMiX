@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
                 ((IPrefab)s.Layer.TextureModifierManager.ManagerData.Items[0]).PrefabService.Name.Value = "Trail";
             });
 
-        private static IReadOnlyList<TreeNode> ShownNodes(PanelProjectTree view) => view.Rows.ShownNodes();
+        private static IReadOnlyList<TreeNode> ShownNodes(PanelProjectTree view) => view.Entries.ShownNodes();
 
         private static TextBlock NoMatchLine(PanelProjectTree view) =>
             view.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "noMatchLine");
@@ -88,7 +88,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             scene.Tree.SearchText = "Trail";
             screen.Settle();
 
-            var parents = screen.View.Rows.LiveRows.Where(entry => entry.Node!.HasSearchMatchBelow).ToArray();
+            var parents = screen.View.Entries.LiveEntries.Where(entry => entry.Node!.HasSearchMatchBelow).ToArray();
             Assert.NotEmpty(parents);
             Assert.All(parents, entry => Assert.True(entry.IsExpanded));
             Assert.All(scene.All().Where(node => node.Children.Count > 0), node => Assert.False(node.IsExpanded));
@@ -108,7 +108,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
 
             var own = TreeSnapshot.Of(scene.Tree.Roots).VisibleEntries();
             Assert.Equal(own.Select(entry => entry.Node), ShownNodes(screen.View));
-            Assert.All(screen.View.Rows.LiveRows, entry => Assert.Equal(entry.Node!.IsExpanded, entry.IsExpanded));
+            Assert.All(screen.View.Entries.LiveEntries, entry => Assert.Equal(entry.Node!.IsExpanded, entry.IsExpanded));
             Assert.Contains(scene.NodeB, ShownNodes(screen.View));
             screen.Window.Close();
         }
@@ -120,7 +120,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             var scene = WithARenamedEcho();
             var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
             screen.Settle();
-            screen.View.Rows.RowOf(scene.NodeB)!.Focus();
+            screen.View.Entries.EntryOf(scene.NodeB)!.Focus();
             screen.Settle();
 
             scene.Tree.SearchText = "Trail";
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
 
             var match = Assert.Single(scene.Tree.SearchMatches);
             Assert.Same(match, scene.Tree.CursorNode);
-            Assert.Same(screen.View.Rows.RowOf(match), screen.Window.FocusManager!.GetFocusedElement());
+            Assert.Same(screen.View.Entries.EntryOf(match), screen.Window.FocusManager!.GetFocusedElement());
             screen.Window.Close();
         }
 

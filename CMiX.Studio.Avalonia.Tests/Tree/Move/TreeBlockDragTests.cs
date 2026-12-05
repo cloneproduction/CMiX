@@ -24,7 +24,7 @@ using Entity = CMiX.Core.Compositing.Entity;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // A drag of several selected rows of the tree: the rows move as one block and one undo step.
+    // A drag of several selected entries of the tree: the entries move as one block and one undo step.
     public class TreeBlockDragTests : IDisposable
     {
         private const double PressX = 120;
@@ -59,9 +59,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         private ProjectTree Tree => scene.Tree;
 
-        private PanelTreeRows Panel => view.Rows;
+        private PanelTreeEntries Panel => view.Entries;
 
-        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.RowDrag.Drag);
+        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.EntryDrag.Drag);
 
         private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
@@ -130,7 +130,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.Equal(new[] { kept }, ItemsOfLayer(0));
             Assert.Equal(block, Tree.SelectedNodes.Select(node => node.Item!));
             Assert.Same(block[1], Tree.SelectedNode!.Item);
-            Assert.All(Tree.SelectedNodes, node => Assert.Contains(RowTree.FlashClass, Panel.RowOf(node)!.Classes));
+            Assert.All(Tree.SelectedNodes, node => Assert.Contains(EntryTree.FlashClass, Panel.EntryOf(node)!.Classes));
 
             scene.Undo.Undo();
 
@@ -140,7 +140,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void Move_ABlockDuringTheDrag_ShowsEveryRowOfTheBlockAsDraggedOneAfterTheOther()
+        public void Move_ABlockDuringTheDrag_ShowsEveryEntryOfTheBlockAsDraggedOneAfterTheOther()
         {
             SelectThreeEntities();
 
@@ -149,14 +149,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             MoveOnto(candidate);
 
             var look = Drag.Look!;
-            var dragged = look.Entries.Where(row => look.LightOf(row.Key) == TreeEntryLight.Dragged).Select(row => look.Layout.PlaceOf(row.Key)!.Y).ToArray();
+            var dragged = look.Entries.Where(entry => look.LightOf(entry.Key) == TreeEntryLight.Dragged).Select(entry => look.Layout.PlaceOf(entry.Key)!.Y).ToArray();
             var pitch = TreeSizes.Default.Pitch;
             Assert.Equal(new[] { candidate.Place.Y - pitch, candidate.Place.Y, candidate.Place.Y + pitch }, dragged);
-            view.RowDrag.Cancel();
+            view.EntryDrag.Cancel();
         }
 
         [AvaloniaFact]
-        public void Press_ASetOfRowsOfTwoKinds_DragsOnlyThePressedRow()
+        public void Press_ASetOfEntriesOfTwoKinds_DragsOnlyThePressedEntry()
         {
             Click(EntityAt(0), RawInputModifiers.None);
             Click(scene.LayerNodeOfA(1), RawInputModifiers.Control);

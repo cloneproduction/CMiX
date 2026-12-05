@@ -7,10 +7,10 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     ClipToBounds="False">
 
-    <!-- What a collapsed row holds: the icon of each kind, in the colour of the kind, with how many at its bottom right in white; the
+    <!-- What a collapsed entry holds: the icon of each kind, in the colour of the kind, with how many at its bottom right in white; the
          tooltip, in the colour of the kind, names the kind.
          At most TreeNode.MaxShownKindCounts kinds show. A grey square "+n" counts the other kinds.
-         The DataContext is the tree node. The badges keep their colour under the pointer and when the row is selected. -->
+         The DataContext is the tree node. The badges keep their colour under the pointer and when the entry is selected. -->
     <UserControl.Styles>
         <Style Selector="Panel.kindcount">
             <Setter Property="ui:ToolTipCard.Fill" Value="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=Kind}" />
@@ -61,8 +61,8 @@
         </Border>
         </StackPanel>
 
-        <!-- The sign of a missing asset on this row or under it (TreeNode.MissingCount), after the kinds: the orange Warning icon. Like the
-             kind badges it shows on a collapsed row, for what is under it; an open row leaves it to the rows below. The missing row
+        <!-- The sign of a missing asset on this entry or under it (TreeNode.MissingCount), after the kinds: the orange Warning icon. Like the
+             kind badges it shows on a collapsed entry, for what is under it; an open entry leaves it to the entries below. The missing entry
              itself always shows it. -->
         <Border
             Name="MissingSign"

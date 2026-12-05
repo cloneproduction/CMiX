@@ -41,9 +41,9 @@ namespace CMiX.Studio.Avalonia.Tests
 
             public TreeNode LayerNode(int index) => ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[index];
 
-            // The buttons in the toggle column of a node, not the buttons in the rows below it.
+            // The buttons in the toggle column of a node, not the buttons in the entries below it.
             public ToggleButton ButtonOf(TreeNode node, string group) =>
-                View.Rows.RowOf(node)!.Toggles
+                View.Entries.EntryOf(node)!.Toggles
                     .GetVisualDescendants().OfType<ToggleButton>().First(button => ToggleDrag.GetGroup(button) == group);
 
             public Point CenterOf(ToggleButton button)
@@ -242,10 +242,10 @@ namespace CMiX.Studio.Avalonia.Tests
         }
 
         [AvaloniaFact]
-        public void Press_AVisibilityButton_EndsTheRenameOfARow()
+        public void Press_AVisibilityButton_EndsTheRenameOfAnEntry()
         {
             var screen = Show();
-            var box = screen.View.Rows.RowOf(screen.LayerNode(0))!.GetVisualDescendants().OfType<TextBoxEditable>().First(row => row.Text == screen.LayerNode(0).Header);
+            var box = screen.View.Entries.EntryOf(screen.LayerNode(0))!.GetVisualDescendants().OfType<TextBoxEditable>().First(entry => entry.Text == screen.LayerNode(0).Header);
             var input = box.GetVisualDescendants().OfType<TextBox>().First();
             box.IsEditing = true;
             TestServiceProviderFactory.Pump();

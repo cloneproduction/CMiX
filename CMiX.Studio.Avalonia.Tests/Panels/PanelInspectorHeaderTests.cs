@@ -45,9 +45,9 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
         public void Dispose() => windows.Dispose();
 
-        // The title bar has the height of a row of the tree. The icon is in the middle of the bar.
+        // The title bar has the height of an entry of the tree. The icon is in the middle of the bar.
         [AvaloniaFact]
-        public void Show_TheHeader_HasTheHeightOfATreeRow()
+        public void Show_TheHeader_HasTheHeightOfATreeEntry()
         {
             var screen = PanelInspectorScreen.Show(windows);
             screen.Select(screen.CompositionNode);
@@ -61,9 +61,9 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Equal(height / 2, iconMiddle, 1);
         }
 
-        // The whole title bar has the inspected tint of the row in the tree and its icon.
+        // The whole title bar has the inspected tint of the entry in the tree and its icon.
         [AvaloniaFact]
-        public void Select_AnItem_GivesTheHeaderTheTintAndTheIconOfItsRow()
+        public void Select_AnItem_GivesTheHeaderTheTintAndTheIconOfItsEntry()
         {
             var screen = PanelInspectorScreen.Show(windows);
             var palette = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication();
@@ -75,14 +75,14 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
                 Assert.Equal(colors.Inspected, ((global::Avalonia.Media.ISolidColorBrush)screen.Header.Background!).Color);
                 Assert.Equal(node.EntryIconKey, screen.HeaderIcon.IconKey);
-                if (tree.Rows.RowOf(node) is { } row)
-                    Assert.Equal(row.IconKey, screen.HeaderIcon.IconKey);
+                if (tree.Entries.EntryOf(node) is { } entry)
+                    Assert.Equal(entry.IconKey, screen.HeaderIcon.IconKey);
             }
         }
 
-        // The icon sits in the square cell of a tree row: 5 px from the left edge. The name is a selected card name.
+        // The icon sits in the square cell of a tree entry: 5 px from the left edge. The name is a selected card name.
         [AvaloniaFact]
-        public void Show_TheIconAndTheName_HaveTheLookOfTheInspectedTreeRow()
+        public void Show_TheIconAndTheName_HaveTheLookOfTheInspectedTreeEntry()
         {
             var screen = PanelInspectorScreen.Show(windows);
             var palette = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication();
@@ -124,15 +124,15 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var maskLeft = mask.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
             var visibilityLeft = visibility.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X;
             var nameRight = screen.NameEditor.TranslatePoint(new Point(screen.NameEditor.Bounds.Width, 0), screen.Header)!.Value.X;
-            // The eye has the same distance to the right edge as the eye of the tree row.
+            // The eye has the same distance to the right edge as the eye of the tree entry.
             var eye = visibility.GetVisualDescendants().OfType<AppIcon>().First();
             var eyeRight = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), screen.Header)!.Value.X;
-            var row = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single().Rows.RowOf(screen.LayerNode)!;
-            var treeEye = row.Toggles.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "visibilityToggle")
+            var entry = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single().Entries.EntryOf(screen.LayerNode)!;
+            var treeEye = entry.Toggles.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "visibilityToggle")
                 .GetVisualDescendants().OfType<AppIcon>().First();
-            var treeEyeRight = treeEye.TranslatePoint(new Point(treeEye.Bounds.Width, 0), row)!.Value.X;
+            var treeEyeRight = treeEye.TranslatePoint(new Point(treeEye.Bounds.Width, 0), entry)!.Value.X;
             Assert.Equal(headerWidth - (double)Application.Current!.FindResource("SpacingIcons")!, visibilityRight, 1);
-            Assert.Equal(row.Bounds.Width - treeEyeRight, headerWidth - eyeRight, 1);
+            Assert.Equal(entry.Bounds.Width - treeEyeRight, headerWidth - eyeRight, 1);
             Assert.True(maskLeft < visibilityLeft);
 
             var white = ((global::Avalonia.Media.ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;
@@ -148,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             screen.Select(screen.LayerNode);
 
             var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var treeToggles = tree.Rows.RowOf(screen.LayerNode)!.Toggles;
+            var treeToggles = tree.Entries.EntryOf(screen.LayerNode)!.Toggles;
             var treeSlots = treeToggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot") && border.IsEffectivelyVisible).ToList();
             var treeButtons = treeToggles.GetVisualDescendants().OfType<ToggleButton>().Where(button => button.IsEffectivelyVisible).ToList();
 

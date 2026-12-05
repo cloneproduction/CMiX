@@ -30,11 +30,11 @@ using Layer = CMiX.Core.Compositing.Layer;
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The Tree commands of the main window, with their key bindings and the text box gate.
-    // Tree.Hide (H) hides or shows the target row as a click on its eye does. Tree.ShowAll (Alt+H) shows every hidden row as one
+    // Tree.Hide (H) hides or shows the target entry as a click on its eye does. Tree.ShowAll (Alt+H) shows every hidden entry as one
     // undo step.
     // Tree.ExpandBranch (Shift+E), Tree.CloseLevel (Q), Tree.OpenLevel (Shift+Q) and Tree.CollapseAll (Shift+Alt+E) change the open
-    // state of the rows only.
-    // List.Add (Shift+A), Tree.Menu (W) and Tree.Expand (E) act on the target row when the pointer or the focus is in the tree.
+    // state of the entries only.
+    // List.Add (Shift+A), Tree.Menu (W) and Tree.Expand (E) act on the target entry when the pointer or the focus is in the tree.
     public class TreeKeyCommandsTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             public int UndoSteps => UndoCounts.StepsOf(Undo);
         }
 
-        // One composition with three layers. Every row is open. The first layer is selected. The undo history is empty.
+        // One composition with three layers. Every entry is open. The first layer is selected. The undo history is empty.
         private HideScreen ShowHide()
         {
             var main = TreeMainScreen.Show(windows);
@@ -66,17 +66,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             screen.Tree.CursorNode = node;
             Settle(screen.Window);
-            screen.View.Rows.RowOf(node)!.Focus();
+            screen.View.Entries.EntryOf(node)!.Focus();
             Settle(screen.Window);
             Assert.True(screen.View.IsKeyboardFocusWithin);
         }
 
         private static ToggleButton EyeOf(HideScreen screen, TreeNode node) =>
-            screen.View.Rows.RowOf(node)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
+            screen.View.Entries.EntryOf(node)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
                 .First(button => button.Name is "visibilityToggle" or "groupHideToggle" && button.IsEffectivelyVisible);
 
         [AvaloniaFact]
-        public void Press_HAfterDown_HidesTheCursorRowAndNotTheSelectedRow()
+        public void Press_HAfterDown_HidesTheCursorEntryAndNotTheSelectedEntry()
         {
             var screen = ShowHide();
             screen.LayerNode(0).IsExpanded = false;
@@ -97,7 +97,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_HOnAGroupRow_TogglesTheHideOfTheList()
+        public void Press_HOnAGroupEntry_TogglesTheHideOfTheList()
         {
             var screen = ShowHide();
             var group = screen.LayersNode;
@@ -153,7 +153,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_HTwice_HidesThenShowsTheRow()
+        public void Press_HTwice_HidesThenShowsTheEntry()
         {
             var screen = ShowHide();
             var node = screen.LayerNode(1);
@@ -171,14 +171,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         // ---------------------------------------------------------------- Tree.ShowAll
 
         [AvaloniaFact]
-        public void Press_AltH_ShowsThreeHiddenRowsInOneUndoStep()
+        public void Press_AltH_ShowsThreeHiddenEntriesInOneUndoStep()
         {
             var screen = ShowHide();
             var group = screen.LayerNode(0).Children[0];
             group.Group!.Manager.Hidden.Value = true;
             screen.LayerNode(1).HiddenValue!.Value = true;
             screen.LayerNode(2).HiddenValue!.Value = true;
-            // A hidden row under a closed row also shows again.
+            // A hidden entry under a closed entry also shows again.
             screen.LayerNode(0).IsExpanded = false;
             Settle(screen.Window);
             var before = screen.UndoSteps;
@@ -216,7 +216,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         // ---------------------------------------------------------------- gate and bindings
 
         [AvaloniaFact]
-        public void Press_HAndAltHInATextBox_ChangeNoRow()
+        public void Press_HAndAltHInATextBox_ChangeNoEntry()
         {
             var screen = ShowHide();
             screen.LayerNode(2).HiddenValue!.Value = true;
@@ -252,7 +252,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         private static void AssertCursorShows(ProjectTree tree) =>
             Assert.Contains(tree.CursorNode!, tree.VisibleNodes());
 
-        // One composition with three layers, each with an Echo filter. Every row is open. The composition is selected.
+        // One composition with three layers, each with an Echo filter. Every entry is open. The composition is selected.
         private (MainWindow Window, Main ViewModel, PanelProjectTree View) ShowLevels()
         {
             var (_, mainWindow, viewModel) = windows.ShowMainWindow();
@@ -273,25 +273,25 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             return (mainWindow, viewModel, view);
         }
 
-        private static void FocusTheCursorRow(MainWindow mainWindow, PanelProjectTree view, ProjectTree tree)
+        private static void FocusTheCursorEntry(MainWindow mainWindow, PanelProjectTree view, ProjectTree tree)
         {
-            view.Rows.RowOf(tree.CursorNode!)!.Focus();
+            view.Entries.EntryOf(tree.CursorNode!)!.Focus();
             Settle(mainWindow);
             Assert.True(view.IsKeyboardFocusWithin);
         }
 
-        private static IEnumerable<TreeNode> RowsWithChildren(ProjectTree tree) => TreeTestScreen.All(tree.Roots).Where(node => node.Children.Count > 0);
+        private static IEnumerable<TreeNode> EntriesWithChildren(ProjectTree tree) => TreeTestScreen.All(tree.Roots).Where(node => node.Children.Count > 0);
 
         [AvaloniaFact]
-        public void Press_ShiftEInTheTree_OpensTheBranchOfTheCursorRow()
+        public void Press_ShiftEInTheTree_OpensTheBranchOfTheCursorEntry()
         {
             var (mainWindow, viewModel, view) = ShowLevels();
             var tree = viewModel.ProjectTree;
             var composition = tree.CompositionNodes()[0];
-            foreach (var node in RowsWithChildren(tree).Where(node => node.IsOrIsUnder(composition) && !ReferenceEquals(node, composition)))
+            foreach (var node in EntriesWithChildren(tree).Where(node => node.IsOrIsUnder(composition) && !ReferenceEquals(node, composition)))
                 node.IsExpanded = false;
             Settle(mainWindow);
-            FocusTheCursorRow(mainWindow, view, tree);
+            FocusTheCursorEntry(mainWindow, view, tree);
 
             mainWindow.Press(PhysicalKey.E, RawInputModifiers.Shift);
 
@@ -303,12 +303,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var (mainWindow, viewModel, view) = ShowLevels();
             var tree = viewModel.ProjectTree;
-            FocusTheCursorRow(mainWindow, view, tree);
-            var before = RowsWithChildren(tree).Count(node => node.IsExpanded);
+            FocusTheCursorEntry(mainWindow, view, tree);
+            var before = EntriesWithChildren(tree).Count(node => node.IsExpanded);
 
             mainWindow.Press(PhysicalKey.Q);
 
-            Assert.True(RowsWithChildren(tree).Count(node => node.IsExpanded) < before);
+            Assert.True(EntriesWithChildren(tree).Count(node => node.IsExpanded) < before);
             Assert.True(tree.CompositionNodes()[0].IsExpanded);
             AssertCursorShows(tree);
         }
@@ -321,7 +321,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var layers = Scene.LayersOf(tree.CompositionNodes()[0]);
             layers.IsExpanded = false;
             Settle(mainWindow);
-            FocusTheCursorRow(mainWindow, view, tree);
+            FocusTheCursorEntry(mainWindow, view, tree);
 
             mainWindow.Press(PhysicalKey.Q, RawInputModifiers.Shift);
 
@@ -329,20 +329,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_ShiftAltEInTheTree_ClosesEveryRowAndKeepsTheCursorOnARowThatShows()
+        public void Press_ShiftAltEInTheTree_ClosesEveryEntryAndKeepsTheCursorOnAnEntryThatShows()
         {
             var (mainWindow, viewModel, view) = ShowLevels();
             var tree = viewModel.ProjectTree;
-            FocusTheCursorRow(mainWindow, view, tree);
+            FocusTheCursorEntry(mainWindow, view, tree);
 
             mainWindow.Press(PhysicalKey.E, RawInputModifiers.Shift | RawInputModifiers.Alt);
 
-            Assert.All(RowsWithChildren(tree), node => Assert.False(node.IsExpanded));
+            Assert.All(EntriesWithChildren(tree), node => Assert.False(node.IsExpanded));
             AssertCursorShows(tree);
         }
 
         [AvaloniaFact]
-        public void Press_TheLevelKeysInATextBox_ChangeNoRow()
+        public void Press_TheLevelKeysInATextBox_ChangeNoEntry()
         {
             var (mainWindow, viewModel, _) = ShowLevels();
             var tree = viewModel.ProjectTree;
@@ -352,14 +352,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             box.Focus();
             Settle(mainWindow);
             Assert.True(box.IsFocused);
-            var before = RowsWithChildren(tree).Select(node => node.IsExpanded).ToList();
+            var before = EntriesWithChildren(tree).Select(node => node.IsExpanded).ToList();
 
             mainWindow.Press(PhysicalKey.E, RawInputModifiers.Shift | RawInputModifiers.Alt);
             mainWindow.Press(PhysicalKey.E, RawInputModifiers.Shift);
             mainWindow.Press(PhysicalKey.Q, RawInputModifiers.Shift);
             mainWindow.Press(PhysicalKey.Q);
 
-            Assert.Equal(before, RowsWithChildren(tree).Select(node => node.IsExpanded).ToList());
+            Assert.Equal(before, EntriesWithChildren(tree).Select(node => node.IsExpanded).ToList());
         }
 
         [AvaloniaFact]
@@ -404,7 +404,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_ShiftAWithTheFocusOutsideTheTree_OpensTheAddPanelOfTheSelectedRow()
+        public void Press_ShiftAWithTheFocusOutsideTheTree_OpensTheAddPanelOfTheSelectedEntry()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -428,7 +428,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var groups = view.MenuAddPanel.List.Groups!.ToList();
             Assert.Equal("Project", groups[^1].Header);
 
-            // It is the panel of the selected row (a layer takes content), not of the project, and it has the title Add.
+            // It is the panel of the selected entry (a layer takes content), not of the project, and it has the title Add.
             Assert.Contains(groups, group => group.Header == "Content");
             Assert.Equal("Add", view.MenuAddPanel.ShownTitle);
             Assert.All(groups, group => Assert.True(view.MenuAddPanel.List.IsOpen(group)));
@@ -501,7 +501,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_WOverTheTree_OpensTheMenuOfTheSelectedRow()
+        public void Press_WOverTheTree_OpensTheMenuOfTheSelectedEntry()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -579,7 +579,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Press_EOverTheTree_CollapsesAndExpandsTheSelectedRow()
+        public void Press_EOverTheTree_CollapsesAndExpandsTheSelectedEntry()
         {
             var (_, window, viewModel) = windows.ShowMainWindow();
             viewModel.Project.CompositionManager.AddItem(typeof(Composition));

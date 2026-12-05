@@ -11,7 +11,7 @@ using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.FileDrop
 {
-    // Files from disk over the rows of the tree, with the rules of TreeFileDropRules.
+    // Files from disk over the entries of the tree, with the rules of TreeFileDropRules.
     internal sealed class TreeFileDropInput : TreeBehavior
     {
         private ProjectTree? tree;
@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
 
         private Control Host => Context.Scroller;
 
-        private PanelTreeRows Rows => Context.Rows;
+        private PanelTreeEntries Entries => Context.Entries;
 
         protected override void OnWatch(ProjectTree attached)
         {
@@ -37,7 +37,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
             Host.RemoveHandler(DragDrop.DragOverEvent, OnDragOver);
             Host.RemoveHandler(DragDrop.DragLeaveEvent, OnDragLeave);
             Host.RemoveHandler(DragDrop.DropEvent, OnDrop);
-            Rows.Surfaces.MarkDropTarget(null);
+            Entries.Surfaces.MarkDropTarget(null);
             dropFiles = null;
             tree = null;
         }
@@ -61,7 +61,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
                 FilesOf(e);
         }
 
-        // Over a child of a layer, or under the rows, nothing is marked.
+        // Over a child of a layer, or under the entries, nothing is marked.
         private void OnDragOver(object? sender, DragEventArgs e)
         {
             if (!IsFileDrag(e))
@@ -69,7 +69,7 @@ namespace CMiX.Studio.Avalonia.FileDrop
 
             e.Handled = true;
             e.DragEffects = DragDropEffects.None;
-            Rows.Surfaces.MarkDropTarget(null);
+            Entries.Surfaces.MarkDropTarget(null);
             if (tree is not { } shown || FilesOf(e) is not { IsAccepted: true })
             {
                 Part<TreeAutoScroll>().Stop();
@@ -78,14 +78,14 @@ namespace CMiX.Studio.Avalonia.FileDrop
 
             Part<TreeAutoScroll>().Track(e.GetPosition(Host).Y);
             e.DragEffects = DragDropEffects.Copy;
-            if (RowTree.Of(e.Source)?.DataContext is TreeNode hovered && shown.IsPathTarget(hovered))
-                Rows.Surfaces.MarkDropTarget(hovered);
+            if (EntryTree.Of(e.Source)?.DataContext is TreeNode hovered && shown.IsPathTarget(hovered))
+                Entries.Surfaces.MarkDropTarget(hovered);
         }
 
-        // A leave of one row inside the tree keeps the record.
+        // A leave of one entry inside the tree keeps the record.
         private void OnDragLeave(object? sender, DragEventArgs e)
         {
-            Rows.Surfaces.MarkDropTarget(null);
+            Entries.Surfaces.MarkDropTarget(null);
             if (!DropFiles.LeavesControl(Host, e))
                 return;
 
@@ -99,12 +99,12 @@ namespace CMiX.Studio.Avalonia.FileDrop
                 return;
 
             e.Handled = true;
-            Rows.Surfaces.MarkDropTarget(null);
+            Entries.Surfaces.MarkDropTarget(null);
             Part<TreeAutoScroll>().Stop();
             var files = FilesOf(e);
             dropFiles = null;
             if (tree is { } shown && files != null)
-                shown.DropPaths(RowTree.Of(e.Source)?.DataContext as TreeNode, files.Accepted);
+                shown.DropPaths(EntryTree.Of(e.Source)?.DataContext as TreeNode, files.Accepted);
         }
     }
 }

@@ -15,11 +15,11 @@
         <Views:TreeScreenRequests />
         <Views:TreeFocusKeeper />
         <Views:TreePressFocus />
-        <Views:TreeRowClick />
+        <Views:TreeEntryClick />
         <Views:TreeDragSession />
         <Views:TreeDragRest />
-        <Views:TreeDroppedRows />
-        <Views:TreeRowDrag />
+        <Views:TreeDroppedEntries />
+        <Views:TreeEntryDrag />
         <Views:TreeGrab />
         <Views:TreeGrabInput />
         <Views:TreeAutoScroll />
@@ -29,10 +29,10 @@
         <Views:TreeMenus />
         <Views:TreeHints />
         <FileDrop:TreeFileDropInput />
-        <Views:TreeRowReveal />
+        <Views:TreeEntryReveal />
         <Views:TreeScrollAnchor />
         <Views:TreeEndRoom />
-        <Views:TreeRowTooltips />
+        <Views:TreeEntryTooltips />
     </i:Interaction.Behaviors>
 
     <UserControl.Styles>
@@ -45,7 +45,7 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- Tree.Open. The keys of the selected row are in the main window.
+    <!-- Tree.Open. The keys of the selected entry are in the main window.
          F2 is a fixed key: it renames in place in the tree only. List.Rename keeps its own gesture in the main window. -->
     <UserControl.KeyBindings>
         <KeyBinding Command="{Binding OpenSelectedCommand}" Gesture="{Binding Shortcuts[Tree.Open]}" />
@@ -60,13 +60,13 @@
             DockPanel.Dock="Top"
             Padding="{DynamicResource TreeToolbarPaddingSides}" />
 
-        <!-- The keys of the mode of the tree, under the rows. -->
+        <!-- The keys of the mode of the tree, under the entries. -->
         <ui:KeyHintStrip
             x:Name="hintStrip"
             DockPanel.Dock="Bottom"
             IsVisible="{Binding Interface.ShowKeyHints}" />
 
-        <!-- One line during a drag: where the row goes (TreeDragSession). -->
+        <!-- One line during a drag: where the entry goes (TreeDragSession). -->
         <TextBlock
             x:Name="dragNote"
             DockPanel.Dock="Bottom"
@@ -77,22 +77,22 @@
             TextTrimming="CharacterEllipsis" />
 
         <Panel>
-        <!-- The clicks, the keys and the menus of the rows. A press under the rows hits the scroller too. -->
+        <!-- The clicks, the keys and the menus of the entries. A press under the entries hits the scroller too. -->
         <ScrollViewer
             x:Name="scroller"
             Background="Transparent"
             Theme="{DynamicResource ScrollViewerOverlayVertical}">
             <StackPanel>
-            <Views:PanelTreeRows
-                x:Name="rows"
+            <Views:PanelTreeEntries
+                x:Name="entries"
                 Margin="{DynamicResource TreeMargin}"
                 Background="Transparent"
                 Indent="{DynamicResource TreeIndent}"
                 IsSearchActive="{Binding IsSearchActive}"
                 KeyboardNavigation.TabNavigation="Once"
                 Roots="{Binding Roots}"
-                RowGap="{DynamicResource TreeEntryGap}"
-                RowHeight="{DynamicResource ControlHeightMD}"
+                EntryGap="{DynamicResource TreeEntryGap}"
+                EntryHeight="{DynamicResource ControlHeightMD}"
                 SelectedNode="{Binding SelectedNode}"
                 SelectedNodes="{Binding SelectedNodes}" />
 
@@ -105,12 +105,12 @@
                 Padding="{DynamicResource TreeToolbarPadding}"
                 Text="No match" />
 
-            <!-- The room under the rows (TreeEndRoom). -->
+            <!-- The room under the entries (TreeEndRoom). -->
             <Border x:Name="endRoomSpace" Height="0" />
             </StackPanel>
         </ScrollViewer>
 
-        <!-- The accent frame around the rows during a grab. -->
+        <!-- The accent frame around the entries during a grab. -->
         <Border
             x:Name="grabFrame"
             BorderBrush="{DynamicResource AccentBrush}"

@@ -7,5 +7,5 @@ using CMiX.Studio.Avalonia.Tree.Entries;
 namespace CMiX.Studio.Avalonia.Tree.Layout
 {
     // An entry spans the full width of the panel, so the place has no x and no width.
-    public sealed record TreePlace(TreeEntryKey Key, double Y, double RowHeight, double AreaHeight, int Depth, double Indent, bool CanToggle);
+    public sealed record TreePlace(TreeEntryKey Key, double Y, double EntryHeight, double AreaHeight, int Depth, double Indent, bool CanToggle);
 }

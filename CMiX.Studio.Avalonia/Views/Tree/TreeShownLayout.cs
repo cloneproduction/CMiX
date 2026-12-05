@@ -10,24 +10,24 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // What the rows of the tree show: the arrangement of the live tree, or the look of a drag until the drag ends.
+    // What the entries of the tree show: the arrangement of the live tree, or the look of a drag until the drag ends.
     internal sealed class TreeShownLayout
     {
-        private readonly TreeRowControls rowControls;
+        private readonly TreeEntryControls entryControls;
         private readonly TreeSurfaces surfaces;
 
         private TreeArrangement arrangement = TreeArrangement.Empty;
         private TreeDragLook? dragLook;
 
-        public TreeShownLayout(TreeRowControls rowControls, TreeSurfaces surfaces)
+        public TreeShownLayout(TreeEntryControls entryControls, TreeSurfaces surfaces)
         {
-            this.rowControls = rowControls;
+            this.entryControls = entryControls;
             this.surfaces = surfaces;
         }
 
         public TreeLayout LiveLayout => arrangement.Layout;
 
-        public IReadOnlyList<TreeEntry> LiveRows => arrangement.Entries;
+        public IReadOnlyList<TreeEntry> LiveEntries => arrangement.Entries;
 
         public TreeLayout Layout => dragLook?.Layout ?? arrangement.Layout;
 
@@ -39,7 +39,7 @@ namespace CMiX.Studio.Avalonia.Views
             Show();
         }
 
-        // The rows take the places of the candidate of a drag, until the drag ends.
+        // The entries take the places of the candidate of a drag, until the drag ends.
         public void ShowDrag(TreeDragLook look)
         {
             dragLook = look;
@@ -56,12 +56,12 @@ namespace CMiX.Studio.Avalonia.Views
         {
             if (dragLook is { } look)
             {
-                rowControls.ShowDrag(look);
+                entryControls.ShowDrag(look);
                 surfaces.ShowDrag(look);
             }
             else
             {
-                rowControls.Show(arrangement.Entries, arrangement.Layout);
+                entryControls.Show(arrangement.Entries, arrangement.Layout);
                 surfaces.Show(arrangement.Entries, arrangement.Layout);
             }
         }

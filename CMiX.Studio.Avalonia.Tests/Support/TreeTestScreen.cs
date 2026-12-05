@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Views;
 
 namespace CMiX.Studio.Avalonia.Tests.Support
 {
-    // A headless window that shows the tree. The rows move with no animation.
+    // A headless window that shows the tree. The entries move with no animation.
     internal sealed record TreeTestScreen(Window Window, PanelProjectTree View)
     {
         // The controls below go under the tree, the first one at the bottom.
@@ -68,7 +68,7 @@ namespace CMiX.Studio.Avalonia.Tests.Support
         private static PanelProjectTree NewView(ProjectTree tree)
         {
             var view = new PanelProjectTree { DataContext = tree };
-            view.Rows.MoveDuration = TimeSpan.Zero;
+            view.Entries.MoveDuration = TimeSpan.Zero;
             return view;
         }
 

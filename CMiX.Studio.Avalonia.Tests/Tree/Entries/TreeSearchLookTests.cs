@@ -23,7 +23,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
 {
-    // The look of the rows during a search: a match keeps its look with its matched letters in the highlight, a parent shown for a match is dimmed.
+    // The look of the entries during a search: a match keeps its look with its matched letters in the highlight, a parent shown for a match is dimmed.
     public class TreeSearchLookTests : IDisposable
     {
         // A with two layers and B with one. The first layer of A holds an Echo filter named Trail.
@@ -50,10 +50,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
 
         private TreeNode Layer => scene.LayerNodeOfA(0);
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(node));
 
-        private static IEnumerable<ToggleButton> TogglesOf(RowTree row) =>
-            row.Toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible);
+        private static IEnumerable<ToggleButton> TogglesOf(EntryTree entry) =>
+            entry.Toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible);
 
         private void Search(string text)
         {
@@ -61,18 +61,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             window.Settle();
         }
 
-        private static TextBlockHighlighted ShownNameOf(RowTree row) =>
-            row.GetVisualDescendants().OfType<TextBlockHighlighted>().First(text => text.IsEffectivelyVisible);
+        private static TextBlockHighlighted ShownNameOf(EntryTree entry) =>
+            entry.GetVisualDescendants().OfType<TextBlockHighlighted>().First(text => text.IsEffectivelyVisible);
 
         private static string[] RunTextsOf(TextBlock text) => text.Inlines?.OfType<Run>().Select(run => run.Text ?? "").ToArray() ?? [];
 
         private static Run HighlightOf(TextBlockHighlighted text) => Assert.IsType<Run>(text.HighlightRun);
 
         [AvaloniaFact]
-        public void Row_AMatch_DrawsTheMatchedLettersInTheHighlight()
+        public void Entry_AMatch_DrawsTheMatchedLettersInTheHighlight()
         {
             Search("rai");
-            var name = ShownNameOf(RowOf(Match));
+            var name = ShownNameOf(EntryOf(Match));
 
             Assert.Equal("Trail", name.Text);
             Assert.Equal(new[] { "T", "rai", "l" }, RunTextsOf(name));
@@ -82,11 +82,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         }
 
         [AvaloniaFact]
-        public void Row_AGroupMatch_DrawsTheMatchedLettersInTheHighlight()
+        public void Entry_AGroupMatch_DrawsTheMatchedLettersInTheHighlight()
         {
             var group = Scene.LayersOf(scene.NodeA);
             Search(group.Header.Substring(1, 3));
-            var name = ShownNameOf(RowOf(group));
+            var name = ShownNameOf(EntryOf(group));
 
             Assert.Equal("textDisplay", name.Name);
             Assert.Equal(group.Header.Substring(1, 3), RunTextsOf(name)[1]);
@@ -94,20 +94,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         }
 
         [AvaloniaFact]
-        public void Row_AMatchOnTheKindOnly_DrawsNoHighlight()
+        public void Entry_AMatchOnTheKindOnly_DrawsNoHighlight()
         {
             Search("Echo");
 
             Assert.True(Match.IsSearchMatch);
-            Assert.Empty(RunTextsOf(ShownNameOf(RowOf(Match))));
+            Assert.Empty(RunTextsOf(ShownNameOf(EntryOf(Match))));
         }
 
         [AvaloniaFact]
-        public void Row_TheEndOfTheSearch_RemovesTheHighlight()
+        public void Entry_TheEndOfTheSearch_RemovesTheHighlight()
         {
             Search("rai");
             Search("");
-            var name = ShownNameOf(RowOf(Match));
+            var name = ShownNameOf(EntryOf(Match));
 
             Assert.Equal("Trail", name.Text);
             Assert.Empty(RunTextsOf(name));
@@ -117,7 +117,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
         public void DoubleClick_TheHighlightedLettersOfAMatch_RenamesItAndHighlightsTheNewName()
         {
             Search("Tra");
-            var box = RowOf(Match).GetVisualDescendants().OfType<TextBoxEditable>().First(edit => edit.Name == "PART_Name");
+            var box = EntryOf(Match).GetVisualDescendants().OfType<TextBoxEditable>().First(edit => edit.Name == "PART_Name");
 
             window.DoubleClick(box.TranslatePoint(new Point(10, box.Bounds.Height / 2), window)!.Value);
             var input = box.GetVisualDescendants().OfType<TextBox>().Single(edit => edit.IsVisible);
@@ -126,61 +126,61 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             window.Settle();
 
             Assert.Equal("Trace", ((IPrefab)Match.Item!).PrefabService.Name.Value);
-            Assert.Equal(new[] { "", "Tra", "ce" }, RunTextsOf(ShownNameOf(RowOf(Match))));
+            Assert.Equal(new[] { "", "Tra", "ce" }, RunTextsOf(ShownNameOf(EntryOf(Match))));
         }
 
         [AvaloniaFact]
-        public void Row_AParentOfAMatch_IsDimmed()
+        public void Entry_AParentOfAMatch_IsDimmed()
         {
             Search("Trail");
-            var row = RowOf(Layer);
+            var entry = EntryOf(Layer);
 
-            Assert.Contains("searchparent", row.Classes);
-            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(Named(row, "band").Background));
-            Assert.Equal(Token("TextMutedBrush"), TextOf(row));
-            Assert.Equal(Token("IconMutedBrush"), IconOf(row));
-            Assert.NotEmpty(TogglesOf(row));
-            Assert.All(TogglesOf(row), toggle => Assert.Equal(Token("TextMutedBrush"), FillOf(toggle.Foreground)));
+            Assert.Contains("searchparent", entry.Classes);
+            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(Named(entry, "band").Background));
+            Assert.Equal(Token("TextMutedBrush"), TextOf(entry));
+            Assert.Equal(Token("IconMutedBrush"), IconOf(entry));
+            Assert.NotEmpty(TogglesOf(entry));
+            Assert.All(TogglesOf(entry), toggle => Assert.Equal(Token("TextMutedBrush"), FillOf(toggle.Foreground)));
         }
 
         [AvaloniaFact]
-        public void Row_AMatch_KeepsItsNormalLook()
+        public void Entry_AMatch_KeepsItsNormalLook()
         {
             Search("Trail");
             scene.Tree.CursorNode = Layer;
             window.Settle();
-            var row = RowOf(Match);
+            var entry = EntryOf(Match);
 
-            Assert.DoesNotContain("searchparent", row.Classes);
-            Assert.Equal(Token("EntryRestBandBrush"), ColorOf(Named(row, "band").Background));
-            Assert.Equal(Token("TextQuietBrush"), TextOf(row));
-            Assert.NotEqual(Token("IconMutedBrush"), IconOf(row));
+            Assert.DoesNotContain("searchparent", entry.Classes);
+            Assert.Equal(Token("EntryRestBandBrush"), ColorOf(Named(entry, "band").Background));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(entry));
+            Assert.NotEqual(Token("IconMutedBrush"), IconOf(entry));
         }
 
         [AvaloniaFact]
-        public void Row_ASelectedParentOfAMatch_KeepsTheSelectedLook()
+        public void Entry_ASelectedParentOfAMatch_KeepsTheSelectedLook()
         {
             Search("Trail");
             scene.Tree.SelectedNode = Layer;
             window.Settle();
-            var row = RowOf(Layer);
+            var entry = EntryOf(Layer);
 
-            Assert.Contains("searchparent", row.Classes);
-            Assert.Equal(Token("EntrySelectedBrush"), FillOf(row.Background));
-            Assert.Equal(Colors.Transparent, FillOf(Named(row, "band").Background));
-            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(row));
-            Assert.NotEqual(Token("IconMutedBrush"), IconOf(row));
+            Assert.Contains("searchparent", entry.Classes);
+            Assert.Equal(Token("EntrySelectedBrush"), FillOf(entry.Background));
+            Assert.Equal(Colors.Transparent, FillOf(Named(entry, "band").Background));
+            Assert.Equal(Token("ActiveForegroundBrush"), TextOf(entry));
+            Assert.NotEqual(Token("IconMutedBrush"), IconOf(entry));
         }
 
         [AvaloniaFact]
         public void Hover_ASearchParent_KeepsTheDimmedLook()
         {
             Search("Trail");
-            var row = RowOf(Layer);
-            window.Hover(row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value);
+            var entry = EntryOf(Layer);
+            window.Hover(entry.TranslatePoint(new Point(entry.Bounds.Width - 100, entry.Bounds.Height / 2), window)!.Value);
 
-            Assert.True(row.IsPointerOver);
-            AssertDimmedSurface(row);
+            Assert.True(entry.IsPointerOver);
+            AssertDimmedSurface(entry);
         }
 
         [AvaloniaFact]
@@ -189,28 +189,28 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             Search("Trail");
             scene.Tree.CursorNode = Layer;
             window.Settle();
-            var row = RowOf(Layer);
+            var entry = EntryOf(Layer);
 
-            Assert.Contains("cursor", row.Classes);
-            AssertDimmedSurface(row);
+            Assert.Contains("cursor", entry.Classes);
+            AssertDimmedSurface(entry);
         }
 
-        private static void AssertDimmedSurface(RowTree row)
+        private static void AssertDimmedSurface(EntryTree entry)
         {
-            Assert.Equal(Colors.Transparent, FillOf(row.Background));
-            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(Named(row, "band").Background));
-            Assert.Equal(Token("TextMutedBrush"), TextOf(row));
+            Assert.Equal(Colors.Transparent, FillOf(entry.Background));
+            Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(Named(entry, "band").Background));
+            Assert.Equal(Token("TextMutedBrush"), TextOf(entry));
         }
 
         [AvaloniaFact]
-        public void Row_TheEndOfTheSearch_RemovesTheDimmedLook()
+        public void Entry_TheEndOfTheSearch_RemovesTheDimmedLook()
         {
             Search("Trail");
             Search("");
-            var row = RowOf(Layer);
+            var entry = EntryOf(Layer);
 
-            Assert.DoesNotContain("searchparent", row.Classes);
-            Assert.NotEqual(Token("TextMutedBrush"), TextOf(row));
+            Assert.DoesNotContain("searchparent", entry.Classes);
+            Assert.NotEqual(Token("TextMutedBrush"), TextOf(entry));
         }
     }
 }

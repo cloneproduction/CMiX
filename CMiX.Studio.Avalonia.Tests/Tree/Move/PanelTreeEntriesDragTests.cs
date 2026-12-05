@@ -27,16 +27,16 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 {
-    // The panel of the tree during a drag: the rows at the places of a candidate, the dragged row, the dimmed rows and the drop target.
-    public class PanelTreeRowsDragTests : IDisposable
+    // The panel of the tree during a drag: the entries at the places of a candidate, the dragged entry, the dimmed entries and the drop target.
+    public class PanelTreeEntriesDragTests : IDisposable
     {
         private readonly TreeDropRules service = new();
         private readonly Scene scene;
         private readonly Window window;
         private readonly PanelProjectTree view;
 
-        // Layer 1 of A has two entities, a filter and modifiers. Layer 2 of A is empty. Every card with rows is open.
-        public PanelTreeRowsDragTests()
+        // Layer 1 of A has two entities, a filter and modifiers. Layer 2 of A is empty. Every card with entries is open.
+        public PanelTreeEntriesDragTests()
         {
             scene = CreateScene([2, 1], s => AddKinds(s.Layer));
             TestServiceProviderFactory.ExpandAll(scene.Tree);
@@ -47,17 +47,17 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
 
         public void Dispose() => window.Close();
 
-        private PanelTreeRows Panel => view.Rows;
+        private PanelTreeEntries Panel => view.Entries;
 
         private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
         private TreeDragLook LookOf(TreeNode source, Func<TreeCandidate, bool> pick)
         {
             var live = TreeSnapshot.Of(scene.Tree.Roots);
-            var row = live.EntryOf(source)!;
-            var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(live, row);
-            var liveRows = TreeLiveEntries.Of(live);
-            return TreeDragLook.Of(liveRows, row, candidates.First(pick), TreeBrightEntries.Of(liveRows, row, candidates));
+            var entry = live.EntryOf(source)!;
+            var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(live, entry);
+            var liveEntries = TreeLiveEntries.Of(live);
+            return TreeDragLook.Of(liveEntries, entry, candidates.First(pick), TreeBrightEntries.Of(liveEntries, entry, candidates));
         }
 
         private TreeDragLook Show(TreeDragLook look)
@@ -70,32 +70,32 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         private static bool IsInside(TreeCandidate candidate, TreeNode target) =>
             candidate.Slot.Position == DropPosition.Inside && ReferenceEquals(candidate.Slot.ShownTarget.Model, target.Item);
 
-        private RowTree RowOf(TreeEntryKey key) => Assert.IsType<RowTree>(Panel.RowOf(key));
+        private EntryTree EntryOf(TreeEntryKey key) => Assert.IsType<EntryTree>(Panel.EntryOf(key));
 
         private static Color ColorOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.Transparent;
 
         private static Color Token(string key) => ColorOf((IBrush)Application.Current!.FindResource(key)!);
 
-        private static Color TextOf(RowTree row) => ColorOf(row.NameText.Foreground);
+        private static Color TextOf(EntryTree entry) => ColorOf(entry.NameText.Foreground);
 
         [AvaloniaFact]
-        public void ShowDrag_ACandidate_PlacesEveryRowAtItsPlaceInTheCandidate()
+        public void ShowDrag_ACandidate_PlacesEveryEntryAtItsPlaceInTheCandidate()
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
 
-            Assert.All(look.Layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(RowOf(place.Key))));
+            Assert.All(look.Layout.Places, place => Assert.Equal(place.Y, PanelTreeEntries.GetTop(EntryOf(place.Key))));
             Assert.Equal(look.Layout.TotalHeight, Panel.Bounds.Height);
         }
 
         [AvaloniaFact]
-        public void ShowDrag_TheDraggedRow_SnapsIntoItsLandingPlaceAtItsNewDepth()
+        public void ShowDrag_TheDraggedEntry_SnapsIntoItsLandingPlaceAtItsNewDepth()
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var dragged = RowOf(look.Dragged);
+            var dragged = EntryOf(look.Dragged);
 
-            Assert.Equal(look.Candidate.Place.Y, PanelTreeRows.GetTop(dragged));
+            Assert.Equal(look.Candidate.Place.Y, PanelTreeEntries.GetTop(dragged));
             Assert.Equal(look.Candidate.Place.Indent, dragged.IndentPadding.Left);
-            Assert.Equal(TreeLayers.DraggedRow, dragged.ZIndex);
+            Assert.Equal(TreeLayers.DraggedEntry, dragged.ZIndex);
             Assert.Null(dragged.Transitions);
             Assert.Equal(Token("TreeEntryDraggedBrush"), ColorOf(dragged.Background));
             Assert.Equal(Token("ActiveForegroundBrush"), TextOf(dragged));
@@ -112,10 +112,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void ShowDrag_ARowThatCanNotTakeTheDrop_IsAReadableGreyWithNoOpacity()
+        public void ShowDrag_AnEntryThatCanNotTakeTheDrop_IsAReadableGreyWithNoOpacity()
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var modifier = RowOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
+            var modifier = EntryOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
             Assert.Equal(TreeEntryLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
             Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(modifier.Band.Background));
@@ -126,18 +126,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.Equal(1, modifier.Opacity);
         }
 
-        private void PointAt(RowTree row)
+        private void PointAt(EntryTree entry)
         {
             TreeDragMouse.Render(window);
-            window.MouseMove(row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value);
+            window.MouseMove(entry.TranslatePoint(new Point(entry.Bounds.Width - 100, entry.Bounds.Height / 2), window)!.Value);
             window.Settle();
         }
 
         [AvaloniaFact]
-        public void ShowDrag_TheDraggedRowUnderThePointer_HasTheDraggedSurface()
+        public void ShowDrag_TheDraggedEntryUnderThePointer_HasTheDraggedSurface()
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var dragged = RowOf(look.Dragged);
+            var dragged = EntryOf(look.Dragged);
 
             PointAt(dragged);
 
@@ -146,10 +146,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void ShowDrag_ADimmedRowUnderThePointer_ShowsNoHover()
+        public void ShowDrag_ADimmedEntryUnderThePointer_ShowsNoHover()
         {
             Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var modifier = RowOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
+            var modifier = EntryOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
 
             PointAt(modifier);
 
@@ -159,10 +159,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void ShowDrag_ARowThatCanTakeTheDrop_StaysBright()
+        public void ShowDrag_AnEntryThatCanTakeTheDrop_StaysBright()
         {
             var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-            var sibling = RowOf(TreeKeys.Of(Entity(1)));
+            var sibling = EntryOf(TreeKeys.Of(Entity(1)));
 
             Assert.Equal(TreeEntryLight.Rest, look.LightOf(TreeKeys.Of(Entity(1))));
             Assert.Equal(Token("EntryRestBandBrush"), ColorOf(sibling.Band.Background));
@@ -197,7 +197,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void ShowDrag_ATargetUnderTheFirstRow_FramesTheBoxNotTheGap()
+        public void ShowDrag_ATargetUnderTheFirstEntry_FramesTheBoxNotTheGap()
         {
             Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
             var outline = Panel.Surfaces.Outline;
@@ -207,7 +207,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.Equal(place.Y, outline.Bounds.Y);
             Assert.Equal(place.Y + place.AreaHeight, outline.Bounds.Bottom);
             Assert.Equal(outline.BorderThickness.Left, outline.BorderThickness.Top);
-            Assert.True(outline.ZIndex > TreeLayers.CursorRow);
+            Assert.True(outline.ZIndex > TreeLayers.CursorEntry);
         }
 
         [AvaloniaFact]
@@ -235,18 +235,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void ShowDrag_ASelectedRow_HidesTheSelectionMark()
+        public void ShowDrag_ASelectedEntry_HidesTheSelectionMark()
         {
             scene.Tree.SelectByClick(Entity(1));
             window.Settle();
 
             Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
 
-            Assert.False(RowOf(TreeKeys.Of(Entity(1))).IsSelected);
+            Assert.False(EntryOf(TreeKeys.Of(Entity(1))).IsSelected);
         }
 
         [AvaloniaFact]
-        public void ShowLiveTree_AfterADrag_PutsEveryRowBackAtRest()
+        public void ShowLiveTree_AfterADrag_PutsEveryEntryBackAtRest()
         {
             var selected = Entity(1);
             scene.Tree.SelectByClick(selected);
@@ -255,10 +255,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Panel.ShowLiveTree();
             window.Settle();
 
-            Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, PanelTreeRows.GetTop(RowOf(place.Key))));
-            Assert.All(Panel.Layout.Places, place => Assert.DoesNotContain(RowTree.DimmedClass, RowOf(place.Key).Classes));
+            Assert.All(Panel.Layout.Places, place => Assert.Equal(place.Y, PanelTreeEntries.GetTop(EntryOf(place.Key))));
+            Assert.All(Panel.Layout.Places, place => Assert.DoesNotContain(EntryTree.DimmedClass, EntryOf(place.Key).Classes));
             Assert.Null(Panel.Surfaces.DropTarget);
-            Assert.True(RowOf(TreeKeys.Of(selected)).IsSelected);
+            Assert.True(EntryOf(TreeKeys.Of(selected)).IsSelected);
         }
     }
 }

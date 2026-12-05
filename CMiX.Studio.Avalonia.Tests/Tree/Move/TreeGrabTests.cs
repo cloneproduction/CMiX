@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         // The order of the layers after the keys, as the original indices of the layers.
         private sealed record Outcome(int[] Order, int UndoSteps);
 
-        // One composition with three empty layers, in the tree of the left panel. The layer rows are closed. The composition is selected.
+        // One composition with three empty layers, in the tree of the left panel. The layer entries are closed. The composition is selected.
         private Scene Show()
         {
             var screen = new Scene(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
@@ -75,21 +75,21 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
                 screen.Window.Press(key == "Down" ? PhysicalKey.ArrowDown : key == "Up" ? PhysicalKey.ArrowUp : PhysicalKey.Enter);
         }
 
-        // The middle of the row of the node in the tree, in the window.
+        // The middle of the entry of the node in the tree, in the window.
         private Point On(Scene screen, TreeNode node)
         {
             TreeDragMouse.Render(screen.Window);
-            var row = View.Rows.RowOf(node)!;
-            return row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), screen.Window)!.Value;
+            var entry = View.Entries.EntryOf(node)!;
+            return entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), screen.Window)!.Value;
         }
 
-        // The pointer rests on the composition row first, so the grab starts at a known place.
+        // The pointer rests on the composition entry first, so the grab starts at a known place.
         private void GrabFirstLayer(Scene screen)
         {
             screen.Window.MouseMove(On(screen, screen.CompositionNode));
             screen.Tree.CursorNode = screen.LayerNode(0);
             Settle(screen.Window);
-            View.Rows.RowOf(screen.LayerNode(0))!.Focus();
+            View.Entries.EntryOf(screen.LayerNode(0))!.Focus();
             Settle(screen.Window);
             screen.Window.Press(PhysicalKey.G);
             Assert.True(View.Grab.IsGrabbing);
@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void G_OnALayer_StartsTheGrabWithTheFrameTheGrabHintsAndTheRowAtItsPlace()
+        public void G_OnALayer_StartsTheGrabWithTheFrameTheGrabHintsAndTheEntryAtItsPlace()
         {
             var screen = ShowNewTree();
 
@@ -137,7 +137,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.True(View.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "grabFrame").IsEffectivelyVisible);
             Assert.Equal(TreeHintMode.Grab, View.HintMode);
             Assert.True(View.Grab.Drag!.IsAtItsOwnPlace());
-            Assert.Contains(RowTree.DraggedClass, View.Rows.RowOf(screen.LayerNode(0))!.Classes);
+            Assert.Contains(EntryTree.DraggedClass, View.Entries.EntryOf(screen.LayerNode(0))!.Classes);
         }
 
         [AvaloniaFact]
@@ -149,8 +149,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Settle(screen.Window);
 
             Assert.Contains(PanelProjectTree.DraggingClass, View.Classes);
-            Assert.Contains("cursor", View.Rows.RowOf(screen.LayerNode(0))!.Classes);
-            Assert.False(View.Rows.RowOf(screen.LayerNode(0))!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "cursorFrame").IsEffectivelyVisible);
+            Assert.Contains("cursor", View.Entries.EntryOf(screen.LayerNode(0))!.Classes);
+            Assert.False(View.Entries.EntryOf(screen.LayerNode(0))!.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "cursorFrame").IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -173,7 +173,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             var screen = ShowNewTree();
             screen.Window.MouseMove(On(screen, screen.CompositionNode));
             screen.Tree.CursorNode = screen.LayerNode(0);
-            View.Rows.RowOf(screen.LayerNode(0))!.Focus();
+            View.Entries.EntryOf(screen.LayerNode(0))!.Focus();
             Settle(screen.Window);
             Assert.True(screen.Tree.GrabTargetCommand.CanExecute(null));
 
@@ -200,7 +200,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Assert.False(View.Classes.Contains(TreeGrab.GrabbingClass));
             Assert.False(View.Classes.Contains(PanelProjectTree.DraggingClass));
             Assert.Equal(TreeHintMode.Idle, View.HintMode);
-            Assert.DoesNotContain(View.Rows.RealizedRows, row => row.Classes.Contains(RowTree.DraggedClass));
+            Assert.DoesNotContain(View.Entries.RealizedEntries, entry => entry.Classes.Contains(EntryTree.DraggedClass));
         }
 
         [AvaloniaFact]
@@ -226,7 +226,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             screen.Window.Press(PhysicalKey.ArrowDown);
 
             Assert.Equal(drag.Candidates[start + 1].Slot, drag.Look!.Candidate.Slot);
-            Assert.Equal(drag.Candidates[start + 1].Place.Y, PanelTreeRows.GetTop(View.Rows.RowOf(screen.LayerNode(0))!));
+            Assert.Equal(drag.Candidates[start + 1].Place.Y, PanelTreeEntries.GetTop(View.Entries.EntryOf(screen.LayerNode(0))!));
         }
 
         [AvaloniaFact]
@@ -280,7 +280,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
             Settle(screen.Window);
 
             Assert.False(View.Grab.IsGrabbing);
-            Assert.False(View.RowDrag.IsDragging);
+            Assert.False(View.EntryDrag.IsDragging);
             Assert.Equal(new[] { before[1], before[2], before[0] }, screen.Layers);
             Assert.Equal(1, screen.UndoSteps);
         }
@@ -346,7 +346,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void RightClick_OnARowAfterAGrabEndedOutside_OpensTheMenuOfTheRow()
+        public void RightClick_OnAnEntryAfterAGrabEndedOutside_OpensTheMenuOfTheEntry()
         {
             var screen = ShowNewTree();
             GrabFirstLayer(screen);
@@ -359,7 +359,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         }
 
         [AvaloniaFact]
-        public void Click_DuringTheGrab_DropsAndDoesNotSelectTheRowUnderThePointer()
+        public void Click_DuringTheGrab_DropsAndDoesNotSelectTheEntryUnderThePointer()
         {
             var screen = ShowNewTree();
             var grabbed = screen.LayerNode(0).Item;
@@ -384,10 +384,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move
         {
             var screen = ShowNewTree();
             GrabFirstLayer(screen);
-            var row = View.Rows.RowOf(screen.LayerNode(2))!;
-            var request = new ContextRequestedEventArgs { Source = row };
+            var entry = View.Entries.EntryOf(screen.LayerNode(2))!;
+            var request = new ContextRequestedEventArgs { Source = entry };
 
-            row.RaiseEvent(request);
+            entry.RaiseEvent(request);
             Settle(screen.Window);
 
             Assert.True(request.Handled);

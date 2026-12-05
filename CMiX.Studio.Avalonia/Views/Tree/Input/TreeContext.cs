@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Views
         public TreeContext(PanelProjectTree owner)
         {
             Owner = owner;
-            Rows = owner.Rows;
+            Entries = owner.Entries;
             Scroller = owner.Scroller;
             HintStrip = owner.HintStrip;
             EndRoomSpace = owner.EndRoomSpace;
@@ -33,7 +33,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         public PanelProjectTree Owner { get; }
 
-        public PanelTreeRows Rows { get; }
+        public PanelTreeEntries Entries { get; }
 
         public ScrollViewer Scroller { get; }
 
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Views
         public bool IsMenuOpen => Scroller.ContextMenu?.IsOpen == true || PanelAdd.IsOpen;
 
         // The offset of the scroller is read now, so the point is right also in a scroll that the layout has not shown yet.
-        public TreePoint ToRows(Point inScroller) => new(inScroller.X - Rows.Bounds.X, inScroller.Y + Scroller.Offset.Y - Rows.Bounds.Y);
+        public TreePoint ToEntries(Point inScroller) => new(inScroller.X - Entries.Bounds.X, inScroller.Y + Scroller.Offset.Y - Entries.Bounds.Y);
 
         public double ClampOffset(double y) => Math.Clamp(y, 0, Math.Max(0, Scroller.Extent.Height - Scroller.Viewport.Height));
 

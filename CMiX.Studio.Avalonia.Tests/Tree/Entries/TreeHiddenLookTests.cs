@@ -20,8 +20,8 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
 {
-    // A hidden row of the tree, and every row under a hidden card, show a fixed grey text and icon, never an opacity.
-    // TogglesRowTests measures the look of the toggles of these rows.
+    // A hidden entry of the tree, and every entry under a hidden card, show a fixed grey text and icon, never an opacity.
+    // TogglesRowTests measures the look of the toggles of these entries.
     public class TreeHiddenLookTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -50,9 +50,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             window.Settle();
         }
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(node));
 
-        private static AppIcon IconOf(RowTree row) => row.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
+        private static AppIcon IconOf(EntryTree entry) => entry.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon");
 
         private double OpacityOf(Visual visual)
         {
@@ -62,46 +62,46 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             return opacity;
         }
 
-        private void AssertHiddenLook(RowTree row)
+        private void AssertHiddenLook(EntryTree entry)
         {
-            Assert.Equal(Token("TextMutedBrush"), TextOf(row));
-            Assert.Equal(Token("IconMutedBrush"), ColorOf(IconOf(row).Foreground));
-            Assert.Equal(1, OpacityOf(NameOf(row)));
-            Assert.Equal(1, OpacityOf(IconOf(row)));
+            Assert.Equal(Token("TextMutedBrush"), TextOf(entry));
+            Assert.Equal(Token("IconMutedBrush"), ColorOf(IconOf(entry).Foreground));
+            Assert.Equal(1, OpacityOf(NameOf(entry)));
+            Assert.Equal(1, OpacityOf(IconOf(entry)));
         }
 
         [AvaloniaFact]
-        public void Show_AHiddenRow_HasTheHiddenTextAndIconAndNoOpacity()
+        public void Show_AHiddenEntry_HasTheHiddenTextAndIconAndNoOpacity()
         {
             HideTheLayer();
 
             Assert.True(Layer.IsHidden);
-            AssertHiddenLook(RowOf(Layer));
+            AssertHiddenLook(EntryOf(Layer));
         }
 
         [AvaloniaFact]
-        public void Show_TheRowsUnderAHiddenCard_HaveTheHiddenTextAndIconAndNoOpacity()
+        public void Show_TheEntriesUnderAHiddenCard_HaveTheHiddenTextAndIconAndNoOpacity()
         {
             HideTheLayer();
 
             Assert.True(Entity.IsUnderHiddenParent);
-            AssertHiddenLook(RowOf(Entities));
-            AssertHiddenLook(RowOf(Entity));
+            AssertHiddenLook(EntryOf(Entities));
+            AssertHiddenLook(EntryOf(Entity));
         }
 
         [AvaloniaFact]
-        public void Show_ARowThatASoloMutesAndTheRowsUnderIt_HaveTheHiddenTextAndIconAndNoOpacity()
+        public void Show_AnEntryThatASoloMutesAndTheEntriesUnderIt_HaveTheHiddenTextAndIconAndNoOpacity()
         {
             scene.LayerOfA(1).PrefabService.Solo.Value = true;
             window.Settle();
 
             Assert.True(Layer.IsMutedBySolo);
-            AssertHiddenLook(RowOf(Layer));
-            AssertHiddenLook(RowOf(Entity));
+            AssertHiddenLook(EntryOf(Layer));
+            AssertHiddenLook(EntryOf(Entity));
         }
 
         [AvaloniaFact]
-        public void Show_ARowShownAgain_HasTheRestTextAndTheKindIcon()
+        public void Show_AnEntryShownAgain_HasTheRestTextAndTheKindIcon()
         {
             HideTheLayer();
 
@@ -109,16 +109,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Entries
             window.Settle();
 
             var kind = (ISolidColorBrush)new CategoryToneConverter().Convert(Entity, typeof(IBrush), "KindSelected", System.Globalization.CultureInfo.InvariantCulture)!;
-            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(Entity)));
-            Assert.Equal(kind.Color, ColorOf(IconOf(RowOf(Entity)).Foreground));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(Entity)));
+            Assert.Equal(kind.Color, ColorOf(IconOf(EntryOf(Entity)).Foreground));
         }
 
         [AvaloniaFact]
-        public void Show_ARowBesideAHiddenRow_KeepsTheRestText()
+        public void Show_AnEntryBesideAHiddenEntry_KeepsTheRestText()
         {
             HideTheLayer();
 
-            Assert.Equal(Token("TextQuietBrush"), TextOf(RowOf(scene.LayerNodeOfA(1))));
+            Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(scene.LayerNodeOfA(1))));
         }
     }
 }

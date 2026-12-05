@@ -19,9 +19,9 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree
 {
-    // The way out of the tree search. Text in the field means the filter is on, and the rows stay dimmed until the text is cleared.
-    // Escape in the tree clears an active search: the focus and the cursor row stay. Tree.ClearSearch (Alt+F) clears it from anywhere
-    // and puts the focus on the cursor row. While the filter is on and the focus is not in the field, the field has the accent border,
+    // The way out of the tree search. Text in the field means the filter is on, and the entries stay dimmed until the text is cleared.
+    // Escape in the tree clears an active search: the focus and the cursor entry stay. Tree.ClearSearch (Alt+F) clears it from anywhere
+    // and puts the focus on the cursor entry. While the filter is on and the focus is not in the field, the field has the accent border,
     // and with the focus in the tree the hint strip shows the keys of the filter.
     public class ProjectTreeSearchExitTests : IDisposable
     {
@@ -43,7 +43,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             public IInputElement? Focused => Window.FocusManager!.GetFocusedElement();
         }
 
-        // One composition with three layers. Every row is open. The composition is selected.
+        // One composition with three layers. Every entry is open. The composition is selected.
         private Scene Show()
         {
             var main = TreeMainScreen.Show(windows);
@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             return screen;
         }
 
-        // Focuses the field and types the name of the second layer: one row matches.
+        // Focuses the field and types the name of the second layer: one entry matches.
         private static TreeNode SearchOneLayer(Scene screen)
         {
             var layer = screen.LayerNode(1);
@@ -68,20 +68,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             return layer;
         }
 
-        // The search is off: no text, no match row, no dimmed row and no dimmed cover.
+        // The search is off: no text, no match entry, no dimmed entry and no dimmed cover.
         private static void AssertNoSearch(Scene screen)
         {
             Assert.Equal(string.Empty, screen.Tree.SearchText);
             Assert.False(screen.Tree.IsSearchActive);
             foreach (var node in All(screen.Tree.Roots))
                 Assert.False(node.IsSearchMatch, $"{node.Header} is a match.");
-            Assert.All(screen.View.Rows.RealizedRows, row => Assert.DoesNotContain(RowTree.DimmedClass, row.Classes));
+            Assert.All(screen.View.Entries.RealizedEntries, entry => Assert.DoesNotContain(EntryTree.DimmedClass, entry.Classes));
         }
 
-        private static void AssertFocusOnCursorRow(Scene screen)
+        private static void AssertFocusOnCursorEntry(Scene screen)
         {
             Assert.NotNull(screen.Tree.CursorNode);
-            Assert.Same(screen.View.Rows.RowOf(screen.Tree.CursorNode!), screen.Focused);
+            Assert.Same(screen.View.Entries.EntryOf(screen.Tree.CursorNode!), screen.Focused);
         }
 
         private static Color BorderColorOf(Scene screen) =>
@@ -105,12 +105,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             AssertNoSearch(screen);
             Assert.Same(cursor, screen.Tree.CursorNode);
-            AssertFocusOnCursorRow(screen);
+            AssertFocusOnCursorEntry(screen);
         }
 
-        // The cursor row is under a closed row: the end of the search opens its parents, so the focused row stays in sight.
+        // The cursor entry is under a closed entry: the end of the search opens its parents, so the focused entry stays in sight.
         [AvaloniaFact]
-        public void Escape_InTreeAfterAClickOnARow_ClearsSearchAndDimAndKeepsTheCursorRowOpen()
+        public void Escape_InTreeAfterAClickOnAnEntry_ClearsSearchAndDimAndKeepsTheCursorEntryOpen()
         {
             var screen = Show();
             var layers = screen.LayerNode(0).Parent!;
@@ -119,7 +119,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             var layer = SearchOneLayer(screen);
             Assert.False(layers.IsExpanded);
 
-            screen.Window.Click(screen.View.Rows.RowOf(layer)!);
+            screen.Window.Click(screen.View.Entries.EntryOf(layer)!);
             Assert.Same(layer, screen.Tree.CursorNode);
             Assert.Equal(layer.Header, screen.Tree.SearchText);
 
@@ -128,7 +128,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             AssertNoSearch(screen);
             Assert.True(layers.IsExpanded);
             Assert.Same(layer, screen.Tree.CursorNode);
-            AssertFocusOnCursorRow(screen);
+            AssertFocusOnCursorEntry(screen);
         }
 
         [AvaloniaFact]
@@ -138,7 +138,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             var layer = screen.LayerNode(1);
             screen.Tree.CursorNode = layer;
             Settle(screen.Window);
-            screen.View.Rows.RowOf(layer)!.Focus(NavigationMethod.Tab);
+            screen.View.Entries.EntryOf(layer)!.Focus(NavigationMethod.Tab);
             Settle(screen.Window);
             var expanded = All(screen.Tree.Roots).Select(node => node.IsExpanded).ToList();
             var selected = screen.Tree.SelectedNode;
@@ -147,7 +147,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             Assert.Same(layer, screen.Tree.CursorNode);
             Assert.Same(selected, screen.Tree.SelectedNode);
-            AssertFocusOnCursorRow(screen);
+            AssertFocusOnCursorEntry(screen);
             Assert.Equal(expanded, All(screen.Tree.Roots).Select(node => node.IsExpanded).ToList());
             Assert.Equal(string.Empty, screen.Tree.SearchText);
         }
@@ -155,7 +155,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
         // ---------------------------------------------------------------- Tree.ClearSearch (Alt+F)
 
         [AvaloniaFact]
-        public void AltF_InTheTextBoxSearchTree_ClearsSearchAndFocusesTheCursorRow()
+        public void AltF_InTheTextBoxSearchTree_ClearsSearchAndFocusesTheCursorEntry()
         {
             var screen = Show();
             SearchOneLayer(screen);
@@ -165,11 +165,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             AssertNoSearch(screen);
             Assert.False(screen.Input.IsFocused);
-            AssertFocusOnCursorRow(screen);
+            AssertFocusOnCursorEntry(screen);
         }
 
         [AvaloniaFact]
-        public void AltF_InAnotherPanel_ClearsSearchAndFocusesTheCursorRow()
+        public void AltF_InAnotherPanel_ClearsSearchAndFocusesTheCursorEntry()
         {
             var screen = Show();
             SearchOneLayer(screen);
@@ -183,7 +183,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
 
             AssertNoSearch(screen);
             Assert.True(screen.View.IsKeyboardFocusWithin);
-            AssertFocusOnCursorRow(screen);
+            AssertFocusOnCursorEntry(screen);
         }
 
         [AvaloniaFact]
@@ -192,7 +192,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             var screen = Show();
             screen.Tree.CursorNode = screen.LayerNode(1);
             Settle(screen.Window);
-            screen.View.Rows.RowOf(screen.LayerNode(1))!.Focus(NavigationMethod.Tab);
+            screen.View.Entries.EntryOf(screen.LayerNode(1))!.Focus(NavigationMethod.Tab);
             Settle(screen.Window);
             screen.Window.Press(PhysicalKey.G);
             Assert.True(screen.View.Grab.IsGrabbing);

@@ -90,26 +90,26 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Null(inspector.GetVisualDescendants().OfType<TabLayerPostFX>().FirstOrDefault());
         }
 
-        private static Point CenterOfRow(PanelInspectorScreen screen, TreeNode node)
+        private static Point CenterOfEntry(PanelInspectorScreen screen, TreeNode node)
         {
             var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             screen.Window.UpdateLayout();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             Dispatcher.UIThread.RunJobs();
-            var row = tree.Rows.RowOf(node)!;
-            return row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), screen.Window)!.Value;
+            var entry = tree.Entries.EntryOf(node)!;
+            return entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), screen.Window)!.Value;
         }
 
 
         private static string RightChoice(PanelInspectorScreen screen) => TestServiceProviderFactory.ChoiceAt(screen.ViewModel, PanelSidePosition.Right).Name;
 
         [AvaloniaFact]
-        public void MiddleClick_ARow_KeepsTheTabAndTheInspectorHoldsThatItem()
+        public void MiddleClick_AnEntry_KeepsTheTabAndTheInspectorHoldsThatItem()
         {
             var screen = PanelInspectorScreen.Show(windows);
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
-            screen.Window.Click(CenterOfRow(screen, screen.Group<CamerasGroup>().Children[0]), MouseButton.Middle);
+            screen.Window.Click(CenterOfEntry(screen, screen.Group<CamerasGroup>().Children[0]), MouseButton.Middle);
 
             Assert.Equal("Settings", RightChoice(screen));
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
@@ -122,7 +122,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var screen = PanelInspectorScreen.Show(windows);
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
-            screen.Window.Click(CenterOfRow(screen, screen.Group<LightsGroup>()), MouseButton.Middle);
+            screen.Window.Click(CenterOfEntry(screen, screen.Group<LightsGroup>()), MouseButton.Middle);
 
             Assert.Equal("Settings", RightChoice(screen));
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             var screen = PanelInspectorScreen.Show(windows);
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
             var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            var toggle = tree.Rows.RowOf(screen.LayerNode)!.Toggles
+            var toggle = tree.Entries.EntryOf(screen.LayerNode)!.Toggles
                 .GetVisualDescendants().OfType<ToggleButton>().First(button => CMiX.UI.Drag.ToggleDrag.GetGroup(button) == "visibility");
             var point = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), screen.Window)!.Value;
 
@@ -162,12 +162,12 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Click_OnARow_KeepsTheTab()
+        public void Click_OnAnEntry_KeepsTheTab()
         {
             var screen = PanelInspectorScreen.Show(windows);
             TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
-            screen.Window.Click(CenterOfRow(screen, screen.LayerNode));
+            screen.Window.Click(CenterOfEntry(screen, screen.LayerNode));
 
             Assert.Equal("Settings", RightChoice(screen));
             Assert.Same(screen.Layer, screen.Tree.SelectedNode!.Item);

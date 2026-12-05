@@ -25,8 +25,8 @@ using Entity = CMiX.Core.Compositing.Entity;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // The tooltips of the rows of the tree: TreeTooltips opens and closes them with the show delay of the control,
-    // a key closes them, and each tip shows its text with the hover fill of the kind of its row.
+    // The tooltips of the entries of the tree: TreeTooltips opens and closes them with the show delay of the control,
+    // a key closes them, and each tip shows its text with the hover fill of the kind of its entry.
     public class TreeTooltipsTests : IDisposable
     {
         // A composition with a layer that has two entities, a filter and three modifiers.
@@ -47,18 +47,18 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private TreeNode Layer => Composition.Children[0].Children[0];
 
-        private RowTree RowOf(TreeNode node) => view.Rows.RowOf(node)!;
+        private EntryTree EntryOf(TreeNode node) => view.Entries.EntryOf(node)!;
 
         private static bool IsMask(ToggleButton toggle) => Equals(ToolTip.GetTip(toggle), "Mask") && toggle.IsEffectivelyVisible;
 
-        private ToggleButton MaskOf(TreeNode node) => RowOf(node).GetVisualDescendants().OfType<ToggleButton>().First(IsMask);
+        private ToggleButton MaskOf(TreeNode node) => EntryOf(node).GetVisualDescendants().OfType<ToggleButton>().First(IsMask);
 
         private bool HasMask(TreeNode node) =>
-            view.Rows.RowOf(node) is { } row && row.GetVisualDescendants().OfType<ToggleButton>().Any(IsMask);
+            view.Entries.EntryOf(node) is { } entry && entry.GetVisualDescendants().OfType<ToggleButton>().Any(IsMask);
 
-        // A row has two badges: one after the name box of an item, one after the name of a group. Only one shows.
+        // An entry has two badges: one after the name box of an item, one after the name of a group. Only one shows.
         private BadgesKindCount BadgesOf(TreeNode node) =>
-            RowOf(node).GetVisualDescendants().OfType<BadgesKindCount>().First(badges => badges.IsEffectivelyVisible);
+            EntryOf(node).GetVisualDescendants().OfType<BadgesKindCount>().First(badges => badges.IsEffectivelyVisible);
 
         private List<Panel> KindBadgesOf(TreeNode node) =>
             BadgesOf(node).GetVisualDescendants().OfType<Panel>().Where(panel => panel.Classes.Contains("kindcount")).ToList();
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             return (ToolTip)control.GetValue(property)!;
         }
 
-        // The texts of an open tooltip that show. The hidden title row of the popup surface is not one of them.
+        // The texts of an open tooltip that show. The hidden title entry of the popup surface is not one of them.
         private static IEnumerable<TextBlock> VisibleTextsOf(ToolTip tooltip) =>
             tooltip.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible);
 
@@ -98,9 +98,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Create_TheTree_SwitchesTheTooltipServiceOffForItsRows()
+        public void Create_TheTree_SwitchesTheTooltipServiceOffForItsEntries()
         {
-            Assert.False(ToolTip.GetServiceEnabled(view.Rows));
+            Assert.False(ToolTip.GetServiceEnabled(view.Entries));
             Assert.False(ToolTip.GetServiceEnabled(MaskOf(Composition)));
         }
 
@@ -121,7 +121,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void Hover_AnotherControlOrNone_ClosesTheOpenTooltip()
         {
             var first = MaskOf(Composition);
-            var second = RowOf(Composition.Children[0]).GetVisualDescendants().OfType<ToggleButton>()
+            var second = EntryOf(Composition.Children[0]).GetVisualDescendants().OfType<ToggleButton>()
                 .First(toggle => toggle != first && ToolTip.GetTip(toggle) != null && toggle.IsEffectivelyVisible);
             ToolTip.SetShowDelay(first, 0);
             ToolTip.SetShowDelay(second, 0);
@@ -234,7 +234,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Show_TheMaskOfEachRow_HasTheHoverFillOfTheKindOfItsNode()
+        public void Show_TheMaskOfEachEntry_HasTheHoverFillOfTheKindOfItsNode()
         {
             var masked = TreeTestScreen.All(Tree.Roots).Where(HasMask).ToList();
             Assert.NotEmpty(masked);
@@ -259,7 +259,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         [AvaloniaFact]
         public void Show_TheVisibilityToggle_HasTheVisibleTip()
         {
-            var toggle = RowOf(Composition).Toggles.GetVisualDescendants().OfType<ToggleButton>()
+            var toggle = EntryOf(Composition).Toggles.GetVisualDescendants().OfType<ToggleButton>()
                 .First(button => ReferenceEquals(button.Theme, Application.Current!.FindResource("ToggleButtonVisibility")));
 
             Assert.Equal("Visible", ToolTip.GetTip(toggle));
@@ -277,13 +277,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal(new[] { "2 Entities", "1 Filter", "3 Modifiers" }, texts);
         }
 
-        // The style of the count of a hovered row must not reach the text of its tooltip, on the dark card.
+        // The style of the count of a hovered entry must not reach the text of its tooltip, on the dark card.
         [AvaloniaFact]
-        public void Show_AKindBadgeOfAHoveredRow_KeepsTheTextOfItsTooltipBright()
+        public void Show_AKindBadgeOfAHoveredEntry_KeepsTheTextOfItsTooltipBright()
         {
             Layer.IsExpanded = false;
             window.Settle();
-            window.Hover(RowOf(Layer));
+            window.Hover(EntryOf(Layer));
             Assert.True(BadgesOf(Layer).IsHovered);
             var badge = KindBadgesOf(Layer).First();
 
@@ -308,25 +308,25 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Equal("2 Entities", TextOfTooltip(badge).Single());
         }
 
-        // A layer cannot hold a modifier of an entity: during its drag the layer row gives the reason in its tooltip.
+        // A layer cannot hold a modifier of an entity: during its drag the layer entry gives the reason in its tooltip.
         [AvaloniaFact]
-        public void BeginDrag_ARowThatBlocksTheDrop_ShowsTheReasonInItsTooltip()
+        public void BeginDrag_AnEntryThatBlocksTheDrop_ShowsTheReasonInItsTooltip()
         {
             var entity = Layer.Children.Single(child => child.Group is EntitiesGroup).Children[0];
             ((Entity)entity.Item!).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
             window.Settle();
             var modifier = entity.Children.Single(child => child.Group is ModifiersGroup).Children[0];
-            var row = RowOf(Layer).Band;
-            Assert.Null(ToolTip.GetTip(row));
+            var entry = EntryOf(Layer).Band;
+            Assert.Null(ToolTip.GetTip(entry));
 
             Tree.BeginDrag(modifier);
             window.Settle();
 
-            Assert.Equal(new[] { "A Translate cannot go to a layer" }, TextOfTooltip(row));
+            Assert.Equal(new[] { "A Translate cannot go to a layer" }, TextOfTooltip(entry));
 
             Tree.EndDrag();
             window.Settle();
-            Assert.Null(ToolTip.GetTip(row));
+            Assert.Null(ToolTip.GetTip(entry));
         }
     }
 }

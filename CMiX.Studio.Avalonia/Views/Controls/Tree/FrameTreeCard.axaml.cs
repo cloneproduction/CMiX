@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 {
-    // The area of a card of the tree, under its rows: from the top of the header to the bottom of its last shown row.
+    // The area of a card of the tree, under its entries: from the top of the header to the bottom of its last shown entry.
     public partial class FrameTreeCard : UserControl
     {
         public const string DropTargetClass = ":droptarget";

@@ -51,8 +51,8 @@ namespace CMiX.Studio.Avalonia.Tests
             screen.Window.Click(screen.Window.CenterOf(screen.Window));
             if (openMenu)
             {
-                var row = screen.View.GetVisualDescendants().OfType<RowTree>().First();
-                screen.Window.RightClick(screen.Window.CenterOf(row));
+                var entry = screen.View.GetVisualDescendants().OfType<EntryTree>().First();
+                screen.Window.RightClick(screen.Window.CenterOf(entry));
                 Assert.True(screen.View.Menu?.IsOpen);
             }
             windows.Dispose();

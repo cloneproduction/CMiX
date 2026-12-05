@@ -7,10 +7,10 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Room under the rows lets the view stay where it was when a close takes rows away.
+    // Room under the entries lets the view stay where it was when a close takes entries away.
     internal sealed class TreeEndRoom : TreeBehavior
     {
-        private const int RowsInView = 3;
+        private const int EntriesInView = 3;
 
         protected override void OnWatch(ProjectTree tree) => Context.Scroller.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
 
@@ -20,12 +20,12 @@ namespace CMiX.Studio.Avalonia.Views
 
         public void SetEndRoom()
         {
-            var rows = Context.Rows;
+            var entries = Context.Entries;
             var scroller = Context.Scroller;
             var space = Context.EndRoomSpace;
-            var pitch = rows.Sizes.Pitch;
-            var content = rows.DesiredSize.Height;
-            var room = content > scroller.Viewport.Height + 0.5 ? Math.Max(0, scroller.Viewport.Height - RowsInView * pitch) : 0;
+            var pitch = entries.Sizes.Pitch;
+            var content = entries.DesiredSize.Height;
+            var room = content > scroller.Viewport.Height + 0.5 ? Math.Max(0, scroller.Viewport.Height - EntriesInView * pitch) : 0;
             if (Math.Abs(space.Height - room) > 0.5)
                 space.Height = room;
         }

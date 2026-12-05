@@ -27,7 +27,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             public ProjectTree Tree => ViewModel.ProjectTree;
             public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
             public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
-            public RowTree LayerItem => View.Rows.RowOf(LayerNode)!;
+            public EntryTree LayerItem => View.Entries.EntryOf(LayerNode)!;
             public ComboBox RightPicker => Right.FindControl<ComboBox>("picker")!;
             public object? Focused => Window.FocusManager!.GetFocusedElement();
         }
@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         // The tree on the left, the tabs on the right. One composition with one layer, and the layer is selected. With focusTree,
-        // the focus is on the layer row.
+        // the focus is on the layer entry.
         private Scene Show(bool focusTree = true)
         {
             var (_, window, viewModel) = TreeMainScreen.Show(windows, layers: 1);
@@ -138,9 +138,9 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.Same(screen.LayerItem, screen.Focused);
         }
 
-        // With no last focused control, the focus goes to the cursor row of the tree.
+        // With no last focused control, the focus goes to the cursor entry of the tree.
         [AvaloniaFact]
-        public void Press_CtrlOneIntoATreePanelNeverFocused_FocusesTheCursorRow()
+        public void Press_CtrlOneIntoATreePanelNeverFocused_FocusesTheCursorEntry()
         {
             var screen = Show(focusTree: false);
             screen.RightPicker.Focus();
@@ -172,7 +172,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void FocusTreeCommand_FocusInOtherPanel_FocusesTheCursorRow()
+        public void FocusTreeCommand_FocusInOtherPanel_FocusesTheCursorEntry()
         {
             var screen = Show(focusTree: false);
             screen.RightPicker.Focus();
@@ -187,7 +187,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
         // Tree.Focus has no default gesture. A gesture that the user sets works.
         [AvaloniaFact]
-        public void Press_GestureSetForTreeFocus_FocusesTheCursorRow()
+        public void Press_GestureSetForTreeFocus_FocusesTheCursorEntry()
         {
             var screen = Show(focusTree: false);
             screen.ViewModel.Shortcuts.Set("Tree.Focus", new KeyGesture(Key.T, KeyModifiers.Control));
@@ -200,7 +200,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Press_EscapeInOtherPanel_FocusesTheCursorRow()
+        public void Press_EscapeInOtherPanel_FocusesTheCursorEntry()
         {
             var screen = Show();
             screen.RightPicker.Focus();
@@ -279,7 +279,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Press_EscapeInTheTree_KeepsTheCursorRow()
+        public void Press_EscapeInTheTree_KeepsTheCursorEntry()
         {
             var screen = Show();
             var cursor = screen.Tree.CursorNode;
@@ -335,15 +335,15 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Assert.True(IsIn(screen.Right, screen.Focused), $"The focus is on {screen.Focused}.");
         }
 
-        // A toggle acts on its row only. The focus, the cursor and the selection stay on the layer row.
+        // A toggle acts on its entry only. The focus, the cursor and the selection stay on the layer entry.
         [AvaloniaFact]
-        public void Click_TheToggleOfARowWithoutTheFocus_KeepsTheCursorAndTheSelection()
+        public void Click_TheToggleOfAnEntryWithoutTheFocus_KeepsTheCursorAndTheSelection()
         {
             var screen = Show();
             screen.Tree.CursorNode = screen.LayerNode;
             Settle(screen.Window);
             var other = screen.Tree.CompositionNodes()[0];
-            var toggle = screen.View.Rows.RowOf(other)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
+            var toggle = screen.View.Entries.EntryOf(other)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
                 .First(button => button.Name == "visibilityToggle" && button.IsEffectivelyVisible);
             var before = toggle.IsChecked;
             var point = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), screen.Window)!.Value;
@@ -360,14 +360,14 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
         // A click on a toggle of the tree, with the focus in the other panel, keeps the cursor and the selection.
         [AvaloniaFact]
-        public void Click_TheToggleOfARowFromOtherPanel_KeepsTheCursorAndTheSelection()
+        public void Click_TheToggleOfAnEntryFromOtherPanel_KeepsTheCursorAndTheSelection()
         {
             var screen = Show();
             screen.Tree.CursorNode = screen.LayerNode;
             screen.RightPicker.Focus();
             Settle(screen.Window);
             var other = screen.Tree.CompositionNodes()[0];
-            var toggle = screen.View.Rows.RowOf(other)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
+            var toggle = screen.View.Entries.EntryOf(other)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
                 .First(button => button.Name == "visibilityToggle" && button.IsEffectivelyVisible);
             var point = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), screen.Window)!.Value;
 

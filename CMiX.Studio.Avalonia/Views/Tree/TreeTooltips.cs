@@ -11,14 +11,14 @@ using Avalonia.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The tooltip service of Avalonia does not open the tooltips of the rows in the running app,
-    // so the tree switches it off for its rows and does the same work here.
+    // The tooltip service of Avalonia does not open the tooltips of the entries in the running app,
+    // so the tree switches it off for its entries and does the same work here.
     internal sealed class TreeTooltips
     {
         internal const double WakeDistance = 4;
 
         private readonly DispatcherTimer timer = new();
-        private readonly Control rows;
+        private readonly Control entries;
         private Control? hovered;
         private Control? open;
         private TopLevel? keySource;
@@ -29,16 +29,16 @@ namespace CMiX.Studio.Avalonia.Views
 
         private bool isMuted;
 
-        public TreeTooltips(Control rows)
+        public TreeTooltips(Control entries)
         {
-            this.rows = rows;
-            ToolTip.SetServiceEnabled(rows, false);
-            rows.AddHandler(InputElement.PointerMovedEvent, OnMoved, RoutingStrategies.Bubble, handledEventsToo: true);
-            rows.AddHandler(InputElement.PointerPressedEvent, (_, _) => Hover(null), RoutingStrategies.Tunnel, handledEventsToo: true);
-            rows.PointerExited += (_, _) => Hover(null);
-            rows.AttachedToVisualTree += (_, _) => ListenToKeys(TopLevel.GetTopLevel(rows));
-            rows.DetachedFromVisualTree += (_, _) => ListenToKeys(null);
-            ListenToKeys(TopLevel.GetTopLevel(rows));
+            this.entries = entries;
+            ToolTip.SetServiceEnabled(entries, false);
+            entries.AddHandler(InputElement.PointerMovedEvent, OnMoved, RoutingStrategies.Bubble, handledEventsToo: true);
+            entries.AddHandler(InputElement.PointerPressedEvent, (_, _) => Hover(null), RoutingStrategies.Tunnel, handledEventsToo: true);
+            entries.PointerExited += (_, _) => Hover(null);
+            entries.AttachedToVisualTree += (_, _) => ListenToKeys(TopLevel.GetTopLevel(entries));
+            entries.DetachedFromVisualTree += (_, _) => ListenToKeys(null);
+            ListenToKeys(TopLevel.GetTopLevel(entries));
             timer.Tick += (_, _) => Show();
         }
 
@@ -71,7 +71,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private void OnMoved(object? sender, PointerEventArgs e)
         {
-            var point = e.GetPosition(rows);
+            var point = e.GetPosition(entries);
             lastPoint = point;
             if (isMuted)
             {

@@ -45,7 +45,7 @@ namespace CMiX.Studio.Avalonia.Tree.Layout
         }
 
         private static TreePlace PlaceOf(TreeEntry entry, double y, TreeSizes sizes) =>
-            new(entry.Key, y, sizes.RowHeight, TotalHeightOf(VisibleCountOf(entry), sizes), entry.Depth, entry.Depth * sizes.Indent, entry.Children.Count > 0);
+            new(entry.Key, y, sizes.EntryHeight, TotalHeightOf(VisibleCountOf(entry), sizes), entry.Depth, entry.Depth * sizes.Indent, entry.Children.Count > 0);
 
         private static int VisibleCountOf(TreeEntry entry) =>
             1 + (entry.IsExpanded ? entry.Children.Sum(VisibleCountOf) : 0);

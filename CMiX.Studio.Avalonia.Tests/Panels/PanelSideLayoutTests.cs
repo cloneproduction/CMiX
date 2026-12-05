@@ -270,7 +270,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             Assert.All(screen.Trees, tree =>
             {
-                var selected = tree.Rows.RealizedRows.Single(row => row.IsSelected);
+                var selected = tree.Entries.RealizedEntries.Single(entry => entry.IsSelected);
                 Assert.Same(screen.ViewModel.ProjectTree.SelectedNode, selected.DataContext);
             });
         }
@@ -359,9 +359,9 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
 
             var tree = Assert.Single(screen.Trees);
             var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
-            var row = tree.Rows.RowOf(layerNode)!;
+            var entry = tree.Entries.EntryOf(layerNode)!;
             Support.TreeTestScreen.Settle(screen.Window);
-            var point = row.TranslatePoint(new Point(row.Bounds.Width * 0.5, row.Bounds.Height / 2), screen.Window)!.Value;
+            var point = entry.TranslatePoint(new Point(entry.Bounds.Width * 0.5, entry.Bounds.Height / 2), screen.Window)!.Value;
             screen.Window.MouseDown(point, MouseButton.Left);
             screen.Window.MouseUp(point, MouseButton.Left);
             TestServiceProviderFactory.Pump();
@@ -377,9 +377,9 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Pick(screen, left: false, PanelChoice.Tree);
             var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
             var tree = screen.Trees[1];
-            var row = tree.Rows.RowOf(layerNode)!;
+            var entry = tree.Entries.EntryOf(layerNode)!;
             Support.TreeTestScreen.Settle(screen.Window);
-            var point = row.TranslatePoint(new Point(row.Bounds.Width * 0.5, row.Bounds.Height / 2), screen.Window)!.Value;
+            var point = entry.TranslatePoint(new Point(entry.Bounds.Width * 0.5, entry.Bounds.Height / 2), screen.Window)!.Value;
 
             screen.Window.MouseDown(point, MouseButton.Left);
             screen.Window.MouseUp(point, MouseButton.Left);

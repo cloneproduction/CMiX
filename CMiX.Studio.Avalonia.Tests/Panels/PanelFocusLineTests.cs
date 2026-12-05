@@ -42,7 +42,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             Dispatcher.UIThread.RunJobs();
         }
 
-        // The tree on the left, the tabs on the right. One composition with one layer. The focus is on the layer row.
+        // The tree on the left, the tabs on the right. One composition with one layer. The focus is on the layer entry.
         private Scene Show()
         {
             var (_, window, viewModel) = TreeMainScreen.Show(windows, layers: 1);
@@ -51,7 +51,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             screen = new Scene(window, viewModel, hosts[0], hosts[1]);
             screen.Tree.SelectedNode = screen.LayerNode;
             Settle(window);
-            screen.View.Rows.RowOf(screen.LayerNode)!.Focus();
+            screen.View.Entries.EntryOf(screen.LayerNode)!.Focus();
             Settle(window);
             return screen;
         }

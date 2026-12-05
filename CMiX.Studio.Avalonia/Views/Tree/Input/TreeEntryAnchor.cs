@@ -6,12 +6,12 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The places of a row where a popup opens.
-    internal static class TreeRowAnchor
+    // The places of an entry where a popup opens.
+    internal static class TreeEntryAnchor
     {
-        public static Point? CenterOf(RowTree row, Visual relativeTo)
+        public static Point? CenterOf(EntryTree entry, Visual relativeTo)
         {
-            var content = row.IndentedContent;
+            var content = entry.IndentedContent;
             return content.TranslatePoint(new Point(content.Bounds.Width / 2, content.Bounds.Height / 2), relativeTo);
         }
     }

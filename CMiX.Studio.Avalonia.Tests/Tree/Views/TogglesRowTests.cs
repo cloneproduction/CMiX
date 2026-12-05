@@ -22,7 +22,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // The toggles of a row of the tree show the right buttons for each kind of row, and the buttons change the model.
+    // The toggles of an entry of the tree show the right buttons for each kind of entry, and the buttons change the model.
     public class TogglesRowTests : IDisposable
     {
         private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -47,7 +47,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private TreeNode Entity => scene.Group<EntitiesGroup>(0).Children[0];
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(TreeKeys.Of(node)));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(TreeKeys.Of(node)));
 
         private static IReadOnlyList<ToggleLook> LookOf(TogglesRow toggles) =>
             toggles.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible)
@@ -79,38 +79,38 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == name && toggle.IsEffectivelyVisible);
 
         [AvaloniaFact]
-        public void Toggles_OfAComposableRow_AreTheSoloTheMaskTheEyeAndTheFiltersWhenItHasAFilter()
+        public void Toggles_OfAComposableEntry_AreTheSoloTheMaskTheEyeAndTheFiltersWhenItHasAFilter()
         {
-            Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(RowOf(scene.NodeA).Toggles));
-            Assert.Equal(new[] { "filtersToggle", "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(RowOf(Layer).Toggles));
+            Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(EntryOf(scene.NodeA).Toggles));
+            Assert.Equal(new[] { "filtersToggle", "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(EntryOf(Layer).Toggles));
         }
 
         [AvaloniaFact]
-        public void Click_TheFiltersToggleOfALayer_SetsHiddenOfTheFiltersAndTheEyeOfTheFiltersRowShowsIt()
+        public void Click_TheFiltersToggleOfALayer_SetsHiddenOfTheFiltersAndTheEyeOfTheFiltersEntryShowsIt()
         {
             Layer.IsExpanded = true;
             window.Settle();
-            var filtersRow = scene.Group<FiltersGroup>(0);
+            var filtersEntry = scene.Group<FiltersGroup>(0);
 
-            window.Click(ToggleNamed(RowOf(Layer).Toggles, "filtersToggle"));
+            window.Click(ToggleNamed(EntryOf(Layer).Toggles, "filtersToggle"));
 
             Assert.True(scene.Layer.TextureModifierManager.Hidden.Value);
-            Assert.True(ToggleNamed(RowOf(filtersRow).Toggles, "groupHideToggle").IsChecked);
+            Assert.True(ToggleNamed(EntryOf(filtersEntry).Toggles, "groupHideToggle").IsChecked);
 
-            window.Click(ToggleNamed(RowOf(filtersRow).Toggles, "groupHideToggle"));
+            window.Click(ToggleNamed(EntryOf(filtersEntry).Toggles, "groupHideToggle"));
 
             Assert.False(scene.Layer.TextureModifierManager.Hidden.Value);
-            Assert.False(ToggleNamed(RowOf(Layer).Toggles, "filtersToggle").IsChecked);
+            Assert.False(ToggleNamed(EntryOf(Layer).Toggles, "filtersToggle").IsChecked);
         }
 
         [AvaloniaFact]
         public void Toggles_OfALayerWithItsFiltersOnAndOff_ShowTheFilterColorThenTheDimIcon()
         {
-            var on = LookOf(RowOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
+            var on = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
 
             scene.Layer.TextureModifierManager.Hidden.Value = true;
             window.Settle();
-            var off = LookOf(RowOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
+            var off = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
 
             Assert.Equal("Filter", on.IconKey);
             Assert.Equal(Token("CategoryFilterBrush"), on.Icon);
@@ -120,20 +120,20 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Toggles_OfAnItemRow_AreTheSoloAndTheEye()
+        public void Toggles_OfAnItemEntry_AreTheSoloAndTheEye()
         {
             Layer.IsExpanded = true;
             window.Settle();
 
-            Assert.Equal(new[] { "soloToggle", "visibilityToggle" }, NamesOf(RowOf(Entity).Toggles));
+            Assert.Equal(new[] { "soloToggle", "visibilityToggle" }, NamesOf(EntryOf(Entity).Toggles));
         }
 
         [AvaloniaFact]
         public void Arrange_TheTogglesOfALayerAndOfAGroup_PutTheEyesInOneColumn()
         {
-            var layerEye = ToggleNamed(RowOf(Layer).Toggles, "visibilityToggle");
-            var groupEye = ToggleNamed(RowOf(Scene.LayersOf(scene.NodeA)).Toggles, "groupHideToggle");
-            var toggles = RowOf(Layer).Toggles;
+            var layerEye = ToggleNamed(EntryOf(Layer).Toggles, "visibilityToggle");
+            var groupEye = ToggleNamed(EntryOf(Scene.LayersOf(scene.NodeA)).Toggles, "groupHideToggle");
+            var toggles = EntryOf(Layer).Toggles;
             var filters = ToggleNamed(toggles, "filtersToggle");
             var solo = ToggleNamed(toggles, "soloToggle");
             var size = (double)Application.Current!.FindResource("ControlHeightXS")!;
@@ -147,41 +147,41 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void Toggles_OfASoloedRow_ShowTheSoloCheckedOnTheSoloFill()
+        public void Toggles_OfASoloedEntry_ShowTheSoloCheckedOnTheSoloFill()
         {
             scene.Layer.PrefabService.Solo.Value = true;
             window.Settle();
 
-            var solo = ToggleNamed(RowOf(Layer).Toggles, "soloToggle");
+            var solo = ToggleNamed(EntryOf(Layer).Toggles, "soloToggle");
             var fill = solo.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "border");
             Assert.True(solo.IsChecked);
             Assert.Equal(Token("SoloOnBrush"), ColorOf(fill.Background));
         }
 
         [AvaloniaFact]
-        public void Toggles_OfAGroupRow_AreTheHideButtonOnly()
+        public void Toggles_OfAGroupEntry_AreTheHideButtonOnly()
         {
-            Assert.Equal(new[] { "groupHideToggle" }, NamesOf(RowOf(Scene.LayersOf(scene.NodeA)).Toggles));
+            Assert.Equal(new[] { "groupHideToggle" }, NamesOf(EntryOf(Scene.LayersOf(scene.NodeA)).Toggles));
         }
 
         [AvaloniaFact]
-        public void Toggles_OfAHiddenRow_ShowTheEyeChecked()
+        public void Toggles_OfAHiddenEntry_ShowTheEyeChecked()
         {
             scene.Layer.PrefabService.Visibility.Value = true;
             window.Settle();
 
-            Assert.True(ToggleNamed(RowOf(Layer).Toggles, "visibilityToggle").IsChecked);
+            Assert.True(ToggleNamed(EntryOf(Layer).Toggles, "visibilityToggle").IsChecked);
         }
 
         [AvaloniaFact]
         public void Toggles_UnderAHiddenParent_ShowTheEyeDimmed()
         {
-            var before = LookOf(RowOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
+            var before = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
 
             scene.A.PrefabService.Visibility.Value = true;
             window.Settle();
 
-            var after = LookOf(RowOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
+            var after = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
             Assert.True(Layer.IsUnderHiddenParent);
             Assert.Equal((double)Application.Current!.FindResource("OpacityIconAction")!, before);
             Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, after);
@@ -192,22 +192,22 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             scene.A.PrefabService.Visibility.Value = true;
             window.Settle();
-            var eye = ToggleNamed(RowOf(Layer).Toggles, "visibilityToggle");
+            var eye = ToggleNamed(EntryOf(Layer).Toggles, "visibilityToggle");
 
             window.MouseMove(eye.TranslatePoint(new Point(4, 4), window)!.Value);
             window.Settle();
 
             Assert.True(eye.IsPointerOver);
-            Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, LookOf(eye, RowOf(Layer).Toggles).Opacity);
+            Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, LookOf(eye, EntryOf(Layer).Toggles).Opacity);
         }
 
         [AvaloniaFact]
-        public void Toggles_OfAMaskedRow_ShowTheMaskChecked()
+        public void Toggles_OfAMaskedEntry_ShowTheMaskChecked()
         {
             scene.Layer.Mask.IsMask.Value = true;
             window.Settle();
 
-            Assert.True(ToggleNamed(RowOf(Layer).Toggles, "maskToggle").IsChecked);
+            Assert.True(ToggleNamed(EntryOf(Layer).Toggles, "maskToggle").IsChecked);
         }
 
         [AvaloniaTheory]
@@ -219,9 +219,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var before = ValueOf(name);
 
-            window.Click(ToggleNamed(RowOf(Layer).Toggles, name));
+            window.Click(ToggleNamed(EntryOf(Layer).Toggles, name));
             var after = ValueOf(name);
-            window.Click(ToggleNamed(RowOf(Layer).Toggles, name));
+            window.Click(ToggleNamed(EntryOf(Layer).Toggles, name));
 
             Assert.NotEqual(before, after);
             Assert.Equal(before, ValueOf(name));
@@ -233,9 +233,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var group = Scene.LayersOf(scene.NodeA);
             var before = group.Group!.Manager.Hidden.Value;
 
-            window.Click(ToggleNamed(RowOf(group).Toggles, "groupHideToggle"));
+            window.Click(ToggleNamed(EntryOf(group).Toggles, "groupHideToggle"));
             var after = group.Group.Manager.Hidden.Value;
-            window.Click(ToggleNamed(RowOf(group).Toggles, "groupHideToggle"));
+            window.Click(ToggleNamed(EntryOf(group).Toggles, "groupHideToggle"));
 
             Assert.NotEqual(before, after);
             Assert.Equal(before, group.Group.Manager.Hidden.Value);

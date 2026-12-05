@@ -55,7 +55,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private TreeNode Entity => Entities.Children[0];
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(newView!.Rows.RowOf(node));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(newView!.Entries.EntryOf(node));
 
         private IInputElement? Focused() => window!.FocusManager!.GetFocusedElement();
 
@@ -112,7 +112,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void Press_AKey_GivesTheCursorTheSelectionAndTheOpenEntries(Start start, PhysicalKey key, Entry cursor, Entry selected, Entry inspected, bool entitiesOpen)
         {
             Begin(start);
-            RowOf(Tree.CursorNode!).Focus();
+            EntryOf(Tree.CursorNode!).Focus();
             window!.Settle();
 
             window!.Press(key);
@@ -128,27 +128,27 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void Press_AKey_LeavesTheFocusOnTheCursorEntry()
         {
             Begin(Start.OpenEntities);
-            RowOf(Entities).Focus();
+            EntryOf(Entities).Focus();
             window!.Settle();
 
             window!.Press(PhysicalKey.ArrowDown);
 
             Assert.Same(Entity, Tree.CursorNode);
-            Assert.Same(RowOf(Entity), Focused());
+            Assert.Same(EntryOf(Entity), Focused());
         }
 
         [AvaloniaFact]
         public void Press_End_PutsTheCursorOnTheLastShownEntry()
         {
             Begin(Start.OpenEntities);
-            RowOf(Entities).Focus();
+            EntryOf(Entities).Focus();
             window!.Settle();
 
             window!.Press(PhysicalKey.End);
 
             var last = TreeSnapshot.Of(Tree.Roots).VisibleEntries()[^1].Node;
             Assert.Same(last, Tree.CursorNode);
-            Assert.NotNull(newView!.Rows.RowOf(last!));
+            Assert.NotNull(newView!.Entries.EntryOf(last!));
         }
 
         // The tree does not show the empty lists of an entry. So the cursor never goes to an entry that the tree does not show.
@@ -157,7 +157,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             Begin(Start.OpenEntities);
             var shown = TreeSnapshot.Of(Tree.Roots).VisibleEntries().Select(entry => entry.Node).ToArray();
-            RowOf(Entities).Focus();
+            EntryOf(Entities).Focus();
             window!.Settle();
 
             for (var i = 0; i < shown.Length; i++)
@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void Press_RightOnAnEntryWithNoShownEntry_OpensTheAddPanelBesideIt()
         {
             Begin(Start.FirstEntity);
-            RowOf(Entity).Focus();
+            EntryOf(Entity).Focus();
             window!.Settle();
 
             window!.Press(PhysicalKey.ArrowRight);
@@ -185,7 +185,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             Begin(Start.OpenEntities);
             Tree.SearchText = "Entity";
-            RowOf(Entities).Focus();
+            EntryOf(Entities).Focus();
             window!.Settle();
             Assert.True(Tree.IsSearchActive);
 
@@ -210,7 +210,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             tree.SelectedNode = tree.CompositionNodes()[0].Children[0].Children[0];
             window.Settle();
-            view.Rows.RowOf(tree.CompositionNodes()[0].Children[0].Children[0])!.Focus();
+            view.Entries.EntryOf(tree.CompositionNodes()[0].Children[0].Children[0])!.Focus();
             window.Settle();
             undo.Clear();
             return new LayersScreen(view, tree, undo, composition);
@@ -257,12 +257,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.Empty(layers.View.KeyBindings);
 
             window!.Press(PhysicalKey.Escape);
-            layers.View.Rows.RowOf(layers.Tree.CompositionNodes()[0].Children[0].Children[0])!.Focus();
+            layers.View.Entries.EntryOf(layers.Tree.CompositionNodes()[0].Children[0].Children[0])!.Focus();
             window!.Settle();
             Assert.Equal(2, layers.View.KeyBindings.Count);
         }
 
-        private static bool InTree(IInputElement? element, PanelProjectTree view) => element is Visual visual && view.Rows.GetVisualDescendants().Contains(visual);
+        private static bool InTree(IInputElement? element, PanelProjectTree view) => element is Visual visual && view.Entries.GetVisualDescendants().Contains(visual);
 
         [AvaloniaFact]
         public void ShiftTab_FromOutsideTheTree_ComesBackToTheTreeInOneStep()
@@ -273,7 +273,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
             window!.Press(PhysicalKey.Tab, RawInputModifiers.Shift);
 
-            Assert.IsType<RowTree>(window.FocusManager!.GetFocusedElement());
+            Assert.IsType<EntryTree>(window.FocusManager!.GetFocusedElement());
         }
 
         // The main window with one composition with three layers. The first layer is selected, and its entry has the focus.
@@ -284,7 +284,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             window = screen.Window;
             screen.Tree.SelectedNode = screen.LayerNode(0);
             screen.Window.Settle();
-            screen.View.Rows.RowOf(screen.LayerNode(0))!.Focus();
+            screen.View.Entries.EntryOf(screen.LayerNode(0))!.Focus();
             screen.Window.Settle();
             Assert.True(screen.View.IsKeyboardFocusWithin);
             Assert.True(screen.View.IsActiveView);
@@ -329,7 +329,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             screen.Window.Press(PhysicalKey.ArrowDown, RawInputModifiers.Alt);
 
             Assert.Same(first, screen.Layers[1]);
-            Assert.Same(screen.View.Rows.RowOf(screen.Tree.SelectedNode!), screen.Window.FocusManager!.GetFocusedElement());
+            Assert.Same(screen.View.Entries.EntryOf(screen.Tree.SelectedNode!), screen.Window.FocusManager!.GetFocusedElement());
         }
 
         [AvaloniaFact]

@@ -11,12 +11,12 @@ using CMiX.Studio.Avalonia.Views.Controls.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // Brings a row into view. The rows have known places, so a reveal needs no frame hold.
-    internal sealed class TreeRowReveal : TreeBehavior
+    // Brings an entry into view. The entries have known places, so a reveal needs no frame hold.
+    internal sealed class TreeEntryReveal : TreeBehavior
     {
         private ProjectTree? tree;
 
-        // A selection by a program or a peer shows its row.
+        // A selection by a program or a peer shows its entry.
         protected override void OnWatch(ProjectTree watched)
         {
             tree = watched;
@@ -30,49 +30,49 @@ namespace CMiX.Studio.Avalonia.Views
             tree = null;
         }
 
-        public void RevealRow(TreeNode node) => ShownRowOf(node);
+        public void RevealEntry(TreeNode node) => ShownEntryOf(node);
 
-        // A row under a closed card is not shown, so it gives null.
-        public RowTree? ShownRowOf(TreeNode node)
+        // An entry under a closed card is not shown, so it gives null.
+        public EntryTree? ShownEntryOf(TreeNode node)
         {
-            var rows = Context.Rows;
-            rows.ApplyTreeChanges();
-            if (rows.RowOf(node) is not { } row)
+            var entries = Context.Entries;
+            entries.ApplyTreeChanges();
+            if (entries.EntryOf(node) is not { } entry)
                 return null;
 
-            row.BringIntoView();
-            rows.UpdateLayout();
-            return row;
+            entry.BringIntoView();
+            entries.UpdateLayout();
+            return entry;
         }
 
-        // During a drag the rows show a candidate, so the place comes from its layout and not from a row control.
+        // During a drag the entries show a candidate, so the place comes from its layout and not from an entry control.
         public void RevealPlace(TreePlace place)
         {
             var scroller = Context.Scroller;
             scroller.UpdateLayout();
-            var top = Context.Rows.Bounds.Y + place.Y;
+            var top = Context.Entries.Bounds.Y + place.Y;
             var offset = scroller.Offset.Y;
             var height = scroller.Viewport.Height;
-            var target = top < offset ? top : top + place.RowHeight > offset + height ? top + place.RowHeight - height : offset;
+            var target = top < offset ? top : top + place.EntryHeight > offset + height ? top + place.EntryHeight - height : offset;
             Context.ScrollTo(target);
         }
 
         // The parents open first, so the reveal runs after the rebuild.
-        public void RevealRowToMiddle(TreeNode node) => Context.Lifetime.Post(() => BringRowToMiddle(node), DispatcherPriority.Loaded);
+        public void RevealEntryToMiddle(TreeNode node) => Context.Lifetime.Post(() => BringEntryToMiddle(node), DispatcherPriority.Loaded);
 
-        private void BringRowToMiddle(TreeNode node)
+        private void BringEntryToMiddle(TreeNode node)
         {
-            var rows = Context.Rows;
+            var entries = Context.Entries;
             var scroller = Context.Scroller;
-            rows.ApplyTreeChanges();
-            if (rows.RowOf(node) is not { Place: { } place } row)
+            entries.ApplyTreeChanges();
+            if (entries.EntryOf(node) is not { Place: { } place } entry)
                 return;
 
             if (Context.Owner.IsKeyboardFocusWithin)
-                row.Focus(NavigationMethod.Tab);
+                entry.Focus(NavigationMethod.Tab);
 
             scroller.UpdateLayout();
-            var middle = rows.Bounds.Y + place.Y + place.RowHeight / 2 - scroller.Viewport.Height / 2;
+            var middle = entries.Bounds.Y + place.Y + place.EntryHeight / 2 - scroller.Viewport.Height / 2;
             Context.ScrollTo(middle);
         }
 
@@ -81,7 +81,7 @@ namespace CMiX.Studio.Avalonia.Views
             if (e.PropertyName != nameof(ProjectTree.SelectedNode) || tree?.SelectedNode is not { } node || !tree.RevealsSelection)
                 return;
 
-            Context.Lifetime.Post(() => RevealRow(node), DispatcherPriority.Loaded);
+            Context.Lifetime.Post(() => RevealEntry(node), DispatcherPriority.Loaded);
         }
     }
 }

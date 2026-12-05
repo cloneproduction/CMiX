@@ -54,10 +54,10 @@ namespace CMiX.Studio.Avalonia.Views
             pointerY = null;
         }
 
-        // Three rows for each step of the wheel.
+        // Three entries for each step of the wheel.
         public void ScrollByWheel(int steps)
         {
-            Context.ScrollTo(Scroller.Offset.Y - steps * 3 * Context.Rows.Sizes.Pitch);
+            Context.ScrollTo(Scroller.Offset.Y - steps * 3 * Context.Entries.Sizes.Pitch);
         }
 
         private void OnTick(object? sender, EventArgs e) => ScrollStep();

@@ -82,7 +82,7 @@ namespace CMiX.Studio.Avalonia.Views
                     // Tree.Expand goes on to the key binding.
                     break;
                 default:
-                    // Another key would change the rows under the grab.
+                    // Another key would change the entries under the grab.
                     e.Handled = true;
                     break;
             }

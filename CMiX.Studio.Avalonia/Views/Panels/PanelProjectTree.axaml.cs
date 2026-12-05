@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Views.Panels
     // The screen hub of the tree. Its behaviors do the work. It gives them the context and attaches its hooks to the tree while the view is in the visual tree.
     public partial class PanelProjectTree : UserControl
     {
-        // While a row drag or a grab runs, the view has this class.
+        // While an entry drag or a grab runs, the view has this class.
         public const string DraggingClass = "dragging";
 
         private readonly TreeViewHooks hooks;
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Views.Panels
 
         private void CancelDrag()
         {
-            Context.Part<TreeRowDrag>().Cancel();
+            Context.Part<TreeEntryDrag>().Cancel();
             Context.Part<TreeGrab>().Cancel();
         }
 
@@ -69,13 +69,13 @@ namespace CMiX.Studio.Avalonia.Views.Panels
 
         internal TreeViewState State => Context.State;
 
-        internal PanelTreeRows Rows => rows;
+        internal PanelTreeEntries Entries => entries;
 
         internal ScrollViewer Scroller => scroller;
 
         internal Control EndRoomSpace => endRoomSpace;
 
-        internal TreeTooltips Tooltips => Context.Part<TreeRowTooltips>().Tooltips;
+        internal TreeTooltips Tooltips => Context.Part<TreeEntryTooltips>().Tooltips;
 
         internal PanelAdd MenuAddPanel => Context.PanelAdd;
 
@@ -85,7 +85,7 @@ namespace CMiX.Studio.Avalonia.Views.Panels
 
         internal TextBlock DragNote => dragNote;
 
-        internal TreeRowDrag RowDrag => Context.Part<TreeRowDrag>();
+        internal TreeEntryDrag EntryDrag => Context.Part<TreeEntryDrag>();
 
         internal TreeGrab Grab => Context.Part<TreeGrab>();
 

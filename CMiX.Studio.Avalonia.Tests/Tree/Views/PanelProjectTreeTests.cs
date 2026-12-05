@@ -24,7 +24,7 @@ using Echo = CMiX.Core.Texturing.Filters.Echo;
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
     // The tree in the side panels: attach and detach, and the active view of two views. One request of the tree has one answer:
-    // the active view answers it (ProjectTree.IsActiveView: the view with the focus in its rows, else the view with the focus in its
+    // the active view answers it (ProjectTree.IsActiveView: the view with the focus in its entries, else the view with the focus in its
     // side panel, else the view under the pointer, else the first view).
     public class PanelProjectTreeTests : IDisposable
     {
@@ -107,16 +107,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private static PanelProjectTree Pick(PanelProjectTree first, PanelProjectTree second, int index) => index == 0 ? first : second;
 
-        // The focus goes to a row of the view, so the view is the active view.
+        // The focus goes to an entry of the view, so the view is the active view.
         private void FocusView(PanelProjectTree view, TreeNode node)
         {
-            Assert.True(view.Rows.RowOf(node)!.Focus(NavigationMethod.Tab));
+            Assert.True(view.Entries.EntryOf(node)!.Focus(NavigationMethod.Tab));
             Dispatcher.UIThread.RunJobs();
             Assert.True(view.IsActiveView);
         }
 
         private static TextBoxEditable NameBoxOf(PanelProjectTree view, TreeNode node) =>
-            view.Rows.RowOf(node)!.GetVisualDescendants().OfType<TextBoxEditable>().First();
+            view.Entries.EntryOf(node)!.GetVisualDescendants().OfType<TextBoxEditable>().First();
 
         [AvaloniaTheory]
         [InlineData(0)]
@@ -171,7 +171,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         [AvaloniaTheory]
         [InlineData(0)]
         [InlineData(1)]
-        public void RenameRequested_TwoViews_EditsTheRowOfTheActiveViewOnly(int active)
+        public void RenameRequested_TwoViews_EditsTheEntryOfTheActiveViewOnly(int active)
         {
             var scene = CreateScene();
             var (first, second) = Show(scene);
@@ -201,10 +201,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Assert.False(second.IsKeyboardFocusWithin);
         }
 
-        // The target row is out of view in the short first view. A view that answers the request brings the target row into view, so
+        // The target entry is out of view in the short first view. A view that answers the request brings the target entry into view, so
         // the first view must not scroll.
         [AvaloniaFact]
-        public void CollapseOthersRequested_TwoViews_OnlyTheActiveViewMovesItsRows()
+        public void CollapseOthersRequested_TwoViews_OnlyTheActiveViewMovesItsEntries()
         {
             var scene = CreateScene([12], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
             for (var i = 1; i < 12; i++)
@@ -243,7 +243,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(mainWindow);
             Assert.Equal(2, hosts.Count);
             var view = hosts[active].GetVisualDescendants().OfType<PanelProjectTree>().Single();
-            Assert.True(view.Rows.RowOf(viewModel.ProjectTree.Roots[0])!.Focus(NavigationMethod.Tab));
+            Assert.True(view.Entries.EntryOf(viewModel.ProjectTree.Roots[0])!.Focus(NavigationMethod.Tab));
             Dispatcher.UIThread.RunJobs();
 
             viewModel.ProjectTree.FocusSearch();
@@ -266,8 +266,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var hosts = TestServiceProviderFactory.SidePanelsFromLeftToRight(mainWindow);
             Assert.Equal(2, hosts.Count);
             var firstView = ViewOf(hosts[0]);
-            var row = firstView.Rows.RowOf(viewModel.ProjectTree.Roots[0])!;
-            mainWindow.MouseMove(row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), mainWindow)!.Value);
+            var entry = firstView.Entries.EntryOf(viewModel.ProjectTree.Roots[0])!;
+            mainWindow.MouseMove(entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), mainWindow)!.Value);
             Dispatcher.UIThread.RunJobs();
             Assert.True(firstView.IsPointerOver);
             BoxOf(hosts[1]).Field.FocusInput();
@@ -281,7 +281,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         private static TextBoxSearchTree BoxOf(PanelSide host) => host.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
 
         [AvaloniaFact]
-        public void FocusTree_FocusInTheTextBoxSearchTreeOfTheSecondPanel_FocusesTheRowsOfTheSecondPanelOnly()
+        public void FocusTree_FocusInTheTextBoxSearchTreeOfTheSecondPanel_FocusesTheEntriesOfTheSecondPanelOnly()
         {
             var (_, hosts, viewModel) = ShowFocusInSecondTextBoxSearchTree();
 
@@ -310,7 +310,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var scene = CreateScene();
             var (first, second) = Show(scene);
             var panel = (Panel)second.Parent!;
-            Assert.True(first.Rows.RowOf(scene.Tree.Roots[0])!.Focus(NavigationMethod.Tab));
+            Assert.True(first.Entries.EntryOf(scene.Tree.Roots[0])!.Focus(NavigationMethod.Tab));
             Dispatcher.UIThread.RunJobs();
             Assert.True(scene.Tree.Views.IsTreeFocused());
 

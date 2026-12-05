@@ -74,7 +74,7 @@ namespace CMiX.Studio.Avalonia.Tree.Move
         private TreePlace PlaceAt(TreeEntryKey key, int index, int depth)
         {
             var sizes = tree.Sizes;
-            return new TreePlace(key, index * sizes.Pitch, sizes.RowHeight, sizes.Pitch - sizes.Gap, depth, depth * sizes.Indent, Pressed.Children.Count > 0);
+            return new TreePlace(key, index * sizes.Pitch, sizes.EntryHeight, sizes.Pitch - sizes.Gap, depth, depth * sizes.Indent, Pressed.Children.Count > 0);
         }
 
         // The visible index of a kept entry of the live tree, -1 for the root. Null when a closed entry hides it.

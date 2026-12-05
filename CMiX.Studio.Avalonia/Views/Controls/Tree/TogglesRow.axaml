@@ -7,12 +7,12 @@
     xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds">
 
-    <!-- The toggles of a row of the tree, inside the colored row, at its right end. The DataContext is the tree node.
-         The slots are TogglesComposable of the row size, with no fill: the icons show on the color of the row. The column has the width of the spaces and all the slots (TreeToggleWidth),
-         so the icons of all rows line up. A new toggle is a new slot and a wider column. -->
-    <!-- A row under a hidden parent, a list or an item (see TreeNode.IsUnderHiddenParent): its visibility toggles look as if they were disabled. They still work. -->
+    <!-- The toggles of an entry of the tree, inside the colored entry, at its right end. The DataContext is the tree node.
+         The slots are TogglesComposable of the entry size, with no fill: the icons show on the color of the entry. The column has the width of the spaces and all the slots (TreeToggleWidth),
+         so the icons of all entries line up. A new toggle is a new slot and a wider column. -->
+    <!-- An entry under a hidden parent, a list or an item (see TreeNode.IsUnderHiddenParent): its visibility toggles look as if they were disabled. They still work. -->
     <UserControl.Styles>
-        <!-- The toggles of a row have the colour of the text of the row. -->
+        <!-- The toggles of an entry have the colour of the text of the entry. -->
         <Style Selector="ToggleButton">
             <Setter Property="Kinds:TreeEntryBrush.Role" Value="Text" />
         </Style>
@@ -27,14 +27,14 @@
         Orientation="Horizontal"
         Spacing="{DynamicResource SpacingIcons}">
 
-        <!-- It has no width: with the space between the children, it makes the space between the colored row and the first square. -->
+        <!-- It has no width: with the space between the children, it makes the space between the colored entry and the first square. -->
         <Border Width="0" />
 
         <Panel>
 
             <Composable:TogglesComposable DataContext="{Binding Item}" />
 
-            <!-- The hide button of a group row (Entities, Filters, Cameras and so on): it hides the whole list, and what is in it, in the engine. It is in
+            <!-- The hide button of a group entry (Entities, Filters, Cameras and so on): it hides the whole list, and what is in it, in the engine. It is in
                  the place of the visibility of an item. The items keep their own visibility, so showing the list again brings back what was shown. -->
             <Border
                 Width="{DynamicResource ControlHeightXS}"

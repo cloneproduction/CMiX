@@ -8,10 +8,10 @@ namespace CMiX.Studio.Avalonia.Views
     {
         // A card area is one step higher for each level of depth, so an inner area draws over its outer area.
         public const int CardArea = 1;
-        public const int Row = 1000;
-        // The cursor row draws over the row above it, so its frame covers the shared line.
-        public const int CursorRow = 1001;
+        public const int Entry = 1000;
+        // The cursor entry draws over the entry above it, so its frame covers the shared line.
+        public const int CursorEntry = 1001;
         public const int DropOutline = 1003;
-        public const int DraggedRow = 1004;
+        public const int DraggedEntry = 1004;
     }
 }

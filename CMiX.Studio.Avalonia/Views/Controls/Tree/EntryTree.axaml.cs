@@ -19,7 +19,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 {
-    public partial class RowTree : UserControl
+    public partial class EntryTree : UserControl
     {
         public const string CardClass = ":card";
         public const string SelectedClass = ":selected";
@@ -28,32 +28,32 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
         public const string DraggedClass = ":dragged";
         public const string FlashClass = ":flash";
 
-        public static RowTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<RowTree>(includeSelf: true);
+        public static EntryTree? Of(object? source) => (source as Visual)?.FindAncestorOfType<EntryTree>(includeSelf: true);
 
         public static readonly StyledProperty<TreePlace?> PlaceProperty =
-            AvaloniaProperty.Register<RowTree, TreePlace?>(nameof(Place));
+            AvaloniaProperty.Register<EntryTree, TreePlace?>(nameof(Place));
 
         public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<RowTree, string?>(nameof(IconKey));
+            AvaloniaProperty.Register<EntryTree, string?>(nameof(IconKey));
 
         // TreeEntryBrush reads IsSelected and ItemCount.
         public static readonly StyledProperty<bool> IsSelectedProperty =
-            AvaloniaProperty.Register<RowTree, bool>(nameof(IsSelected));
+            AvaloniaProperty.Register<EntryTree, bool>(nameof(IsSelected));
 
         public static readonly StyledProperty<int> ItemCountProperty =
-            AvaloniaProperty.Register<RowTree, int>(nameof(ItemCount));
+            AvaloniaProperty.Register<EntryTree, int>(nameof(ItemCount));
 
         public static readonly StyledProperty<Thickness> IndentPaddingProperty =
-            AvaloniaProperty.Register<RowTree, Thickness>(nameof(IndentPadding));
+            AvaloniaProperty.Register<EntryTree, Thickness>(nameof(IndentPadding));
 
         public static readonly StyledProperty<IBrush?> IconForegroundProperty =
-            AvaloniaProperty.Register<RowTree, IBrush?>(nameof(IconForeground));
+            AvaloniaProperty.Register<EntryTree, IBrush?>(nameof(IconForeground));
 
-        public RowTree()
+        public EntryTree()
         {
             InitializeComponent();
-            Tapped += OnRowTapped;
-            DoubleTapped += OnRowDoubleTapped;
+            Tapped += OnEntryTapped;
+            DoubleTapped += OnEntryDoubleTapped;
         }
 
         public TreePlace? Place
@@ -101,7 +101,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 
         internal Border Band => band;
 
-        // The box of the row, inside the half gaps above and below it.
+        // The box of the entry, inside the half gaps above and below it.
         internal Panel Box => box;
 
         internal Control IndentedContent => content;
@@ -148,7 +148,7 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
             PseudoClasses.Set(DraggedClass, light == TreeEntryLight.Dragged);
         }
 
-        // A dropped row flashes once in the accent colour.
+        // A dropped entry flashes once in the accent colour.
         public void Flash()
         {
             PseudoClasses.Set(FlashClass, true);
@@ -159,9 +159,9 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
 
         internal EntryPart PressPartOf(object? source) => content.PartOf(source);
 
-        // A click on the disclosure opens or closes the row.
-        // Avalonia sends the second click of a double click as a double tap and not as a tap, so a double click on the disclosure opens or closes the row once.
-        private void OnRowTapped(object? sender, TappedEventArgs e)
+        // A click on the disclosure opens or closes the entry.
+        // Avalonia sends the second click of a double click as a double tap and not as a tap, so a double click on the disclosure opens or closes the entry once.
+        private void OnEntryTapped(object? sender, TappedEventArgs e)
         {
             if (!EntryPressRules.ClickOpensAndCloses(PressPartOf(e.Source)))
                 return;
@@ -170,15 +170,15 @@ namespace CMiX.Studio.Avalonia.Views.Controls.Tree
             e.Handled = true;
         }
 
-        // A double click on the kind icon or on the empty area opens or closes the row.
+        // A double click on the kind icon or on the empty area opens or closes the entry.
         // A Ctrl or Shift double click on the empty area only changes the selection.
-        private void OnRowDoubleTapped(object? sender, TappedEventArgs e)
+        private void OnEntryDoubleTapped(object? sender, TappedEventArgs e)
         {
             var part = PressPartOf(e.Source);
             if (!EntryPressRules.DoubleClickOpensAndCloses(part))
                 return;
 
-            if (part == EntryPart.Empty && TreeRowDrag.ChangesTheSelection(e.KeyModifiers))
+            if (part == EntryPart.Empty && TreeEntryDrag.ChangesTheSelection(e.KeyModifiers))
                 return;
 
             ToggleCard();

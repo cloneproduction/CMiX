@@ -6,7 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The controls that show nothing now. They stay hidden in the panel until a row or a card needs one.
+    // The controls that show nothing now. They stay hidden in the panel until an entry or a card needs one.
     internal sealed class TreeSpareControls<T> where T : Control
     {
         private readonly Stack<T> controls = new();

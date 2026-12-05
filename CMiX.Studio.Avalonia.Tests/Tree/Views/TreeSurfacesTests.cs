@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         public void Dispose() => window.Close();
 
-        private PanelTreeRows Panel => view.Rows;
+        private PanelTreeEntries Panel => view.Entries;
 
         private ScrollViewer Scroller => view.Scroller;
 

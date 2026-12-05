@@ -6,7 +6,7 @@ using Avalonia.Threading;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // One rebuild of the rows for a burst of changes of the tree, such as a close of all cards.
+    // One rebuild of the entries for a burst of changes of the tree, such as a close of all cards.
     internal sealed class TreeRebuildQueue
     {
         private readonly Action rebuild;

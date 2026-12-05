@@ -22,7 +22,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 {
-    // A double click on the name or F2 renames a row of the tree in place. Enter or a click outside keeps the name, Escape cancels.
+    // A double click on the name or F2 renames an entry of the tree in place. Enter or a click outside keeps the name, Escape cancels.
     // A click on the name or on the empty area selects. A click on the chevron of a card opens or closes it.
     // A double click on the icon or on the empty area of a card opens or closes it once.
     public class TreeRenameTests : IDisposable
@@ -48,30 +48,30 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
 
         private static string NameOf(TreeNode node) => ((IPrefab)node.Item!).PrefabService.Name.Value;
 
-        private RowTree RowOf(TreeNode node) => Assert.IsType<RowTree>(view.Rows.RowOf(node));
+        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(node));
 
-        private static TextBoxEditable NameBoxOf(RowTree row) => row.GetVisualDescendants().OfType<TextBoxEditable>().First(box => box.Name == "PART_Name");
+        private static TextBoxEditable NameBoxOf(EntryTree entry) => entry.GetVisualDescendants().OfType<TextBoxEditable>().First(box => box.Name == "PART_Name");
 
-        private static TextBox? InputOf(RowTree row) => NameBoxOf(row).GetVisualDescendants().OfType<TextBox>().FirstOrDefault(input => input.IsVisible);
+        private static TextBox? InputOf(EntryTree entry) => NameBoxOf(entry).GetVisualDescendants().OfType<TextBox>().FirstOrDefault(input => input.IsVisible);
 
-        private static bool IsRenaming(RowTree row) => InputOf(row) != null;
+        private static bool IsRenaming(EntryTree entry) => InputOf(entry) != null;
 
         private IInputElement? Focused() => window.FocusManager!.GetFocusedElement();
 
-        private Point OnTheName(RowTree row)
+        private Point OnTheName(EntryTree entry)
         {
-            var box = NameBoxOf(row);
+            var box = NameBoxOf(entry);
             return box.TranslatePoint(new Point(10, box.Bounds.Height / 2), window)!.Value;
         }
 
-        private Point BlankOf(RowTree row) => row.TranslatePoint(new Point(row.Bounds.Width - 100, row.Bounds.Height / 2), window)!.Value;
+        private Point BlankOf(EntryTree entry) => entry.TranslatePoint(new Point(entry.Bounds.Width - 100, entry.Bounds.Height / 2), window)!.Value;
 
         private TextBox StartRenameByF2(TreeNode node)
         {
-            RowOf(node).Focus();
+            EntryOf(node).Focus();
             window.Settle();
             window.Press(PhysicalKey.F2);
-            return Assert.IsType<TextBox>(InputOf(RowOf(node)));
+            return Assert.IsType<TextBox>(InputOf(EntryOf(node)));
         }
 
         [AvaloniaFact]
@@ -79,21 +79,21 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var before = Layer.IsExpanded;
 
-            window.DoubleClick(OnTheName(RowOf(Layer)));
+            window.DoubleClick(OnTheName(EntryOf(Layer)));
 
-            Assert.True(IsRenaming(RowOf(Layer)));
-            Assert.True(InputOf(RowOf(Layer))!.IsFocused);
+            Assert.True(IsRenaming(EntryOf(Layer)));
+            Assert.True(InputOf(EntryOf(Layer))!.IsFocused);
             Assert.Equal(before, Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
         }
 
-        private Point PointOf(RowTree row, EntryPart part)
+        private Point PointOf(EntryTree entry, EntryPart part)
         {
             if (part == EntryPart.Disclosure)
-                return window.CenterOf(row.ChevronHit);
+                return window.CenterOf(entry.ChevronHit);
             if (part == EntryPart.KindIcon)
-                return window.CenterOf(row.IconHit);
-            return BlankOf(row);
+                return window.CenterOf(entry.IconHit);
+            return BlankOf(entry);
         }
 
         [AvaloniaTheory]
@@ -108,16 +108,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Layer.IsExpanded = isExpanded;
             window.Settle();
 
-            window.DoubleClick(PointOf(RowOf(Layer), part));
+            window.DoubleClick(PointOf(EntryOf(Layer), part));
 
             Assert.Equal(!isExpanded, Layer.IsExpanded);
-            Assert.False(IsRenaming(RowOf(Layer)));
+            Assert.False(IsRenaming(EntryOf(Layer)));
         }
 
         [AvaloniaFact]
         public void DoubleClick_TheEmptyAreaOfACard_SelectsIt()
         {
-            window.DoubleClick(BlankOf(RowOf(Layer)));
+            window.DoubleClick(BlankOf(EntryOf(Layer)));
 
             Assert.Same(Layer, Tree.SelectedNode);
         }
@@ -126,7 +126,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         public void DoubleClick_TheEmptyAreaOfACardWithCtrl_KeepsItAsItIs()
         {
             var before = Layer.IsExpanded;
-            var point = BlankOf(RowOf(Layer));
+            var point = BlankOf(EntryOf(Layer));
             TreeDragMouse.Render(window);
             window.MouseMove(point, RawInputModifiers.Control);
             window.MouseDown(point, MouseButton.Left, RawInputModifiers.Control);
@@ -139,14 +139,14 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void DoubleClick_TheEmptyAreaOfAnItem_KeepsTheRowsAsTheyAre()
+        public void DoubleClick_TheEmptyAreaOfAnItem_KeepsTheEntriesAsTheyAre()
         {
-            var rowCount = view.Rows.Layout.Places.Count;
+            var entryCount = view.Entries.Layout.Places.Count;
 
-            window.DoubleClick(BlankOf(RowOf(Entity)));
+            window.DoubleClick(BlankOf(EntryOf(Entity)));
 
-            Assert.Equal(rowCount, view.Rows.Layout.Places.Count);
-            Assert.False(IsRenaming(RowOf(Entity)));
+            Assert.Equal(entryCount, view.Entries.Layout.Places.Count);
+            Assert.False(IsRenaming(EntryOf(Entity)));
         }
 
         [AvaloniaFact]
@@ -155,11 +155,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Layer.IsExpanded = false;
             window.Settle();
 
-            window.Click(BlankOf(RowOf(Layer)));
+            window.Click(BlankOf(EntryOf(Layer)));
 
             Assert.False(Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
-            Assert.False(IsRenaming(RowOf(Layer)));
+            Assert.False(IsRenaming(EntryOf(Layer)));
         }
 
         [AvaloniaFact]
@@ -168,7 +168,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Layer.IsExpanded = true;
             window.Settle();
 
-            window.Click(BlankOf(RowOf(Layer)));
+            window.Click(BlankOf(EntryOf(Layer)));
 
             Assert.True(Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
@@ -180,10 +180,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Layer.IsExpanded = false;
             window.Settle();
 
-            window.Click(window.CenterOf(RowOf(Layer).ChevronHit));
+            window.Click(window.CenterOf(EntryOf(Layer).ChevronHit));
 
             Assert.True(Layer.IsExpanded);
-            Assert.False(IsRenaming(RowOf(Layer)));
+            Assert.False(IsRenaming(EntryOf(Layer)));
         }
 
         [AvaloniaFact]
@@ -192,9 +192,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             Layer.IsExpanded = false;
             window.Settle();
 
-            window.DoubleClick(OnTheName(RowOf(Layer)));
+            window.DoubleClick(OnTheName(EntryOf(Layer)));
 
-            Assert.True(IsRenaming(RowOf(Layer)));
+            Assert.True(IsRenaming(EntryOf(Layer)));
             Assert.False(Layer.IsExpanded);
         }
 
@@ -203,7 +203,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var before = Layer.IsExpanded;
 
-            window.Click(BlankOf(RowOf(Layer)), modifiers: RawInputModifiers.Control);
+            window.Click(BlankOf(EntryOf(Layer)), modifiers: RawInputModifiers.Control);
 
             Assert.Equal(before, Layer.IsExpanded);
             Assert.Contains(Layer, Tree.SelectedNodes);
@@ -214,11 +214,11 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var before = Layer.IsExpanded;
 
-            window.Click(OnTheName(RowOf(Layer)));
+            window.Click(OnTheName(EntryOf(Layer)));
 
             Assert.Equal(before, Layer.IsExpanded);
             Assert.Same(Layer, Tree.SelectedNode);
-            Assert.False(IsRenaming(RowOf(Layer)));
+            Assert.False(IsRenaming(EntryOf(Layer)));
         }
 
         [AvaloniaFact]
@@ -226,19 +226,19 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             Tree.SelectedNode = Layer;
             window.Settle();
-            var rowCount = view.Rows.Layout.Places.Count;
+            var entryCount = view.Entries.Layout.Places.Count;
 
-            window.Click(BlankOf(RowOf(Entity)));
+            window.Click(BlankOf(EntryOf(Entity)));
 
             Assert.Same(Entity, Tree.SelectedNode);
-            Assert.Equal(rowCount, view.Rows.Layout.Places.Count);
+            Assert.Equal(entryCount, view.Entries.Layout.Places.Count);
         }
 
         [AvaloniaFact]
         public void DoubleClick_AToggleOfACard_KeepsTheCardAsItIs()
         {
             var before = Layer.IsExpanded;
-            var toggle = RowOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>().First(button => button.IsEffectivelyVisible);
+            var toggle = EntryOf(Layer).Toggles.GetVisualDescendants().OfType<ToggleButton>().First(button => button.IsEffectivelyVisible);
 
             window.DoubleClick(window.CenterOf(toggle));
 
@@ -250,15 +250,15 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         {
             var before = Layer.IsExpanded;
 
-            window.Click(RowOf(Layer).IconHit);
+            window.Click(EntryOf(Layer).IconHit);
 
             Assert.Equal(before, Layer.IsExpanded);
             Assert.Same(Entity, Tree.SelectedNode);
-            Assert.False(IsRenaming(RowOf(Layer)));
+            Assert.False(IsRenaming(EntryOf(Layer)));
         }
 
         [AvaloniaFact]
-        public void F2_WithTheFocusOnARow_RenamesTheSelectedRowInPlace()
+        public void F2_WithTheFocusOnAnEntry_RenamesTheSelectedEntryInPlace()
         {
             var input = StartRenameByF2(Entity);
 
@@ -267,16 +267,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
         }
 
         [AvaloniaFact]
-        public void RenameSelected_TheNewViewIsActive_RenamesTheTargetRowInPlace()
+        public void RenameSelected_TheNewViewIsActive_RenamesTheTargetEntryInPlace()
         {
             Tree.RenameSelectedCommand.Execute(null);
             window.Settle();
 
-            Assert.True(IsRenaming(RowOf(Entity)));
+            Assert.True(IsRenaming(EntryOf(Entity)));
         }
 
         [AvaloniaFact]
-        public void Enter_DuringARename_KeepsTheNameAndGivesTheFocusBackToTheRow()
+        public void Enter_DuringARename_KeepsTheNameAndGivesTheFocusBackToTheEntry()
         {
             var input = StartRenameByF2(Entity);
             input.Text = "Renamed";
@@ -284,8 +284,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             window.Press(PhysicalKey.Enter);
 
             Assert.Equal("Renamed", NameOf(Entity));
-            Assert.False(IsRenaming(RowOf(Entity)));
-            Assert.Same(RowOf(Entity), Focused());
+            Assert.False(IsRenaming(EntryOf(Entity)));
+            Assert.Same(EntryOf(Entity), Focused());
         }
 
         [AvaloniaFact]
@@ -298,8 +298,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             window.Press(PhysicalKey.Escape);
 
             Assert.Equal(before, NameOf(Entity));
-            Assert.False(IsRenaming(RowOf(Entity)));
-            Assert.Same(RowOf(Entity), Focused());
+            Assert.False(IsRenaming(EntryOf(Entity)));
+            Assert.Same(EntryOf(Entity), Focused());
         }
 
         [AvaloniaFact]
@@ -308,10 +308,10 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Views
             var input = StartRenameByF2(Entity);
             input.Text = "Renamed";
 
-            window.Click(OnTheName(RowOf(Layer)));
+            window.Click(OnTheName(EntryOf(Layer)));
 
             Assert.Equal("Renamed", NameOf(Entity));
-            Assert.False(IsRenaming(RowOf(Entity)));
+            Assert.False(IsRenaming(EntryOf(Entity)));
         }
     }
 }

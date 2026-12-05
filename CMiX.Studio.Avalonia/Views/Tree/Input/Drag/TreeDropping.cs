@@ -7,6 +7,6 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // A drop of the tree that runs: the task of the move and the rows that the drop selects.
+    // A drop of the tree that runs: the task of the move and the entries that the drop selects.
     internal sealed record TreeDropping(Task Drop, IReadOnlyList<TreeNode> Dropped);
 }

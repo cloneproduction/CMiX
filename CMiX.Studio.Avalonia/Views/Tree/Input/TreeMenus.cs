@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Views
 
         private PanelAdd PanelAdd => Context.PanelAdd;
 
-        private TreeRowReveal Reveal => Part<TreeRowReveal>();
+        private TreeEntryReveal Reveal => Part<TreeEntryReveal>();
 
         protected override void OnWatch(ProjectTree attached)
         {
@@ -40,34 +40,34 @@ namespace CMiX.Studio.Avalonia.Views
             tree = null;
         }
 
-        // The panel puts its anchor row on the point: the add picked last, else the search field.
+        // The panel puts its anchor entry on the point: the add picked last, else the search field.
         public void OpenAddAtTarget(ProjectTree target)
         {
-            RowTree? row = null;
+            EntryTree? entry = null;
             if (target.TargetNode is { } node)
-                row = Reveal.ShownRowOf(node);
+                entry = Reveal.ShownEntryOf(node);
 
-            var anchor = PopupAnchor.Point(ShortcutPoint(row), null, Host);
+            var anchor = PopupAnchor.Point(ShortcutPoint(entry), null, Host);
             PanelAdd.Open(PopupPlace.UnderCursor, anchor, target.GetAddGroups(target.TargetNode), new PanelAddOptions(PanelAdd.Title));
         }
 
-        // A target row that is not shown opens no menu.
+        // A target entry that is not shown opens no menu.
         public void OpenMenuAtTarget(ProjectTree target)
         {
             if (target.TargetNode is not { } node)
                 OpenMenu(null, ShortcutPoint(null));
-            else if (Reveal.ShownRowOf(node) is { } row)
-                OpenMenu(row, ShortcutPoint(row));
+            else if (Reveal.ShownEntryOf(node) is { } entry)
+                OpenMenu(entry, ShortcutPoint(entry));
         }
 
-        // A shortcut opens at the pointer while the pointer is over the tree, else on the target row.
-        private Point ShortcutPoint(RowTree? targetRow)
+        // A shortcut opens at the pointer while the pointer is over the tree, else on the target entry.
+        private Point ShortcutPoint(EntryTree? targetEntry)
         {
             var pointer = Part<TreeLastPointer>();
             if (pointer.IsOverTree)
                 return CursorPoint.OfPointer(pointer.Last, Host);
 
-            return PointWithoutPointer(targetRow);
+            return PointWithoutPointer(targetEntry);
         }
 
         // A menu set during the event does not open on that event, so it opens here.
@@ -81,44 +81,44 @@ namespace CMiX.Studio.Avalonia.Views
 
             if (e.TryGetPosition(Host, out _))
             {
-                if (RowTree.Of(e.Source)?.DataContext is TreeNode node && tree != null)
+                if (EntryTree.Of(e.Source)?.DataContext is TreeNode node && tree != null)
                     tree.CursorNode = node;
 
-                if (OpenMenu(RowTree.Of(e.Source), CursorPoint.Of(e, Host, null)))
+                if (OpenMenu(EntryTree.Of(e.Source), CursorPoint.Of(e, Host, null)))
                     e.Handled = true;
                 return;
             }
 
-            var row = RowTree.Of(e.Source) ?? (tree?.TargetNode is { } target ? Reveal.ShownRowOf(target) : null);
-            if (OpenMenu(row, PointWithoutPointer(row)))
+            var entry = EntryTree.Of(e.Source) ?? (tree?.TargetNode is { } target ? Reveal.ShownEntryOf(target) : null);
+            if (OpenMenu(entry, PointWithoutPointer(entry)))
                 e.Handled = true;
         }
 
-        // No row opens the menu of the project.
-        private bool OpenMenu(RowTree? row, Point point)
+        // No entry opens the menu of the project.
+        private bool OpenMenu(EntryTree? entry, Point point)
         {
-            if (PrepareMenu(row) is not { } menu)
+            if (PrepareMenu(entry) is not { } menu)
                 return false;
 
             ContextMenuTitled.OpenUnderCursor(menu, Host, point);
             return true;
         }
 
-        // A key opens the menu on the middle of the row, else on the focused control.
-        private Point PointWithoutPointer(RowTree? row)
+        // A key opens the menu on the middle of the entry, else on the focused control.
+        private Point PointWithoutPointer(EntryTree? entry)
         {
-            if (row != null && TopLevel.GetTopLevel(Host) is { } window && TreeRowAnchor.CenterOf(row, window) is { } middle)
+            if (entry != null && TopLevel.GetTopLevel(Host) is { } window && TreeEntryAnchor.CenterOf(entry, window) is { } middle)
                 return middle;
 
             return CursorPoint.OfFocus(Host, null);
         }
 
-        private ContextMenu? PrepareMenu(RowTree? row)
+        private ContextMenu? PrepareMenu(EntryTree? entry)
         {
             Host.ContextMenu?.Close();
 
-            var menu = row?.DataContext is TreeNode node && tree != null ? CreateMenu(row, node, tree)
-                : row == null && tree != null ? CreateSpaceMenu(tree)
+            var menu = entry?.DataContext is TreeNode node && tree != null ? CreateMenu(entry, node, tree)
+                : entry == null && tree != null ? CreateSpaceMenu(tree)
                 : null;
             Host.ContextMenu = menu;
             if (menu == null)
@@ -136,10 +136,10 @@ namespace CMiX.Studio.Avalonia.Views
                 addRow: new MenuItemAddPanel(PanelAdd, () => project.GetAddGroups(null), Primary: true),
                 gestureOf: command => project.Shortcuts[command]);
 
-        private ContextMenu CreateMenu(RowTree row, TreeNode node, ProjectTree project)
+        private ContextMenu CreateMenu(EntryTree entry, TreeNode node, ProjectTree project)
         {
             return ContextMenuPrefab.Create(
-                row,
+                entry,
                 TreeMenuKind.Of(node),
                 () => TargetPlace.Reached(node.Owner, node.Item),
                 Array.Empty<MenuItemAdd>(),

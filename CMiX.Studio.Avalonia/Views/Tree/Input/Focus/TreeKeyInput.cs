@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The keys of the tree that need the focus in its rows. They move the cursor and select nothing.
+    // The keys of the tree that need the focus in its entries. They move the cursor and select nothing.
     internal sealed class TreeKeyInput : TreeBehavior
     {
         private ProjectTree? tree;
@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Views
         protected override void OnWatch(ProjectTree attached)
         {
             tree = attached;
-            cursor = new TreeCursor(attached, Context.Rows.ShownRows);
+            cursor = new TreeCursor(attached, Context.Entries.ShownEntries);
             Context.Scroller.AddHandler(InputElement.KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel);
         }
 
@@ -52,7 +52,7 @@ namespace CMiX.Studio.Avalonia.Views
                 return;
             }
 
-            // The Add panel is the leaf after the last row of a branch, so Right on a row with nothing under it opens it.
+            // The Add panel is the leaf after the last entry of a branch, so Right on an entry with nothing under it opens it.
             if (e.Key == Key.Right && (e.KeyModifiers == KeyModifiers.Control
                                        || (e.KeyModifiers == KeyModifiers.None && cursor.IsCursorOnLeaf())))
             {
@@ -70,7 +70,7 @@ namespace CMiX.Studio.Avalonia.Views
 
             MoveCursor(cursor, e.Key);
             if (tree.CursorNode is { } node)
-                Part<TreeFocusKeeper>().FocusRowLater(node, DispatcherPriority.Loaded);
+                Part<TreeFocusKeeper>().FocusEntryLater(node, DispatcherPriority.Loaded);
         }
 
         private static bool IsNavigationKey(Key key) =>
@@ -82,8 +82,8 @@ namespace CMiX.Studio.Avalonia.Views
             {
                 case Key.Up: moving.Move(-1); break;
                 case Key.Down: moving.Move(1); break;
-                case Key.PageUp: moving.Move(-RowsInView()); break;
-                case Key.PageDown: moving.Move(RowsInView()); break;
+                case Key.PageUp: moving.Move(-EntriesInView()); break;
+                case Key.PageDown: moving.Move(EntriesInView()); break;
                 case Key.Home: moving.MoveToFirst(); break;
                 case Key.End: moving.MoveToLast(); break;
                 case Key.Left: moving.MoveOut(); break;
@@ -91,11 +91,11 @@ namespace CMiX.Studio.Avalonia.Views
             }
         }
 
-        private int RowsInView()
+        private int EntriesInView()
         {
-            var rows = Context.Rows;
-            var pitch = rows.Sizes.Pitch;
-            return rows.FindAncestorOfType<ScrollViewer>() is { } scroller && pitch > 0 ? Math.Max(1, (int)(scroller.Viewport.Height / pitch)) : 1;
+            var entries = Context.Entries;
+            var pitch = entries.Sizes.Pitch;
+            return entries.FindAncestorOfType<ScrollViewer>() is { } scroller && pitch > 0 ? Math.Max(1, (int)(scroller.Viewport.Height / pitch)) : 1;
         }
     }
 }

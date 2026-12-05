@@ -68,14 +68,14 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds
             {
                 ToEntry(element, "DataContext"),
                 ToEntry(element, "DataContext.IsCursor"),
-                ToEntry(element, nameof(RowTree.IsSelected)),
-                ToEntry(element, nameof(RowTree.ItemCount)),
+                ToEntry(element, nameof(EntryTree.IsSelected)),
+                ToEntry(element, nameof(EntryTree.ItemCount)),
             },
         };
 
         private static Binding ToEntry(Control element, string path) => new(path)
         {
-            RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(RowTree) },
+            RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(EntryTree) },
         };
     }
 }

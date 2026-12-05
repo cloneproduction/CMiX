@@ -21,7 +21,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Panels
 {
-    // The header of a card puts the chevron, the icon and the name at the X of a row of the tree at depth 0.
+    // The header of a card puts the chevron, the icon and the name at the X of an entry of the tree at depth 0.
     public class CardHeaderPlaceTests : IDisposable
     {
         private readonly TestWindows windows = new();
@@ -46,7 +46,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         private static EntryContent HeaderOf(Card card) =>
-            card.GetVisualDescendants().OfType<EntryContent>().Single(row => row.Name == "PART_Header");
+            card.GetVisualDescendants().OfType<EntryContent>().Single(entry => entry.Name == "PART_Header");
 
         private static double LeftOf(Control part, Visual edge) => part.TranslatePoint(new Point(0, 0), edge)!.Value.X;
 
@@ -56,7 +56,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
             return [LeftOf(header.DisclosureCell!, card), LeftOf(header.KindIcon!, card), LeftOf(header.NameBox!, card)];
         }
 
-        private static double[] LeftsInTreeRow()
+        private static double[] LeftsInTreeEntry()
         {
             var scene = CreateScene([1]);
             var screen = TreeTestScreen.Show(scene.Tree, 400, 600);
@@ -65,10 +65,10 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
                 var node = scene.Tree.Roots[0];
                 node.IsExpanded = false;
                 screen.Window.Settle();
-                var row = Assert.IsType<RowTree>(screen.View.Rows.RowOf(node));
-                Assert.Equal(0, row.Place!.Depth);
-                Assert.True(row.Place.CanToggle);
-                return [LeftOf(row.ChevronHit, row), LeftOf(row.IconHit, row), LeftOf(row.NameText, row)];
+                var entry = Assert.IsType<EntryTree>(screen.View.Entries.EntryOf(node));
+                Assert.Equal(0, entry.Place!.Depth);
+                Assert.True(entry.Place.CanToggle);
+                return [LeftOf(entry.ChevronHit, entry), LeftOf(entry.IconHit, entry), LeftOf(entry.NameText, entry)];
             }
             finally
             {
@@ -77,12 +77,12 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_AClosedCard_PlacesTheChevronTheIconAndTheNameAsATreeRowOfDepthZero()
+        public void Show_AClosedCard_PlacesTheChevronTheIconAndTheNameAsATreeEntryOfDepthZero()
         {
             var (_, card) = ShowCard();
             Assert.False(card.IsExpanded);
 
-            Assert.Equal(LeftsInTreeRow(), LeftsInCard(card));
+            Assert.Equal(LeftsInTreeEntry(), LeftsInCard(card));
         }
 
         private static List<bool> RecordExpanded(Card card)
@@ -127,7 +127,7 @@ namespace CMiX.Studio.Avalonia.Tests.Panels
         }
 
         [AvaloniaFact]
-        public void Show_ACardAtRestAndOnHover_GivesTheNameTheTextOfATreeRow()
+        public void Show_ACardAtRestAndOnHover_GivesTheNameTheTextOfATreeEntry()
         {
             var (window, card) = ShowCard();
             var name = HeaderOf(card).NameBox!;

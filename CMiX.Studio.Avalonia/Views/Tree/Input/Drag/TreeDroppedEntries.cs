@@ -13,8 +13,8 @@ using CMiX.Studio.Avalonia.ViewModels.Tree;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    // The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each row.
-    internal sealed class TreeDroppedRows : TreeBehavior
+    // The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each entry.
+    internal sealed class TreeDroppedEntries : TreeBehavior
     {
         public TreeDropping Start(ProjectTree project, TreeDragNodes nodes, TreeSlot slot, IReadOnlyList<TreeCardOpenState> openBefore)
         {
@@ -28,12 +28,12 @@ namespace CMiX.Studio.Avalonia.Views
             return new TreeDropping(drop, dropped);
         }
 
-        // The session ends between the start and the show, so the flash shows on the rows of the live tree. The selection reveals the row.
+        // The session ends between the start and the show, so the flash shows on the entries of the live tree. The selection reveals the entry.
         public void Show(TreeDropping dropping)
         {
-            Context.Rows.ApplyTreeChanges();
+            Context.Entries.ApplyTreeChanges();
             foreach (var dropped in dropping.Dropped)
-                Context.Rows.RowOf(dropped)?.Flash();
+                Context.Entries.EntryOf(dropped)?.Flash();
             _ = ObserveAsync(dropping.Drop);
         }
 
