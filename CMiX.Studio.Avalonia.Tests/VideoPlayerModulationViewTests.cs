@@ -163,7 +163,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var (_, view) = Show();
 
-            Assert.Contains(view.GetVisualDescendants().OfType<Views.Controls.ListCardModifier>(), m => m.Caption == "Add Modulator");
+            Assert.Contains(view.GetVisualDescendants().OfType<Views.Controls.Layer.ListCardModifier>(), m => m.Caption == "Add Modulator");
         }
     }
 }

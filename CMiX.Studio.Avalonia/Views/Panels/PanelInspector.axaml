@@ -8,7 +8,7 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
     xmlns:Composable="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Composable"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
@@ -96,43 +96,43 @@
                             <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource SurfacePanelBrush}">
                                 <Composable:SettingsComposable />
                             </Border>
-                            <Controls:TabLayerPostFX />
+                            <Layer:TabLayerPostFX />
                         </StackPanel>
                     </DataTemplate>
 
                     <!-- A group row of a layer shows the panel of the old tab for that kind: the list of the items and the editor of the
                          one that is chosen in it. The panels take the layer as their DataContext. -->
                     <DataTemplate DataType="{x:Type TreeNodes:EntitiesGroup}">
-                        <Controls:TabLayerEntity DataContext="{Binding Layer}" />
+                        <Layer:TabLayerEntity DataContext="{Binding Layer}" />
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type TreeNodes:CamerasGroup}">
-                        <Controls:TabLayerCamera DataContext="{Binding Layer}" />
+                        <Layer:TabLayerCamera DataContext="{Binding Layer}" />
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type TreeNodes:LightsGroup}">
-                        <Controls:TabLayerLight DataContext="{Binding Layer}" />
+                        <Layer:TabLayerLight DataContext="{Binding Layer}" />
                     </DataTemplate>
 
                     <!-- The groups of any item: the same panels as in the editors, for the list of the group. The panel that adds an item lists
                          what can be added to the owner, so it takes the type of the owner from the group. -->
                     <DataTemplate DataType="{x:Type TreeNodes:ModifiersGroup}">
                         <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
-                            <Controls:ListCardModifier Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
-                                <Controls:ListCardModifier.AddContent>
+                            <Layer:ListCardModifier Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
+                                <Layer:ListCardModifier.AddContent>
                                     <Panels:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
-                                </Controls:ListCardModifier.AddContent>
-                            </Controls:ListCardModifier>
+                                </Layer:ListCardModifier.AddContent>
+                            </Layer:ListCardModifier>
                         </Border>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type TreeNodes:FiltersGroup}">
                         <Border Padding="{DynamicResource PaddingSection}">
-                            <Controls:ListCardModifier Caption="Add Filter" Category="Filter" DataContext="{Binding Manager}">
-                                <Controls:ListCardModifier.AddContent>
+                            <Layer:ListCardModifier Caption="Add Filter" Category="Filter" DataContext="{Binding Manager}">
+                                <Layer:ListCardModifier.AddContent>
                                     <Panels:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                                </Controls:ListCardModifier.AddContent>
-                            </Controls:ListCardModifier>
+                                </Layer:ListCardModifier.AddContent>
+                            </Layer:ListCardModifier>
                         </Border>
                     </DataTemplate>
 

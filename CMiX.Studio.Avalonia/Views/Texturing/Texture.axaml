@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -35,15 +35,15 @@
                 <Lists:ToggleButtonListHide Manager="{Binding TextureModifierManager, FallbackValue={x:Null}}" />
             </ui:ExpanderIndented.Toggles>
 
-            <Controls:ListCardModifier
+            <Layer:ListCardModifier
                 x:Name="filterManager"
                 Caption="Add Filter"
                 Category="Filter"
                 DataContext="{Binding TextureModifierManager, FallbackValue={x:Null}}">
-                <Controls:ListCardModifier.AddContent>
+                <Layer:ListCardModifier.AddContent>
                     <Panels:PanelAddTypes Interface="{x:Type Filters:ITextureFilter}" />
-                </Controls:ListCardModifier.AddContent>
-            </Controls:ListCardModifier>
+                </Layer:ListCardModifier.AddContent>
+            </Layer:ListCardModifier>
 
         </ui:ExpanderIndented>
 

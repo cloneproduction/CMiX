@@ -9,7 +9,7 @@ using Avalonia.Media;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Layer
 {
     // The section that lists the modifiers or the filters of an item and adds one from PanelAddTypes.
     // The theme binds Manager to ModifierManager and IsExpanded to ModifierManagerIsExpanded of the DataContext.

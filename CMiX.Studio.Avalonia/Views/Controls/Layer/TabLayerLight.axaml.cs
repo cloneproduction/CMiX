@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Layer
 {
     public partial class TabLayerLight : UserControl
     {

@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Layer
 {
-    public partial class TabLayerPostFX : UserControl
+    public partial class TabLayerEntity : UserControl
     {
-        public TabLayerPostFX()
+        public TabLayerEntity()
         {
             InitializeComponent();
         }

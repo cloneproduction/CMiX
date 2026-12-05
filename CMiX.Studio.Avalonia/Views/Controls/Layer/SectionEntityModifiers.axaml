@@ -2,11 +2,11 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Lists="clr-namespace:CMiX.Studio.Avalonia.Views.Lists"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
     xmlns:Panels="clr-namespace:CMiX.Studio.Avalonia.Views.Panels"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ControlTheme x:Key="{x:Type Controls:SectionEntityModifiers}" TargetType="Controls:SectionEntityModifiers">
+    <ControlTheme x:Key="{x:Type Layer:SectionEntityModifiers}" TargetType="Layer:SectionEntityModifiers">
         <Setter Property="IconBrush" Value="{DynamicResource CategoryModifierBrush}" />
         <Setter Property="Manager" Value="{Binding ModifierManager}" />
         <Setter Property="IsExpanded" Value="{Binding ModifierManagerIsExpanded, Mode=TwoWay}" />
@@ -21,14 +21,14 @@
                     <ui:ExpanderIndented.Toggles>
                         <Lists:ToggleButtonListHide Manager="{Binding Manager, RelativeSource={RelativeSource TemplatedParent}}" />
                     </ui:ExpanderIndented.Toggles>
-                    <Controls:ListCardModifier Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
-                        <Controls:ListCardModifier.AddContent>
+                    <Layer:ListCardModifier Caption="{TemplateBinding Caption}" Category="{TemplateBinding Category}" DataContext="{TemplateBinding Manager}">
+                        <Layer:ListCardModifier.AddContent>
                             <StackPanel>
                                 <Panels:PanelAddTypes PanelOwner="{TemplateBinding PanelOwner}" Interface="{TemplateBinding Interface}" />
                                 <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </StackPanel>
-                        </Controls:ListCardModifier.AddContent>
-                    </Controls:ListCardModifier>
+                        </Layer:ListCardModifier.AddContent>
+                    </Layer:ListCardModifier>
                 </ui:ExpanderIndented>
             </ControlTemplate>
         </Setter>

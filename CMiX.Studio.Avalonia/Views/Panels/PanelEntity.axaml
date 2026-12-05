@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Materials="clr-namespace:CMiX.Core.Materials;assembly=CMiX.Core"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="panelEntity"
@@ -27,10 +27,10 @@
         <Views:TransformSRT DataContext="{Binding TransformSRT}" />
       </ui:ExpanderIndented>
 
-      <Controls:SectionEntityModifiers
+      <Layer:SectionEntityModifiers
           PanelOwner="{x:Type Compositing:Entity}" />
 
-      <Controls:SectionEntityTexture />
+      <Layer:SectionEntityTexture />
 
       <ui:ExpanderIndented
         Header="Material"

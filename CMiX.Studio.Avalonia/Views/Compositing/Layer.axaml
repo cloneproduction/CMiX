@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
     x:Name="layerRoot"    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">
@@ -17,28 +17,28 @@
                 <TabItem.Header>
                     <ui:AppIcon IconKey="Entity" />
                 </TabItem.Header>
-                <Controls:TabLayerEntity />
+                <Layer:TabLayerEntity />
             </TabItem>
 
             <TabItem>
                 <TabItem.Header>
                     <ui:AppIcon IconKey="Camera" />
                 </TabItem.Header>
-                <Controls:TabLayerCamera />
+                <Layer:TabLayerCamera />
             </TabItem>
 
             <TabItem>
                 <TabItem.Header>
                     <ui:AppIcon IconKey="MeshLight" />
                 </TabItem.Header>
-                <Controls:TabLayerLight />
+                <Layer:TabLayerLight />
             </TabItem>
 
             <TabItem>
                 <TabItem.Header>
                     <ui:AppIcon IconKey="PostFX" />
                 </TabItem.Header>
-                <Controls:TabLayerPostFX />
+                <Layer:TabLayerPostFX />
             </TabItem>
 
         </TabControl>

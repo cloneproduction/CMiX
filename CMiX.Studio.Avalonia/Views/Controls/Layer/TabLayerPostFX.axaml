@@ -1,15 +1,15 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Controls.TabLayerPostFX"
+    x:Class="CMiX.Studio.Avalonia.Views.Controls.Layer.TabLayerPostFX"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Controls="clr-namespace:CMiX.Studio.Avalonia.Views.Controls"
+    xmlns:Layer="clr-namespace:CMiX.Studio.Avalonia.Views.Controls.Layer"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
     <StackPanel Spacing="{DynamicResource SpacingItem}">
-        <Controls:SectionEntityModifiers
+        <Layer:SectionEntityModifiers
             Header="Texture Filters"
             IconKey="Filter"
             IconBrush="{DynamicResource CategoryFilterBrush}"
@@ -19,7 +19,7 @@
             IsExpanded="True"
             Interface="{x:Type Filters:ITextureFilter}" />
 
-        <Controls:SectionEntityModifiers
+        <Layer:SectionEntityModifiers
             IsExpanded="True"
             PanelOwner="{x:Type Compositing:Layer}" />
 

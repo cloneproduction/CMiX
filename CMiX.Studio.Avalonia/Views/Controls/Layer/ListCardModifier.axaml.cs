@@ -11,7 +11,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Popups;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Controls
+namespace CMiX.Studio.Avalonia.Views.Controls.Layer
 {
     public partial class ListCardModifier : UserControl
     {
